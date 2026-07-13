@@ -19,6 +19,7 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../Controllers/casher_controller.dart';
 import '../models/searchRoute_Model.dart';
+import '../models/search_tabs_Model.dart';
 import 'corporate_ customers_for_cashier.dart';
 import 'coupon_book_sale_for_cashier.dart';
 import 'coupon_book_sale_details_for_cashier.dart';
@@ -57,6 +58,63 @@ class CashierHomeScreen extends StatefulWidget {
 
 class _CashierHomeScreenState extends State<CashierHomeScreen> {
   bool _isTapping = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        Provider.of<CashierProvider>(context, listen: false)
+            .resetCashierDateFilter();
+      }
+    });
+  }
+
+  void _updateActiveTab(SearchTabsModel item, CashierProvider cashierPro, {String? overrideDocId}) {
+    setState(() {
+      widget.fromWhere = item.queryCategory == "ROUTE" ? "ROUTE" : "SALES_EXECUTIVE";
+      widget.docId = overrideDocId ?? item.staffId;
+      widget.regionId = item.regionId;
+      widget.queryId = item.queryId;
+      widget.routeNumber = item.routeNumber.isNotEmpty ? item.routeNumber.first.toString() : '';
+      widget.routeList = item.routeNumber.join(',');
+      
+      if (item.queryCategory == "ROUTE") {
+        final hasSalesman = cashierPro.searchedSalesMansList.isNotEmpty;
+        final firstSalesman = hasSalesman ? cashierPro.searchedSalesMansList.first : null;
+        widget.staffName = firstSalesman?.staffName ?? '';
+        widget.staffJobRole = firstSalesman?.staffJobRole ?? '';
+        widget.searchedModel = SearchRouteAndSEModel(
+          overrideDocId ?? '',
+          firstSalesman?.staffName ?? '',
+          firstSalesman?.staffId ?? '',
+          firstSalesman?.staffPhone ?? '',
+          firstSalesman?.creditLimit ?? 0.0,
+          item.routeNumber,
+          item.region,
+          item.regionId,
+          "ROUTE",
+          firstSalesman?.staffJobRole ?? '',
+        );
+      } else {
+        widget.staffName = item.staffName;
+        widget.staffJobRole = item.staffJobRole;
+        widget.searchedModel = SearchRouteAndSEModel(
+          item.staffId,
+          item.staffName,
+          item.staffId,
+          item.staffPhone,
+          item.creditLimit,
+          item.routeNumber,
+          item.region,
+          item.regionId,
+          item.queryCategory,
+          item.staffJobRole,
+        );
+      }
+    });
+  }
+
   List<String> gridcount = [
     "Total Sales Amount",
     "Total Received Amount",
@@ -294,9 +352,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                               showDialog(
                                                 context: context,
                                                 barrierDismissible: false,
-                                                builder: (_) => const Center(
-                                                    child:
-                                                        CircularProgressIndicator()),
+                                                builder: (_) => Center(
+                                                  child: Image.asset(
+                                                      'assets/loading.gif'),
+                                                ),
                                               );
                                               if (widget.fromWhere ==
                                                   'BRANCH_MANAGER') {
@@ -357,6 +416,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                       endDate,
                                                     );
                                                     Navigator.of(context).pop();
+                                                    _updateActiveTab(item, cashierPro);
                                                     cashierPro
                                                         .setSearchStaffDetails(
                                                             item.staffJobRole,
@@ -406,6 +466,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                       );
                                                       Navigator.of(context)
                                                           .pop();
+                                                      _updateActiveTab(item, cashierPro, overrideDocId: firstDoc);
                                                       cashierPro
                                                           .setSalesmanSelection();
                                                       cashierPro.setSearchStaffDetails(
@@ -598,9 +659,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                             barrierDismissible:
                                                                 false,
                                                             builder: (_) =>
-                                                                const Center(
-                                                                    child:
-                                                                        CircularProgressIndicator()),
+                                                                Center(
+                                                                  child: Image.asset(
+                                                                      'assets/loading.gif'),
+                                                                ),
                                                           );
 
                                                           try {
@@ -636,6 +698,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                               Navigator.of(
                                                                       context)
                                                                   .pop();
+                                                              _updateActiveTab(newItem, cashierPro);
 
                                                               cashierPro
                                                                   .setSearchStaffDetails(
@@ -669,7 +732,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                         .first
                                                                         .docId;
                                                                 await cashierPro
-                                                                    .fetchSeOrRouteSalesReport(
+                                                                        .fetchSeOrRouteSalesReport(
                                                                         firstDoc,
                                                                         firstDate,
                                                                         endDate,
@@ -691,6 +754,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                 Navigator.of(
                                                                         context)
                                                                     .pop();
+                                                                _updateActiveTab(newItem, cashierPro, overrideDocId: firstDoc);
 
                                                                 cashierPro
                                                                     .setSalesmanSelection();
@@ -1251,57 +1315,57 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
-                              Consumer<CashierProvider>(
-                                  builder: (ctx, cashierPro, child) {
-                                    return GestureDetector(
-                                      onTap: () {
-                                        cashierPro
-                                            .downloadSalesByCashSummaryPDF(
-                                          staffName: widget.staffName,
-                                          fromWhere: widget.fromWhere,
-                                          staffId: widget.docId,
-                                          routeNumber: widget.routeNumber,
-                                          regionId: widget.regionId,
-                                        );
-                                      },
-                                      child: Container(
-                                        width: 44,
-                                        height: 44,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius:
-                                          BorderRadius.circular(8),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color:
-                                              Colors.black.withOpacity(0.2),
-                                              offset: Offset(0, 4),
-                                              blurRadius: 8,
-                                              spreadRadius: 0,
-                                            ),
-                                          ],
-                                        ),
-                                        child: Center(
-                                            child: cashierPro
-                                                .isSalesByCashPdfLoading
-                                                ? const Padding(
-                                              padding:
-                                              EdgeInsets.all(8.0),
-                                              child:
-                                              CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                              ),
-                                            )
-                                                : Image.asset(
-                                              "assets/images/vscode-icons_file-type-pdf2.png",
-                                              scale: 4,
-                                            )),
-                                      ),
-                                    );
-                                  }),
-                              SizedBox(
-                                width: 15,
-                              ),
+                              // Consumer<CashierProvider>(
+                              //     builder: (ctx, cashierPro, child) {
+                              //       return GestureDetector(
+                              //         onTap: () {
+                              //           cashierPro
+                              //               .downloadSalesByCashSummaryPDF(
+                              //             staffName: widget.staffName,
+                              //             fromWhere: widget.fromWhere,
+                              //             staffId: widget.docId,
+                              //             routeNumber: widget.routeNumber,
+                              //             regionId: widget.regionId,
+                              //           );
+                              //         },
+                              //         child: Container(
+                              //           width: 44,
+                              //           height: 44,
+                              //           decoration: BoxDecoration(
+                              //             color: Colors.white,
+                              //             borderRadius:
+                              //             BorderRadius.circular(8),
+                              //             boxShadow: [
+                              //               BoxShadow(
+                              //                 color:
+                              //                 Colors.black.withOpacity(0.2),
+                              //                 offset: Offset(0, 4),
+                              //                 blurRadius: 8,
+                              //                 spreadRadius: 0,
+                              //               ),
+                              //             ],
+                              //           ),
+                              //           child: Center(
+                              //               child: cashierPro
+                              //                   .isSalesByCashPdfLoading
+                              //                   ? const Padding(
+                              //                 padding:
+                              //                 EdgeInsets.all(8.0),
+                              //                 child:
+                              //                 CircularProgressIndicator(
+                              //                   strokeWidth: 2,
+                              //                 ),
+                              //               )
+                              //                   : Image.asset(
+                              //                 "assets/images/vscode-icons_file-type-pdf2.png",
+                              //                 scale: 4,
+                              //               )),
+                              //         ),
+                              //       );
+                              //     }),
+                              // SizedBox(
+                              //   width: 15,
+                              // ),
                               Consumer<CashierProvider>(
                                   builder: (ctx, cashierPro, child) {
                                     return GestureDetector(
@@ -1359,62 +1423,59 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                         ],
                       ),
                       SizedBox(width: 15),
-
-
-
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Row(
                             children: [
-                              Consumer<CashierProvider>(
-                                  builder: (context, cashierPro, child) {
-                                    return GestureDetector(
-                                      onTap: () {
-
-                                        cashierPro.downloadCashierHomePDF(
-                                          context,
-                                          staffName: widget.staffName,
-                                          fromWhere: widget.fromWhere,
-                                          staffId: widget.docId,
-                                          regionId: widget.regionId,
-                                        );
-                                      },
-                                      child: Container(
-                                        width: 44,
-                                        height: 44,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(8),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color:
-                                              Colors.black.withOpacity(0.2),
-                                              offset: Offset(0, 4),
-                                              blurRadius: 8,
-                                              spreadRadius: 0,
-                                            ),
-                                          ],
-                                        ),
-                                        child: Center(
-                                            child: cashierPro.isLoading
-                                                ? const Padding(
-                                              padding: EdgeInsets.all(8.0),
-                                              child:
-                                              CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                              ),
-                                            )
-                                                : Image.asset(
-                                              "assets/images/vscode-icons_file-type-pdf2.png",
-                                              scale: 4,
-                                            )),
-                                      ),
-                                    );
-                                  }),
-                              SizedBox(
-                                width: 15,
-                              ),
+                              // Consumer<CashierProvider>(
+                              //     builder: (context, cashierPro, child) {
+                              //       return GestureDetector(
+                              //         onTap: () {
+                              //
+                              //           cashierPro.downloadCashierHomePDF(
+                              //             context,
+                              //             staffName: widget.staffName,
+                              //             fromWhere: widget.fromWhere,
+                              //             staffId: widget.docId,
+                              //             regionId: widget.regionId,
+                              //           );
+                              //         },
+                              //         child: Container(
+                              //           width: 44,
+                              //           height: 44,
+                              //           decoration: BoxDecoration(
+                              //             color: Colors.white,
+                              //             borderRadius: BorderRadius.circular(8),
+                              //             boxShadow: [
+                              //               BoxShadow(
+                              //                 color:
+                              //                 Colors.black.withOpacity(0.2),
+                              //                 offset: Offset(0, 4),
+                              //                 blurRadius: 8,
+                              //                 spreadRadius: 0,
+                              //               ),
+                              //             ],
+                              //           ),
+                              //           child: Center(
+                              //               child: cashierPro.isLoading
+                              //                   ? const Padding(
+                              //                 padding: EdgeInsets.all(8.0),
+                              //                 child:
+                              //                 CircularProgressIndicator(
+                              //                   strokeWidth: 2,
+                              //                 ),
+                              //               )
+                              //                   : Image.asset(
+                              //                 "assets/images/vscode-icons_file-type-pdf2.png",
+                              //                 scale: 4,
+                              //               )),
+                              //         ),
+                              //       );
+                              //     }),
+                              // SizedBox(
+                              //   width: 15,
+                              // ),
                               Consumer<CashierProvider>(
                                   builder: (context, cashierPro, child) {
                                     return GestureDetector(
@@ -1423,8 +1484,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           staffName: widget.staffName,
                                           fromWhere: widget.fromWhere,
                                           staffId: widget.docId,
-                                          regionId: widget.regionId,
-                                        );
+                                          regionId: widget.regionId,);
                                       },
                                       child: Container(
                                         width: 44,
@@ -1735,10 +1795,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                             showDialog(
                               context: context,
                               barrierDismissible: false,
-                              builder: (_) => const Center(
-                                child: CircularProgressIndicator(
-                                  backgroundColor: Colors.transparent,
-                                ),
+                              builder: (_) => Center(
+                                child: Image.asset('assets/loading.gif'),
                               ),
                             );
 
@@ -2102,9 +2160,9 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                         showDialog(
                                           context: context,
                                           barrierDismissible: false,
-                                          builder: (context) => const Center(
-                                            child: CircularProgressIndicator(
-                                                color: blue2C3F),
+                                          builder: (context) => Center(
+                                            child: Image.asset(
+                                                'assets/loading.gif'),
                                           ),
                                         );
 
@@ -2305,9 +2363,9 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                         showDialog(
                                           context: context,
                                           barrierDismissible: false,
-                                          builder: (context) => const Center(
-                                            child: CircularProgressIndicator(
-                                                color: blue2C3F),
+                                          builder: (context) => Center(
+                                            child: Image.asset(
+                                                'assets/loading.gif'),
                                           ),
                                         );
 
@@ -2436,7 +2494,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                 SalesByCreditCutomersForCashier(
                                                     fromWhere: 'CASHIER'),
                                                 context);
-                                          } else if (index == 7) {
+                                        } else if (index == 7) {
                                             print("DKEMKLMLRF");
                                             await Future.wait([
                                               cashierPro.fetchCustomersByRoute(
@@ -2502,6 +2560,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                 widget.routeNumber,
                                                 widget.regionId,
                                                 'Shortage',
+                                                selectedDate: cashierPro.selectedCashierDateTime,
                                               ),
                                               Future.delayed(const Duration(
                                                   milliseconds: 500)),
@@ -2581,9 +2640,9 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                         showDialog(
                                           context: context,
                                           barrierDismissible: false,
-                                          builder: (context) => const Center(
-                                            child: CircularProgressIndicator(
-                                                color: blue2C3F),
+                                          builder: (context) => Center(
+                                            child: Image.asset(
+                                                'assets/loading.gif'),
                                           ),
                                         );
 
@@ -2760,7 +2819,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                               ///string changed
                                               cashierPro.fetchShortageOrExcess(
                                                   cashierPro.searchStaffId,
-                                                  'Shortage'),
+                                                  'Shortage',selectedDate: cashierPro.selectedCashierDateTime,),
                                               Future.delayed(const Duration(
                                                   milliseconds: 500)),
                                             ]);
@@ -4748,8 +4807,8 @@ Map<String, dynamic> prepareTableData(
             itemNet = itemTaxable + itemVat;
           }
 
-          final key = '$itemName-$creditMode-$customerPrice';
-
+          // final key = '$itemName-$creditMode-$customerPrice';
+          final key = '$itemName-$creditMode-$customerPrice-$billTaxCategory';
           if (groupedData.containsKey(key)) {
             groupedData[key]!['qty'] += creditQty;
             groupedData[key]!['taxable'] += itemTaxable;
@@ -4760,6 +4819,7 @@ Map<String, dynamic> prepareTableData(
               'item': itemName,
               'mode': creditMode,
               'qty': creditQty,
+              'customerPrice': customerPrice,
               'price': unitPrice,
               'taxable': itemTaxable,
               'vat': itemVat,
@@ -4796,8 +4856,8 @@ Map<String, dynamic> prepareTableData(
             itemNet = itemTaxable + itemVat;
           }
 
-          final key = '$itemName-$cashMode-$customerPrice';
-
+          // final key = '$itemName-$cashMode-$customerPrice';
+          final key = '$itemName-$cashMode-$customerPrice-$billTaxCategory';
           if (groupedData.containsKey(key)) {
             groupedData[key]!['qty'] += cashQty;
             groupedData[key]!['taxable'] += itemTaxable;
@@ -4808,6 +4868,7 @@ Map<String, dynamic> prepareTableData(
               'item': itemName,
               'mode': cashMode,
               'qty': cashQty,
+              'customerPrice': customerPrice,
               'price': unitPrice,
               'taxable': itemTaxable,
               'vat': itemVat,
@@ -4979,8 +5040,8 @@ Map<String, dynamic> prepareTableData(
               }
             }
 
-            final key = '$itemName-$productModeOfSale-$price';
-
+            // final key = '$itemName-$productModeOfSale-$price';
+            final key = '$itemName-$productModeOfSale-$price-$billTaxCategory';
             if (groupedData.containsKey(key)) {
               groupedData[key]!['qty'] += qty;
               groupedData[key]!['taxable'] += itemTaxable;
@@ -4991,6 +5052,7 @@ Map<String, dynamic> prepareTableData(
                 'item': itemName,
                 'mode': productModeOfSale,
                 'qty': qty,
+                'customerPrice': price,
                 'price': unitPrice,
                 'taxable': itemTaxable,
                 'vat': itemVat,
@@ -5063,6 +5125,7 @@ Map<String, dynamic> prepareTableData(
               'item': couponSaleItemName,
               'mode': modeOfSale,
               'qty': qty,
+              'customerPrice': price,
               'price': unitPrice,
               'taxable': itemTaxable,
               'vat': itemVat,
@@ -5159,6 +5222,7 @@ Map<String, dynamic> prepareTableData(
                 'item': itemName,
                 'mode': productMode,
                 'qty': qty,
+                'customerPrice': price,
                 'price': price,
                 'taxable': itemTaxable,
                 'vat': 0,
@@ -5185,7 +5249,7 @@ Map<String, dynamic> prepareTableData(
             final String productName = productData['PRODUCT_NAME'] ?? '';
             final double quantity = (productData['QUANTITY'] ?? 0).toDouble();
             final double price = (productData['PRICE'] ?? 0).toDouble();
-
+            final double customerPrice = (productData['CUSTOMER_PRICE'] ?? 0).toDouble();
             if (quantity > 0) {
               String itemName;
               double finalPrice;
@@ -5211,6 +5275,7 @@ Map<String, dynamic> prepareTableData(
                   'item': itemName,
                   'mode': mode,
                   'qty': quantity,
+                  'customerPrice': price,
                   'price': finalPrice,
                   'taxable': taxable,
                   'vat': 0,
@@ -5233,7 +5298,7 @@ Map<String, dynamic> prepareTableData(
             final double notGivenQty =
             (productData['NOT_GIVEN_QUANTITY'] ?? 0).toDouble();
             final double price = (productData['PRICE'] ?? 0).toDouble();
-
+            final double customerPrice = (productData['CUSTOMER_PRICE'] ?? 0).toDouble();
             if (notGivenQty > 0) {
               final String itemName = '$productName - LOST';
               const mode = 'CASH';
@@ -5249,6 +5314,7 @@ Map<String, dynamic> prepareTableData(
                   'item': itemName,
                   'mode': mode,
                   'qty': notGivenQty,
+                  'customerPrice': customerPrice,
                   'price': price,
                   'taxable': taxable,
                   'vat': 0,
@@ -5360,6 +5426,8 @@ Widget _buildItemsTable(
       DataColumn(
           label: Text('Price', style: TextStyle(fontWeight: FontWeight.bold))),
       DataColumn(
+          label: Text('Unit Price', style: TextStyle(fontWeight: FontWeight.bold))),
+      DataColumn(
           label: Text('Taxable Amount',
               style: TextStyle(fontWeight: FontWeight.bold))),
       DataColumn(
@@ -5384,6 +5452,10 @@ Widget _buildItemsTable(
           DataCell(Text(data['mode'] ?? '')),
           DataCell(Text(data['qty'].toString())),
           DataCell(Text(
+              data['customerPrice'] == null || data['customerPrice'] == 0
+                  ? '-'
+                  : (data['customerPrice'] as double).toStringAsFixed(2))),
+          DataCell(Text(
               data['price'] == 0 ? '-' : data['price'].toStringAsFixed(2))),
           DataCell(Text(
               data['taxable'] == 0 ? '-' : data['taxable'].toStringAsFixed(2))),
@@ -5396,6 +5468,7 @@ Widget _buildItemsTable(
       DataRow(
         color: WidgetStateProperty.all(Colors.white),
         cells: [
+          const DataCell(Text('')),
           const DataCell(Text('')),
           const DataCell(Text('')),
           const DataCell(Text('')),
@@ -5425,7 +5498,8 @@ void _copyTableToClipboard(List<Map<String, dynamic>> itemDetails, double totalN
       <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: left; font-weight: bold;">Item Name</th>
       <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: left; font-weight: bold;">Mode of Sale</th>
       <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right; font-weight: bold;">Qty</th>
-      <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right; font-weight: bold;">Price</th>
+     <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right; font-weight: bold;">Price</th>
+<th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right; font-weight: bold;">Unit Price</th>
       <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right; font-weight: bold;">Taxable Amount</th>
       <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right; font-weight: bold;">VAT</th>
       <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right; font-weight: bold;">Net</th>
@@ -5440,7 +5514,7 @@ void _copyTableToClipboard(List<Map<String, dynamic>> itemDetails, double totalN
     final String taxableStr = data['taxable'] == 0 ? '-' : data['taxable'].toStringAsFixed(2);
     final String vatStr = data['vat'] == 0 ? '-' : data['vat'].toStringAsFixed(2);
     final String netStr = data['net'] == 0 ? '-' : data['net'].toStringAsFixed(2);
-    
+    final String customerPriceStr = (data['customerPrice'] == null || data['customerPrice'] == 0) ? '-' : (data['customerPrice'] as double).toStringAsFixed(2);
     // Alternating rows styling
     final String bg = (i % 2 == 1) ? 'background-color: #f9fafb;' : 'background-color: #ffffff;';
 
@@ -5450,6 +5524,7 @@ void _copyTableToClipboard(List<Map<String, dynamic>> itemDetails, double totalN
       <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: left;">${data['item'] ?? ''}</td>
       <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: left;">${data['mode'] ?? ''}</td>
       <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right;">${data['qty']}</td>
+      <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right;">$customerPriceStr</td>
       <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right;">$priceStr</td>
       <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right;">$taxableStr</td>
       <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right;">$vatStr</td>
@@ -5461,6 +5536,7 @@ void _copyTableToClipboard(List<Map<String, dynamic>> itemDetails, double totalN
   sb.write('''
     <tr style="background-color: #ffffff; font-weight: bold; border-top: 2px solid #90caf9;">
       <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: left;"></td>
+      <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: right;"></td>  
       <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: left;"></td>
       <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: left;"></td>
       <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: right;"></td>
@@ -5476,14 +5552,15 @@ void _copyTableToClipboard(List<Map<String, dynamic>> itemDetails, double totalN
   final String htmlText = sb.toString();
 
   final tsvSb = StringBuffer();
-  tsvSb.writeln('S.No\tItem Name\tMode of Sale\tQty\tPrice\tTaxable Amount\tVAT\tNet');
+  tsvSb.writeln('S.No\tItem Name\tMode of Sale\tQty\tPrice\tUnit Price\tTaxable Amount\tVAT\tNet');
   for (int i = 0; i < itemDetails.length; i++) {
     final data = itemDetails[i];
+    final String customerPriceStr = (data['customerPrice'] == null || data['customerPrice'] == 0) ? '-' : (data['customerPrice'] as double).toStringAsFixed(2);
     final String priceStr = data['price'] == 0 ? '-' : data['price'].toStringAsFixed(2);
     final String taxableStr = data['taxable'] == 0 ? '-' : data['taxable'].toStringAsFixed(2);
     final String vatStr = data['vat'] == 0 ? '-' : data['vat'].toStringAsFixed(2);
     final String netStr = data['net'] == 0 ? '-' : data['net'].toStringAsFixed(2);
-    tsvSb.writeln('${i + 1}\t${data['item'] ?? ''}\t${data['mode'] ?? ''}\t${data['qty']}\t$priceStr\t$taxableStr\t$vatStr\t$netStr');
+    tsvSb.writeln('${i + 1}\t${data['item'] ?? ''}\t${data['mode'] ?? ''}\t${data['qty']}\t$customerPriceStr\t$priceStr\t$taxableStr\t$vatStr\t$netStr');
   }
   tsvSb.writeln('\t\t\t\t\t\tTOTAL:\t${totalNetAmount.toStringAsFixed(2)}');
   final String plainText = tsvSb.toString();

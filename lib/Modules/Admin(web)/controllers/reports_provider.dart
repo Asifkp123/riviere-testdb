@@ -1,30 +1,22 @@
-import 'dart:convert';
-
 import 'package:algolia_client_search/algolia_client_search.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:excel/excel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:universal_html/html.dart' as html;
 
+import '../../../utils/api_urls.dart';
 import '../../Branch Manager (web)/Providers/branch_manager_provider.dart';
-import '../../Cashier(Web)/models/CouponReportModel.dart';
 import '../models/adminModels.dart';
+import '../models/cancelled_dsr_model.dart';
 import '../models/coupon_customers_model.dart';
 import '../models/coupon_redemption_model.dart';
 import '../models/lost_adjustment_model.dart';
 import '../models/missing_adjustment_model.dart';
 import 'admin_controllers.dart';
-import 'dart:typed_data';
-
-import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
-
-import 'package:printing/printing.dart';
-
-import 'package:excel/excel.dart' as excelLib;
 
 class ReportsProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -49,13 +41,13 @@ class ReportsProvider with ChangeNotifier {
     selectedCouponCustomerReport = type;
     notifyListeners();
   }
+
   String selectedCouponCustomerForReport = 'Service Day';
 
   void setSelectedCouponCustomerForReport(String type) {
     selectedCouponCustomerForReport = type;
     notifyListeners();
   }
-
 
   String selectProduct = '';
   void setSelectedProduct(String route) {
@@ -141,6 +133,7 @@ class ReportsProvider with ChangeNotifier {
     String? productCategory,
     String? quantity,
     String? staff,
+    String? staffType,
     String? status,
   }) async {
     isLoadingMissingAdjustment = true;
@@ -157,8 +150,7 @@ class ReportsProvider with ChangeNotifier {
           productCategory: productCategory,
           quantity: quantity,
           staff: staff,
-          approvalStatus:
-              '(APPROVAL_STATUS:"APPROVED" OR APPROVAL_STATUS:"REJECT")');
+          approvalStatus: '(APPROVAL_STATUS:"APPROVED" OR APPROVAL_STATUS:"REJECT")');
 
       if (!hasFilters) {
         isUsingMissingAdjustmentAlgolia = false;
@@ -181,6 +173,7 @@ class ReportsProvider with ChangeNotifier {
           productCategory: productCategory,
           quantity: quantity,
           staff: staff,
+          staffType: staffType,
           approvalStatus:
               '(APPROVAL_STATUS:"APPROVED" OR APPROVAL_STATUS:"REJECT")',
           page: 0,
@@ -205,6 +198,7 @@ class ReportsProvider with ChangeNotifier {
     String? productCategory,
     String? quantity,
     String? staff,
+    String? staffType,
     String? status,
   }) async {
     if (!isUsingMissingAdjustmentAlgolia) return;
@@ -224,6 +218,7 @@ class ReportsProvider with ChangeNotifier {
         productCategory: productCategory,
         quantity: quantity,
         staff: staff,
+        staffType: staffType,
         page: pageIndex,
       );
 
@@ -235,7 +230,109 @@ class ReportsProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+// ---------------- SHARED HELPERS ----------------
 
+  /// Applies the two filters that can't be expressed as Firestore where()
+  /// clauses: the raw/opaque approvalStatus string, and the nested
+  /// OTHER_PRODUCTS.productCategory / OTHER_PRODUCTS.quantity filters.
+  /// OTHER_PRODUCTS is handled defensively as either a List<Map> (multiple
+  /// line items) or a single Map, since the real shape wasn't confirmed.
+  bool _missingAdjustmentMatchesLeftoverFilters(
+      Map<String, dynamic> data, {
+        String? approvalStatus,
+        String? productCategory,
+        String? quantity,
+      }) {
+    // approvalStatus is passed in as a raw, already-formatted value by the
+    // caller (unclear if it's a plain value or a compound expression), so
+    // this does a best-effort case-insensitive containment check against
+    // APPROVAL_STATUS rather than assuming exact-equality semantics.
+    if (approvalStatus != null && approvalStatus.trim().isNotEmpty) {
+      final docStatus = (data['APPROVAL_STATUS'] ?? '').toString().toLowerCase();
+      if (!approvalStatus.toLowerCase().contains(docStatus) &&
+          docStatus != approvalStatus.toLowerCase()) {
+        return false;
+      }
+    }
+
+    if ((productCategory != null && productCategory.trim().isNotEmpty) ||
+        (quantity != null && quantity.trim().isNotEmpty)) {
+      final otherProducts = data['OTHER_PRODUCTS'];
+      List<Map<dynamic, dynamic>> items = [];
+
+      if (otherProducts is List) {
+        items = otherProducts.whereType<Map>().cast<Map<dynamic, dynamic>>().toList();
+      } else if (otherProducts is Map) {
+        items = [otherProducts];
+      }
+
+      if (items.isEmpty) return false;
+
+      final matchesAny = items.any((item) {
+        bool categoryOk = true;
+        bool quantityOk = true;
+
+        if (productCategory != null && productCategory.trim().isNotEmpty) {
+          final cat = (item['productCategory'] ?? '').toString();
+          categoryOk = cat.toLowerCase() == productCategory.toLowerCase();
+        }
+        if (quantity != null && quantity.trim().isNotEmpty) {
+          final qty = (item['quantity'] ?? '').toString();
+          quantityOk = qty == quantity;
+        }
+        return categoryOk && quantityOk;
+      });
+
+      if (!matchesAny) return false;
+    }
+
+    return true;
+  }
+
+  /// Mirrors the original grouping + pagination logic exactly, including
+  /// the ID-vs-missingAdjustmentId asymmetry noted above. rawList should
+  /// already have OTHER_PRODUCTS presence-filtered.
+  List<MissingAdjustmentModel> _groupAndPaginateMissingAdjustments(
+      List<MissingAdjustmentModel> rawList,
+      List<String> shortageIds,
+      int page,
+      ) {
+    final uniqueShortageIds = shortageIds.toSet().toList();
+    missingAdjustmentDocCount = uniqueShortageIds.length;
+    missingAdjustmentTotalPages =
+        (missingAdjustmentDocCount / missingAdjustmentPageSize).ceil();
+
+    final startIndex = page * missingAdjustmentPageSize;
+    final endIndex =
+    ((page + 1) * missingAdjustmentPageSize).clamp(0, rawList.length);
+    final pageCustomerIds = uniqueShortageIds.sublist(
+        startIndex.clamp(0, uniqueShortageIds.length),
+        endIndex.clamp(0, uniqueShortageIds.length));
+
+    Map<String, List<MissingAdjustmentModel>> grouped = {};
+    for (var model in rawList) {
+      if (pageCustomerIds.contains(model.missingAdjustmentId)) {
+        grouped.putIfAbsent(model.missingAdjustmentId, () => []).add(model);
+      }
+    }
+
+    List<MissingAdjustmentModel> finalList = [];
+    int startingSerialNo = startIndex + 1;
+    grouped.forEach((customerId, coupons) {
+      for (int i = 0; i < coupons.length; i++) {
+        final model = coupons[i];
+        model.serialNo = startingSerialNo;
+        model.isFirstForMissingAdjust = i == 0;
+        finalList.add(model);
+      }
+      startingSerialNo++;
+    });
+    return finalList;
+  }
+
+// ==================================================================
+// DISPATCHER
+// ==================================================================
   Future<List<MissingAdjustmentModel>> searchAllMissingAdjustments({
     String? queryText,
     String? regionQuery,
@@ -243,11 +340,64 @@ class ReportsProvider with ChangeNotifier {
     String? productCategory,
     String? quantity,
     String? staff,
+    String? staffType,
     String? status,
     String? approvalStatus,
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
+  }) async {
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      return _searchMissingAdjustmentsWithAlgolia(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        productCategory: productCategory,
+        quantity: quantity,
+        staff: staff,
+        staffType: staffType,
+        status: status,
+        approvalStatus: approvalStatus,
+        fromDate: fromDate,
+        toDate: toDate,
+        page: page,
+      );
+    }
+
+    return _searchMissingAdjustmentsFirestore(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      productCategory: productCategory,
+      quantity: quantity,
+      staff: staff,
+      staffType: staffType,
+      status: status,
+      approvalStatus: approvalStatus,
+      fromDate: fromDate,
+      toDate: toDate,
+      page: page,
+    );
+  }
+
+// ==================================================================
+// PATH A: queryText IS PROVIDED — Algolia (unchanged logic), with a
+// Firestore in-memory fallback if Algolia fails or returns 0 hits.
+// ==================================================================
+  Future<List<MissingAdjustmentModel>> _searchMissingAdjustmentsWithAlgolia({
+    required String queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? productCategory,
+    String? quantity,
+    String? staff,
+    String? staffType,
+    String? status,
+    String? approvalStatus,
+    DateTime? fromDate,
+    DateTime? toDate,
+    required int page,
   }) async {
     try {
       List<String> filtersList = [];
@@ -261,9 +411,13 @@ class ReportsProvider with ChangeNotifier {
             ? regionQuery
             : null,
         'ROUTE_NUMBER':
-            (routeQuery != null && routeQuery != "Route") ? routeQuery : null,
-        'ADDED_BY_NAME':
-            (staff != null && staff != "Staff Name") ? staff : null,
+        (routeQuery != null && routeQuery != "Route") ? routeQuery : null,
+        'ADDED_BY_NAME': (staff != null && staff != "Staff Name") ? staff : null,
+        'ADDED_BY_TYPE': (staffType == null ||
+            staffType == 'Staff Type' ||
+            staffType.trim().isEmpty)
+            ? null
+            : staffType,
       };
 
       if (fromDate != null && toDate != null) {
@@ -275,7 +429,6 @@ class ReportsProvider with ChangeNotifier {
       if (productCategory != null && productCategory.trim().isNotEmpty) {
         filtersList.add('OTHER_PRODUCTS.productCategory:"$productCategory"');
       }
-
       if (status != null && status.trim().isNotEmpty) {
         filtersList.add('APPROVAL_STATUS:"$status"');
       }
@@ -285,30 +438,18 @@ class ReportsProvider with ChangeNotifier {
 
       filterableFields.forEach((key, value) {
         if (value != null && value.toString().trim().isNotEmpty) {
-          if (key == 'OTHER_PRODUCTS.quantity') {
-            filtersList.add('$key = $value');
-          } else {
-            filtersList.add('$key:"$value"');
-          }
+          filtersList.add('$key:"$value"');
         }
       });
 
       final filters = filtersList.join(' AND ');
 
-      if (filters.isEmpty && (queryText == null || queryText.trim().isEmpty)) {
-        debugPrint(
-            "⚠️ No filters and no queryText — skipping Missing Adjustment Algolia request.");
-        return [];
-      }
-
-      debugPrint(
-          "📌 Final Filters sent to Missing Adjustment Algolia: $filters");
+      debugPrint("📌 Final Filters sent to Missing Adjustment Algolia: $filters");
 
       final searchParams = SearchForHits(
         indexName: 'missing adjustment report search',
-        query: queryText?.trim() ?? "",
-        hitsPerPage:
-            1000, // fetch enough to calculate total customers with COUPON_DATA
+        query: queryText.trim(),
+        hitsPerPage: 1000,
         page: 0,
         filters: filters,
       );
@@ -320,62 +461,273 @@ class ReportsProvider with ChangeNotifier {
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      List<MissingAdjustmentModel> rawList = [];
-      List<String> shortageIds = [];
-      for (var hit in hits) {
-        final mapped = Map<String, dynamic>.from(hit as Map);
-
-        if (mapped['OTHER_PRODUCTS'] != null &&
-            mapped['OTHER_PRODUCTS'].isNotEmpty) {
-          rawList.add(
-            MissingAdjustmentModel.fromMap(mapped),
-          );
-
-          shortageIds.add(mapped['ID'].toString());
+      if (hits.isNotEmpty) {
+        List<MissingAdjustmentModel> rawList = [];
+        List<String> shortageIds = [];
+        for (var hit in hits) {
+          final mapped = Map<String, dynamic>.from(hit as Map);
+          if (mapped['OTHER_PRODUCTS'] != null && mapped['OTHER_PRODUCTS'].isNotEmpty) {
+            rawList.add(MissingAdjustmentModel.fromMap(mapped));
+            shortageIds.add(mapped['ID'].toString());
+          }
+        }
+        if (rawList.isNotEmpty) {
+          return _groupAndPaginateMissingAdjustments(rawList, shortageIds, page);
         }
       }
-      final uniqueShortageIds = shortageIds.toSet().toList();
-      missingAdjustmentDocCount = uniqueShortageIds.length;
-      missingAdjustmentTotalPages =
-          (missingAdjustmentDocCount / missingAdjustmentPageSize).ceil();
-      final startIndex = page * missingAdjustmentPageSize;
-      final endIndex =
-          ((page + 1) * missingAdjustmentPageSize).clamp(0, rawList.length);
-      final pageCustomerIds = uniqueShortageIds.sublist(
-          startIndex.clamp(0, uniqueShortageIds.length),
-          endIndex.clamp(0, uniqueShortageIds.length));
-
-      Map<String, List<MissingAdjustmentModel>> grouped = {};
-      for (var model in rawList) {
-        if (pageCustomerIds.contains(model.missingAdjustmentId)) {
-          grouped.putIfAbsent(model.missingAdjustmentId, () => []).add(model);
-        }
-      }
-      List<MissingAdjustmentModel> finalList = [];
-      int startingSerialNo = startIndex + 1; // continuous serial
-      grouped.forEach((customerId, coupons) {
-        for (int i = 0; i < coupons.length; i++) {
-          final model = coupons[i];
-          model.serialNo = startingSerialNo;
-          model.isFirstForMissingAdjust = i == 0;
-          finalList.add(model);
-        }
-        startingSerialNo++;
-      });
-      return finalList;
-
-      // return hits
-      //     .map((hit) {
-      //   final model = MissingAdjustmentModel.fromMap(Map<String, dynamic>.from(hit as Map));
-      //   model.serialNo = startingSerialNo++;
-      //   return model;
-      // })
-      //     .toList();
     } catch (e, st) {
       debugPrint("❌ Algolia MissingAdjustment search error: $e\n$st");
+    }
+
+    // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
+    // failed or returned 0 usable hits while queryText was set.
+    try {
+      debugPrint(
+          "🔍 Algolia returned 0 hits or failed. Querying Firestore SHORTAGE_OR_EXCESS directly...");
+      return _searchMissingAdjustmentsFirestore(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        productCategory: productCategory,
+        quantity: quantity,
+        staff: staff,
+        staffType: staffType,
+        status: status,
+        approvalStatus: approvalStatus,
+        fromDate: fromDate,
+        toDate: toDate,
+        page: page,
+      );
+    } catch (e, st) {
+      debugPrint("❌ Firestore fallback search error (MissingAdjustments): $e\n$st");
       return [];
     }
   }
+
+// ==================================================================
+// PATH B: queryText IS EMPTY — Firestore fetch (capped at 1000, mirroring
+// the Algolia hitsPerPage:1000 cap) + in-memory grouping/pagination.
+// Note: like the original, this is NOT true server-side cursor
+// pagination — it fetches a capped working set and paginates over
+// unique shortage IDs in memory, since Algolia's own implementation
+// did the same thing.
+// ==================================================================
+  Future<List<MissingAdjustmentModel>> _searchMissingAdjustmentsFirestore({
+    String? regionQuery,
+    String? routeQuery,
+    String? productCategory,
+    String? quantity,
+    String? staff,
+    String? staffType,
+    String? status,
+    String? approvalStatus,
+    DateTime? fromDate,
+    DateTime? toDate,
+    required int page,
+  }) async {
+    try {
+      debugPrint("🔍 No queryText — Firestore SHORTAGE_OR_EXCESS (capped fetch + grouping)...");
+
+      Query<Map<String, dynamic>> ref = db.collection("SHORTAGE_OR_EXCESS");
+
+      if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
+        ref = ref.where('REGION_NAME', isEqualTo: regionQuery);
+      }
+      if (routeQuery != null && routeQuery != "Route" && routeQuery.isNotEmpty) {
+        ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
+      }
+      if (staff != null && staff != "Staff Name" && staff.isNotEmpty) {
+        ref = ref.where('ADDED_BY_NAME', isEqualTo: staff);
+      }
+      if (staffType != null && staffType != 'Staff Type' && staffType.trim().isNotEmpty) {
+        ref = ref.where('ADDED_BY_TYPE', isEqualTo: staffType);
+      }
+      if (status != null && status.trim().isNotEmpty) {
+        ref = ref.where('APPROVAL_STATUS', isEqualTo: status);
+      }
+      if (fromDate != null && toDate != null) {
+        ref = ref
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
+            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+      }
+
+      final querySnapshot = await ref.limit(1000).get();
+
+      List<MissingAdjustmentModel> rawList = [];
+      List<String> shortageIds = [];
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+
+        if (data['OTHER_PRODUCTS'] == null) continue;
+        final otherProducts = data['OTHER_PRODUCTS'];
+        if (otherProducts is Map && otherProducts.isEmpty) continue;
+        if (otherProducts is List && otherProducts.isEmpty) continue;
+
+        if (!_missingAdjustmentMatchesLeftoverFilters(
+          data,
+          approvalStatus: approvalStatus,
+          productCategory: productCategory,
+          quantity: quantity,
+        )) continue;
+
+        rawList.add(MissingAdjustmentModel.fromMap(data));
+        shortageIds.add((data['ID'] ?? doc.id).toString());
+      }
+
+      return _groupAndPaginateMissingAdjustments(rawList, shortageIds, page);
+    } catch (e, st) {
+      debugPrint("❌ Firestore search error (MissingAdjustments, no queryText path): $e\n$st");
+      return [];
+    }
+  }
+  // Future<List<MissingAdjustmentModel>> searchAllMissingAdjustments({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? routeQuery,
+  //   String? productCategory,
+  //   String? quantity,
+  //   String? staff,
+  //   String? staffType,
+  //   String? status,
+  //   String? approvalStatus,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   int page = 0,
+  // }) async {
+  //   try {
+  //     List<String> filtersList = [];
+  //
+  //     if (approvalStatus != null) {
+  //       filtersList.add(approvalStatus);
+  //     }
+  //
+  //     final filterableFields = <String, dynamic>{
+  //       'REGION_NAME': (regionQuery != null && regionQuery != "Region")
+  //           ? regionQuery
+  //           : null,
+  //       'ROUTE_NUMBER':
+  //           (routeQuery != null && routeQuery != "Route") ? routeQuery : null,
+  //
+  //       'ADDED_BY_NAME': (staff != null && staff != "Staff Name") ? staff : null,
+  //
+  //       'ADDED_BY_TYPE':
+  //           (staffType == null ||
+  //                   staffType == 'Staff Type' ||
+  //                   staffType.trim().isEmpty)
+  //               ? null
+  //               : staffType,
+  //     };
+  //
+  //     if (fromDate != null && toDate != null) {
+  //       final from = fromDate.millisecondsSinceEpoch;
+  //       final to = toDate.millisecondsSinceEpoch;
+  //       filtersList.add('ADDED_DATE >= $from AND ADDED_DATE <= $to');
+  //     }
+  //
+  //     if (productCategory != null && productCategory.trim().isNotEmpty) {
+  //       filtersList.add('OTHER_PRODUCTS.productCategory:"$productCategory"');
+  //     }
+  //
+  //     if (status != null && status.trim().isNotEmpty) {
+  //       filtersList.add('APPROVAL_STATUS:"$status"');
+  //     }
+  //     if (quantity != null && quantity.trim().isNotEmpty) {
+  //       filtersList.add('OTHER_PRODUCTS.quantity:"$quantity"');
+  //     }
+  //
+  //     filterableFields.forEach((key, value) {
+  //       if (value != null && value.toString().trim().isNotEmpty) {
+  //         if (key == 'OTHER_PRODUCTS.quantity') {
+  //           filtersList.add('$key = $value');
+  //         } else {
+  //           filtersList.add('$key:"$value"');
+  //         }
+  //       }
+  //     });
+  //
+  //     final filters = filtersList.join(' AND ');
+  //
+  //     if (filters.isEmpty && (queryText == null || queryText.trim().isEmpty)) {
+  //       debugPrint(
+  //           "⚠️ No filters and no queryText — skipping Missing Adjustment Algolia request.");
+  //       return [];
+  //     }
+  //
+  //     debugPrint(
+  //         "📌 Final Filters sent to Missing Adjustment Algolia: $filters");
+  //
+  //     final searchParams = SearchForHits(
+  //       indexName: 'missing adjustment report search',
+  //       query: queryText?.trim() ?? "",
+  //       hitsPerPage:
+  //           1000, // fetch enough to calculate total customers with COUPON_DATA
+  //       page: 0,
+  //       filters: filters,
+  //     );
+  //
+  //     final response = await _missingAdjustmentClient.search(
+  //       searchMethodParams: SearchMethodParams(requests: [searchParams]),
+  //     );
+  //
+  //     final result = response.results.first;
+  //     final hits = result['hits'] as List;
+  //
+  //     List<MissingAdjustmentModel> rawList = [];
+  //     List<String> shortageIds = [];
+  //     for (var hit in hits) {
+  //       final mapped = Map<String, dynamic>.from(hit as Map);
+  //
+  //       if (mapped['OTHER_PRODUCTS'] != null &&
+  //           mapped['OTHER_PRODUCTS'].isNotEmpty) {
+  //         rawList.add(
+  //           MissingAdjustmentModel.fromMap(mapped),
+  //         );
+  //
+  //         shortageIds.add(mapped['ID'].toString());
+  //       }
+  //     }
+  //     final uniqueShortageIds = shortageIds.toSet().toList();
+  //     missingAdjustmentDocCount = uniqueShortageIds.length;
+  //     missingAdjustmentTotalPages =
+  //         (missingAdjustmentDocCount / missingAdjustmentPageSize).ceil();
+  //     final startIndex = page * missingAdjustmentPageSize;
+  //     final endIndex =
+  //         ((page + 1) * missingAdjustmentPageSize).clamp(0, rawList.length);
+  //     final pageCustomerIds = uniqueShortageIds.sublist(
+  //         startIndex.clamp(0, uniqueShortageIds.length),
+  //         endIndex.clamp(0, uniqueShortageIds.length));
+  //
+  //     Map<String, List<MissingAdjustmentModel>> grouped = {};
+  //     for (var model in rawList) {
+  //       if (pageCustomerIds.contains(model.missingAdjustmentId)) {
+  //         grouped.putIfAbsent(model.missingAdjustmentId, () => []).add(model);
+  //       }
+  //     }
+  //     List<MissingAdjustmentModel> finalList = [];
+  //     int startingSerialNo = startIndex + 1; // continuous serial
+  //     grouped.forEach((customerId, coupons) {
+  //       for (int i = 0; i < coupons.length; i++) {
+  //         final model = coupons[i];
+  //         model.serialNo = startingSerialNo;
+  //         model.isFirstForMissingAdjust = i == 0;
+  //         finalList.add(model);
+  //       }
+  //       startingSerialNo++;
+  //     });
+  //     return finalList;
+  //
+  //     // return hits
+  //     //     .map((hit) {
+  //     //   final model = MissingAdjustmentModel.fromMap(Map<String, dynamic>.from(hit as Map));
+  //     //   model.serialNo = startingSerialNo++;
+  //     //   return model;
+  //     // })
+  //     //     .toList();
+  //   } catch (e, st) {
+  //     debugPrint("❌ Algolia MissingAdjustment search error: $e\n$st");
+  //     return [];
+  //   }
+  // }
 
   void refreshMissingAdjustmentReport(AdminProvider adminPro) {
     _selectedRouteNoForReport = '';
@@ -434,75 +786,639 @@ class ReportsProvider with ChangeNotifier {
   TextEditingController couponCustomerSearchController =
       TextEditingController();
 
-  List<CouponCustomersModel> couponCustomerList = [];
   List<CouponCustomersModel> filterCouponCustomerList = [];
 
   String selectedCouponNameCustomerReport = 'Coupon Name';
 
   void setSelectedCouponNameCustomerReport(String name) {
     selectedCouponNameCustomerReport = name;
-    filterCouponCustomerListLocal();
-  }
-
-  void filterCouponCustomerListLocal() {
-    if (selectedCouponNameCustomerReport == 'Coupon Name') {
-      filterCouponCustomerList = List<CouponCustomersModel>.from(couponCustomerList);
-    } else {
-      filterCouponCustomerList = couponCustomerList.where((report) {
-        return report.couponName.trim().toLowerCase() ==
-            selectedCouponNameCustomerReport.trim().toLowerCase();
-      }).toList();
-    }
+    couponCustomerCurrentPageIndex = 0;
     notifyListeners();
   }
+// ---------------- SHARED HELPERS ----------------
 
-  List<String> get uniqueCouponNamesInCustomerReport {
-    Set<String> names = {'Coupon Name'};
-    for (var report in couponCustomerList) {
-      if (report.couponName.trim().isNotEmpty) {
-        names.add(report.couponName.trim());
-      }
-    }
-    return names.toList();
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _couponCustomerPageCursors = {};
+  String _lastCouponCustomerFilterSignature = '';
+
+  String _buildCouponCustomerFilterSignature({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategoryQuery,
+    String? serviceDayQuery,
+    String? staffType,
+    String? customerName,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? couponNameQuery,
+  }) {
+    return [
+      regionQuery,
+      routeQuery,
+      customerCategoryQuery,
+      serviceDayQuery,
+      staffType,
+      customerName,
+      fromDate?.toIso8601String(),
+      toDate?.toIso8601String(),
+      couponNameQuery,
+    ].join('|');
   }
 
-  void _processFetchedDataForCouponCustomers(
-      List<CouponCustomersModel> results) {
-    final Map<String, List<CouponCustomersModel>> customerMap = {};
+  bool _hasAnyCouponCustomerFilter({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategoryQuery,
+    String? serviceDayQuery,
+    String? staffType,
+    String? customerName,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? couponNameQuery,
+  }) {
+    return [
+      (regionQuery != null && regionQuery.isNotEmpty && regionQuery != "Region" && regionQuery != "All")
+          ? regionQuery
+          : null,
+      (routeQuery != null && routeQuery.isNotEmpty && routeQuery != "Route" && routeQuery != "All")
+          ? routeQuery
+          : null,
+      (customerCategoryQuery != null &&
+          customerCategoryQuery.isNotEmpty &&
+          customerCategoryQuery != "Customer Type" &&
+          customerCategoryQuery != "All")
+          ? customerCategoryQuery
+          : null,
+      (serviceDayQuery != null &&
+          serviceDayQuery.isNotEmpty &&
+          serviceDayQuery != "Service Day" &&
+          serviceDayQuery != "All")
+          ? serviceDayQuery
+          : null,
+      (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All")
+          ? staffType
+          : null,
+      (customerName != null && customerName.isNotEmpty) ? customerName : null,
+      fromDate,
+      toDate,
+      (couponNameQuery != null && couponNameQuery != "Coupon Name" && couponNameQuery.isNotEmpty)
+          ? couponNameQuery
+          : null,
+    ].any((e) => e != null);
+  }
 
-    // 1️⃣ Group by customerId
-    for (final model in results) {
-      customerMap.putIfAbsent(model.customerId, () => []);
-      customerMap[model.customerId]!.add(model);
+  /// Expands a single BILLS document's COUPON_DATA array into individual
+  /// CouponCustomersModel entries, applying the in-memory coupon-name filter.
+  List<CouponCustomersModel> _expandBillDocToCouponModels(
+      Map<String, dynamic> mapped,
+      String? couponNameQuery,
+      ) {
+    final List<CouponCustomersModel> result = [];
+    if (mapped['COUPON_DATA'] != null && mapped['COUPON_DATA'].isNotEmpty) {
+      final models = CouponCustomersModel.fromMap(mapped);
+      for (var model in models) {
+        if (couponNameQuery != null && couponNameQuery != 'Coupon Name' && couponNameQuery.isNotEmpty) {
+          if (model.couponName.trim().toLowerCase() != couponNameQuery.trim().toLowerCase()) {
+            continue;
+          }
+        }
+        result.add(model);
+      }
+    }
+    return result;
+  }
+
+  /// Sorts by addedDate desc, groups by customer to set isFirstForCustomer /
+  /// totalCouponBooks / serialNo, matching original in-memory logic.
+  List<CouponCustomersModel> _finalizeCouponCustomerList(
+      List<CouponCustomersModel> rawList,
+      int page,
+      ) {
+    rawList.sort((a, b) => b.addedDate.compareTo(a.addedDate));
+
+    Map<String, List<CouponCustomersModel>> grouped = {};
+    for (var model in rawList) {
+      grouped.putIfAbsent(model.customerId, () => []).add(model);
     }
 
-    int serial = 1;
-    final List<CouponCustomersModel> processedList = [];
+    List<CouponCustomersModel> finalList = [];
+    int startingSerialNo = page * couponCustomerPageSize + 1;
 
-    // 2️⃣ Process grouped customers
-    customerMap.forEach((customerId, models) {
-      final int totalCoupons = models.length;
-
-      for (int i = 0; i < models.length; i++) {
-        final model = models[i];
-
+    grouped.forEach((customerId, coupons) {
+      final int totalCoupons = coupons.length;
+      for (int i = 0; i < coupons.length; i++) {
+        final model = coupons[i];
+        model.serialNo = startingSerialNo;
         model.isFirstForCustomer = i == 0;
-
-        if (i == 0) {
-          model.serialNo = serial++;
-          model.totalCouponBooks = totalCoupons;
-        } else {
-          model.totalCouponBooks = 0;
-        }
-
-        processedList.add(model);
+        model.totalCouponBooks = i == 0 ? totalCoupons : 0;
+        finalList.add(model);
       }
+      startingSerialNo++;
     });
 
-    // 3️⃣ Assign to provider lists
-    couponCustomerList = processedList;
-    filterCouponCustomerListLocal();
+    return finalList;
   }
+
+// ==================================================================
+// DISPATCHER
+// ==================================================================
+  Future<List<CouponCustomersModel>> searchCouponCustomers({
+    required int page,
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategoryQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? customerName,
+  }) async {
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      return _searchCouponCustomersWithAlgolia(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerCategoryQuery: customerCategoryQuery,
+        serviceDayQuery: serviceDayQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+        customerName: customerName,
+        page: page,
+      );
+    }
+
+    return _searchCouponCustomersFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerCategoryQuery: customerCategoryQuery,
+      serviceDayQuery: serviceDayQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      customerName: customerName,
+      page: page,
+    );
+  }
+
+// ==================================================================
+// PATH A: queryText IS PROVIDED — Algolia (unchanged logic). On failure
+// or 0 hits, falls back to Path B (structured filters + cursor
+// pagination), queryText dropped.
+// ==================================================================
+  Future<List<CouponCustomersModel>> _searchCouponCustomersWithAlgolia({
+    required String queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategoryQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? customerName,
+    required int page,
+  }) async {
+    try {
+      final couponNameQuery = selectedCouponNameCustomerReport;
+      List<String> filtersList = [];
+
+      if (regionQuery != null && regionQuery.isNotEmpty && regionQuery != "Region" && regionQuery != "All") {
+        filtersList.add('REGION:"$regionQuery"');
+      }
+      if (routeQuery != null && routeQuery.isNotEmpty && routeQuery != "Route" && routeQuery != "All") {
+        filtersList.add('ROUTE_NUMBER:"$routeQuery"');
+      }
+      if (customerCategoryQuery != null &&
+          customerCategoryQuery.isNotEmpty &&
+          customerCategoryQuery != "Customer Type" &&
+          customerCategoryQuery != "All") {
+        filtersList.add('CUSTOMER_CATEGORY:"$customerCategoryQuery"');
+      }
+      if (serviceDayQuery != null &&
+          serviceDayQuery.isNotEmpty &&
+          serviceDayQuery != "Service Day" &&
+          serviceDayQuery != "All") {
+        filtersList.add('DELIVERY_DAY:"$serviceDayQuery"');
+      }
+      if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
+        filtersList.add('ADDED_ADMIN_TYPE:"$staffType"');
+      }
+      if (customerName != null && customerName.isNotEmpty) {
+        filtersList.add('CUSTOMER_NAME:"$customerName"');
+      }
+      if (fromDate != null && toDate != null) {
+        final fromMs = fromDate.millisecondsSinceEpoch;
+        final toMs = toDate.millisecondsSinceEpoch;
+        filtersList.add('ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs');
+      }
+      if (couponNameQuery != 'Coupon Name' && couponNameQuery.isNotEmpty) {
+        filtersList.add('COUPON_NAMES:"$couponNameQuery"');
+      }
+      filtersList.add('STATUS:"COMPLETED"');
+      filtersList.add('COUPON_COUNT > 0');
+
+      final filters = filtersList.join(' AND ');
+      debugPrint("📌 UI Algolia Filters: $filters, Page: $page");
+
+      final searchParams = SearchForHits(
+        indexName: 'bills filter',
+        query: queryText.trim(),
+        hitsPerPage: couponCustomerPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      final response = await _couponCustomerClient.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      if (hits.isNotEmpty) {
+        couponCustomerDocCount = result['nbHits'] ?? hits.length;
+        couponCustomerTotalPages = result['nbPages'] ?? 1;
+        couponCustomerCurrentPageIndex = result['page'] ?? 0;
+
+        List<CouponCustomersModel> rawList = [];
+        for (var hit in hits) {
+          final mapped = Map<String, dynamic>.from(hit as Map);
+          rawList.addAll(_expandBillDocToCouponModels(mapped, couponNameQuery));
+        }
+
+        return _finalizeCouponCustomerList(rawList, page);
+      }
+    } catch (e, st) {
+      debugPrint("❌ Algolia coupon customers search error: $e\n$st");
+    }
+
+    // FALLBACK — Algolia failed or returned 0 hits. Delegate to Path B
+    // (structured filters + cursor pagination). queryText is intentionally
+    // dropped: Algolia already tried the text search and came up empty.
+    debugPrint("🔍 Algolia returned 0 hits or failed. Falling back to structured-filter Firestore search (queryText ignored)...");
+    return _searchCouponCustomersFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerCategoryQuery: customerCategoryQuery,
+      serviceDayQuery: serviceDayQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      customerName: customerName,
+      page: page,
+    );
+  }
+
+// ==================================================================
+// PATH B: queryText IS EMPTY (or Algolia fallback) — cursor-based
+// Firestore pagination against BILLS. STATUS + COUPON_COUNT are always
+// applied as mandatory filters (mirrors CALL_TYPE whereIn in complaints).
+// ==================================================================
+  Query<Map<String, dynamic>> _buildCouponCustomerBaseQuery({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategoryQuery,
+    String? serviceDayQuery,
+    String? staffType,
+    String? customerName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    Query<Map<String, dynamic>> ref = db.collection("BILLS");
+
+    ref = ref.where('STATUS', isEqualTo: 'COMPLETED');
+    ref = ref.where('COUPON_COUNT', isGreaterThan: 0);
+
+    if (regionQuery != null && regionQuery.isNotEmpty && regionQuery != "Region" && regionQuery != "All") {
+      ref = ref.where('REGION', isEqualTo: regionQuery);
+    }
+    if (routeQuery != null && routeQuery.isNotEmpty && routeQuery != "Route" && routeQuery != "All") {
+      ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
+    }
+    if (customerCategoryQuery != null &&
+        customerCategoryQuery.isNotEmpty &&
+        customerCategoryQuery != "Customer Type" &&
+        customerCategoryQuery != "All") {
+      ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerCategoryQuery);
+    }
+    if (serviceDayQuery != null &&
+        serviceDayQuery.isNotEmpty &&
+        serviceDayQuery != "Service Day" &&
+        serviceDayQuery != "All") {
+      ref = ref.where('DELIVERY_DAY', isEqualTo: serviceDayQuery);
+    }
+    if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
+      ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
+    }
+    if (customerName != null && customerName.isNotEmpty) {
+      ref = ref.where('CUSTOMER_NAME', isEqualTo: customerName);
+    }
+    if (fromDate != null && toDate != null) {
+      ref = ref
+          .where('ADDED_BY_DATE_MILLIS', isGreaterThanOrEqualTo: fromDate.millisecondsSinceEpoch)
+          .where('ADDED_BY_DATE_MILLIS', isLessThanOrEqualTo: toDate.millisecondsSinceEpoch);
+    }
+
+    final couponNameQuery = selectedCouponNameCustomerReport;
+    if (couponNameQuery != 'Coupon Name' && couponNameQuery.isNotEmpty) {
+      ref = ref.where('COUPON_NAMES', arrayContains: couponNameQuery);
+    }
+
+    return ref.orderBy('ADDED_BY_DATE_MILLIS', descending: true);
+  }
+
+  Future<List<CouponCustomersModel>> _searchCouponCustomersFirestoreCursorPaginated({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategoryQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? customerName,
+    required int page,
+  }) async {
+    final couponNameQuery = selectedCouponNameCustomerReport;
+
+    // Preserve original behavior: no active filter -> skip entirely.
+    final hasFilters = _hasAnyCouponCustomerFilter(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerCategoryQuery: customerCategoryQuery,
+      serviceDayQuery: serviceDayQuery,
+      staffType: staffType,
+      customerName: customerName,
+      fromDate: fromDate,
+      toDate: toDate,
+      couponNameQuery: couponNameQuery,
+    );
+    if (!hasFilters) {
+      debugPrint("⚠️ No filters and no queryText — skipping CouponCustomer Firestore request.");
+      return [];
+    }
+
+    try {
+      debugPrint("🔍 Firestore BILLS (coupon customers) with cursor pagination...");
+
+      final finalHitsPerPage = couponCustomerPageSize;
+
+      final signature = _buildCouponCustomerFilterSignature(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerCategoryQuery: customerCategoryQuery,
+        serviceDayQuery: serviceDayQuery,
+        staffType: staffType,
+        customerName: customerName,
+        fromDate: fromDate,
+        toDate: toDate,
+        couponNameQuery: couponNameQuery,
+      );
+
+      if (signature != _lastCouponCustomerFilterSignature) {
+        _couponCustomerPageCursors.clear();
+        _lastCouponCustomerFilterSignature = signature;
+      }
+
+      int startPage = 0;
+      DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
+      for (int p = page-1; p >= 0; p--) {
+        if (_couponCustomerPageCursors.containsKey(p)) {
+          startPage = p + 1;
+          startAfterDoc = _couponCustomerPageCursors[p];
+          break;
+        }
+      }
+
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> targetPageDocs = [];
+      bool ranOutOfData = false;
+
+      for (int p = startPage; p <= page; p++) {
+        Query<Map<String, dynamic>> pageQuery = _buildCouponCustomerBaseQuery(
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          customerCategoryQuery: customerCategoryQuery,
+          serviceDayQuery: serviceDayQuery,
+          staffType: staffType,
+          customerName: customerName,
+          fromDate: fromDate,
+          toDate: toDate,
+        ).limit(finalHitsPerPage);
+
+        if (startAfterDoc != null) {
+          pageQuery = pageQuery.startAfterDocument(startAfterDoc);
+        }
+
+        final snapshot = await pageQuery.get();
+
+        if (snapshot.docs.isEmpty) {
+          ranOutOfData = true;
+          break;
+        }
+
+        _couponCustomerPageCursors[p] = snapshot.docs.last;
+        startAfterDoc = snapshot.docs.last;
+
+        if (p == page) {
+          targetPageDocs = snapshot.docs;
+        }
+      }
+
+      couponCustomerCurrentPageIndex = page;
+
+      if (ranOutOfData && targetPageDocs.isEmpty) {
+        debugPrint("🔍 Requested Coupon Customer page $page is beyond available data.");
+        return [];
+      }
+
+      final countSnapshot = await _buildCouponCustomerBaseQuery(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerCategoryQuery: customerCategoryQuery,
+        serviceDayQuery: serviceDayQuery,
+        staffType: staffType,
+        customerName: customerName,
+        fromDate: fromDate,
+        toDate: toDate,
+      ).count().get();
+      couponCustomerDocCount = countSnapshot.count ?? 0;
+      couponCustomerTotalPages = (couponCustomerDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+
+      // Expand each bill doc's COUPON_DATA array, apply in-memory coupon-name
+      // filter, then sort + group for serialNo / isFirstForCustomer / totalCouponBooks.
+      List<CouponCustomersModel> rawList = [];
+      for (var doc in targetPageDocs) {
+        rawList.addAll(_expandBillDocToCouponModels(doc.data(), couponNameQuery));
+      }
+
+      return _finalizeCouponCustomerList(rawList, page);
+    } catch (e, st) {
+      debugPrint("❌ Firestore cursor pagination error (CouponCustomers): $e\n$st");
+      return [];
+    }
+  }
+
+  /// Call on "Clear filters" so stale cursors don't leak across filter sets.
+  void resetCouponCustomerPaginationCursors() {
+    _couponCustomerPageCursors.clear();
+    _lastCouponCustomerFilterSignature = '';
+    couponCustomerCurrentPageIndex = 0;
+  }
+//   Future<List<CouponCustomersModel>> searchCouponCustomers({
+//     required int page,
+//     String? queryText,
+//     String? regionQuery,
+//     String? routeQuery,
+//     String? customerCategoryQuery,
+//     String? serviceDayQuery,
+//     DateTime? fromDate,
+//     DateTime? toDate,
+//     String? staffType,
+//     String? customerName,
+//   }) async {
+//     try {
+//       final couponNameQuery = selectedCouponNameCustomerReport;
+//       List<String> filtersList = [];
+//
+//       // Region filter
+//       if (regionQuery != null &&
+//           regionQuery.isNotEmpty &&
+//           regionQuery != "Region" &&
+//           regionQuery != "All") {
+//         filtersList.add('REGION:"$regionQuery"');
+//       }
+//
+//       // Route filter
+//       if (routeQuery != null &&
+//           routeQuery.isNotEmpty &&
+//           routeQuery != "Route" &&
+//           routeQuery != "All") {
+//         filtersList.add('ROUTE_NUMBER:"$routeQuery"');
+//       }
+//
+//       // Customer category filter
+//       if (customerCategoryQuery != null &&
+//           customerCategoryQuery.isNotEmpty &&
+//           customerCategoryQuery != "Customer Type" &&
+//           customerCategoryQuery != "All") {
+//         filtersList.add('CUSTOMER_CATEGORY:"$customerCategoryQuery"');
+//       }
+//
+//       // Delivery day filter
+//       if (serviceDayQuery != null &&
+//           serviceDayQuery.isNotEmpty &&
+//           serviceDayQuery != "Service Day" &&
+//           serviceDayQuery != "All") {
+//         filtersList.add('DELIVERY_DAY:"$serviceDayQuery"');
+//       }
+//
+//       // Staff Type filter
+//       if (staffType != null &&
+//           staffType.isNotEmpty &&
+//           staffType != "Staff Type" &&
+//           staffType != "All") {
+//         filtersList.add('ADDED_ADMIN_TYPE:"$staffType"');
+//       }
+//
+//       // Customer Name filter
+//       if (customerName != null &&
+//           customerName.isNotEmpty) {
+//         filtersList.add('CUSTOMER_NAME:"$customerName"');
+//       }
+//
+//       // Date range filter
+//       if (fromDate != null && toDate != null) {
+//         final fromMs = fromDate.millisecondsSinceEpoch;
+//         final toMs = toDate.millisecondsSinceEpoch;
+//         filtersList.add(
+//             'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs');
+//       }
+// // Apply in-memory coupon name filter if set
+//       if (couponNameQuery != 'Coupon Name' && couponNameQuery.isNotEmpty) {
+//         filtersList.add('COUPON_NAMES:"$couponNameQuery"');
+//       }
+//       // Ensure we only retrieve completed bills that have coupon data
+//       filtersList.add('STATUS:"COMPLETED"');
+//       filtersList.add('COUPON_COUNT > 0');
+//
+//       final filters = filtersList.join(' AND ');
+//       debugPrint("📌 UI Algolia Filters: $filters, Page: $page");
+//
+//       final searchParams = SearchForHits(
+//         indexName: 'bills filter',
+//         query: queryText ?? "",
+//         hitsPerPage: couponCustomerPageSize,
+//         page: page,
+//         filters: filters,
+//       );
+//
+//       final response = await _couponCustomerClient.search(
+//         searchMethodParams: SearchMethodParams(
+//           requests: [searchParams],
+//         ),
+//       );
+//
+//       final result = response.results.first;
+//       final hits = result['hits'] as List;
+//
+//       // Extract totals from Algolia response
+//       couponCustomerDocCount = result['nbHits'] ?? hits.length;
+//       couponCustomerTotalPages = result['nbPages'] ?? 1;
+//
+//       List<CouponCustomersModel> rawList = [];
+//       for (var hit in hits) {
+//         final mapped = Map<String, dynamic>.from(hit as Map);
+//         if (mapped['COUPON_DATA'] != null && mapped['COUPON_DATA'].isNotEmpty) {
+//           final models = CouponCustomersModel.fromMap(mapped);
+//           for (var model in models) {
+//             // Apply in-memory coupon name filter if set
+//             if (couponNameQuery != 'Coupon Name' &&
+//                 couponNameQuery.isNotEmpty) {
+//               if (model.couponName.trim().toLowerCase() !=
+//                   couponNameQuery.trim().toLowerCase()) {
+//                 continue;
+//               }
+//             }
+//             rawList.add(model);
+//           }
+//         }
+//       }
+//
+//       // Sort by addedDate descending
+//       rawList.sort((a, b) => b.addedDate.compareTo(a.addedDate));
+//
+//       // Group by customer to set display helpers (isFirstForCustomer, totalCouponBooks, serialNo)
+//       Map<String, List<CouponCustomersModel>> grouped = {};
+//       for (var model in rawList) {
+//         grouped.putIfAbsent(model.customerId, () => []).add(model);
+//       }
+//
+//       List<CouponCustomersModel> finalList = [];
+//       int startingSerialNo = page * couponCustomerPageSize + 1;
+//
+//       grouped.forEach((customerId, coupons) {
+//         final int totalCoupons = coupons.length;
+//         for (int i = 0; i < coupons.length; i++) {
+//           final model = coupons[i];
+//           model.serialNo = startingSerialNo;
+//           model.isFirstForCustomer = i == 0;
+//           if (i == 0) {
+//             model.totalCouponBooks = totalCoupons;
+//           } else {
+//             model.totalCouponBooks = 0;
+//           }
+//           finalList.add(model);
+//         }
+//         startingSerialNo++;
+//       });
+//
+//       return finalList;
+//     } catch (e, st) {
+//       debugPrint("❌ Error in searchCouponCustomers: $e\n$st");
+//       return [];
+//     }
+//   }
 
   bool hasCouponCustomerActiveFilters({
     String? queryText,
@@ -512,22 +1428,27 @@ class ReportsProvider with ChangeNotifier {
     String? serviceDayQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
+    String? customerName,
   }) {
     return [
-      queryText,
-      regionQuery,
-      routeQuery,
-      customerCategoryQuery,
-      serviceDayQuery,
-    ].any(
+          queryText,
+          regionQuery,
+          routeQuery,
+          customerCategoryQuery,
+          serviceDayQuery,
+          staffType,
+          customerName,
+        ].any(
           (e) =>
-      e != null &&
-          e.toString().trim().isNotEmpty &&
-          e.toString() != "Region" &&
-          e.toString() != "Route" &&
-          e.toString() != "Customer Type" &&
-          e.toString() != "Service Day",
-    ) ||
+              e != null &&
+              e.toString().trim().isNotEmpty &&
+              e.toString() != "Region" &&
+              e.toString() != "Route" &&
+              e.toString() != "Customer Type" &&
+              e.toString() != "Service Day" &&
+              e.toString() != "Staff Type",
+        ) ||
         (fromDate != null && toDate != null);
   }
 
@@ -539,8 +1460,9 @@ class ReportsProvider with ChangeNotifier {
     String? serviceDayQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
+    String? customerName,
   }) async {
-    print("hdfsbvjkwhfbv ");
     isLoadingCouponCustomer = true;
     notifyListeners();
 
@@ -553,11 +1475,12 @@ class ReportsProvider with ChangeNotifier {
         serviceDayQuery: serviceDayQuery,
         fromDate: fromDate,
         toDate: toDate,
+        staffType: staffType,
+        customerName: customerName,
       );
 
       if (!hasFilters) {
         isUsingCouponCustomerAlgolia = false;
-        couponCustomerList.clear();
         filterCouponCustomerList.clear();
         couponCustomerCurrentPageIndex = 0;
         couponCustomerTotalPages = 0;
@@ -566,7 +1489,8 @@ class ReportsProvider with ChangeNotifier {
         isUsingCouponCustomerAlgolia = true;
         couponCustomerCurrentPageIndex = 0;
 
-        final results = await searchAllCouponCustomers(
+        final results = await searchCouponCustomers(
+          page: 0,
           queryText: queryText,
           regionQuery: regionQuery,
           routeQuery: routeQuery,
@@ -574,10 +1498,11 @@ class ReportsProvider with ChangeNotifier {
           serviceDayQuery: serviceDayQuery,
           fromDate: fromDate,
           toDate: toDate,
-          page: 0,
+          staffType: staffType,
+          customerName: customerName,
         );
 
-        _processFetchedDataForCouponCustomers(results);
+        filterCouponCustomerList = results;
       }
     } finally {
       isLoadingCouponCustomer = false;
@@ -586,42 +1511,7 @@ class ReportsProvider with ChangeNotifier {
   }
 
   Future<void> fetchCouponCustomerAtPage(
-      int pageIndex, {
-        String? queryText,
-        String? regionQuery,
-        String? routeQuery,
-        String? customerCategoryQuery,
-        String? serviceDayQuery,
-        DateTime? fromDate,
-        DateTime? toDate,
-      }) async {
-    if (!isUsingCouponCustomerAlgolia) return;
-    if (pageIndex < 0 || pageIndex >= couponCustomerTotalPages) return;
-
-    isLoadingCouponCustomer = true;
-    notifyListeners();
-
-    try {
-      final results = await searchAllCouponCustomers(
-        queryText: queryText,
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        customerCategoryQuery: customerCategoryQuery,
-        serviceDayQuery: serviceDayQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-        page: pageIndex,
-      );
-
-      couponCustomerCurrentPageIndex = pageIndex;
-      _processFetchedDataForCouponCustomers(results);
-    } finally {
-      isLoadingCouponCustomer = false;
-      notifyListeners();
-    }
-  }
-
-  Future<List<CouponCustomersModel>> searchAllCouponCustomers({
+    int pageIndex, {
     String? queryText,
     String? regionQuery,
     String? routeQuery,
@@ -629,153 +1519,37 @@ class ReportsProvider with ChangeNotifier {
     String? serviceDayQuery,
     DateTime? fromDate,
     DateTime? toDate,
-    int page = 0,
+    String? staffType,
+    String? customerName,
   }) async {
+    if (!isUsingCouponCustomerAlgolia) return;
+    if (pageIndex < 0 || pageIndex >= couponCustomerTotalPages) return;
+
+    isLoadingCouponCustomer = true;
+    notifyListeners();
+
     try {
-      List<String> filtersList = [];
-
-      // REGION FILTER
-      if (regionQuery != null &&
-          regionQuery != "Region" &&
-          regionQuery.isNotEmpty) {
-        filtersList.add('REGION:"$regionQuery"');
-      }
-
-      // ROUTE FILTER
-      if (routeQuery != null &&
-          routeQuery != "Route" &&
-          routeQuery.isNotEmpty) {
-        filtersList.add('ROUTE_NUMBER:"$routeQuery"');
-      }
-
-      // CUSTOMER CATEGORY FILTER
-      if (customerCategoryQuery != null &&
-          customerCategoryQuery.isNotEmpty &&
-          customerCategoryQuery != "Customer Type") {
-        filtersList.add(
-          'CUSTOMER_CATEGORY:"$customerCategoryQuery"',
-        );
-      }
-
-      // DELIVERY DAY FILTER
-      if (serviceDayQuery != null &&
-          serviceDayQuery.isNotEmpty &&
-          serviceDayQuery != "Service Day") {
-        filtersList.add(
-          'DELIVERY_DAY:"$serviceDayQuery"',
-        );
-      }
-
-      // DATE FILTER
-      if (fromDate != null && toDate != null) {
-        final from = fromDate.millisecondsSinceEpoch;
-        final to = toDate.millisecondsSinceEpoch;
-
-        filtersList.add(
-          'ADDED_BY_DATE >= $from AND ADDED_BY_DATE <= $to',
-        );
-      }
-
-      final filters = filtersList.join(' AND ');
-
-      if (filters.isEmpty &&
-          (queryText == null || queryText.trim().isEmpty)) {
-        debugPrint(
-          "⚠️ No filters and no queryText — skipping Algolia request.",
-        );
-        return [];
-      }
-
-      final searchParams = SearchForHits(
-        indexName: 'bills filter',
-        query: queryText?.trim() ?? "",
-        hitsPerPage: 1000,
-        page: 0,
-        filters: filters,
+      final results = await searchCouponCustomers(
+        page: pageIndex,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerCategoryQuery: customerCategoryQuery,
+        serviceDayQuery: serviceDayQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+        customerName: customerName,
       );
 
-      final response = await _couponCustomerClient.search(
-        searchMethodParams: SearchMethodParams(
-          requests: [searchParams],
-        ),
-      );
-
-      final result = response.results.first;
-      final hits = result['hits'] as List;
-
-      List<CouponCustomersModel> rawList = [];
-      List<String> customerIdsWithCoupons = [];
-
-      for (var hit in hits) {
-        final mapped = Map<String, dynamic>.from(hit as Map);
-
-        if (mapped['COUPON_DATA'] != null &&
-            mapped['COUPON_DATA'].isNotEmpty) {
-          rawList.addAll(
-            CouponCustomersModel.fromMap(mapped),
-          );
-
-          customerIdsWithCoupons.add(
-            mapped['CUSTOMER_ID'].toString(),
-          );
-        }
-      }
-
-      // UNIQUE CUSTOMER COUNT
-      final uniqueCustomerIds =
-      customerIdsWithCoupons.toSet().toList();
-
-      couponCustomerDocCount = uniqueCustomerIds.length;
-
-      couponCustomerTotalPages =
-          (couponCustomerDocCount / couponCustomerPageSize)
-              .ceil();
-
-      // PAGE-WISE CUSTOMER IDS
-      final startIndex = page * couponCustomerPageSize;
-
-      final endIndex = ((page + 1) * couponCustomerPageSize)
-          .clamp(0, uniqueCustomerIds.length);
-
-      final pageCustomerIds = uniqueCustomerIds.sublist(
-        startIndex.clamp(0, uniqueCustomerIds.length),
-        endIndex,
-      );
-
-      // GROUP BY CUSTOMER
-      Map<String, List<CouponCustomersModel>> grouped = {};
-
-      for (var model in rawList) {
-        if (pageCustomerIds.contains(model.customerId)) {
-          grouped.putIfAbsent(
-            model.customerId,
-                () => [],
-          ).add(model);
-        }
-      }
-
-      // SERIAL NUMBER
-      List<CouponCustomersModel> finalList = [];
-      int startingSerialNo = startIndex + 1;
-
-      grouped.forEach((customerId, coupons) {
-        for (int i = 0; i < coupons.length; i++) {
-          final model = coupons[i];
-          model.serialNo = startingSerialNo;
-          model.isFirstForCustomer = i == 0;
-          finalList.add(model);
-        }
-        startingSerialNo++;
-      });
-
-      return finalList;
-    } catch (e, st) {
-      debugPrint(
-        "❌ Algolia searchAllCouponCustomers error: $e\n$st",
-      );
-      return [];
+      couponCustomerCurrentPageIndex = pageIndex;
+      filterCouponCustomerList = results;
+    } finally {
+      isLoadingCouponCustomer = false;
+      notifyListeners();
     }
   }
+
   void refreshCouponCustomerReport(AdminProvider adminPro) {
     _selectedRouteNoForReport = '';
     selectedMissingAdjustFilter = '';
@@ -787,7 +1561,6 @@ class ReportsProvider with ChangeNotifier {
     selectedCouponCustomerReport = 'Customer Type';
     couponCustomerSearchController.clear();
     filterCouponCustomerList.clear();
-    couponCustomerList.clear();
     couponCustomerCurrentPageIndex = 0;
     couponCustomerTotalPages = 0;
     couponCustomerDocCount = 0;
@@ -806,7 +1579,6 @@ class ReportsProvider with ChangeNotifier {
     toDate = null;
     couponCustomerSearchController.clear();
     filterCouponCustomerList.clear();
-    couponCustomerList.clear();
     couponCustomerCurrentPageIndex = 0;
     couponCustomerTotalPages = 0;
     couponCustomerDocCount = 0;
@@ -816,22 +1588,325 @@ class ReportsProvider with ChangeNotifier {
   }
 
   bool _isDownloadingCustomerCsv = false;
+  bool get isDownloadingCustomerCsv => _isDownloadingCustomerCsv;
 
-  Future<void> downloadFilteredCustomerConsumptionAsCsvWeb(
-      List<CouponCustomersModel> filterCouponCustomerList,
-      ) async {
+  /// Fetches all coupon customer data from Algolia using batch pagination
+  /// while preserving all active filters (region, route, customer category, service day, date range, search query).
+  Future<List<CouponCustomersModel>> fetchAllCouponCustomersDataForExport({
+    required String regionQuery,
+    required DateTime? fromDate,
+    required DateTime? toDate,
+    String? staffType,
+    String? customerName,
+  }) async {
+    print("🚀 fetchAllCouponCustomersDataForExport started (Algolia version)");
+
+    final routeQuery = selectedRouteNoForReport;
+    final customerCategory = selectedCouponCustomerReport;
+    final serviceDayQuery = selectedCouponCustomerForReport;
+    final queryText = couponCustomerSearchController.text.trim();
+    final couponNameQuery = selectedCouponNameCustomerReport;
+
+    List<String> filtersList = [];
+
+    // Region filter
+    if (regionQuery.isNotEmpty &&
+        regionQuery != "Region" &&
+        regionQuery != "All") {
+      filtersList.add('REGION:"$regionQuery"');
+    }
+
+    // Route filter
+    if (routeQuery.isNotEmpty && routeQuery != "Route" && routeQuery != "All") {
+      filtersList.add('ROUTE_NUMBER:"$routeQuery"');
+    }
+
+    // Customer category filter
+    if (customerCategory.isNotEmpty &&
+        customerCategory != "Customer Type" &&
+        customerCategory != "All") {
+      filtersList.add('CUSTOMER_CATEGORY:"$customerCategory"');
+    }
+
+    // Delivery day filter
+    if (serviceDayQuery.isNotEmpty &&
+        serviceDayQuery != "Service Day" &&
+        serviceDayQuery != "All") {
+      filtersList.add('DELIVERY_DAY:"$serviceDayQuery"');
+    }
+
+    // Staff Type filter
+    if (staffType != null &&
+        staffType.isNotEmpty &&
+        staffType != "Staff Type" &&
+        staffType != "All") {
+      filtersList.add('ADDED_ADMIN_TYPE:"$staffType"');
+    }
+
+    // Customer Name filter
+    if (customerName != null &&
+        customerName.isNotEmpty) {
+      filtersList.add('CUSTOMER_NAME:"$customerName"');
+    }
+
+    // Date range filter
+    if (fromDate != null && toDate != null) {
+      final fromMs = fromDate.millisecondsSinceEpoch;
+      final toMs = toDate.millisecondsSinceEpoch;
+      filtersList.add(
+          'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs');
+    }
+
+    // Ensure we only retrieve completed bills that have coupon data
+    filtersList.add('STATUS:"COMPLETED"');
+    filtersList.add('COUPON_COUNT > 0');
+
+    final filters = filtersList.join(' AND ');
+    print("📌 Export Algolia Filters: $filters");
+
+    List<CouponCustomersModel> rawList = [];
+    int page = 0;
+    bool hasMore = true;
+    const int hitsPerPage = 1000;
+
+    try {
+      while (hasMore) {
+        final searchParams = SearchForHits(
+          indexName: 'bills filter',
+          query: queryText,
+          hitsPerPage: hitsPerPage,
+          page: page,
+          filters: filters,
+        );
+
+        final response = await _couponCustomerClient.search(
+          searchMethodParams: SearchMethodParams(
+            requests: [searchParams],
+          ),
+        );
+
+        final result = response.results.first;
+        final hits = result['hits'] as List;
+
+        print("📥 Fetched Algolia page $page with ${hits.length} hits.");
+
+        for (var hit in hits) {
+          final mapped = Map<String, dynamic>.from(hit as Map);
+          if (mapped['COUPON_DATA'] != null &&
+              mapped['COUPON_DATA'].isNotEmpty) {
+            final models = CouponCustomersModel.fromMap(mapped);
+            for (var model in models) {
+              // Apply in-memory coupon name filter if set
+              if (couponNameQuery != 'Coupon Name' &&
+                  couponNameQuery.isNotEmpty) {
+                if (model.couponName.trim().toLowerCase() !=
+                    couponNameQuery.trim().toLowerCase()) {
+                  continue;
+                }
+              }
+              rawList.add(model);
+            }
+          }
+        }
+
+        if (hits.length < hitsPerPage) {
+          hasMore = false;
+        } else {
+          page++;
+        }
+      }
+
+      // Sort by addedDate descending
+      rawList.sort((a, b) => b.addedDate.compareTo(a.addedDate));
+
+      // Group by customer to set display helpers (isFirstForCustomer, totalCouponBooks, serialNo)
+      Map<String, List<CouponCustomersModel>> grouped = {};
+      for (var model in rawList) {
+        grouped.putIfAbsent(model.customerId, () => []).add(model);
+      }
+
+      List<CouponCustomersModel> finalList = [];
+      int startingSerialNo = 1;
+
+      grouped.forEach((customerId, coupons) {
+        final int totalCoupons = coupons.length;
+        for (int i = 0; i < coupons.length; i++) {
+          final model = coupons[i];
+          model.serialNo = startingSerialNo;
+          model.isFirstForCustomer = i == 0;
+          if (i == 0) {
+            model.totalCouponBooks = totalCoupons;
+          } else {
+            model.totalCouponBooks = 0;
+          }
+          finalList.add(model);
+        }
+        startingSerialNo++;
+      });
+
+      print(
+          "✅ fetchAllCouponCustomersDataForExport processed (Algolia). Total models: ${finalList.length}");
+      return finalList;
+    } catch (e, st) {
+      print("❌ Error in fetchAllCouponCustomersDataForExport: $e\n$st");
+      rethrow;
+    }
+  }
+  Future<void> downloadFilteredCustomerConsumptionAsCsvWebApi({
+    required String regionQuery,
+    required DateTime? fromDate,
+    required DateTime? toDate,
+    String? staffType,
+    String? customerName,
+  }) async {
     if (_isDownloadingCustomerCsv) {
       debugPrint('⏳ Download already in progress...');
       return;
     }
 
     _isDownloadingCustomerCsv = true;
+    notifyListeners();
 
     try {
       debugPrint("🔍 Excel Download started - ${DateTime.now()}");
 
+      final routeQuery = selectedRouteNoForReport;
+      final customerCategory = selectedCouponCustomerReport;
+      final serviceDayQuery = selectedCouponCustomerForReport;
+      final queryText = couponCustomerSearchController.text.trim();
+      final couponNameQuery = selectedCouponNameCustomerReport;
+
+      // ---------------- BUILD QUERY PARAMS ----------------
+      final Map<String, String> queryParams = {};
+
+      if (regionQuery.isNotEmpty && regionQuery != "Region" && regionQuery != "All") {
+        queryParams['regionQuery'] = regionQuery;
+      }
+
+      if (routeQuery.isNotEmpty && routeQuery != "Route" && routeQuery != "All") {
+        queryParams['routeQuery'] = routeQuery;
+      }
+
+      if (customerCategory.isNotEmpty &&
+          customerCategory != "Customer Type" &&
+          customerCategory != "All") {
+        queryParams['customerCategory'] = customerCategory;
+      }
+
+      if (serviceDayQuery.isNotEmpty &&
+          serviceDayQuery != "Service Day" &&
+          serviceDayQuery != "All") {
+        queryParams['serviceDayQuery'] = serviceDayQuery;
+      }
+
+      if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
+        queryParams['staffType'] = staffType;
+      }
+
+      if (customerName != null && customerName.isNotEmpty) {
+        queryParams['customerName'] = customerName;
+      }
+
+      if (couponNameQuery.isNotEmpty && couponNameQuery != "Coupon Name") {
+        queryParams['couponNameQuery'] = couponNameQuery;
+      }
+
+      if (queryText.isNotEmpty) {
+        queryParams['queryText'] = queryText;
+      }
+
+      if (fromDate != null && toDate != null) {
+        queryParams['fromDate'] = fromDate.toIso8601String();
+        queryParams['toDate'] = toDate.toIso8601String();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/coupon-customers/report/customer-consumption-report/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      debugPrint("📡 Calling API: $uri");
+
+      // ---------------- CALL API & DOWNLOAD FILE (WEB) ----------------
+      if (kIsWeb) {
+        final response = await http.get(uri);
+
+        if (response.statusCode != 200) {
+          debugPrint('❌ Excel download failed: ${response.statusCode} ${response.body}');
+          throw Exception('Failed to download report (${response.statusCode})');
+        }
+
+        final bytes = response.bodyBytes;
+
+        // Try to pull the filename the server suggested, else fall back
+        String fileName =
+            "customer_consumption_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+        final contentDisposition = response.headers['content-disposition'];
+        if (contentDisposition != null) {
+          final match = RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+          if (match != null && match.group(1) != null) {
+            fileName = match.group(1)!;
+          }
+        }
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        final anchor = html.AnchorElement(href: url)
+          ..style.display = 'none'
+          ..download = fileName;
+
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
+        html.Url.revokeObjectUrl(url);
+      }
+
+      debugPrint("✅ Excel Download completed");
+    } catch (e, st) {
+      debugPrint('❌ Error downloading Excel: $e\n$st');
+    } finally {
+      _isDownloadingCustomerCsv = false;
+      notifyListeners();
+    }
+  }
+  Future<void> downloadFilteredCustomerConsumptionAsCsvWeb({
+    required String regionQuery,
+    required DateTime? fromDate,
+    required DateTime? toDate,
+    String? staffType,
+    String? customerName,
+  }) async {
+    if (_isDownloadingCustomerCsv) {
+      debugPrint('⏳ Download already in progress...');
+      return;
+    }
+
+    _isDownloadingCustomerCsv = true;
+    notifyListeners();
+
+    try {
+      debugPrint("🔍 Excel Download started - ${DateTime.now()}");
+
+      final exportList = await fetchAllCouponCustomersDataForExport(
+        regionQuery: regionQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+        customerName: customerName,
+      );
+
       final excel = Excel.createExcel();
       final sheet = excel['Customer Consumption Report'];
+      excel.setDefaultSheet('Customer Consumption Report');
+
+      if (excel.tables.keys.contains('Sheet1')) {
+        try {
+          excel.delete('Sheet1');
+        } catch (e) {}
+      }
 
       /// Title
       sheet
@@ -841,12 +1916,12 @@ class ReportsProvider with ChangeNotifier {
       /// Date
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-          .value =
-      'Date: ${DateFormat('dd/MM/yyyy').format(DateTime.now())}';
+          .value = 'Date: ${DateFormat('dd/MM/yyyy').format(DateTime.now())}';
 
       /// Headers
       final headers = [
         "SL",
+        "Date",
         "Region",
         "Route",
         "Coupon Name",
@@ -880,66 +1955,70 @@ class ReportsProvider with ChangeNotifier {
       int row = 4;
       int serial = 1;
 
-      for (final customer in filterCouponCustomerList) {
+      for (final customer in exportList) {
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
             .value = serial.toString();
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-            .value = customer.regionName ?? '';
+            .value = DateFormat('dd/MM/yyyy').format(customer.addedDate);
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-            .value = customer.route ?? '';
+            .value = customer.regionName ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-            .value = customer.couponName ?? '';
+            .value = customer.route ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-            .value = customer.totalCouponBooks?.toString() ?? '';
+            .value = customer.couponName ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-            .value = customer.customerCategory ?? '';
+            .value = customer.totalCouponBooks?.toString() ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-            .value = customer.customerName ?? '';
+            .value = customer.customerCategory ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-            .value = customer.customerId ?? '';
+            .value = customer.customerName ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-            .value = customer.customerPhone ?? '';
+            .value = customer.customerId ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-            .value = customer.deliveryDay.join(', ');
+            .value = customer.customerPhone ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+            .value = customer.deliveryDay.join(', ');
+
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
             .value = customer.dsrBottles?.toString() ?? '';
 
         row++;
         serial++;
       }
 
-      /// Auto fit columns
+      /// Column Widths
       for (int i = 0; i < headers.length; i++) {
-        sheet.setColAutoFit(i);
+        sheet.setColWidth(i, 20);
       }
 
       /// Save Excel
-      final bytes = excel.save();
+      final bytes = excel.encode();
 
       if (kIsWeb && bytes != null) {
         final fileName =
-            "customer_consumption_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
+            "customer_consumption_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
 
         final blob = html.Blob(
           [bytes],
@@ -948,10 +2027,13 @@ class ReportsProvider with ChangeNotifier {
 
         final url = html.Url.createObjectUrlFromBlob(blob);
 
-        html.AnchorElement(href: url)
-          ..setAttribute("download", fileName)
-          ..click();
+        final anchor = html.AnchorElement(href: url)
+          ..style.display = 'none'
+          ..download = fileName;
 
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
         html.Url.revokeObjectUrl(url);
       }
 
@@ -960,6 +2042,7 @@ class ReportsProvider with ChangeNotifier {
       debugPrint('❌ Error generating Excel: $e\n$st');
     } finally {
       _isDownloadingCustomerCsv = false;
+      notifyListeners();
     }
   }
 
@@ -1355,7 +2438,7 @@ class ReportsProvider with ChangeNotifier {
 
     // 💾 Save and Download
     try {
-      final bytes = excel.save();
+      final bytes = excel.encode();
       if (kIsWeb && bytes != null) {
         final fileName =
             "missing_adjustment_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
@@ -1403,6 +2486,7 @@ class ReportsProvider with ChangeNotifier {
     String? staff,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
   }) {
     return [
       queryText,
@@ -1413,6 +2497,7 @@ class ReportsProvider with ChangeNotifier {
       deliveryDay,
       fromDate,
       toDate,
+      (staffType != null && staffType != 'Staff Type') ? staffType : null,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -1423,8 +2508,135 @@ class ReportsProvider with ChangeNotifier {
     }
   }
 
-  Future<List<LostAdjustmentCustomerReportModel>> searchLostAdjustment({
-    String? queryText,
+  // Future<List<LostAdjustmentCustomerReportModel>> searchLostAdjustment({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? customerTypeQuery,
+  //   String? routeNumber,
+  //   String? deliveryDay,
+  //   String? staff,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   String? staffType,
+  //   int page = 0,
+  // }) async {
+  //   try {
+  //     debugPrint('🔍 ===== searchLostAdjustment START =====');
+  //     final filterableFields = <String, dynamic?>{
+  //       'FROM': "LOST_ADJUSTMENT",
+  //       'CALLED_STATUS': "Completed",
+  //       'CALL_TYPE': "LostAdjustment",
+  //       'REGION': (regionQuery != null && regionQuery != "Region")
+  //           ? regionQuery
+  //           : null,
+  //       'CUSTOMER_CATEGORY':
+  //           (customerTypeQuery != null && customerTypeQuery != "Customer Type")
+  //               ? customerTypeQuery
+  //               : null,
+  //       'ROUTE': (routeNumber != null &&
+  //               routeNumber.trim().isNotEmpty &&
+  //               routeNumber != "Route")
+  //           ? routeNumber
+  //           : null,
+  //       'DELIVERY_DAY': (deliveryDay == null || deliveryDay == "Service Day")
+  //           ? null
+  //           : deliveryDay,
+  //       // Sales Executive or Sales Man merged logic
+  //       'CUSTOMER_NAME': (() {
+  //         if (staff != null && staff != "customer name" && staff.trim().isNotEmpty) {
+  //           return staff;
+  //         }
+  //         return null;
+  //       })(),
+  //       'ADDED_ADMIN_TYPE': (staffType == null ||
+  //               staffType == 'Staff Type' ||
+  //               staffType.trim().isEmpty)
+  //           ? null
+  //           : staffType,
+  //     };
+  //
+  //     List<String> filtersList = [];
+  //     filterableFields.forEach((key, value) {
+  //       if (value != null && value.trim().isNotEmpty) {
+  //         filtersList.add('$key:"$value"');
+  //       }
+  //     });
+  //     if (fromDate != null && toDate != null) {
+  //       final from = fromDate.millisecondsSinceEpoch;
+  //       final to = toDate.millisecondsSinceEpoch;
+  //       filtersList.add('CREATED_AT >= $from AND CREATED_AT <= $to');
+  //     }
+  //     final filters = filtersList.join(' AND ');
+  //
+  //     if (filters.isEmpty && (queryText == null || queryText.trim().isEmpty)) {
+  //       print(
+  //           "⚠️ No filters and no queryText — skipping Algolia shifted customers request.");
+  //       return [];
+  //     }
+  //
+  //     print("📌 Final Filters sent to shifted customers Algolia: $filters");
+  //     debugPrint(filters);
+  //
+  //     final params = SearchForHits(
+  //       indexName: 'shifted customer report search',
+  //       query: queryText?.trim() ?? '',
+  //       hitsPerPage: lostAdjustmentPageSize,
+  //       page: page,
+  //       filters: filters,
+  //     );
+  //
+  //     final response = await _lostAdjustmentClient.search(
+  //       searchMethodParams: SearchMethodParams(requests: [params]),
+  //     );
+  //
+  //     final result = response.results.first;
+  //     final hits = result['hits'] as List;
+  //
+  //     lostAdjustmentDocCount = result['nbHits'];
+  //     lostAdjustmentTotalPages = result['nbPages'];
+  //     lostAdjustmentCurrentPageIndex = result['page'];
+  //     // 🔥 FILTER ONLY DOCUMENTS THAT HAVE LOST_PRODUCTS_NOT_GIVEN MAP
+  //     final filteredHits = hits.where((hit) {
+  //       final map = Map<String, dynamic>.from(hit as Map);
+  //
+  //       if (!map.containsKey('LOST_PRODUCTS_NOT_GIVEN')) {
+  //         return false;
+  //       }
+  //
+  //       final lostMap = map['LOST_PRODUCTS_NOT_GIVEN'];
+  //
+  //       if (lostMap == null) return false;
+  //
+  //       if (lostMap is Map && lostMap.isEmpty) return false;
+  //
+  //       return true;
+  //     }).toList();
+  //
+  //     /// 🔥 Convert to Model
+  //     return filteredHits
+  //         .map((hit) => LostAdjustmentCustomerReportModel.fromMap(
+  //               Map<String, dynamic>.from(hit as Map),
+  //             ))
+  //         .toList();
+  //   } catch (e, st) {
+  //     print("❌ Algolia ShiftedCustomer search error: $e\n$st");
+  //     return [];
+  //   }
+  // }
+
+// ---------------- PUBLIC PAGINATION STATE (Lost Adjustment) ----------------
+// Read after calling searchLostAdjustment() to drive pagination UI.
+
+// ---------------- CURSOR CACHE (Path B only) ----------------
+// Maps page number -> the last RAW DocumentSnapshot consumed to produce
+// that page (i.e. after client-side LOST_PRODUCTS_NOT_GIVEN filtering has
+// already trimmed the returned list down to hitsPerPage items). Cleared
+// whenever the filter set changes, since a new filter set means a new
+// result ordering and old cursors are no longer valid.
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _lostAdjustmentPageCursors = {};
+  String _lastLostAdjustmentFilterSignature = '';
+
+  String _buildLostAdjustmentFilterSignature({
     String? regionQuery,
     String? customerTypeQuery,
     String? routeNumber,
@@ -1432,113 +2644,18 @@ class ReportsProvider with ChangeNotifier {
     String? staff,
     DateTime? fromDate,
     DateTime? toDate,
-    int page = 0,
-  }) async {
-    try {
-      debugPrint('🔍 ===== searchLostAdjustment START =====');
-      final filterableFields = <String, dynamic?>{
-        'FROM': "LOST_ADJUSTMENT",
-        'CALLED_STATUS': "Completed",
-        'CALL_TYPE': "LostAdjustment",
-        'REGION': (regionQuery != null && regionQuery != "Region")
-            ? regionQuery
-            : null,
-        'CUSTOMER_CATEGORY':
-            (customerTypeQuery != null && customerTypeQuery != "Customer Type")
-                ? customerTypeQuery
-                : null,
-        'ROUTE': (routeNumber != null &&
-                routeNumber.trim().isNotEmpty &&
-                routeNumber != "Route")
-            ? routeNumber
-            : null,
-        'DELIVERY_DAY': (deliveryDay == null || deliveryDay == "Service Day")
-            ? null
-            : deliveryDay,
-        // Sales Executive or Sales Man merged logic
-        'ADDED_BY_NAME': (() {
-          if (staff != null && staff != "Staff" && staff.trim().isNotEmpty) {
-            return staff;
-          }
-          return null;
-        })(),
-      };
-
-      List<String> filtersList = [];
-      filterableFields.forEach((key, value) {
-        if (value != null && value.trim().isNotEmpty) {
-          filtersList.add('$key:"$value"');
-        }
-      });
-      if (fromDate != null && toDate != null) {
-        final from = fromDate.millisecondsSinceEpoch;
-        final to = toDate.millisecondsSinceEpoch;
-        filtersList.add('CREATED_AT >= $from AND CREATED_AT <= $to');
-      }
-      final filters = filtersList.join(' AND ');
-
-      if (filters.isEmpty && (queryText == null || queryText.trim().isEmpty)) {
-        print(
-            "⚠️ No filters and no queryText — skipping Algolia shifted customers request.");
-        return [];
-      }
-
-      print("📌 Final Filters sent to shifted customers Algolia: $filters");
-      debugPrint(filters);
-
-      final params = SearchForHits(
-        indexName: 'shifted customer report search',
-        query: queryText?.trim() ?? '',
-        hitsPerPage: lostAdjustmentPageSize,
-        page: page,
-        filters: filters,
-      );
-
-      final response = await _lostAdjustmentClient.search(
-        searchMethodParams: SearchMethodParams(requests: [params]),
-      );
-
-      final result = response.results.first;
-      final hits = result['hits'] as List;
-
-      lostAdjustmentDocCount = result['nbHits'];
-      lostAdjustmentTotalPages = result['nbPages'];
-      lostAdjustmentCurrentPageIndex = result['page'];
-      // 🔥 FILTER ONLY DOCUMENTS THAT HAVE LOST_PRODUCTS_NOT_GIVEN MAP
-      final filteredHits = hits.where((hit) {
-        final map = Map<String, dynamic>.from(hit as Map);
-
-        if (!map.containsKey('LOST_PRODUCTS_NOT_GIVEN')) {
-          return false;
-        }
-
-        final lostMap = map['LOST_PRODUCTS_NOT_GIVEN'];
-
-        if (lostMap == null) return false;
-
-        if (lostMap is Map && lostMap.isEmpty) return false;
-
-        return true;
-      }).toList();
-
-      /// 🔥 Convert to Model
-      return filteredHits
-          .map((hit) => LostAdjustmentCustomerReportModel.fromMap(
-                Map<String, dynamic>.from(hit as Map),
-              ))
-          .toList();
-    } catch (e, st) {
-      print("❌ Algolia ShiftedCustomer search error: $e\n$st");
-      return [];
-    }
-  }
-
-  void _processFetchedDataForLostAdjustment(
-      List<LostAdjustmentCustomerReportModel> results) {
-    lostAdjustmentReportList = results;
-    filteredLostAdjustmentReportList =
-        List<LostAdjustmentCustomerReportModel>.from(results);
-    notifyListeners();
+    String? staffType,
+  }) {
+    return [
+      regionQuery,
+      customerTypeQuery,
+      routeNumber,
+      deliveryDay,
+      staff,
+      fromDate?.toIso8601String(),
+      toDate?.toIso8601String(),
+      staffType,
+    ].join('|');
   }
 
   Future<void> fetchInitialLostAdjustmentReport({
@@ -1550,6 +2667,7 @@ class ReportsProvider with ChangeNotifier {
     String? staff,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
   }) async {
     isLoadingLostAdjustment = true;
     notifyListeners();
@@ -1563,7 +2681,9 @@ class ReportsProvider with ChangeNotifier {
         routeNumber: routeNumber,
         fromDate: fromDate,
         toDate: toDate,
+        staffType: staffType,
       );
+
       if (!hasFilters) {
         isUsingLostAdjustmentAlgolia = false;
         lostAdjustmentReportList.clear();
@@ -1571,9 +2691,14 @@ class ReportsProvider with ChangeNotifier {
         lostAdjustmentCurrentPageIndex = 0;
         lostAdjustmentTotalPages = 0;
         lostAdjustmentDocCount = 0;
+        resetLostAdjustmentPaginationCursors();
       } else {
-        isUsingLostAdjustmentAlgolia = true;
+        // Whether we end up on Algolia or the Firestore cursor path is
+        // decided inside searchLostAdjustment() based on queryText.
+        isUsingLostAdjustmentAlgolia =
+            queryText != null && queryText.trim().isNotEmpty;
         lostAdjustmentCurrentPageIndex = 0;
+
         final results = await searchLostAdjustment(
           staff: staff,
           deliveryDay: deliveryDay,
@@ -1583,6 +2708,7 @@ class ReportsProvider with ChangeNotifier {
           routeNumber: routeNumber,
           fromDate: fromDate,
           toDate: toDate,
+          staffType: staffType,
           page: 0,
         );
         assignLostSerialNumbers(results,
@@ -1595,6 +2721,464 @@ class ReportsProvider with ChangeNotifier {
     }
   }
 
+// ==================================================================
+// DISPATCHER — mirrors searchCancelledDsr(): queryText present -> Algolia
+// (with Firestore in-memory fallback); queryText empty -> Firestore
+// cursor-based pagination against CUSTOMER_CARE_LOGS.
+// ==================================================================
+  Future<List<LostAdjustmentCustomerReportModel>> searchLostAdjustment({
+    String? queryText,
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? deliveryDay,
+    String? staff,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    int page = 0,
+    int? hitsPerPage,
+  }) async {
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      return _searchLostAdjustmentWithAlgolia(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        customerTypeQuery: customerTypeQuery,
+        routeNumber: routeNumber,
+        deliveryDay: deliveryDay,
+        staff: staff,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+        page: page,
+        hitsPerPage: hitsPerPage,
+      );
+    }
+
+    return _searchLostAdjustmentFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      customerTypeQuery: customerTypeQuery,
+      routeNumber: routeNumber,
+      deliveryDay: deliveryDay,
+      staff: staff,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      page: page,
+      hitsPerPage: hitsPerPage,
+    );
+  }
+
+// ==================================================================
+// PATH A: queryText IS PROVIDED — Algolia search, with Firestore
+// in-memory fallback if Algolia fails or returns 0 hits.
+// ==================================================================
+  Future<List<LostAdjustmentCustomerReportModel>> _searchLostAdjustmentWithAlgolia({
+    required String queryText,
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? deliveryDay,
+    String? staff,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    required int page,
+    int? hitsPerPage,
+  }) async {
+    try {
+      debugPrint('🔍 ===== _searchLostAdjustmentWithAlgolia START =====');
+      final filterableFields = <String, dynamic?>{
+        'FROM': "LOST_ADJUSTMENT",
+        'CALLED_STATUS': "Completed",
+        'CALL_TYPE': "LostAdjustment",
+        'REGION': (regionQuery != null && regionQuery != "Region")
+            ? regionQuery
+            : null,
+        'CUSTOMER_CATEGORY':
+        (customerTypeQuery != null && customerTypeQuery != "Customer Type")
+            ? customerTypeQuery
+            : null,
+        'ROUTE': (routeNumber != null &&
+            routeNumber.trim().isNotEmpty &&
+            routeNumber != "Route")
+            ? routeNumber
+            : null,
+        'DELIVERY_DAY': (deliveryDay == null || deliveryDay == "Service Day")
+            ? null
+            : deliveryDay,
+        'CUSTOMER_NAME': (staff != null &&
+            staff != "customer name" &&
+            staff.trim().isNotEmpty)
+            ? staff
+            : null,
+        'ADDED_ADMIN_TYPE': (staffType == null ||
+            staffType == 'Staff Type' ||
+            staffType.trim().isEmpty)
+            ? null
+            : staffType,
+      };
+
+      List<String> filtersList = [];
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
+        }
+      });
+
+      if (fromDate != null && toDate != null) {
+        final from = fromDate.millisecondsSinceEpoch;
+        final to = toDate.millisecondsSinceEpoch;
+        filtersList.add('CREATED_AT >= $from AND CREATED_AT <= $to');
+      }
+
+
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+
+      final finalHitsPerPage = hitsPerPage ?? lostAdjustmentPageSize;
+
+      final params = SearchForHits(
+        indexName: 'shifted customer report search',
+        query: queryText.trim(),
+        hitsPerPage: finalHitsPerPage,
+        page: page,
+        filters: filters,
+      );
+
+      final response = await _lostAdjustmentClient.search(
+        searchMethodParams: SearchMethodParams(requests: [params]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      if (hits.isNotEmpty) {
+        // 🔥 FILTER ONLY DOCUMENTS THAT HAVE A NON-EMPTY LOST_PRODUCTS_NOT_GIVEN MAP
+        final filteredHits = hits.where((hit) {
+          final map = Map<String, dynamic>.from(hit as Map);
+          if (!map.containsKey('LOST_PRODUCTS_NOT_GIVEN')) return false;
+          final lostMap = map['LOST_PRODUCTS_NOT_GIVEN'];
+          if (lostMap == null) return false;
+          if (lostMap is Map && lostMap.isEmpty) return false;
+          return true;
+        }).toList();
+
+        if (filteredHits.isNotEmpty) {
+          if (hitsPerPage == null) {
+            lostAdjustmentDocCount = result['nbHits'] ?? filteredHits.length;
+            lostAdjustmentTotalPages = result['nbPages'] ?? 1;
+            lostAdjustmentCurrentPageIndex = result['page'] ?? 0;
+          }
+          return filteredHits
+              .map((hit) => LostAdjustmentCustomerReportModel.fromMap(
+            Map<String, dynamic>.from(hit as Map),
+          ))
+              .toList();
+        }
+      }
+    } catch (e, st) {
+      debugPrint("❌ Algolia LostAdjustment search error: $e\n$st");
+    }
+
+    // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
+    // failed, or returned 0 hits / no non-empty LOST_PRODUCTS_NOT_GIVEN hits,
+    // while queryText was set.
+    try {
+      debugPrint(
+          "🔍 Algolia returned 0 usable hits or failed. Querying Firestore CUSTOMER_CARE_LOGS directly...");
+      return _searchLostAdjustmentFirestoreCursorPaginated(
+        regionQuery: regionQuery,
+        customerTypeQuery: customerTypeQuery,
+        routeNumber: routeNumber,
+        deliveryDay: deliveryDay,
+        staff: staff,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+        page: page,
+        hitsPerPage: hitsPerPage,
+      );
+    } catch (e, st) {
+      debugPrint("❌ Firestore fallback search error (LostAdjustment): $e\n$st");
+      return [];
+    }
+  }
+
+// ==================================================================
+// PATH B: queryText IS EMPTY — cursor-based Firestore pagination
+// against CUSTOMER_CARE_LOGS.
+//
+// ⚠️ LOST_PRODUCTS_NOT_GIVEN "non-empty map" cannot be expressed as a
+// Firestore where() clause, so it's applied client-side per raw batch.
+// To keep exact page sizes, each page fetch loops: pull a raw batch of
+// hitsPerPage docs, filter, and if the filtered count is short, pull the
+// next raw batch continuing from the last raw doc — until the page is
+// full or Firestore has no more docs. The cursor cached per page is the
+// last RAW doc consumed (not the last filtered doc), so resuming from a
+// cached page always lines up with the true underlying stream.
+// ==================================================================
+
+  Query<Map<String, dynamic>> _buildLostAdjustmentBaseQuery({
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? deliveryDay,
+    String? staff,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+  }) {
+    Query<Map<String, dynamic>> ref = db.collection("CUSTOMER_CARE_LOGS");
+
+    // Constant filters that Algolia always applied — kept identical here.
+    ref = ref
+        .where('FROM', isEqualTo: "LOST_ADJUSTMENT")
+        .where('CALLED_STATUS', isEqualTo: "Completed")
+        .where('CALL_TYPE', isEqualTo: "LostAdjustment");
+
+    if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
+      ref = ref.where('REGION', isEqualTo: regionQuery);
+    }
+    if (routeNumber != null && routeNumber.trim().isNotEmpty && routeNumber != "Route") {
+      ref = ref.where('ROUTE', isEqualTo: routeNumber);
+    }
+    if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty) {
+      ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
+    }
+    if (deliveryDay != null && deliveryDay != "Service Day" && deliveryDay.isNotEmpty) {
+      ref = ref.where('DELIVERY_DAY', isEqualTo: deliveryDay);
+    }
+    if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type") {
+      ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
+    }
+    if (staff != null && staff.isNotEmpty && staff != "customer name") {
+      ref = ref.where('CUSTOMER_NAME', isEqualTo: staff);
+    }
+    if (fromDate != null && toDate != null) {
+      final startOfDay = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      final endOfDay = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+      ref = ref
+          .where('CREATED_AT', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('CREATED_AT', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+    }
+
+    return ref.orderBy('CREATED_AT', descending: true);
+  }
+
+  bool _hasNonEmptyLostProducts(Map<String, dynamic> data) {
+    final lostMap = data['LOST_PRODUCTS_NOT_GIVEN'];
+    if (lostMap == null) return false;
+    if (lostMap is Map && lostMap.isEmpty) return false;
+    return true;
+  }
+
+  Future<List<LostAdjustmentCustomerReportModel>> _searchLostAdjustmentFirestoreCursorPaginated({
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? deliveryDay,
+    String? staff,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    required int page,
+    int? hitsPerPage,
+  }) async {
+    try {
+      debugPrint("🔍 No queryText — Firestore CUSTOMER_CARE_LOGS with cursor pagination...");
+
+      final finalHitsPerPage = hitsPerPage ?? lostAdjustmentPageSize;
+
+      final signature = _buildLostAdjustmentFilterSignature(
+        regionQuery: regionQuery,
+        customerTypeQuery: customerTypeQuery,
+        routeNumber: routeNumber,
+        deliveryDay: deliveryDay,
+        staff: staff,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+      );
+
+      if (signature != _lastLostAdjustmentFilterSignature) {
+        _lostAdjustmentPageCursors.clear();
+        _lastLostAdjustmentFilterSignature = signature;
+      }
+
+      int startPage = 0;
+      DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
+
+      for (int p = page-1; p >= 0; p--) {
+        if (_lostAdjustmentPageCursors.containsKey(p)) {
+          startPage = p + 1;
+          startAfterDoc = _lostAdjustmentPageCursors[p];
+          break;
+        }
+      }
+
+      List<Map<String, dynamic>> targetPageData = [];
+      bool ranOutOfData = false;
+
+      for (int p = startPage; p <= page; p++) {
+        List<Map<String, dynamic>> pageAccumulator = [];
+        DocumentSnapshot<Map<String, dynamic>>? lastRawDoc = startAfterDoc;
+        bool exhausted = false;
+
+        // Keep pulling raw batches until this page has enough filtered
+        // rows, or there's genuinely no more data left.
+        while (pageAccumulator.length < finalHitsPerPage) {
+          Query<Map<String, dynamic>> batchQuery = _buildLostAdjustmentBaseQuery(
+            regionQuery: regionQuery,
+            customerTypeQuery: customerTypeQuery,
+            routeNumber: routeNumber,
+            deliveryDay: deliveryDay,
+            staff: staff,
+            fromDate: fromDate,
+            toDate: toDate,
+            staffType: staffType,
+          ).limit(finalHitsPerPage);
+
+          if (lastRawDoc != null) {
+            batchQuery = batchQuery.startAfterDocument(lastRawDoc);
+          }
+
+          final snapshot = await batchQuery.get();
+          if (snapshot.docs.isEmpty) {
+            exhausted = true;
+            break;
+          }
+
+          lastRawDoc = snapshot.docs.last;
+
+          for (final doc in snapshot.docs) {
+            if (_hasNonEmptyLostProducts(doc.data())) {
+              pageAccumulator.add(doc.data());
+            }
+          }
+        }
+
+        _lostAdjustmentPageCursors[p] = lastRawDoc ?? startAfterDoc!;
+        startAfterDoc = lastRawDoc;
+
+        if (p == page) {
+          targetPageData = pageAccumulator.take(finalHitsPerPage).toList();
+          if (targetPageData.isEmpty && exhausted) ranOutOfData = true;
+        } else if (pageAccumulator.isEmpty && exhausted) {
+          ranOutOfData = true;
+          break;
+        }
+      }
+
+      lostAdjustmentCurrentPageIndex = page;
+
+      if (ranOutOfData && targetPageData.isEmpty) {
+        debugPrint("🔍 Requested Lost Adjustment page $page is beyond available data.");
+        return [];
+      }
+
+      // NOTE: this count() only reflects the server-side filterable fields
+      // (FROM/CALLED_STATUS/CALL_TYPE/REGION/etc). It does NOT subtract
+      // docs with an empty/missing LOST_PRODUCTS_NOT_GIVEN, since that
+      // can't be expressed as a Firestore where() clause. Treat
+      // lostAdjustmentDocCount / lostAdjustmentTotalPages as an upper-bound
+      // approximation on this path, not an exact figure.
+      final countSnapshot = await _buildLostAdjustmentBaseQuery(
+        regionQuery: regionQuery,
+        customerTypeQuery: customerTypeQuery,
+        routeNumber: routeNumber,
+        deliveryDay: deliveryDay,
+        staff: staff,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+      ).count().get();
+      lostAdjustmentDocCount = countSnapshot.count ?? 0;
+      lostAdjustmentTotalPages =
+          (lostAdjustmentDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+
+      return targetPageData
+          .map((data) => LostAdjustmentCustomerReportModel.fromMap(data))
+          .toList();
+    } catch (e, st) {
+      debugPrint("❌ Firestore cursor pagination error (LostAdjustment, no queryText path): $e\n$st");
+      return [];
+    }
+  }
+  void _processFetchedDataForLostAdjustment(
+      List<LostAdjustmentCustomerReportModel> results) {
+    lostAdjustmentReportList = results;
+    filteredLostAdjustmentReportList =
+    List<LostAdjustmentCustomerReportModel>.from(results);
+    notifyListeners();
+  }
+
+  /// Call this whenever the user changes any Lost Adjustment filter in the
+  /// UI, so stale cursors from the previous filter set don't leak in.
+  void resetLostAdjustmentPaginationCursors() {
+    _lostAdjustmentPageCursors.clear();
+    _lastLostAdjustmentFilterSignature = '';
+    lostAdjustmentCurrentPageIndex = 0;
+  }
+  // Future<void> fetchInitialLostAdjustmentReport({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? customerTypeQuery,
+  //   String? routeNumber,
+  //   String? deliveryDay,
+  //   String? staff,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   String? staffType,
+  // }) async {
+  //   isLoadingLostAdjustment = true;
+  //   notifyListeners();
+  //   try {
+  //     final hasFilters = hasLostAdjustmentActiveFilters(
+  //       queryText: queryText,
+  //       regionQuery: regionQuery,
+  //       deliveryDay: deliveryDay,
+  //       staff: staff,
+  //       customerTypeQuery: customerTypeQuery,
+  //       routeNumber: routeNumber,
+  //       fromDate: fromDate,
+  //       toDate: toDate,
+  //       staffType: staffType,
+  //     );
+  //     if (!hasFilters) {
+  //       isUsingLostAdjustmentAlgolia = false;
+  //       lostAdjustmentReportList.clear();
+  //       filteredLostAdjustmentReportList.clear();
+  //       lostAdjustmentCurrentPageIndex = 0;
+  //       lostAdjustmentTotalPages = 0;
+  //       lostAdjustmentDocCount = 0;
+  //     } else {
+  //       isUsingLostAdjustmentAlgolia = true;
+  //       lostAdjustmentCurrentPageIndex = 0;
+  //       final results = await searchLostAdjustment(
+  //         staff: staff,
+  //         deliveryDay: deliveryDay,
+  //         queryText: queryText,
+  //         regionQuery: regionQuery,
+  //         customerTypeQuery: customerTypeQuery,
+  //         routeNumber: routeNumber,
+  //         fromDate: fromDate,
+  //         toDate: toDate,
+  //         staffType: staffType,
+  //         page: 0,
+  //       );
+  //       assignLostSerialNumbers(results,
+  //           start: lostAdjustmentCurrentPageIndex * lostAdjustmentPageSize + 1);
+  //       _processFetchedDataForLostAdjustment(results);
+  //     }
+  //   } finally {
+  //     isLoadingLostAdjustment = false;
+  //     notifyListeners();
+  //   }
+  // }
+
   Future<void> fetchLostAdjustmentReportAtPage(
     int pageIndex, {
     String? queryText,
@@ -1605,6 +3189,7 @@ class ReportsProvider with ChangeNotifier {
     String? staff,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
   }) async {
     if (!isUsingLostAdjustmentAlgolia) return;
     if (pageIndex < 0 || pageIndex >= lostAdjustmentTotalPages) return;
@@ -1622,6 +3207,7 @@ class ReportsProvider with ChangeNotifier {
         routeNumber: routeNumber,
         fromDate: fromDate,
         toDate: toDate,
+        staffType: staffType,
       );
 
       assignLostSerialNumbers(results,
@@ -1643,6 +3229,7 @@ class ReportsProvider with ChangeNotifier {
     adPro.selectedRegionForCustomerReport = '';
     adPro.setSelectedRouteForCustomerReport('');
     adPro.selectedCustomerTypeForReport = '';
+    adPro.selectedStaffTypeReport = 'Staff Type';
     adPro.fromEnquiryReportDate = null;
     adPro.toEnquiryReportDate = null;
     lostAdjustmentSearchController.clear();
@@ -1656,6 +3243,283 @@ class ReportsProvider with ChangeNotifier {
   }
 
   bool _isDownloadingLostAdjustmentExcel = false;
+  Future<void> exportAllLostAdjustmentExcelApi({
+    String? queryText,
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? deliveryDay,
+    String? staff,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+  }) async {
+    if (_isDownloadingLostAdjustmentExcel) {
+      debugPrint('⏳ Download in progress...');
+      return;
+    }
+    _isDownloadingLostAdjustmentExcel = true;
+    notifyListeners();
+
+    try {
+      // ---------------- BUILD QUERY PARAMS ----------------
+      final queryParams = <String, String>{};
+
+      // if (queryText != null && queryText.trim().isNotEmpty) {
+      //   queryParams['queryText'] = queryText.trim();
+      // }
+      // if (regionQuery != null && regionQuery != 'Region') {
+      //   queryParams['regionQuery'] = regionQuery;
+      // }
+      // if (customerTypeQuery != null && customerTypeQuery != 'Customer Type') {
+      //   queryParams['customerTypeQuery'] = customerTypeQuery;
+      // }
+      // if (routeNumber != null && routeNumber.trim().isNotEmpty && routeNumber != 'Route') {
+      //   queryParams['routeNumber'] = routeNumber;
+      // }
+      // if (deliveryDay != null && deliveryDay != 'Service Day') {
+      //   queryParams['deliveryDay'] = deliveryDay;
+      // }
+      // if (staff != null && staff != 'customer name' && staff.trim().isNotEmpty) {
+      //   queryParams['staff'] = staff;
+      // }
+      // if (staffType != null && staffType != 'Staff Type' && staffType.trim().isNotEmpty) {
+      //   queryParams['staffType'] = staffType;
+      // }
+      if (fromDate != null) {
+        queryParams['fromDate'] = fromDate.toIso8601String();
+      }
+      if (toDate != null) {
+        queryParams['toDate'] = toDate.toIso8601String();
+      }
+
+      // ---------------- BUILD URL ----------------// 🔁 replace with your actual base URL
+      final uri = Uri.parse('$backendUrl/api/lost-adjustment/report/lost-adjustment-report-csv-direct')
+          .replace(queryParameters: queryParams);
+
+      debugPrint('📌 Calling: $uri');
+
+      // ---------------- CALL API ----------------
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        debugPrint('❌ Server error: ${response.statusCode} - ${response.body}');
+        return;
+      }
+
+      // ---------------- DOWNLOAD CSV (WEB) ----------------
+      final bytes = response.bodyBytes;
+      final blob = html.Blob([bytes], 'text/csv;charset=utf-8;');
+      final url = html.Url.createObjectUrlFromBlob(blob);
+
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute(
+            'download', 'Lost_Adjustment_Report_${DateTime.now().millisecondsSinceEpoch}.csv')
+        ..click();
+
+      html.Url.revokeObjectUrl(url);
+    } catch (e) {
+      debugPrint('❌ Error exporting CSV: $e');
+    } finally {
+      _isDownloadingLostAdjustmentExcel = false;
+      notifyListeners();
+    }
+  }
+  Future<void> exportAllLostAdjustmentExcel({
+    String? queryText,
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? deliveryDay,
+    String? staff,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+  }) async {
+    if (_isDownloadingLostAdjustmentExcel) {
+      debugPrint('⏳ Download in progress...');
+      return;
+    }
+    _isDownloadingLostAdjustmentExcel = true;
+    notifyListeners();
+
+    try {
+      List<LostAdjustmentCustomerReportModel> allData = [];
+      int page = 0;
+      bool hasMore = true;
+
+      while (hasMore) {
+        final results = await searchLostAdjustment(
+          queryText: queryText,
+          regionQuery: regionQuery,
+          customerTypeQuery: customerTypeQuery,
+          routeNumber: routeNumber,
+          deliveryDay: deliveryDay,
+          staff: staff,
+          fromDate: fromDate,
+          toDate: toDate,
+          staffType: staffType,
+          page: page,
+        );
+
+        allData.addAll(results);
+
+        if (results.length < lostAdjustmentPageSize) {
+          hasMore = false;
+        } else {
+          page++;
+        }
+      }
+
+      assignLostSerialNumbers(allData, start: 1);
+
+      final excel = Excel.createExcel();
+      final customSheet = excel['Sheet1'];
+
+      // Headers
+      final headers = [
+        'SL',
+        'Date & Time',
+        'Region',
+        'Route',
+        'Staff Type',
+        'Staff Name',
+        'Customer Name',
+        'Customer ID',
+        'Phone Number',
+        'Product',
+        'Quantity',
+      ];
+
+      // Header styling
+      for (int i = 0; i < headers.length; i++) {
+        final cell = customSheet.cell(
+          CellIndex.indexByColumnRow(
+            columnIndex: i,
+            rowIndex: 3,
+          ),
+        );
+
+        cell.value = headers[i];
+        cell.cellStyle = CellStyle(
+          bold: true,
+          horizontalAlign: HorizontalAlign.Center,
+          backgroundColorHex: "#D9D9D9",
+        );
+      }
+
+      // Fill data rows
+      int row = 4;
+      int serial = 1;
+
+      for (var item in allData) {
+        if (item.lostProducts.isEmpty) {
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+              .value = serial.toString();
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+              .value = DateFormat('dd-MM-yyyy hh:mm a').format(item.dateTime);
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+              .value = item.region;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+              .value = item.route;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+              .value = item.staff;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+              .value = item.salesExecutive;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+              .value = item.customerName;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+              .value = item.customerId;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+              .value = item.phoneNumber;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+              .value = '-';
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+              .value = '-';
+          row++;
+          serial++;
+        } else {
+          for (int i = 0; i < item.lostProducts.length; i++) {
+            final p = item.lostProducts[i];
+            int quantity = p.quantity ?? 0;
+
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+                .value = i == 0 ? serial.toString() : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+                .value = i ==
+                    0
+                ? DateFormat('dd-MM-yyyy hh:mm a').format(item.dateTime)
+                : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+                .value = i == 0 ? item.region : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+                .value = i == 0 ? item.route : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+                .value = i == 0 ? item.staff : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+                .value = i == 0 ? item.salesExecutive : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+                .value = i == 0 ? item.customerName : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+                .value = i == 0 ? item.customerId : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+                .value = i == 0 ? item.phoneNumber : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+                .value = p.productName ?? '';
+            customSheet
+                .cell(
+                    CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+                .value = quantity.toString();
+            row++;
+          }
+          serial++;
+        }
+      }
+
+      // Column widths
+      for (int i = 0; i < headers.length; i++) {
+        customSheet.setColWidth(i, 20);
+      }
+
+      // Download
+      final bytes = excel.encode();
+      if (bytes != null) {
+        final blob = html.Blob([bytes]);
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download",
+              "Lost_Adjustment_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e) {
+      debugPrint('❌ Error exporting excel: $e');
+    } finally {
+      _isDownloadingLostAdjustmentExcel = false;
+      notifyListeners();
+    }
+  }
 
   Future<void> downloadLostAdjustmentAsExcel(
     List<LostAdjustmentCustomerReportModel> reportList,
@@ -1722,33 +3586,81 @@ class ReportsProvider with ChangeNotifier {
 
       for (var item in reportList) {
         if (item.lostProducts.isEmpty) {
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = serial.toString();
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = DateFormat('dd-MM-yyyy hh:mm a').format(item.dateTime);
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = item.region;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = item.route;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = item.staff;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = item.salesExecutive;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = item.customerName;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = item.customerId;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = item.phoneNumber;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = '-';
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row)).value = '-';
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+              .value = serial.toString();
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+              .value = DateFormat('dd-MM-yyyy hh:mm a').format(item.dateTime);
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+              .value = item.region;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+              .value = item.route;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+              .value = item.staff;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+              .value = item.salesExecutive;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+              .value = item.customerName;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+              .value = item.customerId;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+              .value = item.phoneNumber;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+              .value = '-';
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+              .value = '-';
           row++;
           serial++;
         } else {
           for (int i = 0; i < item.lostProducts.length; i++) {
             final p = item.lostProducts[i];
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = i == 0 ? serial.toString() : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = i == 0 ? DateFormat('dd-MM-yyyy hh:mm a').format(item.dateTime) : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = i == 0 ? item.region : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = i == 0 ? item.route : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = i == 0 ? item.staff : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = i == 0 ? item.salesExecutive : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = i == 0 ? item.customerName : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = i == 0 ? item.customerId : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = i == 0 ? item.phoneNumber : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = p.productName;
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row)).value = p.quantity.toString();
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+                .value = i == 0 ? serial.toString() : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+                .value = i ==
+                    0
+                ? DateFormat('dd-MM-yyyy hh:mm a').format(item.dateTime)
+                : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+                .value = i == 0 ? item.region : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+                .value = i == 0 ? item.route : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+                .value = i == 0 ? item.staff : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+                .value = i == 0 ? item.salesExecutive : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+                .value = i == 0 ? item.customerName : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+                .value = i == 0 ? item.customerId : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+                .value = i == 0 ? item.phoneNumber : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+                .value = p.productName;
+            customSheet
+                .cell(
+                    CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+                .value = p.quantity.toString();
             row++;
           }
           serial++;
@@ -1761,7 +3673,7 @@ class ReportsProvider with ChangeNotifier {
       }
 
       // Save Excel
-      final bytes = excel.save();
+      final bytes = excel.encode();
 
       if (kIsWeb && bytes != null) {
         final fileName =
@@ -1933,6 +3845,28 @@ class ReportsProvider with ChangeNotifier {
     appId: 'Z1LKBOALVV',
     apiKey: '3bcd351950942b0e9a651040b7cb2a11',
   );
+  // ---------------- SHARED HELPERS ----------------
+
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _dsrClearanceReportPageCursors = {};
+  String _lastDsrClearanceReportFilterSignature = '';
+
+  String _buildDsrClearanceReportFilterSignature({
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      regionQuery,
+      statusQuery,
+      fromDate?.toIso8601String(),
+      toDate?.toIso8601String(),
+    ].join('|');
+  }
+
+// ==================================================================
+// DISPATCHER
+// ==================================================================
   Future<List<DsrClearanceRequestsModelForAdmin>> searchAllDsrClearance({
     String? queryText,
     String? regionQuery,
@@ -1941,11 +3875,48 @@ class ReportsProvider with ChangeNotifier {
     DateTime? toDate,
     int page = 0,
   }) async {
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      return _searchDsrClearanceWithAlgolia(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        page: page,
+      );
+    }
+
+    return _searchDsrClearanceFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      statusQuery: statusQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      page: page,
+    );
+  }
+
+// ==================================================================
+// PATH A: queryText IS PROVIDED — Algolia (unchanged logic). On failure
+// or 0 hits, falls back to Path B (structured filters + cursor
+// pagination), queryText dropped.
+// ==================================================================
+  Future<List<DsrClearanceRequestsModelForAdmin>> _searchDsrClearanceWithAlgolia({
+    required String queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    required int page,
+  }) async {
     try {
       final filterableFields = {
         'STATUS': "DSR_CLEARED",
-        'ROUTE_NUMBER':
-            statusQuery != null || statusQuery != "Route" ? statusQuery : null,
+        // ⚠️ BUG (preserved from original): this condition is always true,
+        // so `statusQuery` passes through unconditionally, including the
+        // "Route" sentinel value. See conversion note above.
+        'ROUTE_NUMBER': statusQuery != null || statusQuery != "Route" ? statusQuery : null,
       };
 
       List<String> filtersList = [];
@@ -1955,6 +3926,7 @@ class ReportsProvider with ChangeNotifier {
           filtersList.add('$key:"$value"');
         }
       });
+
       if (regionQuery != null && regionQuery != "region") {
         if (regionQuery == "All") {
           filtersList.add('REGION:*');
@@ -1963,22 +3935,20 @@ class ReportsProvider with ChangeNotifier {
         }
       }
 
-      /// Date Filter
+      // Date Filter
       if (fromDate != null && toDate != null) {
         filtersList.add(
-            'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}');
+          'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
+        );
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
-      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
-        print("⚠️ No filters and no queryText — skipping Algolia request.");
-        return [];
-      }
+      debugPrint("📌 DSR Clearance Algolia Filters: $filters");
 
       final searchParams = SearchForHits(
         indexName: 'dsrclearance',
-        query: queryText?.trim() ?? "",
+        query: queryText.trim(),
         hitsPerPage: dsrClearanceReportPageSize,
         page: page,
         filters: filters,
@@ -1991,18 +3961,366 @@ class ReportsProvider with ChangeNotifier {
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      dsrClearanceReportDocCount = result['nbHits'] ?? hits.length;
-      dsrClearanceReportTotalPages = result['nbPages'] ?? 1;
-      dsrClearanceReportCurrentPageIndex = result['page'] ?? 0;
+      if (hits.isNotEmpty) {
+        dsrClearanceReportDocCount = result['nbHits'] ?? hits.length;
+        dsrClearanceReportTotalPages = result['nbPages'] ?? 1;
+        dsrClearanceReportCurrentPageIndex = result['page'] ?? 0;
 
-      return hits
-          .map((hit) => DsrClearanceRequestsModelForAdmin.fromMap(
-              Map<String, dynamic>.from(hit as Map)))
+        return hits
+            .map((hit) => DsrClearanceRequestsModelForAdmin.fromMap(Map<String, dynamic>.from(hit as Map)))
+            .toList();
+      }
+    } catch (e, st) {
+      debugPrint("❌ Algolia search error dsr clearance: $e\n$st");
+    }
+
+    // FALLBACK — Algolia failed or returned 0 hits. Delegate to Path B
+    // (structured filters + cursor pagination). queryText is intentionally
+    // dropped: Algolia already tried the text search and came up empty.
+    debugPrint("🔍 Algolia returned 0 hits or failed. Falling back to structured-filter Firestore search (queryText ignored)...");
+    return _searchDsrClearanceFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      statusQuery: statusQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      page: page,
+    );
+  }
+
+// ==================================================================
+// PATH B: queryText IS EMPTY (or Algolia fallback) — cursor-based
+// Firestore pagination against DSR_CLEARANCE_REQUESTS. STATUS is always
+// a mandatory filter ("DSR_CLEARED").
+// ==================================================================
+  Query<Map<String, dynamic>> _buildDsrClearanceBaseQuery({
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    Query<Map<String, dynamic>> ref = db.collection("DSR_CLEARANCE_REQUESTS");
+
+    ref = ref.where('STATUS', isEqualTo: 'DSR_CLEARED');
+
+    // ⚠️ BUG (preserved from original): statusQuery is applied to
+    // ROUTE_NUMBER unconditionally whenever non-null/non-empty, even if
+    // it's the "Route" sentinel value.
+    if (statusQuery != null && statusQuery.trim().isNotEmpty) {
+      ref = ref.where('ROUTE_NUMBER', isEqualTo: statusQuery);
+    }
+
+    // Note: regionQuery == "All" means "no region restriction" (matches
+    // the Algolia 'REGION:*' wildcard intent), so no where() clause is
+    // added in that case.
+    if (regionQuery != null && regionQuery != "region" && regionQuery != "All") {
+      ref = ref.where('REGION', isEqualTo: regionQuery);
+    }
+
+    if (fromDate != null && toDate != null) {
+      ref = ref
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: fromDate.millisecondsSinceEpoch)
+          .where('ADDED_DATE', isLessThanOrEqualTo: toDate.millisecondsSinceEpoch);
+    }
+
+    return ref.orderBy('ADDED_DATE', descending: true);
+  }
+
+  Future<List<DsrClearanceRequestsModelForAdmin>> _searchDsrClearanceFirestoreCursorPaginated({
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    required int page,
+  }) async {
+    try {
+      debugPrint("🔍 Firestore DSR_CLEARANCE_REQUESTS with cursor pagination...");
+
+      final finalHitsPerPage = dsrClearanceReportPageSize;
+
+      final signature = _buildDsrClearanceReportFilterSignature(
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      if (signature != _lastDsrClearanceReportFilterSignature) {
+        _dsrClearanceReportPageCursors.clear();
+        _lastDsrClearanceReportFilterSignature = signature;
+      }
+
+      int startPage = 0;
+      DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
+      for (int p = page-1; p >= 0; p--) {
+        if (_dsrClearanceReportPageCursors.containsKey(p)) {
+          startPage = p + 1;
+          startAfterDoc = _dsrClearanceReportPageCursors[p];
+          break;
+        }
+      }
+
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> targetPageDocs = [];
+      bool ranOutOfData = false;
+
+      for (int p = startPage; p <= page; p++) {
+        Query<Map<String, dynamic>> pageQuery = _buildDsrClearanceBaseQuery(
+          regionQuery: regionQuery,
+          statusQuery: statusQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+        ).limit(finalHitsPerPage);
+
+        if (startAfterDoc != null) {
+          pageQuery = pageQuery.startAfterDocument(startAfterDoc);
+        }
+
+        final snapshot = await pageQuery.get();
+
+        if (snapshot.docs.isEmpty) {
+          ranOutOfData = true;
+          break;
+        }
+
+        _dsrClearanceReportPageCursors[p] = snapshot.docs.last;
+        startAfterDoc = snapshot.docs.last;
+
+        if (p == page) {
+          targetPageDocs = snapshot.docs;
+        }
+      }
+
+      dsrClearanceReportCurrentPageIndex = page;
+
+      if (ranOutOfData && targetPageDocs.isEmpty) {
+        debugPrint("🔍 Requested DSR Clearance page $page is beyond available data.");
+        return [];
+      }
+
+      final countSnapshot = await _buildDsrClearanceBaseQuery(
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      ).count().get();
+      dsrClearanceReportDocCount = countSnapshot.count ?? 0;
+      dsrClearanceReportTotalPages = (dsrClearanceReportDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+
+      return targetPageDocs
+          .map((doc) => DsrClearanceRequestsModelForAdmin.fromMap(doc.data()))
           .toList();
-    } catch (e) {
-      print("Algolia search error dsr clearance: $e");
+    } catch (e, st) {
+      debugPrint("❌ Firestore cursor pagination error (DsrClearance): $e\n$st");
       return [];
     }
+  }
+
+  /// Call on "Clear filters" so stale cursors don't leak across filter sets.
+  void resetDsrClearanceReportPaginationCursors() {
+    _dsrClearanceReportPageCursors.clear();
+    _lastDsrClearanceReportFilterSignature = '';
+    dsrClearanceReportCurrentPageIndex = 0;
+  }
+  // Future<List<DsrClearanceRequestsModelForAdmin>> searchAllDsrClearance({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? statusQuery,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   int page = 0,
+  // }) async {
+  //   try {
+  //     final filterableFields = {
+  //       'STATUS': "DSR_CLEARED",
+  //       'ROUTE_NUMBER':
+  //           statusQuery != null || statusQuery != "Route" ? statusQuery : null,
+  //     };
+  //
+  //     List<String> filtersList = [];
+  //
+  //     filterableFields.forEach((key, value) {
+  //       if (value != null && value.toString().trim().isNotEmpty) {
+  //         filtersList.add('$key:"$value"');
+  //       }
+  //     });
+  //     if (regionQuery != null && regionQuery != "region") {
+  //       if (regionQuery == "All") {
+  //         filtersList.add('REGION:*');
+  //       } else {
+  //         filtersList.add('REGION:"$regionQuery"');
+  //       }
+  //     }
+  //
+  //     /// Date Filter
+  //     if (fromDate != null && toDate != null) {
+  //       filtersList.add(
+  //           'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}');
+  //     }
+  //
+  //     final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+  //
+  //     if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+  //       print("⚠️ No filters and no queryText — skipping Algolia request.");
+  //       return [];
+  //     }
+  //
+  //     final searchParams = SearchForHits(
+  //       indexName: 'dsrclearance',
+  //       query: queryText?.trim() ?? "",
+  //       hitsPerPage: dsrClearanceReportPageSize,
+  //       page: page,
+  //       filters: filters,
+  //     );
+  //
+  //     SearchResponses response = await _dsrClearanceClient.search(
+  //       searchMethodParams: SearchMethodParams(requests: [searchParams]),
+  //     );
+  //
+  //     final result = response.results.first;
+  //     final hits = result['hits'] as List;
+  //
+  //     dsrClearanceReportDocCount = result['nbHits'] ?? hits.length;
+  //     dsrClearanceReportTotalPages = result['nbPages'] ?? 1;
+  //     dsrClearanceReportCurrentPageIndex = result['page'] ?? 0;
+  //
+  //     return hits
+  //         .map((hit) => DsrClearanceRequestsModelForAdmin.fromMap(
+  //             Map<String, dynamic>.from(hit as Map)))
+  //         .toList();
+  //   } catch (e) {
+  //     print("Algolia search error dsr clearance: $e");
+  //     return [];
+  //   }
+  // }
+
+  Future<List<DsrClearanceRequestsModelForAdmin>> fetchAllDsrClearanceForExcel({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    List<DsrClearanceRequestsModelForAdmin> allData = [];
+    int page = 0;
+    bool hasMore = true;
+
+    while (hasMore) {
+      final results = await searchAllDsrClearance(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        page: page,
+      );
+
+      allData.addAll(results);
+
+      if (results.length < dsrClearanceReportPageSize) {
+        hasMore = false;
+      } else {
+        page++;
+      }
+    }
+
+    print("Total records fetched for Excel Dsr Clearance: ${allData.length}");
+    return allData;
+  }
+  Future<void> exportAllDsrClearanceExcelApi({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    required AdminProvider adminPro,
+  }) async {
+    try {
+      print("Fetching all data for Dsr Clearance Excel...");
+
+      // Update with your deployed server URL.
+      final baseUri = Uri.parse(
+        '$backendUrl/api/dsr-clearance/report/dsr-clearance/excel-direct',
+      );
+
+      // Build query params — same fields the router's buildFilters() expects.
+      // Only non-empty values are sent.
+      final Map<String, String> queryParams = {};
+
+      void addIfPresent(String key, String? value) {
+        if (value != null && value.trim().isNotEmpty) {
+          queryParams[key] = value;
+        }
+      }
+
+      addIfPresent('queryText', queryText);
+      addIfPresent('regionQuery', regionQuery);
+      addIfPresent('statusQuery', statusQuery);
+
+      if (fromDate != null) {
+        queryParams['fromDate'] = fromDate.toIso8601String();
+      }
+      if (toDate != null) {
+        queryParams['toDate'] = toDate.toIso8601String();
+      }
+
+      final uri = baseUri.replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        throw Exception(
+          'Server error: ${response.statusCode} ${response.body}',
+        );
+      }
+
+      final Uint8List bytes = response.bodyBytes;
+      final fileName =
+          "DSR_Clearance_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx";
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..style.display = 'none'
+          ..download = fileName;
+
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
+        html.Url.revokeObjectUrl(url);
+      } else {
+
+        // Optional: use `open_file` or `share_plus` to open/share the file.
+      }
+
+      print("✅ DSR Clearance Excel downloaded");
+    } catch (e, st) {
+      print("❌ Excel export error: $e\n$st");
+    } finally {
+
+    }
+  }
+  Future<void> exportAllDsrClearanceExcel({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    required AdminProvider adminPro,
+  }) async {
+    print("Fetching all data for Dsr Clearance Excel...");
+    List<DsrClearanceRequestsModelForAdmin> allData =
+        await fetchAllDsrClearanceForExcel(
+      queryText: queryText,
+      regionQuery: regionQuery,
+      statusQuery: statusQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+    );
+
+    await adminPro.generateDsrClearanceExcel(allData);
   }
 
   void clearDsrClearanceFilters(AdminProvider provider) {
@@ -2037,6 +4355,18 @@ class ReportsProvider with ChangeNotifier {
 
   List<CouponRedemptionReportModel> couponRedemptionReportList = [];
   List<CouponRedemptionReportModel> filterCouponRedemptionReportList = [];
+
+  void clearCouponRedemptionReport() {
+    couponRedemptionReportSearchQuery.clear();
+    couponRedemptionReportList.clear();
+    filterCouponRedemptionReportList.clear();
+    couponRedemptionReportCurrentPageIndex = 0;
+    couponRedemptionReportTotalPages = 0;
+    couponRedemptionReportDocCount = 0;
+    isUsingAlgoliaForCouponRedemptionReport = false;
+    notifyListeners();
+  }
+
   void assignSerialNumbersCouponRedemptionReport(
       List<CouponRedemptionReportModel> list,
       {int start = 1}) {
@@ -2062,12 +4392,19 @@ class ReportsProvider with ChangeNotifier {
     String? routeQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
+    String? customerName,
   }) {
     return (queryText != null && queryText.trim().isNotEmpty) ||
         (regionQuery != null && regionQuery != "Region") ||
         (routeQuery != null && routeQuery != "Route") ||
         (customerCategory != null && customerCategory != "Customer Type") ||
-        (fromDate != null && toDate != null);
+        (fromDate != null && toDate != null) ||
+        (staffType != null &&
+            staffType.isNotEmpty &&
+            staffType != "Staff Type" &&
+            staffType != "All") ||
+        (customerName != null && customerName.isNotEmpty);
   }
 
   Future<void> fetchInitialCouponRedemptionReport({
@@ -2077,6 +4414,8 @@ class ReportsProvider with ChangeNotifier {
     String? routeQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
+    String? customerName,
   }) async {
     isLoadingCouponRedemptionReport = true;
     notifyListeners();
@@ -2089,6 +4428,8 @@ class ReportsProvider with ChangeNotifier {
         routeQuery: routeQuery,
         fromDate: fromDate,
         toDate: toDate,
+        staffType: staffType,
+        customerName: customerName,
       );
 
       if (!hasFilters) {
@@ -2111,6 +4452,8 @@ class ReportsProvider with ChangeNotifier {
           routeQuery: routeQuery,
           fromDate: fromDate,
           toDate: toDate,
+          staffType: staffType,
+          customerName: customerName,
           page: 0,
         );
 
@@ -2139,128 +4482,337 @@ class ReportsProvider with ChangeNotifier {
     }
   }
 
-  Future<void> downloadCouponRedemptionReportAsExcel() async {
+  bool _isDownloadingCouponRedemptionExcel = false;
+  bool get isDownloadingCouponRedemptionExcel =>
+      _isDownloadingCouponRedemptionExcel;
+
+  /// Fetches all coupon redemption report data from Algolia using batch pagination
+  /// while preserving all active filters (region, route, customer category, date range, search query).
+  Future<List<CouponRedemptionReportModel>>
+      fetchAllCouponRedemptionDataForExport(AdminProvider adminPro) async {
+    print("🚀 fetchAllCouponRedemptionDataForExport started (Algolia version)");
+
+    final regionQuery = adminPro.selectedRegionForCustomerReport;
+    final routeQuery = adminPro.selectedRouteNoForReport;
+    final customerCategory = adminPro.selectedCustomerTypeForReport;
+    final fromDate = adminPro.fromEnquiryReportDate;
+    final toDate = adminPro.toEnquiryReportDate;
+    final queryText = couponRedemptionReportSearchQuery.text.trim();
+    final staffType = adminPro.selectedStaffTypeReport;
+    final customerName = adminPro.selectedValueforreport;
+
+    final filterableFields = {
+      'ROUTE_NUMBER':
+          (routeQuery == "Route" || routeQuery == "All" || routeQuery.isEmpty)
+              ? null
+              : routeQuery,
+      'REGION': (regionQuery == "Region" ||
+              regionQuery == "All" ||
+              regionQuery.isEmpty)
+          ? null
+          : regionQuery,
+      'CUSTOMER_CATEGORY': (customerCategory == "Customer Type" ||
+              customerCategory == "All" ||
+              customerCategory.isEmpty)
+          ? null
+          : customerCategory,
+    };
+
+    List<String> filtersList = [];
+
+    filterableFields.forEach((key, value) {
+      if (value != null && value.toString().trim().isNotEmpty) {
+        filtersList.add('$key:"$value"');
+      }
+    });
+
+    if (staffType.isNotEmpty &&
+        staffType != "Staff Type" &&
+        staffType != "All") {
+      filtersList.add('ADDED_ADMIN_TYPE:"$staffType"');
+    }
+
+    if (customerName.isNotEmpty) {
+      filtersList.add('CUSTOMER_NAME:"$customerName"');
+    }
+
+    filtersList.add('COUPON_COUNT > 0');
+    filtersList.add('STATUS:"COMPLETED"');
+
+    if (fromDate != null && toDate != null) {
+      final fromMs = fromDate.millisecondsSinceEpoch;
+      final toMs = toDate.millisecondsSinceEpoch;
+      filtersList.add(
+          'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs');
+    }
+
+    final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+    print("📌 Redemption Export Algolia Filters: $filters");
+
+    List<CouponRedemptionReportModel> allResults = [];
+    int page = 0;
+    bool hasMore = true;
+    const int hitsPerPage = 1000;
+
     try {
+      while (hasMore) {
+        final searchParams = SearchForHits(
+          indexName: 'bills filter',
+          query: queryText,
+          hitsPerPage: hitsPerPage,
+          page: page,
+          filters: filters,
+        );
+
+        SearchResponses response = await _customerConsumptionReport.search(
+          searchMethodParams: SearchMethodParams(
+            requests: [searchParams],
+          ),
+        );
+
+        final result = response.results.first;
+        final hits = result['hits'] as List;
+
+        print(
+            "📥 Fetched Redemption Algolia page $page with ${hits.length} hits.");
+
+        for (var hit in hits) {
+          final data = Map<String, dynamic>.from(hit as Map);
+          final model = CouponRedemptionReportModel.fromMap(data);
+          if (model.totalCouponCount == 0) continue;
+          allResults.add(model);
+        }
+
+        if (hits.length < hitsPerPage) {
+          hasMore = false;
+        } else {
+          page++;
+        }
+      }
+
+      // Sort by saleDate descending
+      allResults.sort((a, b) {
+        final timeA = a.saleDate?.millisecondsSinceEpoch ?? 0;
+        final timeB = b.saleDate?.millisecondsSinceEpoch ?? 0;
+        return timeB.compareTo(timeA);
+      });
+
+      // Assign sequential serial numbers starting from 1
+      for (int i = 0; i < allResults.length; i++) {
+        allResults[i].serialNumber = i + 1;
+      }
+
+      print(
+          "✅ fetchAllCouponRedemptionDataForExport processed. Total models: ${allResults.length}");
+      return allResults;
+    } catch (e, st) {
+      print("❌ Error in fetchAllCouponRedemptionDataForExport: $e\n$st");
+      rethrow;
+    }
+  }
+  Future<void> downloadCouponRedemptionReportAsExcelApi(AdminProvider adminPro) async {
+    if (_isDownloadingCouponRedemptionExcel) return;
+    _isDownloadingCouponRedemptionExcel = true;
+    notifyListeners();
+
+    try {
+      // Update with your deployed server URL.
+      final baseUri = Uri.parse(
+        '$backendUrl/api/coupon-redemptions/report/coupon-redemption/excel-direct',
+      );
+
+      // Build query params — same fields the router's buildFilters()/Firestore
+      // fallback expects. Only non-empty values are sent.
+      final Map<String, String> queryParams = {};
+
+      void addIfPresent(String key, String? value) {
+        if (value != null && value.trim().isNotEmpty) {
+          queryParams[key] = value;
+        }
+      }
+
+      addIfPresent('regionQuery', adminPro.selectedRegionForCustomerReport);
+      addIfPresent('routeQuery', adminPro.selectedRouteNoForReport);
+      addIfPresent('customerCategory', adminPro.selectedCustomerTypeForReport);
+      addIfPresent('staffType', adminPro.selectedStaffTypeReport);
+      addIfPresent('customerName', adminPro.selectedValueforreport);
+      addIfPresent('queryText', couponRedemptionReportSearchQuery.text.trim());
+
+      if (adminPro.fromEnquiryReportDate != null) {
+        queryParams['fromDate'] = adminPro.fromEnquiryReportDate!.toIso8601String();
+      }
+      if (adminPro.toEnquiryReportDate != null) {
+        queryParams['toDate'] = adminPro.toEnquiryReportDate!.toIso8601String();
+      }
+
+      final uri = baseUri.replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        throw Exception(
+          'Server error: ${response.statusCode} ${response.body}',
+        );
+      }
+
+      final Uint8List bytes = response.bodyBytes;
+      final fileName =
+          "coupon_redemption_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..style.display = 'none'
+          ..download = fileName;
+
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
+        html.Url.revokeObjectUrl(url);
+      } else {
+
+        print("✅ Saved to ");
+        // Optional: use `open_file` or `share_plus` to open/share the file.
+      }
+
+      print("✅ Coupon Redemption Excel downloaded");
+    } catch (e, st) {
+      print("❌ Excel export error: $e\n$st");
+    } finally {
+      _isDownloadingCouponRedemptionExcel = false;
+      notifyListeners();
+    }
+  }
+  Future<void> downloadCouponRedemptionReportAsExcel(
+      AdminProvider adminPro) async {
+    if (_isDownloadingCouponRedemptionExcel) return;
+    _isDownloadingCouponRedemptionExcel = true;
+    notifyListeners();
+
+    try {
+      final exportList = await fetchAllCouponRedemptionDataForExport(adminPro);
+
       final excel = Excel.createExcel();
-      final customSheet = excel['Coupon Redemption Report'];
+      final sheetObject = excel['Coupon Redemption Report'];
+      excel.setDefaultSheet('Coupon Redemption Report');
 
-      // Title
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-          .value = 'Coupon Redemption Report';
+      if (excel.tables.keys.contains('Sheet1')) {
+        try {
+          excel.delete('Sheet1');
+        } catch (e) {}
+      }
 
-      // Headers
+      sheetObject.appendRow(['Coupon Redemption Report']);
+      sheetObject.appendRow([]);
+
+      // Find all unique coupon names in the exported list
+      final Set<String> uniqueCoupons = {};
+      for (var item in exportList) {
+        for (var c in item.coupons) {
+          final trimmed = c.couponName.trim();
+          if (trimmed.isNotEmpty) {
+            uniqueCoupons.add(trimmed);
+          }
+        }
+      }
+      final sortedCouponsList = uniqueCoupons.toList()..sort();
+
       final headers = [
         'Sl',
+        'Added Date',
         'Region',
         'Route',
         'Customer Category',
         'Customer Name',
         'Customer ID',
         'Customer Phone',
-        'Coupon Names',
-        'Redeemed Counts',
+        ...sortedCouponsList,
       ];
 
-      // Header styling
-      for (int i = 0; i < headers.length; i++) {
-        final cell = customSheet.cell(
-          CellIndex.indexByColumnRow(
-            columnIndex: i,
-            rowIndex: 2,
-          ),
-        );
+      final CellStyle headerStyle = CellStyle(
+        bold: true,
+        horizontalAlign: HorizontalAlign.Center,
+        backgroundColorHex: "#D9D9D9",
+      );
 
-        cell.value = headers[i];
-        cell.cellStyle = CellStyle(
-          bold: true,
-          horizontalAlign: HorizontalAlign.Center,
-          backgroundColorHex: "#D9D9D9",
+      sheetObject.appendRow(headers);
+
+      for (int i = 0; i < headers.length; i++) {
+        final cell = sheetObject.cell(
+          CellIndex.indexByColumnRow(rowIndex: 2, columnIndex: i),
         );
+        cell.cellStyle = headerStyle;
       }
 
       // Fill data rows
-      int row = 3;
+      int serialNumber = 1;
 
-      for (var item in filterCouponRedemptionReportList) {
-        // Coupon names in one cell (multi-line)
-        final couponNames = item.coupons
-            .map((c) => c.couponName)
-            .join('\n');
+      for (var item in exportList) {
+        final addedDateStr = item.saleDate != null
+            ? DateFormat('dd-MM-yyyy').format(item.saleDate!)
+            : '-';
 
-        // Coupon counts in one cell (multi-line)
-        final redeemedCounts = item.coupons
-            .map((c) => c.redeemedCount.toString())
-            .join('\n');
+        final List<dynamic> rowData = [
+          serialNumber,
+          addedDateStr,
+          item.region,
+          item.route,
+          item.customerCategory,
+          item.customerName,
+          item.customerId,
+          item.customerPhone,
+        ];
 
-        customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-            .value = item.serialNumber?.toString() ?? '';
+        for (var couponName in sortedCouponsList) {
+          int count = 0;
+          for (var c in item.coupons) {
+            if (c.couponName.trim().toLowerCase() == couponName.toLowerCase()) {
+              count += c.redeemedCount;
+            }
+          }
+          rowData.add(count);
+        }
 
-        customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-            .value = item.region;
-
-        customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-            .value = item.route;
-
-        customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-            .value = item.customerCategory;
-
-        customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-            .value = item.customerName;
-
-        customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-            .value = item.customerId;
-
-        customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-            .value = item.customerPhone;
-
-        customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-            .value = couponNames;
-
-        customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-            .value = redeemedCounts;
-
-        row++;
+        sheetObject.appendRow(rowData);
+        serialNumber++;
       }
 
-      // Auto-fit columns
       for (int i = 0; i < headers.length; i++) {
-        customSheet.setColAutoFit(i);
+        sheetObject.setColWidth(i, 20);
       }
 
-      // Save Excel
-      final bytes = excel.save();
+      if (kIsWeb) {
+        final fileBytes = excel.encode();
+        if (fileBytes == null) return;
 
-      if (kIsWeb && bytes != null) {
         final fileName =
-            "coupon_redemption_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
-
+            "coupon_redemption_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
         final blob = html.Blob(
-          [bytes],
+          [Uint8List.fromList(fileBytes)],
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         );
 
         final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..style.display = 'none'
+          ..download = fileName;
 
-        html.AnchorElement(href: url)
-          ..setAttribute("download", fileName)
-          ..click();
-
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
         html.Url.revokeObjectUrl(url);
       }
 
       print("✅ Coupon Redemption Excel downloaded");
-    } catch (e) {
-      print("❌ Excel export error: $e");
+    } catch (e, st) {
+      print("❌ Excel export error: $e\n$st");
+    } finally {
+      _isDownloadingCouponRedemptionExcel = false;
+      notifyListeners();
     }
   }
 
@@ -2272,6 +4824,8 @@ class ReportsProvider with ChangeNotifier {
     String? routeQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
+    String? customerName,
   }) async {
     if (!isUsingAlgoliaForCouponRedemptionReport) return;
 
@@ -2289,6 +4843,8 @@ class ReportsProvider with ChangeNotifier {
         routeQuery: routeQuery,
         fromDate: fromDate,
         toDate: toDate,
+        staffType: staffType,
+        customerName: customerName,
       );
 
       assignSerialNumbersCouponRedemptionReport(
@@ -2311,6 +4867,34 @@ class ReportsProvider with ChangeNotifier {
     appId: 'Z1LKBOALVV',
     apiKey: '4bcd5ec652fc2609c660fb3117e3cb7f',
   );
+  // ---------------- SHARED HELPERS ----------------
+
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _couponRedemptionReportPageCursors = {};
+  String _lastCouponRedemptionReportFilterSignature = '';
+
+  String _buildCouponRedemptionReportFilterSignature({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategory,
+    String? staffType,
+    String? customerName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      regionQuery,
+      routeQuery,
+      customerCategory,
+      staffType,
+      customerName,
+      fromDate?.toIso8601String(),
+      toDate?.toIso8601String(),
+    ].join('|');
+  }
+
+// ==================================================================
+// DISPATCHER
+// ==================================================================
   Future<List<CouponRedemptionReportModel>> searchCouponRedemptionReport({
     String? queryText,
     String? regionQuery,
@@ -2318,93 +4902,1525 @@ class ReportsProvider with ChangeNotifier {
     String? customerCategory,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
+    String? customerName,
     int page = 0,
+  }) async {
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      return _searchCouponRedemptionReportWithAlgolia(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerCategory: customerCategory,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+        customerName: customerName,
+        page: page,
+      );
+    }
+
+    return _searchCouponRedemptionReportFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerCategory: customerCategory,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      customerName: customerName,
+      page: page,
+    );
+  }
+
+// ==================================================================
+// PATH A: queryText IS PROVIDED — Algolia (unchanged logic). On failure
+// or 0 hits, falls back to Path B (structured filters + cursor
+// pagination), queryText dropped.
+// ==================================================================
+  Future<List<CouponRedemptionReportModel>> _searchCouponRedemptionReportWithAlgolia({
+    required String queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategory,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? customerName,
+    required int page,
   }) async {
     try {
       final filterableFields = {
-        'ROUTE_NUMBER':
-            (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
-        'REGION': (regionQuery == null || regionQuery == "Region")
-            ? null
-            : regionQuery,
+        'ROUTE_NUMBER': (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
         'CUSTOMER_CATEGORY':
-            (customerCategory == null || customerCategory == "Customer Type")
-                ? null
-                : customerCategory,
+        (customerCategory == null || customerCategory == "Customer Type") ? null : customerCategory,
       };
 
       List<String> filtersList = [];
 
-      /// Basic Filters
       filterableFields.forEach((key, value) {
         if (value != null && value.toString().trim().isNotEmpty) {
           filtersList.add('$key:"$value"');
         }
       });
 
-      /// Only bills with coupons
-      filtersList.add('COUPON_COUNT > 0');
-
-      /// Date filter
-      if (fromDate != null && toDate != null) {
-        filtersList.add(
-          'ADDED_BY_DATE >= ${fromDate.millisecondsSinceEpoch} AND '
-          'ADDED_BY_DATE <= ${toDate.millisecondsSinceEpoch}',
-        );
+      if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
+        filtersList.add('ADDED_ADMIN_TYPE:"$staffType"');
       }
 
-      /// Only completed bills
-      if (filtersList.isNotEmpty ||
-          (queryText != null && queryText.trim().isNotEmpty)) {
+      if (customerName != null && customerName.isNotEmpty) {
+        filtersList.add('CUSTOMER_NAME:"$customerName"');
+      }
+
+      filtersList.add('COUPON_COUNT > 0');
+
+      if (fromDate != null && toDate != null) {
+        final fromMs = fromDate.millisecondsSinceEpoch;
+        final toMs = toDate.millisecondsSinceEpoch;
+        filtersList.add('ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs');
+      }
+
+      if (filtersList.isNotEmpty || queryText.trim().isNotEmpty) {
         filtersList.insert(0, 'STATUS:"COMPLETED"');
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
-      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
-        print("No filters and no queryText — skipping Algolia request.");
-        return [];
-      }
-
-      print("Algolia Filters Sent: $filters");
+      debugPrint("📌 Algolia Filters Sent: $filters");
 
       final searchParams = SearchForHits(
         indexName: 'bills filter',
-        query: queryText?.trim() ?? "",
+        query: queryText.trim(),
         hitsPerPage: couponRedemptionReportPageSize,
         page: page,
         filters: filters,
       );
 
       SearchResponses response = await _customerConsumptionReport.search(
-        searchMethodParams: SearchMethodParams(
-          requests: [searchParams],
-        ),
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
 
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      couponRedemptionReportDocCount = result['nbHits'] ?? hits.length;
-      couponRedemptionReportTotalPages = result['nbPages'] ?? 1;
-      couponRedemptionReportCurrentPageIndex = result['page'] ?? 0;
+      if (hits.isNotEmpty) {
+        couponRedemptionReportDocCount = result['nbHits'] ?? hits.length;
+        couponRedemptionReportTotalPages = result['nbPages'] ?? 1;
+        couponRedemptionReportCurrentPageIndex = result['page'] ?? 0;
+
+        List<CouponRedemptionReportModel> results = [];
+        for (var hit in hits) {
+          final data = Map<String, dynamic>.from(hit as Map);
+          final model = CouponRedemptionReportModel.fromMap(data);
+
+          // Skip if no redeemed coupons
+          if (model.totalCouponCount == 0) continue;
+
+          results.add(model);
+        }
+
+        if (results.isNotEmpty) {
+          return results;
+        }
+      }
+    } catch (e, st) {
+      debugPrint("❌ Algolia search error for CouponRedemptionReport: $e\n$st");
+    }
+
+    // FALLBACK — Algolia failed, returned 0 hits, or all hits were filtered
+    // out by totalCouponCount==0. Delegate to Path B (structured filters +
+    // cursor pagination). queryText is intentionally dropped.
+    debugPrint("🔍 Algolia returned 0 usable hits or failed. Falling back to structured-filter Firestore search (queryText ignored)...");
+    return _searchCouponRedemptionReportFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerCategory: customerCategory,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      customerName: customerName,
+      page: page,
+    );
+  }
+
+// ==================================================================
+// PATH B: queryText IS EMPTY (or Algolia fallback) — cursor-based
+// Firestore pagination against BILLS. STATUS + COUPON_COUNT are always
+// mandatory filters (mirrors the unconditional Algolia filters above).
+// ==================================================================
+  Query<Map<String, dynamic>> _buildCouponRedemptionReportBaseQuery({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategory,
+    String? staffType,
+    String? customerName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    Query<Map<String, dynamic>> ref = db.collection("BILLS");
+
+    ref = ref.where('STATUS', isEqualTo: 'COMPLETED');
+    ref = ref.where('COUPON_COUNT', isGreaterThan: 0);
+
+    if (routeQuery != null && routeQuery != "Route") {
+      ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
+    }
+    if (regionQuery != null && regionQuery != "Region") {
+      ref = ref.where('REGION', isEqualTo: regionQuery);
+    }
+    if (customerCategory != null && customerCategory != "Customer Type") {
+      ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerCategory);
+    }
+    if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
+      ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
+    }
+    if (customerName != null && customerName.isNotEmpty) {
+      ref = ref.where('CUSTOMER_NAME', isEqualTo: customerName);
+    }
+    if (fromDate != null && toDate != null) {
+      ref = ref
+          .where('ADDED_BY_DATE_MILLIS', isGreaterThanOrEqualTo: fromDate.millisecondsSinceEpoch)
+          .where('ADDED_BY_DATE_MILLIS', isLessThanOrEqualTo: toDate.millisecondsSinceEpoch);
+    }
+
+    return ref.orderBy('ADDED_BY_DATE_MILLIS', descending: true);
+  }
+
+  Future<List<CouponRedemptionReportModel>> _searchCouponRedemptionReportFirestoreCursorPaginated({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategory,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? customerName,
+    required int page,
+  }) async {
+    try {
+      debugPrint("🔍 Firestore BILLS (coupon redemption report) with cursor pagination...");
+
+      final finalHitsPerPage = couponRedemptionReportPageSize;
+
+      final signature = _buildCouponRedemptionReportFilterSignature(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerCategory: customerCategory,
+        staffType: staffType,
+        customerName: customerName,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      if (signature != _lastCouponRedemptionReportFilterSignature) {
+        _couponRedemptionReportPageCursors.clear();
+        _lastCouponRedemptionReportFilterSignature = signature;
+      }
+
+      int startPage = 0;
+      DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
+      for (int p = page-1; p >= 0; p--) {
+        if (_couponRedemptionReportPageCursors.containsKey(p)) {
+          startPage = p + 1;
+          startAfterDoc = _couponRedemptionReportPageCursors[p];
+          break;
+        }
+      }
+
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> targetPageDocs = [];
+      bool ranOutOfData = false;
+
+      for (int p = startPage; p <= page; p++) {
+        Query<Map<String, dynamic>> pageQuery = _buildCouponRedemptionReportBaseQuery(
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          customerCategory: customerCategory,
+          staffType: staffType,
+          customerName: customerName,
+          fromDate: fromDate,
+          toDate: toDate,
+        ).limit(finalHitsPerPage);
+
+        if (startAfterDoc != null) {
+          pageQuery = pageQuery.startAfterDocument(startAfterDoc);
+        }
+
+        final snapshot = await pageQuery.get();
+
+        if (snapshot.docs.isEmpty) {
+          ranOutOfData = true;
+          break;
+        }
+
+        _couponRedemptionReportPageCursors[p] = snapshot.docs.last;
+        startAfterDoc = snapshot.docs.last;
+
+        if (p == page) {
+          targetPageDocs = snapshot.docs;
+        }
+      }
+
+      couponRedemptionReportCurrentPageIndex = page;
+
+      if (ranOutOfData && targetPageDocs.isEmpty) {
+        debugPrint("🔍 Requested Coupon Redemption Report page $page is beyond available data.");
+        return [];
+      }
+
+      final countSnapshot = await _buildCouponRedemptionReportBaseQuery(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerCategory: customerCategory,
+        staffType: staffType,
+        customerName: customerName,
+        fromDate: fromDate,
+        toDate: toDate,
+      ).count().get();
+      couponRedemptionReportDocCount = countSnapshot.count ?? 0;
+      couponRedemptionReportTotalPages =
+          (couponRedemptionReportDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
 
       List<CouponRedemptionReportModel> results = [];
-      for (var hit in hits) {
-        final data = Map<String, dynamic>.from(hit as Map);
+      for (var doc in targetPageDocs) {
+        final model = CouponRedemptionReportModel.fromMap(doc.data());
 
-        final model = CouponRedemptionReportModel.fromMap(data);
-
-        /// Skip if no redeemed coupons
+        // Skip if no redeemed coupons
         if (model.totalCouponCount == 0) continue;
 
         results.add(model);
       }
+
       return results;
     } catch (e, st) {
-      debugPrint("Algolia search error for CouponRedemptionReport: $e\n$st");
-
+      debugPrint("❌ Firestore cursor pagination error (CouponRedemptionReport): $e\n$st");
       return [];
+    }
+  }
+
+  /// Call on "Clear filters" so stale cursors don't leak across filter sets.
+  void resetCouponRedemptionReportPaginationCursors() {
+    _couponRedemptionReportPageCursors.clear();
+    _lastCouponRedemptionReportFilterSignature = '';
+    couponRedemptionReportCurrentPageIndex = 0;
+  }
+  // Future<List<CouponRedemptionReportModel>> searchCouponRedemptionReport({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? routeQuery,
+  //   String? customerCategory,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   String? staffType,
+  //   String? customerName,
+  //   int page = 0,
+  // }) async {
+  //   try {
+  //     final filterableFields = {
+  //       'ROUTE_NUMBER':
+  //           (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+  //       'REGION': (regionQuery == null || regionQuery == "Region")
+  //           ? null
+  //           : regionQuery,
+  //       'CUSTOMER_CATEGORY':
+  //           (customerCategory == null || customerCategory == "Customer Type")
+  //               ? null
+  //               : customerCategory,
+  //     };
+  //
+  //     List<String> filtersList = [];
+  //
+  //     /// Basic Filters
+  //     filterableFields.forEach((key, value) {
+  //       if (value != null && value.toString().trim().isNotEmpty) {
+  //         filtersList.add('$key:"$value"');
+  //       }
+  //     });
+  //
+  //     // Staff Type filter
+  //     if (staffType != null &&
+  //         staffType.isNotEmpty &&
+  //         staffType != "Staff Type" &&
+  //         staffType != "All") {
+  //       filtersList.add('ADDED_ADMIN_TYPE:"$staffType"');
+  //     }
+  //
+  //     // Customer Name filter
+  //     if (customerName != null &&
+  //         customerName.isNotEmpty) {
+  //       filtersList.add('CUSTOMER_NAME:"$customerName"');
+  //     }
+  //
+  //     /// Only bills with coupons
+  //     filtersList.add('COUPON_COUNT > 0');
+  //
+  //     /// Date filter
+  //     if (fromDate != null && toDate != null) {
+  //       final fromMs = fromDate.millisecondsSinceEpoch;
+  //       final toMs = toDate.millisecondsSinceEpoch;
+  //       filtersList.add(
+  //           'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs');
+  //     }
+  //
+  //     /// Only completed bills
+  //     if (filtersList.isNotEmpty ||
+  //         (queryText != null && queryText.trim().isNotEmpty)) {
+  //       filtersList.insert(0, 'STATUS:"COMPLETED"');
+  //     }
+  //
+  //     final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+  //
+  //     if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+  //       print("No filters and no queryText — skipping Algolia request.");
+  //       return [];
+  //     }
+  //
+  //     print("Algolia Filters Sent: $filters");
+  //
+  //     final searchParams = SearchForHits(
+  //       indexName: 'bills filter',
+  //       query: queryText?.trim() ?? "",
+  //       hitsPerPage: couponRedemptionReportPageSize,
+  //       page: page,
+  //       filters: filters,
+  //     );
+  //
+  //     SearchResponses response = await _customerConsumptionReport.search(
+  //       searchMethodParams: SearchMethodParams(
+  //         requests: [searchParams],
+  //       ),
+  //     );
+  //
+  //     final result = response.results.first;
+  //     final hits = result['hits'] as List;
+  //
+  //     couponRedemptionReportDocCount = result['nbHits'] ?? hits.length;
+  //     couponRedemptionReportTotalPages = result['nbPages'] ?? 1;
+  //     couponRedemptionReportCurrentPageIndex = result['page'] ?? 0;
+  //
+  //     List<CouponRedemptionReportModel> results = [];
+  //     for (var hit in hits) {
+  //       final data = Map<String, dynamic>.from(hit as Map);
+  //
+  //       final model = CouponRedemptionReportModel.fromMap(data);
+  //
+  //       /// Skip if no redeemed coupons
+  //       if (model.totalCouponCount == 0) continue;
+  //
+  //       results.add(model);
+  //     }
+  //     return results;
+  //   } catch (e, st) {
+  //     debugPrint("Algolia search error for CouponRedemptionReport: $e\n$st");
+  //
+  //     return [];
+  //   }
+  // }
+
+  // ==========================================
+  // CANCELLED DSR REPORT SECTION
+  // ==========================================
+
+  bool isLoadingCancelledDsrReport = false;
+  bool isUsingAlgoliaForCancelledDsrReport = false;
+  int cancelledDsrReportPageSize = 50;
+  int cancelledDsrReportCurrentPageIndex = 0;
+  int cancelledDsrReportTotalPages = 0;
+  int cancelledDsrReportDocCount = 0;
+
+  List<CancelledDsrReportModel> cancelledDsrReportList = [];
+  List<CancelledDsrReportModel> filteredCancelledDsrReportList = [];
+  TextEditingController cancelledDsrSearchQuery = TextEditingController();
+  String selectedServiceDayForCancelledDsr = "Service Day";
+
+  void setSelectedServiceDayForCancelledDsr(String day) {
+    selectedServiceDayForCancelledDsr = day;
+    notifyListeners();
+  }
+
+  void assignCancelledDsrSerialNumbers(List<CancelledDsrReportModel> list,
+      {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNo = start + i;
+    }
+  }
+
+  void _processFetchedDataForCancelledDsr(
+      List<CancelledDsrReportModel> results) {
+    cancelledDsrReportList = results;
+    filteredCancelledDsrReportList =
+        List<CancelledDsrReportModel>.from(results);
+    notifyListeners();
+  }
+
+  bool hasCancelledDsrActiveFilters({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staff,
+    String? staffType,
+  }) {
+    return [
+      queryText,
+      regionQuery,
+      routeQuery,
+      customerTypeQuery,
+      serviceDayQuery,
+      fromDate,
+      toDate,
+      staff,
+      staffType,
+    ].any((e) =>
+        e != null &&
+        e.toString().trim().isNotEmpty &&
+        e.toString() != "Region" &&
+        e.toString() != "Route" &&
+        e.toString() != "Customer Type" &&
+        e.toString() != "Service Day" &&
+        e.toString() != "Staff Type" &&
+        e.toString() != "Select Staff");
+  }
+
+  static final SearchClient _cancelledDsrClient = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: '2892b1a8200c1d1940f26be9561846f2',
+  );
+
+
+  // ---------------- PUBLIC PAGINATION STATE ----------------
+  // Read these after calling searchCancelledDsr() to drive pagination UI.
+
+  // ---------------- CURSOR CACHE (Path B only) ----------------
+  // Maps page number -> the last DocumentSnapshot of that page.
+  // Cleared whenever the filter set changes, since a new filter set means
+  // a new result ordering and old cursors are no longer valid.
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _pageCursors = {};
+  String _lastFilterSignature = '';
+
+  String _buildFilterSignature({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staff,
+    String? staffType,
+  }) {
+    return [
+      regionQuery,
+      routeQuery,
+      customerTypeQuery,
+      serviceDayQuery,
+      fromDate?.toIso8601String(),
+      toDate?.toIso8601String(),
+      staff,
+      staffType,
+    ].join('|');
+  }
+
+  Future<List<CancelledDsrReportModel>> searchCancelledDsr({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staff,
+    String? staffType,
+    int page = 0,
+    int? hitsPerPage,
+  }) async {
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      return _searchWithAlgolia(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staff: staff,
+        staffType: staffType,
+        page: page,
+        hitsPerPage: hitsPerPage,
+      );
+    }
+
+    return _searchFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerTypeQuery: customerTypeQuery,
+      serviceDayQuery: serviceDayQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      staff: staff,
+      staffType: staffType,
+      page: page,
+      hitsPerPage: hitsPerPage,
+    );
+  }
+
+  // ==================================================================
+  // PATH A: queryText IS PROVIDED — Algolia search, with Firestore
+  // slice-based fallback if Algolia fails or returns 0 hits.
+  // ==================================================================
+  Future<List<CancelledDsrReportModel>> _searchWithAlgolia({
+    required String queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staff,
+    String? staffType,
+    required int page,
+    int? hitsPerPage,
+  }) async {
+    try {
+      final filterableFields = <String, dynamic?>{
+        'REGION': (regionQuery != null && regionQuery != "Region")
+            ? regionQuery
+            : null,
+        'ROUTE': (routeQuery != null &&
+            routeQuery.trim().isNotEmpty &&
+            routeQuery != "Route")
+            ? routeQuery
+            : null,
+        'CUSTOMER_CATEGORY':
+        (customerTypeQuery != null && customerTypeQuery != "Customer Type")
+            ? customerTypeQuery
+            : null,
+        'SERVICE_DAY':
+        (serviceDayQuery != null && serviceDayQuery != "Service Day")
+            ? serviceDayQuery
+            : null,
+      };
+
+      List<String> filtersList = [];
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
+        }
+      });
+
+      if (fromDate != null && toDate != null) {
+        final from = fromDate.millisecondsSinceEpoch;
+        final to = toDate.millisecondsSinceEpoch;
+        filtersList.add('CANCELLED_DATE >= $from AND CANCELLED_DATE <= $to');
+      }
+
+      if (staffType != null &&
+          staffType.isNotEmpty &&
+          staffType != "Staff Type" &&
+          staffType != "All") {
+        filtersList.add('CANCELLED_STAFF_ROLE:"$staffType"');
+      }
+
+      if (staff != null && staff.isNotEmpty && staff != "Select Staff") {
+        filtersList.add('CANCELLED_STAFF:"$staff"');
+      }
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+
+      final searchParams = SearchForHits(
+        indexName: 'cancel dsr',
+        query: queryText.trim(),
+        hitsPerPage: hitsPerPage ?? cancelledDsrReportPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      final response = await _cancelledDsrClient.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      if (hits.isNotEmpty) {
+        if (hitsPerPage == null) {
+          cancelledDsrReportDocCount = result['nbHits'] ?? hits.length;
+          cancelledDsrReportTotalPages = result['nbPages'] ?? 1;
+          cancelledDsrReportCurrentPageIndex = result['page'] ?? 0;
+        }
+        debugPrint("Hits: ${hits.length}");
+        return hits
+            .map((hit) => CancelledDsrReportModel.fromMap(
+          Map<String, dynamic>.from(hit as Map),
+        ))
+            .toList();
+      }
+      debugPrint(" Algolia CancelledDsr search success$cancelledDsrReportDocCount");
+    } catch (e, st) {
+      debugPrint("❌ Algolia CancelledDsr search error: $e\n$st");
+    }
+
+    // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
+    // failed or returned 0 hits while queryText was set.
+    try {
+      debugPrint(
+          "🔍 Algolia returned 0 hits or failed. Querying Firestore CANCELLED_DSR directly...");
+      return _searchFirestoreCursorPaginated(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staff: staff,
+        staffType: staffType,
+        page: page,
+        hitsPerPage: hitsPerPage,
+      );
+    } catch (e, st) {
+      debugPrint("❌ Firestore fallback search error: $e\n$st");
+      return [];
+    }
+  }
+
+  // ==================================================================
+  // PATH B: queryText IS EMPTY — cursor-based Firestore pagination.
+  // Every filter is pushed into the Firestore query itself. Only
+  // SERVICE_DAY has a local fallback path, used ONLY if it turns out to
+  // be a plain string field rather than an array (see note below).
+  // ==================================================================
+
+  // Builds the filtered + ordered Firestore query (everything except
+  // limit/startAfterDocument, which are applied per-page in the caller).
+  List<String>? _mapCustomerTypeQueryToStoredValues(String customerTypeQuery) {
+    final trimmed = customerTypeQuery.trim();
+    final lower = trimmed.toLowerCase();
+
+    if (lower == 'sales man' || lower == 'salesman') {
+      return ['Salesman', 'Sales Man','salesman'];
+    }
+    if (lower == 'sales executive' || lower == 'salesexecutive') {
+      return ['salesexecutive', 'sales executive'];
+    }if ( lower == 'driver') {
+      return ['Driver', 'driver'];
+    }if (lower == 'customercare' || lower == 'customer care') {
+      return ['Customer Care', 'customer care'];
+    }
+    // Fallback: no mapping needed, use as-is.
+    return [trimmed];
+  }
+  Query<Map<String, dynamic>> _buildBaseQuery({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staff,
+    String? staffType,
+  }) {
+    Query<Map<String, dynamic>> ref = db.collection("CANCELLED_DSR");
+
+    if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
+      ref = ref.where('REGION', isEqualTo: regionQuery);
+    }
+    if (routeQuery != null && routeQuery.trim().isNotEmpty && routeQuery != "Route") {
+      ref = ref.where('ROUTE', isEqualTo: routeQuery);
+    }
+
+    // CUSTOMER_CATEGORY / CUSTOMER_TYPE fallback via OR filter.
+    // Requires cloud_firestore >= 4.9.0 for Filter.or.
+    if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty) {
+      ref = ref.where(
+        Filter.or(
+          Filter('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery),
+          Filter('CUSTOMER_TYPE', isEqualTo: customerTypeQuery),
+        ),
+      );
+    }
+
+    // ⚠️ SERVICE_DAY: pushed as array-contains, ASSUMING it's an array
+    // field. If your real documents store SERVICE_DAY as a plain string,
+    // this cannot be safely combined with cursor pagination (a raw page
+    // of N docs could yield a different number of actual string-matches,
+    // breaking exact page sizes). Confirm the real field type before
+    // relying on this in production.
+    if (serviceDayQuery != null && serviceDayQuery != "Service Day" && serviceDayQuery.isNotEmpty) {
+      ref = ref.where('SERVICE_DAY', arrayContains: serviceDayQuery);
+    }
+
+    if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
+      ref = ref.where('CANCELLED_STAFF_TYPE', isEqualTo: staffType);
+    }
+
+    if (staff != null && staff.isNotEmpty && staff != "Select Staff") {
+      ref = ref.where('CANCELLED_STAFF', isEqualTo: staff);
+    }
+
+    if (fromDate != null && toDate != null) {
+      final startOfDay = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      final endOfDay = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+      ref = ref
+          .where('CANCELLED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('CANCELLED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+    }
+
+    return ref.orderBy('CANCELLED_DATE', descending: true);
+  }
+
+  Future<List<CancelledDsrReportModel>> _searchFirestoreCursorPaginated({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staff,
+    String? staffType,
+    required int page,
+    int? hitsPerPage,
+  }) async {
+    try {
+      debugPrint("🔍 No queryText — Firestore CANCELLED_DSR with cursor pagination...");
+
+      final finalHitsPerPage = hitsPerPage ?? cancelledDsrReportPageSize;
+
+      final signature = _buildFilterSignature(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staff: staff,
+        staffType: staffType,
+      );
+
+      // Filters changed since last call -> old cursors are invalid, reset.
+      if (signature != _lastFilterSignature) {
+        _pageCursors.clear();
+        _lastFilterSignature = signature;
+      }
+
+      // Find the highest cached page <= requested page to resume from,
+      // so we don't re-walk pages we've already visited.
+      int startPage = 0;
+      DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
+
+      for (int p = page-1; p >= 0; p--) {
+        if (_pageCursors.containsKey(p)) {
+          startPage = p + 1;
+          startAfterDoc = _pageCursors[p];
+          break;
+        }
+      }
+
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> targetPageDocs = [];
+      bool ranOutOfData = false;
+
+      for (int p = startPage; p <= page; p++) {
+        Query<Map<String, dynamic>> pageQuery = _buildBaseQuery(
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          customerTypeQuery: customerTypeQuery,
+          serviceDayQuery: serviceDayQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          staff: staff,
+          staffType: staffType,
+        ).limit(finalHitsPerPage);
+
+        if (startAfterDoc != null) {
+          pageQuery = pageQuery.startAfterDocument(startAfterDoc);
+        }
+
+        final snapshot = await pageQuery.get();
+
+        if (snapshot.docs.isEmpty) {
+          ranOutOfData = true;
+          break;
+        }
+
+        _pageCursors[p] = snapshot.docs.last;
+        startAfterDoc = snapshot.docs.last;
+
+        if (p == page) {
+          targetPageDocs = snapshot.docs;
+        }
+      }
+
+      cancelledDsrReportCurrentPageIndex = page;
+
+      if (ranOutOfData && targetPageDocs.isEmpty) {
+        debugPrint("🔍 Requested page $page is beyond available data.");
+        return [];
+      }
+
+      // NOTE: Firestore doesn't give a cheap total row count for
+      // cursor-paginated queries. If your UI needs an exact "Page X of Y",
+      // uncomment the block below to run a count() aggregation (cheap —
+      // it doesn't read full documents, unlike get()). Left commented out
+      // by default to avoid an extra network call on every page turn.
+      //
+      final countSnapshot = await _buildBaseQuery(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staff: staff,
+        staffType: staffType,
+      ).count().get();
+      cancelledDsrReportDocCount = countSnapshot.count ?? 0;
+      cancelledDsrReportTotalPages =
+          (cancelledDsrReportDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+
+      return targetPageDocs
+          .map((doc) => CancelledDsrReportModel.fromMap(doc.data()))
+          .toList();
+    } catch (e, st) {
+      debugPrint("❌ Firestore cursor pagination error (no queryText path): $e\n$st");
+      return [];
+    }
+  }
+
+  /// Call this whenever the user changes any filter in the UI, so stale
+  /// cursors from the previous filter set don't leak into new results.
+  /// (Also handled automatically inside _searchFirestoreCursorPaginated
+  /// via the filter signature check, but exposing this lets you reset
+  /// explicitly too, e.g. on a "Clear filters" button.)
+  void resetPaginationCursors() {
+    _pageCursors.clear();
+    _lastFilterSignature = '';
+    cancelledDsrReportCurrentPageIndex = 0;
+  }
+  // Future<List<CancelledDsrReportModel>> searchCancelledDsr({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? routeQuery,
+  //   String? customerTypeQuery,
+  //   String? serviceDayQuery,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   String? staff,
+  //   String? staffType,
+  //   int page = 0,
+  //   int? hitsPerPage,
+  // }) async {
+  //   try {
+  //     final filterableFields = <String, dynamic?>{
+  //       'REGION': (regionQuery != null && regionQuery != "Region")
+  //           ? regionQuery
+  //           : null,
+  //       'ROUTE': (routeQuery != null &&
+  //               routeQuery.trim().isNotEmpty &&
+  //               routeQuery != "Route")
+  //           ? routeQuery
+  //           : null,
+  //       'CUSTOMER_CATEGORY':
+  //           (customerTypeQuery != null && customerTypeQuery != "Customer Type")
+  //               ? customerTypeQuery
+  //               : null,
+  //       'SERVICE_DAY':
+  //           (serviceDayQuery != null && serviceDayQuery != "Service Day")
+  //               ? serviceDayQuery
+  //               : null,
+  //     };
+  //
+  //     List<String> filtersList = [];
+  //     filterableFields.forEach((key, value) {
+  //       if (value != null && value.toString().trim().isNotEmpty) {
+  //         filtersList.add('$key:"$value"');
+  //       }
+  //     });
+  //
+  //     if (fromDate != null && toDate != null) {
+  //       final from = fromDate.millisecondsSinceEpoch;
+  //       final to = toDate.millisecondsSinceEpoch;
+  //       filtersList.add('CANCELLED_DATE >= $from AND CANCELLED_DATE <= $to');
+  //     }
+  //
+  //     if (staffType != null &&
+  //         staffType.isNotEmpty &&
+  //         staffType != "Staff Type" &&
+  //         staffType != "All") {
+  //       // Typically added admin type is what maps to staffType in report datasets
+  //       filtersList.add('CANCELLED_STAFF_TYPE:"$staffType"');
+  //     }
+  //
+  //     if (staff != null && staff.isNotEmpty && staff != "Select Staff") {
+  //       filtersList.add('CANCELLED_STAFF:"$staff"');
+  //     }
+  //
+  //     final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+  //
+  //     final searchParams = SearchForHits(
+  //       indexName: 'cancel dsr',
+  //       query: queryText?.trim() ?? '',
+  //       hitsPerPage: hitsPerPage ?? cancelledDsrReportPageSize,
+  //       page: page,
+  //       filters: filters,
+  //     );
+  //
+  //     final response = await _cancelledDsrClient.search(
+  //       searchMethodParams: SearchMethodParams(requests: [searchParams]),
+  //     );
+  //
+  //     final result = response.results.first;
+  //     final hits = result['hits'] as List;
+  //
+  //     if (hits.isNotEmpty) {
+  //       if (hitsPerPage == null) {
+  //         cancelledDsrReportDocCount = result['nbHits'] ?? hits.length;
+  //         cancelledDsrReportTotalPages = result['nbPages'] ?? 1;
+  //         cancelledDsrReportCurrentPageIndex = result['page'] ?? 0;
+  //       }
+  //
+  //       return hits
+  //           .map((hit) => CancelledDsrReportModel.fromMap(
+  //                 Map<String, dynamic>.from(hit as Map),
+  //               ))
+  //           .toList();
+  //     }
+  //   } catch (e, st) {
+  //     debugPrint("❌ Algolia CancelledDsr search error: $e\n$st");
+  //   }
+  //
+  //   // FALLBACK TO FIRESTORE DIRECT QUERY (WITH IN-MEMORY FILTERING & SORTING)
+  //   try {
+  //     debugPrint(
+  //         "🔍 Algolia returned 0 hits or failed. Querying Firestore CANCELLED_DSR directly...");
+  //     final querySnapshot = await db.collection("CANCELLED_DSR").get();
+  //     List<CancelledDsrReportModel> list = [];
+  //
+  //     for (var doc in querySnapshot.docs) {
+  //       final data = doc.data();
+  //
+  //       // 1. Region filter
+  //       if (regionQuery != null &&
+  //           regionQuery != "Region" &&
+  //           regionQuery.isNotEmpty) {
+  //         if (data['REGION'] != regionQuery) {
+  //           continue;
+  //         }
+  //       }
+  //
+  //       // 2. Route filter
+  //       if (routeQuery != null &&
+  //           routeQuery != "Route" &&
+  //           routeQuery.isNotEmpty) {
+  //         if (data['ROUTE'] != routeQuery) {
+  //           continue;
+  //         }
+  //       }
+  //
+  //       // 3. Service day filter
+  //       if (serviceDayQuery != null &&
+  //           serviceDayQuery != "Service Day" &&
+  //           serviceDayQuery.isNotEmpty) {
+  //         final serviceDays = data['SERVICE_DAY'];
+  //         if (serviceDays is List) {
+  //           if (!serviceDays.contains(serviceDayQuery)) {
+  //             continue;
+  //           }
+  //         } else if (serviceDays is String) {
+  //           if (!serviceDays.contains(serviceDayQuery)) {
+  //             continue;
+  //           }
+  //         } else {
+  //           continue;
+  //         }
+  //       }
+  //
+  //       // 4. Date filter
+  //       final rawDate = data['CANCELLED_DATE'];
+  //       DateTime? cancelledDate;
+  //       if (rawDate is Timestamp) {
+  //         cancelledDate = rawDate.toDate();
+  //       } else if (rawDate is int) {
+  //         cancelledDate = DateTime.fromMillisecondsSinceEpoch(rawDate);
+  //       } else if (rawDate is String) {
+  //         cancelledDate = DateTime.tryParse(rawDate);
+  //       }
+  //
+  //       if (fromDate != null && toDate != null) {
+  //         if (cancelledDate == null) continue;
+  //         final startOfDay =
+  //             DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+  //         final endOfDay =
+  //             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+  //         if (cancelledDate.isBefore(startOfDay) ||
+  //             cancelledDate.isAfter(endOfDay)) {
+  //           continue;
+  //         }
+  //       }
+  //
+  //       final model = CancelledDsrReportModel.fromMap(data);
+  //
+  //       // 5. Query text search (name, code/id, phone no)
+  //       if (queryText != null && queryText.isNotEmpty) {
+  //         final queryLower = queryText.toLowerCase();
+  //         final nameMatch =
+  //             model.customerName.toLowerCase().contains(queryLower);
+  //         final codeMatch =
+  //             model.customerCode.toLowerCase().contains(queryLower);
+  //         final idMatch = model.customerId.toLowerCase().contains(queryLower);
+  //         final phoneMatch =
+  //             model.customerPhone.toLowerCase().contains(queryLower);
+  //         if (!nameMatch && !codeMatch && !idMatch && !phoneMatch) {
+  //           continue;
+  //         }
+  //       }
+  //
+  //       // 6. Customer type (classification)
+  //       if (customerTypeQuery != null &&
+  //           customerTypeQuery != "Customer Type" &&
+  //           customerTypeQuery.isNotEmpty) {
+  //         final docCategory =
+  //             data['CUSTOMER_CATEGORY'] ?? data['CUSTOMER_TYPE'] ?? '';
+  //         if (docCategory.toString().toLowerCase() !=
+  //             customerTypeQuery.toLowerCase()) {
+  //           continue;
+  //         }
+  //       }
+  //
+  //       // 7. Staff Type filter
+  //       if (staffType != null &&
+  //           staffType.isNotEmpty &&
+  //           staffType != "Staff Type" &&
+  //           staffType != "All") {
+  //         final role = data['CANCELLED_STAFF_ROLE'] ?? '';
+  //         if (role.toString().toLowerCase() != staffType.toLowerCase()) {
+  //           continue;
+  //         }
+  //       }
+  //
+  //       // 8. Staff Name filter
+  //       if (staff != null && staff.isNotEmpty && staff != "Select Staff") {
+  //         final staffName = data['CANCELLED_STAFF'] ?? '';
+  //         if (staffName.toString().toLowerCase() != staff.toLowerCase()) {
+  //           continue;
+  //         }
+  //       }
+  //
+  //       list.add(model);
+  //     }
+  //
+  //     // Sort by cancelled date descending
+  //     list.sort((a, b) => b.cancelledDate.compareTo(a.cancelledDate));
+  //
+  //     final finalHitsPerPage = hitsPerPage ?? cancelledDsrReportPageSize;
+  //     if (hitsPerPage == null) {
+  //       cancelledDsrReportDocCount = list.length;
+  //       cancelledDsrReportTotalPages = (list.length / finalHitsPerPage).ceil();
+  //       if (cancelledDsrReportTotalPages == 0) cancelledDsrReportTotalPages = 1;
+  //       cancelledDsrReportCurrentPageIndex = page;
+  //     }
+  //
+  //     final startIdx = page * finalHitsPerPage;
+  //     if (startIdx >= list.length) {
+  //       return [];
+  //     }
+  //     final endIdx = (startIdx + finalHitsPerPage) < list.length
+  //         ? (startIdx + finalHitsPerPage)
+  //         : list.length;
+  //     return list.sublist(startIdx, endIdx);
+  //   } catch (e, st) {
+  //     debugPrint("❌ Firestore fallback search error: $e\n$st");
+  //     return [];
+  //   }
+  // }
+
+  Future<void> fetchInitialCancelledDsrReport({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staff,
+    String? staffType,
+  }) async {
+    isLoadingCancelledDsrReport = true;
+    notifyListeners();
+
+    try {
+      final hasFilters = hasCancelledDsrActiveFilters(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staff: staff,
+        staffType: staffType,
+      );
+
+      if (!hasFilters) {
+        isUsingAlgoliaForCancelledDsrReport = false;
+        cancelledDsrReportList.clear();
+        filteredCancelledDsrReportList.clear();
+        cancelledDsrReportCurrentPageIndex = 0;
+        cancelledDsrReportTotalPages = 0;
+        cancelledDsrReportDocCount = 0;
+      } else {
+        isUsingAlgoliaForCancelledDsrReport = true;
+        cancelledDsrReportCurrentPageIndex = 0;
+
+        final results = await searchCancelledDsr(
+          queryText: queryText,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          customerTypeQuery: customerTypeQuery,
+          serviceDayQuery: serviceDayQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          staff: staff,
+          staffType: staffType,
+          page: 0,
+        );
+
+        assignCancelledDsrSerialNumbers(results, start: 1);
+        _processFetchedDataForCancelledDsr(results);
+      }
+    } finally {
+      isLoadingCancelledDsrReport = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchCancelledDsrReportAtPage(
+    int pageIndex, {
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staff,
+    String? staffType,
+  }) async {
+    if (!isUsingAlgoliaForCancelledDsrReport) return;
+    if (pageIndex < 0 || pageIndex >= cancelledDsrReportTotalPages) return;
+
+    isLoadingCancelledDsrReport = true;
+    notifyListeners();
+
+    try {
+      final results = await searchCancelledDsr(
+        page: pageIndex,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staff: staff,
+        staffType: staffType,
+      );
+
+      assignCancelledDsrSerialNumbers(results,
+          start: pageIndex * cancelledDsrReportPageSize + 1);
+      cancelledDsrReportCurrentPageIndex = pageIndex;
+      _processFetchedDataForCancelledDsr(results);
+    } finally {
+      isLoadingCancelledDsrReport = false;
+      notifyListeners();
+    }
+  }
+
+  void refreshCancelledDsrReport(AdminProvider adPro) {
+    adPro.selectedRegionForCustomerReport = "Region";
+    adPro.setSelectedRouteForCustomerReport("Route");
+    adPro.selectedCustomerTypeForReport = "Customer Type";
+    adPro.fromCustomerReportDate = null;
+    adPro.toCustomerReportDate = null;
+    adPro.setSelectedStaffTypeReport("Staff Type");
+    adPro.updateSelectedValue("");
+
+    selectedServiceDayForCancelledDsr = "Service Day";
+    cancelledDsrSearchQuery.clear();
+    cancelledDsrReportList.clear();
+    filteredCancelledDsrReportList.clear();
+    cancelledDsrReportCurrentPageIndex = 0;
+    cancelledDsrReportTotalPages = 0;
+    cancelledDsrReportDocCount = 0;
+    isUsingAlgoliaForCancelledDsrReport = false;
+    notifyListeners();
+  }
+
+  bool _isDownloadingCancelledDsrExcel = false;
+  Future<void> exportAllCancelledDsrExcelApi({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staff,
+    String? staffType,
+  }) async {
+    if (_isDownloadingCancelledDsrExcel) {
+      debugPrint('⏳ Download in progress...');
+      return;
+    }
+    _isDownloadingCancelledDsrExcel = true;
+    notifyListeners();
+
+    try {
+      // ---- BUILD QUERY PARAMS (mirror the filters previously sent to searchCancelledDsr) ----
+      final queryParams = <String, String>{};
+
+      void addIfNotEmpty(String key, String? value) {
+        if (value != null && value.trim().isNotEmpty) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      addIfNotEmpty('queryText', queryText);
+      addIfNotEmpty('regionQuery', regionQuery);
+      addIfNotEmpty('routeQuery', routeQuery);
+      addIfNotEmpty('customerTypeQuery', customerTypeQuery);
+      addIfNotEmpty('serviceDayQuery', serviceDayQuery);
+      addIfNotEmpty('staff', staff);
+      addIfNotEmpty('staffType', staffType);
+
+      if (fromDate != null) {
+        queryParams['fromDate'] = fromDate.toIso8601String();
+      }
+      if (toDate != null) {
+        queryParams['toDate'] = toDate.toIso8601String();
+      }
+
+      // ---- BUILD REQUEST URL ----
+      final uri = Uri.parse('$backendUrl/api/cancelled-dsr-report/cancelled-dsr/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      // ---- CALL API ----
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        throw Exception(
+            'Failed to download report: ${response.statusCode} ${response.body}');
+      }
+
+      final bytes = response.bodyBytes;
+
+      final fileName =
+          'cancelled_dsr_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx';
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        html.AnchorElement(href: url)
+          ..setAttribute('download', fileName)
+          ..click();
+
+        html.Url.revokeObjectUrl(url);
+
+        debugPrint('✅ Cancelled DSR Excel downloaded');
+      }
+    } catch (e, stackTrace) {
+      debugPrint('❌ Excel export error for Cancelled DSR: $e\n$stackTrace');
+    } finally {
+      _isDownloadingCancelledDsrExcel = false;
+      notifyListeners();
+    }
+  }
+  Future<void> exportAllCancelledDsrExcel({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staff,
+    String? staffType,
+  }) async {
+    if (_isDownloadingCancelledDsrExcel) {
+      debugPrint('⏳ Download in progress...');
+      return;
+    }
+    _isDownloadingCancelledDsrExcel = true;
+    notifyListeners();
+
+    try {
+      List<CancelledDsrReportModel> allData = [];
+      int page = 0;
+      bool hasMore = true;
+
+      while (hasMore) {
+        final results = await searchCancelledDsr(
+          queryText: queryText,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          customerTypeQuery: customerTypeQuery,
+          serviceDayQuery: serviceDayQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          staff: staff,
+          staffType: staffType,
+          page: page,
+          hitsPerPage: 100,
+        );
+
+        allData.addAll(results);
+
+        if (results.length < 100) {
+          hasMore = false;
+        } else {
+          page++;
+        }
+      }
+
+      assignCancelledDsrSerialNumbers(allData, start: 1);
+
+      final excel = Excel.createExcel();
+      final customSheet = excel['Sheet1'];
+
+      // Headers
+      final headers = [
+        'SL',
+        'Cancelled Date',
+        'Region',
+        'Route',
+        'Customer Code',
+        'Customer ID',
+        'Customer Name',
+        'Customer Phone',
+        'Location',
+        'Building Name',
+        'Building Number',
+        'Room',
+        'Service Day',
+        'Cancelled Reason',
+        'Cancelled Staff',
+        'Follow Up Staff',
+        'Follow Up Remark',
+      ];
+
+      // Header styling
+      for (int i = 0; i < headers.length; i++) {
+        final cell = customSheet.cell(
+          CellIndex.indexByColumnRow(
+            columnIndex: i,
+            rowIndex: 3,
+          ),
+        );
+
+        cell.value = headers[i];
+        cell.cellStyle = CellStyle(
+          bold: true,
+          horizontalAlign: HorizontalAlign.Center,
+          backgroundColorHex: "#D9D9D9",
+        );
+      }
+
+      // Fill data rows
+      int row = 4;
+      for (var item in allData) {
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+            .value = item.serialNo ?? '';
+        customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+                .value =
+            DateFormat('dd/MM/yyyy hh:mm a').format(item.cancelledDate);
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+            .value = item.region;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+            .value = item.route;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+            .value = item.customerCode;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+            .value = item.customerId;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+            .value = item.customerName;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+            .value = item.customerPhone;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+            .value = item.location;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+            .value = item.buildingName;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+            .value = item.buildingNumber;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+            .value = item.room;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+            .value = item.serviceDay.join(', ');
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+            .value = item.cancelledReason;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
+            .value = item.cancelledStaff;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
+            .value = item.followUpStaff;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
+            .value = item.followUpRemark;
+        row++;
+      }
+
+      // Column widths auto fit
+      for (int i = 0; i < headers.length; i++) {
+        customSheet.setColAutoFit(i);
+      }
+
+      // Download Excel
+      final bytes = excel.encode();
+
+      if (kIsWeb && bytes != null) {
+        final fileName =
+            "cancelled_dsr_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+
+        html.Url.revokeObjectUrl(url);
+      }
+      debugPrint("✅ Cancelled DSR Excel downloaded");
+    } catch (e, st) {
+      debugPrint("❌ Excel export error for Cancelled DSR: $e\n$st");
+    } finally {
+      _isDownloadingCancelledDsrExcel = false;
+      notifyListeners();
     }
   }
 }

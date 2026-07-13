@@ -17,6 +17,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 
 import '../../../Customer Care (Web)/modalClass/modals.dart';
+import 'allCustomersScreen.dart';
 
 class DepositReportScreen extends StatelessWidget {
   DepositReportScreen({super.key});
@@ -638,6 +639,58 @@ class DepositReportScreen extends StatelessWidget {
                               );
                             }
                           ),
+                          Consumer<AdminProvider>(
+                            builder: (context, adPro, _) {
+                              return Container(
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(30),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.grey.withOpacity(0.5),
+                                      spreadRadius: 1,
+                                      blurRadius: 2,
+                                      offset: const Offset(0, 1),
+                                    ),
+                                  ],
+                                ),
+                                child: DropdownServiceAgreement(
+                                  options: const [
+                                    'Staff Type',
+                                    'Sales Man',
+                                    'Sales Executive',
+                                    'Driver',
+                                    'Customer Care',
+                                  ],
+                                  value: adPro.selectedStaffTypeReport,
+                                  onChanged: (String? selection) {
+                                    if (selection != null) {
+                                      adPro.setSelectedStaffTypeReport(
+                                          selection);
+                                    }
+                                  },
+                                ),
+                              );
+                            },
+                          ),
+                          SizedBox(
+                            width: 220,
+                            child: CustomAutocompleteCustomerReport(
+                              initialValue: adminPro
+                                  .selectedValueforreport,
+                              options: adminPro
+                                  .filterDepositReportList
+                                  .map((e) => e.customerName)
+                                  .where((name) => name.isNotEmpty)
+                                  .toSet()
+                                  .toList()
+                                ..sort(),
+                              onChanged: (String value) {
+                                adminPro.updateSelectedValue(value);
+                              },
+                            ),
+                          ),
+
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -656,6 +709,9 @@ class DepositReportScreen extends StatelessWidget {
                                           buildingNumber: adPro.buildingNumberForDepositReportController.text,
                                           fromDate: adPro.fromCustomerReportDate,
                                           toDate: adPro.toCustomerReportDate,
+                                          staffType: adPro.selectedStaffTypeReport,
+                                            staffName: adminPro.selectedValueforreport
+
                                         );
                                       },
                                       child: Container(
@@ -716,7 +772,19 @@ class DepositReportScreen extends StatelessWidget {
                                       onTap: (){
                                         if(adminPro.filterDepositReportList.isNotEmpty) {
                                           adminPro
-                                              .downloadFilteredDepositReportModelReportAsExcel();
+                                              .downloadFilteredDepositReportModelReportAsExcelApi(
+                                              queryText: adminPro.depositReportSearchQuery.text,
+                                              customerTypeQuery:adminPro.selectedCustomerTypeForReport,
+                                              regionQuery: adminPro.selectedRegionForCustomerReport,
+                                              routeQuery: adminPro.selectedRouteNoForReport,
+                                              serviceDay: adminPro.selectedServiceDayForReport,
+                                              buildingNameQuery: adminPro.buildingNameForDepositReportController.text,
+                                              buildingNumberQuery: adminPro.buildingNumberForDepositReportController.text,
+                                              fromDate: adminPro.fromCustomerReportDate,
+                                              toDate: adminPro.toCustomerReportDate,
+                                              staffType: adminPro.selectedStaffTypeReport,
+                                              staffName: adminPro.selectedValueforreport,
+                                          );
                                         }
                                       },
                                       child: Container(
@@ -805,6 +873,9 @@ class paginationWidget extends StatelessWidget {
                 serviceDay: provider.selectedServiceDayForReport,
                 fromDate: provider.fromCustomerReportDate,
                 toDate: provider.toCustomerReportDate,
+                staffType: provider.selectedStaffTypeReport,
+                staffName: provider.selectedValueforreport
+
             );
           },
           onPreviousPage: () {
@@ -817,6 +888,9 @@ class paginationWidget extends StatelessWidget {
                 serviceDay: provider.selectedServiceDayForReport,
                 fromDate: provider.fromCustomerReportDate,
                 toDate: provider.toCustomerReportDate,
+                staffType: provider.selectedStaffTypeReport,
+                staffName: provider.selectedValueforreport
+
             );
           },
           onNextPage: (callType) {
@@ -829,6 +903,9 @@ class paginationWidget extends StatelessWidget {
                 serviceDay: provider.selectedServiceDayForReport,
                 fromDate: provider.fromCustomerReportDate,
                 toDate: provider.toCustomerReportDate,
+                staffType: provider.selectedStaffTypeReport,
+                staffName: provider.selectedValueforreport
+
             );
           },
           // Optional: Customize colors

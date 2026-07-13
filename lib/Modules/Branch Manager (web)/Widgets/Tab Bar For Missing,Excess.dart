@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart' hide BoxDecoration, BoxShadow;
-import 'package:flutter_inset_box_shadow/flutter_inset_box_shadow.dart';
-import 'package:riviere/Constants/myColors.dart';
 
+// import 'package:flutter_inset_shadow/flutter_inset_shadow.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:ant_design_flutter/ant_design_flutter.dart' as ant;
+import 'package:flutter/material.dart';
 
 class CustomToggleBrachSwitchForRoute extends StatelessWidget {
   final List<String> categories;
@@ -45,7 +46,7 @@ class CustomToggleBrachSwitchForRoute extends StatelessWidget {
               blurRadius: 15,
               spreadRadius: 8,
               color: Color.fromARGB(80, 0, 0, 0),
-              inset: true,
+              // inset: true,.
             ),
           ],
         ),

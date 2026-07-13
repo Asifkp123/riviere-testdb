@@ -42,6 +42,32 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
     super.initState();
     _scrollController = ScrollController();
     _scrollController.addListener(_scrollListener);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminController = Provider.of<AdminWebProvider>(context, listen: false);
+      if (adminController.fromEnquiryDate == null || adminController.toEnquiryDate == null) {
+        final now = DateTime.now();
+        adminController.fromEnquiryDate = DateTime(now.year, now.month, now.day);
+        adminController.toEnquiryDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+        adminController.selectedEnquiryPeriod = 'Today';
+      }
+
+      if (adminController.filteradminEnquiriesList.isEmpty && !adminController.isLoadingEnquiries) {
+        adminController.fetchInitialEnquiriesAlgolia(
+          queryText: adminController.searchController.text,
+          fromDate: adminController.fromEnquiryDate,
+          toDate: adminController.toEnquiryDate,
+          regionQuery: adminController.selectedCityRegion,
+          routeQuery: adminController.selectedRoute,
+          addedByType: adminController.selectedEnquiryBy,
+          statusQuery: 'All',
+          salesExecutive: adminController.selectedExecutive,
+          buildingNameQuery: adminController.selectedEnquiryBuildingName,
+          buildingNumberQuery: adminController.selectedEnquiryBuildingNumber,
+          locationQuery: adminController.selectedEnquiryLocation,
+        );
+      }
+    });
   }
 
   @override
@@ -267,6 +293,12 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                     selectedValue:
                                         adminController.selectedCityRegion,
                                     onChanged: (val) async {
+                                      selectedCategory.setSelectedEnquiryBuildingName(null);
+                                      selectedCategory.setSelectedEnquiryBuildingNumber(null);
+                                      selectedCategory.setSelectedEnquiryLocation(null);
+                                      selectedCategory.buildingNameFilterController.clear();
+                                      selectedCategory.buildingNumberFilterController.clear();
+                                      selectedCategory.locationFilterController.clear();
                                       selectedCategory.setSelectedCity(val!);
                                     },
                                     items: dateProvider.regionsList
@@ -365,73 +397,82 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                   items: adminController.executiveList.isEmpty
                                       ? ['No staff found']
                                       : adminController.executiveList,
-                                  showShadow: true,
+                                  showShadow: true, 
                                 ),
                               ),
                               const SizedBox(width: 10),
-                              SizedBox(
-                                width: 210,
-                                height: 50,
-                                child: CustomAutocompleteForRoute(
-                                  title: '',
-                                  showTitle: false,
-                                  borderColor: grey9B9B,
-                                  borderRadius: 30,
-                                  width: 250,
-                                  hintText: 'Building Name',
-                                  hintTextColor: grey5454,
-                                  hintTextSize: 16,
-                                  hintTextWeight: wt400,
-                                  options:
-                                      adminController.enquiryBuildingNameList,
-                                  controller: adminController
-                                      .buildingNameFilterController,
-                                  onSelected: (val) {
-                                    adminController
-                                        .setSelectedEnquiryBuildingName(val);
-                                  },
-                                  onChanged: (val) {
-                                    if (val.isEmpty) {
+                              if ((adminController.selectedCityRegion != 'All' &&
+                                  adminController.selectedCityRegion.isNotEmpty) ||
+                                  (adminController.selectedEnquiryLocation != null &&
+                                  adminController.selectedEnquiryLocation!.isNotEmpty)) ...[
+                                SizedBox(
+                                  width: 210,
+                                  height: 50,
+                                  child: CustomAutocompleteForRoute(
+                                    key: ValueKey('${adminController.selectedCityRegion}_${adminController.selectedEnquiryLocation}'),
+                                    title: '',
+                                    showTitle: false,
+                                    borderColor: grey9B9B,
+                                    borderRadius: 30,
+                                    width: 250,
+                                    hintText: 'Building Name',
+                                    hintTextColor: grey5454,
+                                    hintTextSize: 16,
+                                    hintTextWeight: wt400,
+                                    options:
+                                        adminController.enquiryBuildingNameList,
+                                    controller: adminController
+                                        .buildingNameFilterController,
+                                    onSelected: (val) {
                                       adminController
-                                          .setSelectedEnquiryBuildingName(null);
-                                    }
-                                  },
-                                  showShadow: true,
+                                          .setSelectedEnquiryBuildingName(val);
+                                    },
+                                    onChanged: (val) {
+                                      if (val.isEmpty) {
+                                        adminController
+                                            .setSelectedEnquiryBuildingName(null);
+                                      }
+                                    },
+                                    showShadow: true,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 10),
-                              SizedBox(
-                                width: 210,
-                                height: 50,
-                                child: CustomAutocompleteForRoute(
-                                  title: '',
-                                  showTitle: false,
-                                  borderColor: grey9B9B,
-                                  borderRadius: 30,
-                                  width: 250,
-                                  hintText: 'Building Number',
-                                  hintTextColor: grey5454,
-                                  hintTextSize: 16,
-                                  hintTextWeight: wt400,
-                                  options:
-                                      adminController.enquiryBuildingNumberList,
-                                  controller: adminController
-                                      .buildingNumberFilterController,
-                                  onSelected: (val) {
-                                    adminController
-                                        .setSelectedEnquiryBuildingNumber(val);
-                                  },
-                                  onChanged: (val) {
-                                    if (val.isEmpty) {
+                                const SizedBox(width: 10),
+                                SizedBox(
+                                  width: 210,
+                                  height: 50,
+                                  child: CustomAutocompleteForRoute(
+                                    key: ValueKey('${adminController.selectedCityRegion}_${adminController.selectedEnquiryLocation}'),
+                                    title: '',
+                                    showTitle: false,
+                                    borderColor: grey9B9B,
+                                    borderRadius: 30,
+                                    width: 250,
+                                    hintText: 'Building Number',
+                                    hintTextColor: grey5454,
+                                    hintTextSize: 16,
+                                    hintTextWeight: wt400,
+                                    options:
+                                        adminController.enquiryBuildingNumberList,
+                                    controller: adminController
+                                        .buildingNumberFilterController,
+                                    onSelected: (val) {
                                       adminController
-                                          .setSelectedEnquiryBuildingNumber(
-                                              null);
-                                    }
-                                  },
-                                  showShadow: true,
+                                          .setSelectedEnquiryBuildingNumber(val);
+                                    },
+                                    onChanged: (val) {
+                                      if (val.isEmpty) {
+                                        adminController
+                                            .setSelectedEnquiryBuildingNumber(
+                                                null);
+                                      }
+                                    },
+                                    showShadow: true,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 10),
+                                const SizedBox(width: 10),
+                              ] else ...[
+                                const SizedBox(),
+                              ],
                               SizedBox(
                                 width: 210,
                                 height: 50,
@@ -474,7 +515,7 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                       regionQuery: adWebPro.selectedCityRegion,
                                       routeQuery: adWebPro.selectedRoute,
                                       addedByType: adWebPro.selectedEnquiryBy,
-                                      statusQuery: 'SAVED',
+                                      statusQuery: 'All',
                                       salesExecutive:
                                           adWebPro.selectedExecutive,
                                       buildingNameQuery:
@@ -531,6 +572,7 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                               // Download Button
                               InkWell(
                                 onTap: () async {
+                                  print("excel list "+adminController.filteradminEnquiriesList.length.toString());
                                   await adminController
                                       .downloadFilteredEnquiriesAsExcel();
                                 },

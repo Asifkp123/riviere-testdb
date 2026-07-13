@@ -1,5 +1,4 @@
-import 'dart:math';
-
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -9,20 +8,14 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Cashier(Web)/Controllers/casher_controller.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
-import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/cashiers_home.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/cashiers_info.dart';
-import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/total_recieved_amount_all.dart';
-import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/total_sales_amount_for_head_cashiers.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/widgets/companyAdjustmentDetailScreenHC.dart';
-import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/widgets/corporateCustomerDetailScreenHC.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/widgets/couponBookDetailScreenHC.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/widgets/maintananceChargeDetailScreenHC.dart';
-import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/widgets/penaltyDetailScreenHC.dart';
-import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/widgets/salesByCardDetailScreenHC.dart';
-import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/widgets/salesByCashDetailScreenHC.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/widgets/salesByCreditScreenHC.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/widgets/salesByOfflineCuponDetailScreenHC.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/widgets/salesByOnlineDetailScreenHC.dart';
@@ -43,8 +36,6 @@ import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/views/sales
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/views/salesByCreditScreen.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/views/salesByOfflineCuponDetailScreen.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/views/salesByOnlineDetailScreen.dart';
-import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/views/totalReceivedAmountScreenForFM.dart';
-import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/views/totalSalesAmountDetailScreenForFM.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/sideBar.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/HeadCashier%20Routs/finance_routes.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Settlement%20Report/finance_settlement_report.dart';
@@ -59,13 +50,13 @@ import '../../../Cashier(Web)/Views/sales_by_card_for_cashier.dart';
 import '../../../Cashier(Web)/Views/sales_by_cash_for_cashier.dart';
 import '../../../Cashier(Web)/Views/total_recieved_amount_for_cashier.dart';
 import '../../../Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
-import '../../Controllers/HeadCashierMainProvider.dart';
 import '../../Controllers/authProviderForHC.dart';
 import '../Cashiers/cashier_edit_screen.dart';
 import '../Cashiers/widgets/salesByCouponScreen.dart'
     show SalesByCouponDetailScreenForHeadCashier;
-import '../Corporate Customers/views/invoice_screen.dart';
 import '../LoginScreen/loginScreenForHC.dart';
+
+const String localHeadCashierVersion = "3";
 
 class HomeScreenForHeadCashier extends StatelessWidget {
   String adminName;
@@ -181,6 +172,50 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                         color: grey5454,
                         fontweight: wt600,
                       ),
+                      FutureBuilder<DataSnapshot>(
+                        future: FirebaseDatabase.instance
+                            .ref()
+                            .child("0")
+                            .child("HD_CASHIER_VERSION")
+                            .get(),
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState ==
+                                  ConnectionState.done &&
+                              snapshot.hasData &&
+                              snapshot.data!.value != null) {
+                            final serverVersion =
+                                snapshot.data!.value.toString();
+
+                            if (serverVersion != localHeadCashierVersion) {
+                              return PulsingUpdateBadge(
+                                currentVersion: localHeadCashierVersion,
+                                latestVersion: serverVersion,
+                              );
+                            }
+                          }
+
+                          return Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: blueF3FF.withOpacity(0.8),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: blue3F9D.withOpacity(0.3),
+                                width: 1,
+                              ),
+                            ),
+                            child: Text_Widget(
+                              text: "Version: $localHeadCashierVersion",
+                              fontSize: font9,
+                              fontweight: wt700,
+                              color: blue3F9D,
+                            ),
+                          );
+                        },
+                      )
                     ],
                   ),
                   sidebarProvider.selectedIndex == 0
@@ -293,12 +328,11 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                       : SizedBox.shrink(),
                   const Spacer(),
                   sidebarProvider.selectedIndex == 0 ||
-                          sidebarProvider.selectedIndex == 4 &&
-                              sidebarProvider.showPaymentHistoryScreen ==
-                                  true &&
+                          sidebarProvider.showPaymentHistoryScreen ==
+                                  true ||
                               sidebarProvider
                                       .showCorporateCustomer2DetailScreen ==
-                                  true &&
+                                  true ||
                               sidebarProvider
                                       .showCorporateCustomerInvoiceScreen ==
                                   true

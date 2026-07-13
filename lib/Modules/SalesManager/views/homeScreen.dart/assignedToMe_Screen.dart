@@ -3,10 +3,11 @@ import 'dart:typed_data';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
+import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -22,14 +23,16 @@ import '../../modalClass/modalClass.dart';
 import '../Customers/widgets/CustomCustomersTabBar.dart';
 import 'cutomerDetailsReplacement.dart';
 import 'editShiftLocationScreen.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 
-class AssignedToMeScreen extends StatelessWidget {
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-  String addedRegion;
-  String regionId;
-  AssignedToMeScreen({
+class AssignedToMeScreen extends StatefulWidget {
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+  final String addedRegion;
+  final String regionId;
+  const AssignedToMeScreen({
     super.key,
     required this.addedById,
     required this.addedByName,
@@ -37,6 +40,29 @@ class AssignedToMeScreen extends StatelessWidget {
     required this.addedRegion,
     required this.regionId,
   });
+
+  @override
+  State<AssignedToMeScreen> createState() => _AssignedToMeScreenState();
+}
+
+class _AssignedToMeScreenState extends State<AssignedToMeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final mainProvider = Provider.of<MainProvider>(context, listen: false);
+      final salesManagerProvider = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+      salesManagerProvider.setTodayFilter();
+      String selectedCategory = mainProvider.selectedRouteCategoryForAssignedToMe;
+      if (selectedCategory == "Pending") {
+        salesManagerProvider.fetchCustomerTask(widget.addedById);
+      } else if (selectedCategory == "Assigned") {
+        salesManagerProvider.fetchCustomerTaskAssigned(widget.addedById);
+      } else if (selectedCategory == "Completed") {
+        salesManagerProvider.fetchCustomerTaskCompleted(widget.addedById);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,36 +102,72 @@ class AssignedToMeScreen extends StatelessWidget {
                     onTabIndexChanged: (index) async {
                       value.setPageIndex(index);
                       if (index == 0) {
-                        SharedPreferences prefs =
-                            await SharedPreferences.getInstance();
-                        List<String> routeNo =
-                            prefs.getStringList('routeNo') ?? [];
-
-                        if (routeNo.isNotEmpty) {
-                          salesManagerProvider.fetchCustomerTask(addedById);
-                        } else {
-                          salesManagerProvider.fetchCustomerTask(addedById);
-                        }
+                        salesManagerProvider.fetchCustomerTask(widget.addedById);
                       } else if (index == 1) {
                         salesManagerProvider
-                            .fetchCustomerTaskAssigned(addedById);
+                            .fetchCustomerTaskAssigned(widget.addedById);
                       } else if (index == 2) {
                         salesManagerProvider
-                            .fetchCustomerTaskCompleted(addedById);
+                            .fetchCustomerTaskCompleted(widget.addedById);
                       }
                     },
                   ),
                   const SizedBox(
                     height: 16,
                   ),
+                  GestureDetector(
+                    onTap: () {
+                      salesManagerProvider.selectTaskFilterDate(
+                        context: context,
+                        staffId: widget.addedById,
+                        status: selectedCategoryForAssignedToMe,
+                      );
+                    },
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+                        margin: const EdgeInsets.symmetric(horizontal: 15),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text_Widget(
+                              text: salesManagerProvider.dateController.text.isEmpty
+                                  ? "Select Date"
+                                  : salesManagerProvider.dateController.text,
+                              fontSize: 14,
+                            ),
+                            const SizedBox(width: 8),
+                            if (salesManagerProvider.dateController.text.isNotEmpty)
+                              GestureDetector(
+                                onTap: () {
+                                  salesManagerProvider.clearTaskDateFilter(
+                                    widget.addedById,
+                                    selectedCategoryForAssignedToMe,
+                                  );
+                                },
+                                child: const Icon(Icons.close, color: Colors.red, size: 18),
+                              )
+                            else
+                              const Icon(Icons.calendar_month, color: Colors.grey, size: 18),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   _getContentForSelectedCategoryForSalesManagerRouter(
                       selectedCategoryForAssignedToMe,
                       context,
-                      addedById,
-                      addedByName,
-                      addedByPhone,
-                      addedRegion,
-                      regionId),
+                      widget.addedById,
+                      widget.addedByName,
+                      widget.addedByPhone,
+                      widget.addedRegion,
+                      widget.regionId),
                 ],
               );
             }),
@@ -139,6 +201,9 @@ Widget pending(
 
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
+print(from);
+print("assssssssssssssssssssss");
+
 
   const String addedByType = "Customer Care";
 
@@ -151,8 +216,14 @@ Widget pending(
         );
       }
 
-      final List<CustomerCareTaskClass> rawList =
-          provider.filteredPendingCustomerCareList;
+      final List<CustomerCareTaskClass> rawList;
+      if (tabIndex == 0) {
+        rawList = provider.filteredPendingCustomerCareList;
+      } else if (tabIndex == 1) {
+        rawList = provider.filteredAssignedCustomerCareList;
+      } else {
+        rawList = provider.filteredCompletedCustomerCareList;
+      }
 
       final hasLostCases = rawList.any((t) =>
           t.callType == "LostAdjustment" || t.callType == "LostAgreement");
@@ -200,6 +271,11 @@ Widget pending(
                         callNext(
                             CustomerDetailsScreenReplacement(
                                 customerData: task),
+                            context);
+                      }
+                      if (task.callType == "PHONEORDER") {
+                        callNext(
+                            CustomerDetailsScreen(customerData: task),
                             context);
                       }
                     },
@@ -251,13 +327,119 @@ Widget pending(
                                   ],
                                 ),
                               ),
-                              if (task.callType == "SHIFT_LOCATION" &&
+
+
+                              if ((task.callType == "SHIFT_LOCATION" ||
+                                      task.callType == "NEW_CONNECTION" ||
+                                      task.callType == "ENQUIRY" ||
+                                      task.callType == "NEW CUSTOMER" ||
+                                      task.callType == "EXISTING CUSTOMER" ||
+                                      task.callType == "EXISTING_CUSTOMER") &&
                                   tabIndex == 0)
                                 InkWell(
-                                  onTap: () {
-                                    callNext(
-                                        EditShiftLocationScreen(taskData: task),
-                                        context);
+                                  onTap: () async {
+                                    if (task.callType == "SHIFT_LOCATION") {
+                                      callNext(
+                                          EditShiftLocationScreen(taskData: task),
+                                          context);
+                                    } else {
+                                      SalesExecutiveProvider provider =
+                                          Provider.of<SalesExecutiveProvider>(
+                                              context,
+                                              listen: false);
+                                      showDialog(
+                                        context: context,
+                                        barrierDismissible: false,
+                                        builder: (BuildContext context) {
+                                          return Center(
+                                              child: Image.asset(
+                                                  'assets/loading.gif',
+                                                  scale: 5));
+                                        },
+                                      );
+                                      provider.clearAddEnquiryControllers();
+                                      provider.fetchSuppliers();
+                                      provider.fetchPetBottlesAndAccessories(
+                                          task.region);
+                                      provider.fetchLocation(
+                                          provider.homeSelectedRoute, task.region);
+                                      provider.fetchBuildings(task.region,
+                                          provider.homeSelectedRoute, '',
+                                          fromLoc: true);
+
+                                      provider.updateIndex('Residence Customer');
+                                      provider.setSelectedCategory(
+                                          'Residence Customer');
+                                      provider.fetchWaterPriceByRegion();
+
+                                      final prefs =
+                                          await SharedPreferences.getInstance();
+                                      String jobRole =
+                                          prefs.getString('job_role') ?? '';
+
+                                      final Future<dynamic> fetchFuture;
+                                      //  if (task.callType == "NEW_CONNECTION" ||
+                                      //      task.callType == "EXISTING CUSTOMER" ||
+                                      //      task.callType == "EXISTING_CUSTOMER") {
+                                      //    String targetId = (task.customerId.isNotEmpty && task.customerId != "-")
+                                      //        ? task.customerId
+                                      //        : task.id;
+                                      //    fetchFuture = provider
+                                      //        .getCustomerDetailsFromCustomers(targetId);
+                                      //  } else {
+                                         fetchFuture = provider
+                                             .getCustomerDetailsFromEnquiries(task.id);
+                                       // }
+
+                                      fetchFuture.then((customerDetailsModel) {
+                                        Navigator.pop(context); // Dismiss loader
+                                        if (customerDetailsModel != null) {
+                                          provider.setCustomerWaterPrice(
+                                              customerDetailsModel.customerPrice);
+                                          provider.initializeControllers(
+                                              customerDetailsModel);
+
+                                          callNext(
+                                            EnquiryButtonTabScreen(
+                                              callType: task.callType,
+                                              userId: addedById,
+                                              userName: addedByName,
+                                              userPhone: addedByPhone,
+                                              customerPhone: customerDetailsModel
+                                                  .customerPhone,
+                                              region: task.region,
+                                              regionId: task.regionId,
+                                              fromWhere: task.callType == "NEW_CONNECTION"
+                                                  ? 'NEW_CONNECTION'
+                                                  : 'EDIT',
+                                              enquiryId: customerDetailsModel.enquiryId != null && customerDetailsModel.enquiryId.isNotEmpty
+                                                  ? customerDetailsModel.enquiryId
+                                                  : customerDetailsModel.customerId,
+                                              userJobRole: jobRole.isNotEmpty ? jobRole : 'Sales Manager',
+                                              taskId: task.id,
+                                              isFromTask: true,
+                                              isFromCustReq: task.callType == "NEW_CONNECTION"
+                                                  ? false
+                                                  : true,
+                                              customerId: customerDetailsModel.customerId,
+                                              logId: task.id,
+                                            ),
+                                            context,
+                                          );
+                                        } else {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(const SnackBar(
+                                                  content: Text(
+                                                      'Customer details not found')));
+                                        }
+                                      }).catchError((e) {
+                                        Navigator.pop(context);
+                                        print("Error: $e");
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(SnackBar(
+                                                content: Text('Error loading details: $e')));
+                                      });
+                                    }
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
@@ -298,6 +480,7 @@ Widget pending(
                                   fontSize: 12,
                                 ),
                               ),
+
                             ],
                           ),
 
@@ -344,27 +527,6 @@ Widget pending(
                                       ),
                                     ),
                                   ],
-                                ),
-                              ],
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  task.formattedDate,
-                                  style: GoogleFonts.inter(
-                                    color: Colors.grey[600],
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                                sizedBoxWT10,
-                                Text(
-                                  task.formattedTime,
-                                  style: GoogleFonts.inter(
-                                    color: Colors.grey[600],
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: 12,
-                                  ),
                                 ),
                               ],
                             ),
@@ -450,7 +612,34 @@ Widget pending(
                                 ),
                               ],
                             ),
+                            const SizedBox(height: 15),
                           ],
+
+                          // Date and Time (shown for all task types)
+                          Row(
+
+                            children: [
+
+                              Text(
+                                task.formattedDate,
+                                style: GoogleFonts.inter(
+                                  color: Colors.grey[600],
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              sizedBoxWT10,
+                              Text(
+                                task.formattedTime,
+                                style: GoogleFonts.inter(
+                                  color: Colors.grey[600],
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 15),
 
                           // Location Details Rows
                           Padding(
@@ -602,6 +791,26 @@ Widget pending(
                               ],
                             ),
                           ),
+                          if (from == "Assigned" && task.callType == "PHONEORDER")
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.assignment_ind, size: 20, color: Colors.black),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      "Assigned To: ${(task.assignedRoute != '-' && task.assignedRoute.isNotEmpty) ? task.assignedRoute : (task.assignedExecutiveStaffName ?? '-').replaceAll('[', '').replaceAll(']', '')}",
+                                      style: GoogleFonts.inter(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           task.callType == "LostAdjustment" ||
                                   task.callType == "LostAgreement" ||
                                   task.callType == "Replacement" ||
@@ -671,7 +880,11 @@ Widget pending(
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      task.complaintBrief!,
+                                      task.callType == "PHONEORDER"
+                                          ? ((task.complaintBrief == null || task.complaintBrief!.trim().isEmpty || task.complaintBrief!.trim() == '-')
+                                          ? task.customerMessage
+                                          : task.complaintBrief!)
+                                          : task.complaintBrief!,
                                       style: GoogleFonts.poppins(
                                         color: Colors.black,
                                         fontWeight: FontWeight.w400,
@@ -1205,7 +1418,7 @@ IconData _getIconForCallType(String callType) {
   }
 }
 
-class RouteSelectionScreen extends StatelessWidget {
+class RouteSelectionScreen extends StatefulWidget {
   final String taskId;
   final String callType;
   final String shiftedRegionId;
@@ -1222,6 +1435,20 @@ class RouteSelectionScreen extends StatelessWidget {
   });
 
   @override
+  State<RouteSelectionScreen> createState() => _RouteSelectionScreenState();
+}
+
+class _RouteSelectionScreenState extends State<RouteSelectionScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  bool _lastIsAssignedToSalesEx = false;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -1236,14 +1463,84 @@ class RouteSelectionScreen extends StatelessWidget {
       body: SafeArea(
         child: Consumer<SalesManagerHomeScreenProvider>(
           builder: (context5, provider, child) {
+            // Check if isAssignedToSalesEx has changed, clear the search text if so.
+            if (_lastIsAssignedToSalesEx != provider.isAssignedToSalesEx) {
+              _lastIsAssignedToSalesEx = provider.isAssignedToSalesEx;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) {
+                  _searchController.clear();
+                  setState(() {});
+                }
+              });
+            }
+
+            final query = _searchController.text.toLowerCase().trim();
+            final filteredRoutes = provider.routesList.where((route) {
+              return route.routeNo.toLowerCase().contains(query) ||
+                  route.routeName.toLowerCase().contains(query);
+            }).toList();
+
+            final filteredExecutives = provider.salesExecutivesList.where((executive) {
+              return executive.userName.toLowerCase().contains(query);
+            }).toList();
+
             return Column(
               children: [
                 sizedBoxHT12,
-                if (provider.needTaskCheckBox && callType != "PHONEORDER")
+                if (provider.needTaskCheckBox && widget.callType != "PHONEORDER")
                   CheckBoxList(
                     items: provider.taskAssignList,
                     onChanged: provider.updateItem,
                   ),
+                // Search Field
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: (value) {
+                      setState(() {});
+                    },
+                    decoration: InputDecoration(
+                      hintText: provider.isAssignedToSalesEx
+                          ? "Search Sales Executive..."
+                          : "Search Route...",
+                      prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                      suffixIcon: _searchController.text.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear, color: Colors.grey),
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() {});
+                              },
+                            )
+                          : null,
+                      filled: true,
+                      fillColor: Colors.white,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: Colors.grey.withOpacity(0.3),
+                          width: 1.0,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: Colors.blue,
+                          width: 1.5,
+                        ),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: Colors.grey.withOpacity(0.3),
+                          width: 1.0,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 // Routes List
                 Align(
                     alignment: const Alignment(-.9, 0),
@@ -1259,22 +1556,24 @@ class RouteSelectionScreen extends StatelessWidget {
                     child: provider.routesLoading
                         ? Center(
                             child: Image.asset('assets/loading.gif', scale: 5))
-                        : provider.routesList.isEmpty
+                        : filteredRoutes.isEmpty
                             ? Center(
                                 child: Text(
-                                  'No routes found for this region',
+                                  query.isEmpty
+                                      ? 'No routes found for this region'
+                                      : 'No routes match "$query"',
                                   style: GoogleFonts.inter(
                                       fontSize: 16, color: Colors.grey[600]),
                                 ),
                               )
                             : ListView.builder(
                                 padding: const EdgeInsets.all(16),
-                                itemCount: provider.routesList.length,
+                                itemCount: filteredRoutes.length,
                                 itemBuilder: (context, index) {
-                                  final route = provider.routesList[index];
+                                  final route = filteredRoutes[index];
                                   bool isSelected =
                                       provider.selectedRouteId == route.routeId;
-
+ 
                                   return Container(
                                     margin: const EdgeInsets.only(bottom: 12),
                                     decoration: BoxDecoration(
@@ -1315,24 +1614,26 @@ class RouteSelectionScreen extends StatelessWidget {
                     child: provider.loadingExecutives
                         ? Center(
                             child: Image.asset('assets/loading.gif', scale: 5))
-                        : provider.salesExecutivesList.isEmpty
+                        : filteredExecutives.isEmpty
                             ? Center(
                                 child: Text(
-                                  'No sales executives found for this region',
+                                  query.isEmpty
+                                      ? 'No sales executives found for this region'
+                                      : 'No sales executives match "$query"',
                                   style: GoogleFonts.inter(
                                       fontSize: 16, color: Colors.grey[600]),
                                 ),
                               )
                             : ListView.builder(
                                 padding: const EdgeInsets.all(16),
-                                itemCount: provider.salesExecutivesList.length,
+                                itemCount: filteredExecutives.length,
                                 itemBuilder: (context, index) {
                                   final executive =
-                                      provider.salesExecutivesList[index];
+                                      filteredExecutives[index];
                                   bool isSelected =
                                       provider.selectedExecutiveId ==
                                           executive.userId;
-
+ 
                                   return Container(
                                     margin: const EdgeInsets.only(bottom: 12),
                                     decoration: BoxDecoration(
@@ -1368,7 +1669,7 @@ class RouteSelectionScreen extends StatelessWidget {
                                   );
                                 },
                               ),
-                  ),
+                  ),   //   ),
                 // Bottom Buttons
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -1399,14 +1700,14 @@ class RouteSelectionScreen extends StatelessWidget {
                                       'selectedRouteId: "${provider.selectedRouteId}"');
                                   print(
                                       'selectedExecutiveId: "${provider.selectedExecutiveId}"');
-                                  print('taskId: "$taskId"');
-                                  print('callType: "$callType"');
+                                  print('taskId: "${widget.taskId}"');
+                                  print('callType: "${widget.callType}"');
                                   print(
                                       'bottleCount: "${provider.bottleCount}"');
 
-                                  if (provider.selectedRouteId == null &&
-                                      provider.selectedExecutiveId == null) {
-                                    print('❌ No route or executive selected');
+                                  if ((provider.isAssignedToSalesEx && provider.selectedExecutiveId == null) ||
+                                      (!provider.isAssignedToSalesEx && provider.selectedRouteId == null)) {
+                                    print('❌ No selection made');
                                     showSnackbar(
                                         context, "Please select at least one");
                                   } else {
@@ -1418,22 +1719,22 @@ class RouteSelectionScreen extends StatelessWidget {
                                     print('✅ Calling assignRouteToTask...');
                                     await provider.assignRouteToTask(
                                         context: context,
-                                        taskId: taskId,
-                                        callType: callType);
+                                        taskId: widget.taskId,
+                                        callType: widget.callType);
 
-                                    if (callType == 'Replacement' ||
-                                        callType == 'Quality') {
+                                    if (widget.callType == 'Replacement' ||
+                                        widget.callType == 'Quality') {
                                       print(
                                           '✅ callType is Replacement/Quality');
                                       print(
                                           '✅ Calling updateBottleCount with count: $savedBottleCount');
                                       await provider.updateBottleCount(
-                                        taskId,
+                                        widget.taskId,
                                         savedBottleCount, // ✅ saved value
                                       );
                                     } else {
                                       print(
-                                          'ℹ️ callType is "$callType" - NOT Replacement/Quality');
+                                          'ℹ️ callType is "${widget.callType}" - NOT Replacement/Quality');
                                       print(
                                           'ℹ️ updateBottleCount will NOT be called');
                                     }
@@ -1518,11 +1819,6 @@ Widget _buildExecutiveHeader(String executiveName, bool isSelected) {
                 isSelected ? Colors.blue.withOpacity(0.2) : Color(0x26008ED0),
             shape: BoxShape.circle,
           ),
-          // child: Image.asset(
-          //   'assets/icons/route-03New.png',
-          //   fit: BoxFit.contain,
-          //   color: isSelected ? Colors.blue : Color(0xFF008ED0),
-          // ),
           child: Icon(
             Icons.person,
             color: isSelected ? Colors.blue : const Color(0xFF008ED0),
@@ -1542,28 +1838,9 @@ Widget _buildExecutiveHeader(String executiveName, bool isSelected) {
             ),
           ],
         ),
-        // Spacer(),
-        // Icon(
-        //   isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
-        //   color: isSelected ? Colors.blue : Colors.grey,
-        // ),
       ],
     ),
   );
-}
-
-class CheckBoxModel {
-  final String title;
-  final bool value;
-
-  CheckBoxModel({required this.title, required this.value});
-
-  CheckBoxModel copyWith({String? title, bool? value}) {
-    return CheckBoxModel(
-      title: title ?? this.title,
-      value: value ?? this.value,
-    );
-  }
 }
 
 class CheckBoxList extends StatelessWidget {

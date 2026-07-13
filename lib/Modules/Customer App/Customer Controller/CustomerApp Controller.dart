@@ -1,16 +1,18 @@
 import 'dart:collection';
 import 'dart:io';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 
-import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/material.dart' as MaterialColors;
+import 'package:flutter/material.dart' as m;
 import 'package:flutter/material.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 // import 'package:image_cropper/image_cropper.dart';
 // import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
@@ -19,44 +21,30 @@ import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
+
 // import 'package:image_cropper/image_cropper.dart';
 import '../../../Models/couponModel.dart';
-import '../../../Models/productModel.dart';
 import '../../../Providers/MainProvider.dart';
-import '../../Admin(web)/models/adminModels.dart';
 import '../../Admin(web)/models/bennersModelClass.dart';
-import '../../Customer Care (Web)/Controllers/activityLogsProvider.dart';
-import '../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import '../../Customer Care (Web)/modalClass/Ticket.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
-import '../../Salesman/models/CouponListModel.dart';
-import '../../Salesman/models/serviceAgreement_model.dart';
-import 'package:ant_design_flutter/ant_design_flutter.dart';
-import 'package:flutter/material.dart' as m;
+import '../../Sales Executive/models/routessModel.dart';
 import '../../Salesman/models/serviceRequestSalesman.dart';
 import '../Models/cartModel.dart';
+import '../Models/cancelledOrderModel.dart';
+import '../Models/customerComplaintModel.dart';
+import '../Models/mergedProductModel.dart';
+import '../Models/myOrdersModel.dart';
 import '../Models/subScribedCustomerRegion.dart';
 import '../Models/subscribedCustomerModel.dart';
-import '../Models/mergedProductModel.dart';
-import '../Models/customerComplaintModel.dart';
-import '../Models/myOrdersModel.dart';
 import '../Models/vacationModel.dart';
 import '../views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
-import '../views/GuestCustomer/Views/Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
 import '../views/LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
-import '../views/LoginCustomer/Views/Home Screen/HomeScreenForLoginCustomerApp.dart';
 import '../views/SubscriberCustomer/BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
-import '../views/SubscriberCustomer/Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
-import '../views/SubscriberCustomer/PreviousComplaints/PreviousComplaintPage.dart';
-import 'package:flutter/material.dart' as MaterialColors;
-import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:convert';
-import 'package:url_launcher/url_launcher.dart';
-
 import '../views/SubscriberCustomer/Profile/markVacationScreen.dart';
-import '../../Sales Executive/models/routessModel.dart';
 
 class CustomerProvider extends ChangeNotifier {
   // Bottom Navigation Bar For GuestCutomerApp
@@ -596,8 +584,8 @@ class CustomerProvider extends ChangeNotifier {
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
-        'REGION':  customerData['REGION'] ?? '',
-        'REGION_ID':  customerData['REGION_ID'] ?? '-',
+        'REGION': customerData['REGION'] ?? '',
+        'REGION_ID': customerData['REGION_ID'] ?? '-',
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
@@ -612,7 +600,9 @@ class CustomerProvider extends ChangeNotifier {
         'TIME': DateFormat('HH:mm:ss').format(DateTime.now()),
         'SEARCHABLE_FIELD': prefixes.toList(),
 
-        'SHIFTING_DATE': shiftingDate != null ? DateFormat('dd-MM-yyyy').format(shiftingDate!) : formattedDate,
+        'SHIFTING_DATE': shiftingDate != null
+            ? DateFormat('dd-MM-yyyy').format(shiftingDate!)
+            : formattedDate,
         'SHIFTING_LOCATION': selectedShiftingAddress, // Map Address
         'SHIFTED_MAIN_ROAD': shiftingMainRoadController.text.trim(),
         'SHIFTED_STREET_NAME': shiftingStreetController.text.trim(),
@@ -625,8 +615,9 @@ class CustomerProvider extends ChangeNotifier {
         'SHIFTED_STREET_LONG': selectedShiftingLocation!.longitude,
         'SHIFTED_REGION': selectedShiftingRegionName,
         'SHIFTED_REGION_ID': selectedShiftingRegionId,
-        'DSR_IN_SHIFT': shiftingBottlesCarriedController.text.trim()?? '0',
-        'REQUIRED_BOTTLES': int.tryParse(shiftingBottlesNeededController.text.trim()) ?? 0,
+        'DSR_IN_SHIFT': shiftingBottlesCarriedController.text.trim() ?? '0',
+        'REQUIRED_BOTTLES':
+            int.tryParse(shiftingBottlesNeededController.text.trim()) ?? 0,
 
         'ADDED_BY': "CUSTOMER",
         'FORWARDED_BY_NAME': "CustomerApp",
@@ -671,7 +662,8 @@ class CustomerProvider extends ChangeNotifier {
       setReturnLoading(true);
 
       // Fetch customer data for ticket
-      final customerDoc = await db.collection('CUSTOMERS').doc(customerId).get();
+      final customerDoc =
+          await db.collection('CUSTOMERS').doc(customerId).get();
       if (!customerDoc.exists) {
         throw "Customer not found";
       }
@@ -683,7 +675,8 @@ class CustomerProvider extends ChangeNotifier {
           'return': double.tryParse(fiveGallonReturnController.text) ?? 0.0
         },
         'products': productReturnControllers.map((productId, controller) =>
-            MapEntry(productId, {'return': double.tryParse(controller.text) ?? 0.0})),
+            MapEntry(productId,
+                {'return': double.tryParse(controller.text) ?? 0.0})),
         'returnDate': returnProductDate!.toIso8601String(),
         'customerMessage': returnMessageController.text,
       };
@@ -691,8 +684,10 @@ class CustomerProvider extends ChangeNotifier {
       // Search prefixes
       final prefixes = <String>{};
       void addPrefixes(String s) {
-        for (int i = 1; i <= s.length; i++) prefixes.add(s.substring(0, i).toLowerCase());
+        for (int i = 1; i <= s.length; i++)
+          prefixes.add(s.substring(0, i).toLowerCase());
       }
+
       addPrefixes(customerData['CUSTOMER_NAME'] ?? '');
       addPrefixes(customerData['CUSTOMER_PHONE'] ?? '');
       addPrefixes(customerId);
@@ -720,13 +715,11 @@ class CustomerProvider extends ChangeNotifier {
         'STREET_NAME': customerData['STREET_NAME'] ?? '',
         'LAND_MARK': customerData['LAND_MARK'] ?? '',
         'SEARCHABLE_FIELD': prefixes.toList(),
-
         'DATE': formattedDate,
         'TIME': DateFormat('HH:mm:ss').format(DateTime.now()),
         'ADDED_BY': "CUSTOMER",
         'FORWARDED_BY_NAME': "CustomerApp",
         'FORWARDED_BY_ID': customerId,
-
         'COMPLAINT_BRIEF': returnMessageController.text,
         'CUSTOMER_MESSAGE': returnMessageController.text,
         'CREATED_AT': FieldValue.serverTimestamp(),
@@ -735,14 +728,15 @@ class CustomerProvider extends ChangeNotifier {
         'RETURN_STATUS': 'PENDING',
         'CALL_TYPE_STATUS': 'PENDING',
         'CALLED_STATUS': "Pending",
-        'ASSIGNED_REGION_ID': customerData['REGION_ID']??'',
+        'ASSIGNED_REGION_ID': customerData['REGION_ID'] ?? '',
         'RETURN_DATE': Timestamp.fromDate(returnProductDate!),
       };
 
       final batch = db.batch();
       batch.set(db.collection("PRODUCT RETURN").doc(docId), ticketData);
       batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(docId), ticketData);
-      batch.set(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId), ticketData);
+      batch.set(
+          db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId), ticketData);
 
       await batch.commit();
 
@@ -764,7 +758,6 @@ class CustomerProvider extends ChangeNotifier {
       setReturnLoading(false);
     }
   }
-
 
   final ImagePicker picker = ImagePicker();
 
@@ -983,8 +976,6 @@ class CustomerProvider extends ChangeNotifier {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? regionId = prefs.getString("regionId");
 
-    print(regionId);
-    print('fhvggdasvgvghsgv');
     final query = await db
         .collection("COUPONS")
         .where("REGION_ID", isEqualTo: regionId)
@@ -1134,7 +1125,7 @@ class CustomerProvider extends ChangeNotifier {
       productPetBottlesAndAccessoriesList.clear();
       productPetBottlesAndAccessoriesLoader = false;
     }
-    
+
     productPetBottlesAndAccessoriesList.sort((a, b) {
       int getPriority(String category) {
         if (category == 'Pet Bottles') return 1;
@@ -1142,7 +1133,9 @@ class CustomerProvider extends ChangeNotifier {
         if (category == 'Accessories') return 3;
         return 4;
       }
-      return getPriority(a.productCategory).compareTo(getPriority(b.productCategory));
+
+      return getPriority(a.productCategory)
+          .compareTo(getPriority(b.productCategory));
     });
 
     productPetBottlesAndAccessoriesLoader = false;
@@ -1306,7 +1299,7 @@ class CustomerProvider extends ChangeNotifier {
 
   bool productPetBottlesLoader = false;
 
-  Future<void>  fetchPetBottles() async {
+  Future<void> fetchPetBottles() async {
     try {
       productPetBottlesList.clear();
       productPetBottlesLoader = true;
@@ -1432,7 +1425,7 @@ class CustomerProvider extends ChangeNotifier {
       similarPetBottlesList.clear();
       similarPetBottlesLoader = false;
     }
-  similarPetBottlesLoader = false;
+    similarPetBottlesLoader = false;
     notifyListeners();
   }
 
@@ -1440,7 +1433,7 @@ class CustomerProvider extends ChangeNotifier {
 
   bool otherProductsLoader = false;
 
-  Future<void>  fetchOtherProducts() async {
+  Future<void> fetchOtherProducts() async {
     try {
       otherProductsList.clear();
       otherProductsLoader = true;
@@ -1827,7 +1820,8 @@ class CustomerProvider extends ChangeNotifier {
     required String productImage,
     num price = 0, // No longer stored, kept for backward compatibility
     num offerPrice = 0, // No longer stored, kept for backward compatibility
-    num offerPercentage = 0, // No longer stored, kept for backward compatibility
+    num offerPercentage =
+        0, // No longer stored, kept for backward compatibility
     required String productCategory,
     Map<String, dynamic>? productPrice, // No longer stored
   }) async {
@@ -1962,7 +1956,9 @@ class CustomerProvider extends ChangeNotifier {
           int.tryParse(data['SALES_COUNT']?.toString() ?? '0') ?? 0,
           false,
           data['PLANS']?.toString() ?? '',
-          data['PRODUCT_CATEGORY_NAME']?.toString() ?? data['PRODUCT_CATEGORY']?.toString() ?? '',
+          data['PRODUCT_CATEGORY_NAME']?.toString() ??
+              data['PRODUCT_CATEGORY']?.toString() ??
+              '',
           double.tryParse(data['OFFER_PRICE']?.toString() ?? '0') ?? 0.0,
           double.tryParse(data['OFFER_PERCENTAGE']?.toString() ?? '0') ?? 0.0,
           data['REGION']?.toString() ?? '',
@@ -1984,12 +1980,23 @@ class CustomerProvider extends ChangeNotifier {
           data['REGION_ID']?.toString() ?? '',
           data['DESCRIPTION']?.toString() ?? '',
           false,
-          num.tryParse(data['COUPON_PRICE']?.toString() ?? data['PRICE']?.toString() ?? '0') ?? 0,
-          num.tryParse(data['COUPON_OFFER_PRICE']?.toString() ?? data['OFFER_PRICE']?.toString() ?? '0') ?? 0,
-          num.tryParse(data['BOTTLE_COUNT']?.toString() ?? data['NUMBER_OF_BOTTLES']?.toString() ?? '0') ?? 0,
+          num.tryParse(data['COUPON_PRICE']?.toString() ??
+                  data['PRICE']?.toString() ??
+                  '0') ??
+              0,
+          num.tryParse(data['COUPON_OFFER_PRICE']?.toString() ??
+                  data['OFFER_PRICE']?.toString() ??
+                  '0') ??
+              0,
+          num.tryParse(data['BOTTLE_COUNT']?.toString() ??
+                  data['NUMBER_OF_BOTTLES']?.toString() ??
+                  '0') ??
+              0,
           num.tryParse(data['LEAF_COUNT']?.toString() ?? '0') ?? 0,
           int.tryParse(data['STOCK']?.toString() ?? '0') ?? 0,
-          num.tryParse(data['COUPON_LEAF_CALCULATION_PRICE']?.toString() ?? '0') ?? 0,
+          num.tryParse(
+                  data['COUPON_LEAF_CALCULATION_PRICE']?.toString() ?? '0') ??
+              0,
           data['SERIAL_NUMBER']?.toString() ?? '',
         ));
       }
@@ -2040,10 +2047,14 @@ class CustomerProvider extends ChangeNotifier {
 
         if (category.toLowerCase() == "coupons") {
           final coupon = allCouponsList.firstWhere(
-            (c) => c.couponId == productId && (regionId == null || c.regionId == regionId),
+            (c) =>
+                c.couponId == productId &&
+                (regionId == null || c.regionId == regionId),
             orElse: () => allCouponsList.firstWhere(
-              (c) => c.couponId == productId, // Fallback if region matching fails
-              orElse: () => CouponDetailsModel("", "", "", "", "", "", "", false, 0, 0, 0, 0, 0, 0, ""),
+              (c) =>
+                  c.couponId == productId, // Fallback if region matching fails
+              orElse: () => CouponDetailsModel(
+                  "", "", "", "", "", "", "", false, 0, 0, 0, 0, 0, 0, ""),
             ),
           );
           if (coupon.couponId.isNotEmpty) {
@@ -2053,23 +2064,36 @@ class CustomerProvider extends ChangeNotifier {
         } else {
           final product = allProductsList.firstWhere(
             (p) => p.productId == productId,
-            orElse: () => MergedProductModel("", "", "", 0, 0, false, "", "", 0, 0, "", null, "", null),
+            orElse: () => MergedProductModel(
+                "", "", "", 0, 0, false, "", "", 0, 0, "", null, "", null),
           );
           if (product.productId.isNotEmpty) {
             price = product.price;
             offerPrice = product.offerPrice;
-            if (regionName != null && product.productPrice != null && product.productPrice![regionName] != null) {
-              final regionData = product.productPrice![regionName] as Map<String, dynamic>;
-              price = num.tryParse(regionData["PRICE"]?.toString() ?? '') ?? price;
-              offerPrice = num.tryParse(regionData["OFFER_PRICE"]?.toString() ?? '') ?? offerPrice;
+            if (regionName != null &&
+                product.productPrice != null &&
+                product.productPrice![regionName] != null) {
+              final regionData =
+                  product.productPrice![regionName] as Map<String, dynamic>;
+              price =
+                  num.tryParse(regionData["PRICE"]?.toString() ?? '') ?? price;
+              offerPrice =
+                  num.tryParse(regionData["OFFER_PRICE"]?.toString() ?? '') ??
+                      offerPrice;
             }
           } else {
             // Also attempt to resolve stored productPrice map for fallback
             Map<String, dynamic>? storedProductPriceMap = data["PRODUCT_PRICE"];
-            if (regionName != null && storedProductPriceMap != null && storedProductPriceMap[regionName] != null) {
-              final regionData = storedProductPriceMap[regionName] as Map<String, dynamic>;
-              price = num.tryParse(regionData["PRICE"]?.toString() ?? '') ?? price;
-              offerPrice = num.tryParse(regionData["OFFER_PRICE"]?.toString() ?? '') ?? offerPrice;
+            if (regionName != null &&
+                storedProductPriceMap != null &&
+                storedProductPriceMap[regionName] != null) {
+              final regionData =
+                  storedProductPriceMap[regionName] as Map<String, dynamic>;
+              price =
+                  num.tryParse(regionData["PRICE"]?.toString() ?? '') ?? price;
+              offerPrice =
+                  num.tryParse(regionData["OFFER_PRICE"]?.toString() ?? '') ??
+                      offerPrice;
             }
           }
         }
@@ -2427,6 +2451,9 @@ class CustomerProvider extends ChangeNotifier {
           DateTime addedDate = DateTime.now();
           if (map['ADDED_BY_DATE'] is Timestamp) {
             addedDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+          } else if (map['ADDED_BY_DATE'] is String) {
+            addedDate =
+                DateTime.tryParse(map['ADDED_BY_DATE']) ?? DateTime.now();
           }
 
           String paymentType = '';
@@ -2502,7 +2529,8 @@ class CustomerProvider extends ChangeNotifier {
             couponData: couponDataList,
             billId: (map["BILL_ID"]?.toString()) ?? "",
             agreementType: (map["AGREEMENT_TYPE"]?.toString()) ?? "",
-            bottleDeposit: (map["FIVE_GALLON_BOTTLE"] != null && map["FIVE_GALLON_BOTTLE"] is Map)
+            bottleDeposit: (map["FIVE_GALLON_BOTTLE"] != null &&
+                    map["FIVE_GALLON_BOTTLE"] is Map)
                 ? (map["FIVE_GALLON_BOTTLE"]["DEPOSIT"] ?? 0).toDouble()
                 : 0.0,
             fiveGallonBottle: map["FIVE_GALLON_BOTTLE"],
@@ -2773,7 +2801,8 @@ class CustomerProvider extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       String customerId = prefs.getString('customerId') ?? 'Unknown';
-      final vacationDoc = await db.collection('MARK VACATION').doc(vacationDocId).get();
+      final vacationDoc =
+          await db.collection('MARK VACATION').doc(vacationDocId).get();
       final vacationData = vacationDoc.data();
 
       int vacationDays = 0;
@@ -2783,7 +2812,8 @@ class CustomerProvider extends ChangeNotifier {
 
         if (vacationFromTs != null) {
           final DateTime vacationFromDate = vacationFromTs.toDate();
-          final DateTime vacationToDate = Timestamp.fromDate(DateTime.now()).toDate();
+          final DateTime vacationToDate =
+              Timestamp.fromDate(DateTime.now()).toDate();
           vacationDays = vacationToDate.difference(vacationFromDate).inDays;
         }
       }
@@ -2877,7 +2907,10 @@ class CustomerProvider extends ChangeNotifier {
           .collection('CUSTOMERS')
           .doc(customerId)
           .collection('VACATION')
-          .where('VACATION_TO', isLessThan: Timestamp.fromDate(todayOnly),)
+          .where(
+            'VACATION_TO',
+            isLessThan: Timestamp.fromDate(todayOnly),
+          )
           .orderBy('VACATION_TO')
           .orderBy('VACATION_FROM', descending: true)
           .get();
@@ -3176,9 +3209,10 @@ class CustomerProvider extends ChangeNotifier {
 
     DocumentSnapshot customerDoc =
         await db.collection("CUSTOMERS").doc(userId).get();
-    Map<String, dynamic> customerData = customerDoc.exists && customerDoc.data() != null
-        ? customerDoc.data() as Map<String, dynamic>
-        : {};
+    Map<String, dynamic> customerData =
+        customerDoc.exists && customerDoc.data() != null
+            ? customerDoc.data() as Map<String, dynamic>
+            : {};
 
     Map<String, dynamic> complaintData = {
       "COMPLAINT_ID": complaintId,
@@ -3204,7 +3238,8 @@ class CustomerProvider extends ChangeNotifier {
       "ADDED_BY_ID": userIdSalesMn,
       "ADDED_BY": 'CUSTOMER',
       "REGION_ID": regionId,
-      "CALL_TYPE": selectedComplaints == "Other" ? "OTHERCALL" : selectedComplaints,
+      "CALL_TYPE":
+          selectedComplaints == "Other" ? "OTHERCALL" : selectedComplaints,
       "BOTTLE_TYPE": selectedComplaints == 'Replacement' ? bottleType : '',
       "BOTTLE_COUNT": selectedComplaints == 'Replacement' ? bottleCount : '',
       "MAIN_ISSUE": selectedComplaints != 'Replacement' ? bottleType : '',
@@ -3214,9 +3249,11 @@ class CustomerProvider extends ChangeNotifier {
       "ADDED_DATE": DateTime.now(),
       "CREATED_AT": DateTime.now(),
       'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
-      "ASSIGNED_ROUTE": (customerDataSalesMan?.route != null && customerDataSalesMan!.route.isNotEmpty)
+      "ASSIGNED_ROUTE": (customerDataSalesMan?.route != null &&
+              customerDataSalesMan!.route.isNotEmpty)
           ? customerDataSalesMan.route
-          : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '').toString(),
+          : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
+              .toString(),
       'COMPLAINT_IMAGE': imageUrl,
       if (customerDataSalesMan != null) ...{
         'CUSTOMER_PHONE': customerDataSalesMan.customerPhone,
@@ -3286,7 +3323,9 @@ class CustomerProvider extends ChangeNotifier {
 
     final ticketData = {
       'CUSTOMER_ID': userId,
-      'ASSIGNED_ROUTE': (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '').toString(),
+      'ASSIGNED_ROUTE':
+          (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
+              .toString(),
       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
       'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? [],
@@ -3543,10 +3582,8 @@ class CustomerProvider extends ChangeNotifier {
   double regionWaterPrice = 0.0;
   Future<void> fetchWaterPriceByRegion() async {
     try {
-      print("Fetching water price for region...");
       final prefs = await SharedPreferences.getInstance();
       String? regionName = prefs.getString('region');
-      print("Region from prefs: $regionName");
       DocumentSnapshot regionPriceDoc =
           await db.collection("FIVE_GALLON_BOTTLE").doc(regionName).get();
 
@@ -3561,11 +3598,8 @@ class CustomerProvider extends ChangeNotifier {
       } else {
         enquiryCustomerWaterPriceCt.clear();
       }
-      print("Fetched water price for region $regionName: $regionWaterPrice");
-      print(
-          "Fetched water price for region controller .... $regionName: $enquiryCustomerWaterPriceCt");
     } catch (e) {
-      print("Error fetching water price: $e");
+      debugPrint("Error fetching water price: $e");
       enquiryCustomerWaterPriceCt.clear();
     }
   }
@@ -3986,7 +4020,9 @@ class CustomerProvider extends ChangeNotifier {
         'PRODUCTS': convertProductsToMap,
         'ORDERED_PRODUCTS': convertProductsToMap,
         'PRODUCTS_IDS': convertProductsId,
-        'GRAND_TOTAL': fromWhere == 'cart' ? cartOfferTotal : (offerPrice * quantityController),
+        'GRAND_TOTAL': fromWhere == 'cart'
+            ? cartOfferTotal
+            : (offerPrice * quantityController),
         // "FIVE_GALLON_BOTTLE": fiveGallonBottles,
 
         // -- Document/urgent
@@ -4297,6 +4333,7 @@ class CustomerProvider extends ChangeNotifier {
   String? selectedCancelReason;
   final TextEditingController otherReasonController = TextEditingController();
   bool isOtherSelected = false;
+  DateTime? selectedCancelDeliveryDate;
 
   void setSelectedCancelReason(String? reason) {
     selectedCancelReason = reason;
@@ -4304,10 +4341,16 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setSelectedCancelDeliveryDate(DateTime date) {
+    selectedCancelDeliveryDate = date;
+    notifyListeners();
+  }
+
   void clearCancellationState() {
     selectedCancelReason = null;
     otherReasonController.clear();
     isOtherSelected = false;
+    selectedCancelDeliveryDate = null;
     notifyListeners();
   }
 
@@ -4323,18 +4366,46 @@ class CustomerProvider extends ChangeNotifier {
       isDeliveryAdded = true;
       notifyListeners();
 
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String routeId = prefs.getString('routeId') ?? '';
-
       final customerData = await getCustomerDetails(_customer.customerId);
       if (customerData == null) {
         showSnackbar(context, "Customer details not found");
         return;
       }
 
+      final DateTime selectedDate = selectedCancelDeliveryDate ?? DateTime.now();
+
+      final now = DateTime.now().toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      String addedDateStr =
+          '${selectedDate.year}-'
+          '${selectedDate.month.toString().padLeft(2, '0')}-'
+          '${selectedDate.day.toString().padLeft(2, '0')} '
+          '${uaeTime.hour.toString().padLeft(2, '0')}:'
+          '${uaeTime.minute.toString().padLeft(2, '0')}:'
+          '${uaeTime.second.toString().padLeft(2, '0')}';
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String routeId = prefs.getString('routeId') ?? '';
+      if (routeId.isEmpty) {
+        routeId = customerData.routeId;
+      }
+      if (routeId.isEmpty) {
+        routeId =
+            customerData.route.isNotEmpty ? customerData.route : 'UnknownRoute';
+      }
 
       String key = DateTime.now().microsecondsSinceEpoch.toString();
-      String routeInfo = customerData.route.isEmpty ? "NoRoute" : customerData.route;
+      String routeInfo =
+          customerData.route.isEmpty ? "NoRoute" : customerData.route;
       String billId = "${routeInfo}_$key";
 
       final cancelMap = {
@@ -4370,7 +4441,7 @@ class CustomerProvider extends ChangeNotifier {
         "REGION_ID": customerData.regionId,
         "FLOOR": customerData.floor,
         "ROOM_NUMBER": customerData.roomNumber,
-        "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+        "ADDED_BY_DATE": addedDateStr,
         "ADDED_BY_DATE_MILLIS": DateTime.now().microsecondsSinceEpoch,
         "ORDER_TYPE": 'DSR',
         "CANCELLED_USER_TYPE": "Customer",
@@ -4407,8 +4478,8 @@ class CustomerProvider extends ChangeNotifier {
           customerData.customerPhone,
           customerData.customerId.toLowerCase(),
         ],
-        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
-        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'DATE': DateFormat('yyyy-MM-dd').format(selectedDate),
+        'TIME': DateFormat('HH:mm:ss').format(DateTime.now()),
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "CANCELLED_ORDER",
         "CANCELLED_USER_TYPE": "Customer",
@@ -4423,6 +4494,27 @@ class CustomerProvider extends ChangeNotifier {
 
       await db.collection("BILLS").doc(billId).set(cancelMap);
       await db.collection("CANCELLED_ORDERS").doc(billId).set(cancelMap);
+
+      final cancelledDsrMap = {
+        'CANCELLED_DATE': FieldValue.serverTimestamp(),
+        'REGION': customerData.region,
+        'ROUTE': customerData.route,
+        'CUSTOMER_CODE': customerData.customerCode,
+        'CUSTOMER_ID': customerData.customerId,
+        'CUSTOMER_NAME': customerData.customerName,
+        'CUSTOMER_PHONE': customerData.customerPhone,
+        'LOCATION': customerData.location,
+        'BUILDING_NAME': customerData.buildingName,
+        'BUILDING_NUMBER': customerData.buildingNumber,
+        'ROOM': customerData.roomNumber,
+        'SERVICE_DAY': customerData.serviceDay,
+        'CANCELLED_REASON': reason,
+        'CANCELLED_STAFF': "Customer",
+        'CANCELLED_STAFF_TYPE': "Customer",
+        'CUSTOMER_CATEGORY': customerData.classification,
+      };
+
+      await db.collection("CANCELLED_DSR").doc(billId).set(cancelledDsrMap);
 
       await db
           .collection("CUSTOMER_LOGS")
@@ -4465,7 +4557,8 @@ class CustomerProvider extends ChangeNotifier {
     }
   }
 
-  Future<({bool hasCancelled, String reason})> hasCancelledTodaysDelivery() async {
+  Future<({bool hasCancelled, String reason})>
+      hasCancelledTodaysDelivery() async {
     try {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       final String customerId = prefs.getString('customerId') ?? '';
@@ -4473,8 +4566,10 @@ class CustomerProvider extends ChangeNotifier {
       if (customerId.isEmpty) return (hasCancelled: false, reason: '');
 
       final DateTime now = DateTime.now();
-      final DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
-      final DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final DateTime startOfDay =
+          DateTime(now.year, now.month, now.day, 0, 0, 0);
+      final DateTime endOfDay =
+          DateTime(now.year, now.month, now.day, 23, 59, 59);
 
       final querySnapshot = await db
           .collection("CANCELLED_ORDERS")
@@ -4494,11 +4589,39 @@ class CustomerProvider extends ChangeNotifier {
       return (hasCancelled: false, reason: '');
     }
   }
+
+  List<CancelledOrderModel> customerCancellationsList = [];
+
+  bool isLoadingCancellations = false;
+
+  Future<void> fetchCustomerCancellations(String customerId) async {
+    isLoadingCancellations = true;
+    notifyListeners();
+    try {
+      final querySnapshot = await db
+          .collection("CUSTOMER_LOGS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .get();
+
+      customerCancellationsList = querySnapshot.docs
+          .map((doc) => CancelledOrderModel.fromMap(doc.data()))
+          .toList();
+      customerCancellationsList.sort((a, b) {
+        return b.cancelledDate.compareTo(a.cancelledDate);
+      });
+    } catch (e) {
+      debugPrint("Error fetching cancellations: $e");
+    } finally {
+      isLoadingCancellations = false;
+      notifyListeners();
+    }
+  }
+
+
   DateTime? nextDate;
-  String nextDateString="-";
+  String nextDateString = "-";
   void calculateNextDay({required String days}) {
-    List<String> dayList =
-    days.split(',').map((e) => e.trim()).toList();
+    List<String> dayList = days.split(',').map((e) => e.trim()).toList();
     // Week order
     List<String> weekDays = [
       "Monday",
@@ -4512,12 +4635,10 @@ class CustomerProvider extends ChangeNotifier {
 
     DateTime today = DateTime.now();
 
-    int todayIndex =
-    weekDays.indexOf(DateFormat('EEEE').format(today));
+    int todayIndex = weekDays.indexOf(DateFormat('EEEE').format(today));
 
     int nearestDiff = 7;
     String nextDay = "";
-
 
     for (String day in dayList) {
       int dayIndex = weekDays.indexOf(day);
@@ -4537,8 +4658,7 @@ class CustomerProvider extends ChangeNotifier {
     }
     print("Next Day : $nextDay");
     if (nextDate != null) {
-      nextDateString =
-          DateFormat('dd/MM/yyyy').format(nextDate!);
+      nextDateString = DateFormat('dd/MM/yyyy').format(nextDate!);
     }
   }
 
@@ -4558,8 +4678,10 @@ class CustomerProvider extends ChangeNotifier {
       for (var doc in snapshot.docs) {
         final data = doc.data();
 
-        final List<String> regions = List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
-        final List<String> routes = List<String>.from(data["NOTIFICATION_ROUTES"] ?? []);
+        final List<String> regions =
+            List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
+        final List<String> routes =
+            List<String>.from(data["NOTIFICATION_ROUTES"] ?? []);
 
         if (!regions.contains(regionId)) continue;
         if (!routes.contains(routeNo)) continue;
@@ -4585,23 +4707,24 @@ class CustomerProvider extends ChangeNotifier {
     final String regionId = prefs.getString('regionId') ?? '';
     final String routeNo = prefs.getString('routeNo') ?? '';
 
-
     final snapshot = await db
         .collection("NOTIFICATIONS")
         .where("NOTIFICATION_JOB_ROLE", arrayContains: "Customer")
         .get();
-        
+
     WriteBatch batch = FirebaseFirestore.instance.batch();
     for (var doc in snapshot.docs) {
       final data = doc.data();
-      final List<String> regions = List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
-      final List<String> routes = List<String>.from(data["NOTIFICATION_ROUTES"] ?? []);
+      final List<String> regions =
+          List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
+      final List<String> routes =
+          List<String>.from(data["NOTIFICATION_ROUTES"] ?? []);
 
       if (!regions.contains(regionId)) continue;
       if (!routes.contains(routeNo)) continue;
 
       List<dynamic> viewedBy = data["VIEWED_BY"] ?? [];
-      if(!viewedBy.contains(userId)){
+      if (!viewedBy.contains(userId)) {
         batch.update(doc.reference, {
           "VIEWED_BY": FieldValue.arrayUnion([userId])
         });
@@ -4645,7 +4768,8 @@ class CustomerProvider extends ChangeNotifier {
 
           final List<String> regions =
               List<String>.from(map["NOTIFICATION_REGION"] ?? []);
-          final List<String> viewedBy = List<String>.from(map["VIEWED_BY"] ?? []);
+          final List<String> viewedBy =
+              List<String>.from(map["VIEWED_BY"] ?? []);
 
           final Timestamp? timestamp = map['NOTIFICATION_ADDED_TIME'];
           final DateTime addedDate = timestamp?.toDate() ?? DateTime.now();

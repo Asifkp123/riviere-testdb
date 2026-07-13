@@ -16,9 +16,12 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 
 import '../../../Branch Manager (web)/views/HomeScreen/ReportScreen/ServiceAgreementReportScreenBM.dart';
 import '../../models/lost_adjustment_model.dart';
+import 'allCustomersScreen.dart';
 
 class LostAdjustmentReportScreen extends StatelessWidget {
-  LostAdjustmentReportScreen({super.key});
+  final String? userRole;
+  final String? branchRegion;
+  LostAdjustmentReportScreen({super.key, this.userRole, this.branchRegion});
   final List<String> headings = [
     'SL',
     'Date & Time',
@@ -36,6 +39,28 @@ class LostAdjustmentReportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final adProForInit = Provider.of<AdminProvider>(context, listen: false);
+    final reportsProForInit = Provider.of<ReportsProvider>(context, listen: false);
+    if (userRole == 'Branch Manager' && branchRegion != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (adProForInit.selectedRegionForCustomerReport != branchRegion) {
+          adProForInit.selectedRegionForCustomerReport = branchRegion!;
+          adProForInit.getRoutesByRegion(context, branchRegion!);
+          reportsProForInit.fetchInitialLostAdjustmentReport(
+            staff: adProForInit.selectedValueforreport,
+            deliveryDay: adProForInit.selectedServiceDayForReport,
+            customerTypeQuery: adProForInit.selectedCustomerTypeForReport,
+            regionQuery: branchRegion,
+            fromDate: adProForInit.fromEnquiryReportDate,
+            toDate: adProForInit.toEnquiryReportDate,
+            routeNumber: reportsProForInit.selectedRouteNoForReport,
+            queryText: reportsProForInit.lostAdjustmentSearchController.text,
+            staffType: adProForInit.selectedStaffTypeReport,
+          );
+        }
+      });
+    }
+
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
 
@@ -119,15 +144,16 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                               iconColor: const Color(0xff545454),
                               width: 200,
                             ),
-                            CustomDropdownButton(
-                              options: adPro.regionListForRepost,
-                              initialValue:
-                                  adPro.selectedRegionForCustomerReport,
-                              hintText: "Region",
-                              width: 120,
-                              onSelected: (String value) =>
-                                  adPro.onRegionChanged(value),
-                            ),
+                            if (userRole != 'Branch Manager')
+                              CustomDropdownButton(
+                                options: adPro.regionListForRepost,
+                                initialValue:
+                                    adPro.selectedRegionForCustomerReport,
+                                hintText: "Region",
+                                width: 120,
+                                onSelected: (String value) =>
+                                    adPro.onRegionChanged(value),
+                              ),
                             CustomDropdownButton(
                               width: 110,
                               key: ValueKey(
@@ -137,7 +163,9 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                                       v ?? 'Route'),
                               hintText: "Route",
                               options: adPro.getRoutesByRegion(context,
-                                  adPro.selectedRegionForCustomerReport),
+                                  userRole == 'Branch Manager'
+                                      ? branchRegion!
+                                      : adPro.selectedRegionForCustomerReport),
                               onSelected: (String? selection) {
                                 if (selection != null) {
                                   adPro.setSelectedRouteForCustomerReport(
@@ -190,15 +218,82 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                                 }
                               },
                             ),
+                            Consumer<AdminProvider>(
+                                builder: (ctx, p, child) {
+                                  return Container(
+                                    width: 180,
+                                    decoration: BoxDecoration(
+                                      borderRadius:
+                                      BorderRadius.circular(30),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey
+                                              .withOpacity(0.5),
+                                          spreadRadius: 1,
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 1),
+                                        ),
+                                      ],
+                                    ),
+                                    child: DropdownServiceAgreement(
+                                      options: const [
+                                        'Staff Type',
+                                        'Sales Man',
+                                        'Sales Executive',
+                                        'Driver',
+                                        'Customer Care'
+                                      ],
+                                      value:
+                                      p.selectedStaffTypeReport,
+                                      onChanged: (String? selection) {
+                                        if (selection != null) {
+                                          p.setSelectedStaffTypeReport(
+                                              selection);
+                                          p.setSelectedExecutive("");
+                                        }
+                                      },
+                                    ),
+                                  );
+                                }),
+
+                            Consumer<ReportsProvider>(
+                                builder: (context, value, _) {
+                                  return SizedBox(
+                                    width: 180,
+                                    child:                             Consumer<AdminProvider>(
+                                        builder: (context, adminController, _) {
+                                          return CustomAutocompleteCustomerReport(
+                                          options: value
+                                              .filteredLostAdjustmentReportList
+                                              .map((e) => e.customerName)
+                                              .where((name) => name.isNotEmpty)
+                                              .toSet()
+                                              .toList(),
+                                          initialValue: adminController.selectedValueforreport?? '',
+                                          onChanged: (value) {
+                                            adminController.updateSelectedValue(value);
+                                          },
+                                        );
+                                      }
+                                    ),
+                                  );
+                                }),
                             SizedBox(
                               width: context.width/28,
                               child: ExcelDownloadButton(
                                 onTap: () =>
-                                    adminPro
-                                    .downloadLostAdjustmentAsExcel(
-                                  adminPro.filteredLostAdjustmentReportList,
-                                  adPro.fromEnquiryReportDate,
-                                  adPro.toEnquiryReportDate,
+                                    adminPro.exportAllLostAdjustmentExcelApi(
+                                  queryText: adminPro.lostAdjustmentSearchController.text,
+                                  regionQuery: userRole == 'Branch Manager'
+                                      ? branchRegion
+                                      : adPro.selectedRegionForCustomerReport,
+                                  customerTypeQuery: adPro.selectedCustomerTypeForReport,
+                                  routeNumber: adminPro.selectedRouteNoForReport,
+                                  deliveryDay: adPro.selectedServiceDayForReport,
+                                  staff: adPro.selectedValueforreport,
+                                  fromDate: adPro.fromEnquiryReportDate,
+                                  toDate: adPro.toEnquiryReportDate,
+                                  staffType: adPro.selectedStaffTypeReport,
                                 ),
                               ),
                             ),
@@ -211,12 +306,15 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                                 customerTypeQuery:
                                     adPro.selectedCustomerTypeForReport,
                                 regionQuery:
-                                    adPro.selectedRegionForCustomerReport,
+                                    userRole == 'Branch Manager'
+                                        ? branchRegion
+                                        : adPro.selectedRegionForCustomerReport,
                                 fromDate: adPro.fromEnquiryReportDate,
                                 toDate: adPro.toEnquiryReportDate,
                                 routeNumber: adminPro.selectedRouteNoForReport,
                                 queryText: adminPro
                                     .lostAdjustmentSearchController.text,
+                                staffType: adPro.selectedStaffTypeReport,
                               ),
                             ),
 
@@ -261,7 +359,10 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                         width: 24,
                         child: CircularProgressIndicator(color: blue0DED),
                       )
-                    : PaginationLostAdjustmentWidget(),
+                    : PaginationLostAdjustmentWidget(
+                        userRole: userRole,
+                        branchRegion: branchRegion,
+                      ),
               );
             },
           ),
@@ -476,6 +577,10 @@ class LostAdjustmentReportScreen extends StatelessWidget {
 }
 
 class PaginationLostAdjustmentWidget extends StatelessWidget {
+  final String? userRole;
+  final String? branchRegion;
+  const PaginationLostAdjustmentWidget({super.key, this.userRole, this.branchRegion});
+
   @override
   Widget build(BuildContext context) {
     return Consumer2<ReportsProvider, AdminProvider>(
@@ -488,35 +593,44 @@ class PaginationLostAdjustmentWidget extends StatelessWidget {
           onPageSelected: (i, _) => p.fetchLostAdjustmentReportAtPage(
             i,
             customerTypeQuery: ap.selectedCustomerTypeForReport,
-            regionQuery: ap.selectedRegionForCustomerReport,
+            regionQuery: userRole == 'Branch Manager'
+                ? branchRegion
+                : ap.selectedRegionForCustomerReport,
             fromDate: ap.fromEnquiryReportDate,
             toDate: ap.toEnquiryReportDate,
             routeNumber: ap.selectedRouteNoForReport,
             staff: ap.selectedValueforreport,
             deliveryDay: ap.selectedServiceDayForReport,
             queryText: p.lostAdjustmentSearchController.text,
+            staffType: ap.selectedStaffTypeReport,
           ),
           onPreviousPage: () => p.fetchLostAdjustmentReportAtPage(
             p.lostAdjustmentCurrentPageIndex - 1,
             customerTypeQuery: ap.selectedCustomerTypeForReport,
-            regionQuery: ap.selectedRegionForCustomerReport,
+            regionQuery: userRole == 'Branch Manager'
+                ? branchRegion
+                : ap.selectedRegionForCustomerReport,
             fromDate: ap.fromEnquiryReportDate,
             toDate: ap.toEnquiryReportDate,
             routeNumber: ap.selectedRouteNoForReport,
             staff: ap.selectedValueforreport,
             deliveryDay: ap.selectedServiceDayForReport,
             queryText: p.lostAdjustmentSearchController.text,
+            staffType: ap.selectedStaffTypeReport,
           ),
           onNextPage: (_) => p.fetchLostAdjustmentReportAtPage(
             p.lostAdjustmentCurrentPageIndex + 1,
             customerTypeQuery: ap.selectedCustomerTypeForReport,
-            regionQuery: ap.selectedRegionForCustomerReport,
+            regionQuery: userRole == 'Branch Manager'
+                ? branchRegion
+                : ap.selectedRegionForCustomerReport,
             fromDate: ap.fromEnquiryReportDate,
             toDate: ap.toEnquiryReportDate,
             routeNumber: ap.selectedRouteNoForReport,
             staff: ap.selectedValueforreport,
             deliveryDay: ap.selectedServiceDayForReport,
             queryText: p.lostAdjustmentSearchController.text,
+            staffType: ap.selectedStaffTypeReport,
           ),
           callType: '',
         );

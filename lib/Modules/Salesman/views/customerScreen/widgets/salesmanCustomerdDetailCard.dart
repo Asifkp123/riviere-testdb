@@ -14,7 +14,7 @@ import '../../../../Sales Executive/models/EnquiryModel.dart';
 
 class SalesManCustomerDetailCard extends StatelessWidget {
   EnquiryModel? customerData;
-   SalesManCustomerDetailCard({super.key,this.customerData});
+  SalesManCustomerDetailCard({super.key, this.customerData});
 
   @override
   Widget build(BuildContext context) {
@@ -35,34 +35,47 @@ class SalesManCustomerDetailCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                //  constraints: BoxConstraints(maxWidth: width/1.8,),
-                decoration: BoxDecoration(
-                  color: blueF3FF,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 3),
-                      child: Icon(
-                        CupertinoIcons.person,
-                        color: blue3F9D,
-                        size: 13,
-                      ),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    //  constraints: BoxConstraints(maxWidth: width/1.8,),
+                    decoration: BoxDecoration(
+                      color: blueF3FF,
+                      borderRadius: BorderRadius.circular(16),
                     ),
-                    Padding(
-                      padding:
-                          const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                      child: Text_Widget(
-                        text: customerData?.customerCategory??"test",
-                        fontSize: font11,
-                        color: blue3F9D,
-                      ),
+                    child: Row(
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 3),
+                          child: Icon(
+                            CupertinoIcons.person,
+                            color: blue3F9D,
+                            size: 13,
+                          ),
+                        ),
+                        Padding(
+                          padding:
+                              const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                          child: Text_Widget(
+                            text: customerData?.customerCategory ?? "test",
+                            fontSize: font11,
+                            color: blue3F9D,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                  customerData?.isPetBottleCustomer == 'YES'
+                      ? sizedBoxWT3
+                      : SizedBox(),
+                  customerData?.isPetBottleCustomer == 'YES'
+                      ? Image.asset(
+                          'assets/petBottles/petBottleCustomerIcon.png',
+                          scale: 27,
+                        )
+                      : SizedBox()
+                ],
               ),
               const Stack(
                 children: [
@@ -99,7 +112,7 @@ class SalesManCustomerDetailCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: Text_Widget(
-                      text: customerData?.buildingName??'test',
+                      text: customerData?.buildingName ?? 'test',
                       fontSize: font14,
                       fontweight: wt500,
                     ),
@@ -109,7 +122,10 @@ class SalesManCustomerDetailCard extends StatelessWidget {
               Container()
             ],
           ),
-          CustomerCardWidget( showContactButtons: true,items:customerData,)
+          CustomerCardWidget(
+            showContactButtons: true,
+            items: customerData,
+          )
         ],
       ),
     );

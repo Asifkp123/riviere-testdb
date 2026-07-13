@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -12,6 +13,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/GoogleMapLocation/locationPicker.dart';
 import 'package:riviere/GoogleMapLocation/locationPickerWeb.dart';
+import '../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../Controllers/mapProvider.dart';
 import '../PaymentType_Widget.dart';
 import '../assignto_chckbox.dart';
@@ -29,6 +31,8 @@ import '../../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart
 import '../AddotherProduct_DropDown.dart';
 import '../AssignCheckBoxForCustomer.dart';
 import '../route_dropdown_widget.dart';
+import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvider.dart';
+import 'package:riviere/Widgets/DeliveryDaySelection_Widget.dart';
 
 class ShiftCustomer_showDialogue extends StatelessWidget {
   String cusID;
@@ -86,6 +90,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
       },
       child: Consumer2<CustomerCareWebMainProvider, MapProvider>(
         builder: (context2, provider, mapPro, child) {
+          final selectedRegion = provider.regionName.isNotEmpty ? provider.regionName : region;
+          final selectedRoute = provider.routeNo != null && provider.routeNo!.isNotEmpty ? provider.routeNo! : "";
           return AlertDialog(
             backgroundColor: whiteF7F7,
             shape: RoundedRectangleBorder(
@@ -112,6 +118,14 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                         padding: const EdgeInsets.only(right: 20.0),
                         child: InkWell(
                           onTap: () {
+                            try {
+                              final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                              salesExPro.enquiryCustomerLocationCt.clear();
+                              salesExPro.selectedDeliveryDays = [];
+                              salesExPro.enquiryCustomerDeliveryDayCt.clear();
+                            } catch (e) {
+                              print("Error clearing salesExPro shiftedLocation: $e");
+                            }
                             finish(context);
                           },
                           child: const Icon(
@@ -181,6 +195,118 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                   ),
                                 ),
                                 sizedBoxHT10,
+
+                                Consumer<CustomerDetailsProvider>(
+                                  builder: (context, custPro, child) {
+                                    if (custPro.inHandProductIsLoading) {
+                                      return const Center(
+                                        child: Padding(
+                                          padding: EdgeInsets.all(20.0),
+                                          child: CircularProgressIndicator(
+                                              color: blue3F9D),
+                                        ),
+                                      );
+                                    }
+                                    if (custPro.inHandProductData.isEmpty) {
+                                      return const SizedBox.shrink();
+                                    }
+
+                                    final List<Widget> items = [];
+
+                                    // Five Gallon Bottle
+                                    if (custPro.inHandProductData['fiveGallonBottle'] != null) {
+                                      final double depositNet = custPro.inHandProductData['fiveGallonBottle']['deposit']?['net']?.toDouble() ?? 0.0;
+                                      final double facilityNet = custPro.inHandProductData['fiveGallonBottle']['facility']?['net']?.toDouble() ?? 0.0;
+                                      final double holding = depositNet + facilityNet;
+                                      if (holding > 0) {
+                                        items.add(
+                                          Container(
+                                            margin: const EdgeInsets.only(bottom: 10),
+                                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                            decoration: BoxDecoration(
+                                              color: whiteFFFF,
+                                              borderRadius: BorderRadius.circular(12),
+                                              border: Border.all(color: Colors.black12),
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text_Widget(
+                                                  text: "Five Gallon Bottle",
+                                                  fontSize: font10,
+                                                  fontweight: wt500,
+                                                  color: black1111,
+                                                ),
+                                                Text_Widget(
+                                                  text: "Holding: ${holding.toStringAsFixed(0)}",
+                                                  fontSize: font10,
+                                                  fontweight: wt600,
+                                                  color: grey9B9B,
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                    }
+
+                                    // Other products
+                                    if (custPro.inHandProductData['products'] != null &&
+                                        custPro.inHandProductData['products'].isNotEmpty) {
+                                      custPro.inHandProductData['products'].entries.forEach((entry) {
+                                        final productData = entry.value;
+                                        final totalCount = (productData['totalCount'] ?? 0.0).toDouble();
+                                        if (totalCount > 0) {
+                                          items.add(
+                                            Container(
+                                              margin: const EdgeInsets.only(bottom: 10),
+                                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                              decoration: BoxDecoration(
+                                                color: whiteFFFF,
+                                                borderRadius: BorderRadius.circular(12),
+                                                border: Border.all(color: Colors.black12),
+                                              ),
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Text_Widget(
+                                                    text: productData['name'] ?? 'Unknown Product',
+                                                    fontSize: font10,
+                                                    fontweight: wt500,
+                                                    color: black1111,
+                                                  ),
+                                                  Text_Widget(
+                                                    text: "Holding: ${totalCount.toStringAsFixed(0)}",
+                                                    fontSize: font10,
+                                                    fontweight: wt600,
+                                                    color: grey9B9B,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          );
+                                        }
+                                      });
+                                    }
+
+                                    if (items.isEmpty) return const SizedBox.shrink();
+
+                                    return Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        sizedBoxHT15,
+                                        Text_Widget(
+                                          text: "In-Hand Products",
+                                          fontSize: font10,
+                                          fontweight: wt400,
+                                          color: grey9B9B,
+                                        ),
+                                        sizedBoxHT5,
+                                        ...items,
+                                      ],
+                                    );
+                                  },
+                                ),
                                 Row(
                                   children: [
                                     Checkbox(
@@ -252,10 +378,15 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                           provider.toggleRegion(
                                               region.regionName,
                                               region.regionId);
-                                          provider.getBuildingsByRegion(
-                                              region.regionName);
                                           provider.getRoutesByRegionCCForRoute(
                                               context, region.regionName);
+                                          try {
+                                            final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                                            final selectedRoute = provider.routeNo != null && provider.routeNo!.isNotEmpty ? provider.routeNo! : "";
+                                            salesExPro.fetchLocation(selectedRoute, region.regionName);
+                                          } catch (e) {
+                                            print("Error fetching location on region select: $e");
+                                          }
                                         },
                                         child: Container(
                                           width: 210,
@@ -332,6 +463,84 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         children: [
                                           Text_Widget(
                                             text: "Location",
+                                            fontSize: font10,
+                                            fontweight: wt400,
+                                            color: grey9B9B,
+                                          ),
+                                          const Text(
+                                            ' *',
+                                            style: TextStyle(
+                                              color: Colors.red,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      sizedBoxHT5,
+                                      Consumer<SalesExecutiveProvider>(
+                                        builder: (context, salesExPro, child) {
+                                          return Container(
+                                            height: height / 18,
+                                            width: MediaQuery.of(context).size.width * 0.8,
+                                            decoration: BoxDecoration(
+                                              color: whiteFFFF,
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                            child: TextFormField(
+                                              controller: salesExPro.enquiryCustomerLocationCt,
+                                              onChanged: (val) {
+                                                final selectedRegion = provider.regionName.isNotEmpty ? provider.regionName : region;
+                                                provider.getBuildingsByRegion(selectedRegion, val.trim());
+                                              },
+                                              decoration: InputDecoration(
+                                                border: InputBorder.none,
+                                                contentPadding: const EdgeInsets.symmetric(
+                                                  horizontal: 12,
+                                                  vertical: 14,
+                                                ),
+                                                hintText: "Select or Type Location",
+                                                hintStyle: TextStyle(
+                                                  fontSize: font10,
+                                                  fontWeight: wt400,
+                                                  color: Colors.grey,
+                                                ),
+                                                suffixIcon: InkWell(
+                                                  onTap: () async {
+                                                    final selectedRegion = provider.regionName.isNotEmpty ? provider.regionName : region;
+                                                    final selectedRoute = provider.routeNo != null && provider.routeNo!.isNotEmpty ? provider.routeNo! : "";
+
+                                                    salesExPro.fetchLocation(selectedRoute, selectedRegion);
+                                                    salesExPro.setSelectedLocation();
+                                                    await showLocationBottomSheet(
+                                                        context,
+                                                        salesExPro.enquiryCustomerLocationCt.text,
+                                                        selectedRoute,
+                                                        selectedRegion,
+                                                        _formKey,
+                                                        showAddOption: false);
+                                                    final loc = salesExPro.enquiryCustomerLocationCt.text.trim();
+                                                    if (loc.isNotEmpty) {
+                                                      provider.getBuildingsByRegion(selectedRegion, loc);
+                                                    }
+                                                  },
+                                                  child: const Icon(Icons.arrow_drop_down, color: Colors.grey,size: 40,),
+                                                ),
+                                              ),
+                                              style: textFieldStyle,
+                                              validator: (value) {
+                                                if (value == null || value.isEmpty) {
+                                                  return 'Please select or type Location';
+                                                }
+                                                return null;
+                                              },
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                      sizedBoxHT20,
+                                      Row(
+                                        children: [
+                                          Text_Widget(
+                                            text: "Building Location",
                                             fontSize: font10,
                                             fontweight: wt400,
                                             color: grey9B9B,
@@ -570,6 +779,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         ),
                                       ),
                                       sizedBoxHT5,
+
                                     ],
                                   ),
                                 ),
@@ -645,36 +855,6 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                     padding: EdgeInsets.zero,
                                                     shrinkWrap: true,
                                                     children: [
-                                                      // ✅ Add Building Option at Top
-                                                      ListTile(
-                                                        leading: const Icon(
-                                                            Icons
-                                                                .add_circle_outline,
-                                                            color: Colors.blue),
-                                                        title: const Text(
-                                                          'Add Building',
-                                                          style: TextStyle(
-                                                            color: Colors.blue,
-                                                            fontWeight:
-                                                                FontWeight.w600,
-                                                          ),
-                                                        ),
-                                                        onTap: () {
-                                                          // Close the autocomplete dropdown
-                                                          FocusScope.of(context)
-                                                              .unfocus();
-
-                                                          addNewBuildingBottomSheet(
-                                                            context,
-                                                            provider.routeNo ??
-                                                                '',
-                                                            '',
-                                                            GlobalKey<
-                                                                FormState>(),
-                                                          );
-                                                        },
-                                                      ),
-                                                      const Divider(height: 1),
                                                       // ✅ Existing Building List
                                                       ...options.map(
                                                           (BuildingNewModel
@@ -687,6 +867,30 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                                   option),
                                                         );
                                                       }),
+                                                      const Divider(height: 1),
+                                                      ListTile(
+                                                        leading: const Icon(Icons.add, color: blue3F9D),
+                                                        title: Text(
+                                                          "Add New Building",
+                                                          style: TextStyle(
+                                                            color: blue3F9D,
+                                                            fontWeight: FontWeight.w600,
+                                                          ),
+                                                        ),
+                                                        onTap: () {
+                                                          FocusScope.of(context).unfocus();
+                                                          final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                                                          addNewBuildingBottomSheet(
+                                                            context,
+                                                            selectedRoute,
+                                                            selectedRegion,
+                                                            GlobalKey<FormState>(),
+                                                            salesExPro.enquiryCustomerLocationCt.text.trim(),
+                                                            initialName: provider.buildingNameShiftCustomerController.text,
+                                                            initialNumber: provider.buildingNumberShiftCustomerController.text,
+                                                          );
+                                                        },
+                                                      ),
                                                     ],
                                                   ),
                                                 ),
@@ -729,14 +933,6 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                     .buildingNameShiftCustomerController
                                                     .text = value;
 
-                                                provider
-                                                    .buildingNumberAutoController
-                                                    .clear();
-                                                provider
-                                                    .buildingNumberShiftCustomerController
-                                                    .clear();
-                                                provider.routeController
-                                                    .clear();
                                                 provider.selectedBuilding =
                                                     null;
                                               },
@@ -833,6 +1029,65 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                           .contains(value.text
                                                               .toLowerCase()));
                                                 },
+                                                optionsViewBuilder:
+                                                    (context, onSelected, options) {
+                                                  return Align(
+                                                    alignment: Alignment.topLeft,
+                                                    child: Material(
+                                                      elevation: 4,
+                                                      borderRadius:
+                                                          BorderRadius.circular(12),
+                                                      child: ConstrainedBox(
+                                                        constraints:
+                                                            const BoxConstraints(
+                                                                maxHeight: 250),
+                                                        child: ListView(
+                                                          padding: EdgeInsets.zero,
+                                                          shrinkWrap: true,
+                                                          children: [
+                                                            ...options.map(
+                                                                (BuildingNewModel
+                                                                    option) {
+                                                              return ListTile(
+                                                                title: Text(option
+                                                                    .buildingNumber),
+                                                                subtitle: Text(option
+                                                                    .buildingName),
+                                                                onTap: () =>
+                                                                    onSelected(
+                                                                        option),
+                                                              );
+                                                            }),
+                                                            const Divider(height: 1),
+                                                            ListTile(
+                                                              leading: const Icon(Icons.add, color: blue3F9D),
+                                                              title: Text(
+                                                                "Add New Building",
+                                                                style: TextStyle(
+                                                                  color: blue3F9D,
+                                                                  fontWeight: FontWeight.w600,
+                                                                ),
+                                                              ),
+                                                              onTap: () {
+                                                                FocusScope.of(context).unfocus();
+                                                                final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                                                                addNewBuildingBottomSheet(
+                                                                  context,
+                                                                  selectedRoute,
+                                                                  selectedRegion,
+                                                                  GlobalKey<FormState>(),
+                                                                  salesExPro.enquiryCustomerLocationCt.text.trim(),
+                                                                  initialName: provider.buildingNameShiftCustomerController.text,
+                                                                  initialNumber: provider.buildingNumberShiftCustomerController.text,
+                                                                );
+                                                              },
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  );
+                                                },
                                                 onSelected: (selected) {
                                                   provider.selectedBuilding =
                                                       selected;
@@ -875,14 +1130,6 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                           .buildingNumberShiftCustomerController
                                                           .text = value;
 
-                                                      provider
-                                                          .buildingNameAutoController
-                                                          .clear();
-                                                      provider
-                                                          .buildingNameShiftCustomerController
-                                                          .clear();
-                                                      provider.routeController
-                                                          .clear();
                                                       provider.selectedBuilding =
                                                           null;
                                                     },
@@ -1197,6 +1444,21 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                             ),
                                           ),
                                         ],
+                                      ),
+                                      sizedBoxHT10,
+                                      Consumer<SalesExecutiveProvider>(
+                                        builder: (context, salesExPro, child) {
+                                          return Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              DeliveryDaySelectionButton_Widget(
+                                                provider: salesExPro,
+                                                isMandatory: false,
+                                              ),
+                                              SelectedDeliveryDaysChips_Widget(provider: salesExPro),
+                                            ],
+                                          );
+                                        },
                                       ),
                                       sizedBoxHT10,
                                     ],
@@ -1895,6 +2157,14 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                   children: [
                                     InkWell(
                                       onTap: () {
+                                        try {
+                                          final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                                          salesExPro.enquiryCustomerLocationCt.clear();
+                                          salesExPro.selectedDeliveryDays = [];
+                                          salesExPro.enquiryCustomerDeliveryDayCt.clear();
+                                        } catch (e) {
+                                          print("Error clearing salesExPro shiftedLocation: $e");
+                                        }
                                         finish(context);
                                       },
                                       child: Container(
@@ -1942,53 +2212,20 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                               provider
                                                   .setShiftingDateError(null);
                                             }
-                                            final jobRoleError = provider
-                                                .jobRollValidationShiftLocations();
+                                            final jobRoleError = provider.validateJobAssignment(
+                                              rolesList: provider.fetchShiftLocationJobRolesList,
+                                              selectedAgents: provider.selectedAgents,
+                                              selectedExecutive: provider.selectedExecutive,
+                                              selectedRouteId: provider.selectedPhoneOrderRouteId,
+                                            );
                                             if (jobRoleError != null) {
-                                              showDialog(
-                                                context: context,
-                                                builder: (context) =>
-                                                    AlertDialog(
-                                                  shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            15),
-                                                  ),
-                                                  backgroundColor: Colors.white,
-                                                  title: const Row(
-                                                    children: [
-                                                      Icon(
-                                                          Icons
-                                                              .warning_amber_rounded,
-                                                          color: Colors.orange),
-                                                    ],
-                                                  ),
-                                                  content: Text(
-                                                    jobRoleError,
-                                                    style: const TextStyle(
-                                                        fontSize: 14,
-                                                        color: Colors.black87,
-                                                        fontWeight:
-                                                            FontWeight.bold),
-                                                  ),
-                                                  actions: [
-                                                    TextButton(
-                                                      onPressed: () =>
-                                                          Navigator.pop(
-                                                              context),
-                                                      child: const Text(
-                                                        "OK",
-                                                        style: TextStyle(
-                                                          fontWeight:
-                                                              FontWeight.w600,
-                                                          color: Colors.blue,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(jobRoleError),
+                                                  backgroundColor: Colors.red,
+                                                  duration: const Duration(seconds: 2),
                                                 ),
                                               );
-
                                               return;
                                             }
                                             final selectedRegion = provider
@@ -2008,11 +2245,6 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                               return;
                                             }
 
-                                            String? error = value10
-                                                .jobRollValidationShiftLocation(
-                                                    selectedAgents: provider
-                                                        .selectedAgents);
-
                                             TicketResult result;
                                             if (isEditing) {
                                               final currentRouteId =
@@ -2030,9 +2262,14 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                 currentRouteId,
                                               );
                                             } else {
+                                              final currentRouteId =
+                                                  value10.routeNo?.isNotEmpty ==
+                                                          true
+                                                      ? value10.routeNo!
+                                                      : routeId;
                                               result = await value10
                                                   .addShiftLocation(
-                                                      cusID, context, routeId);
+                                                      cusID, context, currentRouteId);
                                             }
 
                                             ScaffoldMessenger.of(context)
@@ -2049,6 +2286,14 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
 
                                             if (result.success) {
                                               value10.clearShiftCustomer();
+                                              try {
+                                                final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                                                salesExPro.enquiryCustomerLocationCt.clear();
+                                                salesExPro.selectedDeliveryDays = [];
+                                                salesExPro.enquiryCustomerDeliveryDayCt.clear();
+                                              } catch (e) {
+                                                print("Error clearing salesExPro shiftedLocation: $e");
+                                              }
                                               Navigator.of(context).pop();
                                             }
                                           },
@@ -2106,9 +2351,9 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
     );
   }
   void addNewBuildingBottomSheet(BuildContext context, String route,
-      String region, GlobalKey<FormState> formKey) {
-    TextEditingController searchController = TextEditingController();
-    TextEditingController buildingNumberController = TextEditingController();
+      String region, GlobalKey<FormState> formKey, String location, {String? initialName, String? initialNumber}) {
+    TextEditingController searchController = TextEditingController(text: initialName);
+    TextEditingController buildingNumberController = TextEditingController(text: initialNumber);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -2346,7 +2591,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                             builder: (context12, provider, child) {
                           return Expanded(
                             child: InkWell(
-                              onTap: () {
+                              onTap: () async {
                                 if (formKey.currentState != null &&
                                     formKey.currentState!.validate()) {
                                   String buildingName =
@@ -2358,7 +2603,28 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                           ? buildingNumberController.text
                                           : "";
 
-                                  provider.selectedBuilding = null;
+                                  final docId = DateTime.now().microsecondsSinceEpoch.toString();
+                                  await FirebaseFirestore.instance.collection('BUILDINGS').doc(docId).set({
+                                    'BUILDING_ID': docId,
+                                    'BUILDING_NAME': buildingName,
+                                    'BUILDING_NUMBER': buildingNumber,
+                                    'REGION': region,
+                                    'REGION_ID': provider.regionId,
+                                    'LOCATION': location,
+                                    'ROUTE_NUMBER': route,
+                                    'ROUTE': route,
+                                    'ADDED_TIME': FieldValue.serverTimestamp(),
+                                  });
+
+                                  final newBuilding = BuildingNewModel(
+                                    id: docId,
+                                    buildingName: buildingName,
+                                    buildingNumber: buildingNumber,
+                                    routeNumber: route,
+                                  );
+                                  provider.buildingList.add(newBuilding);
+
+                                  provider.selectedBuilding = newBuilding;
                                   provider.buildingNameShiftCustomerController.text = buildingName;
                                   provider.buildingNumberShiftCustomerController.text = buildingNumber;
                                   provider.buildingNameAutoController.text = buildingName;
@@ -2366,6 +2632,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                   provider.routeController.text = route;
                                   provider.routeNo = route;
 
+                                  provider.notify();
                                   Navigator.pop(context);
                                 }
                               },
@@ -2462,6 +2729,17 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
                     provider.fetchShiftLocationJobRolesList[index].jobRollName);
                 print(
                     "provider.fetchShiftLocationJobRolesList[index].jobRollName");
+
+                if (newValue == true &&
+                    provider.fetchShiftLocationJobRolesList[index].jobRollName == 'Route' &&
+                    provider.routeController.text.trim().isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Please select a route first."),
+                    ),
+                  );
+                  return;
+                }
 
                 if (newValue == true) {
                   provider.selectedAgents.clear();
@@ -2613,7 +2891,17 @@ void showRouteSelectionAlertForShiftCustomer(
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () {
+                  if (provider.fetchShiftLocationJobRolesList.isNotEmpty) {
+                    final routeIndex = provider.fetchShiftLocationJobRolesList.indexWhere((r) => r.jobRollName == 'Route');
+                    if (routeIndex != -1) {
+                      provider.fetchShiftLocationJobRolesList[routeIndex].isJobRollSelected = false;
+                    }
+                  }
+                  provider.selectedPhoneOrderRouteId = null;
+                  provider.notifyListeners();
+                  Navigator.pop(context);
+                },
                 child: const Text('Cancel'),
               ),
             ],
@@ -2661,8 +2949,10 @@ void selectStaffListShiftLocation(BuildContext context, String customer) {
                         onTap: () {
                           if (provider
                               .fetchShiftLocationJobRolesList.isNotEmpty) {
-                            provider.fetchShiftLocationJobRolesList[0]
-                                .isJobRollSelected = false;
+                            final managerRoleIndex = provider.fetchShiftLocationJobRolesList.indexWhere((r) => r.jobRollName == 'Sales Manager');
+                            if (managerRoleIndex != -1) {
+                              provider.fetchShiftLocationJobRolesList[managerRoleIndex].isJobRollSelected = false;
+                            }
                             provider.selectedAgents.clear();
                             provider.selectedAll = false;
                             provider.notifyListeners();
@@ -2906,6 +3196,9 @@ void selectStaffListShiftLocation(BuildContext context, String customer) {
 //             );
 //           },
 //         ),
+//       );
+//     },
+//   );
 }
 
 void selectStaffListShiftLocationSalesExecutive(
@@ -2916,181 +3209,214 @@ void selectStaffListShiftLocationSalesExecutive(
     context: context,
     barrierDismissible: false,
     builder: (context) {
-      return Dialog(
-        backgroundColor: Colors.transparent, // to avoid double shadow
-        child: Consumer<CustomerCareWebMainProvider>(
-          builder: (context1, provider, child) {
-            return Container(
-              width: 350,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  /// Header
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Assign to',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black,
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          if (provider
-                              .fetchShiftLocationJobRolesList.isNotEmpty) {
-                            provider.fetchShiftLocationJobRolesList[0]
-                                .isJobRollSelected = false;
-                            provider.selectedAgents.clear();
-                            provider.selectedAll = false;
-                            provider.notifyListeners();
-                          }
-                          Navigator.pop(context);
-                        },
-                        child: const Icon(Icons.close, size: 20),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  provider.isLoadingExecutive
-                      ? const Center(
-                          child: CircularProgressIndicator(color: Colors.blue))
-                      : Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: SizedBox(
-                            height: 250,
-                            child: ListView.builder(
-                              shrinkWrap: true,
-                              physics: const ScrollPhysics(),
-                              itemCount: provider.salesExecutiveList.length +
-                                  1, // +1 for "All"
-                              itemBuilder: (context, index) {
-                                if (index == 0) {
-                                  // All Option
-                                  final isSelected = provider.selectedAll;
-                                  return GestureDetector(
-                                    onTap: () {
-                                      provider.selectAllExecutive();
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 12, horizontal: 10),
-                                      decoration: BoxDecoration(
-                                        color: isSelected
-                                            ? const Color(0xffDBF3FF)
-                                            : Colors.transparent,
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: const Text(
-                                        "All Sales Executives",
-                                        style: TextStyle(
-                                            color: Color(0xff545454),
-                                            fontWeight: FontWeight.w400,
-                                            fontSize: 14),
-                                      ),
-                                    ),
-                                  );
-                                } else {
-                                  final agent =
-                                      provider.salesExecutiveList[index - 1];
-                                  final isSelected = provider
-                                      .isSalesExecutiveSelectedFun(agent);
+      String searchQuery = '';
+      return StatefulBuilder(
+        builder: (context, setState) {
+          return Dialog(
+            backgroundColor: Colors.transparent, // to avoid double shadow
+            child: Consumer<CustomerCareWebMainProvider>(
+              builder: (context1, provider, child) {
+                // Filter the salesExecutiveList based on searchQuery
+                final filteredExecutives = provider.salesExecutiveList.where((agent) {
+                  return agent.agentName.toLowerCase().contains(searchQuery.toLowerCase());
+                }).toList();
 
-                                  return GestureDetector(
-                                    onTap: () {
-                                      provider
-                                          .toggleSalesExecutiveSelection(agent);
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 12, horizontal: 10),
-                                      decoration: BoxDecoration(
-                                        color: isSelected
-                                            ? const Color(0xffDBF3FF)
-                                            : Colors.transparent,
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: Text(
-                                        agent.agentName,
-                                        style: const TextStyle(
-                                            color: Color(0xff545454),
-                                            fontWeight: FontWeight.w400,
-                                            fontSize: 14),
-                                      ),
-                                    ),
-                                  );
-                                }
-                              },
+                return Container(
+                  width: 350,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      /// Header
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Assign to',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black,
                             ),
                           ),
-                        ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          height: 45,
-                          decoration: BoxDecoration(
-                            color: Colors.grey[200],
-                            borderRadius: BorderRadius.circular(30),
+                          GestureDetector(
+                            onTap: () {
+                              if (provider.fetchShiftLocationJobRolesList.isNotEmpty) {
+                                final execRoleIndex = provider.fetchShiftLocationJobRolesList.indexWhere((r) => r.jobRollName == 'Sales Executive');
+                                if (execRoleIndex != -1) {
+                                  provider.fetchShiftLocationJobRolesList[execRoleIndex].isJobRollSelected = false;
+                                }
+                                provider.selectedAgents.clear();
+                                provider.selectedAll = false;
+                                provider.selectSalesExecutiveAll = false;
+                                provider.selectedExecutive.clear();
+                                provider.notifyListeners();
+                              }
+                              Navigator.pop(context);
+                            },
+                            child: const Icon(Icons.close, size: 20),
                           ),
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            provider.selectSalesExecutiveAll
-                                ? "All Sales Executives"
-                                : provider.selectedExecutive
-                                    .map((a) => a.agentName)
-                                    .join(', '),
-                            style: const TextStyle(
-                                color: Color(0xff545454),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w400),
-                          ),
-                        ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: () {
-                          if (provider.selectedExecutive.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content:
-                                    Text("Please assign to at least one staff"),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                          } else {
-                            Navigator.pop(context); // close the dialog
-                            // Proceed with assignment logic here
-                          }
-
-                          // Send selected agents logic
+                      const SizedBox(height: 10),
+                      // Search TextField
+                      TextField(
+                        decoration: InputDecoration(
+                          hintText: 'Search sales executive...',
+                          prefixIcon: const Icon(Icons.search),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 12),
+                        ),
+                        onChanged: (value) {
+                          setState(() {
+                            searchQuery = value;
+                          });
                         },
-                        child: const CircleAvatar(
-                          backgroundColor: Colors.indigo,
-                          radius: 22,
-                          child: Icon(Icons.send, color: Colors.white),
-                        ),
                       ),
+                      const SizedBox(height: 10),
+                      provider.isLoadingExecutive
+                          ? const Center(
+                              child: CircularProgressIndicator(color: Colors.blue))
+                          : Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: SizedBox(
+                                height: 250,
+                                child: filteredExecutives.isEmpty
+                                    ? const Center(child: Text('No Sales Executives found'))
+                                    : ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: const ScrollPhysics(),
+                                  itemCount: filteredExecutives.length + (searchQuery.isEmpty ? 1 : 0), // +1 for "All" only when not searching
+                                  itemBuilder: (context, index) {
+                                    if (searchQuery.isEmpty && index == 0) {
+                                      // All Option
+                                      final isSelected = provider.selectSalesExecutiveAll;
+                                      return GestureDetector(
+                                        onTap: () {
+                                          provider.selectAllExecutive();
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 12, horizontal: 10),
+                                          decoration: BoxDecoration(
+                                            color: isSelected
+                                                ? const Color(0xffDBF3FF)
+                                                : Colors.transparent,
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          child: const Text(
+                                            "All Sales Executives",
+                                            style: TextStyle(
+                                                color: Color(0xff545454),
+                                                fontWeight: FontWeight.w400,
+                                                fontSize: 14),
+                                          ),
+                                        ),
+                                      );
+                                    } else {
+                                      final agent =
+                                          filteredExecutives[index - (searchQuery.isEmpty ? 1 : 0)];
+                                      final isSelected = provider
+                                          .isSalesExecutiveSelectedFun(agent);
+
+                                      return GestureDetector(
+                                        onTap: () {
+                                          provider
+                                              .toggleSalesExecutiveSelection(agent);
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 12, horizontal: 10),
+                                          decoration: BoxDecoration(
+                                            color: isSelected
+                                                ? const Color(0xffDBF3FF)
+                                                : Colors.transparent,
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          child: Text(
+                                            agent.agentName,
+                                            style: const TextStyle(
+                                                color: Color(0xff545454),
+                                                fontWeight: FontWeight.w400,
+                                                fontSize: 14),
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  },
+                                ),
+                              ),
+                            ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              height: 45,
+                              decoration: BoxDecoration(
+                                color: Colors.grey[200],
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                provider.selectSalesExecutiveAll
+                                    ? "All Sales Executives"
+                                    : provider.selectedExecutive
+                                        .map((a) => a.agentName)
+                                        .join(', '),
+                                style: const TextStyle(
+                                    color: Color(0xff545454),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w400),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          GestureDetector(
+                            onTap: () {
+                              if (provider.selectedExecutive.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content:
+                                        Text("Please assign to at least one staff"),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              } else {
+                                Navigator.pop(context); // close the dialog
+                                // Proceed with assignment logic here
+                              }
+
+                              // Send selected agents logic
+                            },
+                            child: const CircleAvatar(
+                              backgroundColor: Colors.indigo,
+                              radius: 22,
+                              child: Icon(Icons.send, color: Colors.white),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                ],
-              ),
-            );
-          },
-        ),
+                );
+              },
+            ),
+          );
+        },
       );
     },
   );
+
 
   /// Buttons
   // Row(
@@ -3399,3 +3725,4 @@ Widget _buildCategoryForCoupon(
     },
   );
 }
+

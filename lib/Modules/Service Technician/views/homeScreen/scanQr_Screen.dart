@@ -272,7 +272,7 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                                   widget.userRouteNumber,
                                   '232323232',
                                   widget.userId,
-                                  null);
+                                  null, DateTime.now().toIso8601String(),);
 
                               Navigator.pop(context);
 

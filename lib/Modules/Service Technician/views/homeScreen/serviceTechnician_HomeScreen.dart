@@ -20,6 +20,7 @@ import '../../../Salesman/models/serviceRequestSalesman.dart';
 import 'NotificationScreen.dart';
 import 'OutsideCoolerRequestPage.dart';
 import 'barcodeScanning.dart';
+import '../../controllers/authProviderForServiceTechnician.dart';
 
 class ServiceTechnicianHomeScreen extends StatelessWidget {
   String userName;
@@ -89,12 +90,19 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: width / 2.15,
-                    child: Text_Widget(
-                      text: userName,
-                      fontSize: 13,
-                      fontweight: FontWeight.w600,
-                      color: blue2C3F,
-                      textOverflow: TextOverflow.ellipsis,
+                    child: Consumer<AuthProviderForServiceTechnician>(
+                      builder: (context, authPro, child) {
+                        String nameToShow = authPro.serviceTechnicianFirstName.isNotEmpty
+                            ? authPro.serviceTechnicianFirstName
+                            : userName;
+                        return Text_Widget(
+                          text: nameToShow,
+                          fontSize: 13,
+                          fontweight: FontWeight.w600,
+                          color: blue2C3F,
+                          textOverflow: TextOverflow.ellipsis,
+                        );
+                      },
                     ),
                   ),
                   Row(

@@ -162,6 +162,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                 salesmanPro.clearCancelAgreement();
                 salesmanPro.notifyAgreementPdf(false);
                 salesmanPro.resetAllProductPrices();
+                salesmanPro.resetSaleState();
 
                 print(
                     '${(customerDetailsModel?.extraRequestedCount ?? 0)} Extraaa ');
@@ -173,7 +174,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                   if (isDeliveryToday) {
                     salesExecutivePro.clearQrControllers();
                     salesExecutivePro.clearCouponQRVariables();
-
+                    // await salesmanPro.fetchAndApplyApprovedPetBottlePrices(customerDetailsModel.customerId);
                     salesmanPro.showOtherProducts(customerDetailsModel);
                     await salesExecutivePro.fetchPetBottlesAndAccessories(
                         customerDetailsModel.region);
@@ -196,7 +197,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
 
                     hideCustomLoader(context);
                     await Future.delayed(const Duration(milliseconds: 200));
-
+                      print("hehehehehe "+customerDetailsModel.customerId!);
                     callNext(
                       SalesDetailsScreen(
                         customerData: customerDetailsModel,
@@ -273,30 +274,36 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   // Left Section: Customer Category
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(
-                      color: blueF3FF,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          CupertinoIcons.person,
-                          color: blue3F9D,
-                          size: 13,
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: blueF3FF,
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                        Padding(
-                          padding:
-                              const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                          child: Text_Widget(
-                            text: widget.items.customerCategory,
-                            fontSize: font11,
-                            color: blue3F9D,
-                          ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              CupertinoIcons.person,
+                              color: blue3F9D,
+                              size: 13,
+                            ),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                              child: Text_Widget(
+                                text: widget.items.customerCategory,
+                                fontSize: font11,
+                                color: blue3F9D,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                      widget.items.isPetBottleCustomer == 'YES'?  sizedBoxWT3:SizedBox(),
+                      widget.items.isPetBottleCustomer == 'YES'? Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,):SizedBox()
+                    ],
                   ),
 
                   // Right Section: Icons Row
@@ -304,7 +311,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        if (widget.items.recentlyAdded == "YES")
+                        if (widget.items.isNewCustomerEnquiry == "FALSE")
                           const Icon(
                             Icons.circle,
                             size: 13.5,
@@ -365,10 +372,29 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
               const SizedBox(
                 height: 5,
               ),
-              if (widget.isHideShareButton == false)
-                Align(
-                    alignment: Alignment.bottomRight,
-                    child: shareToDriver(context))
+              Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Text(
+                          widget.items.commonCustomerRemark,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: blue3F9D,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 15,),
+                  if (widget.isHideShareButton == false)
+                    shareToDriver(context)
+                ],
+              )
+              
             ],
           ),
         ),
@@ -568,12 +594,14 @@ class _PendingOrderDetailForDriverState
                   log("Start clearng qrControllers");
                   salesExecutivePro.clearQrControllers();
                   log("Start showOtherProducts");
+                  // await salesmanPro.fetchAndApplyApprovedPetBottlePrices(customerDetailsModel.customerId);
                   salesmanPro.showOtherProducts(customerDetailsModel);
                   await salesExecutivePro.fetchPetBottlesAndAccessories(
                       customerDetailsModel.region);
                   salesmanPro.fetchPetBottlesAndTissue();
                   log("Start getFiveGallonProductId 2");
                   await salesmanPro.getFiveGallonProductId();
+                  salesmanPro.resetSaleState();();
                   log("Start salesDetailsGrandTotalSum");
 
                   salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
@@ -663,30 +691,36 @@ class _PendingOrderDetailForDriverState
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   // Left Section: Customer Category
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(
-                      color: blueF3FF,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          CupertinoIcons.person,
-                          color: blue3F9D,
-                          size: 13,
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: blueF3FF,
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                        Padding(
-                          padding:
-                              const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                          child: Text_Widget(
-                            text: widget.items.customerCategory,
-                            fontSize: font11,
-                            color: blue3F9D,
-                          ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              CupertinoIcons.person,
+                              color: blue3F9D,
+                              size: 13,
+                            ),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                              child: Text_Widget(
+                                text: widget.items.customerCategory,
+                                fontSize: font11,
+                                color: blue3F9D,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                      widget.items.isPetBottleCustomer == 'YES'?  sizedBoxWT3:SizedBox(),
+                      widget.items.isPetBottleCustomer == 'YES'? Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,):SizedBox(),
+                    ],
                   ),
 
                   // Right Section: Icons Row
@@ -694,7 +728,7 @@ class _PendingOrderDetailForDriverState
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        if (widget.items.recentlyAdded == "YES")
+                        if (widget.items.isNewCustomerEnquiry == "FALSE")
                           const Icon(
                             Icons.circle,
                             size: 13.5,
@@ -861,11 +895,13 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             await salesmanPro
                 .fetchPhoneOrderProducts(customerData.phoneOrderId);
             log("Start showOtherProducts");
+            // await salesmanPro.fetchAndApplyApprovedPetBottlePrices(customerDetailsModel.customerId);
             salesmanPro.showOtherProducts(customerDetailsModel);
             log("Start salesDetailsGrandTotalSum");
             salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
             salesmanPro.notifySalesShowCount(customerDetailsModel);
-            
+            salesmanPro.resetSaleState();
+
             if (Navigator.canPop(context)) {
               Navigator.pop(context);
             }
@@ -978,10 +1014,21 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                       )
                     ],
                   ),
+                  customerData.isPetBottleCustomer == 'YES'? Padding(
+                    padding: const EdgeInsets.only(top: 8.0),
+                    child: Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,),
+                  ):SizedBox(),
+
                   Expanded(
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
+                        if (customerData.isNewCustomerEnquiry == "FALSE")
+                          const Icon(
+                            Icons.circle,
+                            size: 13.5,
+                            color: greenCF08,
+                          ),
                         if (customerData.dndStatus == "YES")
                           const Icon(
                             Icons.remove_circle,
@@ -1008,6 +1055,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
               ),
               CustomerCardWidget(
                 items: EnquiryModel.fromSalesManPhoneOrder(customerData),
+                fromPhoneOrder: true,
                 // customereName: customerName,
               ),
               sizedBoxHT5,
@@ -1231,17 +1279,50 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
 
                   // 5. Action Buttons
                   ElevatedButton(
-                    onPressed: () {
+                    // onPressed: () {
+                    //   if (latestOrder.deliveryTime.isEmpty) {
+                    //     ScaffoldMessenger.of(dialogContext).showSnackBar(
+                    //       const SnackBar(
+                    //           content:
+                    //               Text("Please select delivery time first")),
+                    //     );
+                    //   } else {
+                    //     Navigator.pop(dialogContext);
+                    //     salesmanPro.updatePhoneOrderAcknowledgmentStatus(
+                    //         latestOrder.phoneOrderId, 'ACCEPTED', context);
+                    //   }
+                    // },
+                    onPressed: () async {
                       if (latestOrder.deliveryTime.isEmpty) {
                         ScaffoldMessenger.of(dialogContext).showSnackBar(
-                          const SnackBar(
-                              content:
-                                  Text("Please select delivery time first")),
+                          const SnackBar(content: Text("Please select delivery time first")),
                         );
-                      } else {
-                        Navigator.pop(dialogContext);
-                        salesmanPro.updatePhoneOrderAcknowledgmentStatus(
-                            latestOrder.phoneOrderId, 'ACCEPTED', context);
+                        return;
+                      }
+
+
+                      Navigator.pop(dialogContext);
+
+                      showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (_) =>  Center(
+                          child: Image.asset('assets/loading.gif', scale: 4.5),
+                        ),
+                      );
+
+                      try {
+                        await salesmanPro.updatePhoneOrderAcknowledgmentStatus(
+                          latestOrder.phoneOrderId, 'ACCEPTED', context,
+                        );
+                      } catch (e) {
+                        print(e);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text("Failed to accept task")),
+                        );
+                      } finally {
+
+                        if (Navigator.canPop(context)) Navigator.pop(context);
                       }
                     },
                     style: ElevatedButton.styleFrom(
@@ -1390,6 +1471,10 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () {
+                        if (salesmanPro.rescheduledDeliveryTime.isEmpty) {
+                          showToast('Please select a time slot');
+                          return;
+                        }
                         salesmanPro.editDeliveryTime(
                             customerId, phoneOrderId, context85);
                       },
@@ -1755,11 +1840,13 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
                   // salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
                   salesExecutivePro.clearCouponQRVariables();
                   salesExecutivePro.clearQrControllers();
+                  // await salesmanPro.fetchAndApplyApprovedPetBottlePrices(customerDetailsModel.customerId);
                   salesmanPro.showOtherProducts(customerDetailsModel);
                   salesmanPro.fetchPetBottlesAndTissue();
                   await salesmanPro.getFiveGallonProductId();
                   salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                   salesmanPro.notifySalesShowCount(customerDetailsModel);
+                  salesmanPro.resetSaleState();
                   print('**********in admin pending **********');
                   if (from != 'salesman' && from != 'driver') {
                     callNext(

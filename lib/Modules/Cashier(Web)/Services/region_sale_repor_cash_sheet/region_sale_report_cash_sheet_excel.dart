@@ -62,13 +62,17 @@ class RegionSalesReportCashSheetExcelService {
 
     // Add Title
     sheetObject.merge(
-        CellIndex.indexByString("A1"), CellIndex.indexByString("G1"),
-        customValue: "REGION SALES REPORT CASH SHEET REPORT");
+      CellIndex.indexByString("A1"),
+      CellIndex.indexByString("G1"),
+      customValue: "REGION SALES REPORT CASH SHEET REPORT",
+    );
     sheetObject.cell(CellIndex.indexByString("A1")).cellStyle = titleStyle;
 
     sheetObject.merge(
-        CellIndex.indexByString("A2"), CellIndex.indexByString("G2"),
-        customValue: "Date: $dateText");
+      CellIndex.indexByString("A2"),
+      CellIndex.indexByString("G2"),
+      customValue: "Date: $dateText",
+    );
 
     sheetObject.appendRow(['']);
 
@@ -98,7 +102,7 @@ class RegionSalesReportCashSheetExcelService {
       'Card Sale Qty from Salesman',
       'Total Cash Collection',
       'Liquid Cash from Salesman',
-      'Excess and Short'
+      'Excess and Short',
     ];
 
     List<String> subHeaders = [
@@ -148,13 +152,23 @@ class RegionSalesReportCashSheetExcelService {
     // Apply header styles
     for (int col = 0; col < topHeaders.length; col++) {
       sheetObject
-          .cell(CellIndex.indexByColumnRow(
-              columnIndex: col, rowIndex: topHeaderRowIdx))
-          .cellStyle = headerStyle;
+              .cell(
+                CellIndex.indexByColumnRow(
+                  columnIndex: col,
+                  rowIndex: topHeaderRowIdx,
+                ),
+              )
+              .cellStyle =
+          headerStyle;
       sheetObject
-          .cell(CellIndex.indexByColumnRow(
-              columnIndex: col, rowIndex: subHeaderRowIdx))
-          .cellStyle = subHeaderStyle;
+              .cell(
+                CellIndex.indexByColumnRow(
+                  columnIndex: col,
+                  rowIndex: subHeaderRowIdx,
+                ),
+              )
+              .cellStyle =
+          subHeaderStyle;
     }
 
     // Add Data Rows
@@ -191,11 +205,13 @@ class RegionSalesReportCashSheetExcelService {
       var currentRowIdx = sheetObject.maxRows - 1;
 
       for (int i = 0; i < rowData.length; i++) {
-        var cell = sheetObject.cell(CellIndex.indexByColumnRow(
-            columnIndex: i, rowIndex: currentRowIdx));
+        var cell = sheetObject.cell(
+          CellIndex.indexByColumnRow(columnIndex: i, rowIndex: currentRowIdx),
+        );
         if (i == 1) {
-          cell.cellStyle =
-              dataStyle.copyWith(textWrappingVal: TextWrapping.WrapText);
+          cell.cellStyle = dataStyle.copyWith(
+            textWrappingVal: TextWrapping.WrapText,
+          );
         } else if (i == 23) {
           // Liquid cash
           cell.cellStyle = boldDataStyle;
@@ -240,19 +256,37 @@ class RegionSalesReportCashSheetExcelService {
       }
       final agg = executiveAggregates[name]!;
       final keys = [
-        'CASH_SALE_QTY', 'CARD_SALE_QTY', 'CR_SALE_QTY', 'FREE', 'M_FOC',
-        'COUPON_FOC', 'COUPON_LEAF', 'TOTAL_BOTTLE', 'TOTAL_5GLN_CASH',
-        'BOTTLE_DEPOSIT', 'LOSS_CHARGE', 'COOLER_SALE', 'PUMP_AMNT',
-        'DISPENSER_AMNT', 'COUPON_BOOK_SALE', 'PET_TISSUE_AMNT',
-        'TOTAL_CASH_NO_VAT', 'VAT_COLLECTED', 'ROUND_OFF', 'CARD_SALES',
-        'TOTAL_CASH', 'LIQUID_CASH', 'EXCESS_SHORT'
+        'CASH_SALE_QTY',
+        'CARD_SALE_QTY',
+        'CR_SALE_QTY',
+        'FREE',
+        'M_FOC',
+        'COUPON_FOC',
+        'COUPON_LEAF',
+        'TOTAL_BOTTLE',
+        'TOTAL_5GLN_CASH',
+        'BOTTLE_DEPOSIT',
+        'LOSS_CHARGE',
+        'COOLER_SALE',
+        'PUMP_AMNT',
+        'DISPENSER_AMNT',
+        'COUPON_BOOK_SALE',
+        'PET_TISSUE_AMNT',
+        'TOTAL_CASH_NO_VAT',
+        'VAT_COLLECTED',
+        'ROUND_OFF',
+        'CARD_SALES',
+        'TOTAL_CASH',
+        'LIQUID_CASH',
+        'EXCESS_SHORT',
       ];
       for (var key in keys) {
         agg[key] = (agg[key] as double) + ((row[key] ?? 0.0) as num).toDouble();
       }
     }
 
-    final List<String> sortedExecutiveNames = executiveAggregates.keys.toList()..sort();
+    final List<String> sortedExecutiveNames = executiveAggregates.keys.toList()
+      ..sort();
     for (var name in sortedExecutiveNames) {
       final agg = executiveAggregates[name]!;
       List<dynamic> nameRowData = [
@@ -287,11 +321,13 @@ class RegionSalesReportCashSheetExcelService {
       var currentRowIdx = sheetObject.maxRows - 1;
 
       for (int i = 0; i < nameRowData.length; i++) {
-        var cell = sheetObject.cell(CellIndex.indexByColumnRow(
-            columnIndex: i, rowIndex: currentRowIdx));
+        var cell = sheetObject.cell(
+          CellIndex.indexByColumnRow(columnIndex: i, rowIndex: currentRowIdx),
+        );
         if (i == 1) {
-          cell.cellStyle =
-              dataStyle.copyWith(textWrappingVal: TextWrapping.WrapText);
+          cell.cellStyle = dataStyle.copyWith(
+            textWrappingVal: TextWrapping.WrapText,
+          );
         } else if (i == 23) {
           cell.cellStyle = boldDataStyle;
         } else {
@@ -334,9 +370,14 @@ class RegionSalesReportCashSheetExcelService {
 
     for (int i = 0; i < totalRowData.length; i++) {
       sheetObject
-          .cell(
-              CellIndex.indexByColumnRow(columnIndex: i, rowIndex: totalRowIdx))
-          .cellStyle = totalStyle;
+              .cell(
+                CellIndex.indexByColumnRow(
+                  columnIndex: i,
+                  rowIndex: totalRowIdx,
+                ),
+              )
+              .cellStyle =
+          totalStyle;
     }
 
     // Set Column Widths
@@ -347,21 +388,11 @@ class RegionSalesReportCashSheetExcelService {
     for (int i = 10; i < topHeaders.length; i++)
       sheetObject.setColWidth(i, 18); // Other columns
 
-    var fileBytes = excel.save();
-
-    if (fileBytes != null) {
-      if (kIsWeb) {
-        final blob = html.Blob(
-          [fileBytes],
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        );
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        html.AnchorElement(href: url)
-          ..setAttribute(
-              "download", "Region_Sales_Report_Cash_Sheet_$dateText.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
-      } else {
+    if (kIsWeb) {
+      excel.save(fileName: "Region_Sales_Report_Cash_Sheet_$dateText.xlsx");
+    } else {
+      var fileBytes = excel.save();
+      if (fileBytes != null) {
         final directory = await getApplicationDocumentsDirectory();
         final file = File(
           "${directory.path}/Region_Sales_Report_Cash_Sheet_$dateText.xlsx",

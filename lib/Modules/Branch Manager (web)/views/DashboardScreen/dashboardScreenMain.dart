@@ -1,13 +1,9 @@
   import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Admin(web)/views/addRegionScreen/addRegionScreen.dart';
-import 'package:riviere/Modules/Admin(web)/views/addRoutesScreen/addRoutesScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/companyAdjustmentDetailScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/corporateCustomerDetailScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/couponBookDetailScreen.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/dashboardSection.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/maintananceChargeDetailScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/penaltyDetailScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/salesByCardDetailScreen.dart';
@@ -17,24 +13,9 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/Dashboar
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/salesByOnlineDetailScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/totalReceivedAmountScreenForFM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/totalSalesAmountDetailScreenForFM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/corporateCustomer/corporateCustomerScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/corporateCustomer/corporate_customer_detail_screen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/corporateCustomer/payment_history.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/creditsettlement_branch.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/headCashierScreen_BM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/head_cashiers_info_BM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/total_recieved_amount_all.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/total_sales_amount_for_head_cashiers.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/companyAdjustmentDetailScreenHC.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/corporateCustomerDetailScreenHC.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/couponBookDetailScreenHC.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/maintananceChargeDetailScreenHC.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/penaltyDetailScreenHC.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/salesByCardDetailScreenHC.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/salesByCashDetailScreenHC.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/salesByCreditScreenHC.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/salesByOfflineCuponDetailScreenHC.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/salesByOnlineDetailScreenHC.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/settlementreport_branch.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/ExistingCustomerBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/customerOnVacationScreen_BM.dart';
@@ -57,11 +38,11 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/homeSc
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Missing%20Adjustment/Missing%20Excess%20Tab.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/RouteScreen_BM.dart';
 // import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/Store%20Operators/Store%20Operators.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/Store%20Operators/Store%20Operators.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/branchRouteScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/currentStatusScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/inventoryReport/inventoryScreen_tabBar.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/newCustomer.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Create%20Routes/createRoutesScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driver%20Toggle.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driverView_Active.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driverView_Leave.dart';
@@ -83,28 +64,23 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20MenView_Vacation.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/customers/customersScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_tabBar.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
-import '../../../Admin(web)/controllers/admin_controllers.dart';
-import '../../../Cashier(Web)/Controllers/casher_controller.dart';
-import '../../../Cashier(Web)/Views/credit_settlement_screen.dart';
 import '../../../Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import '../../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../../Finance Manager(Web)/views/DashboardScreen/widgets/statsGrids.dart';
-import '../../../Finance Manager(Web)/views/finance_settlement_report.dart';
 import '../../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../../../Head Cashier/views/Corporate Customers/views/corporate_customers_screen.dart';
-import '../../../SalesManager/views/homeScreen.dart/cancelledDSRScreen.dart';
 import '../../Branch Controller/branchProvider.dart';
 import '../../Providers/branch_manager_provider.dart';
-import '../EnquiriesScreen.dart';
 import '../sales/Provider/branchManager_sales_provider.dart';
 import 'TodaySalesOverView.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 
 class DashboardScreenForBM extends StatefulWidget {
   String regionId;
@@ -128,7 +104,8 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     // Delay listening until provider is available
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context, listen: false);
+      final sidebarProvider =
+          Provider.of<DashboardScreenProviderForBM>(context, listen: false);
       sidebarProvider.addListener(_onSidebarIndexChanged);
     });
   }
@@ -142,26 +119,38 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
 
   Future<void> _onSidebarIndexChanged() async {
     if (!mounted) return;
-    DashboardScreenProviderForBM sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context, listen: false);
-    BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
-    BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context,listen: false);
-    HeadCashierDashboardScreenProvider hcDash = Provider.of<HeadCashierDashboardScreenProvider>(context,listen: false);
-    BranchProvider branchController = Provider.of<BranchProvider>(context,listen: false);
+    DashboardScreenProviderForBM sidebarProvider =
+        Provider.of<DashboardScreenProviderForBM>(context, listen: false);
+    BranchManagerProvider branchProvider =
+        Provider.of<BranchManagerProvider>(context, listen: false);
+    BranchManagerSalesProvider bmSalesProvider =
+        Provider.of<BranchManagerSalesProvider>(context, listen: false);
+    HeadCashierDashboardScreenProvider hcDash =
+        Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+    BranchProvider branchController =
+        Provider.of<BranchProvider>(context, listen: false);
     final mainProvider = Provider.of<MainProvider>(context, listen: false);
     final hc = Provider.of<HeadCashierMainProvider>(context, listen: false);
-    final fmPro=  Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+    final fmPro =
+        Provider.of<FinanaceManagerMainProvider>(context, listen: false);
     // final branchController = Provider.of<BranchProvider>(context);
     int index = sidebarProvider.selectedIndex;
-    print("index"+index.toString());
+    print("index" + index.toString());
 
     switch (index) {
       case 0:
         DateTime day = DateTime.now();
         DateTime firstDate = DateTime(day.year, day.month, day.day);
-        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+        DateTime endDate =
+            firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
         branchProvider.fetchCurrentStockStatus();
-        branchProvider.fetchManagerSalesReport(widget.regionId,firstDate,endDate);
-        bmSalesProvider.fetchProductSalesAmount(regionId:widget.regionId,regionName: widget.regionName,startDate:firstDate,endDate:endDate   );
+        branchProvider.fetchManagerSalesReport(
+            widget.regionId, firstDate, endDate);
+        bmSalesProvider.fetchProductSalesAmount(
+            regionId: widget.regionId,
+            regionName: widget.regionName,
+            startDate: firstDate,
+            endDate: endDate);
         bmSalesProvider.getDashBoardCountRegionWise();
         break;
       case 2:
@@ -179,14 +168,17 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         break;
       case 5:
         bmSalesProvider.fetchRoutesByRegion();
-        bmSalesProvider.getBranchAllNewCustomers('','');
+        bmSalesProvider.getBranchAllNewCustomers('', '');
         branchController.updateSelectedDriverBmIndex(0);
         branchProvider.getDriversForBm(widget.regionId, statusType: "ACTIVE");
         break;
 
       case 6:
-        CustomerCareWebMainProvider provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-        DashboardScreenProviderForAdmin provider2 = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+        CustomerCareWebMainProvider provider =
+            Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+        DashboardScreenProviderForAdmin provider2 =
+            Provider.of<DashboardScreenProviderForAdmin>(context,
+                listen: false);
 
         provider2.updateCustomerTab('Active Customers');
         provider.refreshBmViewCustomers('ACTIVE');
@@ -194,7 +186,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
 
       case 7:
         bmSalesProvider.fetchRoutesByRegion();
-        bmSalesProvider.getBranchAllNewCustomers('','');
+        bmSalesProvider.getBranchAllNewCustomers('', '');
         branchController.updateSelectedDriverBmIndex(0);
         break;
 
@@ -206,7 +198,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       case 10:
         branchProvider.clearDate('PHONEORDER');
         branchProvider.fetchAllActivitiesPhoneOrderCount();
-        branchProvider.fetchBranchInitalActivities('PHONEORDER')  ;
+        branchProvider.fetchBranchInitalActivities('PHONEORDER');
         break;
       case 12:
         branchProvider.clearDate('SHIFT_LOCATION');
@@ -227,12 +219,15 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       case 20:
         DateTime day = DateTime.now();
         DateTime firstDate = DateTime(day.year, day.month, day.day);
-        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+        DateTime endDate =
+            firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
         print('jdddddddddddddddddddd ${widget.regionId} ');
-        fmPro.fetchSalesCountAndAmountsByRegion(firstDate,endDate,widget.regionId);
+        fmPro.fetchSalesCountAndAmountsByRegion(
+            firstDate, endDate, widget.regionId);
         hcDash.fetchHeadCashierRoutesByRegionForCash(widget.regionName);
         hcDash.fetchExecutiveDetailsByRegionForCash(widget.regionName);
-        hcDash.fetchSettlementCountForDateForCash(firstDate, endDate, widget.regionId,'');
+        hcDash.fetchSettlementCountForDateForCash(
+            firstDate, endDate, widget.regionId, '');
         break;
       // case 21:
       //   DateTime day = DateTime.now();
@@ -255,9 +250,11 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
             "${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}";
         DateTime day = DateTime.now();
         DateTime firstDate = DateTime(day.year, day.month, day.day);
-        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+        DateTime endDate =
+            firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
         branchProvider.resetAndFetchPendingTaskProvider();
-        hcDash.fetchSettlementCountForDateForCash(firstDate, endDate, widget.regionId,'');
+        hcDash.fetchSettlementCountForDateForCash(
+            firstDate, endDate, widget.regionId, '');
         // branchProvider.fetchInitialSettlementsReport(
         //     regionId: userRegion,
         //     cashierQuery: branchProvider.searchController.text,
@@ -269,23 +266,25 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       case 23:
         DateTime day = DateTime.now();
         DateTime firstDate = DateTime(day.year, day.month, day.day);
-        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+        DateTime endDate =
+            firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-        hc.fetchInitialCorporateCustomerBm(firstDate,endDate,widget.regionId);
+        hc.fetchInitialCorporateCustomerBm(firstDate, endDate, widget.regionId);
         hc.clearFiltersForPaymentStatus();
         hc.clearSearchForCop();
         break;
 
       case 22:
         CashierProvider cashierProvider =
-        Provider.of<CashierProvider>(context,
-            listen: false);
+            Provider.of<CashierProvider>(context, listen: false);
         cashierProvider.filterStartDate = null;
         cashierProvider.filterEndDate = null;
 
         cashierProvider.setToRouteList();
-        cashierProvider.getCreditSettlementReport(widget.regionId);
+        cashierProvider.setDefaultTodayDateCredit();
         cashierProvider.clearFiltersForCredit();
+        cashierProvider.getCreditSettlementReport(widget.regionId,role: "BM");
+
         break;
       case 24:
         branchProvider.fetchCurrentStockStatus();
@@ -294,76 +293,117 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       case 27:
         branchProvider.fetchStoreOperators();
       case 26:
-        branchProvider. calculateTotalPages();
+        branchProvider.calculateTotalPages();
         branchProvider.calculateTotalPagesInvetry('Inventory In');
         branchProvider.fetchAllStoreTransferReport();
-        branchProvider. getInventoryInOutReports("Inventory In");
+        branchProvider.getInventoryInOutReports("Inventory In");
         break;
-
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
-
     final List<Widget> sections = [
-      HomeScreenForBranchManager(regionId: widget.regionId,regionName: widget.regionName,),
-     ReportScreen_BM(userRole: 'Branch Manager'),
-      NormalAndStatic(regionId:widget.regionId,),
+      HomeScreenForBranchManager(
+        regionId: widget.regionId,
+        regionName: widget.regionName,
+      ),
+      ReportScreen_BM(
+        userRole: 'Branch Manager',
+        regionId: widget.regionId,
+        regionName: widget.regionName,
+      ),
+      NormalAndStatic(
+        regionId: widget.regionId,
+      ),
       SalesExecutiveToggle(),
       SalesMenToggle(),
-      DriverToggle(regionId: widget.regionId,),
+      DriverToggle(
+        regionId: widget.regionId,
+      ),
       CustomersScreenBm(),
-      NewCustomerScreen(from: 'HOME',), //pending
+      NewCustomerScreen(
+        from: 'HOME',
+      ), //pending
       DashboardScreenForCMR(),
       TotalRaisedTickets(),
       PhoneOrders(),
       ServiceStatusTabbar(),
-      LocationShiftedScreenBm(), /// to
+      LocationShiftedScreenBm(),
+
+      /// to
       NewCustomerScreencrmBm(),
       CustomerOnVacationScreenBm(),
-      SplitAccountscreencrmBm(),  /// from
+      SplitAccountscreencrmBm(),
+
+      /// from
       othercallBM(), //pending
       existingcustomersBM(), //pending
       PendingTaskScreenCRMBM(),
       AgentScreen(),
-      StatsGrid(fromWhere: "BM",selectedDate: DateTime.now(),selectedRegionId: widget.regionId,),
+      StatsGrid(
+        fromWhere: "BM",
+        selectedDate: DateTime.now(),
+        selectedRegionId: widget.regionId,
+      ),
       // DashboardScreenForAccInBM(),
       // HeadCashierScreenBM(),
-      SettlementreportBranch(regionId: widget.regionId,),/// settlement report
+      SettlementreportBranch(
+        regionId: widget.regionId,
+      ),
+
+      /// settlement report
       // CreditSettlementScreen(fromWhere: "HOME",regionid: widget.regionId,),
       CreditsettlementBranch(),
-      CorporateCustomersScreenBm(regionId: widget.regionId,),
-      CurrentStatusScreenBm(),//25
+      CorporateCustomersScreenBm(
+        regionId: widget.regionId,
+      ),
+      CurrentStatusScreenBm(), //25
       BranchRouteScreenBm(),
       InventoryscreenTabbar(),
-      // StoreOperatorsScreenBranch(),//28
+      // StoreOperatorsScreenBranch(), //28
 
       // AddBuildingScreen(),
       // AddRoutesScreen(),
       // AddRegionScreen(),
     ];
     final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context);
-    CustomerCareWebMainProvider custPro = Provider.of<CustomerCareWebMainProvider>(context,listen: false);
+    CustomerCareWebMainProvider custPro =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
     Widget getMainContent() {
-
       switch (sidebarProvider.selectedIndex) {
-
         case 0:
           if (sidebarProvider.showPhoneOrder == true) return PhoneOrders();
-          if (sidebarProvider.showTodaysSalesOverview == true) return SalesOverviewBM(addedRegion: sidebarProvider.regionId??'',);
+          if (sidebarProvider.showTodaysSalesOverview == true)
+            return SalesOverviewBM(
+              addedRegion: sidebarProvider.regionId ?? '',
+            );
           if (sidebarProvider.showTotalRaisedTickets == true)
             return TotalRaisedTickets();
           if (sidebarProvider.showProductWiseSalesReport == true)
-            return  ProductWiseSalesReport(regionId: widget.regionId,regionName: widget.regionName,from:sidebarProvider.fromProduct??"",routeId: sidebarProvider.selectedRouteId??'',routeNumber: sidebarProvider.selectedRouteNumber??'',);
+            return ProductWiseSalesReport(
+              regionId: widget.regionId,
+              regionName: widget.regionName,
+              from: sidebarProvider.fromProduct ?? "",
+              routeId: sidebarProvider.selectedRouteId ?? '',
+              routeNumber: sidebarProvider.selectedRouteNumber ?? '',
+            );
           if (sidebarProvider.showNewCustomer == true) return NewCustomer();
           if (sidebarProvider.showRouteDetail == true) return RoutePage();
           if (sidebarProvider.showServiceAgreement == true)
-            return ServiceAgreementTabBar(userPhone:widget.phoneNumber,userRegionId:widget.regionId,routeNumber: sidebarProvider.selectedRouteNumber??'',from: sidebarProvider.fromServi??'',);
+            return ServiceAgreementTabBar(
+              userPhone: widget.phoneNumber,
+              userRegionId: widget.regionId,
+              routeNumber: sidebarProvider.selectedRouteNumber ?? '',
+              from: sidebarProvider.fromServi ?? '',
+            );
           if (sidebarProvider.showMissingAdjustment == true)
-            return MissingAdjustmentAndExcessTabBar(routeId:sidebarProvider.selectedRouteId??'',regionId: widget.regionId,from: sidebarProvider.fromShortage ?? '',);
+            return MissingAdjustmentAndExcessTabBar(
+              routeId: sidebarProvider.selectedRouteId ?? '',
+              regionId: widget.regionId,
+              from: sidebarProvider.fromShortage ?? '',
+            );
           // if (sidebarProvider.newEnqu == true)
           //   return callNext(NewEnqueryScrennBM(addedRegion: widget.regionId,), context);
           return sections[0];
@@ -375,13 +415,28 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showSalesExecutiveActive == true)
             return SalesExecutiveviewActive();
           if (sidebarProvider.showProductWiseSalesReport == true)
-            return  ProductWiseSalesReport(regionId: widget.regionId,regionName: widget.regionName,from:sidebarProvider.fromProduct??"",routeId: sidebarProvider.selectedRouteId??'',routeNumber: sidebarProvider.selectedRouteNumber??'',);
+            return ProductWiseSalesReport(
+              regionId: widget.regionId,
+              regionName: widget.regionName,
+              from: sidebarProvider.fromProduct ?? "",
+              routeId: sidebarProvider.selectedRouteId ?? '',
+              routeNumber: sidebarProvider.selectedRouteNumber ?? '',
+            );
           if (sidebarProvider.showNewCustomer == true) return NewCustomer();
 
           if (sidebarProvider.showServiceAgreement == true)
-            return  ServiceAgreementTabBar(userPhone:widget.phoneNumber,userRegionId:widget.regionId,routeNumber:sidebarProvider.selectedRouteNumber??"",from: sidebarProvider.fromServi??'',);
+            return ServiceAgreementTabBar(
+              userPhone: widget.phoneNumber,
+              userRegionId: widget.regionId,
+              routeNumber: sidebarProvider.selectedRouteNumber ?? "",
+              from: sidebarProvider.fromServi ?? '',
+            );
           if (sidebarProvider.showMissingAdjustment == true)
-            return MissingAdjustmentAndExcessTabBar(routeId:sidebarProvider.selectedRouteId??'',regionId: widget.regionId,from: sidebarProvider.fromShortage ?? '',);
+            return MissingAdjustmentAndExcessTabBar(
+              routeId: sidebarProvider.selectedRouteId ?? '',
+              regionId: widget.regionId,
+              from: sidebarProvider.fromShortage ?? '',
+            );
 
           if (sidebarProvider.showBuildSettingsScreen == true)
             return BuildSettingsScreenGM();
@@ -393,11 +448,18 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
             return AddSalesmanScreenGM();
 
           if (sidebarProvider.showRouteDetailForSales == true)
-            return RouteDetailScreenForBM(routeId: sidebarProvider.selectedRouteId,regionId:widget.regionId,routeNumber: sidebarProvider.selectedRouteNumber.toString(),regionName: sidebarProvider.selectedRegionName.toString() ,);
+            return RouteDetailScreenForBM(
+              routeId: sidebarProvider.selectedRouteId,
+              regionId: widget.regionId,
+              routeNumber: sidebarProvider.selectedRouteNumber.toString(),
+              regionName: sidebarProvider.selectedRegionName.toString(),
+            );
           return sections[2];
         case 3:
           if (sidebarProvider.showSalesExecutiveActive == true)
-            return SalesExecutiveviewActive(from: '',);
+            return SalesExecutiveviewActive(
+              from: '',
+            );
           if (sidebarProvider.showSalesExecutiveVacation == true)
             return SalesExecutiveviewVacation();
           if (sidebarProvider.showSalesExecutiveLeave == true)
@@ -503,10 +565,12 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           return sections[23];
         case 24:
           if (sidebarProvider.showRouteWiseStorageStatus == true)
-            return CurrentStatusScreenBm(from: "route",);
+            return CurrentStatusScreenBm(
+              from: "route",
+            );
           return sections[24];
-      // if (sidebarProvider.showSalesExecutiveCurrentStatus == true)
-      //   return CurrentStatusScreenBm(from: "route",);
+        // if (sidebarProvider.showSalesExecutiveCurrentStatus == true)
+        //   return CurrentStatusScreenBm(from: "route",);
         default:
           return sections[sidebarProvider.selectedIndex];
       }

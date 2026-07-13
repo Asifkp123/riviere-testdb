@@ -20,6 +20,7 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementR
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/shiftedCustomersReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/storeReportScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/lost_adjustment_report_screen.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/ReportScreen/focrequestreport.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/ReportScreen/pricerequestreport.dart';
@@ -40,12 +41,17 @@ import 'ServiceAgreementReportScreenBM.dart';
 import 'ServiceReportScreen.dart';
 import 'ShiftedCustomersReportScreen.dart';
 import '../../../../Admin(web)/views/reportsScreen/existing_customers_screen.dart';
+import '../../../../Admin(web)/views/reportsScreen/dsrCancelledReportScreen.dart';
 
 class ReportScreen_BM extends StatelessWidget {
   final String userRole;
+  final String? regionId;
+  final String? regionName;
   ReportScreen_BM({
     Key? key,
     required this.userRole,
+    this.regionId,
+    this.regionName,
   }) : super(key: key);
   // final List<Widget> sections = [
   //   Consumer<BranchManagerProvider>(builder: (context, adminPro, child) {
@@ -109,19 +115,21 @@ class ReportScreen_BM extends StatelessWidget {
         CompanyAdjustmentReportScreen(),
         CustomerConsumptionReportScreen(),
         DepositReportScreen(),
-        // ShiftedCustomersReportScreen(),
+         // ShiftedCustomersReportScreen(),
+        ShiftedCustomersReportScreen(),
         DailySalesReportScreen(),
         NewEnquiriesReportScreen(),
-        // NewReferalsReportScreen(),
+          // NewReferalsReportScreen(),
         // ComingSoonScreen(),
         // ComingSoonScreen(),
 
         // ServiceReportScreen(),
+        ServiceReportScreen(),
         ComplaintsReportScreen(),
-        // AccessoriesTrackingReportScreen(),
+                // AccessoriesTrackingReportScreen(),
         // ComingSoonScreen(),
         CouponCustomersReport(),
-        // ComingSoonScreen(),
+                // ComingSoonScreen(),
         // ComingSoonScreen(),
         // ComingSoonScreen(),
         // ComingSoonScreen(),
@@ -129,33 +137,31 @@ class ReportScreen_BM extends StatelessWidget {
 
         // CouponRedemptionReport(),
         // CouponIssueReport(),
-        DSRClearanceReportScreen(),
-        StoreReportScreen(),
-        // StoreReportScreen(),
-        ComingSoonScreen(),
-        ComingSoonScreen(),
-        ComingSoonScreen(),
+          // StoreReportScreen(),
+             // ComingSoonScreen(),
         // ComingSoonScreen(),
-        // ComingSoonScreen(),
-        ComingSoonScreen(),
-        ComingSoonScreen(),
+        CouponRedemptionReport(),
+        CouponIssueReport(),
+        DSRClearanceReportScreen(
+          userRole: userRole,
+          branchRegion: regionName,
+        ),
+        StoreReportScreen(
+          userRole: userRole,
+          branchRegionId: regionId,
+          branchRegionName: regionName,
+        ),
+        LostAdjustmentReportScreen(
+          userRole: userRole,
+          branchRegion: regionName,
+        ),
         userRole == 'General Manager'
             ? const PriceRequestReportGM()
             : const PriceRequestReportBM(), // index 17
         userRole == 'General Manager'
             ? FOCReportGM()
             : FOCReportBM(), // index 18
-        ComingSoonScreen(),
-
-        // Center(
-        //   child: Text('Customer Details Changes Report'),
-        // ),
-        // Center(
-        //   child: Text('Sales Commission Report'),
-        // ),
-        // Center(
-        //   child: Text('Executive Commission Report'),
-        // ),
+        DsrCancelledReportScreen(), // index 19
       ];
   @override
   Widget build(BuildContext context) {

@@ -331,6 +331,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           financeProvider.resetRegionToAll();
           financeProviderM.resetTabToAll();
           financeProvider.refreshSettlement();
+          financeProvider.setDefaultTodayDateCredit();
           financeProvider.fetchCreditSettlementReportAlgolia(
               singleDate: DateTime.now(),
               regionId: "All",

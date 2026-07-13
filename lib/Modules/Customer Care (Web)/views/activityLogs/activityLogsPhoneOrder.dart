@@ -590,14 +590,22 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                   fontWeight: FontWeight.w500,
                                                   fontSize: width / 120)),
                                         ),
-                                        // SizedBox(
-                                        //   width: width / 8,
-                                        //   child: Text("Region", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
-                                        // SizedBox(
-                                        //   width: width / 9,
-                                        //   child: Text("Route", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
+                                        SizedBox(
+                                          width: width / 10,
+                                          child: Text("Date&Time",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
+                                        ),
+                                        SizedBox(
+                                          width: width / 10,
+                                          child: Text("Order Number",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
+                                        ),
                                         SizedBox(
                                           width: width / 9,
                                           child: Text("Agent Name",
@@ -606,38 +614,6 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                   fontWeight: FontWeight.w500,
                                                   fontSize: width / 120)),
                                         ),
-                                        // SizedBox(
-                                        //   width: width / 7,
-                                        //   child: Text("Customer type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
-                                        // SizedBox(
-                                        //   width: width / 10,
-                                        //   child: Text("Customer Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
-                                        // SizedBox(
-                                        //   width: width / 9,
-                                        //   child: Text("Customer ID", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
-                                        // SizedBox(
-                                        //   width: width / 9,
-                                        //   child: Text("Mobile Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
-                                        // SizedBox(
-                                        //   width: width / 9.5,
-                                        //   child: Text("Service Day", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
-                                        // SizedBox(
-                                        //   width: width / 9,
-                                        //   child: Text("Building Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
-                                        // SizedBox(
-                                        //   width: width / 8,
-                                        //   child: Text("Floor Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
-                                        // SizedBox(
-                                        //   width: width / 9,
-                                        //   child: Text("Room Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
                                         SizedBox(
                                           width: width / 6,
                                           child: Text("Product",
@@ -654,40 +630,6 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                   fontWeight: FontWeight.w500,
                                                   fontSize: width / 120)),
                                         ),
-                                        // Accessories headers
-                                        // ...val.accessoriesListNew.map((product) {
-                                        //   return SizedBox(
-                                        //     width: screenWidth / 9,
-                                        //     child: Text(
-                                        //       product.productName,
-                                        //       style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: screenWidth / 120),
-                                        //       overflow: TextOverflow.ellipsis,
-                                        //     ),
-                                        //   );
-                                        // }).toList(),
-                                        // // Pet Bottles headers
-                                        // ...val.petBottlesListNew.map((product) {
-                                        //   return SizedBox(
-                                        //     width: screenWidth / 9,
-                                        //     child: Text(
-                                        //       product.productName,
-                                        //       style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: screenWidth / 120),
-                                        //       overflow: TextOverflow.ellipsis,
-                                        //     ),
-                                        //   );
-                                        // }).toList(),
-                                        // // Five Gallon headers
-                                        // ...val.fiveGallonListNew.map((product) {
-                                        //   return SizedBox(
-                                        //     width: screenWidth / 9,
-                                        //     child: Text(
-                                        //       product.productName,
-                                        //       style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: screenWidth / 120),
-                                        //       overflow: TextOverflow.ellipsis,
-                                        //     ),
-                                        //   );
-                                        // }).toList(),
-                                        // Static headers
                                         SizedBox(
                                           width: width / 10,
                                           child: Text("Payment Type ",
@@ -704,23 +646,6 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                   fontWeight: FontWeight.w500,
                                                   fontSize: width / 120)),
                                         ),
-                                        SizedBox(
-                                          width: width / 10,
-                                          child: Text("Date Of Order",
-                                              style: GoogleFonts.poppins(
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: width / 120)),
-                                        ),
-                                        SizedBox(
-                                          width: width / 10,
-                                          child: Text("Time Of Order",
-                                              style: GoogleFonts.poppins(
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: width / 120)),
-                                        ),
-
                                         SizedBox(
                                           width: width / 10,
                                           child: Text("Assigned To",
@@ -796,6 +721,14 @@ class Activitylogsphoneorder extends StatelessWidget {
                                             ],
                                           ),
                                         ),
+                                        SizedBox(
+                                          width: width / 9,
+                                          child: Text("Date&Time",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -852,134 +785,56 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                 0: FixedColumnWidth(
                                                     width / 19), // SL.No
                                                 1: FixedColumnWidth(
-                                                    width / 9), // Agent Name
+                                                    width / 10), // Date&Time
                                                 2: FixedColumnWidth(
-                                                    width / 6), // Product
+                                                    width / 10), // Order Number
                                                 3: FixedColumnWidth(
-                                                    width / 10), // Quantity
+                                                    width / 9),  // Agent Name
                                                 4: FixedColumnWidth(
-                                                    width / 10), // Payment Type
+                                                    width / 6),  // Product
                                                 5: FixedColumnWidth(
+                                                    width / 10), // Quantity
+                                                6: FixedColumnWidth(
+                                                    width / 10), // Payment Type
+                                                7: FixedColumnWidth(
                                                     width / 10), // Urgent Order
-                                                6: FixedColumnWidth(width /
-                                                    10), // Date Of Order
-                                                7: FixedColumnWidth(width /
-                                                    10), // Time Of Order
                                                 8: FixedColumnWidth(
                                                     width / 10), // Assigned To
                                                 9: FixedColumnWidth(
                                                     width / 10), // Accepted By
-                                                10: FixedColumnWidth(width /
-                                                    10), // Date Of Delivery
-                                                11: FixedColumnWidth(width /
-                                                    10), // Time Of Delivery
+                                                10: FixedColumnWidth(
+                                                    width / 10), // Date Of Delivery
+                                                11: FixedColumnWidth(
+                                                    width / 10), // Time Of Delivery
                                                 12: FixedColumnWidth(
                                                     width / 10), // Delivered By
-                                                13: FixedColumnWidth(width /
-                                                    9), // Customer Message
+                                                13: FixedColumnWidth(
+                                                    width / 9),  // Customer Message
                                                 14: FixedColumnWidth(
-                                                    width / 9), // Remarks
-                                                15: FixedColumnWidth(width /
-                                                    9), // Delivery Status
+                                                    width / 9),  // Remarks
+                                                15: FixedColumnWidth(
+                                                    width / 9),  // Delivery Status
+                                                16: FixedColumnWidth(
+                                                    width / 9),  // Status Date&Time
                                               },
                                               children: List.generate(
                                                   tValue.activityLogsList
                                                       .length, (index) {
                                                 var activity = tValue
                                                     .activityLogsList[index];
+
+
                                                 Color colorRow = index.isEven
                                                     ? Colors.white
                                                     : whiteF4F4;
                                                 List<Map<String, dynamic>>
                                                     productsList = [];
+                                                final status =
+                                                activity.phoneOrderDeliveryStatus.trim().toLowerCase();
 
                                                 for (var product
                                                     in activity.productModel) {
-                                                  if (product.productCategory
-                                                              ?.toLowerCase() ==
-                                                          'accessories' &&
-                                                      product.quantity !=
-                                                          null &&
-                                                      product.quantity! > 0) {
-                                                    productsList.add({
-                                                      'name':
-                                                          product.productName,
-                                                      'quantity': product
-                                                          .quantity
-                                                          .toString(),
-                                                    });
-
-                                                    print(
-                                                        "🟢 Added accessory: ${product.productName}");
-                                                  }
-                                                }
-                                                for (var product in tValue
-                                                    .petBottlesListNew) {
-                                                  var matchedProduct = activity
-                                                      .productModel
-                                                      .firstWhere(
-                                                    (p) =>
-                                                        p.productID ==
-                                                        product.productId,
-                                                    orElse: () =>
-                                                        SelectedProduct(
-                                                            productID: '',
-                                                            productName: '',
-                                                            productCategory: '',
-                                                            price: '',
-                                                            quantity: 0),
-                                                  );
-                                                  if (matchedProduct.quantity >
-                                                      0) {
-                                                    productsList.add({
-                                                      'name':
-                                                          product.productName,
-                                                      'quantity': matchedProduct
-                                                          .quantity
-                                                          .toString(),
-                                                    });
-                                                  }
-                                                }
-
-                                                for (var product
-                                                    in activity.productModel) {
-                                                  if (product.productCategory
-                                                              ?.toLowerCase()
-                                                              .contains(
-                                                                  'gallon') ==
-                                                          true &&
-                                                      product.quantity !=
-                                                          null &&
-                                                      product.quantity! > 0) {
-                                                    productsList.add({
-                                                      'name':
-                                                          product.productName,
-                                                      'quantity': product
-                                                          .quantity
-                                                          .toString(),
-                                                    });
-
-                                                    print(
-                                                        "🟢 Added five gallon: ${product.productName}");
-                                                  }
-                                                }
-
-                                                for (var product
-                                                    in activity.productModel) {
-                                                  String? category = product
-                                                      .productCategory
-                                                      ?.toLowerCase();
-                                                  bool isCoupon =
-                                                      (category == 'coupons' ||
-                                                              category ==
-                                                                  'coupon') ||
-                                                          (product.couponId !=
-                                                                  null &&
-                                                              product.couponId!
-                                                                  .isNotEmpty);
-
-                                                  if (isCoupon &&
-                                                      product.quantity !=
+                                                  if (product.quantity !=
                                                           null &&
                                                       product.quantity! > 0) {
                                                     bool alreadyAdded =
@@ -995,8 +850,6 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                             .quantity
                                                             .toString(),
                                                       });
-                                                      print(
-                                                          "🟢 Added coupon to table in activityLogsPhoneOrder: ${product.productName} (Qty: ${product.quantity}, Category: ${product.productCategory})");
                                                     }
                                                   }
                                                 }
@@ -1012,6 +865,14 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                         height,
                                                         customHeight:
                                                             height / 15),
+                                                    tableCellText(
+                                                        '${activity.date} ${activity.time}',
+                                                        width,
+                                                        height),
+                                                    tableCellText(
+                                                        activity.orderNumber.isEmpty ? "-" : activity.orderNumber,
+                                                        width,
+                                                        height),
                                                     tableCellText(
                                                         activity.agentName,
                                                         width,
@@ -1161,16 +1022,16 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                     tableCellText(
                                                         activity.urgentOrder ==
                                                                 true
-                                                            ? "Urgent Order"
-                                                            : "---",
+                                                            ? "Yes"
+                                                            : "No",
                                                         width,
                                                         height),
-                                                    tableCellText(activity.date,
-                                                        width, height),
-                                                    tableCellText(activity.time,
-                                                        width, height),
                                                     tableCellText(
-                                                        activity.assignedTo,
+                                                        activity.assignedRoute.isNotEmpty && activity.assignedRoute != ''
+                                                            ? activity.assignedRoute
+                                                            : activity.assignedStaffName.isNotEmpty
+                                                            ? activity.assignedStaffName.join(', ')
+                                                            : '',
                                                         width,
                                                         height),
                                                     tableCellText(
@@ -1226,37 +1087,34 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                                 height:
                                                                     height / 26,
                                                                 decoration:
-                                                                    BoxDecoration(
-                                                                  color: activity
-                                                                              .phoneOrderDeliveryStatus ==
-                                                                          "PENDING"
-                                                                      ? webBC8
-                                                                      : activity.phoneOrderDeliveryStatus ==
-                                                                              "CANCELLED"
-                                                                          ? webBC8
-                                                                          : webFC7,
-                                                                  borderRadius:
-                                                                      BorderRadius
-                                                                          .circular(
-                                                                              12),
-                                                                ),
-                                                                child: Center(
+                                                                BoxDecoration(
+                                                                  color: status == "completed" || status == "delivered"
+                                                                      ? const Color(0xFF4CAF50) // Green
+                                                                      : status == "cancelled"
+                                                                      ? const Color(0xFFC62828) // Red
+                                                                      : status == "pending"
+                                                                      ? const Color(0xFFFFCC80) // Orange
+                                                                      : status == "reschedule"
+                                                                      ? const Color(0xFF78909C) // Blue Grey
+                                                                      : const Color(0xFF91C4BF), // Default
+                                                                  borderRadius: BorderRadius.circular(12),
+                                                                ),                                                                child: Center(
                                                                   child:
                                                                       Text_Widget(
-                                                                    text: activity.phoneOrderDeliveryStatus ==
-                                                                            "PENDING"
+                                                                    text: activity.phoneOrderDeliveryStatus.toUpperCase().trim() == "PENDING"
                                                                         ? "Pending"
-                                                                        : activity.phoneOrderDeliveryStatus ==
-                                                                                "CANCELLED"
-                                                                            ? "Cancelled"
-                                                                            : activity.phoneOrderDeliveryStatus == "Rescheduled"
-                                                                                ? "Rescheduled"
-                                                                                : "Delivered",
+                                                                        : activity.phoneOrderDeliveryStatus.toUpperCase().trim() == "ATTENDING"
+                                                                            ? "Attending"
+                                                                            : activity.phoneOrderDeliveryStatus.toUpperCase().trim() == "CANCELLED"
+                                                                                ? "Cancelled"
+                                                                                : activity.phoneOrderDeliveryStatus.toUpperCase().trim() == "RESCHEDULED"
+                                                                                    ? "Rescheduled"
+                                                                                    : "Delivered",
                                                                     fontSize:
                                                                         width /
                                                                             135,
                                                                     color: Colors
-                                                                        .black,
+                                                                        .white,
                                                                     fontweight:
                                                                         FontWeight
                                                                             .w500,
@@ -1297,6 +1155,10 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                         ),
                                                       ),
                                                     ),
+                                                    tableCellText(
+                                                        activity.statusActionDateTime.isEmpty ? "-" : activity.statusActionDateTime,
+                                                        width,
+                                                        height),
                                                   ],
                                                 );
                                               }),

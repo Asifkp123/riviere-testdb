@@ -62,6 +62,9 @@ class NavigationRowWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, carePro, child) {
+        if (carePro.isReadOnly) {
+          return const SizedBox.shrink();
+        }
         // Determine background color based on 'from' parameter
         Color bgColor = backgroundColor;
         DecorationImage? bgImage;
@@ -392,7 +395,7 @@ class NavigationRowWidget extends StatelessWidget {
                       },
                     ),
                    from=='home'? Tooltip(
-                      message: "F9 - Advanced Search",
+                      message: "F2 - Advanced Search",
                       waitDuration: Duration(milliseconds: 300),
                       child: InkWell(
                         onTap: () {

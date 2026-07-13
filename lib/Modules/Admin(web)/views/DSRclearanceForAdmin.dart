@@ -109,6 +109,7 @@ class Dsrclearanceforadmin extends StatelessWidget {
                             statusQuery: admin.selectedDsrStatus,
                             fromDate: admin.fromDate,
                             toDate: admin.toDate,
+                            route: admin.selectedRouteNoForDsr
                           );
                         });
                       }),
@@ -124,6 +125,7 @@ class Dsrclearanceforadmin extends StatelessWidget {
                             statusQuery: admin.selectedDsrStatus,
                             fromDate: admin.fromDate,
                             toDate: admin.toDate,
+                            route: admin.selectedRouteNoForDsr
                           );
                         });
                       })
@@ -445,10 +447,13 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                   value.setSelectedRegionNameForDSR(val);
                                   await value.fetchInitialDsrClearance(
                                     queryText: value.dsrClearanceSearchQuery.text,
-                                    regionQuery: selectedRegion.regionID,
+                                    regionQuery: dateProvider.selectedRegionForDSR == "All"
+                                        ? null
+                                        : dateProvider.selectedRegionForDSR,
                                     statusQuery:value.selectedDsrStatus,
                                     fromDate: value.fromDate,
                                     toDate: value.toDate,
+                                    route: value.selectedRouteNoForDsr
                                   );
                                 },
                                 items:value.allRegionsList
@@ -460,161 +465,93 @@ class Dsrclearanceforadmin extends StatelessWidget {
                           }
                         ),
                         sizedBoxWT20,
-                        Expanded(flex: 2,
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: GestureDetector(
-                                  onTap: () async{
-                                    await dateProvider.selectFromDate(context);
-                                    if(dateProvider.fromDate!=null&&dateProvider.toDate!=null) {
-                                      dateProvider.fetchInitialDsrClearance(
-                                        queryText: dateProvider
-                                            .dsrClearanceSearchQuery.text,
-                                        regionQuery: dateProvider
-                                            .selectedRegionForDSR,
-                                        statusQuery: dateProvider
-                                            .selectedDsrStatus,
-                                        fromDate: dateProvider.fromDate,
-                                        toDate: dateProvider.toDate,
-                                      );
-                                    }
-                                  },
-                                  child: Container(
-                                    height: 44,
-                                    padding: EdgeInsets.only(
-                                      left: width / 80,
-                                      right: width / 80,
+                        Consumer<AdminProvider>(
+                          builder: (context,adminPro,child) {
+                            return CustomDropdownButton(
+                              height: 45,
+                              width: 185,
+                              key: ValueKey(adminPro.selectedRegionNameForDSR),
+                              onChanged: (v) =>
+                                  adminPro.setSelectedRouteForDsr(v ?? 'Route'),
+                              hintText: "Route",
+                              options: adminPro.getRoutesByRegion(
+                                context,
+                                adminPro.selectedRegionNameForDSR,
+                              ),
+                              onSelected: (String? selection) async {
+                                if (selection != null) {
+                                  adminPro.setSelectedRouteForDsr(selection);
+                                  await adminPro.fetchInitialDsrClearance(
+                                    queryText: adminPro.dsrClearanceSearchQuery.text,
+                                    regionQuery: adminPro.selectedRegionForDSR == "All"
+                                        ? null
+                                        : adminPro.selectedRegionForDSR,
+                                    statusQuery:adminPro.selectedDsrStatus,
+                                    fromDate: adminPro.fromDate,
+                                    toDate: adminPro.toDate,
+                                    route:adminPro.selectedRouteNoForDsr,
+                                  );
+                                }
+                              },
+                            );
+                          }
+                        ),
+                        sizedBoxWT20,
+                        Consumer<AdminProvider>(
+                          builder: (context,adminPro,child) {
+                            return GestureDetector(
+                              onTap: () {
+                                adminPro.selectDateFilterDsr(context);
+                              },
+                              child: Container(
+                                width: 350,
+                                height: 50,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 10,
+                                  horizontal: 15,
+                                ),
+                                decoration: BoxDecoration(
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.1),
+                                      offset: const Offset(0, 4),
+                                      blurRadius: 8,
+                                      spreadRadius: -1,
                                     ),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      border: Border.all(
-                                        color: grey9B9B,
-                                        width: 1,
-                                      ),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: Color(0x1A000000),
-                                          offset: Offset(0, 4),
-                                          blurRadius: 10,
-                                          spreadRadius: -2,
-                                        ),
-                                        BoxShadow(
-                                          color: Color(0x33000000),
-                                          offset: Offset(0, 4),
-                                          blurRadius: 10,
-                                          spreadRadius: -2,
-                                        ),
-                                      ],
-                                      color: Colors.white,
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.2),
+                                      offset: const Offset(0, 4),
+                                      blurRadius: 10,
+                                      spreadRadius: -1,
                                     ),
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Flexible(
-                                          child: Text_Widget(
-                                            text: dateProvider.fromDate != null
-                                                ? DateFormat('dd/MM/yyyy')
-                                                    .format(
-                                                        dateProvider.fromDate!)
-                                                : 'From Date',
-                                            fontSize: width / 91.83,
-                                            fontweight: wt400,
-                                            color: grey5454,
-                                            textOverflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                        Icon(
-                                          Icons.calendar_month,
-                                          size: width / 53.33,
-                                          color: black1111,
-                                        ),
-                                      ],
+                                  ],
+                                  borderRadius: BorderRadius.circular(30),
+                                  border: Border.all(color: grey9B9B, width: 1),
+                                  color: Colors.white,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: (adminPro.fromDate != null &&
+                                          adminPro.toDate != null)
+                                          ? "${DateFormat('dd/MM/yyyy').format(adminPro.fromDate!)}"
+                                          " - "
+                                          "${DateFormat('dd/MM/yyyy').format(adminPro.toDate!)}"
+                                          : "Select Date Range",
+                                      fontSize: 16,
+                                      fontweight: wt400,
+                                      color: grey5454,
                                     ),
-                                  ),
+                                    const Icon(
+                                      Icons.calendar_month,
+                                      color: black1111,
+                                    ),
+                                  ],
                                 ),
                               ),
-                              sizedBoxWT10,
-                              // To date picker
-                              Expanded(
-                                child: GestureDetector(
-                                  onTap: () async{
-                                    await dateProvider.selectToDate(context);
-                                    if(dateProvider.fromDate!=null&&dateProvider.toDate!=null) {
-                                      dateProvider.fetchInitialDsrClearance(
-                                        queryText: dateProvider
-                                            .dsrClearanceSearchQuery.text,
-                                        regionQuery: dateProvider
-                                            .selectedRegionForDSR,
-                                        statusQuery: dateProvider
-                                            .selectedDsrStatus,
-                                        fromDate: dateProvider.fromDate,
-                                        toDate: dateProvider.toDate,
-                                      );
-                                    }
-                                  },
-                                  child: Container(
-                                    height: 44,
-                                    padding: EdgeInsets.only(
-                                      left: width / 80,
-                                      right: width / 80,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      border: Border.all(
-                                        color: grey9B9B,
-                                        width: 1,
-                                      ),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: Color(0x1A000000),
-                                          offset: Offset(0, 4),
-                                          blurRadius: 10,
-                                          spreadRadius: -2,
-                                        ),
-                                        BoxShadow(
-                                          color: Color(0x33000000),
-                                          offset: Offset(0, 4),
-                                          blurRadius: 10,
-                                          spreadRadius: -2,
-                                        ),
-                                      ],
-                                      color: Colors.white,
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      children: [
-                                        Flexible(
-                                          child: Text_Widget(
-                                            text: dateProvider.toDate != null
-                                                ? DateFormat('dd/MM/yyyy')
-                                                    .format(
-                                                        dateProvider.toDate!)
-                                                : 'To Date',
-                                            fontSize: width / 91.83,
-                                            fontweight: wt400,
-                                            color: grey5454,
-                                            textOverflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                        Icon(
-                                          Icons.calendar_month,
-                                          size: width / 53.33,
-                                          color: black1111,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                            );
+                          }
                         ),
                       ],
                     ),
@@ -644,6 +581,7 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                         statusQuery: item.name,
                                         fromDate: admin.fromDate,
                                         toDate: admin.toDate,
+                                        route: admin.selectedRouteNoForDsr
                                       );
                                     },
                                   );
@@ -947,7 +885,7 @@ class PaginationCustomerWidgetForDsr extends StatelessWidget {
             );
           },
           onPreviousPage: () {
-            provider.fetchCustomersReportAtPage(
+            provider.fetchDsrClearanceAtPage(
               provider.dsrClearanceCurrentPageIndex - 1,
               queryText: provider.dsrClearanceSearchQuery.text,
               regionQuery: provider.selectedRegionForDSR == "All"
@@ -959,7 +897,7 @@ class PaginationCustomerWidgetForDsr extends StatelessWidget {
             );
           },
           onNextPage: (callType) {
-            provider.fetchCustomersReportAtPage(
+            provider.fetchDsrClearanceAtPage(
               provider.dsrClearanceCurrentPageIndex + 1,
               queryText: provider.dsrClearanceSearchQuery.text,
               regionQuery: provider.selectedRegionForDSR == "All"

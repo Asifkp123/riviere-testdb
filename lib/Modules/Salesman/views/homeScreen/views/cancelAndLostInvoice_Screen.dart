@@ -239,8 +239,8 @@ print("callType in CancelAgreement widget : $callType");
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Image.asset(
-                      "assets/images/Logo.png",
-                      scale: 4,
+                      "assets/images/agitha.png",
+                      scale: 10,
                     ),
                     const SizedBox(
                       height: 2,

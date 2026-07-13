@@ -284,6 +284,8 @@ Widget buildActivityStatusDisplay(ActivityModel task) {
   String status = "";
 
   String getActivityType(String type) {
+    print(type);
+    print("type1234433");
     String activityType = '';
     switch (type) {
       case 'TICKET':
@@ -350,6 +352,10 @@ Widget buildActivityStatusDisplay(ActivityModel task) {
       break;
     case 'On Vacation':
       status = task.vacationStatus;
+      break;
+    case 'Existing Customer':
+    case 'EXISTING CUSTOMER':
+      status = task.calledStatus;
       break;
     default:
       status = task.customerStatus;

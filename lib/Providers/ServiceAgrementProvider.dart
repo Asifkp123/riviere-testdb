@@ -183,6 +183,7 @@ class ServiceAgreementProvider with ChangeNotifier {
     toDate = DateTime.now();
     selectedWeek = "Select Week";
     selectedMonth = "Select Month";
+    pendingSearchController.clear();
     notifyListeners();
   }
 
@@ -701,6 +702,12 @@ class ServiceAgreementProvider with ChangeNotifier {
       isAgreementFilterBool = true;
       print("Applied toDate filter...............: $endOfDay");
     }
+    if (pendingSearchController.text.isNotEmpty) {
+      isAgreementFilterBool = true;
+      query = query.where("SEARCHABLE_FIELD",
+          arrayContainsAny: [pendingSearchController.text.toLowerCase()]);
+      print("Applied search filter: ${pendingSearchController.text}");
+    }
 
     // Apply region filter
     if (selectedPendingTaskRegion.value != null &&
@@ -787,11 +794,11 @@ class ServiceAgreementProvider with ChangeNotifier {
         );
       }
       // Apply search filter
-      // if (pendingSearchController.text.isNotEmpty) {
-      //   query = query.where("SEARCHABLE_FIELD",
-      //       arrayContainsAny: [pendingSearchController.text]);
-      //   print("Applied search filter: ${pendingSearchController.text}");
-      // }
+      if (pendingSearchController.text.isNotEmpty) {
+        query = query.where("SEARCHABLE_FIELD",
+            arrayContainsAny: [pendingSearchController.text.toLowerCase()]);
+        print("Applied search filter: ${pendingSearchController.text}");
+      }
 
       // Apply date range filters
 
@@ -1411,6 +1418,7 @@ class ServiceAgreementProvider with ChangeNotifier {
         customerCode: map["CUSTOMER_CODE"] as String? ?? "",
         customerName: map["CUSTOMER_NAME"] as String? ?? "",
         customerPhone: map["CUSTOMER_PHONE"] as String? ?? "",
+        customerEmail: map["EMAIL_ID"] as String? ?? "",
         customerType: map["CUSTOMER_CATEGORY"] as String? ?? "",
         route: map["ROUTE_NUMBER"] as String? ?? "",
         region: map["REGION"] as String? ?? "",

@@ -274,123 +274,58 @@ class SameCustomersScreen extends StatelessWidget {
                       showShadow: true,
                     ),
                   ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          adminController.selectFromDate(context);
-                        },
-                        child: Container(
-                          width: width / 6.90,
-                          padding: EdgeInsets.only(
-                              top: width / 128,
-                              bottom: width / 128,
-                              left: width / 80,
-                              right: width / 80),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(color: grey9B9B, width: 1),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x1A000000),
-                                offset: Offset(0, 4),
-                                blurRadius: 10,
-                                spreadRadius: -2,
-                              ),
-                              BoxShadow(
-                                color: Color(0x33000000),
-                                offset: Offset(0, 4),
-                                blurRadius: 10,
-                                spreadRadius: -2,
-                              ),
-                            ],
-                            color: Colors.white,
-                          ),
-                          child: Center(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              // mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text_Widget(
-                                  text: adminController.fromEnquiryDate != null
-                                      ? DateFormat('dd/MM/yyyy').format(
-                                          adminController.fromEnquiryDate!)
-                                      : 'From Date',
-                                  fontSize: width / 91.83,
-                                  fontweight: wt400,
-                                  color: grey5454,
-                                ),
-                                sizedBoxWT10,
-                                Icon(
-                                  Icons.calendar_month,
-                                  size: width / 53.33,
-                                  color: black1111,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                  GestureDetector(
+                    onTap: () {
+                      adminController.selectDateFilter(context);
+                    },
+                    child: Container(
+                      width: 350,
+                      height: 50,
+                      padding: EdgeInsets.symmetric(
+                        vertical: 10,
+                        horizontal: 15,
                       ),
-                      sizedBoxWT10,
-                      GestureDetector(
-                        onTap: () {
-                          adminController.selectToDate(context);
-                        },
-                        child: Container(
-                          width: width / 6.90,
-                          padding: EdgeInsets.only(
-                              top: width / 128,
-                              bottom: width / 128,
-                              left: width / 80,
-                              right: width / 80),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(color: grey9B9B, width: 1),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x1A000000),
-                                offset: Offset(0, 4),
-                                blurRadius: 10,
-                                spreadRadius: -2,
-                              ),
-                              BoxShadow(
-                                color: Color(0x33000000),
-                                offset: Offset(0, 4),
-                                blurRadius: 10,
-                                spreadRadius: -2,
-                              ),
-                            ],
-                            color: Colors.white,
+                      decoration: BoxDecoration(
+                          boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            offset: const Offset(0, 4),
+                            blurRadius: 8,
+                            spreadRadius: -1,
                           ),
-                          child: Center(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              // mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text_Widget(
-                                  text: adminController.toEnquiryDate != null
-                                      ? DateFormat('dd/MM/yyyy').format(
-                                          adminController.toEnquiryDate!)
-                                      : 'To Date',
-                                  fontSize: width / 91.83,
-                                  fontweight: wt400,
-                                  color: grey5454,
-                                ),
-                                sizedBoxWT10,
-                                Icon(
-                                  Icons.calendar_month,
-                                  size: width / 53.33,
-                                  color: black1111,
-                                ),
-                              ],
-                            ),
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            offset: const Offset(0, 4),
+                            blurRadius: 10,
+                            spreadRadius: -1,
                           ),
-                        ),
+                          ],
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: grey9B9B, width: 1),
+                        color: Colors.white,
                       ),
-                    ],
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text_Widget(
+                            text: (adminController.fromEnquiryDate != null &&
+                                adminController.toEnquiryDate != null)
+                                ? "${DateFormat('dd/MM/yyyy').format(adminController.fromEnquiryDate!)}"
+                                " - "
+                                "${DateFormat('dd/MM/yyyy').format(adminController.toEnquiryDate!)}"
+                                : "Select Date Range",
+                            fontSize: 16,
+                            fontweight: wt400,
+                            color: grey5454,
+                          ),
+                          const Icon(
+                            Icons.calendar_month,
+                            color: black1111,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-
                   RefreshButton(onTap: () {
                     dbProvider.sameCusRefresh(adminController);
                   }),
@@ -450,21 +385,19 @@ class SameCustomersScreen extends StatelessWidget {
             const SizedBox(width: 15),
             ExcelDownloadButton(
               onTap: () async {
-                // await adminPro.fetchInitialSameCustomers(
-                //   enquiryByQuery: adminController.selectedEnquiryBy,
-                //   executiveQuery: adminController.selectedExecutive,
-                //   statusQuery: adminPro.selectedSameCustomerStatus,
-                //   queryText: adminPro.searchSameCustomerController.text,
-                //   regionQuery: adminPro.selectedCity,
-                //   fromDate: adminController.fromEnquiryDate,
-                //   toDate: adminController.toEnquiryDate,
-                //   routeQuery: adminPro.selectedRouteNoForReport != "Route"
-                //       ? adminPro.selectedRouteNoForReport
-                //       : null,
-                // );
-
-                adminPro
-                    .createExcelSameCustomersReport(adminPro.filterEnquiryList);
+                // if(adminPro.filterEnquiryList.isNotEmpty)
+                await adminPro.createExcelSameCustomersReport(
+                  enquiryByQuery: adminController.selectedEnquiryBy,
+                  executiveQuery: adminController.selectedExecutive,
+                  statusQuery: adminPro.selectedSameCustomerStatus,
+                  queryText: adminPro.searchSameCustomerController.text,
+                  regionQuery: adminPro.selectedCity,
+                  fromDate: adminController.fromEnquiryDate,
+                  toDate: adminController.toEnquiryDate,
+                  routeQuery: adminPro.selectedRouteNoForReport != "Route"
+                      ? adminPro.selectedRouteNoForReport
+                      : null,
+                );
               },
             ),
           ],
@@ -776,6 +709,7 @@ class SameCustomersScreen extends StatelessWidget {
                                       confirmColor: const Color(0xffFF3B30),
                                       onConfirm: () async {
                                         await v.updateSameCustomerStatus(
+                                          index: index,
                                           context: context,
                                           sameCustomerDocId: customer.enquiryId,
                                           enquiryId: customer.enquiryId,
@@ -800,6 +734,7 @@ class SameCustomersScreen extends StatelessWidget {
                                       confirmColor: const Color(0xff34C759),
                                       onConfirm: () async {
                                         await v.updateSameCustomerStatus(
+                                          index: index,
                                           sameCustomerDocId: customer.enquiryId,
                                           enquiryId: customer.enquiryId,
                                           isApproved: true,
@@ -999,6 +934,7 @@ class PaginationSameCustomerDetailsWidget extends StatelessWidget {
               enquiryByQuery: adminController.selectedEnquiryBy,
               executiveQuery: adminController.selectedExecutive,
               toDate: adminController.toEnquiryDate,
+              fromDate: adminController.fromEnquiryDate,
               statusQuery: provider.selectedSameCustomerStatus,
               queryText: provider.searchSameCustomerController.text,
               routeQuery: provider.selectedRouteNoForReport != "Route"
@@ -1013,6 +949,7 @@ class PaginationSameCustomerDetailsWidget extends StatelessWidget {
               enquiryByQuery: adminController.selectedEnquiryBy,
               executiveQuery: adminController.selectedExecutive,
               toDate: adminController.toEnquiryDate,
+              fromDate: adminController.fromEnquiryDate,
               statusQuery: provider.selectedSameCustomerStatus,
               queryText: provider.searchSameCustomerController.text,
               routeQuery: provider.selectedRouteNoForReport != "Route"
@@ -1027,6 +964,7 @@ class PaginationSameCustomerDetailsWidget extends StatelessWidget {
               enquiryByQuery: adminController.selectedEnquiryBy,
               executiveQuery: adminController.selectedExecutive,
               toDate: adminController.toEnquiryDate,
+              fromDate: adminController.fromEnquiryDate,
               statusQuery: provider.selectedSameCustomerStatus,
               queryText: provider.searchSameCustomerController.text,
               routeQuery: provider.selectedRouteNoForReport != "Route"

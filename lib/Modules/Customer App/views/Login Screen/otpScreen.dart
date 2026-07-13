@@ -259,39 +259,50 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
                     );
                   }),
                   sizedBoxHT10,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (loginProvider.isResending)
-                        Container(
-                          width: 20,
-                          height: 20,
-                          margin: const EdgeInsets.only(right: 10),
-                          child: const CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: blue2C3F,
-                          ),
-                        ),
-                      GestureDetector(
-                        onTap: loginProvider.canResendOtp
-                            ? () => loginProvider.resendOtp(
-                                widget.phoneNumber,
-                                widget.customerId,
-                                widget.customerName,
-                                context)
-                            : null,
-                        child: Text(
-                          'Resend OTP',
-                          style: GoogleFonts.poppins(
-                            fontSize: font14,
-                            fontWeight: wt600,
-                            color: blue2C3F,
-                            decoration: TextDecoration.underline,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  // Row(
+                  //   mainAxisAlignment: MainAxisAlignment.center,
+                  //   children: [
+                  //     if (loginProvider.isResending)
+                  //       Container(
+                  //         width: 20,
+                  //         height: 20,
+                  //         margin: const EdgeInsets.only(right: 10),
+                  //         child: const CircularProgressIndicator(
+                  //           strokeWidth: 2,
+                  //           color: blue2C3F,
+                  //         ),
+                  //       ),
+                  //     if (loginProvider.countdown > 0)
+                  //     // Show countdown timer when active
+                  //       Text(
+                  //         'Resend OTP in ${loginProvider.countdown}s',
+                  //         style: GoogleFonts.poppins(
+                  //           fontSize: font14,
+                  //           fontWeight: wt600,
+                  //           color: blue2C3F.withOpacity(0.5),
+                  //         ),
+                  //       )
+                  //     else
+                  //       GestureDetector(
+                  //         onTap: loginProvider.canResendOtp
+                  //             ? () => loginProvider.resendOtp(
+                  //             widget.phoneNumber,
+                  //             widget.customerId,
+                  //             widget.customerName,
+                  //             context)
+                  //             : null,
+                  //         child: Text(
+                  //           'Resend OTP',
+                  //           style: GoogleFonts.poppins(
+                  //             fontSize: font14,
+                  //             fontWeight: wt600,
+                  //             color: blue2C3F,
+                  //             decoration: TextDecoration.underline,
+                  //           ),
+                  //         ),
+                  //       ),
+                  //   ],
+                  // ),
                   const SizedBox(height: 15),
                 ],
               ),

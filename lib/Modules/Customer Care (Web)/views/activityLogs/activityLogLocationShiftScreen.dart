@@ -537,6 +537,22 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                               fontSize: width / 120)),
                                     ),
                                     SizedBox(
+                                      width: width / 10,
+                                      child: Text("Date&Time",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
+                                    ),
+                                    SizedBox(
+                                      width: width / 10,
+                                      child: Text("Order Number",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
+                                    ),
+                                    SizedBox(
                                       width: width / 8,
                                       child: Text("Agent Name",
                                           style: GoogleFonts.poppins(
@@ -588,22 +604,7 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                     //   width: width / 9,
                                     //   child: Text("Previous Room", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     // ),
-                                    SizedBox(
-                                      width: width / 10,
-                                      child: Text("Date",
-                                          style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 10,
-                                      child: Text("Time",
-                                          style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120)),
-                                    ),
+
                                     SizedBox(
                                       width: width / 8.5,
                                       child: Text("Shifted Region",
@@ -684,6 +685,22 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                               fontWeight: FontWeight.w500,
                                               fontSize: width / 120)),
                                     ),
+                                    SizedBox(
+                                      width: width / 9,
+                                      child: Text("Shifted Date",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
+                                    ),
+                                    SizedBox(
+                                      width: width / 9,
+                                      child: Text("Date&Time",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -736,51 +753,30 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                       } else {
                                         return Table(
                                           columnWidths: {
-                                            0: FixedColumnWidth(
-                                                width / 19), // SL.No
-                                            1: FixedColumnWidth(
-                                                width / 8), // Agent Name
-                                            // 2: FixedColumnWidth(width / 9), // Customer type
-                                            // 3: FixedColumnWidth(width / 9), // Customer Name
-                                            // 4: FixedColumnWidth(width / 7), // Customer ID
-                                            // 5: FixedColumnWidth(width / 10), // Mobile Number
-                                            // 6: FixedColumnWidth(width / 9), // Service Day
-                                            // 7: FixedColumnWidth(width / 9), // DSR Bottles
-                                            // 8: FixedColumnWidth(width / 9.5), // Previous Region
-                                            // 9: FixedColumnWidth(width / 9.5), // Previous Route
-                                            // 10: FixedColumnWidth(width / 9), // Previous Building
-                                            // 11: FixedColumnWidth(width / 8), // Previous Floor
-                                            // 12: FixedColumnWidth(width / 9), // Previous Room
-                                            2: FixedColumnWidth(
-                                                width / 10), // Date
-                                            3: FixedColumnWidth(
-                                                width / 10), // Time
-                                            4: FixedColumnWidth(
-                                                width / 8.5), // Shifted Region
-                                            5: FixedColumnWidth(
-                                                width / 9), // Shifted Route
-                                            // 6: FixedColumnWidth(
-                                            //     width / 8), // Address
-                                            6: FixedColumnWidth(
-                                                width / 10), // Location
-                                            7: FixedColumnWidth(
-                                                width / 9), // Shifted Building
-                                            8: FixedColumnWidth(
-                                                width / 9), // Shifted Floor
-                                            9: FixedColumnWidth(
-                                                width / 9), // Shifted Room
-                                            10: FixedColumnWidth(
-                                                width / 10), // Assigned To
-                                            11: FixedColumnWidth(
-                                                width / 9), // Customer Message
-                                            12: FixedColumnWidth(
-                                                width / 9), // Status
-                                          },
+                                            0: FixedColumnWidth(width / 19), // SL.No
+                                            1: FixedColumnWidth(width / 10), // Date&Time
+                                            2: FixedColumnWidth(width / 10), // Order Number
+                                            3: FixedColumnWidth(width / 8),  // Agent Name
+                                            4: FixedColumnWidth(width / 8.5), // Shifted Region
+                                            5: FixedColumnWidth(width / 9),  // Shifted Route
+                                            6: FixedColumnWidth(width / 10), // Location
+                                            7: FixedColumnWidth(width / 9),  // Shifted Building
+                                            8: FixedColumnWidth(width / 9),  // Shifted Floor
+                                            9: FixedColumnWidth(width / 9),  // Shifted Room
+                                            10: FixedColumnWidth(width / 10), // Assigned To
+                                            11: FixedColumnWidth(width / 9), // Customer Message
+                                            12: FixedColumnWidth(width / 9), // Status
+                                            13: FixedColumnWidth(width / 9), // Shifted Date
+                                            14: FixedColumnWidth(width / 9), // Status Date&Time
+                                           },
                                           children: List.generate(
                                               tval.activityLogsList.length,
                                               (index) {
                                             var activity =
                                                 tval.activityLogsList[index];
+
+                                            final status =
+                                            activity.otherCallStatus.trim().toLowerCase();
                                             Color colorRow = index.isEven
                                                 ? Colors.white
                                                 : whiteF4F4;
@@ -795,26 +791,17 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                                     height,
                                                     customHeight: height / 15),
                                                 tableCellText(
+                                                    '${activity.shiftedDate} ${activity.time}',
+                                                    width,
+                                                    height),
+                                                tableCellText(
+                                                    activity.orderNumber.isEmpty ? "-" : activity.orderNumber,
+                                                    width,
+                                                    height),
+                                                tableCellText(
                                                     activity.agentName,
                                                     width,
                                                     height),
-                                                // tableCellText(activity.customerCategory, width, height),
-                                                // tableCellText(activity.customerName, width, height),
-                                                // tableCellText(activity.customerId, width, height),
-                                                // tableCellText("${activity.customerPhoneNumber[0]}", width, height),
-                                                // tableCellText(activity.deliveryDay, width, height),
-                                                // tableCellText(activity.dsrShift, width, height),
-                                                // tableCellText(activity.customerRegion, width, height),
-                                                // tableCellText(activity.customerRoute, width, height),
-                                                // tableCellText(activity.customerBuildingName, width, height),
-                                                // tableCellText(activity.customerFloorNo, width, height),
-                                                // tableCellText(activity.customerRoomNo, width, height),
-                                                tableCellText(
-                                                    activity.shiftedDate,
-                                                    width,
-                                                    height),
-                                                tableCellText(activity.time,
-                                                    width, height),
                                                 tableCellText(
                                                     activity.shiftedRegion,
                                                     width,
@@ -823,21 +810,10 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                                     activity.shiftedRoute,
                                                     width,
                                                     height),
-                                                // tableCellText(
-                                                //     activity.shiftedStreet
-                                                //                 .isNotEmpty &&
-                                                //             activity.shiftedStreet !=
-                                                //                 '-'
-                                                //         ? "${activity.shiftedStreet}, ${activity.shiftedLandmark}"
-                                                //         : activity
-                                                //             .shiftedLandmark,
-                                                //     width,
-                                                //     height),
                                                 tableCellText(
                                                     activity.shiftingLocation,
                                                     width,
                                                     height),
-                                                // tableCellText(convertToDMS(activity.shiftedLocLat, activity.shiftedLocLong), width, height),
                                                 tableCellText(
                                                     activity
                                                         .shiftedBuildingName,
@@ -852,52 +828,17 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                                     width,
                                                     height),
                                                 tableCellText(
-                                                    activity.assignedTo,
+                                                    activity.assignedRoute.isNotEmpty && activity.assignedRoute != ''
+                                                        ? activity.assignedRoute
+                                                        : activity.assignedStaffName.isNotEmpty
+                                                        ? activity.assignedStaffName.join(', ')
+                                                        : '',
                                                     width,
                                                     height),
                                                 tableCellText(
                                                     activity.customerMessage,
                                                     width,
                                                     height),
-                                                // TableCell(
-                                                //   child: InkWell(
-                                                //     onTap: () async {
-                                                //       print("Tapped shift location: ${activity.id}, Customer ID: ${activity.customerId}");
-                                                //       tval.isEditing = true;
-                                                //       var customers = await tval.fetchCustomerDetails(activity.customerPhoneNumber);
-                                                //       if (customers != null && tval.customerDetails != null) {
-                                                //         String? region = customers.first['REGION'];
-                                                //         showDialog(
-                                                //           context: context,
-                                                //           builder: (BuildContext context) {
-                                                //             return ShiftCustomer_showDialogue(
-                                                //               cusID: activity.customerId,
-                                                //               docId: activity.id,
-                                                //               isEditing: true,
-                                                //               region: region!,
-                                                //             );
-                                                //           },
-                                                //         );
-                                                //         tval.updateShiftLocation(activity);
-                                                //       }
-                                                //     },
-                                                //     child: Container(
-                                                //       alignment: Alignment.centerLeft,
-                                                //       height: height / 15,
-                                                //       child: Container(
-                                                //         width: width / 18,
-                                                //         height: height / 26,
-                                                //         decoration: BoxDecoration(
-                                                //           color: Colors.blueAccent,
-                                                //           borderRadius: BorderRadius.circular(8),
-                                                //         ),
-                                                //         child: Center(
-                                                //           child: Text_Widget(text: "Edit", fontSize: width / 135, color: Colors.white),
-                                                //         ),
-                                                //       ),
-                                                //     ),
-                                                //   ),
-                                                // ),
                                                 TableCell(
                                                   child: Container(
                                                     alignment:
@@ -909,25 +850,22 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                                           Axis.horizontal,
                                                       child: Row(
                                                         children: [
-                                                          // Existing status badge
                                                           Container(
                                                             width: width / 18,
                                                             height: height / 26,
                                                             decoration:
-                                                                BoxDecoration(
-                                                              color: activity
-                                                                          .otherCallStatus
-                                                                          .trim()
-                                                                          .toLowerCase() ==
-                                                                      "completed"
-                                                                  ? webFC7
-                                                                  : webBC8,
-                                                              borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                          12),
-                                                            ),
-                                                            child: Center(
+                                                            BoxDecoration(
+                                                              color: status == "completed" || status == "delivered"
+                                                                  ? const Color(0xFF4CAF50) // Green
+                                                                  : status == "cancelled"
+                                                                  ? const Color(0xFFC62828) // Red
+                                                                  : status == "pending"
+                                                                  ? const Color(0xFFFFCC80) // Orange
+                                                                  : status == "reschedule"
+                                                                  ? const Color(0xFF78909C) // Blue Grey
+                                                                  : const Color(0xFF91C4BF), // Default
+                                                              borderRadius: BorderRadius.circular(12),
+                                                            ),                                                            child: Center(
                                                               child:
                                                                   Text_Widget(
                                                                 text: activity
@@ -935,7 +873,7 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                                                 fontSize:
                                                                     width / 135,
                                                                 color: Colors
-                                                                    .black,
+                                                                    .white,
                                                                 fontweight:
                                                                     FontWeight
                                                                         .w500,
@@ -943,7 +881,6 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                                             ),
                                                           ),
                                                           sizedBoxWT5,
-                                                          // Status change dropdown - only show when assigned to Customer Care
                                                           if (activity.assignedTo == "Customer Care")
                                                             Consumer<
                                                                 ActivityLogsProvider>(
@@ -970,6 +907,17 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
+                                                tableCellText(
+                                                    (activity.shiftedStatus.trim().toLowerCase() == 'completed' ||
+                                                     activity.otherCallStatus.trim().toLowerCase() == 'completed')
+                                                        ? activity.statusActionDateTime
+                                                        : "-",
+                                                    width,
+                                                    height),
+                                                tableCellText(
+                                                    activity.statusActionDateTime.isEmpty ? "-" : activity.statusActionDateTime,
+                                                    width,
+                                                    height),
                                               ],
                                             );
                                           }),

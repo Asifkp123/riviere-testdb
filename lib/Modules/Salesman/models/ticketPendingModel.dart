@@ -12,6 +12,7 @@ class TicketModelSm {
   final String customerId;
   final String customerName;
   final String customerPhone;
+  final String customerCode;
   final String mainIssue;
   final String region;
   final String regionId;
@@ -28,6 +29,7 @@ class TicketModelSm {
   List<Map<String, dynamic>>? orderedProducts;
   final DateTime? rescheduledDate;
   final String? rescheduledRemark;
+  final bool? isCompleted;
 
 
   String? addedBy;
@@ -72,8 +74,8 @@ class TicketModelSm {
   final String customerMessage;
   final String acknowledgmentStatus;
   String? rejectionRemark; 
-  List<dynamic>? shiftedDeliveryDay; 
-
+  List<dynamic>? shiftedDeliveryDay;
+  List<dynamic>? damageItems;
   TicketModelSm({
     required this.docId,
     required this.assignedRoute,
@@ -86,6 +88,7 @@ class TicketModelSm {
     required this.customerId,
     required this.customerName,
     required this.customerPhone,
+    this.customerCode = '',
     required this.mainIssue,
     required this.region,
     required this.regionId,
@@ -147,9 +150,20 @@ class TicketModelSm {
     this.rescheduledDate,
     this.rescheduledRemark,
     this.shiftedDeliveryDay,
+    this.damageItems,
+    this.isCompleted,
   });
 
+  @override
+  String toString() {
+    return toMap().entries.map((e) {
+      return '${e.key}: ${e.value}';
+    }).join('\n');
+  }
+
   factory TicketModelSm.fromMap(Map<String, dynamic> map, String docId) {
+    print("🔥 DAMAGE_ITEMS raw from Firestore: ${map['DAMAGE_ITEMS']}");
+    print("Type: ${map['DAMAGE_ITEMS']?.runtimeType}");
     DateTime? resDate;
     if (map['RESCHEDULED_DATE'] != null && map['RESCHEDULED_DATE'] is Timestamp) {
       resDate = (map['RESCHEDULED_DATE'] as Timestamp).toDate();
@@ -168,6 +182,7 @@ class TicketModelSm {
       customerId:map['CUSTOMER_ID']?.toString()??'',
       customerName: map['CUSTOMER_NAME']?.toString() ?? '',
       customerPhone: map['CUSTOMER_PHONE']?.toString() ?? '',
+      customerCode: map['CUSTOMER_CODE']?.toString() ?? '',
       mainIssue: map['MAIN_ISSUE']?.toString() ?? '',
       region: map['REGION']?.toString() ?? '',
       regionId: map['REGION_ID']?.toString() ?? '',
@@ -177,7 +192,9 @@ class TicketModelSm {
       subIssue: map['SUB_ISSUE']?.toString() ?? '',
       subDetailsIssue: map['SUB_DETAILS_ISSUE']?.toString() ?? '',
       dsrBottles: map['DSR_BOTTLES'] is int ? map['DSR_BOTTLES'] : int.tryParse(map['DSR_BOTTLES']?.toString() ?? '0') ?? 0,
-      customerPrice: (map['CUSTOMER_PRICE'] ?? 0).toDouble(),
+      customerPrice: map['CUSTOMER_PRICE'] is num
+          ? (map['CUSTOMER_PRICE'] as num).toDouble()
+          : double.tryParse(map['CUSTOMER_PRICE']?.toString() ?? '0') ?? 0.0,
       buildingNumber: map['BUILDING_NUMBER']?.toString() ?? '',
       complaintBrief: map['COMPLAINT_BRIEF']?.toString() ?? '', enquiryId:map['ENQUIRY_ID']?.toString() ?? '',
       customerMessage: map['CUSTOMER_MESSAGE']?.toString() ?? '',
@@ -195,14 +212,12 @@ class TicketModelSm {
       complaintDetails: map['COMPLAINT_DETAILS'] ?? '-',
       complaintId: map['COMPLAINT_ID']?.toString() ?? '-',
       filledFiveGallonBottleId: map['FILLED_FIVE_GALLON_BOTTLE_ID']?.toString() ?? '-',
-      latitude: (map['LATITUDE'] is String
-          ? double.tryParse(map['LATITUDE']) ?? 0.0
-          : map['LATITUDE'] ?? 0.0)
-          .toDouble(),
-      longitude: (map['LONGITUDE'] is String
-          ? double.tryParse(map['LONGITUDE']) ?? 0.0
-          : map['LONGITUDE'] ?? 0.0)
-          .toDouble(),
+      latitude: map['LATITUDE'] is num
+          ? (map['LATITUDE'] as num).toDouble()
+          : double.tryParse(map['LATITUDE']?.toString() ?? '0') ?? 0.0,
+      longitude: map['LONGITUDE'] is num
+          ? (map['LONGITUDE'] as num).toDouble()
+          : double.tryParse(map['LONGITUDE']?.toString() ?? '0') ?? 0.0,
       customerStatus: map['CUSTOMER_STATUS'] ?? '-',
       customerWhatsapp: map['CUSTOMER_WHATSAP']?.toString() ?? '-',
       emailId: map['EMAIL_ID'] ?? '-',
@@ -225,42 +240,52 @@ class TicketModelSm {
       shiftedBuildingNumber: map['SHIFTED_BUILDING_NUMBER']?.toString(),
       shiftedLandMark: map['SHIFTED_LAND_MARK']?.toString(),
       shiftedStreetName: map['SHIFTED_STREET_NAME']?.toString(),
-      shiftedStreetLat: (map['SHIFTED_STREET_LAT'] is String
-          ? double.tryParse(map['SHIFTED_STREET_LAT']) ?? 0.0
-          : map['SHIFTED_STREET_LAT'] ?? 0.0)
-          .toDouble(),
-      shiftedStreetLong: (map['SHIFTED_STREET_LONG'] is String
-          ? double.tryParse(map['SHIFTED_STREET_LONG']) ?? 0.0
-          : map['SHIFTED_STREET_LONG'] ?? 0.0)
-          .toDouble(),
-      shiftedLocation: map['SHIFTING_LOCATION']?.toString() ?? map['SHIFTED_LOCATION']?.toString(),
+      shiftedStreetLat: map['SHIFTED_STREET_LAT'] is num
+          ? (map['SHIFTED_STREET_LAT'] as num).toDouble()
+          : double.tryParse(map['SHIFTED_STREET_LAT']?.toString() ?? '0') ?? 0.0,
+      shiftedStreetLong: map['SHIFTED_STREET_LONG'] is num
+          ? (map['SHIFTED_STREET_LONG'] as num).toDouble()
+          : double.tryParse(map['SHIFTED_STREET_LONG']?.toString() ?? '0') ?? 0.0,
+      shiftedLocation: (map['SHIFTED_LOCATION'] != null &&
+              map['SHIFTED_LOCATION'].toString().trim().isNotEmpty &&
+              map['SHIFTED_LOCATION'].toString().trim().toLowerCase() != 'unknown addresss')
+          ? map['SHIFTED_LOCATION'].toString()
+          : (map['SHIFTING_LOCATION']?.toString() ?? ''),
       shiftedMainRoad: map['SHIFTED_MAIN_ROAD']?.toString(),
       shiftedBuildingId: map['SHIFTED_BUILDING_ID']?.toString(),
       assignedRegion: map['ASSIGNED_REGION']?.toString(),
       assignedRegionId: map['ASSIGNED_REGION_ID']?.toString(),
-      orderedProducts: (map['ORDERED_PRODUCTS'] as Map<String, dynamic>?)?.entries.map((e) {
-        final product = Map<String, dynamic>.from(e.value as Map);
-        return {
-          'id': e.key,
-          'category': product['CATEGORY']?.toString() ?? '',
-          'image': product['IMAGE']?.toString() ?? '',
-          'name': product['NAME']?.toString() ?? '',
-          'price': (product['PRICE'] is num) ? (product['PRICE'] as num).toDouble() : double.tryParse(product['PRICE']?.toString() ?? '0') ?? 0.0,
-          'quantity': (product['QUANTITY'] is int) ? product['QUANTITY'] : int.tryParse(product['QUANTITY']?.toString() ?? '0') ?? 0,
-          'totalPrice': (product['TOTAL_PRICE'] is num) ? (product['TOTAL_PRICE'] as num).toDouble() : double.tryParse(product['TOTAL_PRICE']?.toString() ?? '0') ?? 0.0,
-        };
-      }).toList(),
-        fromCustomer : map['FROM_CUSTOMER'] ??'',
-        acknowledgmentStatus: map['ACKNOWLEDGMENT_STATUS'] ?? 'PENDING',
-        rejectionRemark: map['REJECTION_REMARK']?.toString(),
-        rescheduledDate: resDate,
-        rescheduledRemark: map['RESCHEDULED_REMARK']?.toString(),
-        shiftedDeliveryDay: map['DELIVERY_DAY'] is List ? map['DELIVERY_DAY'] : [],
+      orderedProducts: map['ORDERED_PRODUCTS'] is Map
+          ? (Map<String, dynamic>.from(map['ORDERED_PRODUCTS'] as Map)).entries.map((e) {
+              final product = Map<String, dynamic>.from(e.value as Map);
+              return {
+                'id': e.key.toString(),
+                'category': product['CATEGORY']?.toString() ?? '',
+                'image': product['IMAGE']?.toString() ?? '',
+                'name': product['NAME']?.toString() ?? '',
+                'price': (product['PRICE'] is num) ? (product['PRICE'] as num).toDouble() : double.tryParse(product['PRICE']?.toString() ?? '0') ?? 0.0,
+                'quantity': (product['QUANTITY'] is int) ? product['QUANTITY'] : int.tryParse(product['QUANTITY']?.toString() ?? '0') ?? 0,
+                'totalPrice': (product['TOTAL_PRICE'] is num) ? (product['TOTAL_PRICE'] as num).toDouble() : double.tryParse(product['TOTAL_PRICE']?.toString() ?? '0') ?? 0.0,
+              };
+            }).toList()
+          : null,
+      fromCustomer: map['FROM_CUSTOMER'] ?? '',
+      acknowledgmentStatus: map['ACKNOWLEDGMENT_STATUS'] ?? 'PENDING',
+      rejectionRemark: map['REJECTION_REMARK']?.toString(),
+      rescheduledDate: resDate,
+      rescheduledRemark: map['RESCHEDULED_REMARK']?.toString(),
+      shiftedDeliveryDay: map['DELIVERY_DAY'] is List ? map['DELIVERY_DAY'] : [],
+      damageItems: map['DAMAGE_ITEMS'] is List ? List<dynamic>.from(map['DAMAGE_ITEMS']) : [],
+      isCompleted: map['IS__TASK_COMPLETED'] == true,
     );
 
   }
   Map<String, dynamic> toMap() {
+    print("🚀 Saving DAMAGE_ITEMS: ${damageItems?.length ?? 0}");
+    print("Content: $damageItems");
     return {
+      'IS__TASK_COMPLETED': isCompleted,
+
       'DOC_ID': docId,
       'ASSIGNED_ROUTE': assignedRoute,
       'BUILDING_NAME': buildingName,
@@ -272,6 +297,7 @@ class TicketModelSm {
       'CUSTOMER_ID': customerId,
       'CUSTOMER_NAME': customerName,
       'CUSTOMER_PHONE': customerPhone,
+      'CUSTOMER_CODE': customerCode,
       'MAIN_ISSUE': mainIssue,
       'REGION': region,
       'REGION_ID': regionId,
@@ -324,6 +350,7 @@ class TicketModelSm {
       'RESCHEDULED_DATE': rescheduledDate != null ? Timestamp.fromDate(rescheduledDate!) : null,
       'RESCHEDULED_REMARK': rescheduledRemark,
       'DELIVERY_DAY': shiftedDeliveryDay,
+      'DAMAGE_ITEMS': damageItems ?? [],
       if (orderedProducts != null)
         'ORDERED_PRODUCTS': {
           for (var product in orderedProducts!)
@@ -337,5 +364,36 @@ class TicketModelSm {
             }
         },
     };
+  }
+}
+
+
+
+class ComplaintProductModel {
+  final String docId;
+  final String productCategoryId;
+  final String productCategoryName;
+  final String productName;
+  final String productDescription;
+  final int piecesCount;
+
+  ComplaintProductModel({
+    required this.docId,
+    required this.productCategoryId,
+    required this.productCategoryName,
+    required this.productName,
+    required this.productDescription,
+    required this.piecesCount,
+  });
+
+  factory ComplaintProductModel.fromMap(Map<String, dynamic> map) {
+    return ComplaintProductModel(
+      docId: map['PRODUCT_ID'] ?? '',
+      productCategoryId: map['PRODUCT_CATEGORY_ID'] ?? '',
+      productCategoryName: map['PRODUCT_CATEGORY_NAME'] ?? '',
+      productName: map['PRODUCT_NAME'] ?? '',
+      productDescription: map['PRODUCT_DESCRIPTION'] ?? '',
+      piecesCount: map['PIECES_COUNT'] ?? 0,
+    );
   }
 }

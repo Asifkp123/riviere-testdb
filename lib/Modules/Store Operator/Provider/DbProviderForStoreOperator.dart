@@ -16,6 +16,7 @@ import '../../store manager (Web)/modal/modalClass.dart';
 import '../modals/class.dart';
 import '../modals/staffDetails.dart';
 import 'authProviderForStoreOperator.dart';
+import '../../Salesman/controllers/salesManProvider.dart';
 import 'package:flutter/material.dart';
 
 class DbProviderForStoreOperator with ChangeNotifier {
@@ -33,7 +34,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       reloadStockTransferDataLists(),
       getTransferReport(),
       loadProductNames(),
-      initializeDamageReport(),
+      // initializeDamageReport(),
     ]);
     // getNotification();
     // getPendingData();
@@ -354,6 +355,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
   Stream<String> getRouteStatus(String nameOrRoute,
+
       {bool isExecutive = false}) {
     try {
       Stream<QuerySnapshot> querySnapshotStream;
@@ -1348,7 +1350,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
           await statusSetting(executiveId: _selectedExecutiveDetails!.staffId);
         }
 
+        String savedStaffType = _staffType;
         await resetSelections();
+        _staffType = savedStaffType;
         clearControllers();
 
         isLoadingStock = false;
@@ -3939,6 +3943,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
   Future<void> getPendingData() async {
     print("Fetching pending data...");
     if (_isLoadingTransferData) return;
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('operatorRegionId');
 
     _isLoadingTransferData = true;
     notifyListeners();
@@ -3961,7 +3967,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where("TRANSFER_STATUS", isEqualTo: "Pending")
         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-        .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+        .where("REGION_ID", isEqualTo: regionId)
         .where("ADDED_BY_TYPE", whereIn: ["Store Operator", "Store Manager"])
         .orderBy('ADDED_DATE', descending: true)
         .get();
@@ -4020,7 +4026,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
     loadedAndUnloadedApprovedList.clear();
     Map<String, TransferModel> loadedItems = {};
     Map<String, TransferModel> unloadedItems = {};
-
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('operatorRegionId');
     final start = transferLogStartDate ?? DateTime.now();
     final firstDate =
         "${start.year}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')} 00:00:00";
@@ -4033,7 +4040,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where("TRANSFER_STATUS", isEqualTo: "Approved")
         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-        .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+        .where("REGION_ID", isEqualTo: regionId)
         .orderBy('ADDED_DATE', descending: true)
         .get();
 
@@ -4085,6 +4092,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
   bool isLoadingRejected = false;
 
   Future<void> getRejectedData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('operatorRegionId');
     isLoadingRejected = true;
     notifyListeners();
 
@@ -4108,7 +4117,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .where("TRANSFER_STATUS", isEqualTo: "Rejected")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+          .where("REGION_ID", isEqualTo: regionId)
           .orderBy('ADDED_DATE', descending: true)
           .get();
 
@@ -5333,7 +5342,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<ProductSummary> dailyProductSummaryList = [];
   Future<void> fetchDailyFinalClosingCounts({
     required String routeNumber,
-  }) async {
+  })
+  async {
     isLoadingDailyClosingRoute = true;
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -5607,7 +5617,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   Future<void> fetchDailyFinalClosingCountsExecutive({
     required String executiveId,
-  }) async {
+  })
+  async {
     isLoadingDailyClosingRoute = true;
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -5938,7 +5949,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
   bool get isLoadingStockTransfer => _isLoadingStockTransfer;
 
   Future<void> fetchAllStockTransferData(
-      {String? routeNumber, String? executiveId}) async {
+      {String? routeNumber, String? executiveId})
+  async {
     _isLoadingStockTransfer = true;
     notifyListeners();
 
@@ -6338,8 +6350,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
               String name = couponValue['NAME']?.toString() ?? couponKey;
               int quantity = couponValue['QUANTITY'] ?? 0;
 
-              if (name.contains("J Coupon- 28+Cooler") ||
-                  name.contains("U Coupon Cooler - 11")) {
+              final String couponId = couponValue['COUPON_ID']?.toString() ?? '';
+              if (SalesManProvider.coolerCouponIds.contains(couponId) ||
+                  name.toLowerCase().contains('cooler')) {
                 productQuantities["Fresh Hot & Cool Dispenser"] =
                     (productQuantities["Fresh Hot & Cool Dispenser"] ?? 0) +
                         quantity;
@@ -7740,27 +7753,111 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
   /// 🔥 MAIN FUNCTION
+  // Future<void> fetchDailyClosingCounts({
+  //   required String regionId,
+  // })
+  // async {
+  //   try {
+  //     DateTime now = DateTime.now();
+  //
+  //     /// 🔹 Start & End of today
+  //     String startDate =
+  //         "${_fromDateForReport.year}-${_fromDateForReport.month.toString().padLeft(2, '0')}-${_fromDateForReport.day.toString().padLeft(2, '0')} 00:00:00";
+  //
+  //     String endDate =
+  //         "${_toDateForReport.year}-${_toDateForReport.month.toString().padLeft(2, '0')}-${_toDateForReport.day.toString().padLeft(2, '0')} 23:59:59";
+  //
+  //     /// 🔥 FIRESTORE QUERY
+  //     final snapshot = await FirebaseFirestore.instance
+  //         .collection('DAILY_CLOSING')
+  //         .where('ADDED_BY_REGION_ID', isEqualTo: regionId)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     /// 🔄 RESET COUNTS
+  //     _pendingCount = 0;
+  //     _closedCount = 0;
+  //
+  //     _routePendingCount.clear();
+  //     _routeClosedCount.clear();
+  //     _executivePendingCount.clear();
+  //     _executiveClosedCount.clear();
+  //
+  //     /// 🔁 LOOP DATA
+  //     for (var doc in snapshot.docs) {
+  //       final data = doc.data();
+  //
+  //       String status = (data['STATUS'] ?? "").toString().trim();
+  //       String routeId = (data['ADDED_ROUTE_ID'] ?? "UNKNOWN").toString();
+  //       String? executiveId = data['ADDED_EXECUTIVE_ID'];
+  //
+  //       String normalizedStatus = status.toLowerCase();
+  //
+  //       bool isPending = normalizedStatus.contains("pending");
+  //       bool isClosed = normalizedStatus.contains("clos");
+  //
+  //       /// ✅ TOTAL COUNT
+  //       if (isPending) {
+  //         _pendingCount++;
+  //       } else if (isClosed) {
+  //         _closedCount++;
+  //       }
+  //
+  //       /// ✅ ROUTE COUNT
+  //       if (isPending) {
+  //         _routePendingCount[routeId] = (_routePendingCount[routeId] ?? 0) + 1;
+  //       } else if (isClosed) {
+  //         _routeClosedCount[routeId] = (_routeClosedCount[routeId] ?? 0) + 1;
+  //       }
+  //
+  //       /// ✅ EXECUTIVE COUNT
+  //       if (executiveId != null && executiveId.isNotEmpty) {
+  //         if (isPending) {
+  //           _executivePendingCount[executiveId] =
+  //               (_executivePendingCount[executiveId] ?? 0) + 1;
+  //         } else if (isClosed) {
+  //           _executiveClosedCount[executiveId] =
+  //               (_executiveClosedCount[executiveId] ?? 0) + 1;
+  //         }
+  //       }
+  //     }
+  //
+  //     /// 🔍 DEBUG
+  //     print("✅ Total Pending: $_pendingCount");
+  //     print("✅ Total Closed: $_closedCount");
+  //     print("✅ Route Pending: $_routePendingCount");
+  //     print("✅ Route Closed: $_routeClosedCount");
+  //
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("❌ Error: $e");
+  //   }
+  // }
+  StreamSubscription? _dailyClosingSubscription;
+
   Future<void> fetchDailyClosingCounts({
     required String regionId,
   }) async {
-    try {
-      DateTime now = DateTime.now();
+    _dailyClosingSubscription?.cancel();
 
-      /// 🔹 Start & End of today
-      String startDate =
-          "${_fromDateForReport.year}-${_fromDateForReport.month.toString().padLeft(2, '0')}-${_fromDateForReport.day.toString().padLeft(2, '0')} 00:00:00";
+    DateTime now = DateTime.now();
 
-      String endDate =
-          "${_toDateForReport.year}-${_toDateForReport.month.toString().padLeft(2, '0')}-${_toDateForReport.day.toString().padLeft(2, '0')} 23:59:59";
+    /// 🔹 Start & End of today
+    String startDate =
+        "${_fromDateForReport.year}-${_fromDateForReport.month.toString().padLeft(2, '0')}-${_fromDateForReport.day.toString().padLeft(2, '0')} 00:00:00";
 
-      /// 🔥 FIRESTORE QUERY
-      final snapshot = await FirebaseFirestore.instance
-          .collection('DAILY_CLOSING')
-          .where('ADDED_BY_REGION_ID', isEqualTo: regionId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
+    String endDate =
+        "${_toDateForReport.year}-${_toDateForReport.month.toString().padLeft(2, '0')}-${_toDateForReport.day.toString().padLeft(2, '0')} 23:59:59";
 
+    /// 🔥 FIRESTORE QUERY
+    _dailyClosingSubscription = FirebaseFirestore.instance
+        .collection('DAILY_CLOSING')
+        .where('ADDED_BY_REGION_ID', isEqualTo: regionId)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .snapshots()
+        .listen((snapshot) {
       /// 🔄 RESET COUNTS
       _pendingCount = 0;
       _closedCount = 0;
@@ -7816,11 +7913,15 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print("✅ Route Closed: $_routeClosedCount");
 
       notifyListeners();
-    } catch (e) {
+    }, onError: (e) {
       print("❌ Error: $e");
-    }
+    });
   }
 
+  void cancelDailyClosingListener() {
+    _dailyClosingSubscription?.cancel();
+    _dailyClosingSubscription = null;
+  }
   Stream<String> dailyClosingStatusChange(
       {String? routeNo, String? executiveId}) {
     try {
@@ -8279,6 +8380,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .where('REGION_ID', isEqualTo: regionId)
           .get();
 
+      final salesExecutiveSnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: "Sales Executive")
+          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .get();
+
       routeStatsList.clear();
 
       final DateTime now = DateTime.now();
@@ -8321,6 +8428,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           // 3️ Damaged filled bottles
           db
               .collection('MARK_DAMAGE')
+              .where('ADDED_BY_TYPE', isNotEqualTo: "Sales Executive")
               .where('ROUTE_NUMBER', arrayContains: routeNumber)
               .where('REGION_ID', isEqualTo: regionId)
               .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
@@ -8342,6 +8450,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           // 5️ Empty damaged bottles
           db
               .collection('MARK_DAMAGE')
+              .where('ADDED_BY_TYPE', isNotEqualTo: "Sales Executive")
               .where('ROUTE_NUMBER', arrayContains: routeNumber)
               .where('REGION_ID', isEqualTo: regionId)
               .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
@@ -8369,7 +8478,90 @@ class DbProviderForStoreOperator with ChangeNotifier {
         ));
       }
 
-      routeStatsList.sort((a, b) => a.routeNumber.compareTo(b.routeNumber));
+      for (var executiveDoc in salesExecutiveSnapshot.docs) {
+        final executiveData = executiveDoc.data();
+        final executiveId = executiveData['STAFF_ID'] ?? '';
+        final executiveName = executiveData['STAFF_NAME'] ?? '';
+
+        final futures = await Future.wait([
+          // 1️ Loaded bottles
+          db
+              .collection('STOCK_TRANSFER')
+              .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
+              .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+              .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
+              .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+              .get(),
+
+          // 2️ Unloaded (Returned) bottles
+          db
+              .collection('STOCK_TRANSFER')
+              .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
+              .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
+              .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+              .get(),
+
+          // 3️ Damaged filled bottles
+          db
+              .collection('MARK_DAMAGE')
+              .where('ADDED_BY_TYPE', isEqualTo: "Sales Executive")
+              .where('ADDED_BY', isEqualTo: executiveId)
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
+              .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+              .get(),
+
+          // 4️ Empty bottles returned
+          db
+              .collection('STOCK_TRANSFER')
+              .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+              .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
+              .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
+              .get(),
+          // 5️ Empty damaged bottles
+          db
+              .collection('MARK_DAMAGE')
+              .where('ADDED_BY_TYPE', isEqualTo: "Sales Executive")
+              .where('ADDED_BY', isEqualTo: executiveId)
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
+              .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
+              .get(),
+        ]);
+
+        final totalLoaded = futures[0].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+        final totalReturned =
+            futures[1].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+        final damageFilled =
+            futures[2].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+        final emptyReturned =
+            futures[3].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
+        final emptyDamaged = futures[4].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
+        final totalDamage = (damageFilled + emptyDamaged).toInt();
+
+        routeStatsList.add(RouteStatsModel(
+          routeNumber: executiveName,
+          totalLoaded: totalLoaded.toInt(),
+          totalReturned: totalReturned.toInt(),
+          damage: totalDamage,
+          emptyBottles: emptyReturned.toInt(),
+        ));
+      }
+
+      // routeStatsList.sort((a, b) => a.routeNumber.compareTo(b.routeNumber));
 
       debugPrint('Fetched stats for ${routeStatsList.length} routes');
     } catch (e) {

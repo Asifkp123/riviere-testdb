@@ -99,6 +99,10 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                       cursor: SystemMouseCursors.click,
                       child:      InkWell(
                           onTap: () {
+                            final provider = context.read<CustomerCareWebMainProvider>();
+                            final servPro = context.read<ServiceAgreementProvider>();
+                            servPro.setActivityAllDateClear();
+                            provider.resetConsumptionHistory(widget.customerId);
                             back(context);
                           },
                           child: const Icon(
@@ -825,10 +829,8 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                                                   'price': '0', // FOC is free
                                                   'saleType': 'FOC',
                                                 };
-                                                print("FOC Bottles found: ${activity.focBottles}, product map: $focBottlesProduct");
                                               }
 
-                                              // Calculate row height based on number of products and coupons - including both deposit and facility and water and FOC
                                               int totalProductCount = productsList.length +
                                                                       (filledFiveGallonDeposit.isNotEmpty ? 1 : 0) +
                                                                       (filledFiveGallonFacility.isNotEmpty ? 1 : 0) +
@@ -836,7 +838,26 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                                                                       (focBottlesProduct.isNotEmpty ? 1 : 0);
                                               double rowHeight = totalProductCount > 0 ? (totalProductCount * (height / 25)) : (height / 15);
 
-                                              // print("ioiuhjkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj $productsList");
+                                              List<String> saleTypes = [];
+                                              if (filledFiveGallonDeposit.isNotEmpty) {
+                                                saleTypes.add(filledFiveGallonDeposit['saleType']?.toString() ?? '');
+                                              }
+                                              if (filledFiveGallonFacility.isNotEmpty) {
+                                                saleTypes.add(filledFiveGallonFacility['saleType']?.toString() ?? '');
+                                              }
+                                              if (waterProduct.isNotEmpty) {
+                                                saleTypes.add(waterProduct['saleType']?.toString() ?? '');
+                                              }
+                                              if (focBottlesProduct.isNotEmpty) {
+                                                saleTypes.add(focBottlesProduct['saleType']?.toString() ?? '');
+                                              }
+                                              for (var item in productsList) {
+                                                saleTypes.add(item['saleType']?.toString() ?? '');
+                                              }
+                                              String uniqueSaleTypes = saleTypes
+                                                  .where((s) => s.trim().isNotEmpty)
+                                                  .toSet()
+                                                  .join(", ");
 
                                               return TableRow(
                                                 decoration: BoxDecoration(color: colorRow),
@@ -862,7 +883,6 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                                                         crossAxisAlignment: CrossAxisAlignment.start,
                                                         mainAxisSize: MainAxisSize.min,
                                                         children: [
-                                                          // Filled Five Gallon Deposit - FIRST
                                                           if(filledFiveGallonDeposit.isNotEmpty)
                                                             Padding(
                                                               padding: EdgeInsets.symmetric(vertical: 2),
@@ -872,7 +892,6 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                                                                 overflow: TextOverflow.ellipsis,
                                                               ),
                                                             ),
-                                                          // Filled Five Gallon Facility - SECOND
                                                           if(filledFiveGallonFacility.isNotEmpty)
                                                             Padding(
                                                               padding: EdgeInsets.symmetric(vertical: 2),
@@ -882,7 +901,6 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                                                                 overflow: TextOverflow.ellipsis,
                                                               ),
                                                             ),
-                                                          // Water - THIRD
                                                           if(waterProduct.isNotEmpty)
                                                             Padding(
                                                               padding: EdgeInsets.symmetric(vertical: 2),
@@ -892,7 +910,6 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                                                                 overflow: TextOverflow.ellipsis,
                                                               ),
                                                             ),
-                                                          // FOC Bottles - FOURTH
                                                           if(focBottlesProduct.isNotEmpty)
                                                             Padding(
                                                               padding: EdgeInsets.symmetric(vertical: 2),
@@ -902,7 +919,6 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                                                                 overflow: TextOverflow.ellipsis,
                                                               ),
                                                             ),
-                                                          // All OTHER Products from productsList (Accessories, Coupons, Pet Bottles, etc.)
                                                           ...productsList.map((item) {
                                                             return Padding(
                                                               padding: EdgeInsets.symmetric(vertical: 2),
@@ -998,75 +1014,21 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                                                   ),
                                                   /// Sale Type Column
                                                   TableCell(
-                                                    child: Container(
-                                                      width: width / 8,
-                                                      alignment: Alignment.centerLeft,
-                                                      height: rowHeight,
-                                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                      child: (filledFiveGallonDeposit.isNotEmpty || filledFiveGallonFacility.isNotEmpty || waterProduct.isNotEmpty || focBottlesProduct.isNotEmpty || productsList.isNotEmpty)
-                                                          ? Column(
-                                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                                        mainAxisSize: MainAxisSize.min,
-                                                        children: [
-                                                          // Filled Five Gallon Deposit Sale Type
-                                                          if(filledFiveGallonDeposit.isNotEmpty)
-                                                            Padding(
-                                                              padding: const EdgeInsets.symmetric(vertical: 2),
-                                                              child: Text(
-                                                                filledFiveGallonDeposit['saleType'].toString(),
-                                                                style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
-                                                                overflow: TextOverflow.ellipsis,
-                                                              ),
-                                                            ),
-                                                          // Filled Five Gallon Facility Sale Type
-                                                          if(filledFiveGallonFacility.isNotEmpty)
-                                                            Padding(
-                                                              padding: const EdgeInsets.symmetric(vertical: 2),
-                                                              child: Text(
-                                                                filledFiveGallonFacility['saleType'].toString(),
-                                                                style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
-                                                                overflow: TextOverflow.ellipsis,
-                                                              ),
-                                                            ),
-                                                          // Water Sale Type
-                                                          if(waterProduct.isNotEmpty)
-                                                            Padding(
-                                                              padding: const EdgeInsets.symmetric(vertical: 2),
-                                                              child: Text(
-                                                                waterProduct['saleType'].toString(),
-                                                                style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
-                                                                overflow: TextOverflow.ellipsis,
-                                                              ),
-                                                            ),
-                                                          // FOC Bottles Sale Type
-                                                          if(focBottlesProduct.isNotEmpty)
-                                                            Padding(
-                                                              padding: const EdgeInsets.symmetric(vertical: 2),
-                                                              child: Text(
-                                                                focBottlesProduct['saleType']?.toString() ?? 'FOC',
-                                                                style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
-                                                                overflow: TextOverflow.ellipsis,
-                                                              ),
-                                                            ),
-                                                          // All Sale Types from productsList
-                                                          ...productsList.map((item) {
-                                                            return Padding(
-                                                              padding: const EdgeInsets.symmetric(vertical: 2),
-                                                              child: Text(
-                                                                item['saleType'].toString(),
-                                                                style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
-                                                                textAlign: TextAlign.center,
-                                                              ),
-                                                            );
-                                                          }).toList(),
-                                                        ],
-                                                      )
-                                                          : Text(
-                                                        "—",
-                                                        style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
-                                                      ),
-                                                    ),
-                                                  ),
+                                                     child: Container(
+                                                       width: width / 8,
+                                                       alignment: Alignment.centerLeft,
+                                                       height: rowHeight,
+                                                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                       child: Text(
+                                                         activity.paymentType.isNotEmpty ? activity.paymentType : "—",
+                                                         style: GoogleFonts.poppins(
+                                                           color: Colors.black,
+                                                           fontWeight: FontWeight.w500,
+                                                           fontSize: width / 135,
+                                                         ),
+                                                       ),
+                                                     ),
+                                                   ),
                                                   /// Amount Column
                                                   TableCell(
                                                     child: Container(

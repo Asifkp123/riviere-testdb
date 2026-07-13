@@ -48,6 +48,7 @@ class _AdminServiceAgreementSubscreenState
 
   @override
   Widget build(BuildContext context) {
+     CustomerDetailsModel oldData=widget.customerData;
     var height = MediaQuery.of(context).size.height;
     return Consumer<AdminProvider>(
         builder: (context, adminPro, child) {
@@ -107,6 +108,7 @@ class _AdminServiceAgreementSubscreenState
               adminPro.submitUnifiedAgreementAd(
                 context,
                 customerData: widget.customerData,
+                oldData: oldData,
               );
             },
           ),

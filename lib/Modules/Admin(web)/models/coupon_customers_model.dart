@@ -1,4 +1,4 @@
-
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 class CouponCustomersModel {
@@ -47,9 +47,33 @@ class CouponCustomersModel {
 
       // Shared fields
       final String billId = _parseString(map['BILL_ID']);
-      final DateTime addedDate = map['ADDED_BY_DATE'] != null
-          ? DateTime.fromMillisecondsSinceEpoch(map['ADDED_BY_DATE'])
-          : DateTime.now();
+      final dynamic rawAddedDate = map['ADDED_BY_DATE'];
+      DateTime addedDate = DateTime.now();
+      if (rawAddedDate != null) {
+        if (rawAddedDate is num) {
+          final ms = rawAddedDate < 10000000000 ? rawAddedDate * 1000 : rawAddedDate;
+          addedDate = DateTime.fromMillisecondsSinceEpoch(ms.toInt());
+        } else if (rawAddedDate is Timestamp) {
+          addedDate = rawAddedDate.toDate();
+        } else if (rawAddedDate is Map) {
+          final sec = rawAddedDate['_seconds'] ?? rawAddedDate['seconds'];
+          if (sec != null) {
+            final ms = sec is int ? sec * 1000 : (double.tryParse(sec.toString()) ?? 0.0).toInt() * 1000;
+            addedDate = DateTime.fromMillisecondsSinceEpoch(ms);
+          }
+        } else if (rawAddedDate is String) {
+          final p = int.tryParse(rawAddedDate) ?? double.tryParse(rawAddedDate)?.toInt();
+          if (p != null) {
+            final ms = p < 10000000000 ? p * 1000 : p;
+            addedDate = DateTime.fromMillisecondsSinceEpoch(ms);
+          } else {
+            final parsed = DateTime.tryParse(rawAddedDate);
+            if (parsed != null) {
+              addedDate = parsed;
+            }
+          }
+        }
+      }
       final String regionId = _parseString(map['REGION_ID']);
       final String regionName = _parseString(map['REGION']);
       final String route = _parseString(map['ROUTE_NUMBER']);

@@ -233,6 +233,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
   String staffId="";
   String staffName="";
+  String staffFirstName="";
   String staffPhone= "";
   String staffRegion= "";
   String staffRegionId="";
@@ -379,11 +380,35 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
     final valueToKeep = prefs.get(keyToKeep);
 
+    // Keep all keys starting with SM_
+    final Map<String, dynamic> smBackups = {};
+    for (final key in prefs.getKeys()) {
+      if (key.startsWith("SM_")) {
+        smBackups[key] = prefs.get(key);
+      }
+    }
+
     await prefs.clear();
 
     if (valueToKeep != null) {
       if (valueToKeep is String) {
         await prefs.setString(keyToKeep, valueToKeep);
+      }
+    }
+
+    for (final entry in smBackups.entries) {
+      final key = entry.key;
+      final val = entry.value;
+      if (val is String) {
+        await prefs.setString(key, val);
+      } else if (val is List) {
+        await prefs.setStringList(key, val.map((e) => e.toString()).toList());
+      } else if (val is bool) {
+        await prefs.setBool(key, val);
+      } else if (val is int) {
+        await prefs.setInt(key, val);
+      } else if (val is double) {
+        await prefs.setDouble(key, val);
       }
     }
     notifyListeners();
@@ -393,7 +418,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
   Future<void> userAuthorizedForSalesMan(String? phoneNumber, BuildContext context) async {
     print("salesman phone ${phoneNumber!}");
-    staffId = staffName = staffPhone = staffRegion = staffRegionId = staffEmployeeId = staffDesignation = "";
+    staffId = staffName = staffFirstName = staffPhone = staffRegion = staffRegionId = staffEmployeeId = staffDesignation = "";
     staffRoute = "";
     staffRouteId = [];
 
@@ -418,6 +443,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
     staffId = map["STAFF_ID"] ?? "";
     staffName = map["STAFF_NAME"] ?? "";
+    staffFirstName = map["FIRST_NAME"]?.toString().trim() ?? "";
     staffPhone = map["STAFF_PHONE_NUMBER"] ?? "";
     staffRegion = map["STAFF_REGION"] ?? "";
     staffRegionId = map["STAFF_REGION_ID"] ?? "";
@@ -425,24 +451,31 @@ class AuthProviderForSalesMan with ChangeNotifier {
     staffEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
     final staffSection = map["SECTION"] ?? "";
 
+    List<String> staffRouteList = [];
     if (map.containsKey('STAFF_ROUTE')) {
-      final staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
-      if (staffRouteList.isNotEmpty) {
-        staffRoute = staffRouteList.first.toString();
+      final routeList = map['STAFF_ROUTE'] as List<dynamic>;
+      if (routeList.isNotEmpty) {
+        staffRoute = routeList.first.toString();
+        staffRouteList = routeList.map((e) => e.toString()).toList();
       }
     }
+    print(staffRoute);
+    print("staffRout12222e");
 
     await Future.wait([
       prefs.setString('phoneNumber', phoneNumber),
       prefs.setString('commonPhoneNumber', phoneNumber),
       prefs.setString('userId', staffId),
       prefs.setString('userName', staffName),
+      prefs.setString('firstName', staffFirstName),
       prefs.setString('region', staffRegion),
       prefs.setString('regionId', staffRegionId),
       prefs.setString('section', staffSection),
       prefs.setStringList('routeId', staffRouteId),
+      prefs.setStringList('routeString', staffRouteList),
       prefs.setString('job_role', map["STAFF_JOB_ROLE"] ?? ""),
       prefs.setString('route', staffRoute),
+      prefs.setString('staffRouteNew', staffRoute),
     ]);
 
     // Run location update in background

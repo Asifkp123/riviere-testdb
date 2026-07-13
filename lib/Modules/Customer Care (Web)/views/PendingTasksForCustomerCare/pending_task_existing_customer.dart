@@ -17,6 +17,7 @@ import '../../../Admin(web)/views/customersScreen/addCustomerScreen.dart';
 import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
+import '../PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 import '../../Widgets/showDialogs/ExistingCustomer_showDialog.dart';
 import '../../Widgets/showDialogs/NewCustomer_showDialog.dart';
 import 'editPendingTasks.dart';
@@ -1162,42 +1163,48 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                                                             //           child: Text_Widget(text:index==1||index==2? "Pending":"Completed", fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
                                                             //       ),
                                                             //     ),
-                                                            //   ),
-                                                            // ),
                                                             TableCell(
                                                               child: Container(
                                                                 alignment: Alignment.centerLeft,
                                                                 height: height / 15,
                                                                 child: InkWell(
                                                                   onTap: () async {
-                                                                  await value.getRegionsForAddNewCustomer();
-                                                                  value.fetchBottlePriceCalculation(value.bottlePriceController.text);
+                                                                    showLoaderDialog(context);
+                                                                    try {
+                                                                      await value.getRegionsForAddNewCustomer();
+                                                                      await value.fetchBottlePriceCalculation(value.bottlePriceController.text);
 
-
-                                                                    if(value.regionList.isNotEmpty) {
-                                                                      print(value.regionList[0].regionName);
-                                                                      print("carePro.regionList[0].regionName");
-                                                                      salesPro.fetchPetBottlesAndAccessories(value.regionList[0].regionName);
-                                                                      value. setSelectedRegion(value.regionList[0].regionName);
-
+                                                                      if (value.regionList.isNotEmpty) {
+                                                                        print(value.regionList[0].regionName);
+                                                                        print("carePro.regionList[0].regionName");
+                                                                        await salesPro.fetchPetBottlesAndAccessories(value.regionList[0].regionName);
+                                                                        value.setSelectedRegion(value.regionList[0].regionName);
+                                                                      }
+                                                                      await value.fetchAllProducts();
+                                                                      await value.fetchRoutes(context, value.regionList.first.regionName);
+                                                                      await value.fetchFiveGallonBottlePrice(value.regionList.first.regionName);
+                                                                      await value.fetchBottlePriceCalculation("0");
+                                                                      // value.assignFixedAccessories(context, value.regionList.first.regionName);
+                                                                      await value.fetchDataForEdit(context, activity.customerId);
+                                                                    } catch (e) {
+                                                                      print("Error loading data: $e");
+                                                                    } finally {
+                                                                      hideLoader(context);
                                                                     }
-                                                                    value.fetchAllProducts();
-                                                                    value.fetchRoutes(context,value.regionList.first.regionName);
-                                                                    value. fetchFiveGallonBottlePrice(value.regionList.first.regionName);
-                                                                    value. fetchBottlePriceCalculation("0");
-                                                                    // value.assignFixedAccessories(context, value.regionList.first.regionName);
-                                                                  await value.fetchDataForEdit(context, activity.customerId);
 
                                                                     Navigator.push(
-                                                                        context,
-                                                                        MaterialPageRoute(
-                                                                          builder: (context) =>  CustomerFormScreen(id: activity.customerId,from: "Existing",isEditing: true,
-                                                                            existingMobileNumbers: value.fetchedMobileNumbers,
-                                                                            existingWhatsAppIndexes: {0}, // First mobile number is WhatsApp
-                                                                            existingManualWhatsApp:value.fetchedWhatsAppNumbers),
+                                                                      context,
+                                                                      MaterialPageRoute(
+                                                                        builder: (context) => CustomerFormScreen(
+                                                                          id: activity.customerId,
+                                                                          from: "Existing",
+                                                                          isEditing: true,
+                                                                          existingMobileNumbers: value.fetchedMobileNumbers,
+                                                                          existingWhatsAppIndexes: {0}, // First mobile number is WhatsApp
+                                                                          existingManualWhatsApp: value.fetchedWhatsAppNumbers,
                                                                         ),
-                                                                      );
-
+                                                                      ),
+                                                                    );
                                                                   },
                                                                   child: Container(
                                                                     width: width/18,

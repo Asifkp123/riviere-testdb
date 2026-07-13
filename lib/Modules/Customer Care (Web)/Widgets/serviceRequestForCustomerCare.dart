@@ -501,8 +501,11 @@ print("clickedddddd");
                               }
 print("clickedddddd111111111");
 
-                              final jobRoleError = value34.jobRollValidation(
-                                  selectedAgents: value34.selectedAgents);
+                              final jobRoleError = value34.validateJobAssignment(
+                                  rolesList: value34.jobRollsList,
+                                  selectedAgents: value34.selectedAgents,
+                                  selectedExecutive: value34.selectedExecutive,
+                                  selectedRouteId: value34.selectedPhoneOrderRouteId);
 print("clickedddddd222222");
 
                               if (jobRoleError != null) {

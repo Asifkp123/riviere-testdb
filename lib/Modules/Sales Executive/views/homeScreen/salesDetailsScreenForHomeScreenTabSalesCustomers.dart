@@ -179,6 +179,8 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                             color: blue3F9D,
                                           ),
                                         ),
+                                        widget.customerData.isPetBottleCustomer == 'YES'?  sizedBoxWT3:SizedBox(),
+                                        widget.customerData.isPetBottleCustomer == 'YES'? Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,):SizedBox(),
                                         widget.customerData.customerTaxCategory!
                                                 .isNotEmpty
                                             ? Container(
@@ -1164,7 +1166,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                     children: [
                                       Text_Widget(
                                         text: documentTitle,
-                                        fontSize: 15,
+                                        fontSize: 12,
                                         color: blue3F9D,
                                         fontweight: wt500,
                                       ),

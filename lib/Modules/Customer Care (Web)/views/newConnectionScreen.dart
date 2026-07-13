@@ -69,6 +69,10 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
             _customerFormData.mobileNumberController.text;
       }
     });
+
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   context.read<CustomerCareWebMainProvider>().clearPhoneOrder();
+    // });
   }
 
   bool isAltPressed = false;
@@ -109,16 +113,14 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                     return InkWell(
                       onTap: () async {
                         rValue.toggleRegion(region.regionName, region.regionId);
-                        await rValue
-                            .getBuldingNameByLocationCCForNew(
+                        await rValue.getBuldingNameByLocationCCForNew(
                             region.regionName, //_selectedRegion,
                             '',
-                            '',filterByRoute: false);
+                            '',
+                            filterByRoute: false);
                         rValue.fetchCoupons();
-                        rValue.updateProductPricesForRegion(
-                            region.regionName);
-                        rValue.addDefaultFiveGallonBottle(
-                            region.regionName);
+                        rValue.updateProductPricesForRegion(region.regionName);
+                        rValue.addDefaultFiveGallonBottle(region.regionName);
                         salesProvider
                             .fetchPetBottlesAndAccessories(region.regionName);
                         rValue.getRoutesByRegionCCForRoute(
@@ -654,8 +656,8 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                   height: 28,
                                                 ),
                                                 _buildFormField(
-                                                  maxLength: 13,
-                                                    isNumeric:true,
+                                                    maxLength: 13,
+                                                    isNumeric: true,
                                                     controller: log
                                                         .whatsAppNumberController,
                                                     label: 'WhatsApp Number',
@@ -1067,9 +1069,8 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                         ],
                                       ),
                                 // ✅ Multi-Day Delivery Selection
-                                buildDeliveryDayDropdown(
-                                    context, log.customerDeliveryDayNameController),
-
+                                buildDeliveryDayDropdown(context,
+                                    log.customerDeliveryDayNameController),
                               ],
                             ),
                           ),
@@ -1241,7 +1242,8 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                       //   }
                                       //   // No need to manually request focus here; the widget handles it
                                       // },
-                                      onOptionSelected: (BuildingModel selection) async {
+                                      onOptionSelected:
+                                          (BuildingModel selection) async {
                                         // if (!isLocationSelected) {
                                         //   // Prevent selection if no location is selected
                                         //   ScaffoldMessenger.of(context)
@@ -1258,14 +1260,17 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
 
                                         // Proceed with the selection logic
                                         nValue.setBuildingNAme(selection);
-                                        nValue.setLocationSelection(selection.location);
+                                        nValue.setLocationSelection(
+                                            selection.location);
                                         nValue.setBuildingNameSelection(
                                             selection.buildingName);
                                         nValue.setSectionNo(selection.section);
-                                        nValue.setBuildingRoute(selection.buildingRoute);
+                                        nValue.setBuildingRoute(
+                                            selection.buildingRoute);
 
                                         nValue.setRouteByRouteNumber(
-                                            selection.buildingRoute, selection.regionId);
+                                            selection.buildingRoute,
+                                            selection.regionId);
                                         await nValue.getLocationByRoutesCC(
                                             context, selection.buildingRoute);
 
@@ -1573,17 +1578,17 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                 ),
                                 Consumer<CustomerCareWebMainProvider>(
                                   builder: (context, nValue, child) {
-
-
                                     return KeyboardAutocompleteTextFieldNewForBuildingNumber(
                                       hint: 'Building Number',
-                                     nextFocusNode: _customerFormData.floorFocus,
+                                      nextFocusNode:
+                                          _customerFormData.floorFocus,
                                       options: nValue.buildingsList,
-                                      controller: nValue.buildingNumberController,
+                                      controller:
+                                          nValue.buildingNumberController,
                                       focusNode:
-                                      _customerFormData.buildingNumberFocus,
+                                          _customerFormData.buildingNumberFocus,
                                       enabled:
-                                      true, // Use enabled property to control interaction
+                                          true, // Use enabled property to control interaction
                                       // onTap: () {
                                       //   if (!isLocationSelected) {
                                       //     // Show SnackBar if no location is selected
@@ -1600,7 +1605,8 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                       //   }
                                       //   // No need to manually request focus here; the widget handles it
                                       // },
-                                      onOptionSelected: (BuildingModel selection) async {
+                                      onOptionSelected:
+                                          (BuildingModel selection) async {
                                         // if (!isLocationSelected) {
                                         //   // Prevent selection if no location is selected
                                         //   ScaffoldMessenger.of(context)
@@ -1620,20 +1626,22 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                         nValue.setBuildingNumberSelection(
                                             selection.buildingNumber);
                                         nValue.setSectionNo(selection.section);
-                                        nValue.setBuildingRoute(selection.buildingRoute);
+                                        nValue.setBuildingRoute(
+                                            selection.buildingRoute);
 
                                         nValue.setRouteByRouteNumber(
-                                            selection.buildingRoute, selection.regionId);
+                                            selection.buildingRoute,
+                                            selection.regionId);
                                         await nValue.getLocationByRoutesCC(
                                             context, selection.buildingRoute);
 
                                         // Use buildingId directly from BuildingModel, fallback to map lookup by name
                                         String buildingId = selection
-                                            .buildingId.isNotEmpty
+                                                .buildingId.isNotEmpty
                                             ? selection.buildingId
                                             : (nValue.buildingIdMap[
-                                        selection.buildingNumber] ??
-                                            "");
+                                                    selection.buildingNumber] ??
+                                                "");
                                         nValue.setBuildingId(buildingId);
                                         print(
                                             "Selected buildingname-----: ${selection.buildingName}");
@@ -1673,7 +1681,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                   children: [
                                     Expanded(
                                       child:
-                                      Consumer<CustomerCareWebMainProvider>(
+                                          Consumer<CustomerCareWebMainProvider>(
                                         builder: (context, pro, child) {
                                           // Ensure controller is initialized
                                           if (log.weeklyConsumptionController ==
@@ -1688,7 +1696,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                 bottom: 12),
                                             child: Column(
                                               crossAxisAlignment:
-                                              CrossAxisAlignment.start,
+                                                  CrossAxisAlignment.start,
                                               children: [
                                                 const Padding(
                                                   padding: EdgeInsets.only(
@@ -1700,9 +1708,9 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                         style: TextStyle(
                                                           fontSize: 12,
                                                           fontWeight:
-                                                          FontWeight.w500,
+                                                              FontWeight.w500,
                                                           color:
-                                                          Color(0xFF545454),
+                                                              Color(0xFF545454),
                                                         ),
                                                       ),
                                                     ],
@@ -1712,8 +1720,8 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                   decoration: BoxDecoration(
                                                     color: Colors.white,
                                                     borderRadius:
-                                                    BorderRadius.circular(
-                                                        12),
+                                                        BorderRadius.circular(
+                                                            12),
                                                   ),
                                                   child: TextFormField(
                                                     controller: log
@@ -1721,7 +1729,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                     focusNode: _customerFormData
                                                         .weeklyConsumptionFocus,
                                                     keyboardType:
-                                                    TextInputType.number,
+                                                        TextInputType.number,
                                                     inputFormatters: [
                                                       FilteringTextInputFormatter
                                                           .digitsOnly
@@ -1733,13 +1741,13 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                         fontSize: 13,
                                                         color: Colors.grey[400],
                                                         fontFamily:
-                                                        'Google Popins', // Update to 'Poppins' if using GoogleFonts.poppins
+                                                            'Google Popins', // Update to 'Poppins' if using GoogleFonts.poppins
                                                       ),
                                                       contentPadding:
-                                                      const EdgeInsets
-                                                          .symmetric(
-                                                          horizontal: 16,
-                                                          vertical: 14),
+                                                          const EdgeInsets
+                                                              .symmetric(
+                                                              horizontal: 16,
+                                                              vertical: 14),
                                                       border: InputBorder.none,
                                                     ),
                                                     onChanged: (String value) {
@@ -1765,12 +1773,12 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                       print(
                                                           "onFieldSubmitted triggered");
                                                       if (_customerFormData
-                                                          .bottlePrizeFocus !=
+                                                              .bottlePrizeFocus !=
                                                           null) {
                                                         FocusScope.of(context)
                                                             .requestFocus(
-                                                            _customerFormData
-                                                                .bottlePrizeFocus);
+                                                                _customerFormData
+                                                                    .bottlePrizeFocus);
                                                       }
                                                     },
                                                     onTap: () {
@@ -1787,7 +1795,8 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                     ),
                                     sizedBoxWT14,
                                     Expanded(
-                                      child: Consumer<CustomerCareWebMainProvider>(
+                                      child:
+                                          Consumer<CustomerCareWebMainProvider>(
                                         builder: (context, pro, child) {
                                           // Ensure controller is initialized
                                           if (log.previousAmountController ==
@@ -1800,7 +1809,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                 bottom: 12),
                                             child: Column(
                                               crossAxisAlignment:
-                                              CrossAxisAlignment.start,
+                                                  CrossAxisAlignment.start,
                                               children: [
                                                 const Padding(
                                                   padding: EdgeInsets.only(
@@ -1812,9 +1821,9 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                         style: TextStyle(
                                                           fontSize: 12,
                                                           fontWeight:
-                                                          FontWeight.w500,
+                                                              FontWeight.w500,
                                                           color:
-                                                          Color(0xFF545454),
+                                                              Color(0xFF545454),
                                                         ),
                                                       ),
                                                     ],
@@ -1824,8 +1833,8 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                   decoration: BoxDecoration(
                                                     color: Colors.white,
                                                     borderRadius:
-                                                    BorderRadius.circular(
-                                                        12),
+                                                        BorderRadius.circular(
+                                                            12),
                                                   ),
                                                   child: TextFormField(
                                                     controller: log
@@ -1833,7 +1842,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                     focusNode: _customerFormData
                                                         .currentAmountFocus,
                                                     keyboardType:
-                                                    TextInputType.number,
+                                                        TextInputType.number,
                                                     inputFormatters: [
                                                       FilteringTextInputFormatter
                                                           .digitsOnly
@@ -1845,13 +1854,13 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                         fontSize: 13,
                                                         color: Colors.grey[400],
                                                         fontFamily:
-                                                        'Google Popins', // Update to 'Poppins' if using GoogleFonts.poppins
+                                                            'Google Popins', // Update to 'Poppins' if using GoogleFonts.poppins
                                                       ),
                                                       contentPadding:
-                                                      const EdgeInsets
-                                                          .symmetric(
-                                                          horizontal: 16,
-                                                          vertical: 14),
+                                                          const EdgeInsets
+                                                              .symmetric(
+                                                              horizontal: 16,
+                                                              vertical: 14),
                                                       border: InputBorder.none,
                                                     ),
                                                     onChanged: (String value) {
@@ -1877,12 +1886,12 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                       print(
                                                           "onFieldSubmitted triggered");
                                                       if (_customerFormData
-                                                          .bottlePrizeFocus !=
+                                                              .bottlePrizeFocus !=
                                                           null) {
                                                         FocusScope.of(context)
                                                             .requestFocus(
-                                                            _customerFormData
-                                                                .bottlePrizeFocus);
+                                                                _customerFormData
+                                                                    .bottlePrizeFocus);
                                                       }
                                                     },
                                                     onTap: () {
@@ -2023,8 +2032,8 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                 sizedBoxHT5,
                                 Container(
                                   height: 50,
-                                  margin:
-                                  const EdgeInsets.only(bottom: 15,top: 15),
+                                  margin: const EdgeInsets.only(
+                                      bottom: 15, top: 15),
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 16, vertical: 12),
                                   decoration: BoxDecoration(
@@ -2033,7 +2042,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                   ),
                                   child: Row(
                                     mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       const Row(
                                         children: [
@@ -2054,14 +2063,14 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                       ),
                                       Consumer<CustomerCareWebMainProvider>(
                                           builder: (context, val, child) {
-                                            return Switch(
-                                              value: val.isDoNotDisturb == "yes",
-                                              onChanged: (value) {
-                                                val.toggleDND(value ? "yes" : "no");
-                                              },
-                                              activeColor: const Color(0xFF3F9DD1),
-                                            );
-                                          }),
+                                        return Switch(
+                                          value: val.isDoNotDisturb == "yes",
+                                          onChanged: (value) {
+                                            val.toggleDND(value ? "yes" : "no");
+                                          },
+                                          activeColor: const Color(0xFF3F9DD1),
+                                        );
+                                      }),
                                     ],
                                   ),
                                 ),
@@ -2083,20 +2092,24 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                 Consumer<CustomerCareWebMainProvider>(
                                   builder: (context, value, child) {
                                     final suppliers = value.getSupplierNames();
-                            
+
                                     print("Suppliers in UI: $suppliers");
-                            
+
                                     return KeyboardAutocompleteTextFieldNew(
                                       controller: log.currentSupplierController,
-                                      options: suppliers.isEmpty ? [] : suppliers,
+                                      options:
+                                          suppliers.isEmpty ? [] : suppliers,
                                       hint: "Select Supplier",
-                                      focusNode: _customerFormData.currentSupplierFocus,
-                                      nextFocusNode:
-                                      _customerFormData.currentSupplierFocus,
+                                      focusNode: _customerFormData
+                                          .currentSupplierFocus,
+                                      nextFocusNode: _customerFormData
+                                          .currentSupplierFocus,
                                       onOptionSelected: (String selection) {
-                                        log.currentSupplierController.text = selection;
+                                        log.currentSupplierController.text =
+                                            selection;
                                         FocusScope.of(context).requestFocus(
-                                          _customerFormData.currentSupplierFocus,
+                                          _customerFormData
+                                              .currentSupplierFocus,
                                         );
                                       },
                                     );
@@ -2188,8 +2201,6 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                       //
                       //   ],
                       // ),
-
-
 
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2415,58 +2426,71 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Text(
-                                      "Delivery Date",
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                        color: Color(0xFF9B9B9B),
-                                      ),
+                                    Text_Widget(
+                                      text: "Delivery Date",
+                                      fontSize: font14,
+                                      fontweight: wt400,
+                                      color: const Color(0xfff545454),
                                     ),
                                     const SizedBox(height: 8),
                                     InkWell(
                                       onTap: () async {
-                                        final pickedDate = await showDatePicker(
+                                        DateTime? pickedDate = await showDatePicker(
                                           context: context,
-                                          initialDate: log
-                                              .selectedDeliveryDate, // Use provider value
-                                          firstDate: DateTime.now().subtract(
-                                              const Duration(days: 30)),
-                                          lastDate: DateTime.now()
-                                              .add(const Duration(days: 365)),
+                                          initialDate: DateTime.now(),
+                                          firstDate: DateTime.now(),
+                                          lastDate: DateTime(2101),
                                         );
                                         if (pickedDate != null) {
-                                          log.setDeliveryDate(
-                                              pickedDate); // Use provider method
+                                          log.updateDate(pickedDate);
                                         }
                                       },
                                       child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 16, vertical: 12),
+                                        width: width / 3.5,
+                                        height: 45,
+                                        padding: const EdgeInsets.symmetric(vertical: 13),
                                         decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius:
-                                              BorderRadius.circular(12),
-                                          border: Border.all(
-                                              color: const Color(0xFFEEEEEE)),
+                                          color: const Color(0xffF4F4F4),
+                                          borderRadius: BorderRadius.circular(12),
                                         ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Text(
-                                              "${log.selectedDeliveryDate.day}-${log.selectedDeliveryDate.month}-${log.selectedDeliveryDate.year}", // Use provider value
-                                              style: const TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w400,
+                                        child: Padding(
+                                          padding:
+                                              const EdgeInsets.symmetric(horizontal: 10),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                log.selectedDate != null
+                                                    ? "${log.selectedDate!.day}/${log.selectedDate!.month}/${log.selectedDate!.year}"
+                                                    : "Select",
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w500,
+                                                  color: Colors.black,
+                                                ),
                                               ),
-                                            ),
-                                            const Icon(
-                                              Icons.calendar_month,
-                                              color: Color(0xFF3F9DD1),
-                                              size: 18,
-                                            ),
-                                          ],
+                                              GestureDetector(
+                                                onTap: () async {
+                                                  DateTime? pickedDate =
+                                                      await showDatePicker(
+                                                    context: context,
+                                                    initialDate: DateTime.now(),
+                                                    firstDate: DateTime.now(),
+                                                    lastDate: DateTime(2101),
+                                                  );
+                                                  if (pickedDate != null) {
+                                                    log.updateDate(pickedDate);
+                                                  }
+                                                },
+                                                child: const Icon(
+                                                  Icons.calendar_month,
+                                                  color: Colors.black,
+                                                  size: 18,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -3502,6 +3526,24 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                                 2,
                                                         text: 'Submit',
                                                         onPressed: () async {
+                                                           final ccProvider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+                                                           final jobRoleError = ccProvider.validateJobAssignment(
+                                                               rolesList: ccProvider.jobRollsList,
+                                                               selectedAgents: ccProvider.selectedAgents,
+                                                               selectedExecutive: ccProvider.selectedExecutive,
+                                                               selectedRouteId: ccProvider.selectedPhoneOrderRouteId,
+                                                           );
+                                                           if (jobRoleError != null) {
+                                                             ScaffoldMessenger.of(context).showSnackBar(
+                                                               SnackBar(
+                                                                 content: Text(jobRoleError),
+                                                                 backgroundColor: Colors.red,
+                                                                 duration: const Duration(seconds: 2),
+                                                               ),
+                                                             );
+                                                             return;
+                                                           }
+
                                                           print(value100
                                                               .selectedCustomerID);
                                                           print(
@@ -3530,12 +3572,20 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                               log: log);
                                                           print(
                                                               "jkhkjkhkjwweewe validationResult = $validationResult mobileNumberController.text = ${log.mobileNumberController.text}");
-                                                          if (validationResult[
-                                                              'isValid']) {
-                                                            if (_formKey
-                                                                .currentState!
-                                                                .validate()) {
-                                                              log.addNewCustomerForCC(
+                                                          if (validationResult['isValid']) {
+                                                             if (log.selectedDate == null ||
+                                                                 log.selectedDate.toString().isEmpty) {
+                                                               ScaffoldMessenger.of(context).showSnackBar(
+                                                                 const SnackBar(
+                                                                   content: Text("Please select a date"),
+                                                                   backgroundColor: Colors.red,
+                                                                 ),
+                                                               );
+                                                               return;
+                                                             }
+                                                             log.setDeliveryDate(log.selectedDate!);
+                                                             if (_formKey.currentState!.validate()) {
+                                                               log.addNewCustomerForCC(
                                                                   context,
                                                                   value100
                                                                       .selectedCustomerID,
@@ -3754,6 +3804,89 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
     } else if (_customerFormData.customerNameFocus.hasFocus) {
       _customerFormData.customerTypeFocusNode.requestFocus();
     }
+  }
+
+  Widget buildDropdown({
+    required String label,
+    required List<String> options,
+    required String value,
+    required Function(String?) onChanged,
+    bool isRequired = false,
+  }) {
+    final validatedValue =
+        options.isNotEmpty && options.contains(value) ? value : null;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 4),
+            child: Row(
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF545454),
+                  ),
+                ),
+                if (isRequired)
+                  const Text(
+                    ' *',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.red,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.04),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: validatedValue,
+                isExpanded: true,
+                hint: Text(
+                  'Select $label',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey,
+                  ),
+                ),
+                icon: const Icon(Icons.keyboard_arrow_down),
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Colors.black,
+                ),
+                items: options.map((String option) {
+                  return DropdownMenuItem<String>(
+                    value: option,
+                    child: Text(option),
+                  );
+                }).toList(),
+                onChanged: onChanged,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -4088,39 +4221,47 @@ class MobileNumberForm extends StatelessWidget {
         Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     return Consumer<MobileNumberProvider>(
       builder: (context, provider, _) {
+        final isPrimaryVal = provider.mobileController.text.trim() ==
+            (provider.mobileNumbers.isNotEmpty
+                ? provider.mobileNumbers[0]
+                : "");
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             buildFormField(context,
                 controller: provider.mobileController,
-                // label: 'Primary Mobile Number',
-                label:
-                    !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty
-                        ? 'Primary Mobile Number'
-                        : getMobileLabelText(provider.mobileNumbers.length),
-                hint:
-                    !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty
-                        ? 'Enter mobile number'
-                        : getMobileHintText(provider.mobileNumbers.length),
+                label: isPrimaryVal
+                    ? 'Primary Mobile Number'
+                    : getMobileLabelText(provider.mobileNumbers.length),
+                hint: isPrimaryVal
+                    ? 'Enter mobile number'
+                    : getMobileHintText(provider.mobileNumbers.length),
                 focusNode: _mobileFocus,
                 isRequired: true, onAddPressed: () {
               String number = provider.mobileController.text.trim();
               provider.addMobileNumber(number);
               provider.mobileController.clear();
               _updateCallback(context);
-            }, onChanged: (value) {
-              // if (controller.text.isNotEmpty) {
-              //   context.read<MobileNumberProvider>().unselectWhatsAppIndex(0); // force clear if needed
-              // }
-              if (provider.mobileController.text.isNotEmpty &&
-                  provider.mobileController.text.length <= 13) {
-                print("kdcmicunviunuen ${provider.mobileController.text}");
-                context
-                    .read<CustomerCareWebMainProvider>()
-                    .mobileNumberController
-                    .text = provider.mobileController.text;
-                provider.addMobileNumberOnlyOne(provider.mobileController.text);
+            }, onChanged: (val) {
+              context
+                  .read<CustomerCareWebMainProvider>()
+                  .mobileNumberController
+                  .text = val;
+
+              if (provider.mobileNumbers.length <= 1) {
+                if (val.trim().isNotEmpty) {
+                  if (provider.mobileNumbers.isEmpty) {
+                    provider.addMobileNumberOnlyOne(val.trim());
+                  } else {
+                    provider.changeMobileNumber('0', val.trim());
+                  }
+                } else {
+                  if (provider.mobileNumbers.isNotEmpty) {
+                    provider.removeMobileNumber(0);
+                  }
+                }
               }
+              _updateCallback(context);
             }),
             const SizedBox(height: 16),
           ],
@@ -4319,6 +4460,11 @@ class mobileNumber extends StatelessWidget {
     final int currentIndex = int.tryParse(index) ?? -1;
     // bool? selectedValue;
     return Consumer<MobileNumberProvider>(builder: (context, provider, _) {
+      if (index == '0' &&
+          provider.mobileController.text.trim().isNotEmpty &&
+          provider.mobile1Controller.text.trim() == provider.mobileController.text.trim()) {
+        return const SizedBox.shrink();
+      }
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -4453,13 +4599,13 @@ Map<String, dynamic> validateForm({
   if (mobileNumbers.isEmpty) {
     validationResult['isValid'] = false;
     validationResult['errors']['mobileNumber'] =
-    'At least one mobile number is required';
+        'At least one mobile number is required';
   } else {
     for (String number in mobileNumbers) {
       if (!digitOnly.hasMatch(number)) {
         validationResult['isValid'] = false;
         validationResult['errors']['mobileNumber'] =
-        'Mobile number should contain only digits';
+            'Mobile number should contain only digits';
         break;
       }
     }
@@ -4487,26 +4633,22 @@ Map<String, dynamic> validateForm({
   if (whatsappNumbers.isEmpty) {
     validationResult['isValid'] = false;
     validationResult['errors']['whatsappNumber'] =
-    'Exactly one WhatsApp number is required';
+        'Exactly one WhatsApp number is required';
   } else {
     String number = whatsappNumbers[0];
 
-
-
-    if (number.length >13 ) {
+    if (number.length > 13) {
       // validationResult['isValid'] = false;
       // validationResult['errors']['whatsappNumber'] =
       //     'WhatsApp number must be a valid 10-digit number';
       validationResult['isValid'] = false;
       validationResult['errors']['whatsappNumber'] =
-      'WhatsApp number cannot exceed 13 digits';
+          'WhatsApp number cannot exceed 13 digits';
     }
   }
 
-
   return validationResult;
 }
-
 
 Widget buildDeliveryDayDropdown(
     BuildContext context, TextEditingController serviceDayController) {

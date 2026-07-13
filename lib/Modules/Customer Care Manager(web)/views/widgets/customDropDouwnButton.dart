@@ -19,6 +19,7 @@ class DropdownButtonExample extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final String currentValue = getValidDropdownValue(options, initialValue, options.isNotEmpty ? options.first : '');
     return Container(
       decoration: BoxDecoration(
         color: whiteFFFF,
@@ -28,7 +29,7 @@ class DropdownButtonExample extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: DropdownButton<String>(
         dropdownColor: whiteFFFF,
-        value: initialValue,
+        value: currentValue,
         onChanged: (String? value) {
           if (value != null && onChanged != null) {
             onChanged!(value);
@@ -42,7 +43,7 @@ class DropdownButtonExample extends StatelessWidget {
           return options.map((String value) {
             return Align(
               alignment: Alignment.centerLeft,
-              child: Text(initialValue),
+              child: Text(currentValue),
             );
           }).toList();
         },
@@ -70,6 +71,7 @@ class DropdownButtonExampleNew extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final String currentValue = getValidDropdownValue(options, initialValue, options.isNotEmpty ? options.first : '');
     return Container(
       decoration: BoxDecoration(
         color: whiteFFFF,
@@ -79,7 +81,7 @@ class DropdownButtonExampleNew extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: DropdownButton<String>(
         dropdownColor: whiteFFFF,
-        value: initialValue,
+        value: currentValue,
         onChanged: (String? value) {
           if (value != null && onChanged != null) {
             onChanged!(value);
@@ -93,7 +95,7 @@ class DropdownButtonExampleNew extends StatelessWidget {
           return options.map((String value) {
             return Align(
               alignment: Alignment.centerLeft,
-              child: Text(getDisplayProductName(value))
+              child: Text(getDisplayProductName(currentValue))
             );
           }).toList();
         },

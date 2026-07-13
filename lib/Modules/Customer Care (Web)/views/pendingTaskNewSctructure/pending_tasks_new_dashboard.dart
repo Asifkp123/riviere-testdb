@@ -140,8 +140,7 @@ class PendingTasksScreen extends StatelessWidget {
                               ),
                             )
                           : const Expanded(
-                              child: PendingTaskCallTypeDescription()),
-                    ],
+                              child: PendingTaskCallTypeDescription())],
                   ),
                 );
               },
@@ -278,19 +277,19 @@ class LeftSidebar extends StatelessWidget {
                       );
                     }),
 
-                    Consumer<PendingTasksProvider>(
-                        builder: (context, pendingTasksProvider, child) {
-                      return _buildMenuItem(
-                        icon: "assets/icons/pendingTaskSupport.png",
-                        title: 'Assigned to Call Centre',
-                        count: 0,
-                        // pendingTasksProvider.totalAssignToCallCenterCount,
-                        isSelected: provider.selectedCategory ==
-                            'Assigned to Call Centre',
-                        // onTap: () async => await provider.selectCategory('Assigned to Call Centre', context),
-                        onTap: () => {},
-                      );
-                    }),
+                    // Consumer<PendingTasksProvider>(
+                    //     builder: (context, pendingTasksProvider, child) {
+                    //   return _buildMenuItem(
+                    //     icon: "assets/icons/pendingTaskSupport.png",
+                    //     title: 'Assigned to Call Centre',
+                    //     count: 0,
+                    //     // pendingTasksProvider.totalAssignToCallCenterCount,
+                    //     isSelected: provider.selectedCategory ==
+                    //         'Assigned to Call Centre',
+                    //     // onTap: () async => await provider.selectCategory('Assigned to Call Centre', context),
+                    //     onTap: () => {},
+                    //   );
+                    // }),
                     const Divider(height: 2),
 
                     Selector2<PendingTasksProvider, PendingTaskProviderNew,
@@ -414,6 +413,25 @@ class LeftSidebar extends StatelessWidget {
                         isSelected: provider.selectedCategory == 'New Customer',
                         onTap: ()  =>  provider.selectCategory(
                             'New Customer', context),
+                        onTapExtra: () {
+                          final carePro =
+                              context.read<CustomerCareWebMainProvider>();
+                          carePro.clearActivityController();
+                          carePro.resetAndFetchActivities(
+                              carePro.selectedCategory);
+                        },
+                      );
+                    }),
+                    Consumer<PendingTasksProvider>(
+                        builder: (context, pendingTasksProvider, child) {
+                      return _buildMenuItem(
+                        icon: "assets/icons/newCustomerBlkColor.png",
+                        title: 'Existing Customer',
+                        count: pendingTasksProvider
+                            .getCountForCallType('EXISTING CUSTOMER'),
+                        isSelected: provider.selectedCategory == 'Existing Customer',
+                        onTap: ()  =>  provider.selectCategory(
+                            'Existing Customer', context),
                         onTapExtra: () {
                           final carePro =
                               context.read<CustomerCareWebMainProvider>();
@@ -1938,6 +1956,16 @@ class StatusSummaryBar extends StatelessWidget {
               provider.newCustomer_PendingCount,
         };
 
+      case 'Existing Customer':
+        return {
+          'completed': provider.existingCustomer_ActiveCount,
+          'attending': provider.existingCustomer_AttendingCount,
+          'pending': provider.existingCustomer_PendingCount,
+          'total': provider.existingCustomer_ActiveCount +
+              provider.existingCustomer_AttendingCount +
+              provider.existingCustomer_PendingCount,
+        };
+
       case 'New Connection':
         return {
           'completed': 0, // No completed count available
@@ -1989,6 +2017,7 @@ class StatusSummaryBar extends StatelessWidget {
           'total': (provider.ticketRaised_ResolvedCount +
                   provider.callBack_ResolvedCount +
                   provider.newCustomer_ActiveCount +
+                  provider.existingCustomer_ActiveCount +
                   provider.locationShifted_VerifiedCount +
                   provider.serviceRequest_ResolvedCount) +
               provider.otherCall_CompletedCount +
@@ -1997,6 +2026,7 @@ class StatusSummaryBar extends StatelessWidget {
                   provider.phoneOrders_AttendingCount +
                   provider.locationShifted_AttentingCount +
                   provider.newCustomer_AttendingCount +
+                  provider.existingCustomer_AttendingCount +
                   provider.serviceRequest_AttendingCount +
                   provider.otherCall_AttentingCount +
                   provider.returnProduct_AttentingCount +
@@ -2006,6 +2036,7 @@ class StatusSummaryBar extends StatelessWidget {
                   provider.phoneOrders_PendingCount +
                   provider.locationShifted_PendingCount +
                   provider.newCustomer_PendingCount +
+                  provider.existingCustomer_PendingCount +
                   provider.serviceRequest_PendingCount +
                   provider.otherCall_PendingCount +
                   provider.returnProduct_PendingCount +
@@ -2014,6 +2045,7 @@ class StatusSummaryBar extends StatelessWidget {
           'completed': provider.ticketRaised_ResolvedCount +
               provider.callBack_ResolvedCount +
               provider.newCustomer_ActiveCount +
+              provider.existingCustomer_ActiveCount +
               provider.locationShifted_VerifiedCount +
               provider.serviceRequest_ResolvedCount +
               provider.otherCall_CompletedCount,
@@ -2023,6 +2055,7 @@ class StatusSummaryBar extends StatelessWidget {
               provider.phoneOrders_AttendingCount +
               provider.locationShifted_AttentingCount +
               provider.newCustomer_AttendingCount +
+              provider.existingCustomer_AttendingCount +
               provider.serviceRequest_AttendingCount +
               provider.otherCall_AttentingCount +
               provider.returnProduct_AttentingCount +
@@ -2032,6 +2065,7 @@ class StatusSummaryBar extends StatelessWidget {
               provider.phoneOrders_PendingCount +
               provider.locationShifted_PendingCount +
               provider.newCustomer_PendingCount +
+              provider.existingCustomer_PendingCount +
               provider.serviceRequest_PendingCount +
               provider.otherCall_PendingCount +
               provider.returnProduct_PendingCount +
@@ -2132,6 +2166,7 @@ class TasksListPanel extends StatelessWidget {
                     }
                   }
 
+
                   return Consumer<PendingTaskProviderNew>(
                       builder: (context, taskProvider, child) {
                     return InkWell(
@@ -2204,19 +2239,7 @@ class TasksListPanel extends StatelessWidget {
                                       fontSize: 15,
                                     ),
                                   ),
-                                  const SizedBox(height: 8),
-                                  Wrap(
-                                    spacing: 16,
-                                    runSpacing: 4,
-                                    children: [
-                                      // _buildInfoField(Icons.receipt_long_outlined, "Order No", task.orderNumber),
-                                      _buildInfoField(Icons.alt_route, "Route", routeStr),
-                                      _buildInfoField(Icons.location_on_outlined, "Location", locationStr),
-                                      _buildInfoField(Icons.apartment, "Building", buildingStr),
-                                      _buildInfoField(Icons.layers_outlined, "Floor", task.customerFloorNo),
-                                      _buildInfoField(Icons.meeting_room_outlined, "Room", task.customerRoomNo),
-                                    ],
-                                  ),
+
                                   const SizedBox(height: 8),
 
                                   LayoutBuilder(
@@ -2232,10 +2255,21 @@ class TasksListPanel extends StatelessWidget {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
+                                          Text(
+                                            "#${task.sl}",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.grey[600],
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 5),
+                                           Icon(Icons.inventory_2_outlined,size: 13,color: Colors.grey[600],),
+                                          const SizedBox(width:5),
                                           SizedBox(
                                             width: idWidth,
                                             child: Text(
-                                              "#${task.sl}",
+                                              "${task.orderNumber}",
                                               style: GoogleFonts.poppins(
                                                 color: Colors.grey[600],
                                                 fontWeight: FontWeight.w500,
@@ -2264,13 +2298,15 @@ class TasksListPanel extends StatelessWidget {
                                                 BlendMode.srcIn,
                                               ),
                                               child: SizedBox(
-                                                width: 21,
-                                                height: 21,
+                                                // width: 21,
+                                                // height: 21,
                                                 child: Image.asset(
                                                   taskProvider.getDisplayCallTypeIcons(task.callType),
+                                                  width: 16,
+                                                  height: 16,
+                                                  color: Colors.grey[600],
                                                   // width: 24,
                                                   // height: 24,
-                                                  fit: BoxFit.fill,
                                                   errorBuilder: (context, error, stackTrace) {
                                                     // Fallback to text if image fails to load
                                                     return SizedBox(
@@ -2364,6 +2400,19 @@ class TasksListPanel extends StatelessWidget {
                                         ],
                                       );
                                     },
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Wrap(
+                                    spacing: 16,
+                                    runSpacing: 4,
+                                    children: [
+                                      // _buildInfoField(Icons.receipt_long_outlined, "Order No", task.orderNumber),
+                                      _buildInfoField(Icons.alt_route, "Route", routeStr),
+                                      _buildInfoField(Icons.location_on_outlined, "Location", locationStr),
+                                      _buildInfoField(Icons.apartment, "Building", buildingStr),
+                                      _buildInfoField(Icons.layers_outlined, "Floor", task.customerFloorNo),
+                                      _buildInfoField(Icons.meeting_room_outlined, "Room", task.customerRoomNo),
+                                    ],
                                   ),
                                 ],
                               ),

@@ -13,6 +13,7 @@ import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
+import '../PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 import 'editPendingTasks.dart';
 import 'loadMoreForPendingTask.dart';
 
@@ -379,6 +380,28 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                                                       ),
                                                     ),
                                                     SizedBox(
+                                                      width: width / 9,
+                                                      child: Text(
+                                                        "Accepted Date",
+                                                        style: GoogleFonts.poppins(
+                                                          color: Colors.black,
+                                                          fontWeight: FontWeight.w500,
+                                                          fontSize: width / 120,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                     SizedBox(
+                                                       width: width / 9,
+                                                       child: Text(
+                                                         "Accepted Date",
+                                                         style: GoogleFonts.poppins(
+                                                           color: Colors.black,
+                                                           fontWeight: FontWeight.w500,
+                                                           fontSize: width / 120,
+                                                         ),
+                                                       ),
+                                                     ),
+                                                    SizedBox(
                                                       width: width / 8.5,
                                                       child: Row(
                                                         mainAxisAlignment:
@@ -532,26 +555,27 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                                                     return SizedBox(
                                                       child: Table(
                                                         columnWidths: {
-                                                          0: FixedColumnWidth(width / 19),
-                                                          1: FixedColumnWidth(width / 8),
-                                                          2: FixedColumnWidth(width / 9),
-                                                          3: FixedColumnWidth(width / 9),
-                                                          4: FixedColumnWidth(width / 7),
-                                                          5: FixedColumnWidth(width / 10),
-                                                          6: FixedColumnWidth(width / 9),
-                                                          7: FixedColumnWidth(width / 9),
-                                                          8: FixedColumnWidth(width / 9.5),
-                                                          9: FixedColumnWidth(width / 9.5),
-                                                          10: FixedColumnWidth(width / 9),
-                                                          11: FixedColumnWidth(width / 8),
-                                                          12: FixedColumnWidth(width / 9),
-                                                          13: FixedColumnWidth(width / 7),
-                                                          14: FixedColumnWidth(width / 9),
-                                                          15: FixedColumnWidth(width / 8.5),
-                                                          16: FixedColumnWidth(width / 9),
-                                                          17: FixedColumnWidth(width / 10),
-                                                          18: FixedColumnWidth(width / 10),
-                                                          19: FixedColumnWidth(width / 10),
+                                                           0: FixedColumnWidth(width / 19),
+                                                           1: FixedColumnWidth(width / 8),
+                                                           2: FixedColumnWidth(width / 9),
+                                                           3: FixedColumnWidth(width / 9),
+                                                           4: FixedColumnWidth(width / 7),
+                                                           5: FixedColumnWidth(width / 10),
+                                                           6: FixedColumnWidth(width / 9),
+                                                           7: FixedColumnWidth(width / 9),
+                                                           8: FixedColumnWidth(width / 9.5),
+                                                           9: FixedColumnWidth(width / 9.5),
+                                                           10: FixedColumnWidth(width / 9),
+                                                           11: FixedColumnWidth(width / 8),
+                                                           12: FixedColumnWidth(width / 9),
+                                                           13: FixedColumnWidth(width / 7),
+                                                           14: FixedColumnWidth(width / 9),
+                                                           15: FixedColumnWidth(width / 9), // Accepted Date
+                                                           17: FixedColumnWidth(width / 8.5),
+                                                           18: FixedColumnWidth(width / 9),
+                                                           19: FixedColumnWidth(width / 10),
+                                                           20: FixedColumnWidth(width / 10),
+                                                           20: FixedColumnWidth(width / 10),
                                                           // 20: FixedColumnWidth(width / 10),
                                                         },
                                                         children: List.generate(
@@ -622,6 +646,7 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                                                                       activity.deliveryDate,
                                                                       width,
                                                                       height),
+                                                                   tableCellText(activity.acknowledgedAt, width, height),
                                                                   tableCellText(
                                                                       activity.fiveGallon,
                                                                       width,
@@ -666,26 +691,32 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                                                                   // ),
 
 
-                                                                    TableCell(
-                                                                      child: InkWell( onTap: () async {
-                                                                        await val.fetchDataForEdit(context,activity.id);
-                                                                        // await val.fetchFiveGallonBottlePrice(val.regionName);
-                                                                        print("${activity.id} trestttttttttt ${val.bottlePriceController.text}  ${val.weeklyConsumptionController.text}   ${val.regionName}");
-                                                                        val.fetchRoutes(context,val.regionName);
+                                                                      TableCell(
+                                                                        child: InkWell( onTap: () async {
+                                                                          showLoaderDialog(context);
+                                                                          try {
+                                                                            await val.fetchDataForEdit(context,activity.id);
+                                                                            // await val.fetchFiveGallonBottlePrice(val.regionName);
+                                                                            print("${activity.id} trestttttttttt ${val.bottlePriceController.text}  ${val.weeklyConsumptionController.text}   ${val.regionName}");
+                                                                            await val.fetchRoutes(context,val.regionName);
+                                                                            await val.fetchBottlePriceCalculation(val.weeklyConsumptionController.text);
+                                                                          } catch (e) {
+                                                                            print("Error loading data: $e");
+                                                                          } finally {
+                                                                            hideLoader(context);
+                                                                          }
 
-                                                                        val.fetchBottlePriceCalculation(val.weeklyConsumptionController.text);
 
-
-                                                                        Navigator.push(
-                                                                          context,
-                                                                          MaterialPageRoute(
-                                                                            builder: (context) =>  CustomerFormScreen(id: activity.id,from: "New",isEditing: true,
-                                                                                existingMobileNumbers: val.fetchedMobileNumbers,
-                                                                                existingWhatsAppIndexes: {}, // First mobile number is WhatsApp
-                                                                                existingManualWhatsApp:val.fetchedWhatsAppNumbers),
-                                                                          ),
-                                                                        );
-                                                                      },
+                                                                          Navigator.push(
+                                                                            context,
+                                                                            MaterialPageRoute(
+                                                                              builder: (context) =>  CustomerFormScreen(id: activity.id,from: "New",isEditing: true,
+                                                                                  existingMobileNumbers: val.fetchedMobileNumbers,
+                                                                                  existingWhatsAppIndexes: {}, // First mobile number is WhatsApp
+                                                                                  existingManualWhatsApp:val.fetchedWhatsAppNumbers),
+                                                                            ),
+                                                                          );
+                                                                        },
                                                                         child: Container(
                                                                           alignment: Alignment.centerLeft,
                                                                           height: height / 15,

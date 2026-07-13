@@ -808,7 +808,7 @@ class LostServiceAgreementScreen extends StatelessWidget {
       "Product",
       "Lost",
       'Agreement Type',
-      "SalesMan",
+      "Staff",
       "Sale Type",
       "Penalty Amount",
 

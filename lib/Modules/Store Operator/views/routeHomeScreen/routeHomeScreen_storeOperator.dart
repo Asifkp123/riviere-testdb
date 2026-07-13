@@ -585,12 +585,32 @@ class routeHomeScreen_storeOperator extends StatefulWidget {
   State<routeHomeScreen_storeOperator> createState() => _routeHomeScreen_storeOperatorState();
 }
 
-class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOperator> {
+class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOperator>
+    with SingleTickerProviderStateMixin {
   bool _isAppInitiatedChange = false;
+  late TabController _tabController;
 
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+
+    // Add listener to keep provider in sync when user manually taps a tab
+    _tabController.addListener(() {
+      if (!_tabController.indexIsChanging && mounted) {
+        Provider.of<StoreOperator_provider>(context, listen: false)
+            .updateTabIndex(_tabController.index);
+      }
+    });
+
+    // After the first frame, jump to the tab index stored in the provider
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        final storePro = Provider.of<StoreOperator_provider>(context, listen: false);
+        _tabController.animateTo(storePro.selectedTabIndex, duration: Duration.zero);
+      }
+    });
+
     _startDateMonitoring();
   }
   void _startDateMonitoring() {
@@ -1003,88 +1023,78 @@ class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOpe
 
   @override
   void dispose() {
+    _tabController.dispose();
     NativeDateMonitor.stopMonitoring();
     super.dispose();
   }
   @override
   Widget build(BuildContext context) {
     final value = Provider.of<DbProviderForStoreOperator>(context);
-    final storePro = Provider.of<StoreOperator_provider>(context);
     var width = MediaQuery.of(context).size.width;
-    return DefaultTabController(
-        length: 2,
-        initialIndex: storePro.selectedTabIndex,
-        child: Scaffold(
-          backgroundColor: whiteF7F7,
-          appBar: PreferredSize(
-            preferredSize: const Size.fromHeight(200),
-            child: Container(
-              color: Colors.white,
-              width: double.infinity,
-              child: Consumer2<StoreOperator_provider,DbProviderForStoreOperator>(
-                builder: (context, tabProvider,provider, child) {
-                  return TabBar(
-                    onTap: (index) {
-                      tabProvider.updateTabIndex(index);
-
-                      },
-                    indicatorColor: blue8ED0,
-                    indicatorWeight: 4.0,
-                    indicatorSize: TabBarIndicatorSize.tab,
-                    labelColor: black1111,
-                    unselectedLabelColor: Colors.grey,
-                    labelStyle: TextStyle(fontSize: font18, fontWeight: wt500),
-                    unselectedLabelStyle:
-                        TextStyle(fontSize: font18, fontWeight: wt500),
-                    dividerColor: Colors.transparent,
-                    isScrollable: false,
-                    tabs: const [
-                      Tab(text: 'Route '),
-                      Tab(text: 'Sales Executive'),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ),
-          body: Column(
-            children: [
-              sizedBoxHT10,
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Consumer<AuthProviderForStoreOperator>(
-                    builder: (context, driver, child) {
-                      return buildWorkingDatePicker(driver);
-                    }
-                ),
-              ),
-
-              // Expanded TabBarView
-              Expanded(
-                child: TabBarView(
-                  children: [
-                    RouteListWidget(
-                      addedById: widget.addedById,
-                      addedByName: widget.addedByName,
-                      addedByPhone: widget.addedByPhone,
-                      currentStaffDetails: value.currentStaffDetails,
-                      regionId: widget.regionId,
-                      region: widget.region??'',
-                    ),
-                    SalesExecutiveList(
-                      addedByName: widget.addedByName,
-                      addedById: widget.addedById,
-                      addedByPhone: widget.addedByPhone,
-                      regionId: widget.regionId,
-                      region: widget.region??'',
-                    ),
-                  ],
-                ),
-              ),
+    return Scaffold(
+      backgroundColor: whiteF7F7,
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(200),
+        child: Container(
+          color: Colors.white,
+          width: double.infinity,
+          child: TabBar(
+            controller: _tabController,
+            indicatorColor: blue8ED0,
+            indicatorWeight: 4.0,
+            indicatorSize: TabBarIndicatorSize.tab,
+            labelColor: black1111,
+            unselectedLabelColor: Colors.grey,
+            labelStyle: TextStyle(fontSize: font18, fontWeight: wt500),
+            unselectedLabelStyle:
+                TextStyle(fontSize: font18, fontWeight: wt500),
+            dividerColor: Colors.transparent,
+            isScrollable: false,
+            tabs: const [
+              Tab(text: 'Route '),
+              Tab(text: 'Sales Executive'),
             ],
           ),
         ),
-        );
+      ),
+      body: Column(
+        children: [
+          sizedBoxHT10,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Consumer<AuthProviderForStoreOperator>(
+                builder: (context, driver, child) {
+                  return buildWorkingDatePicker(driver);
+                }
+            ),
+          ),
+
+          // Expanded TabBarView
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                RouteListWidget(
+                  addedById: widget.addedById,
+                  addedByName: widget.addedByName,
+                  addedByPhone: widget.addedByPhone,
+                  currentStaffDetails: value.currentStaffDetails,
+                  regionId: widget.regionId,
+                  region: widget.region??'',
+                ),
+                SalesExecutiveList(
+                  addedByName: widget.addedByName,
+                  addedById: widget.addedById,
+                  addedByPhone: widget.addedByPhone,
+                  regionId: widget.regionId,
+                  region: widget.region??'',
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
 
   }
 }
@@ -1144,15 +1154,21 @@ class _RouteListWidgetState extends State<RouteListWidget> {
   String selectedStatus = 'All';
 
   void filterRoutesByStatus(String status) {
+    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
     if (status == 'All') {
       filteredRoutesNotifier.value = List.from(allRoutes);
-    } else {
+    } else if (status == 'Closed') {
       List<RouteModel> filteredRoutes = allRoutes.where((route) {
-        String routeStatus = routeStatusMap[route.routeNo] ?? '';
-        bool matches = routeStatus == status;
-        return matches;
+        int pCount = provider.routePendingCount[route.routeId] ?? 0;
+        int cCount = provider.routeClosedCount[route.routeId] ?? 0;
+        return pCount == 0 && cCount > 0;
       }).toList();
-
+      filteredRoutesNotifier.value = List.from(filteredRoutes);
+    } else if (status == 'Pending') {
+      List<RouteModel> filteredRoutes = allRoutes.where((route) {
+        int pCount = provider.routePendingCount[route.routeId] ?? 0;
+        return pCount > 0;
+      }).toList();
       filteredRoutesNotifier.value = List.from(filteredRoutes);
     }
   }
@@ -1345,12 +1361,23 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                           SizedBox(height: 10),
                       Consumer<DbProviderForStoreOperator>(
                         builder: (context, provider, child) {
+                          int closedRoutesCount = 0;
+                          int pendingRoutesCount = 0;
+                          for (var route in allRoutes) {
+                            int pCount = provider.routePendingCount[route.routeId] ?? 0;
+                            int cCount = provider.routeClosedCount[route.routeId] ?? 0;
+                            if (pCount > 0) {
+                              pendingRoutesCount++;
+                            } else if (cCount > 0) {
+                              closedRoutesCount++;
+                            }
+                          }
                           return Row(
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
                               _buildStatusContainer(
                                 context,
-                                value: filteredRoutesNotifier.value.length,
+                                value: allRoutes.length,
                                 label: "Total Routes",
                                 colors: [
                                   Color.fromARGB(255, 5, 150, 253),
@@ -1364,7 +1391,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
 
                               _buildStatusContainer(
                                 context,
-                                value: provider.routeClosedTotal,
+                                value: closedRoutesCount,
                                 label: "Closed",
                                 colors: [
                                   Color.fromARGB(255, 0, 207, 117),
@@ -1378,7 +1405,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
 
                               _buildStatusContainer(
                                 context,
-                                value: provider.routePendingTotal, // ✅ FIXED
+                                value: pendingRoutesCount,
                                 label: "Pending",
                                 colors: [
                                   Color.fromARGB(255, 255, 0, 0),
@@ -1459,10 +1486,10 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                           int closedCount = provider.routeClosedCount[route.routeId] ?? 0;
 
                           String status = '';
-                          if (closedCount > 0) {
-                            status = provider.closedStatus;   // "Closed"
-                          } else if (pendingCount > 0) {
+                          if (pendingCount > 0) {
                             status = provider.pendingStatus;  // "Pending"
+                          } else if (closedCount > 0) {
+                            status = provider.closedStatus;   // "Closed"
                           }
                           if (status.isEmpty) status = "";
 
@@ -1472,8 +1499,6 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                           } else if (status == provider.pendingStatus) {
                             statusColor = Colors.red;
                           }
-
-
                           return Padding(
                             padding: EdgeInsets.only(bottom: 10),
                             child: InkWell(
@@ -1586,20 +1611,25 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
     _loadData();
   }
   void filterExecutivesByStatus(String status) {
-
+    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
     if (status == 'All') {
       filteredExecutivesNotifier.value = List.from(allExecutives);
       print('Showing all executives: ${allExecutives.length}');
-    } else {
-      List<StaffDetailsClass> filteredExecutives = allExecutives.where((executive) {
-        String executiveStatus = executiveStatusMap[executive.staffId] ?? '';
-        bool matches = executiveStatus == status;
-        print('Executive: ${executive.staffName}, Status: $executiveStatus, Matches: $matches');
-        return matches;
+    } else if (status == 'Closed') {
+      List<StaffDetailsClass> filtered = allExecutives.where((executive) {
+        int pCount = provider.executivePendingCount[executive.staffId] ?? 0;
+        int cCount = provider.executiveClosedCount[executive.staffId] ?? 0;
+        return pCount == 0 && cCount > 0;
       }).toList();
-
-      filteredExecutivesNotifier.value = List.from(filteredExecutives);
-      print('Filtered executives count: ${filteredExecutives.length}');
+      filteredExecutivesNotifier.value = List.from(filtered);
+      print('Filtered closed executives count: ${filtered.length}');
+    } else if (status == 'Pending') {
+      List<StaffDetailsClass> filtered = allExecutives.where((executive) {
+        int pCount = provider.executivePendingCount[executive.staffId] ?? 0;
+        return pCount > 0;
+      }).toList();
+      filteredExecutivesNotifier.value = List.from(filtered);
+      print('Filtered pending executives count: ${filtered.length}');
     }
 
     setState(() {
@@ -1719,11 +1749,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
         if (pro.selectedTabIndex == 1 && pro.execsearchController.text.isEmpty && selectedStatus == 'All') {
           filteredExecutivesNotifier.value = regionExecutives;
         }
-        Map<String, int> statusCounts = {
-          'Total': 0,
-          value.closedStatus: 0,
-          value.pendingStatus: 0
-        };
+
         return FutureBuilder<Map<String, int>>(
           future: value.getStatusCounts(isExecutiveView: true),
           builder: (context2222222, filteredExecutives) {
@@ -1780,6 +1806,17 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                           SizedBox(height: 10),
                       Consumer<DbProviderForStoreOperator>(
                         builder: (context, value, child) {
+                          int closedExecutivesCount = 0;
+                          int pendingExecutivesCount = 0;
+                          for (var executive in regionExecutives) {
+                            int pCount = value.executivePendingCount[executive.staffId] ?? 0;
+                            int cCount = value.executiveClosedCount[executive.staffId] ?? 0;
+                            if (pCount > 0) {
+                              pendingExecutivesCount++;
+                            } else if (cCount > 0) {
+                              closedExecutivesCount++;
+                            }
+                          }
                           return Row(
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
@@ -1787,7 +1824,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                               /// TOTAL EXECUTIVES
                               _buildStatusContainer(
                                 context,
-                                value: allExecutives.length,
+                                value: regionExecutives.length,
                                 label: "Total Executive",
                                 colors: [
                                   Color.fromARGB(255, 5, 150, 253),
@@ -1802,7 +1839,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                               /// CLOSED (EXECUTIVE-WISE)
                               _buildStatusContainer(
                                 context,
-                                value: value.executiveClosedTotal, // ✅ FIXED
+                                value: closedExecutivesCount,
                                 label: "Closed",
                                 colors: [
                                   Color.fromARGB(255, 0, 207, 117),
@@ -1817,7 +1854,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                               /// PENDING (EXECUTIVE-WISE)
                               _buildStatusContainer(
                                 context,
-                                value: value.executivePendingTotal,
+                                value: pendingExecutivesCount,
                                 label: "Pending",
                                 colors: [
                                   Color.fromARGB(255, 255, 0, 0),
@@ -1893,10 +1930,10 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                               final int pendingCount =
                                   provider.executivePendingCount[executive.staffId] ?? 0;
 
-                              String status = closedCount > 0
-                                  ? provider.closedStatus
-                                  : pendingCount > 0
+                              String status = pendingCount > 0
                                   ? provider.pendingStatus
+                                  : closedCount > 0
+                                  ? provider.closedStatus
                                   : '';
 
                               Color statusColor = status == "Approval Pending"

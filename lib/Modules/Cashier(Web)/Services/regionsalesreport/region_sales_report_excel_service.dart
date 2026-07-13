@@ -8,7 +8,9 @@ class RegionSalesReportExcelService {
     required List<String> couponHeaders,
     required List<String> couponBookHeaders,
     required List<String> focHeaders,
+    required List<String> productHeaders,
     required List<Map<String, dynamic>> dataRows,
+    required List<Map<String, dynamic>> executiveRows,
     required Map<String, double> columnTotals,
   }) async {
     try {
@@ -33,22 +35,22 @@ class RegionSalesReportExcelService {
 
       int colIndex = 0;
 
-      // ================= HEADER ROW 1 & 2 (Merged for some) =================
+      // ================= HEADER ROW 0, 1 & 2 =================
 
-      // SL NO
+      // SL NO (spans 3 rows: 0 to 2)
       sheet.merge(
           CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0),
-          CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
+          CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 2));
       var slCell = sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0));
       slCell.value = 'SL NO';
       slCell.cellStyle = headerStyle;
       colIndex++;
 
-      // ROUTE NUMBER
+      // ROUTE NUMBER (spans 3 rows: 0 to 2)
       sheet.merge(
           CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0),
-          CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
+          CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 2));
       var routeCell = sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0));
       routeCell.value = 'Route Number';
@@ -58,7 +60,7 @@ class RegionSalesReportExcelService {
       // ----------- 5 GALLON SALES -----------
       if (priceHeaders.isNotEmpty) {
         int start = colIndex;
-        int end = colIndex + priceHeaders.length - 1;
+        int end = colIndex + (priceHeaders.length * 2) - 1;
         sheet.merge(CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0),
             CellIndex.indexByColumnRow(columnIndex: end, rowIndex: 0));
         var fiveGalCell = sheet
@@ -67,18 +69,32 @@ class RegionSalesReportExcelService {
         fiveGalCell.cellStyle = headerStyle;
 
         for (var h in priceHeaders) {
+          sheet.merge(
+              CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1),
+              CellIndex.indexByColumnRow(columnIndex: colIndex + 1, rowIndex: 1));
           var cell = sheet.cell(
               CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
           cell.value = h;
           cell.cellStyle = subHeaderStyle;
-          colIndex++;
+
+          var qtyCell = sheet.cell(
+              CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 2));
+          qtyCell.value = 'QTY';
+          qtyCell.cellStyle = subHeaderStyle;
+
+          var amtCell = sheet.cell(
+              CellIndex.indexByColumnRow(columnIndex: colIndex + 1, rowIndex: 2));
+          amtCell.value = 'AMT';
+          amtCell.cellStyle = subHeaderStyle;
+
+          colIndex += 2;
         }
       }
 
       // ----------- SALES BY COUPON LEAVES -----------
       if (couponHeaders.isNotEmpty) {
         int start = colIndex;
-        int end = colIndex + couponHeaders.length - 1;
+        int end = colIndex + (couponHeaders.length * 2) - 1;
         sheet.merge(CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0),
             CellIndex.indexByColumnRow(columnIndex: end, rowIndex: 0));
         var couponCell = sheet
@@ -87,11 +103,25 @@ class RegionSalesReportExcelService {
         couponCell.cellStyle = headerStyle;
 
         for (var h in couponHeaders) {
+          sheet.merge(
+              CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1),
+              CellIndex.indexByColumnRow(columnIndex: colIndex + 1, rowIndex: 1));
           var cell = sheet.cell(
               CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
-          cell.value = h.isNotEmpty ? h[0].toUpperCase() : '';
+          cell.value = h;
           cell.cellStyle = subHeaderStyle;
-          colIndex++;
+
+          var qtyCell = sheet.cell(
+              CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 2));
+          qtyCell.value = 'QTY';
+          qtyCell.cellStyle = subHeaderStyle;
+
+          var amtCell = sheet.cell(
+              CellIndex.indexByColumnRow(columnIndex: colIndex + 1, rowIndex: 2));
+          amtCell.value = 'AMT';
+          amtCell.cellStyle = subHeaderStyle;
+
+          colIndex += 2;
         }
       }
 
@@ -111,6 +141,12 @@ class RegionSalesReportExcelService {
               CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
           cell.value = h;
           cell.cellStyle = subHeaderStyle;
+
+          var qtyCell = sheet.cell(
+              CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 2));
+          qtyCell.value = 'QTY';
+          qtyCell.cellStyle = subHeaderStyle;
+
           colIndex++;
         }
       }
@@ -118,7 +154,7 @@ class RegionSalesReportExcelService {
       // ----------- SALES BY COUPON BOOK -----------
       if (couponBookHeaders.isNotEmpty) {
         int start = colIndex;
-        int end = colIndex + couponBookHeaders.length - 1;
+        int end = colIndex + (couponBookHeaders.length * 2) - 1;
         sheet.merge(CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0),
             CellIndex.indexByColumnRow(columnIndex: end, rowIndex: 0));
         var cbCell = sheet
@@ -127,11 +163,25 @@ class RegionSalesReportExcelService {
         cbCell.cellStyle = headerStyle;
 
         for (var h in couponBookHeaders) {
+          sheet.merge(
+              CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1),
+              CellIndex.indexByColumnRow(columnIndex: colIndex + 1, rowIndex: 1));
           var cell = sheet.cell(
               CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
           cell.value = h;
           cell.cellStyle = subHeaderStyle;
-          colIndex++;
+
+          var qtyCell = sheet.cell(
+              CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 2));
+          qtyCell.value = 'QTY';
+          qtyCell.cellStyle = subHeaderStyle;
+
+          var amtCell = sheet.cell(
+              CellIndex.indexByColumnRow(columnIndex: colIndex + 1, rowIndex: 2));
+          amtCell.value = 'AMT';
+          amtCell.cellStyle = subHeaderStyle;
+
+          colIndex += 2;
         }
       }
 
@@ -140,21 +190,21 @@ class RegionSalesReportExcelService {
         int start = colIndex;
         int end = colIndex + 1; // QTY + AMNT
         sheet.merge(CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0),
-            CellIndex.indexByColumnRow(columnIndex: end, rowIndex: 0));
+            CellIndex.indexByColumnRow(columnIndex: end, rowIndex: 1));
         var depCell = sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0));
         depCell.value = 'BOTTLE DEPOSIT';
         depCell.cellStyle = headerStyle;
 
         var qtyCell = sheet.cell(
-            CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
+            CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 2));
         qtyCell.value = 'QTY';
         qtyCell.cellStyle = subHeaderStyle;
         colIndex++;
 
         var amntCell = sheet.cell(
-            CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
-        amntCell.value = 'AMNT';
+            CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 2));
+        amntCell.value = 'AMT';
         amntCell.cellStyle = subHeaderStyle;
         colIndex++;
       }
@@ -164,84 +214,60 @@ class RegionSalesReportExcelService {
         int start = colIndex;
         int end = colIndex + 1; // QTY + AMNT
         sheet.merge(CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0),
-            CellIndex.indexByColumnRow(columnIndex: end, rowIndex: 0));
+            CellIndex.indexByColumnRow(columnIndex: end, rowIndex: 1));
         var lossCell = sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0));
         lossCell.value = 'LOSS CHARGES';
         lossCell.cellStyle = headerStyle;
 
         var qtyCell = sheet.cell(
-            CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
+            CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 2));
         qtyCell.value = 'QTY';
         qtyCell.cellStyle = subHeaderStyle;
         colIndex++;
 
         var amntCell = sheet.cell(
-            CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
-        amntCell.value = 'AMNT';
+            CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 2));
+        amntCell.value = 'AMT';
         amntCell.cellStyle = subHeaderStyle;
         colIndex++;
       }
 
-      // ----------- COOLER SALE -----------
-      {
-        int start = colIndex;
-        int end = colIndex + 1; // QTY + AMNT
-        sheet.merge(CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0),
-            CellIndex.indexByColumnRow(columnIndex: end, rowIndex: 0));
-        var coolerCell = sheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0));
-        coolerCell.value = 'COOLER SALE';
-        coolerCell.cellStyle = headerStyle;
+      // ----------- PRODUCTS -----------
+      Set<int> spacerCols = {};
+      if (productHeaders.isNotEmpty) {
+        for (var p in productHeaders) {
+          int start = colIndex;
+          sheet.merge(
+              CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0),
+              CellIndex.indexByColumnRow(columnIndex: start + 1, rowIndex: 1));
+          var cell = sheet.cell(
+              CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0));
+          cell.value = p;
+          cell.cellStyle = headerStyle;
 
-        var qtyCell = sheet.cell(
-            CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
-        qtyCell.value = 'QTY';
-        qtyCell.cellStyle = subHeaderStyle;
-        colIndex++;
+          var qtyCell = sheet.cell(
+              CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 2));
+          qtyCell.value = 'QTY';
+          qtyCell.cellStyle = subHeaderStyle;
+          colIndex++;
 
-        var amntCell = sheet.cell(
-            CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
-        amntCell.value = 'AMNT';
-        amntCell.cellStyle = subHeaderStyle;
-        colIndex++;
+          var amntCell = sheet.cell(
+              CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 2));
+          amntCell.value = 'AMT';
+          amntCell.cellStyle = subHeaderStyle;
+          colIndex++;
+
+          // Add spacer column after each product column pair
+          spacerCols.add(colIndex);
+          colIndex++;
+        }
       }
-
-      // ----------- OTHER COLUMNS (Single) -----------
-      // PUMP
-      sheet.merge(
-          CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0),
-          CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
-      var pumpCell = sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0));
-      pumpCell.value = 'PUMP';
-      pumpCell.cellStyle = headerStyle;
-      colIndex++;
-
-      // DISPENSER
-      sheet.merge(
-          CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0),
-          CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
-      var dispCell = sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0));
-      dispCell.value = 'DISPENSER';
-      dispCell.cellStyle = headerStyle;
-      colIndex++;
-
-      // PET & TISSUE
-      sheet.merge(
-          CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0),
-          CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
-      var petCell = sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0));
-      petCell.value = 'PET & TISSUE';
-      petCell.cellStyle = headerStyle;
-      colIndex++;
 
       // TOTAL SALES
       sheet.merge(
           CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0),
-          CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
+          CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 2));
       var totalCell = sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0));
       totalCell.value = 'TOTAL SALES';
@@ -249,7 +275,7 @@ class RegionSalesReportExcelService {
       colIndex++;
 
       // ================= DATA ROWS =================
-      int rowIndex = 2;
+      int rowIndex = 3;
 
       for (int i = 0; i < dataRows.length; i++) {
         var row = dataRows[i];
@@ -269,20 +295,32 @@ class RegionSalesReportExcelService {
 
         // 5 GALLON
         for (var h in priceHeaders) {
-          var val = row[h] ?? 0;
+          var qty = row['${h}_QTY'] ?? 0;
+          var amt = row['${h}_AMT'] ?? 0;
           sheet
               .cell(CellIndex.indexByColumnRow(
                   columnIndex: currentCol++, rowIndex: rowIndex))
-              .value = val == 0 ? '' : val;
+              .value = qty == 0 ? '' : qty;
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: currentCol++, rowIndex: rowIndex))
+              .value = amt == 0 ? '' : amt;
         }
 
         // COUPON LEAVES
         for (var h in couponHeaders) {
-          var val = row[h] ?? 0;
+          var qty = row['${h}_QTY'] ?? 0;
+          var amt = row['${h}_AMT'] ?? 0;
+          var formattedQty = qty is num ? double.parse(qty.toStringAsFixed(4)) : qty;
+          var formattedAmt = amt is num ? double.parse(amt.toStringAsFixed(4)) : amt;
           sheet
               .cell(CellIndex.indexByColumnRow(
                   columnIndex: currentCol++, rowIndex: rowIndex))
-              .value = val == 0 ? '' : val;
+              .value = formattedQty == 0 ? '' : formattedQty;
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: currentCol++, rowIndex: rowIndex))
+              .value = formattedAmt == 0 ? '' : formattedAmt;
         }
 
         // FOC
@@ -296,11 +334,16 @@ class RegionSalesReportExcelService {
 
         // COUPON BOOKS
         for (var h in couponBookHeaders) {
-          var val = row[h] ?? 0;
+          var qty = row['${h}_QTY'] ?? 0;
+          var amt = row['${h}_AMT'] ?? 0;
           sheet
               .cell(CellIndex.indexByColumnRow(
                   columnIndex: currentCol++, rowIndex: rowIndex))
-              .value = val == 0 ? '' : val;
+              .value = qty == 0 ? '' : qty;
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: currentCol++, rowIndex: rowIndex))
+              .value = amt == 0 ? '' : amt;
         }
 
         // DEPOSIT
@@ -323,35 +366,21 @@ class RegionSalesReportExcelService {
                 columnIndex: currentCol++, rowIndex: rowIndex))
             .value = (row['LOSS_AMNT'] ?? 0) == 0 ? '' : row['LOSS_AMNT'];
 
-        // COOLER
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: currentCol++, rowIndex: rowIndex))
-            .value = (row['COOLER_QTY'] ?? 0) == 0 ? '' : row['COOLER_QTY'];
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: currentCol++, rowIndex: rowIndex))
-            .value = (row['COOLER_AMNT'] ?? 0) == 0 ? '' : row['COOLER_AMNT'];
-
-        // PUMP
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: currentCol++, rowIndex: rowIndex))
-            .value = (row['PUMP_AMNT'] ?? 0) == 0 ? '' : row['PUMP_AMNT'];
-
-        // DISPENSER
-        sheet
-                .cell(CellIndex.indexByColumnRow(
-                    columnIndex: currentCol++, rowIndex: rowIndex))
-                .value =
-            (row['DISPENSER_AMNT'] ?? 0) == 0 ? '' : row['DISPENSER_AMNT'];
-
-        // PET & TISSUE
-        sheet
-                .cell(CellIndex.indexByColumnRow(
-                    columnIndex: currentCol++, rowIndex: rowIndex))
-                .value =
-            (row['PET_TISSUE_AMNT'] ?? 0) == 0 ? '' : row['PET_TISSUE_AMNT'];
+        // PRODUCTS
+        for (var p in productHeaders) {
+          var qty = row['${p}_QTY'] ?? 0;
+          var amt = row['${p}_AMT'] ?? 0;
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: currentCol++, rowIndex: rowIndex))
+              .value = qty == 0 ? '' : qty;
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: currentCol++, rowIndex: rowIndex))
+              .value = amt == 0 ? '' : amt;
+          // Skip spacer column
+          currentCol++;
+        }
 
         // TOTAL SALES
         sheet
@@ -363,56 +392,9 @@ class RegionSalesReportExcelService {
       }
 
       // Add Executive Staff Rows at the end of the table with aggregated data
-      final Map<String, Map<String, dynamic>> executiveAggregates = {};
-      for (var row in dataRows) {
-        final String name = row['name']?.toString().trim() ?? '';
-        if (name.isEmpty) continue;
-        if (!executiveAggregates.containsKey(name)) {
-          executiveAggregates[name] = {
-            'name': name,
-            'DEPOSIT_QTY': 0.0,
-            'DEPOSIT_AMNT': 0.0,
-            'LOSS_QTY': 0.0,
-            'LOSS_AMNT': 0.0,
-            'COOLER_QTY': 0.0,
-            'COOLER_AMNT': 0.0,
-            'PUMP_AMNT': 0.0,
-            'DISPENSER_AMNT': 0.0,
-            'PET_TISSUE_AMNT': 0.0,
-            'TOTAL_SALES': 0.0,
-          };
-          for (var h in priceHeaders) executiveAggregates[name]![h] = 0.0;
-          for (var h in couponHeaders) executiveAggregates[name]![h] = 0.0;
-          for (var h in focHeaders) executiveAggregates[name]![h] = 0.0;
-          for (var h in couponBookHeaders) executiveAggregates[name]![h] = 0.0;
-        }
-        final agg = executiveAggregates[name]!;
-        for (var h in priceHeaders) {
-          agg[h] = (agg[h] as double) + ((row[h] ?? 0.0) as num).toDouble();
-        }
-        for (var h in couponHeaders) {
-          agg[h] = (agg[h] as double) + ((row[h] ?? 0.0) as num).toDouble();
-        }
-        for (var h in focHeaders) {
-          agg[h] = (agg[h] as double) + ((row[h] ?? 0.0) as num).toDouble();
-        }
-        for (var h in couponBookHeaders) {
-          agg[h] = (agg[h] as double) + ((row[h] ?? 0.0) as num).toDouble();
-        }
-        final fixedKeys = [
-          'DEPOSIT_QTY', 'DEPOSIT_AMNT', 'LOSS_QTY', 'LOSS_AMNT',
-          'COOLER_QTY', 'COOLER_AMNT', 'PUMP_AMNT', 'DISPENSER_AMNT',
-          'PET_TISSUE_AMNT', 'TOTAL_SALES'
-        ];
-        for (var key in fixedKeys) {
-          agg[key] = (agg[key] as double) + ((row[key] ?? 0.0) as num).toDouble();
-        }
-      }
-
       int globalSlNo = dataRows.length + 1;
-      final List<String> sortedExecutiveNames = executiveAggregates.keys.toList()..sort();
-      for (var name in sortedExecutiveNames) {
-        final agg = executiveAggregates[name]!;
+      for (var agg in executiveRows) {
+        final String name = agg['name']?.toString().trim() ?? '';
         int currentCol = 0;
 
         // SL NO
@@ -429,20 +411,32 @@ class RegionSalesReportExcelService {
 
         // 5 GALLON
         for (var h in priceHeaders) {
-          var val = agg[h] ?? 0;
+          var qty = agg['${h}_QTY'] ?? 0;
+          var amt = agg['${h}_AMT'] ?? 0;
           sheet
               .cell(CellIndex.indexByColumnRow(
                   columnIndex: currentCol++, rowIndex: rowIndex))
-              .value = val == 0 ? '' : val;
+              .value = qty == 0 ? '' : qty;
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: currentCol++, rowIndex: rowIndex))
+              .value = amt == 0 ? '' : amt;
         }
 
         // COUPON LEAVES
         for (var h in couponHeaders) {
-          var val = agg[h] ?? 0;
+          var qty = agg['${h}_QTY'] ?? 0;
+          var amt = agg['${h}_AMT'] ?? 0;
+          var formattedQty = qty is num ? double.parse(qty.toStringAsFixed(4)) : qty;
+          var formattedAmt = amt is num ? double.parse(amt.toStringAsFixed(4)) : amt;
           sheet
               .cell(CellIndex.indexByColumnRow(
                   columnIndex: currentCol++, rowIndex: rowIndex))
-              .value = val == 0 ? '' : val;
+              .value = formattedQty == 0 ? '' : formattedQty;
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: currentCol++, rowIndex: rowIndex))
+              .value = formattedAmt == 0 ? '' : formattedAmt;
         }
 
         // FOC
@@ -456,11 +450,16 @@ class RegionSalesReportExcelService {
 
         // COUPON BOOKS
         for (var h in couponBookHeaders) {
-          var val = agg[h] ?? 0;
+          var qty = agg['${h}_QTY'] ?? 0;
+          var amt = agg['${h}_AMT'] ?? 0;
           sheet
               .cell(CellIndex.indexByColumnRow(
                   columnIndex: currentCol++, rowIndex: rowIndex))
-              .value = val == 0 ? '' : val;
+              .value = qty == 0 ? '' : qty;
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: currentCol++, rowIndex: rowIndex))
+              .value = amt == 0 ? '' : amt;
         }
 
         // DEPOSIT
@@ -483,33 +482,21 @@ class RegionSalesReportExcelService {
                 columnIndex: currentCol++, rowIndex: rowIndex))
             .value = (agg['LOSS_AMNT'] ?? 0) == 0 ? '' : agg['LOSS_AMNT'];
 
-        // COOLER
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: currentCol++, rowIndex: rowIndex))
-            .value = (agg['COOLER_QTY'] ?? 0) == 0 ? '' : agg['COOLER_QTY'];
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: currentCol++, rowIndex: rowIndex))
-            .value = (agg['COOLER_AMNT'] ?? 0) == 0 ? '' : agg['COOLER_AMNT'];
-
-        // PUMP
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: currentCol++, rowIndex: rowIndex))
-            .value = (agg['PUMP_AMNT'] ?? 0) == 0 ? '' : agg['PUMP_AMNT'];
-
-        // DISPENSER
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: currentCol++, rowIndex: rowIndex))
-            .value = (agg['DISPENSER_AMNT'] ?? 0) == 0 ? '' : agg['DISPENSER_AMNT'];
-
-        // PET & TISSUE
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: currentCol++, rowIndex: rowIndex))
-            .value = (agg['PET_TISSUE_AMNT'] ?? 0) == 0 ? '' : agg['PET_TISSUE_AMNT'];
+        // PRODUCTS
+        for (var p in productHeaders) {
+          var qty = agg['${p}_QTY'] ?? 0;
+          var amt = agg['${p}_AMT'] ?? 0;
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: currentCol++, rowIndex: rowIndex))
+              .value = qty == 0 ? '' : qty;
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: currentCol++, rowIndex: rowIndex))
+              .value = amt == 0 ? '' : amt;
+          // Skip spacer column
+          currentCol++;
+        }
 
         // TOTAL SALES
         sheet
@@ -535,20 +522,32 @@ class RegionSalesReportExcelService {
 
       // 5 GALLON
       for (var h in priceHeaders) {
-        var val = columnTotals[h] ?? 0;
+        var qty = columnTotals['${h}_QTY'] ?? 0;
+        var amt = columnTotals['${h}_AMT'] ?? 0;
         sheet
             .cell(CellIndex.indexByColumnRow(
                 columnIndex: footerCol++, rowIndex: rowIndex))
-            .value = val == 0 ? '' : val;
+            .value = qty == 0 ? '' : qty;
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: footerCol++, rowIndex: rowIndex))
+            .value = amt == 0 ? '' : amt;
       }
 
       // COUPON LEAVES
       for (var h in couponHeaders) {
-        var val = columnTotals[h] ?? 0;
+        var qty = columnTotals['${h}_QTY'] ?? 0;
+        var amt = columnTotals['${h}_AMT'] ?? 0;
+        var formattedQty = double.parse(qty.toStringAsFixed(4));
+        var formattedAmt = double.parse(amt.toStringAsFixed(4));
         sheet
             .cell(CellIndex.indexByColumnRow(
                 columnIndex: footerCol++, rowIndex: rowIndex))
-            .value = val == 0 ? '' : val;
+            .value = formattedQty == 0 ? '' : formattedQty;
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: footerCol++, rowIndex: rowIndex))
+            .value = formattedAmt == 0 ? '' : formattedAmt;
       }
 
       // FOC
@@ -562,11 +561,16 @@ class RegionSalesReportExcelService {
 
       // COUPON BOOKS
       for (var h in couponBookHeaders) {
-        var val = columnTotals[h] ?? 0;
+        var qty = columnTotals['${h}_QTY'] ?? 0;
+        var amt = columnTotals['${h}_AMT'] ?? 0;
         sheet
             .cell(CellIndex.indexByColumnRow(
                 columnIndex: footerCol++, rowIndex: rowIndex))
-            .value = val == 0 ? '' : val;
+            .value = qty == 0 ? '' : qty;
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: footerCol++, rowIndex: rowIndex))
+            .value = amt == 0 ? '' : amt;
       }
 
       // DEPOSIT
@@ -599,48 +603,21 @@ class RegionSalesReportExcelService {
               ? ''
               : columnTotals['LOSS_AMNT'];
 
-      // COOLER
-      sheet
-              .cell(CellIndex.indexByColumnRow(
-                  columnIndex: footerCol++, rowIndex: rowIndex))
-              .value =
-          (columnTotals['COOLER_QTY'] ?? 0) == 0
-              ? ''
-              : columnTotals['COOLER_QTY'];
-      sheet
-              .cell(CellIndex.indexByColumnRow(
-                  columnIndex: footerCol++, rowIndex: rowIndex))
-              .value =
-          (columnTotals['COOLER_AMNT'] ?? 0) == 0
-              ? ''
-              : columnTotals['COOLER_AMNT'];
-
-      // PUMP
-      sheet
-              .cell(CellIndex.indexByColumnRow(
-                  columnIndex: footerCol++, rowIndex: rowIndex))
-              .value =
-          (columnTotals['PUMP_AMNT'] ?? 0) == 0
-              ? ''
-              : columnTotals['PUMP_AMNT'];
-
-      // DISPENSER
-      sheet
-              .cell(CellIndex.indexByColumnRow(
-                  columnIndex: footerCol++, rowIndex: rowIndex))
-              .value =
-          (columnTotals['DISPENSER_AMNT'] ?? 0) == 0
-              ? ''
-              : columnTotals['DISPENSER_AMNT'];
-
-      // PET & TISSUE
-      sheet
-              .cell(CellIndex.indexByColumnRow(
-                  columnIndex: footerCol++, rowIndex: rowIndex))
-              .value =
-          (columnTotals['PET_TISSUE_AMNT'] ?? 0) == 0
-              ? ''
-              : columnTotals['PET_TISSUE_AMNT'];
+      // PRODUCTS
+      for (var p in productHeaders) {
+        var qty = columnTotals['${p}_QTY'] ?? 0;
+        var amt = columnTotals['${p}_AMT'] ?? 0;
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: footerCol++, rowIndex: rowIndex))
+            .value = qty == 0 ? '' : qty;
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: footerCol++, rowIndex: rowIndex))
+            .value = amt == 0 ? '' : amt;
+        // Skip spacer column
+        footerCol++;
+      }
 
       // TOTAL SALES
       sheet
@@ -651,18 +628,19 @@ class RegionSalesReportExcelService {
               ? ''
               : columnTotals['TOTAL_SALES'];
 
-      // ================= SAVE FILE =================
-      final fileBytes = excel.save();
-      if (fileBytes == null) return;
+      // Set column widths to give spacing between product columns
+      sheet.setColWidth(0, 8); // SL NO
+      sheet.setColWidth(1, 25); // Route / Name
+      for (int i = 2; i < colIndex; i++) {
+        if (spacerCols.contains(i)) {
+          sheet.setColWidth(i, 3);
+        } else {
+          sheet.setColWidth(i, 18);
+        }
+      }
 
-      final blob = html.Blob([fileBytes],
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      final url = html.Url.createObjectUrlFromBlob(blob);
-      html.AnchorElement(href: url)
-        ..setAttribute("download",
-            "Region_Sales_Report_${dateText.replaceAll('/', '-')}.xlsx")
-        ..click();
-      html.Url.revokeObjectUrl(url);
+      // ================= SAVE FILE =================
+      excel.save(fileName: "Region_Sales_Report_${dateText.replaceAll('/', '-')}.xlsx");
     } catch (e) {
       print("Error generating Region Excel: $e");
     }

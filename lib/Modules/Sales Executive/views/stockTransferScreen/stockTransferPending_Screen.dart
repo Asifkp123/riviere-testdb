@@ -6,6 +6,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Widgets/AlertBoxes/alertBox_Approved.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 
+import '../../../../Constants/connectivity_service.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
@@ -620,25 +621,79 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                       ),
                     ),
                     sizedBoxWT10,
+
                     Expanded(
                       child: PrimaryButton_Widget(
                         text: "Ok",
                         onPressed: () async {
-                          if(exeProv.isApprovingDriverToExecutive) return;
-                          // print("cliked......................");
-                          if (item.addedByType == "Driver") {
-                            await exeProv.stockTransferApprove(item.docId,item.transferToExecutiveId,item.routeId.first);
-                            await exeProv.incrementInStockExecutive(routeId: item.routeId.first,driverId:item.addedById,routeNumber:item.routeNumber.first,regionId:item.regionId,from: "driver");
-                          } else if (item.addedByType == "Sales Executive") {
-                            await exeProv.stockTransferApprove(item.docId,item.transferToExecutiveId,'',senderExecutiveId: item.addedById);
-                            await exeProv.incrementInStockExecutive(executiveId: item.addedById,from: "executive");
-                          } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
-                            await exeProv.stockTransferApprove(item.docId,item.transferToExecutiveId,'');
-                            print("executiveId for increment stock : ${item.transferId}");
-                            await exeProv.incrementInStockExecutive(executiveId: item.transferToExecutiveId,regionId:item.regionId,from: "region");
-                          }
+                          if (exeProv.isApprovingDriverToExecutive) return;
 
-                          Navigator.pop(context);
+                          try {
+                            exeProv.isApprovingDriverToExecutive = true;
+                            exeProv.notifyListeners();
+
+                            if (item.addedByType == "Driver") {
+                              await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, item.routeId.first);
+                              await exeProv.incrementInStockExecutive(
+                                routeId: item.routeId.first,
+                                driverId: item.addedById,
+                                routeNumber: item.routeNumber.first,
+                                regionId: item.regionId,
+                                from: "driver",
+                                transferDocId: item.docId,
+                                executiveId: '',
+                                transferToExecutiveId: item.transferToExecutiveId,
+                              );
+                            } else if (item.addedByType == "Sales Executive") {
+                              await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, '', senderExecutiveId: item.addedById);
+                              await exeProv.incrementInStockExecutive(
+                                executiveId: item.addedById,
+                                from: "executive",
+                                transferDocId: item.docId,
+                                transferToExecutiveId: '',
+                                regionId: item.regionId,
+                                routeNumber: '',
+                                routeId: '',
+                                driverId: '',
+
+                              );
+                            } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                              await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, '');
+                              print("executiveId for increment stock : ${item.transferId}");
+                              await exeProv.incrementInStockExecutive(
+                                executiveId: item.transferToExecutiveId,
+                                regionId: item.regionId,
+                                from: "region",
+                                transferDocId: item.docId,
+                                driverId: '',
+                                routeId: item.regionId,
+                                routeNumber: '',
+                                transferToExecutiveId: '',
+                              );
+                            }
+
+                            if (!context.mounted) return;
+                            Navigator.pop(context);
+
+                          } catch (e, stackTrace) {
+                            print("🔴 [DEBUG] ERROR: $e");
+                            print("🔴 [DEBUG] StackTrace: $stackTrace");
+
+                            if (!context.mounted) return;
+                            Navigator.pop(context);
+
+                            HoverSnackbar.show(
+                              "Transfer Failed",
+                              "Something went wrong. Please try again.",
+                              icon: Icons.error_outline_rounded,
+                              backgroundColor: Colors.red.shade700,
+                              duration: const Duration(seconds: 4),
+                            );
+
+                          } finally {
+                            exeProv.isApprovingDriverToExecutive = false;
+                            exeProv.notifyListeners();
+                          }
                         },
                       ),
                     ),

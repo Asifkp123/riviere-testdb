@@ -48,6 +48,7 @@ class EnquiryModel {
   String landmark;
   String addedBy;
   String remark;
+  String commonCustomerRemark;
   String section;
 
   String creditLimit;
@@ -55,6 +56,8 @@ class EnquiryModel {
   String paymentTerm;
   String currentSupplier;
   String orderStatus;
+  String isPetBottleCustomer;
+  String isNewCustomerEnquiry;
 
   EnquiryModel(
     this.enquiryId,
@@ -96,12 +99,15 @@ class EnquiryModel {
     this.landmark,
     this.addedBy,
     this.remark,
+    this.commonCustomerRemark,
     this.section,
     this.creditLimit,
     this.paymentMode,
     this.paymentTerm,
     this.currentSupplier,
     this.orderStatus,
+    this.isPetBottleCustomer,
+    this.isNewCustomerEnquiry,
   );
 
   // Dummy Data Constructor
@@ -146,12 +152,16 @@ class EnquiryModel {
         'Near Mosque',
         "Ssasddd",
         "",
+        '',
         "Section A",
         '',
         '',
         '',
         '',
-        '');
+        '',
+        '',
+        '',
+    );
   }
 
   factory EnquiryModel.fromSalesManPhoneOrder(SalesManPhoneOrderModel order) {
@@ -211,7 +221,10 @@ class EnquiryModel {
         '',
         '',
         '',
-        ''
+        '',
+        '',
+        '',
+        '',
         // Safely parse longitude
 
         );
@@ -263,7 +276,11 @@ class EnquiryModel {
         '',
         '',
         '',
-        '');
+        '',
+        '',
+        '',
+        '',
+    );
   }
 
   factory EnquiryModel.fromDSRClearanceRequestModel(
@@ -313,7 +330,11 @@ class EnquiryModel {
         '',
         '',
         '',
-        '');
+        '',
+        '',
+        '',
+        '',
+    );
   }
 
   factory EnquiryModel.convertToEnquiryModel(
@@ -340,7 +361,7 @@ class EnquiryModel {
         0, // requiredBottles (default, adjust if needed)
         0, // requiredBottles (default, adjust if needed)
         0.0, // customerPrice (default, adjust if needed)
-        DateTime.now(), // enquiryDate (default to current date)
+        _parseDate(order.customerDeliveryDate), // enquiryDate
         DateTime.now().add(const Duration(days: 7)),
         DateTime.now().add(const Duration(days: 7)),
         order.customerWhatsappNumber ?? "",
@@ -363,7 +384,11 @@ class EnquiryModel {
         '',
         '',
         '',
-        '');
+        '',
+        '',
+        '',
+        '',
+    );
   }
   factory EnquiryModel.convertToEnquiry(SalesManagerPhoneOrderModel order) {
     return EnquiryModel(
@@ -389,7 +414,7 @@ class EnquiryModel {
         0, // requiredBottles (default, adjust if needed)
         0, // requiredBottles (default, adjust if needed)
         0.0, // customerPrice (default, adjust if needed)
-        DateTime.now(), // enquiryDate (default to current date)
+        order.orderByDate, // enquiryDate
         DateTime.now().add(const Duration(days: 7)),
         DateTime.now().add(const Duration(days: 7)),
         order.customerwhatsapp ?? "",
@@ -412,7 +437,11 @@ class EnquiryModel {
         '',
         '',
         '',
-        '');
+        '',
+        '',
+        '',
+        '',
+    );
   }
 
   factory EnquiryModel.fromCustomer(CustomerModel customer) {
@@ -456,6 +485,7 @@ class EnquiryModel {
         customer.landMark,
         customer.addedByName,
         customer.remarks,
+        customer.commonCustomerRemark,
         "", // Default, as CustomerModel doesn't have section
         "", // Default, as CustomerModel doesn't have creditLimit
         customer.paymentType.isNotEmpty
@@ -463,7 +493,10 @@ class EnquiryModel {
             : "", // Join paymentType list
         "",
         '',
-        '' // Default, as CustomerModel doesn't have paymentTerm
+        '',
+        '',
+        '',
+      // Default, as CustomerModel doesn't have paymentTerm
         );
   }
   factory EnquiryModel.fromMap(Map<String, dynamic> map) {
@@ -511,12 +544,15 @@ class EnquiryModel {
         _parseString(map["LANDMARK"]),
         _parseString(map["ADDED_BY"]),
         _parseString(map["REMARK"]),
+        _parseString(map["CUSTOMER_COMMON_REMARK"]),
         _parseString(map["SECTION"]),
         _parseString(map["CREDIT_LIMIT"]),
         _parseString(map["PAYMENT_MODE"]),
         _parseString(map["PAYMENT_TERM"]),
         _parseString(map["CURRENT_SUPPLIER"]),
         _parseString(map["ORDER_STATUS"]),
+        _parseString(map["PET_BOTTLE_CUSTOMER"]),
+        _parseString(map["IS_NEW_CUSTOMER_ENQUIRY"]),
       );
     } catch (e) {
       print("EnquiryModel.fromMap error: $e");
@@ -705,7 +741,7 @@ class AdminEnquiryModel {
   int requiredBottles;
   int dsrBottles;
   double customerPrice;
-  DateTime enquiryDate;
+  DateTime? enquiryDate;
   DateTime followUpDate;
   String whatsappNumber;
   List<dynamic> serviceDay;
@@ -1035,7 +1071,7 @@ class AdminEnquiryModel {
       0,
       0,
       0.0,
-      DateTime.now(),
+      _parseDate(order.customerDeliveryDate),
       DateTime.now().add(const Duration(days: 7)),
       order.customerWhatsappNumber ?? "",
       _parseList(order.customerDeliveryDate),
@@ -1089,7 +1125,7 @@ class AdminEnquiryModel {
       0,
       0,
       0.0,
-      DateTime.now(),
+      order.orderByDate,
       DateTime.now().add(const Duration(days: 7)),
       order.customerwhatsapp ?? "",
       _parseList(order.deliveryTime),
@@ -1142,7 +1178,7 @@ class AdminEnquiryModel {
         _parseInt(map["REQUIRED_BOTTLES"]),
         _parseInt(map["DSR_BOTTLES"]),
         _parseDouble(map["CUSTOMER_PRICE"]),
-        (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        (map["ENQUIRY_DATE"] as Timestamp?)?.toDate(),
         (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
         _parseString(map["WHATSAPP_NUMBER"]),
         _parseList(map["DELIVERY_DAY"]),

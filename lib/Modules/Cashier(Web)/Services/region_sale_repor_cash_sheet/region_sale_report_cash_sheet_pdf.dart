@@ -73,6 +73,8 @@ class RegionSalesReportCashSheetPdfService {
 
           // 1. Add all route rows first
           for (var row in dataRows) {
+            final String route = row['route']?.toString().trim() ?? '';
+            if (route.isEmpty) continue;
             rows.add(_buildRouteRow(row, font, boldFont, globalSlNo++));
           }
 

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -479,12 +480,12 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
             adminPro.fetchInitialCustomersDetailsReport(
               queryText: adminPro.searchCustomerController.text,
               regionQuery:
-              adminPro.selectedCity != "All" ? adminPro.selectedCity : null,
-              routeNumber: adminPro.selectedRouteNoForReport != "Route"
+              adminPro.selectedCity != "All" && adminPro.selectedCity.isNotEmpty ? adminPro.selectedCity : null,
+              routeNumber: adminPro.selectedRouteNoForReport != "Route" && adminPro.selectedRouteNoForReport.isNotEmpty
                   ? adminPro.selectedRouteNoForReport
                   : null,
               customerTypeQuery:
-              adminPro.selectedCustomerTypeForReport != "Customer Type"
+              adminPro.selectedCustomerTypeForReport != "Customer Type" && adminPro.selectedCustomerTypeForReport.isNotEmpty
                   ? adminPro.selectedCustomerTypeForReport
                   : null,
             );
@@ -572,13 +573,13 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                     regionQuery:
                     region.regionName == "All" ? null : region.regionName,
                     routeNumber:
-                    dbProvider.selectedRouteNoForReport != "Route"
+                    dbProvider.selectedRouteNoForReport != "Route" && dbProvider.selectedRouteNoForReport.isNotEmpty
                         ? dbProvider.selectedRouteNoForReport
                         : null,
                     queryText: dbProvider.searchCustomerController.text,
                     customerTypeQuery:
                     dbProvider.selectedCustomerTypeForReport !=
-                        "Customer Type"
+                        "Customer Type" && dbProvider.selectedCustomerTypeForReport.isNotEmpty
                         ? dbProvider.selectedCustomerTypeForReport
                         : null,
                   );
@@ -612,13 +613,13 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                   dbProvider.setSelectedRouteForCustomerReport(selection);
                   await dbProvider.fetchInitialCustomersDetailsReport(
                     queryText: dbProvider.searchCustomerController.text,
-                    regionQuery: dbProvider.selectedCity != "All"
+                    regionQuery: dbProvider.selectedCity != "All" && dbProvider.selectedCity.isNotEmpty
                         ? dbProvider.selectedCity
                         : null,
-                    routeNumber: selection != "Route" ? selection : null,
+                    routeNumber: selection != "Route" && selection.isNotEmpty ? selection : null,
                     customerTypeQuery:
                     dbProvider.selectedCustomerTypeForReport !=
-                        "Customer Type"
+                        "Customer Type" && dbProvider.selectedCustomerTypeForReport.isNotEmpty
                         ? dbProvider.selectedCustomerTypeForReport
                         : null,
                   );
@@ -642,18 +643,150 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                       .setSelecteedCustomerTypeForCustomerReport(selection);
                   await dbProvider.fetchInitialCustomersDetailsReport(
                     queryText: dbProvider.searchCustomerController.text,
-                    regionQuery: dbProvider.selectedCity != "All"
+                    regionQuery: dbProvider.selectedCity != "All" && dbProvider.selectedCity.isNotEmpty
                         ? dbProvider.selectedCity
                         : null,
                     routeNumber:
-                    dbProvider.selectedRouteNoForReport != "Route"
+                    dbProvider.selectedRouteNoForReport != "Route" && dbProvider.selectedRouteNoForReport.isNotEmpty
                         ? dbProvider.selectedRouteNoForReport
                         : null,
                     customerTypeQuery:
-                    selection != "Customer Type" ? selection : null,
+                    selection != "Customer Type" && selection.isNotEmpty ? selection : null,
                   );
                 }
               },
+            ),
+            Container(
+              width: 130,
+              height: 45,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(25.79),
+                color: clFFFFFF,
+                border: Border.all(
+                  width: 0.86,
+                  color: const Color(0xff9b9b9b),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xff0C0C0D).withOpacity(0.05),
+                    spreadRadius: -1,
+                    blurRadius: 4,
+                    offset: const Offset(0, 4),
+                  ),
+                  BoxShadow(
+                    color: const Color(0xff0C0C0D).withOpacity(0.10),
+                    spreadRadius: -1,
+                    blurRadius: 4,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: TextField(
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w400,
+                  color: const Color(0xff111111),
+                  fontSize: 12.04,
+                ),
+                controller: dbProvider.searchPriceController,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+                ],
+                maxLength: 8,
+                decoration: InputDecoration(
+                  fillColor: Colors.white,
+                  filled: true,
+                  hintText: 'Price',
+                  counterText: '',
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(30.0),
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(30.0),
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(30.0),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                onSubmitted: (_) async {
+                  await dbProvider.fetchInitialCustomersDetailsReport(
+                    queryText: dbProvider.searchCustomerController.text,
+                    regionQuery: dbProvider.selectedCity != "All" && dbProvider.selectedCity.isNotEmpty ? dbProvider.selectedCity : null,
+                    routeNumber: dbProvider.selectedRouteNoForReport != "Route" && dbProvider.selectedRouteNoForReport.isNotEmpty ? dbProvider.selectedRouteNoForReport : null,
+                    customerTypeQuery: dbProvider.selectedCustomerTypeForReport != "Customer Type" && dbProvider.selectedCustomerTypeForReport.isNotEmpty ? dbProvider.selectedCustomerTypeForReport : null,
+                  );
+                },
+              ),
+            ),
+            Container(
+              width: 130,
+              height: 45,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(25.79),
+                color: clFFFFFF,
+                border: Border.all(
+                  width: 0.86,
+                  color: const Color(0xff9b9b9b),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xff0C0C0D).withOpacity(0.05),
+                    spreadRadius: -1,
+                    blurRadius: 4,
+                    offset: const Offset(0, 4),
+                  ),
+                  BoxShadow(
+                    color: const Color(0xff0C0C0D).withOpacity(0.10),
+                    spreadRadius: -1,
+                    blurRadius: 4,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: TextField(
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w400,
+                  color: const Color(0xff111111),
+                  fontSize: 12.04,
+                ),
+                controller: dbProvider.dsrbottlecontroller,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                ],
+                maxLength: 6,
+                decoration: InputDecoration(
+                  fillColor: Colors.white,
+                  filled: true,
+                  hintText: 'DSR Bottles',
+                  counterText: '',
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(30.0),
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(30.0),
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(30.0),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+                keyboardType: TextInputType.number,
+                onSubmitted: (_) async {
+                  await dbProvider.fetchInitialCustomersDetailsReport(
+                    queryText: dbProvider.searchCustomerController.text,
+                    regionQuery: dbProvider.selectedCity != "All" && dbProvider.selectedCity.isNotEmpty ? dbProvider.selectedCity : null,
+                    routeNumber: dbProvider.selectedRouteNoForReport != "Route" && dbProvider.selectedRouteNoForReport.isNotEmpty ? dbProvider.selectedRouteNoForReport : null,
+                    customerTypeQuery: dbProvider.selectedCustomerTypeForReport != "Customer Type" && dbProvider.selectedCustomerTypeForReport.isNotEmpty ? dbProvider.selectedCustomerTypeForReport : null,
+                  );
+                },
+              ),
             ),
             RefreshButton(onTap: dbProvider.refreshCustomerReport),
           ],
@@ -732,27 +865,58 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
           onPageSelected: (pageIndex, callType) {
             provider.fetchCustomersDetailsAtPage(
               pageIndex,
-              routeNumber: provider.selectedRouteNoForReport,
-              regionQuery: provider.selectedCity,
-              customerTypeQuery: provider.selectedCustomerTypeForReport,
+              routeNumber: provider.selectedRouteNoForReport != "Route" && provider.selectedRouteNoForReport.isNotEmpty
+                  ? provider.selectedRouteNoForReport
+                  : null,
+              regionQuery: provider.selectedCity != "All" && provider.selectedCity.isNotEmpty
+                  ? provider.selectedCity
+                  : null,
+              customerTypeQuery: provider.selectedCustomerTypeForReport != "Customer Type" && provider.selectedCustomerTypeForReport.isNotEmpty
+                  ? provider.selectedCustomerTypeForReport
+                  : null,
+              queryText: provider.searchCustomerController.text,
+              customerLocation: provider.selectedCustomerLocation,
+              customerBuildingName: provider.selectedBuilding,
+              customerBuildingNumber: provider.selectedBuildingNumber,
+                serviceDay: provider.selectedServiceDayForReport
             );
           },
           onPreviousPage: () {
             provider.fetchCustomersDetailsAtPage(
               provider.customersCurrentPageIndex - 1,
-              routeNumber: provider.selectedRouteNoForReport,
-              regionQuery: provider.selectedCity,
-              customerTypeQuery: provider.selectedCustomerTypeForReport,
-
-              // queryText: provider.searchControllerforCustomerReport.text,
+              routeNumber: provider.selectedRouteNoForReport != "Route" && provider.selectedRouteNoForReport.isNotEmpty
+                  ? provider.selectedRouteNoForReport
+                  : null,
+              regionQuery: provider.selectedCity != "All" && provider.selectedCity.isNotEmpty
+                  ? provider.selectedCity
+                  : null,
+              customerTypeQuery: provider.selectedCustomerTypeForReport != "Customer Type" && provider.selectedCustomerTypeForReport.isNotEmpty
+                  ? provider.selectedCustomerTypeForReport
+                  : null,
+              queryText: provider.searchCustomerController.text,
+              customerLocation: provider.selectedCustomerLocation,
+              customerBuildingName: provider.selectedBuilding,
+              customerBuildingNumber: provider.selectedBuildingNumber,
+                serviceDay: provider.selectedServiceDayForReport
             );
           },
           onNextPage: (callType) {
             provider.fetchCustomersDetailsAtPage(
               provider.customersCurrentPageIndex + 1,
-              routeNumber: provider.selectedRouteNoForReport,
-              regionQuery: provider.selectedCity,
-              customerTypeQuery: provider.selectedCustomerTypeForReport,
+              routeNumber: provider.selectedRouteNoForReport != "Route" && provider.selectedRouteNoForReport.isNotEmpty
+                  ? provider.selectedRouteNoForReport
+                  : null,
+              regionQuery: provider.selectedCity != "All" && provider.selectedCity.isNotEmpty
+                  ? provider.selectedCity
+                  : null,
+              customerTypeQuery: provider.selectedCustomerTypeForReport != "Customer Type" && provider.selectedCustomerTypeForReport.isNotEmpty
+                  ? provider.selectedCustomerTypeForReport
+                  : null,
+              queryText: provider.searchCustomerController.text,
+              customerLocation: provider.selectedCustomerLocation,
+              customerBuildingName: provider.selectedBuilding,
+              customerBuildingNumber: provider.selectedBuildingNumber,
+                serviceDay: provider.selectedServiceDayForReport
             );
           },
           selectedColor: const Color(0xFF3F9DFF),

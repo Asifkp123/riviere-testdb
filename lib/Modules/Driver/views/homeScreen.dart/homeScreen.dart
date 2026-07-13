@@ -618,6 +618,7 @@ class _HomeScreen_DriverState extends State<HomeScreen_Driver> {
                               DateTime endDate =
                               firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                               salesManPro.updatePhoneOrderDate(now);
+                              salesManPro.resetSaleState();
                               await salesManPro.fetchPhoneOrdersForSalesMan(widget.userRegionId,widget.userDesignation,widget.userRoute, "PENDING",firstDate,endDate);
                               salesHomePro.selectCategoryPhoneOrder('Pending');
                               print("${widget.userRegionId}  dckmdckmdc ${widget.userRouteId}");

@@ -94,7 +94,7 @@ class ServiceAgreementTabBar extends StatelessWidget {
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
-            from == "admin" ? back(context) : provider.backAgreement();
+            from == "ADMIN" ? back(context) : provider.backAgreement();
           },
         ),
         body: Padding(
@@ -1033,7 +1033,7 @@ Widget ServiceAgreementForAdmin(BuildContext context) {
           ? ListView.builder(
               itemCount: adminPro.serviceAgreementsByAdmin.length,
               shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
+              // physics: const NeverScrollableScrollPhysics(),
               itemBuilder: (context, index) {
                 var item = adminPro.serviceAgreementsByAdmin[index];
                 return InkWell(

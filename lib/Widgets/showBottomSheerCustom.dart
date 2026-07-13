@@ -14,12 +14,12 @@ import 'TextFormField_Widget.dart';
 import 'dart:developer' as developer;
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-void showLocationBottomSheet(BuildContext context, String locationController,
-    String route, String region, GlobalKey<FormState> formKey) {
+Future<void> showLocationBottomSheet(BuildContext context, String locationController,
+    String route, String region, GlobalKey<FormState> formKey, {bool showAddOption = true}) async {
   TextEditingController searchController = TextEditingController();
   searchController.text = locationController;
   int? selectedIndex;
-  showModalBottomSheet(
+  await showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -101,35 +101,36 @@ void showLocationBottomSheet(BuildContext context, String locationController,
                       ),
                     );
                   }),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 15,
-                      horizontal: 10,
-                    ),
-                    child: InkWell(
-                      onTap: () {
-                        finish(context);
-                        addNewLocationBottomSheet(
-                            context, route, region, formKey);
-                      },
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.add,
-                            size: 20,
-                            color: blue3F9D,
-                          ),
-                          Text(
-                            " Add New Location",
-                            style: GoogleFonts.poppins(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w500,
-                                color: blue3F9D),
-                          ),
-                        ],
+                  if (showAddOption)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 15,
+                        horizontal: 10,
+                      ),
+                      child: InkWell(
+                        onTap: () {
+                          finish(context);
+                          addNewLocationBottomSheet(
+                              context, route, region, formKey);
+                        },
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.add,
+                              size: 20,
+                              color: blue3F9D,
+                            ),
+                            Text(
+                              " Add New Location",
+                              style: GoogleFonts.poppins(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
+                                  color: blue3F9D),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
                   Expanded(
                     child: Consumer<SalesExecutiveProvider>(
                         builder: (context125, provider, child) {
@@ -217,6 +218,7 @@ void showLocationBottomSheet(BuildContext context, String locationController,
 
 void addNewLocationBottomSheet(BuildContext context, String route,
     String region, GlobalKey<FormState> formKey) {
+  final localFormKey = GlobalKey<FormState>();
   TextEditingController searchController = TextEditingController();
   var width = MediaQuery.of(context).size.width;
   // searchController.text=buildingNameController;
@@ -243,7 +245,7 @@ void addNewLocationBottomSheet(BuildContext context, String route,
                 top: 15,
               ),
               child: Form(
-                key: formKey,
+                key: localFormKey,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -393,10 +395,10 @@ void addNewLocationBottomSheet(BuildContext context, String route,
                           return Expanded(
                             child: InkWell(
                               onTap: () {
-                                if (formKey.currentState!.validate()) {
+                                if (localFormKey.currentState!.validate()) {
                                   provider.setLocation(searchController.text);
+                                  provider.addNewLocationToList(searchController.text, route, region);
                                   finish(context);
-                                  // finish(context);
                                 }
                               },
                               child: Container(
@@ -1105,6 +1107,7 @@ void showBuildingNumberBottomSheet(
 // }
 void addNewBuildingBottomSheet(BuildContext context, String route,
     String region, GlobalKey<FormState> formKey) {
+  final localFormKey = GlobalKey<FormState>();
   TextEditingController searchController = TextEditingController();
   TextEditingController buildingNumberController = TextEditingController();
   var height = MediaQuery.of(context).size.height;
@@ -1133,11 +1136,12 @@ void addNewBuildingBottomSheet(BuildContext context, String route,
               top: 15,
             ),
             child: Form(
-              key: formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
+              key: localFormKey,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
                   const Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1350,13 +1354,28 @@ void addNewBuildingBottomSheet(BuildContext context, String route,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
-                            items: provider.salesmanStaffList.map((staff) {
-                              return DropdownMenuItem<String>(
-                                value: staff['section'],
-                                child: Text(
-                                    "${staff['section']} (${staff['name']})"),
-                              );
-                            }).toList(),
+                            value: provider.enquiryCustomerBuildingSectionCt.text.isNotEmpty &&
+                                    provider.salesmanStaffList.any((staff) => staff['section'] == provider.enquiryCustomerBuildingSectionCt.text)
+                                ? provider.enquiryCustomerBuildingSectionCt.text
+                                : null,
+                            items: () {
+                              final Map<String, List<String>> sectionStaffMap = {};
+                              for (var staff in provider.salesmanStaffList) {
+                                final sec = staff['section'];
+                                final name = staff['name'];
+                                if (sec != null && sec.isNotEmpty) {
+                                  sectionStaffMap.putIfAbsent(sec, () => []).add(name ?? '');
+                                }
+                              }
+                              return sectionStaffMap.entries.map((entry) {
+                                final sec = entry.key;
+                                final names = entry.value.where((n) => n.isNotEmpty).join(', ');
+                                return DropdownMenuItem<String>(
+                                  value: sec,
+                                  child: Text(names.isNotEmpty ? "$sec ($names)" : sec),
+                                );
+                              }).toList();
+                            }(),
                             onChanged: (value) {
                               setState(() {
                                 provider.enquiryCustomerBuildingSectionCt.text =
@@ -1366,7 +1385,7 @@ void addNewBuildingBottomSheet(BuildContext context, String route,
                             },
                             validator: (value) {
                               if (value == null || value.isEmpty) {
-                                return 'Please add Building Section';
+                                  return 'Please add Building Section';
                               }
                               return null;
                             },
@@ -1408,8 +1427,8 @@ void addNewBuildingBottomSheet(BuildContext context, String route,
                         return Expanded(
                           child: InkWell(
                             onTap: () {
-                              if (formKey.currentState != null &&
-                                  formKey.currentState!.validate()) {
+                              if (localFormKey.currentState != null &&
+                                  localFormKey.currentState!.validate()) {
                                 String buildingName =
                                     searchController.text.isNotEmpty
                                         ? searchController.text
@@ -1425,6 +1444,13 @@ void addNewBuildingBottomSheet(BuildContext context, String route,
                                     buildingNumber,
                                     provider
                                         .enquiryCustomerBuildingSectionCt.text);
+                                provider.addNewBuildingToList(
+                                  buildingName: buildingName,
+                                  buildingNumber: buildingNumber,
+                                  section: provider.enquiryCustomerBuildingSectionCt.text,
+                                  route: route,
+                                  region: region,
+                                );
                                 finish(context);
                               }
                             },
@@ -1454,7 +1480,8 @@ void addNewBuildingBottomSheet(BuildContext context, String route,
               ),
             ),
           ),
-        );
+        ),
+      );
       });
     },
   );
@@ -1650,6 +1677,7 @@ void showCurrentSupplierBottomSheet(BuildContext context, String route,
 
 void addNewSupplierBottomSheet(BuildContext context, String route,
     String region, GlobalKey<FormState> formKey) {
+  final localFormKey = GlobalKey<FormState>();
   TextEditingController searchController = TextEditingController();
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
@@ -1677,7 +1705,7 @@ void addNewSupplierBottomSheet(BuildContext context, String route,
                 top: 15,
               ),
               child: Form(
-                key: formKey,
+                key: localFormKey,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -1820,7 +1848,7 @@ void addNewSupplierBottomSheet(BuildContext context, String route,
                           return Expanded(
                             child: InkWell(
                               onTap: () {
-                                if (formKey.currentState!.validate()) {
+                                if (localFormKey.currentState!.validate()) {
                                   provider.setCurrentSupplier(
                                       searchController.text, '');
                                   finish(context);

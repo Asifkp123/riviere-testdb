@@ -1,7 +1,10 @@
-import 'dart:html' as html;
+// import 'dart:html' as html;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'keyboard_helper_stub.dart'
+if (dart.library.html) 'keyboard_helper_web.dart' as helper;
 
 class KeyboardManager extends StatefulWidget {
   final Widget child;
@@ -21,12 +24,13 @@ class _KeyboardManagerState
 
   final FocusNode focusNode = FocusNode();
 
-  bool isF9Pressed = false;
+  bool isF2Pressed = false;
+  String? designation;
 
   @override
   void initState() {
     super.initState();
-
+    _loadDesignation();
     WidgetsBinding.instance.addPostFrameCallback((_) {
 
       if (mounted) {
@@ -34,25 +38,25 @@ class _KeyboardManagerState
       }
     });
   }
+  Future<void> _loadDesignation() async {
+    print('Laoding Designation');
+    final prefs = await SharedPreferences.getInstance();
 
+    if (mounted) {
+      setState(() {
+        designation = prefs.getString("Designation")?.trim().toLowerCase();
+        print(designation);
+      });
+    }
+  }
   @override
   void dispose() {
     focusNode.dispose();
     super.dispose();
   }
-
-  void openAdvancedSearchWindow() {
-
+  void openNewWindow() {
     focusNode.unfocus();
-
-    final currentUrl =
-        html.window.location.origin;
-
-    html.window.open(
-      '$currentUrl/?screen=advancedSearch#/advancedSearch',
-      '_blank',
-      'width=1200,height=700',
-    );
+    helper.openAdvancedSearchWindow();
   }
 
   @override
@@ -68,12 +72,14 @@ class _KeyboardManagerState
         if (event is KeyDownEvent) {
 
           if (event.logicalKey ==
-              LogicalKeyboardKey.f9 &&
-              !isF9Pressed) {
-
-            isF9Pressed = true;
-
-            openAdvancedSearchWindow();
+              LogicalKeyboardKey.f2 &&
+              !isF2Pressed) {
+            _loadDesignation();
+            isF2Pressed = true;
+            print(" F2 clicked at designation $designation");
+            if (designation == "customer care") {
+              openNewWindow();
+            }
           }
         }
 
@@ -81,9 +87,9 @@ class _KeyboardManagerState
         if (event is KeyUpEvent) {
 
           if (event.logicalKey ==
-              LogicalKeyboardKey.f9) {
+              LogicalKeyboardKey.f2) {
 
-            isF9Pressed = false;
+            isF2Pressed = false;
           }
         }
       },

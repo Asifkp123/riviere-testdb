@@ -7,11 +7,11 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogsProvider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/mapProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ActivityLogs_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ConsumptionHistory_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ProductStatus_widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ServiceAgreement_Widget.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/mapProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/ThreeDropDown_Containers.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/appbarWidget/appbarWithblue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/MarkVacation_showDialog.dart';
@@ -25,6 +25,7 @@ import '../Widgets/otherCallForCustomerCare.dart';
 import '../Widgets/raise_a_ticket_for_customer.dart';
 import '../Widgets/serviceRequestForCustomerCare.dart';
 import '../Widgets/showDialogs/returnProduct_showDialog.dart';
+import '../Widgets/showDialogs/CancelDsrShowDialog.dart';
 import 'AdvancedSearch.dart';
 import 'PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 import 'newConnectionScreen.dart';
@@ -50,21 +51,21 @@ class ExistingCustomer_Details extends StatelessWidget {
       },
       child: Shortcuts(
         shortcuts: const <ShortcutActivator, Intent>{
-          SingleActivator(LogicalKeyboardKey.f9): ActivateIntent(),
+          SingleActivator(LogicalKeyboardKey.f2): ActivateIntent(),
         },
         child: Actions(
           actions: <Type, Action<Intent>>{
             ActivateIntent: CallbackAction<ActivateIntent>(
               onInvoke: (intent) {
-                print("F9 WORKING ✅");
-        
+                print("F2 WORKING ✅");
+
                 final careProRead = context.read<CustomerCareWebMainProvider>();
                 careProRead.loadMoreCount = 10;
                 clearProValues(context);
                 careProRead.setDeliveryDayName(null, -1);
                 careProRead.toggleRegion('', '');
                 callNext(const AdvancedSearch(), context);
-        
+
                 return null;
               },
             ),
@@ -93,8 +94,10 @@ class ExistingCustomer_Details extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   sizedBoxHT20,
-                                  Consumer3<CustomerCareWebMainProvider,
-                                      ActivityLogsProvider, CustomerDetailsProvider>(
+                                  Consumer3<
+                                      CustomerCareWebMainProvider,
+                                      ActivityLogsProvider,
+                                      CustomerDetailsProvider>(
                                     builder: (context1, carePro, logsPro,
                                         careDetailsPro, child) {
                                       return SizedBox(
@@ -107,19 +110,22 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                   .isEmpty
                                               ? [
                                                   Container(
-                                                    width: MediaQuery.of(context)
-                                                            .size
-                                                            .width /
-                                                        7,
-                                                    height: MediaQuery.of(context)
-                                                            .size
-                                                            .height /
-                                                        17,
+                                                    width:
+                                                        MediaQuery.of(context)
+                                                                .size
+                                                                .width /
+                                                            7,
+                                                    height:
+                                                        MediaQuery.of(context)
+                                                                .size
+                                                                .height /
+                                                            17,
                                                     decoration: BoxDecoration(
                                                       color: const Color(
                                                           0xFF8ED0), // blue8ED0
                                                       borderRadius:
-                                                          BorderRadius.circular(5),
+                                                          BorderRadius.circular(
+                                                              5),
                                                     ),
                                                     child: const Center(
                                                         child: Text("No data")),
@@ -131,93 +137,105 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                   .entries
                                                   .map((entry) {
                                                   int index = entry.key;
-                                                  Map<String, dynamic> customer =
-                                                      entry.value;
+                                                  Map<String, dynamic>
+                                                      customer = entry.value;
                                                   // Handle CUSTOMER_PHONE as a List
-        
+
                                                   print("displayPhone");
                                                   return GestureDetector(
                                                     onTap: () {
                                                       carePro.setCustomerID(
-                                                        customer['CUSTOMER_STATUS'],
+                                                        customer[
+                                                            'CUSTOMER_STATUS'],
                                                         customer['CUSTOMER_ID'],
                                                         context,
                                                         customer['REGION'],
-                                                        customer['ROUTE_ID'] ?? "",
-                                                        customer['ROUTE_NUMBER'] ??
+                                                        customer['ROUTE_ID'] ??
                                                             "",
-                                                        customer['CUSTOMER_PRICE']
+                                                        customer[
+                                                                'ROUTE_NUMBER'] ??
+                                                            "",
+                                                        customer[
+                                                                'CUSTOMER_PRICE']
                                                             .toString(),
-                                                        customer['DSR_BOTTLES'] ?? 0,
+                                                        customer[
+                                                                'DSR_BOTTLES'] ??
+                                                            0,
                                                       );
                                                       careDetailsPro
                                                           .loadInHandProductData(
                                                               logsPro
                                                                   .selectedCustomerID);
+                                                      carePro.fetchLast3ConsumptionHistory(
+                                                          logsPro
+                                                              .selectedCustomerID);
+
+                                                      carePro.fetchAllConsumptionHistory(
+                                                          logsPro
+                                                              .selectedCustomerID);
                                                       carePro
-                                                          .fetchLast3ConsumptionHistory(
-                                                              logsPro
-                                                                  .selectedCustomerID);
-        
-                                                      carePro
-                                                          .fetchAllConsumptionHistory(
-                                                              logsPro
-                                                                  .selectedCustomerID);
-                                                      carePro.getGreetingMessage();
+                                                          .getGreetingMessage();
                                                       carePro.getAllProducts(
                                                           region,
-                                                          customer['CUSTOMER_PRICE']
+                                                          customer[
+                                                                  'CUSTOMER_PRICE']
                                                               .toString());
                                                       // carePro.getCoupenProducts(region);
-        
-                                                      logsPro.applyInitalActivityLogs(
-                                                          "");
+
                                                       logsPro
-                                                          .fetchLastThreeActivityLogs(
-                                                              logsPro
-                                                                  .selectedCustomerID);
+                                                          .applyInitalActivityLogs(
+                                                              "");
+                                                      logsPro.fetchLastThreeActivityLogs(
+                                                          logsPro
+                                                              .selectedCustomerID);
                                                       logsPro.getUserName();
-        
+
                                                       carePro
                                                           .setSelectedIndexNewStructure(
                                                               index);
-                                                      logsPro
-                                                          .fetchLastThreeActivityLogs(
-                                                              logsPro
-                                                                  .selectedCustomerID);
-                                                      carePro
-                                                          .fetchCustomerDetailsForExistingCus(
-                                                              logsPro
-                                                                  .selectedCustomerID,
-                                                              collectionName: carePro.selectedSearchType == "CUSTOMER" ? "CUSTOMERS" : "ENQUIRIES"
-                                                          );
+                                                      logsPro.fetchLastThreeActivityLogs(
+                                                          logsPro
+                                                              .selectedCustomerID);
+                                                      carePro.fetchCustomerDetailsForExistingCus(
+                                                          logsPro
+                                                              .selectedCustomerID,
+                                                          collectionName:
+                                                              carePro.selectedSearchType ==
+                                                                      "CUSTOMER"
+                                                                  ? "CUSTOMERS"
+                                                                  : "ENQUIRIES");
                                                     },
                                                     child: Padding(
-                                                      padding:
-                                                          const EdgeInsets.symmetric(
-                                                              horizontal: 10),
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                          horizontal: 10),
                                                       child: Container(
-                                                        width: MediaQuery.of(context)
+                                                        width: MediaQuery.of(
+                                                                    context)
                                                                 .size
                                                                 .width /
                                                             5,
-                                                        height: MediaQuery.of(context)
+                                                        height: MediaQuery.of(
+                                                                    context)
                                                                 .size
                                                                 .height /
                                                             17,
-                                                        decoration: BoxDecoration(
+                                                        decoration:
+                                                            BoxDecoration(
                                                           color:
                                                               carePro.selectedIndexForUserTabs ==
                                                                       index
                                                                   ? blue8ED0
-                                                                  : Colors.white,
+                                                                  : Colors
+                                                                      .white,
                                                           borderRadius:
-                                                              BorderRadius.circular(
-                                                                  5),
+                                                              BorderRadius
+                                                                  .circular(5),
                                                         ),
                                                         child: Padding(
                                                           padding:
-                                                              const EdgeInsets.only(
+                                                              const EdgeInsets
+                                                                  .only(
                                                                   left: 10),
                                                           child: Row(
                                                             children: [
@@ -230,10 +248,10 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                   child: Icon(
                                                                     Icons
                                                                         .person_outline_outlined,
-                                                                    color: carePro
-                                                                                .selectedIndexForUserTabs ==
+                                                                    color: carePro.selectedIndexForUserTabs ==
                                                                             index
-                                                                        ? Colors.white
+                                                                        ? Colors
+                                                                            .white
                                                                         : Colors
                                                                             .black,
                                                                     size: 20,
@@ -254,14 +272,15 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                     text: customer[
                                                                             'CUSTOMER_NAME'] ??
                                                                         '',
-                                                                    fontSize: 10,
+                                                                    fontSize:
+                                                                        10,
                                                                     fontweight:
                                                                         FontWeight
                                                                             .w400,
-                                                                    color: carePro
-                                                                                .selectedIndexForUserTabs ==
+                                                                    color: carePro.selectedIndexForUserTabs ==
                                                                             index
-                                                                        ? Colors.white
+                                                                        ? Colors
+                                                                            .white
                                                                         : Colors
                                                                             .black,
                                                                   ),
@@ -272,10 +291,10 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                     fontweight:
                                                                         FontWeight
                                                                             .w500,
-                                                                    color: carePro
-                                                                                .selectedIndexForUserTabs ==
+                                                                    color: carePro.selectedIndexForUserTabs ==
                                                                             index
-                                                                        ? Colors.white
+                                                                        ? Colors
+                                                                            .white
                                                                         : Colors
                                                                             .black,
                                                                     maxLine: 1,
@@ -309,7 +328,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                   from != "CC-Manager"
                                       ? Column(children: [
                                           Consumer<ActivityLogsProvider>(
-                                              builder: (context2, value000, child) {
+                                              builder:
+                                                  (context2, value000, child) {
                                             return Text_Widget(
                                               text:
                                                   "Thank you for calling Riviere water, my name is ${value000.agentName} , How may I assist you?",
@@ -326,7 +346,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                             decoration: BoxDecoration(
                                               color: whiteFFFF,
                                               // color: Colors.amber,
-                                              borderRadius: BorderRadius.circular(14),
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
                                             ),
                                             child: Padding(
                                               padding: const EdgeInsets.only(
@@ -346,17 +367,20 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                     color: blue3F9D,
                                                   ),
                                                   TextField(
-                                                    keyboardType: TextInputType.text,
+                                                    keyboardType:
+                                                        TextInputType.text,
                                                     controller: value
                                                         .tempCustomerMessageController,
                                                     decoration: InputDecoration(
                                                       border:
                                                           const OutlineInputBorder(
-                                                        borderSide: BorderSide.none,
+                                                        borderSide:
+                                                            BorderSide.none,
                                                       ),
                                                       // labelText: "Customer Message",
                                                       hintText: "Type here...",
-                                                      contentPadding: EdgeInsets.zero,
+                                                      contentPadding:
+                                                          EdgeInsets.zero,
                                                       hintStyle: TextStyle(
                                                         color: grey9B9B,
                                                         fontSize: font10,
@@ -383,7 +407,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                 .isNotEmpty) {
                                                               await provider
                                                                   .fetchAgentsData(
-                                                                      '', context);
+                                                                      '',
+                                                                      context);
                                                               // print("hereeeeeee "+customer);
                                                               provider
                                                                   .searchControllerForCallback
@@ -391,18 +416,20 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                               provider
                                                                   .clearSelectedAgentsList();
                                                               // value.addCustomerMessage();
-        
+
                                                               markStorageDialog(
-                                                                  context, customer);
+                                                                  context,
+                                                                  customer);
                                                             } else {
-                                                              ScaffoldMessenger.of(
-                                                                      context)
+                                                              ScaffoldMessenger
+                                                                      .of(context)
                                                                   .showSnackBar(
                                                                 const SnackBar(
                                                                   content: Text(
                                                                       " Please enter customer message "),
                                                                   backgroundColor:
-                                                                      Colors.red,
+                                                                      Colors
+                                                                          .red,
                                                                 ),
                                                               );
                                                             }
@@ -412,17 +439,23 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                             // width: width / 17,
                                                             width: 100,
                                                             height: height / 27,
-                                                            decoration: BoxDecoration(
-                                                              border: Border.all(
-                                                                  color: grey),
+                                                            decoration:
+                                                                BoxDecoration(
+                                                              border:
+                                                                  Border.all(
+                                                                      color:
+                                                                          grey),
                                                               borderRadius:
                                                                   BorderRadius
-                                                                      .circular(20),
+                                                                      .circular(
+                                                                          20),
                                                               // color: blue3F9D,
-                                                              color: Colors.white,
+                                                              color:
+                                                                  Colors.white,
                                                             ),
                                                             child: Center(
-                                                                child: Text_Widget(
+                                                                child:
+                                                                    Text_Widget(
                                                               text: "Call Back",
                                                               fontSize: font10,
                                                               fontweight: wt500,
@@ -438,13 +471,15 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                       Consumer<
                                                               CustomerCareWebMainProvider>(
                                                           builder: (context244,
-                                                              ccMainPro, child) {
+                                                              ccMainPro,
+                                                              child) {
                                                         return value
                                                                 .tempCustomerMessageController
                                                                 .text
                                                                 .isNotEmpty
                                                             ? InkWell(
-                                                                onTap: () async {
+                                                                onTap:
+                                                                    () async {
                                                                   print(
                                                                       "button pressedd iuhkknjn");
                                                                   await ccMainPro
@@ -453,33 +488,41 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                           value123
                                                                               .selectedCustomerID);
                                                                 },
-                                                                child: Container(
+                                                                child:
+                                                                    Container(
                                                                   // width: width / 17,
                                                                   width: 100,
-                                                                  height: height / 27,
+                                                                  height:
+                                                                      height /
+                                                                          27,
                                                                   decoration:
                                                                       BoxDecoration(
                                                                     borderRadius:
-                                                                        BorderRadius
-                                                                            .circular(
-                                                                                20),
+                                                                        BorderRadius.circular(
+                                                                            20),
                                                                     color: ccMainPro
                                                                             .messageSavedBool
-                                                                        ? Colors.grey
+                                                                        ? Colors
+                                                                            .grey
                                                                         : blue3F9D,
                                                                     // color: Colors.greenAccent,
                                                                   ),
                                                                   child: Center(
                                                                       child:
                                                                           Text_Widget(
-                                                                    text: "Save",
-                                                                    fontSize: font10,
-                                                                    fontweight: wt500,
-                                                                    color: whiteFFFF,
+                                                                    text:
+                                                                        "Save",
+                                                                    fontSize:
+                                                                        font10,
+                                                                    fontweight:
+                                                                        wt500,
+                                                                    color:
+                                                                        whiteFFFF,
                                                                   )),
                                                                 ),
                                                               )
-                                                            : const SizedBox.shrink();
+                                                            : const SizedBox
+                                                                .shrink();
                                                       }),
                                                     ],
                                                   ),
@@ -487,18 +530,19 @@ class ExistingCustomer_Details extends StatelessWidget {
                                               ),
                                             ),
                                           ),
-        
+
                                           SelectableActionRow(),
-        
+
                                           // complete contai
                                           // ner good morning customer message phone order buttons
                                           sizedBoxHT25,
                                           Container(
                                             child: Column(
                                               children: [
-                                                Consumer<CustomerCareWebMainProvider>(
-                                                    builder:
-                                                        (context1, value, child) {
+                                                Consumer<
+                                                        CustomerCareWebMainProvider>(
+                                                    builder: (context1, value,
+                                                        child) {
                                                   return Row(
                                                     // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                                     children: [
@@ -508,46 +552,51 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                           // value. clearselectedProducts();
                                                           // value. clearselectedProducts();
                                                           // value.getAllProducts(region,"");
-        
+
                                                           value.selectedPhoneOrderRouteId =
                                                               "";
-                                                          value.setRadioSelection(
-                                                              1, "Cash");
+                                                          value
+                                                              .setRadioSelection(
+                                                                  1, "Cash");
                                                           String status = value
                                                               .getCustomerStatus();
-                                                          if (status != 'PENDING') {
+                                                          if (status !=
+                                                              'PENDING') {
                                                             value
                                                                 .clearSelectedProducts();
                                                             value
                                                                 .clearSelectedStaffIDs();
                                                             value
                                                                 .fetchPhoneOrderJobRoles();
-                                                            value.getCoupenProducts(
-                                                                region);
+                                                            value
+                                                                .getCoupenProducts(
+                                                                    region);
                                                             // Set current day as default delivery date
                                                             value.updateDate(
                                                                 DateTime.now());
-        
+
                                                             callNext(
                                                                 PhoneOrderPage_CustomerCareWeb(
                                                                   isEditDetails:
                                                                       false,
-                                                                  region: region,
+                                                                  region:
+                                                                      region,
                                                                   cusID: value123
                                                                       .selectedCustomerID,
                                                                   docID: "",
                                                                   isEdit: false,
                                                                   routeId: value123
                                                                       .selectedCustomerRouteId,
-                                                                  cusDsrBottles: value123
-                                                                      .selectedCustomerDsrBottles,
+                                                                  cusDsrBottles:
+                                                                      value123
+                                                                          .selectedCustomerDsrBottles,
                                                                   routeNo: value123
                                                                       .selectedCustomerRouteName,
                                                                 ),
                                                                 context);
                                                           } else {
-                                                            ScaffoldMessenger.of(
-                                                                    context)
+                                                            ScaffoldMessenger
+                                                                    .of(context)
                                                                 .showSnackBar(
                                                               const SnackBar(
                                                                 content: Text(
@@ -565,11 +614,14 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                               color: whiteFFFF,
                                                               borderRadius:
                                                                   BorderRadius
-                                                                      .circular(30)),
+                                                                      .circular(
+                                                                          30)),
                                                           child: Padding(
-                                                            padding: const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal: 10),
+                                                            padding:
+                                                                const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        10),
                                                             child: Row(
                                                               mainAxisAlignment:
                                                                   MainAxisAlignment
@@ -578,18 +630,18 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                 Row(
                                                                   children: [
                                                                     CircleAvatar(
-                                                                      radius: 18,
+                                                                      radius:
+                                                                          18,
                                                                       backgroundColor:
                                                                           blue66FF
-                                                                              .withAlpha(
-                                                                                  10),
+                                                                              .withAlpha(10),
                                                                       child: Center(
-                                                                          child: Image
-                                                                              .asset(
+                                                                          child: Image.asset(
                                                                         "assets/phonorder.png",
-                                                                        scale: 5.5,
+                                                                        scale:
+                                                                            5.5,
                                                                       )),
-        
+
                                                                       // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
                                                                     ),
                                                                     sizedBoxWT10,
@@ -608,7 +660,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                 const Icon(
                                                                   Icons
                                                                       .arrow_forward_ios,
-                                                                  color: grey4F4F,
+                                                                  color:
+                                                                      grey4F4F,
                                                                   size: 15,
                                                                 )
                                                               ],
@@ -623,7 +676,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                         onTap: () {
                                                           String status = value
                                                               .getCustomerStatus();
-                                                          if (status != 'PENDING') {
+                                                          if (status !=
+                                                              'PENDING') {
                                                             value
                                                                 .clearRaisaTicketFormData();
                                                             value123.getCustomerDsrCount(
@@ -631,12 +685,14 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                     .selectedCustomerID);
                                                             value.selectedAgents
                                                                 .clear();
-                                                            value.selectedAll = false;
-                                                            value
-                                                                .fetchRaiseTicketJobRoles();
+                                                            value.selectedAll =
+                                                                false;
+                                                            value.fetchRaiseTicketJobRoles();
+                                                            value.fetchComplaintReasonProducts();
                                                             showDialog(
                                                               context: context,
-                                                              builder: (context) {
+                                                              builder:
+                                                                  (context) {
                                                                 return RaiseATicketForCustomer(
                                                                   cusId: value123
                                                                       .selectedCustomerID,
@@ -644,8 +700,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                               },
                                                             );
                                                           } else {
-                                                            ScaffoldMessenger.of(
-                                                                    context)
+                                                            ScaffoldMessenger
+                                                                    .of(context)
                                                                 .showSnackBar(
                                                               const SnackBar(
                                                                 content: Text(
@@ -663,11 +719,14 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                               color: whiteFFFF,
                                                               borderRadius:
                                                                   BorderRadius
-                                                                      .circular(30)),
+                                                                      .circular(
+                                                                          30)),
                                                           child: Padding(
-                                                            padding: const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal: 10),
+                                                            padding:
+                                                                const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        10),
                                                             child: Row(
                                                               mainAxisAlignment:
                                                                   MainAxisAlignment
@@ -676,16 +735,18 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                 Row(
                                                                   children: [
                                                                     CircleAvatar(
-                                                                      radius: 18,
+                                                                      radius:
+                                                                          18,
                                                                       backgroundColor:
                                                                           orange8000
-                                                                              .withAlpha(
-                                                                                  10),
-                                                                      child: Center(
+                                                                              .withAlpha(10),
+                                                                      child:
+                                                                          Center(
                                                                         child: Image
                                                                             .asset(
                                                                           "assets/icons/raise_a_ticket.png",
-                                                                          scale: 5,
+                                                                          scale:
+                                                                              5,
                                                                         ),
                                                                       ),
                                                                     ),
@@ -705,7 +766,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                 const Icon(
                                                                   Icons
                                                                       .arrow_forward_ios,
-                                                                  color: grey4F4F,
+                                                                  color:
+                                                                      grey4F4F,
                                                                   size: 15,
                                                                 )
                                                               ],
@@ -719,56 +781,62 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                           var inHandData =
                                                               careDetailsPro
                                                                   .inHandProductData;
-                                                          bool hasRequiredProduct =
+                                                          bool
+                                                              hasRequiredProduct =
                                                               false;
-        
+
                                                           if (inHandData[
                                                                       'products'] !=
                                                                   null &&
-                                                              inHandData['products']
+                                                              inHandData[
+                                                                      'products']
                                                                   is Map) {
-                                                            Map products = inHandData[
-                                                                'products'];
-                                                            hasRequiredProduct = products
-                                                                .values
-                                                                .any((item) =>
-                                                                    item is Map &&
-                                                                    (item['name'] ??
-                                                                            '') ==
-                                                                        "Fresh Hot & Cool Dispenser" &&
-                                                                    ((item['totalCount'] ??
-                                                                                0.0)
-                                                                            .toDouble() >
-                                                                        0));
+                                                            Map products =
+                                                                inHandData[
+                                                                    'products'];
+                                                            hasRequiredProduct = products.values.any((item) =>
+                                                                item is Map &&
+                                                                (item['name'] ??
+                                                                        '') ==
+                                                                    "Fresh Hot & Cool Dispenser" &&
+                                                                ((item['totalCount'] ??
+                                                                            0.0)
+                                                                        .toDouble() >
+                                                                    0));
                                                           }
-        
+
                                                           if (!hasRequiredProduct) {
-                                                            ScaffoldMessenger.of(
-                                                                    context)
+                                                            ScaffoldMessenger
+                                                                    .of(context)
                                                                 .showSnackBar(
                                                               const SnackBar(
                                                                 content: Text(
                                                                     'You do not have the Fresh Hot & Cool Dispenser product.'),
                                                                 backgroundColor:
                                                                     Colors.red,
-                                                                duration: Duration(
-                                                                    seconds: 2),
+                                                                duration:
+                                                                    Duration(
+                                                                        seconds:
+                                                                            2),
                                                               ),
                                                             );
                                                             return;
                                                           }
-        
+
                                                           String status = value
                                                               .getCustomerStatus();
-                                                          if (status != 'PENDING') {
+                                                          if (status !=
+                                                              'PENDING') {
                                                             value
-                                                                .setSelectedIndex(-1);
+                                                                .setSelectedIndex(
+                                                                    -1);
                                                             value
                                                                 .cleardataForServiceRequest();
                                                             showDialog(
                                                               context: context,
-                                                              builder: (BuildContext
-                                                                  context) {
+                                                              builder:
+                                                                  (BuildContext
+                                                                      context) {
                                                                 return ServiceRequestForCustomerCare(
                                                                   cusID: value123
                                                                       .selectedCustomerID,
@@ -777,8 +845,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                               },
                                                             );
                                                           } else {
-                                                            ScaffoldMessenger.of(
-                                                                    context)
+                                                            ScaffoldMessenger
+                                                                    .of(context)
                                                                 .showSnackBar(
                                                               const SnackBar(
                                                                 content: Text(
@@ -796,11 +864,14 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                               color: whiteFFFF,
                                                               borderRadius:
                                                                   BorderRadius
-                                                                      .circular(30)),
+                                                                      .circular(
+                                                                          30)),
                                                           child: Padding(
-                                                            padding: const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal: 10),
+                                                            padding:
+                                                                const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        10),
                                                             child: Row(
                                                               mainAxisAlignment:
                                                                   MainAxisAlignment
@@ -809,16 +880,18 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                 Row(
                                                                   children: [
                                                                     CircleAvatar(
-                                                                      radius: 18,
+                                                                      radius:
+                                                                          18,
                                                                       backgroundColor:
                                                                           pink1fF9F
-                                                                              .withAlpha(
-                                                                                  10),
-                                                                      child: Center(
+                                                                              .withAlpha(10),
+                                                                      child:
+                                                                          Center(
                                                                         child: Image
                                                                             .asset(
                                                                           "assets/icons/power-service.png",
-                                                                          scale: 5,
+                                                                          scale:
+                                                                              5,
                                                                         ),
                                                                       ),
                                                                     ),
@@ -838,7 +911,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                 const Icon(
                                                                   Icons
                                                                       .arrow_forward_ios,
-                                                                  color: grey4F4F,
+                                                                  color:
+                                                                      grey4F4F,
                                                                   size: 15,
                                                                 )
                                                               ],
@@ -955,25 +1029,29 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                     ///markVacation
                                                     Consumer<
                                                             CustomerCareWebMainProvider>(
-                                                        builder: (context33, ccWebPro,
-                                                            child) {
+                                                        builder: (context33,
+                                                            ccWebPro, child) {
                                                       return InkWell(
                                                         onTap: () async {
                                                           String status = value
                                                               .getCustomerStatus();
-                                                          if (status != 'PENDING') {
+                                                          if (status !=
+                                                              'PENDING') {
                                                             bool alreadyMarked =
                                                                 await ccWebPro
                                                                     .checkCustomerOnVacation(
                                                                         customer);
-        
+
                                                             if (alreadyMarked) {
                                                               showDialog(
-                                                                context: context,
-                                                                builder: (context) {
+                                                                context:
+                                                                    context,
+                                                                builder:
+                                                                    (context) {
                                                                   return EditMarkVacation_showDialog(
-                                                                    customer: value123
-                                                                        .selectedCustomerID,
+                                                                    customer:
+                                                                        value123
+                                                                            .selectedCustomerID,
                                                                     docId: ccWebPro
                                                                         .markVacationId,
                                                                   );
@@ -983,18 +1061,21 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                               ccWebPro
                                                                   .clearVacationData();
                                                               showDialog(
-                                                                context: context,
-                                                                builder: (context) {
+                                                                context:
+                                                                    context,
+                                                                builder:
+                                                                    (context) {
                                                                   return MarkVacation_showDialog(
-                                                                    customer: value123
-                                                                        .selectedCustomerID,
+                                                                    customer:
+                                                                        value123
+                                                                            .selectedCustomerID,
                                                                   );
                                                                 },
                                                               );
                                                             }
                                                           } else {
-                                                            ScaffoldMessenger.of(
-                                                                    context)
+                                                            ScaffoldMessenger
+                                                                    .of(context)
                                                                 .showSnackBar(
                                                               const SnackBar(
                                                                 content: Text(
@@ -1012,11 +1093,14 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                               color: whiteFFFF,
                                                               borderRadius:
                                                                   BorderRadius
-                                                                      .circular(30)),
+                                                                      .circular(
+                                                                          30)),
                                                           child: Padding(
-                                                            padding: const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal: 10),
+                                                            padding:
+                                                                const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        10),
                                                             child: Row(
                                                               mainAxisAlignment:
                                                                   MainAxisAlignment
@@ -1025,20 +1109,22 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                 Row(
                                                                   children: [
                                                                     CircleAvatar(
-                                                                      radius: 18,
+                                                                      radius:
+                                                                          18,
                                                                       backgroundColor:
                                                                           yellowD300
-                                                                              .withAlpha(
-                                                                                  10),
-                                                                      child: Center(
+                                                                              .withAlpha(10),
+                                                                      child:
+                                                                          Center(
                                                                         child: Image
                                                                             .asset(
                                                                           "assets/icons/markVacation_Img.png",
-                                                                          scale: 2.5,
+                                                                          scale:
+                                                                              2.5,
                                                                         ),
                                                                       ),
                                                                       // Center(child: Icon(Icons.local_dining,color: blue66FF,size: 20,)),
-        
+
                                                                       // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
                                                                     ),
                                                                     sizedBoxWT10,
@@ -1057,7 +1143,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                 const Icon(
                                                                   Icons
                                                                       .arrow_forward_ios,
-                                                                  color: grey4F4F,
+                                                                  color:
+                                                                      grey4F4F,
                                                                   size: 15,
                                                                 )
                                                               ],
@@ -1069,38 +1156,51 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                     sizedBoxWT15,
                                                     InkWell(
                                                       onTap: () {
-                                                        String status =
-                                                            value.getCustomerStatus();
+                                                        String status = value
+                                                            .getCustomerStatus();
                                                         value.selectedPhoneOrderRouteId =
                                                             "";
-                                                        value.clearSelectedProducts();
-        
-                                                        if (status != 'PENDING') {
-                                                          value.clearShiftCustomer();
-                                                          final mapPro = Provider.of<
-                                                                  MapProvider>(
-                                                              context,
-                                                              listen: false);
+                                                        value
+                                                            .clearSelectedProducts();
+
+                                                        if (status !=
+                                                            'PENDING') {
+                                                          value
+                                                              .clearShiftCustomer();
+                                                          final mapPro = Provider
+                                                              .of<MapProvider>(
+                                                                  context,
+                                                                  listen:
+                                                                      false);
                                                           mapPro
                                                               .clearMapControllers();
-        
+
                                                           value.selectedAgents
                                                               .clear();
-                                                          value.selectedAll = false;
-                                                          value.regionName = 'Dubai'; // Reses='Dubai';
-                                                          value.selectRegion(0);
-                                                          value.getCoupenProducts(region);
-        
-                                                          value.getRoutesByRegionCCForRoute(context, region);
-                                                          value.updateProductPricesForRegion(region);
-                                                          value.getBuildingsByRegion(value.regionName,);
-        
-                                                          value.fetchDSRbottle(customer);
-                                                          value.fetchShiftLocationJobRoles();
-        
+                                                          value.selectedAll =
+                                                              false;
+                                                          value
+                                                              .getCoupenProducts(
+                                                                  region);
+
+                                                          value
+                                                              .getRoutesByRegionCCForRoute(
+                                                                  context,
+                                                                  region);
+                                                          value
+                                                              .updateProductPricesForRegion(
+                                                                  region);
+                                                          // value.getBuildingsByRegion(value.regionName,);
+
+                                                          value.fetchDSRbottle(
+                                                              customer);
+                                                          value
+                                                              .fetchShiftLocationJobRoles();
+
                                                           showDialog(
                                                             context: context,
-                                                            barrierDismissible: false,
+                                                            barrierDismissible:
+                                                                false,
                                                             builder: (context) {
                                                               return ShiftCustomer_showDialogue(
                                                                 region: value123
@@ -1134,12 +1234,15 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                         decoration: BoxDecoration(
                                                             color: whiteFFFF,
                                                             borderRadius:
-                                                                BorderRadius.circular(
-                                                                    30)),
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        30)),
                                                         child: Padding(
-                                                          padding: const EdgeInsets
-                                                              .symmetric(
-                                                              horizontal: 10),
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                                  horizontal:
+                                                                      10),
                                                           child: Row(
                                                             mainAxisAlignment:
                                                                 MainAxisAlignment
@@ -1151,26 +1254,30 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                     radius: 18,
                                                                     backgroundColor:
                                                                         blueC6E1
-                                                                            .withAlpha(
-                                                                                10),
-                                                                    child: Center(
-                                                                      child:
-                                                                          Image.asset(
+                                                                            .withAlpha(10),
+                                                                    child:
+                                                                        Center(
+                                                                      child: Image
+                                                                          .asset(
                                                                         "assets/icons/shiftCustomer_Icon.png",
-                                                                        scale: 2.5,
+                                                                        scale:
+                                                                            2.5,
                                                                       ),
                                                                     ),
                                                                     // Center(child: Icon(Icons.local_dining,color: blue66FF,size: 20,)),
-        
+
                                                                     // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
                                                                   ),
                                                                   sizedBoxWT10,
                                                                   Text_Widget(
                                                                     text:
                                                                         "Shift Location",
-                                                                    fontSize: font12,
-                                                                    fontweight: wt400,
-                                                                    color: black0000,
+                                                                    fontSize:
+                                                                        font12,
+                                                                    fontweight:
+                                                                        wt400,
+                                                                    color:
+                                                                        black0000,
                                                                   ),
                                                                 ],
                                                               ),
@@ -1186,21 +1293,24 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                       ),
                                                     ),
                                                     sizedBoxWT15,
-        
+
                                                     ///return product
                                                     Consumer2<
                                                             CustomerCareWebMainProvider,
                                                             CustomerDetailsProvider>(
-                                                        builder: (context33, ccWebPro,
-                                                            custDetailsPro, child) {
+                                                        builder: (context33,
+                                                            ccWebPro,
+                                                            custDetailsPro,
+                                                            child) {
                                                       return InkWell(
                                                         onTap: () async {
                                                           String status = ccWebPro
                                                               .getCustomerStatus();
                                                           value.selectedPhoneOrderRouteId =
                                                               "";
-        
-                                                          if (status != 'PENDING') {
+
+                                                          if (status !=
+                                                              'PENDING') {
                                                             custDetailsPro
                                                                 .clearReturnProduct(
                                                                     context);
@@ -1223,20 +1333,23 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                               context: context,
                                                               barrierDismissible:
                                                                   false,
-                                                              builder: (context) {
+                                                              builder:
+                                                                  (context) {
                                                                 return ReturnProductShowDialog(
-                                                                  customerId: value123
-                                                                      .selectedCustomerID,
+                                                                  customerId:
+                                                                      value123
+                                                                          .selectedCustomerID,
                                                                   routeID: value123
                                                                       .selectedCustomerRouteId,
                                                                   routeNo: value123
                                                                       .selectedCustomerRouteName,
+                                                                   region: region,
                                                                 );
                                                               },
                                                             );
                                                           } else {
-                                                            ScaffoldMessenger.of(
-                                                                    context)
+                                                            ScaffoldMessenger
+                                                                    .of(context)
                                                                 .showSnackBar(
                                                               const SnackBar(
                                                                 content: Text(
@@ -1254,11 +1367,14 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                               color: whiteFFFF,
                                                               borderRadius:
                                                                   BorderRadius
-                                                                      .circular(30)),
+                                                                      .circular(
+                                                                          30)),
                                                           child: Padding(
-                                                            padding: const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal: 10),
+                                                            padding:
+                                                                const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        10),
                                                             child: Row(
                                                               mainAxisAlignment:
                                                                   MainAxisAlignment
@@ -1267,20 +1383,22 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                 Row(
                                                                   children: [
                                                                     CircleAvatar(
-                                                                      radius: 18,
+                                                                      radius:
+                                                                          18,
                                                                       backgroundColor:
                                                                           yellowD300
-                                                                              .withAlpha(
-                                                                                  10),
-                                                                      child: Center(
+                                                                              .withAlpha(10),
+                                                                      child:
+                                                                          Center(
                                                                         child: Image
                                                                             .asset(
                                                                           "assets/icons/return_product_img.png",
-                                                                          scale: 4,
+                                                                          scale:
+                                                                              4,
                                                                         ),
                                                                       ),
                                                                       // Center(child: Icon(Icons.local_dining,color: blue66FF,size: 20,)),
-        
+
                                                                       // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
                                                                     ),
                                                                     sizedBoxWT10,
@@ -1299,7 +1417,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                 const Icon(
                                                                   Icons
                                                                       .arrow_forward_ios,
-                                                                  color: grey4F4F,
+                                                                  color:
+                                                                      grey4F4F,
                                                                   size: 15,
                                                                 )
                                                               ],
@@ -1311,7 +1430,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                   ],
                                                 ),
                                                 //3rd Row
-        
+
                                                 sizedBoxHT20,
                                                 Row(
                                                   children: [
@@ -1501,32 +1620,38 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                     // ),
                                                     InkWell(
                                                       onTap: () async {
-                                                        String status =
-                                                            value.getCustomerStatus();
-                                                        if (status != 'PENDING') {
-                                                          final mobPro = Provider.of<
-                                                                  MobileNumberProvider>(
-                                                              context,
-                                                              listen: false);
+                                                        String status = value
+                                                            .getCustomerStatus();
+                                                        if (status !=
+                                                            'PENDING') {
+                                                          final mobPro = Provider
+                                                              .of<MobileNumberProvider>(
+                                                                  context,
+                                                                  listen:
+                                                                      false);
                                                           mobPro.clearAll();
                                                           value.customerMsgController
                                                                   .text =
-                                                              value.messageController
+                                                              value
+                                                                  .messageController
                                                                   .text;
-                                                          value.setSelectedIndex(-1);
+                                                          value
+                                                              .setSelectedIndex(
+                                                                  -1);
                                                           value.cleardata();
                                                           value
                                                               .fetchJobRolesForNewConnection();
                                                           value.fetchRoutes(
                                                               context,
-                                                              value.regionList.first
+                                                              value
+                                                                  .regionList
+                                                                  .first
                                                                   .regionName);
-                                                          value
-                                                              .fetchFiveGallonBottlePrice(
-                                                                  value
-                                                                      .regionList
-                                                                      .first
-                                                                      .regionName);
+                                                          value.fetchFiveGallonBottlePrice(
+                                                              value
+                                                                  .regionList
+                                                                  .first
+                                                                  .regionName);
                                                           await value
                                                               .getBuldingNameByLocationCCForNew(
                                                                   value
@@ -1540,10 +1665,12 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                           value
                                                               .fetchBottlePriceCalculation(
                                                                   "0");
-                                                          await value.getSuppliers();
-                                                          value.getCoupenProducts(
-                                                              region);
-        
+                                                          await value
+                                                              .getSuppliers();
+                                                          value
+                                                              .getCoupenProducts(
+                                                                  region);
+
                                                           value
                                                               .currentSupplierController
                                                               .clear();
@@ -1569,12 +1696,15 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                         decoration: BoxDecoration(
                                                             color: whiteFFFF,
                                                             borderRadius:
-                                                                BorderRadius.circular(
-                                                                    30)),
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        30)),
                                                         child: Padding(
-                                                          padding: const EdgeInsets
-                                                              .symmetric(
-                                                              horizontal: 10),
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                                  horizontal:
+                                                                      10),
                                                           child: Row(
                                                             mainAxisAlignment:
                                                                 MainAxisAlignment
@@ -1586,13 +1716,14 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                     radius: 18,
                                                                     backgroundColor:
                                                                         pink1fF9F
-                                                                            .withAlpha(
-                                                                                10),
-                                                                    child: Center(
-                                                                      child:
-                                                                          Image.asset(
+                                                                            .withAlpha(10),
+                                                                    child:
+                                                                        Center(
+                                                                      child: Image
+                                                                          .asset(
                                                                         "assets/icons/NewConnection.png",
-                                                                        scale: 5,
+                                                                        scale:
+                                                                            5,
                                                                       ),
                                                                     ),
                                                                   ),
@@ -1600,9 +1731,12 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                   Text_Widget(
                                                                     text:
                                                                         "New Connection",
-                                                                    fontSize: font12,
-                                                                    fontweight: wt400,
-                                                                    color: black0000,
+                                                                    fontSize:
+                                                                        font12,
+                                                                    fontweight:
+                                                                        wt400,
+                                                                    color:
+                                                                        black0000,
                                                                   ),
                                                                 ],
                                                               ),
@@ -1618,24 +1752,27 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                       ),
                                                     ),
                                                     sizedBoxWT15,
-        
+
                                                     ///otherCall
                                                     InkWell(
                                                       onTap: () {
-                                                        String status =
-                                                            value.getCustomerStatus();
-                                                        if (status != 'PENDING') {
-                                                          for (var role
-                                                              in value.jobRollsList) {
+                                                        String status = value
+                                                            .getCustomerStatus();
+                                                        if (status !=
+                                                            'PENDING') {
+                                                          for (var role in value
+                                                              .jobRollsList) {
                                                             role.isJobRollSelected =
                                                                 false;
                                                           }
-        
+
                                                           value.selectedAgents
                                                               .clear();
-                                                          value.remarkForCallOtherCT
+                                                          value
+                                                              .remarkForCallOtherCT
                                                               .clear();
-                                                          value.selectedAll = false;
+                                                          value.selectedAll =
+                                                              false;
                                                           value.selectedOtherCallImage =
                                                               null;
                                                           value
@@ -1674,12 +1811,15 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                         decoration: BoxDecoration(
                                                             color: whiteFFFF,
                                                             borderRadius:
-                                                                BorderRadius.circular(
-                                                                    30)),
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        30)),
                                                         child: Padding(
-                                                          padding: const EdgeInsets
-                                                              .symmetric(
-                                                              horizontal: 10),
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                                  horizontal:
+                                                                      10),
                                                           child: Row(
                                                             mainAxisAlignment:
                                                                 MainAxisAlignment
@@ -1691,12 +1831,9 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                     radius: 18,
                                                                     backgroundColor:
                                                                         grey7070
-                                                                            .withAlpha(
-                                                                                8),
-                                                                    child:
-                                                                        const Center(
-                                                                            child:
-                                                                                Icon(
+                                                                            .withAlpha(8),
+                                                                    child: const Center(
+                                                                        child: Icon(
                                                                       Icons
                                                                           .more_horiz,
                                                                       color:
@@ -1708,9 +1845,108 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                   Text_Widget(
                                                                     text:
                                                                         "Other Call",
-                                                                    fontSize: font12,
-                                                                    fontweight: wt400,
-                                                                    color: black0000,
+                                                                    fontSize:
+                                                                        font12,
+                                                                    fontweight:
+                                                                        wt400,
+                                                                    color:
+                                                                        black0000,
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                              const Icon(
+                                                                Icons
+                                                                    .arrow_forward_ios,
+                                                                color: grey4F4F,
+                                                                size: 15,
+                                                              )
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    sizedBoxWT15,
+
+                                                    ///cancelDsr
+                                                    InkWell(
+                                                      onTap: () {
+                                                        String status = value
+                                                            .getCustomerStatus();
+                                                        if (status !=
+                                                            'PENDING') {
+                                                          showDialog(
+                                                            context: context,
+                                                            builder: (context) {
+                                                              return CancelDsrShowDialog(
+                                                                cusId: value123
+                                                                    .selectedCustomerID,
+                                                                route: value123
+                                                                    .selectedCustomerRouteName,
+                                                                routeId: value123
+                                                                    .selectedCustomerRouteId,
+                                                                customerDetails: value.customerDetailsForExistingCustomer,
+                                                              );
+                                                            },
+                                                          );
+                                                        } else {
+                                                          ScaffoldMessenger.of(
+                                                              context)
+                                                              .showSnackBar(
+                                                            const SnackBar(
+                                                              content: Text(
+                                                                  "This customer have not purchased anything yet."),
+                                                              backgroundColor:
+                                                              Colors.red,
+                                                            ),
+                                                          );
+                                                        }
+                                                      },
+                                                      child: Container(
+                                                        height: height / 14,
+                                                        width: width * 2 / 15,
+                                                        decoration: BoxDecoration(
+                                                            color: whiteFFFF,
+                                                            borderRadius:
+                                                            BorderRadius
+                                                                .circular(
+                                                                30)),
+                                                        child: Padding(
+                                                          padding:
+                                                          const EdgeInsets
+                                                              .symmetric(
+                                                              horizontal:
+                                                              10),
+                                                          child: Row(
+                                                            mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .spaceBetween,
+                                                            children: [
+                                                              Row(
+                                                                children: [
+                                                                  CircleAvatar(
+                                                                    radius: 18,
+                                                                    backgroundColor:
+                                                                    red30000
+                                                                        .withAlpha(15),
+                                                                    child: const Center(
+                                                                        child: Icon(
+                                                                          Icons
+                                                                              .cancel_outlined,
+                                                                          color:
+                                                                          red30000,
+                                                                          size: 20,
+                                                                        )),
+                                                                  ),
+                                                                  sizedBoxWT10,
+                                                                  Text_Widget(
+                                                                    text:
+                                                                    "Cancel DSR",
+                                                                    fontSize:
+                                                                    font12,
+                                                                    fontweight:
+                                                                    wt400,
+                                                                    color:
+                                                                    black0000,
                                                                   ),
                                                                 ],
                                                               ),
@@ -1733,7 +1969,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         ])
                                       : Container(),
                                   // customer message container start
-        
+
                                   sizedBoxHT25,
                                   //Activity Logs
                                   const ActivityLogs_Widget(),
@@ -1747,7 +1983,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                 ],
                               ),
                             ),
-        
+
                             // 2nd column
                             // next column start product details
                             // sizedBoxWT80,
@@ -1773,8 +2009,10 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       top: 10,
                                     ),
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
                                       children: [
                                         Text_Widget(
                                           text: "Remark",
@@ -1783,8 +2021,10 @@ class ExistingCustomer_Details extends StatelessWidget {
                                           color: blue3F9D,
                                         ),
                                         TextField(
+                                          enabled: value.isEnableRemarkFeild,
                                           keyboardType: TextInputType.text,
-                                          controller: value.tempRemarkController,
+                                          controller:
+                                              value.tempRemarkController,
                                           decoration: InputDecoration(
                                             border: const OutlineInputBorder(
                                               borderSide: BorderSide.none,
@@ -1802,45 +2042,115 @@ class ExistingCustomer_Details extends StatelessWidget {
                                           },
                                         ),
                                         Row(
-                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.end,
                                           children: [
-                                            Consumer<CustomerCareWebMainProvider>(
-                                                builder:
-                                                    (context244, ccMainPro, child) {
-                                              return value.tempRemarkController.text
-                                                      .isNotEmpty
+                                            Consumer<
+                                                    CustomerCareWebMainProvider>(
+                                                builder: (context244, ccMainPro,
+                                                    child) {
+                                              return value.tempRemarkController
+                                                      .text.isNotEmpty
                                                   ? InkWell(
                                                       onTap: () async {
                                                         if (ccMainPro
-                                                            .remarkSavedBool) {
+                                                                .remarkSavedBool &&
+                                                            !ccMainPro
+                                                                .isAddRemark) {
                                                           ccMainPro
                                                               .setRemarkSavedBool(
                                                                   false);
-                                                        } else {
+                                                          ccMainPro
+                                                              .disableRemarkFeild(
+                                                                  true);
+                                                        } else if (!ccMainPro
+                                                            .isAddRemark) {
+                                                          ccMainPro
+                                                              .disableRemarkFeild(
+                                                                  false);
                                                           await ccMainPro.addRemark(
                                                               context,
                                                               value123
-                                                                  .selectedCustomerID);
+                                                                  .selectedCustomerID,
+                                                              true);
                                                         }
                                                       },
                                                       child: Container(
                                                         width: 100,
                                                         height: height / 27,
-                                                        decoration: BoxDecoration(
+                                                        decoration:
+                                                            BoxDecoration(
                                                           borderRadius:
-                                                              BorderRadius.circular(
-                                                                  20),
+                                                              BorderRadius
+                                                                  .circular(20),
                                                           color: ccMainPro
                                                                   .remarkSavedBool
                                                               ? Colors.grey
                                                               : blue3F9D,
                                                         ),
                                                         child: Center(
+                                                            child: ccMainPro
+                                                                    .isAddRemark
+                                                                ? const SizedBox(
+                                                                    width: 12,
+                                                                    height: 12,
+                                                                    child: CircularProgressIndicator(strokeWidth: 1.5,
+                                                                  color: Colors.white,),
+                                                                  )
+                                                                : Text_Widget(
+                                                                    text: ccMainPro
+                                                                            .remarkSavedBool
+                                                                        ? "Edit"
+                                                                        : "Submit",
+                                                                    fontSize:
+                                                                        font10,
+                                                                    fontweight:
+                                                                        wt500,
+                                                                    color:
+                                                                        whiteFFFF,
+                                                                  )),
+                                                      ),
+                                                    )
+                                                  : const SizedBox.shrink();
+                                            }),
+                                            const SizedBox(
+                                              width: 10,
+                                            ),
+                                            Consumer<
+                                                    CustomerCareWebMainProvider>(
+                                                builder: (context244, ccMainPro,
+                                                    child) {
+                                              return value.tempRemarkController
+                                                      .text.isNotEmpty
+                                                  ? InkWell(
+                                                      onTap: () async {
+                                                        value
+                                                            .clearRemarkController();
+                                                        ccMainPro
+                                                            .setRemarkSavedBool(
+                                                                false);
+                                                        ccMainPro
+                                                            .disableRemarkFeild(
+                                                                true);
+                                                        await ccMainPro.addRemark(
+                                                            context,
+                                                            value123
+                                                                .selectedCustomerID,
+                                                            false);
+                                                      },
+                                                      child: Container(
+                                                        width: 100,
+                                                        height: height / 27,
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(20),
+                                                          color: blue3F9D,
+                                                        ),
+                                                        child: Center(
                                                             child: Text_Widget(
-                                                          text: ccMainPro
-                                                                  .remarkSavedBool
-                                                              ? "Edit"
-                                                              : "Submit",
+                                                          text: "Remove",
                                                           fontSize: font10,
                                                           fontweight: wt500,
                                                           color: whiteFFFF,
@@ -1859,7 +2169,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                   ),
                                 ),
                                 sizedBoxHT25,
-        
+
                                 //Service Agreements
                                 // ServiceAgreementWidget(customerId: customer),
                                 ServiceAgreementWidget(

@@ -509,6 +509,7 @@ userAuthorizedForSE(phoneNumber, context);
   String staffId= "";
   String addedByIdUser= "";
   String staffName="";
+  String seFirstName="";
   String staffPhone= "";
   String staffRegion= "";
   String staffRegionId= "";
@@ -531,6 +532,7 @@ userAuthorizedForSE(phoneNumber, context);
      staffId= "";
      addedByIdUser= "";
      staffName="";
+     seFirstName="";
      staffPhone= "";
      staffRegion= "";
      staffRegionId= "";
@@ -554,6 +556,7 @@ userAuthorizedForSE(phoneNumber, context);
            String staffId= map["STAFF_ID"]??"";
            addedByIdUser = map["STAFF_ID"]??"";
            String staffName= map["STAFF_NAME"]??"";
+           seFirstName = map["FIRST_NAME"]?.toString().trim() ?? "";
            String staffPhone= map["STAFF_PHONE_NUMBER"]??"";
            String staffRegion= map["STAFF_REGION"]??"";
            String staffRegionId= map["STAFF_REGION_ID"]??"";
@@ -569,6 +572,7 @@ userAuthorizedForSE(phoneNumber, context);
       }
 
       prefs.setString('userName', staffName);
+      prefs.setString('firstName', seFirstName);
       prefs.setString('userId', staffId);
       print("id............... $staffId");
       prefs.setString('employeeId', staffEmployeeId);
@@ -584,7 +588,10 @@ userAuthorizedForSE(phoneNumber, context);
       await prefs.setStringList('routeString', staffRouteForSt);
       salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
           ? List<dynamic>.from(map['STAFF_ROUTE']) : [];
-      salesExecutiveProvider.newRoutesListForSE= salesExecutiveRouteList;
+      debugPrint("DEBUG_AUTH: staffJobRole = '$staffJobRole'");
+      debugPrint("DEBUG_AUTH: STAFF_ROUTE from map = ${map['STAFF_ROUTE']}");
+      salesExecutiveProvider.newRoutesListForSE= [...salesExecutiveRouteList];
+      debugPrint("DEBUG_AUTH: salesExecutiveProvider.newRoutesListForSE initially set to: ${salesExecutiveProvider.newRoutesListForSE}");
       salesExecutiveProvider.underSalesExecutiveIdList = (map['UNDER_SALES_EXECUTIVE_ID'] is List)
           ? List<dynamic>.from(map['UNDER_SALES_EXECUTIVE_ID']) : [];
       salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
@@ -592,33 +599,8 @@ userAuthorizedForSE(phoneNumber, context);
       String staffRoute=salesExecutiveRouteList.first;
       notifyListeners();
       Position? position;
-      // try {
-        // bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-        // LocationPermission permission = await Geolocator.checkPermission();
-        //
-        // if (permission == LocationPermission.denied) {
-        //   permission = await Geolocator.requestPermission();
-        // }
-        //
-        // if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
-        //   position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
-        //
-        //   // 🔁 Update Firestore with lat/lng
-        //   await db.collection("STAFF_DETAILS").doc(staffId).update({
-        //     "STAFF_LATITUDE": position.latitude,
-        //     "STAFF_LONGITUDE": position.longitude,
-        //   });
-        // } else {
-        //   debugPrint("Location permission not granted");
-        // }
-      // } catch (e) {
-      //   debugPrint("Error getting location: $e");
-      // }
-
-                  // switch(packageName){
-                  //  case "com.spine.salesexecutive":
-                     salesExecutiveProvider.fetchSalesExecutiveRoutes(staffRegionId);
-                     DateTime day = DateTime.now();
+                      salesExecutiveProvider.fetchSalesExecutiveRoutes(staffRegionId, regionName: staffRegion, userJobRole: staffJobRole);
+                      DateTime day = DateTime.now();
                      DateTime firstDate = DateTime(day.year, day.month, day.day);
                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                      salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
@@ -632,7 +614,9 @@ userAuthorizedForSE(phoneNumber, context);
       if (staffId != null && staffId.isNotEmpty) {
         salesManProvider.fetchCouponsStaff(staffId);
       }
+      salesExecutiveProvider.fetchRoutesByRegion(staffRegion);
       salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion,);
+      salesExecutiveProvider.fetchSalesmanByRegion(staffRegionId,);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
                     // await salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
                      salesExecutiveProvider.fetchDeliveryDays();

@@ -93,6 +93,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
 // salesmanPro.initialFilterProductItem();
       salesExecutivePro.fetchPetBottleFocStatus(widget.customerData.customerId);
+      print(widget.ticketData);
+      print("widget.ticketData");
       // loadCoupons();
     });
   }
@@ -362,11 +364,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    log('Products : ${widget.customerData.products.length} IFOIERJEF ');
-    log('Products : ${widget.customerData.approvedMarketingFocBottles} LKEDLEWKDEW ');
-    log('Products : ${widget.customerData.approvedFocBottles} LKFNRKLJFNRLKF ');
-    print("sdddddddddddddddddddddddddddddddddddd");
-print(widget.newfrom);
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro =
@@ -391,7 +389,7 @@ print(widget.newfrom);
                 builder: (context34, salesmanPro, child) {
               // print(widget.userDesignation);
               // print(widget.addedByPhone);
-              // print("widget.fromWhere");
+
               return Column(
                 children: [
                   SalesDetailsContainer_Widget(
@@ -3159,7 +3157,9 @@ print(widget.newfrom);
                               height: 50,
                               fontweight: wt400,
                               fontSize: font13,
-                              onPressed: () {
+                              onPressed: () async {
+                                await salesmanPro.fetchAndApplyApprovedPetBottlePrices(
+                                    widget.customerData.customerId);
                               showDialog(
                                     context: context,
                                     barrierDismissible: false,
@@ -3185,20 +3185,9 @@ print(widget.newfrom);
                           child: Consumer<SalesManProvider>(
                               builder: (context23, salesmanPro, child) {
                             return InkWell(
-                              onTap: () => runOnce(() {
-                                if (widget.newfrom == "SALES_EXECUTIVE") {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        "Sales Executive can't do agreement, coming soon",
-                                        style: TextStyle(color: Colors.white),
-                                      ),
-                                      backgroundColor: Colors.red,
-                                      duration: Duration(seconds: 2),
-                                    ),
-                                  );
-                                  return;
-                                }
+                              onTap: () => runOnce(() async{
+                                print('dsrBottles: ${widget.customerData.dsrBottles}, approvedFocBottles: ${widget.customerData.approvedFocBottles}');
+                                print('fiveGallonBottle.deposit: ${widget.customerData.fiveGallonBottle.deposit}, fiveGallonBottle.facility: ${widget.customerData.fiveGallonBottle.facility}');
                                 ServiceAgreementProviderForSalesMan
                                     agreementPro = Provider.of<
                                             ServiceAgreementProviderForSalesMan>(
@@ -3217,13 +3206,40 @@ print(widget.newfrom);
                                 salesmanPro.cancelledFocBottles = 0;
                                 salesmanPro.lostFocQuantity = 0;
                                 salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
+
+
+                                final prefs = await SharedPreferences.getInstance();
+                                List<String>? staffRouteId = prefs.getStringList('routeId') ?? [];
+
+                                print('🟡 OLD — Deposit: ${widget.customerData.fiveGallonBottle.deposit}, Facility: ${widget.customerData.fiveGallonBottle.facility}');
+
+                                final balanceResult = await salesmanPro.todayBalanceDepositAndFacilityBottles(
+                                    staffRouteId.first, widget.customerData.customerId);
+
+                                print('🟠 SOLD TODAY — Deposit: ${balanceResult['deposit']}, Facility: ${balanceResult['facility']}');
+
+                                int balanceDeposit = widget.customerData.fiveGallonBottle.deposit - (balanceResult['deposit'] ?? 0);
+                                balanceDeposit = balanceDeposit < 0 ? 0 : balanceDeposit;
+
+                                int balanceFacility = widget.customerData.fiveGallonBottle.facility - (balanceResult['facility'] ?? 0);
+                                balanceFacility = balanceFacility < 0 ? 0 : balanceFacility;
+
+                                final updatedFiveGallonBottle = widget.customerData.fiveGallonBottle.copyWith(
+                                  deposit: balanceDeposit,
+                                  facility: balanceFacility,
+                                );
+
+                                final updatedCustomerData = widget.customerData.copyWith(
+                                  fiveGallonBottle: updatedFiveGallonBottle,
+                                );
+                                print('🟣 FINAL updatedCustomerData — Deposit: ${updatedCustomerData.fiveGallonBottle.deposit}, Facility: ${updatedCustomerData.fiveGallonBottle.facility}');
                                 callNext(
                                     ServiceAgreementSubscreen(
-                                      customerData: widget.customerData,
+                                      customerData: updatedCustomerData,
                                       fromWhere: widget.fromWhere,
                                       phoneOrderId: widget.phoneOrderId,
-                                      fromShiftLocation:
-                                          widget.fromShiftLocation,
+                                      fromShiftLocation: widget.fromShiftLocation,
+                                      newfrom: widget.newfrom,
                                     ),
                                     context);
                               }),
@@ -3560,8 +3576,7 @@ print(widget.newfrom);
                               padding: const EdgeInsets.all(6),
                               itemBuilder: (context, index) {
                                 var item = salesManPro.couponsDataList[index];
-                                // print(item.couponName);
-                                // print("item.couponNameeeeeeeee");
+
                                 return GestureDetector(
                                   onLongPress: () {
                                     showEditPriceDialog(
@@ -3795,6 +3810,12 @@ print(widget.newfrom);
                                                                     final int? typed = int.tryParse(value);
                                                                     if (typed == null) return;
                                                                     if (typed == item.selectedQuantity) return;
+
+                                                                    final bool hasStock = await salesManPro.checkCouponStock(context, item, typed);
+                                                                    if (!hasStock) {
+                                                                      salesManPro.getCouponController(item.couponId).text = item.selectedQuantity.toString();
+                                                                      return;
+                                                                    }
 
                                                                     salesManPro.setCouponQtyDirectly(item.couponId, typed, widget.customerData, context);
                                                                     salesManPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);
@@ -5545,7 +5566,8 @@ print(widget.newfrom);
                                 ? null
                                 :
                                 () => salesManProvider.saleRunOnce(() async {
-                                      log("Submit button pressed sales cusromer id ${widget.customerData.customerId} and name ${widget.customerData.customerName} and phone ${widget.customerData.customerPhone}");
+                                      log("Submit button pressed sales cusromer id "
+                                          "${widget.customerData.customerId} and name ${widget.customerData.customerName} and phone ${widget.customerData.customerPhone}");
                                       ServiceAgreementProviderForSE
                                           agreementPro = Provider.of<
                                                   ServiceAgreementProviderForSE>(
@@ -5601,7 +5623,8 @@ print(widget.newfrom);
 
 
                                       print(
-                                          '${salesManProvider.itemSelectedOrNot()} KMRFKRMFRKF ${salesManProvider.selectedSaleAgreements.isEmpty} $focCount');
+                                          '${salesManProvider.itemSelectedOrNot()} KMRFKRMFRKF '
+                                              '${salesManProvider.selectedSaleAgreements.isEmpty} $focCount');
                                       if (!salesManProvider.itemSelectedOrNot()) {
                                         showSnackbar(context,
                                             "Please select a product or agreement");
@@ -5863,7 +5886,7 @@ print(widget.newfrom);
                       e.isSelected && e.salesCount != 0 && e.productStatus != "COUPON_PRODUCT") ||
                           salesmanPro
                               .getSelectedCouponItems()
-                              .where((item) => !item.couponName.toLowerCase().contains('coupon') || item.couponName.toLowerCase().contains('cooler') || item.couponName.toLowerCase().contains('dispenser')).isNotEmpty
+                              .where((item) => !item.couponName.toLowerCase().contains('coupon') || salesmanPro.hasCoolerProductInCoupon(item.couponProducts)).isNotEmpty
                           ? Padding(
                         padding: const EdgeInsets.only(top: 5),
                         child: Row(
@@ -6802,6 +6825,8 @@ print(widget.newfrom);
     );
   }
   Future<void> handleSale(BuildContext context) async {
+
+    print("DEBUG: handleSale called");
     SalesManProvider salesmanPro =
         Provider.of<SalesManProvider>(context, listen: false);
     ServiceAgreementProviderForSE agreementPro =
@@ -6810,7 +6835,24 @@ print(widget.newfrom);
         Provider.of<SalesExecutiveProvider>(context, listen: false);
     DriverProvider driverPro =
         Provider.of<DriverProvider>(context, listen: false);
+    final isBackendOk = await salesmanPro.checkBackendConnection();
+    if (!isBackendOk) {
+      showSnackbar(context, "Server unavailable. Please try again.");
+      return;
+    }
+    print("DEBUG: isSaleInProgress = ${salesmanPro.isSaleInProgress}");
+    if (salesmanPro.isSaleInProgress) {
+      print("DEBUG: BLOCKED by isSaleInProgress — returning early");
+      return;
+    }
 
+    print("DEBUG: setSaleInProgress = true");
+    print("DEBUG: grandTotal = ${salesmanPro.salesDetailsGrandTotal}");
+    print("DEBUG: bankTransfer = ${salesmanPro.bankTransferAmount}");
+    print("DEBUG: selectedPaymentTypes = ${salesmanPro.selectedPaymentTypes}");
+    print("DEBUG: approvedCreditCustomer = ${widget.customerData.approvedCreditCustomer}");
+    print("DEBUG: isCreditCustomer = ${widget.customerData.isCreditCustomer}");
+    print("DEBUG: checkGrandAmountEqual = ${salesmanPro.checkGrandAmountEqual}");
     if (salesmanPro.salesDetailsGrandTotal > 0 &&
         salesmanPro.salesDetailsGrandTotal - salesmanPro.bankTransferAmount >
             0) {
@@ -6835,6 +6877,8 @@ print(widget.newfrom);
     final route = prefs.getString('route');
     final key = DateTime.now().microsecondsSinceEpoch.toString();
     showConfirmationDialog(context);
+    salesmanPro.setSaleInProgress(true);
+
     try {
       await salesmanPro.addDailySales(
         context,
@@ -6847,6 +6891,7 @@ print(widget.newfrom);
       );
     } catch (e) {
       print("DEBUG: Sale failed in handleSale: $e");
+      salesmanPro.setSaleInProgress(false);
       return;
     }
 
@@ -6899,6 +6944,7 @@ print(widget.newfrom);
     // }
 
     Future.delayed(const Duration(seconds: 4), () async {
+      salesmanPro.setSaleInProgress(false);
       //
       // if (salesmanPro.selectedPaymentTypes.length == 1 &&
       //     salesmanPro.selectedPaymentTypes.contains("Coupon")
@@ -7053,7 +7099,9 @@ print(widget.newfrom);
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
-        return AlertDialog(
+        return PopScope(
+            canPop: false,
+            child: AlertDialog(
           backgroundColor: Colors.white,
           insetPadding: const EdgeInsets.symmetric(horizontal: 10),
           shape: RoundedRectangleBorder(
@@ -7107,6 +7155,7 @@ print(widget.newfrom);
               const SizedBox(height: 10),
             ],
           ),
+            )
         );
       },
     );
@@ -7357,11 +7406,13 @@ print(widget.newfrom);
                                   leafCount: selectedCoupon!.leafCount,
                                   // leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
                                   // leafPrice: salesManProvider.calculateLeafPrice(selectedCoupon!, customerTaxCategory),
-                                  leafPrice: selectedCoupon!.isCustomerCoupon
-                                      ? (selectedCoupon!.leafCount > 0
-                                      ? selectedCoupon!.price / selectedCoupon!.leafCount
-                                      : 0.0)
-                                      : salesManProvider.calculateLeafPrice(
+                                  // leafPrice: selectedCoupon!.isCustomerCoupon
+                                  //     ? (selectedCoupon!.leafCount > 0
+                                  //     ? selectedCoupon!.price / selectedCoupon!.leafCount
+                                  //     : 0.0)
+                                  //     : salesManProvider.calculateLeafPrice(
+                                  //     selectedCoupon!, customerTaxCategory),
+                                  leafPrice: salesManProvider.calculateLeafPrice(
                                       selectedCoupon!, customerTaxCategory),
                                   redeemedCount: qty,
                                   isCustomerCoupon:

@@ -179,6 +179,7 @@ class CustomerModel {
   final String region;
   final String regionId;
   final String remarks;
+  final String commonCustomerRemark;
   final int requiredBottles;
   final String roomNumber;
   final String routeNumber;
@@ -188,7 +189,7 @@ class CustomerModel {
   final String streetName;
   final double totalAmount;
   final String whatsappNumber;
-  final String sameCustomerStatus;
+   String sameCustomerStatus;
    String section;
 
   CustomerModel({
@@ -244,6 +245,7 @@ class CustomerModel {
     required this.region,
     required this.regionId,
     required this.remarks,
+    required this.commonCustomerRemark,
     required this.requiredBottles,
     required this.roomNumber,
     required this.routeNumber,
@@ -269,12 +271,12 @@ class CustomerModel {
     return CustomerModel(
       addedAdminType: json['ADDED_ADMIN_TYPE'] ?? '',
       customerPhoneNumbers: json['CUSTOMER_PHONE_NUMBERS'] ?? [],
-      addedByDate: json['ADDED_BY_DATE'] ?? Timestamp.now(),
+      addedByDate: _toTimestamp(json['ADDED_BY_DATE']),
       addedByDateMillis: json['ADDED_BY_DATE_MILLIS'] != null ? json['ADDED_BY_DATE_MILLIS'].toInt() : 0,
       addedById: json['ADDED_BY_ID'] ?? '',
       addedByName: json['ADDED_BY_NAME'] ?? '',
       addedByPhone: json['ADDED_BY_PHONE'] ?? '',
-      addedDate: json['ADDED_DATE'] ?? Timestamp.now(),
+      addedDate: _toTimestamp(json['ADDED_DATE']),
       bachelor: json['BACHELOR'] ?? '',
       buildingId: json['BUILDING_ID'] ?? '',
       buildingLocation: json['BUILDING_LOCATION'] ?? '',
@@ -299,13 +301,13 @@ class CustomerModel {
       dndStatus: json['DND_STATUS'] ?? '',
       dsrBottles: json['DSR_BOTTLES'] != null ? json['DSR_BOTTLES'].toInt() : 0,
       emailId: json['EMAIL_ID'] ?? '',
-      enquiryDate: json['ENQUIRY_DATE'] ?? Timestamp.now(),
+      enquiryDate:  _toTimestamp(json['ENQUIRY_DATE']),
       enquiryId: json['ENQUIRY_ID'] ?? '',
       enquiryStatus: json['ENQUIRY_STATUS'] ?? '',
       existingCustomer: json['EXISTING_CUSTOMER'] ?? '',
       fiveGallonBottle: json['FIVE_GALLON_BOTTLE'] ?? {},
       floor: json['FLOOR'] ?? '',
-      followUpDate: json['FOLLOW_UP_DATE'] ?? Timestamp.now(),
+      followUpDate: _toTimestamp(json['FOLLOW_UP_DATE']),
       followUpDateMillis: json['FOLLOW_UP_DATE_MILLIS'] != null ? json['FOLLOW_UP_DATE_MILLIS'].toInt() : 0,
       landMark: json['LAND_MARK'] ?? '',
       latitude: getDoubleValue(json['LATITUDE'], 0.0),
@@ -322,10 +324,11 @@ class CustomerModel {
       region: json['REGION'] ?? '',
       regionId: json['REGION_ID'] ?? '',
       remarks: json['REMARKS'] ?? '',
+      commonCustomerRemark: json['CUSTOMER_COMMON_REMARK'] ?? '',
       requiredBottles: json['REQUIRED_BOTTLES'] != null ? json['REQUIRED_BOTTLES'].toInt() : 0,
       roomNumber: json['ROOM_NUMBER'] ?? '',
       routeNumber: json['ROUTE_NUMBER'] ?? '',
-      saleDate: json['SALE_DATE'] ?? Timestamp.now(),
+      saleDate: _toTimestamp(json['SALE_DATE']),
       saleDateMilli: json['SALE_DATE_MILLI'] != null ? json['SALE_DATE_MILLI'].toInt() : 0,
       sameAsMobile: _toBool(json['SAME_AS_MOBILE']),
       streetName: json['STREET_NAME'] ?? '',
@@ -338,6 +341,27 @@ class CustomerModel {
     if (value is bool) return value;
     if (value is String) return value.toUpperCase() == "YES";
     return false;
+  }
+  static Timestamp _toTimestamp(dynamic value) {
+    if (value == null) return Timestamp.now();
+
+    if (value is Timestamp) {
+      return value;
+    }
+
+    if (value is String) {
+      try {
+        return Timestamp.fromDate(DateTime.parse(value));
+      } catch (_) {
+        return Timestamp.now();
+      }
+    }
+
+    if (value is DateTime) {
+      return Timestamp.fromDate(value);
+    }
+
+    return Timestamp.now();
   }
 }
 

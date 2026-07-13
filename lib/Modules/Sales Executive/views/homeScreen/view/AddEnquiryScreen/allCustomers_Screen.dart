@@ -1,13 +1,10 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/customerDetails_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/phoneOrder2_Screen.dart';
+import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAdvancedSearch/customersAdvancedSearch.dart';
 import 'package:riviere/Providers/MainProvider.dart';
-import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
-import 'package:riviere/Widgets/filter_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
@@ -16,14 +13,12 @@ import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/containerWidgets/homeContainer_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../../SalesManager/Widgets/showBottomSheet/showBottomSheetSalesManager.dart';
 import '../../../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../../../controller/salesExecutiveHomeScreenProvider.dart';
 
 class AllCustomersScreen extends StatelessWidget {
-  String userId,userName,userPhone,
-      region, regionId, fromWhere;
-  AllCustomersScreen(
+  final String userId, userName, userPhone, region, regionId, fromWhere;
+  const AllCustomersScreen(
       {super.key,
       required this.userId,
       required this.userName,
@@ -45,68 +40,104 @@ class AllCustomersScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
             child: Consumer<SalesExecutiveProvider>(
                 builder: (context34, saleExProvider, child) {
-              return SearchBar_Widget(
-                label: 'Search',
-                controller: saleExProvider.searchController,
-                readOnly:
-                    saleExProvider.selectedContainer.isEmpty ? true : false,
-                containerWidget: saleExProvider.selectedContainer.isNotEmpty
-                    ? Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          sizedBoxWT5,
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: blueF3FF,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text_Widget(
-                              text: saleExProvider.selectedContainer,
-                              fontSize: font14,
-                              fontweight: wt400,
-                              color: blue3F9D,
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.close, color: blue3F9D),
-                            onPressed: () {
-                              saleExProvider.clearCustomerSearch();
-                            },
-                            constraints: const BoxConstraints(),
-                            padding: EdgeInsets.zero,
-                          ),
-                        ],
-                      )
-                    : null,
-                onSubmitted: (value) {
-                  saleExProvider.isTextFieldIsActivated = false;
-                },
-                onTap: () {
-                  saleExProvider.showSearchFilters();
-                },
-                onChanged: (text) {
-                  print(userId +
-                      ' FRJKFNRJKF ' +
-                      regionId +
-                      ' nRJKFERF ' +
-                      saleExProvider.selectedRoute);
-                  saleExProvider.searchCustomers(
-                      saleExProvider.selectedContainer,
-                      userId,
-                      regionId,
-                      saleExProvider.selectedRoute,
-                      text);
-                },
-                suffixIcon: saleExProvider.isSearching
-                    ? IconButton(
-                        icon: const Icon(Icons.close, color: blue3F9D),
-                        onPressed: () {
-                          saleExProvider.clearAllCustomerSearch();
-                        },
-                      )
-                    : null,
+              return Row(
+                children: [
+                  Expanded(
+                    child: SearchBar_Widget(
+                      label: 'Search',
+                      controller: saleExProvider.searchController,
+                      readOnly:
+                          saleExProvider.selectedContainer.isEmpty ? true : false,
+                      containerWidget: saleExProvider.selectedContainer.isNotEmpty
+                          ? Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                sizedBoxWT5,
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: blueF3FF,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text_Widget(
+                                    text: saleExProvider.selectedContainer,
+                                    fontSize: font14,
+                                    fontweight: wt400,
+                                    color: blue3F9D,
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.close, color: blue3F9D),
+                                  onPressed: () {
+                                    saleExProvider.clearCustomerSearch();
+                                  },
+                                  constraints: const BoxConstraints(),
+                                  padding: EdgeInsets.zero,
+                                ),
+                              ],
+                            )
+                          : null,
+                      onSubmitted: (value) {
+                        saleExProvider.isTextFieldIsActivated = false;
+                      },
+                      onTap: () {
+                        saleExProvider.showSearchFilters();
+                      },
+                      onChanged: (text) {
+                        print(userId +
+                            ' FRJKFNRJKF ' +
+                            regionId +
+                            ' nRJKFERF ' +
+                            saleExProvider.selectedRoute);
+                        saleExProvider.searchCustomers(
+                            saleExProvider.selectedContainer,
+                            userId,
+                            regionId,
+                            saleExProvider.selectedRoute,
+                            text);
+                      },
+                      suffixIcon: saleExProvider.isSearching
+                          ? IconButton(
+                              icon: const Icon(Icons.close, color: blue3F9D),
+                              onPressed: () {
+                                saleExProvider.clearAllCustomerSearch();
+                              },
+                            )
+                          : null,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: () {
+                      callNext(
+                        CustomersAdvancedSearch(
+                          userId: userId,
+                          userName: userName,
+                          userPhone: userPhone,
+                          region: region,
+                          regionId: regionId,
+                          route: saleExProvider.selectedRoute,
+                          fromWhere: 'SALES_EXECUTIVE',
+                        ),
+                        context,
+                      );
+                    },
+                    child: Container(
+                      height: 50,
+                      width: 50,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xffDEDEDE)),
+                      ),
+                      child: const Icon(
+                        Icons.tune,
+                        color: blue3F9D,
+                      ),
+                    ),
+                  ),
+                ],
               );
             }),
           ),
@@ -294,6 +325,23 @@ class AllCustomersScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                SizedBox(
+                  child: Row(
+                    children: [
+                      const Image(
+                        image: AssetImage('assets/petBottles/petBottleCustomerIcon.png'),
+                        width: 13,
+                      ),
+                      SizedBox(width: 2),
+                      Text_Widget(
+                        text: 'PET',
+                        fontSize: font12,
+                        color: grey8181,
+                      ),
+                    ],
+                  ),
+                ),
+
                 sizedBoxWT5,
                 // IconTextButton_Widget(
                 //   image: 'assets/icons/order.png',
@@ -375,7 +423,9 @@ class AllCustomersScreen extends StatelessWidget {
                                   await customDetailPro
                                       .weeklyAverageConsumption(
                                           item.customerId);
-                                  salesExPro.enquiryCustomerFOCBottleCt.text=customerDetailsModel.focBottlesCount.toString();
+                                  salesExPro.enquiryCustomerFOCBottleCt.text =
+                                      customerDetailsModel.focBottlesCount
+                                          .toString();
                                   salesExPro.notifyListeners();
                                   //close dialog context
                                   Navigator.of(context).pop();

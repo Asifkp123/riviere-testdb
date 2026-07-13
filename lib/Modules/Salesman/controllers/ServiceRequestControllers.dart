@@ -890,6 +890,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     try {
       await db.collection("SERVICE_REQUEST").doc(requestId).update({
         "ACKNOWLEDGMENT_STATUS": status,
+        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
         "REQUEST_STATUS": status,
       });
 
@@ -1301,45 +1302,32 @@ class Servicerequestcontrollers extends ChangeNotifier {
         'RETURNED_FROM_STORE'
       ]).where('REGION_ID', isEqualTo: regionId);
 
-      // Subscribe to pending requests - real-time
-      _pendingSubscription = baseQuery
-          .where("REQUEST_STATUS", whereIn: [
-            'PICKED_UP',
-            'IN_PROGRESS',
-            'SERVICE_PENDING',
-            'POSTPONED'
-          ])
-          .snapshots()
-          .listen((snapshot) {
-            totalPendingCount = snapshot.size;
-            notifyListeners();
-            debugPrint('Pending count updated: $totalPendingCount');
-          }, onError: (e) {
-            debugPrint('Error in pending count stream: $e');
-          });
-
-      // Subscribe to serviced requests - real-time
-      _servicedSubscription = baseQuery
-          .where("REQUEST_STATUS", whereIn: ['SERVICED', 'RETURNED_FROM_STORE'])
-          .snapshots()
-          .listen((snapshot) {
-            totalServicedCount = snapshot.size;
-            notifyListeners();
-            debugPrint('Serviced count updated: $totalServicedCount');
-          }, onError: (e) {
-            debugPrint('Error in serviced count stream: $e');
-          });
-
-      // Subscribe to total requests - real-time
+      // Subscribe to all requests in real-time and calculate pending/serviced counts in Dart client-side
       _totalSubscription = baseQuery.snapshots().listen((snapshot) {
+        int pending = 0;
+        int serviced = 0;
+
+        for (var doc in snapshot.docs) {
+          final data = doc.data();
+          final status = data['REQUEST_STATUS'] ?? '';
+          if (['PICKED_UP', 'IN_PROGRESS', 'SERVICE_PENDING', 'POSTPONED'].contains(status)) {
+            pending++;
+          } else if (['SERVICED', 'RETURNED_FROM_STORE'].contains(status)) {
+            serviced++;
+          }
+        }
+
+        totalPendingCount = pending;
+        totalServicedCount = serviced;
         totalServiceProductsCount = snapshot.size;
+
         notifyListeners();
-        debugPrint('Total count updated: $totalServiceProductsCount');
+        debugPrint('Counts updated -> Pending: $totalPendingCount, Serviced: $totalServicedCount, Total: $totalServiceProductsCount');
       }, onError: (e) {
-        debugPrint('Error in total count stream: $e');
+        debugPrint('Error in consolidated count stream: $e');
       });
     } catch (e) {
-      debugPrint('Error setting up service request count streams: $e');
+      debugPrint('Error setting up service request count stream: $e');
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -2884,6 +2872,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _pendingserviceRequests = querySnapshot.docs
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();
+      _pendingserviceRequests.sort((a, b) => a.createdDate.compareTo(b.createdDate));
       _pendingServiceRequestsCount = _pendingserviceRequests.length;
       // filterServiceRequests();
       _isLoading = false;
@@ -2922,6 +2911,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _pendingserviceRequests = querySnapshot.docs
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();
+      _pendingserviceRequests.sort((a, b) => a.createdDate.compareTo(b.createdDate));
       _pendingServiceRequestsCount = _pendingserviceRequests.length;
       _isLoading = false;
 
@@ -2940,6 +2930,12 @@ class Servicerequestcontrollers extends ChangeNotifier {
   void clearPendingServiceRequests() {
     _pendingserviceRequests = [];
     _pendingServiceRequestsCount = 0;
+    notifyListeners();
+  }
+
+  void clearApprovedServiceRequests() {
+    _approvedserviceRequests = [];
+    _completedRequestsCount = 0;
     notifyListeners();
   }
 
@@ -3220,6 +3216,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _isLoading = true;
       _error = null;
       notifyListeners();
+      final now = DateTime.now();
+      final startOfDay = DateTime(now.year, now.month, now.day);
+      final endOfDay = startOfDay.add(const Duration(days: 1));
 
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
@@ -3227,13 +3226,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .where('ROUTE_NUMBER', isEqualTo: servicetechoute)
           .where('REGION_ID', isEqualTo: regionId)
           .where('REQUEST_STATUS', isEqualTo: 'RETURNED_FROM_STORE')
+          .where("RETURNED_TIME", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("RETURNED_TIME", isLessThan: Timestamp.fromDate(endOfDay))
           .get();
 
       _approvedserviceRequests = querySnapshot.docs
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();
-
-      _approvedserviceRequests = _approvedserviceRequests;
+      _approvedserviceRequests.sort((a, b) => a.createdDate.compareTo(b.createdDate));
 
       _completedRequestsCount = _approvedserviceRequests.length;
       _isLoading = false;
@@ -4333,6 +4333,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     await _firestore.collection('SERVICE_REQUEST').doc(serviceRequestId).set({
       'OUT_SIDE_COOLER_STATUS': 'Approved',
       'ACKNOWLEDGMENT_STATUS': 'ACCEPTED',
+      'ACKNOWLEDGED_AT': FieldValue.serverTimestamp(),
       'REQUEST_STATUS': 'PENDING',
     }, SetOptions(merge: true));
 

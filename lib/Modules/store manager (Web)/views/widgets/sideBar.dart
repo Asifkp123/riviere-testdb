@@ -1,3 +1,4 @@
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -5,6 +6,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/LoginScreen/loginScreenForStoreManager.dart';
@@ -15,6 +17,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
 import '../../Controllers/StoreManagerNotificationController.dart';
 import '../../Controllers/store_manager_web_controller.dart';
+
+const String localStoreManagerVersion = "3";
 
 class Sidebar extends StatelessWidget {
   String? regionId;
@@ -51,6 +55,49 @@ class Sidebar extends StatelessWidget {
                   'assets/rivier_new.png',
                   scale: 4,
                 ),
+                sizedBoxHT10,
+                FutureBuilder<DataSnapshot>(
+                  future: FirebaseDatabase.instance
+                      .ref()
+                      .child("0")
+                      .child("STORE_MANAGER_VERSION")
+                      .get(),
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.done &&
+                        snapshot.hasData &&
+                        snapshot.data!.value != null) {
+                      final serverVersion = snapshot.data!.value.toString();
+
+                      if (serverVersion != localStoreManagerVersion) {
+                        return PulsingUpdateBadge(
+                          currentVersion: localStoreManagerVersion,
+                          latestVersion: serverVersion,
+                        );
+                      }
+                    }
+
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: blueF3FF.withOpacity(0.8),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: blue3F9D.withOpacity(0.3),
+                          width: 1,
+                        ),
+                      ),
+                      child: Text_Widget(
+                        text: "Version: $localStoreManagerVersion",
+                        fontSize: font9,
+                        fontweight: wt700,
+                        color: blue3F9D,
+                      ),
+                    );
+                  },
+                ),
                 sizedBoxHT25,
                 SidebarItem(
                     unselectedicon: "assets/storeManager/unselectedrout.png",
@@ -77,7 +124,8 @@ class Sidebar extends StatelessWidget {
                         print("👤 Loading pending executives...");
                         await value.getStoreManagerApprovalPendingExecutive(
                             regionId: regionId);
-                        await value.fetchDailyClosingCounts(regionId: regionId??'');
+                        await value.fetchDailyClosingCounts(
+                            regionId: regionId ?? '');
                         print("✅ Route tab data loading completed");
                       });
                     }),
@@ -134,7 +182,8 @@ class Sidebar extends StatelessWidget {
                           // value.calculateTotalPages(),
                           value.calculateTotalPagesInventory('Inventory In'),
                           value.fetchAllStoreTransferReport(),
-                          value.getInventoryInOutReports("Inventory In",page: 1,isInitial: true),
+                          value.getInventoryInOutReports("Inventory In",
+                              page: 1, isInitial: true),
                         ]);
                       });
                     }),

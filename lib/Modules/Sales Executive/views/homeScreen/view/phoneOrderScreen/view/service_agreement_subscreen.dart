@@ -36,10 +36,13 @@ import '../../../../../models/customerDetailsModel.dart';
 class ServiceAgreementSubscreen extends StatelessWidget {
   final CustomerDetailsModel customerData;
   String fromWhere,phoneOrderId,fromShiftLocation;
-   ServiceAgreementSubscreen({super.key,required this.customerData,required this.fromWhere,required this.phoneOrderId,required this.fromShiftLocation});
+  String? newfrom;
+   ServiceAgreementSubscreen({super.key,required this.customerData,required this.fromWhere,required this.phoneOrderId,required this.fromShiftLocation,this.newfrom});
 
   @override
   Widget build(BuildContext context) {
+    print("fromWhereeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee: $fromWhere");
+    print("fromWhereeeeee: $newfrom");
     final salesmanPro = Provider.of<SalesManProvider>(context,listen: false);
 
     var height = MediaQuery.of(context).size.height;
@@ -303,11 +306,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                               final authPro =
                               Provider.of<AuthProviderForSalesMan>(context,
                                   listen: false);
-                              print("clikeddddddddddddddddddddddddddddddddd");
-                              print("clikeddddddddddddddddddddddddddddddddd"+provider.serviceAgreementCategory);
-                              print("clikeddddddddddddddddddddddddddddddddd"+fromWhere);
-                              print("clikeddddddddddddddddddddddddddddddddd"+phoneOrderId);
-                              print("clikeddddddddddddddddddddddddddddddddd"+fromShiftLocation);
+
                               final service = AgreementService(
                                   salesmanPro, authPro, salesExPro);
                               await service.handleAgreement(
@@ -363,6 +362,15 @@ class ServiceAgreementSubscreen extends StatelessWidget {
       builder: (context33,provider,salesmanPro,child) {
         return InkWell(
           onTap: ()  {
+            if (fromWhere == "PHONE_ORDER" &&
+                (category == "Return" || category == "Lost" || category == "Cancel")) {
+              showToast("This tab is blocked for Phone Orders");
+              return;
+            }
+            if (newfrom == "SALES_EXECUTIVE" && category != "Extra") {
+              showToast("Sales Executive can't add this agreement",);
+              return;
+            }
             provider.onCategorySelected(category);
             switch(provider.serviceAgreementCategory){
               case "Extra":

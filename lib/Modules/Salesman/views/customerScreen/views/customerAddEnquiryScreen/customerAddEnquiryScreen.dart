@@ -112,7 +112,7 @@ class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
                                   onTap: () {
                                     print('Tapped on ${customerCategoryList[0]}');
                                     value.fetchWaterPriceByRegion();
-                                    value.clearAddEnquiryControllers();
+                                    value.clearAddEnquiryControllersForCategory();
                                     value.updateIndex(customerCategoryList[0]);
                                     value.setSelectedCategory(customerCategoryList[0]);
                                   },
@@ -137,7 +137,7 @@ class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
                                 child: GestureDetector(
                                   onTap: () {
                                     value.fetchWaterPriceByRegion();
-                                    value.clearAddEnquiryControllers();
+                                    value.clearAddEnquiryControllersForCategory();
                                     value.updateIndex(customerCategoryList[1]);
                                     value.setSelectedCategory(customerCategoryList[1]);
                                   },
@@ -167,7 +167,7 @@ class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
                                 child: GestureDetector(
                                   onTap: () {
                                     value.fetchWaterPriceByRegion();
-                                    value.clearAddEnquiryControllers();
+                                    value.clearAddEnquiryControllersForCategory();
                                     value.updateIndex(customerCategoryList[2]);
                                     value.setSelectedCategory(customerCategoryList[2]);
                                   },
@@ -192,7 +192,7 @@ class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
                                 child: GestureDetector(
                                   onTap: () {
                                     value.fetchWaterPriceByRegion();
-                                    value.clearAddEnquiryControllers();
+                                    value.clearAddEnquiryControllersForCategory();
                                     value.updateIndex(customerCategoryList[3]);
                                     value.setSelectedCategory(customerCategoryList[3]);
                                   },
@@ -225,12 +225,12 @@ class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
                 Consumer<SalesExecutiveProvider>(
                   builder: (context89, value, child) {
                     return value.currentIndexName == "Residence Customer"
-                        ? AddEnquiryResidence_Screen(formKey: formKey,userId:widget.userId ,userName:widget.userName ,userPhone:widget.userPhone ,region:widget.region ,regionId:widget.regionId,fromWhere:widget.fromWhere,enquiryId:widget.enquiryId, loginUserType: 'SALESMAN', route: widget.route,from: widget.fromWhere, taskId: widget.taskId, isFromTask: false, customerId: '', logId: '', callType: '', isFromCustReq: false,)
+                        ? AddEnquiryResidence_Screen(formKey: formKey,userId:widget.userId ,userName:widget.userName ,userPhone:widget.userPhone ,customerPhone:',' ,region:widget.region ,regionId:widget.regionId,fromWhere:widget.fromWhere,enquiryId:widget.enquiryId, loginUserType: 'SALESMAN', route: widget.route,from: widget.fromWhere, taskId: widget.taskId, isFromTask: false, customerId: '', logId: '', callType: '', isFromCustReq: false,)
                         : value.currentIndexName == "Watchman"
-                        ? AddEnquiryWatchman_Screen(formKey: formKey,userId:widget.userId ,userName:widget.userName ,userPhone:widget.userPhone ,region:widget.region ,regionId:widget.regionId,fromWhere:widget.fromWhere,enquiryId:widget.enquiryId, loginUserType: 'SALESMAN',route: widget.route,from: widget.fromWhere,taskId: widget.taskId, isFromTask: false, customerId: '', logId: '', callType: '',isFromCustReq: false,)
+                        ? AddEnquiryWatchman_Screen(formKey: formKey,userId:widget.userId ,userName:widget.userName ,userPhone:widget.userPhone ,customerPhone:',' ,region:widget.region ,regionId:widget.regionId,fromWhere:widget.fromWhere,enquiryId:widget.enquiryId, loginUserType: 'SALESMAN',route: widget.route,from: widget.fromWhere,taskId: widget.taskId, isFromTask: false, customerId: '', logId: '', callType: '',isFromCustReq: false,)
                         : value.currentIndexName == "Corporate Customer"
-                        ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:widget.userId ,userName:widget.userName ,userPhone:widget.userPhone ,region:widget.region ,regionId:widget.regionId,fromWhere:widget.fromWhere,enquiryId:widget.enquiryId, loginUserType: 'SALESMAN',route: widget.route,from: widget.fromWhere,taskId: widget.taskId, isFromTask: false, customerId: '', logId: '', callType: '',isFromCustReq: false,)
-                        : AddEnquiryShop_Screen(formKey: formKey,userId:widget.userId ,userName:widget.userName ,userPhone:widget.userPhone ,region:widget.region ,regionId:widget.regionId,fromWhere:widget.fromWhere,enquiryId:widget.enquiryId, loginUserType: 'SALESMAN',route: widget.route,from: widget.fromWhere,taskId: widget.taskId, isFromTask: false, customerId: '', logId: '', callType: '',isFromCustReq: false,);
+                        ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:widget.userId ,userName:widget.userName ,userPhone:widget.userPhone,customerPhone:','  ,region:widget.region ,regionId:widget.regionId,fromWhere:widget.fromWhere,enquiryId:widget.enquiryId, loginUserType: 'SALESMAN',route: widget.route,from: widget.fromWhere,taskId: widget.taskId, isFromTask: false, customerId: '', logId: '', callType: '',isFromCustReq: false,)
+                        : AddEnquiryShop_Screen(formKey: formKey,userId:widget.userId ,userName:widget.userName ,userPhone:widget.userPhone ,customerPhone:',' ,region:widget.region ,regionId:widget.regionId,fromWhere:widget.fromWhere,enquiryId:widget.enquiryId, loginUserType: 'SALESMAN',route: widget.route,from: widget.fromWhere,taskId: widget.taskId, isFromTask: false, customerId: '', logId: '', callType: '',isFromCustReq: false,);
                   },
                 ),
 

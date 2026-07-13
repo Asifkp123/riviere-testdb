@@ -1,15 +1,17 @@
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../../../../Branch Manager (web)/Branch Controller/authProviderForBM.dart';
 import '../../../Controllers/authProviderForGM.dart';
+
+const String generalManagerVersion = "1";
 
 class SidebarForGM extends StatelessWidget {
   @override
@@ -37,9 +39,56 @@ class SidebarForGM extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Image.asset(
-                  'assets/rivier_new.png',
-                  scale: 5,
+                Column(
+                  children: [
+                    Image.asset(
+                      'assets/rivier_new.png',
+                      scale: 5,
+                    ),
+                    sizedBoxHT15,
+                    FutureBuilder<DataSnapshot>(
+                      future: FirebaseDatabase.instance
+                          .ref()
+                          .child("0")
+                          .child("GM_MANAGER_VERSION")
+                          .get(),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.done &&
+                            snapshot.hasData &&
+                            snapshot.data!.value != null) {
+                          final serverVersion = snapshot.data!.value.toString();
+
+                          if (serverVersion != generalManagerVersion) {
+                            return PulsingUpdateBadge(
+                              currentVersion: generalManagerVersion,
+                              latestVersion: serverVersion,
+                            );
+                          }
+                        }
+
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: blueF3FF.withOpacity(0.8),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: blue3F9D.withOpacity(0.3),
+                              width: 1,
+                            ),
+                          ),
+                          child: Text_Widget(
+                            text: "Version: $generalManagerVersion",
+                            fontSize: font9,
+                            fontweight: wt700,
+                            color: blue3F9D,
+                          ),
+                        );
+                      },
+                    )
+                  ],
                 ),
               ],
             ),
@@ -59,7 +108,7 @@ class SidebarForGM extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 10),
               height: 50,
               color:
-              sidebarProvider.isHomeToggleExpanded ? blue3F9D : whiteFFFF,
+                  sidebarProvider.isHomeToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
                 children: [
                   Image.asset(
@@ -123,7 +172,7 @@ class SidebarForGM extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 10),
               height: 50,
               color:
-              sidebarProvider.isSalesToggleExpanded ? blue3F9D : whiteFFFF,
+                  sidebarProvider.isSalesToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
                 children: [
                   Image.asset(
@@ -294,7 +343,7 @@ class SidebarForGM extends StatelessWidget {
                     'assets/BranchManager/StoreIcon.png',
                     scale: 4,
                     color:
-                    provider.isStoreToggleExpanded ? whiteFFFF : grey5454,
+                        provider.isStoreToggleExpanded ? whiteFFFF : grey5454,
                   ),
                   SizedBox(width: 8),
                   Text_Widget(
@@ -308,7 +357,7 @@ class SidebarForGM extends StatelessWidget {
                   Spacer(),
                   Icon(
                     color:
-                    provider.isStoreToggleExpanded ? whiteFFFF : grey5454,
+                        provider.isStoreToggleExpanded ? whiteFFFF : grey5454,
                     provider.isStoreToggleExpanded
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
@@ -420,40 +469,40 @@ class SidebarForGM extends StatelessWidget {
           // ),
           Padding(
             padding: const EdgeInsets.only(left: 15.0),
-            child: Consumer<AuthProviderForGM>(
-                builder: (context55,value,child) {
-                  return InkWell(onTap: (){
-                    value.logOutAlert(context);
-                  },
-                    child: Row(
+            child:
+                Consumer<AuthProviderForGM>(builder: (context55, value, child) {
+              return InkWell(
+                onTap: () {
+                  value.logOutAlert(context);
+                },
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: Colors.white,
+                      backgroundImage: AssetImage('assets/person.png'),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        CircleAvatar(
-                          radius: 20,
-                          backgroundColor: Colors.white,
-                          backgroundImage: AssetImage('assets/person.png'),
+                        Text_Widget(
+                          text: '${value.gmDetails?.name}',
+                          fontSize: font14,
+                          color: blue3F9D,
+                          fontweight: wt600,
                         ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text_Widget(
-                              text: '${value.gmDetails?.name}',
-                              fontSize: font14,
-                              color: blue3F9D,
-                              fontweight: wt600,
-                            ),
-                            Text_Widget(
-                              text: 'Branch Manager',
-                              fontSize: font14,
-                              color: grey5454,
-                              fontweight: wt600,
-                            ),
-                          ],
+                        Text_Widget(
+                          text: 'General Manager',
+                          fontSize: font14,
+                          color: grey5454,
+                          fontweight: wt600,
                         ),
                       ],
                     ),
-                  );
-                }
-            ),
+                  ],
+                ),
+              );
+            }),
           ),
         ],
       ),
@@ -464,9 +513,9 @@ class SidebarForGM extends StatelessWidget {
 class SideBarItemForGM extends StatelessWidget {
   const SideBarItemForGM(
       {super.key,
-        required this.selected,
-        required this.onTap,
-        required this.title});
+      required this.selected,
+      required this.onTap,
+      required this.title});
   final bool selected;
   final String title;
   final VoidCallback onTap;

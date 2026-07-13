@@ -180,10 +180,39 @@ class DiscountPriceScreen extends StatelessWidget {
                     children: [
                       InkWell(
                         onTap: () {
+                          if (salesManagerPro.pbFromDateTime != null) {
+                            salesManagerPro.setDpFromDate(salesManagerPro.pbFromDateTime!);
+                          }
+                          if (salesManagerPro.pbToDateTime != null) {
+                            salesManagerPro.setDpTODate(salesManagerPro.pbToDateTime!);
+                          }
+                          
                           salesManagerPro
                               .setSelectedDiscountPriceType('WATER_PRICE');
                           salesManagerPro.fetchDiscountPriceOverView();
-                          // _fetchDataForCategory(context, selectedCategory, salesManagerPro);
+                          
+                          DateTime now = DateTime.now();
+                          DateTime fromDate = salesManagerPro.dpFromDateTime ?? DateTime(now.year, now.month, now.day, 0, 0, 0);
+                          DateTime toDate = salesManagerPro.dpToDateTime ?? DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+                          
+                          if (salesManagerPro.dpFromDateTime == null) {
+                            salesManagerPro.setDpFromDate(fromDate);
+                          }
+                          if (salesManagerPro.dpToDateTime == null) {
+                            salesManagerPro.setDpTODate(toDate);
+                          }
+                          
+                          String status = salesManagerPro.discountPriceStatus;
+                          String mappedStatus = "PENDING";
+                          if (status == "Approved") {
+                            mappedStatus = "APPROVED";
+                          } else if (status == "Reject" || status == "REJECTED") {
+                            mappedStatus = "REJECTED";
+                          }
+                          
+                          DateTime calculatedEndDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+                          salesManagerPro.fetchDiscountPrice(
+                              mappedStatus, fromDate, calculatedEndDate);
                         },
                         child: Container(
                           width: width / 2.5,
@@ -216,22 +245,44 @@ class DiscountPriceScreen extends StatelessWidget {
                       const SizedBox(width: 10),
                       InkWell(
                         onTap: () {
+                          if (salesManagerPro.dpFromDateTime != null) {
+                            salesManagerPro.setPbFromDate(salesManagerPro.dpFromDateTime!);
+                          }
+                          if (salesManagerPro.dpToDateTime != null) {
+                            salesManagerPro.setPbTODate(salesManagerPro.dpToDateTime!);
+                          }
+                          
                           salesManagerPro
                               .setSelectedDiscountPriceType('PET_BOTTLE');
                           salesManagerPro.fetchDiscountPriceOverView();
+                          
                           DateTime now = DateTime.now();
-                          DateTime fromDate =
-                              DateTime(now.year, now.month, now.day, 0, 0, 0);
-                          DateTime toDate = DateTime(
-                              now.year, now.month, now.day, 23, 59, 59, 999);
-                          salesManagerPro.setPbFromDate(fromDate);
-                          salesManagerPro.setPbTODate(toDate);
-                          salesManagerPro
-                              .updatePetBottleDiscountStatus("Pending");
+                          DateTime fromDate = salesManagerPro.pbFromDateTime ?? DateTime(now.year, now.month, now.day, 0, 0, 0);
+                          DateTime toDate = salesManagerPro.pbToDateTime ?? DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+                          
+                          if (salesManagerPro.pbFromDateTime == null) {
+                            salesManagerPro.setPbFromDate(fromDate);
+                          }
+                          if (salesManagerPro.pbToDateTime == null) {
+                            salesManagerPro.setPbTODate(toDate);
+                          }
+                          
+                          String status = salesManagerPro.petBottleDiscountStatus;
+                          if (status.isEmpty) {
+                            status = "Pending";
+                            salesManagerPro.updatePetBottleDiscountStatus("Pending");
+                          }
+                          
+                          String mappedStatus = "PENDING";
+                          if (status == "Approved") {
+                            mappedStatus = "APPROVED";
+                          } else if (status == "Reject" || status == "REJECTED") {
+                            mappedStatus = "REJECTED";
+                          }
+                          
+                          DateTime calculatedEndDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
                           salesManagerPro.fetchPetBottleDiscountApprovals(
-                              "PENDING", fromDate, toDate);
-
-                          // _fetchDataForCategory(context, selectedCategory, salesManagerPro);
+                              mappedStatus, fromDate, calculatedEndDate);
                         },
                         child: Container(
                           width: width / 2.5,

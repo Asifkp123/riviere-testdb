@@ -61,13 +61,20 @@ class ProfileScreenForStoreOperator extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
-                      userName,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black,
-                      ),
+                    Consumer<AuthProviderForStoreOperator>(
+                      builder: (context, authPro, child) {
+                        String nameToShow = authPro.operatorFirstName.isNotEmpty
+                            ? authPro.operatorFirstName
+                            : userName;
+                        return Text(
+                          nameToShow,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black,
+                          ),
+                        );
+                      },
                     ),
                     Text(
                       userPhone,

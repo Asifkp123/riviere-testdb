@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Cashier(Web)/models/staff.dart';
+import '../../Salesman/models/ticketPendingModel.dart';
 import '../modal/damgeReportModel.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
@@ -291,7 +292,7 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('staffRegionId');
-
+print('Fetching routes for regionId: $regionId');
       if (regionId == null || regionId.isEmpty) {
         _routes = [];
         _isLoadingRoutes = false;
@@ -379,12 +380,39 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
     _selectedStaff = null;
     _selectedCategory = 'All';
     _selectedDate = null;
+    selectedReason = null;
     startDate=null;
     endDate=null;
     notifyListeners();
     fetchDamageData();
   }
 
+  List<ComplaintProductModel> complaintReasonProducts = [];
+  bool isFetchingComplaintProducts = false;
+  String? selectedReason;
+
+  Future<void> fetchComplaintReasonProducts() async {
+    isFetchingComplaintProducts = true;
+    notifyListeners();
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('PRODUCTS')
+          .where('PRODUCT_CATEGORY_NAME', isEqualTo: 'Five Gallon Filled Damage Bottle')
+          .get();
+      complaintReasonProducts = snapshot.docs
+          .map((doc) => ComplaintProductModel.fromMap(doc.data()))
+          .toList();
+    } catch (e) {
+      debugPrint('fetchComplaintReasonProducts error: $e');
+    }
+    isFetchingComplaintProducts = false;
+    notifyListeners();
+  }
+
+  void setSelectedReason(String? reason) {
+    selectedReason = reason;
+    fetchDamageData();
+  }
   Future<void> fetchDamageData() async {
     try {
       _isLoadingDamageData = true;
@@ -442,14 +470,38 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
       if (data.containsKey('DAMAGE_ITEMS') && !data.containsKey('FROM')) {
         if (_selectedCategory == 'All' ||
             _selectedCategory == 'Vehicle Damage') {
-          _vehicleDamageList.add(VehicleDamageModel.fromJson(data));
+          final damageItems = data['DAMAGE_ITEMS'] as List? ?? [];
+          if (selectedReason == null || selectedReason!.isEmpty) {
+            _vehicleDamageList.add(VehicleDamageModel.fromJson(data));
+          } else {
+            final filteredItems = damageItems
+                .where((item) => item['productName'] == selectedReason)
+                .toList();
+            if (filteredItems.isNotEmpty) {
+              final filteredData = Map<String, dynamic>.from(data);
+              filteredData['DAMAGE_ITEMS'] = filteredItems;
+              _vehicleDamageList.add(VehicleDamageModel.fromJson(filteredData));
+            }
+          }
         }
       } else if (data.containsKey('FROM')) {
         String fromValue = data['FROM'] ?? '';
         if (fromValue == 'SALESMAN_REPLACE') {
           if (_selectedCategory == 'All' ||
               _selectedCategory == 'Customer Damage') {
-            _customerDamageList.add(CustomerDamageModel.fromJson(data));
+            final damageItems = data['DAMAGE_ITEMS'] as List? ?? [];
+            if (selectedReason == null || selectedReason!.isEmpty) {
+              _customerDamageList.add(CustomerDamageModel.fromJson(data));
+            } else {
+              final filteredItems = damageItems
+                  .where((item) => item['productName'] == selectedReason)
+                  .toList();
+              if (filteredItems.isNotEmpty) {
+                final filteredData = Map<String, dynamic>.from(data);
+                filteredData['DAMAGE_ITEMS'] = filteredItems;
+                _customerDamageList.add(CustomerDamageModel.fromJson(filteredData));
+              }
+            }
           }
         }
       }
@@ -489,7 +541,19 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
         if (fromValue == 'SALES_EXECUTIVE_REPLACE') {
           if (_selectedCategory == 'All' ||
               _selectedCategory == 'Customer Damage') {
-            _customerDamageList.add(CustomerDamageModel.fromJson(data));
+            final damageItems = data['DAMAGE_ITEMS'] as List? ?? [];
+            if (selectedReason == null || selectedReason!.isEmpty) {
+              _customerDamageList.add(CustomerDamageModel.fromJson(data));
+            } else {
+              final filteredItems = damageItems
+                  .where((item) => item['productName'] == selectedReason)
+                  .toList();
+              if (filteredItems.isNotEmpty) {
+                final filteredData = Map<String, dynamic>.from(data);
+                filteredData['DAMAGE_ITEMS'] = filteredItems;
+                _customerDamageList.add(CustomerDamageModel.fromJson(filteredData));
+              }
+            }
           }
         }
       }
@@ -716,6 +780,7 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
   Future<void> initialize() async {
     await fetchRoutes();
     await fetchStaff();
+    await fetchComplaintReasonProducts();
     await fetchDamageData();
   }
 }

@@ -1,19 +1,77 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 
-class ProductListItem extends StatelessWidget {
+class ProductListItem extends StatefulWidget {
   final int index;
 
   const ProductListItem({Key? key, required this.index}) : super(key: key);
 
   @override
+  State<ProductListItem> createState() => _ProductListItemState();
+}
+
+class _ProductListItemState extends State<ProductListItem> {
+  late TextEditingController _controller;
+  late FocusNode _focusNode;
+  late int _lastSyncQuantity;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController();
+    _focusNode = FocusNode();
+    _focusNode.addListener(_onFocusChange);
+    _lastSyncQuantity = -1;
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_onFocusChange);
+    _focusNode.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onFocusChange() {
+    if (!_focusNode.hasFocus) {
+      _updateQuantity();
+    }
+  }
+
+  void _updateQuantity() {
+    final provider = Provider.of<SalesManProvider>(context, listen: false);
+    if (widget.index < 0 || widget.index >= provider.allProductListForRegionVicePhoneOrder.length) return;
+
+    final product = provider.allProductListForRegionVicePhoneOrder[widget.index];
+    final enteredText = _controller.text.trim();
+    final value = int.tryParse(enteredText);
+
+    if (value == null || value < 1 || enteredText.length > 5) {
+      _controller.text = product.quantity.toString();
+    } else {
+      provider.setProductQuantity(widget.index, value);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Consumer<SalesManProvider>(
       builder: (context, provider, child) {
-        final product = provider.allProductListForRegionVicePhoneOrder[index];
+        final product = provider.allProductListForRegionVicePhoneOrder[widget.index];
+
+        if (_lastSyncQuantity != product.quantity) {
+          _controller.text = product.quantity.toString();
+          _lastSyncQuantity = product.quantity;
+          if (_focusNode.hasFocus) {
+            _controller.selection = TextSelection.fromPosition(
+              TextPosition(offset: _controller.text.length),
+            );
+          }
+        }
 
         return Card(
           color: clFFFFFF,
@@ -67,7 +125,7 @@ class ProductListItem extends StatelessWidget {
                       // Decrement Button
                       IconButton(
                         onPressed: () {
-                          provider.decrementQuantity(index);
+                          provider.decrementQuantity(widget.index);
                         },
                         icon: const Icon(Icons.remove),
                         iconSize: 20,
@@ -79,22 +137,35 @@ class ProductListItem extends StatelessWidget {
                       ),
 
                       // Quantity Display
-                      Container(
-                        constraints: const BoxConstraints(minWidth: 40),
-                        alignment: Alignment.center,
-                        child: Text(
-                          '${product.quantity}',
+                      SizedBox(
+                        width: 50,
+                        child: TextFormField(
+                          controller: _controller,
+                          focusNode: _focusNode,
+                          keyboardType: TextInputType.number,
+                          textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
+                          decoration: const InputDecoration(
+                            border: InputBorder.none,
+                            isDense: true,
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(5),
+                          ],
+                          onFieldSubmitted: (_) => _updateQuantity(),
+                          onEditingComplete: () => _updateQuantity(),
                         ),
                       ),
 
                       // Increment Button
                       IconButton(
                         onPressed: () {
-                          provider.incrementQuantity(index);
+                          provider.incrementQuantity(widget.index);
                         },
                         icon: const Icon(Icons.add),
                         iconSize: 20,
@@ -116,17 +187,87 @@ class ProductListItem extends StatelessWidget {
   }
 }
 
-class CouponListItem extends StatelessWidget {
+class CouponListItem extends StatefulWidget {
   final int index;
 
   const CouponListItem({Key? key, required this.index}) : super(key: key);
 
   @override
+  State<CouponListItem> createState() => _CouponListItemState();
+}
+
+class _CouponListItemState extends State<CouponListItem> {
+  late TextEditingController _controller;
+  late FocusNode _focusNode;
+  late int _lastSyncQuantity;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController();
+    _focusNode = FocusNode();
+    _focusNode.addListener(_onFocusChange);
+    _lastSyncQuantity = -1;
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_onFocusChange);
+    _focusNode.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onFocusChange() {
+    if (!_focusNode.hasFocus) {
+      _updateQuantity();
+    }
+  }
+
+  void _updateQuantity() {
+    final provider = Provider.of<SalesManProvider>(context, listen: false);
+    if (widget.index < 0 || widget.index >= provider.couponsByRegionList.length) return;
+
+    final coupon = provider.couponsByRegionList[widget.index];
+    final enteredText = _controller.text.trim();
+    final value = int.tryParse(enteredText);
+
+    if (value == null || value < 1 || enteredText.length > 5) {
+      _controller.text = coupon.quantity.toString();
+    } else if (value > coupon.stock) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            coupon.stock <= 0
+                ? "No stock available for ${coupon.name}"
+                : "Stock limit reached for ${coupon.name}",
+            style: GoogleFonts.poppins(fontSize: 12),
+          ),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      provider.setCouponQuantity(widget.index, coupon.stock);
+    } else {
+      provider.setCouponQuantity(widget.index, value);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Consumer<SalesManProvider>(
       builder: (context, provider, child) {
+        final coupon = provider.couponsByRegionList[widget.index];
 
-        final coupon = provider.couponsByRegionList[index];
+        if (_lastSyncQuantity != coupon.quantity) {
+          _controller.text = coupon.quantity.toString();
+          _lastSyncQuantity = coupon.quantity;
+          if (_focusNode.hasFocus) {
+            _controller.selection = TextSelection.fromPosition(
+              TextPosition(offset: _controller.text.length),
+            );
+          }
+        }
 
         return Card(
           color: clFFFFFF,
@@ -135,7 +276,6 @@ class CouponListItem extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             child: Row(
               children: [
-
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: Image.network(
@@ -145,9 +285,7 @@ class CouponListItem extends StatelessWidget {
                     fit: BoxFit.cover,
                   ),
                 ),
-
                 const SizedBox(width: 12),
-
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -170,26 +308,41 @@ class CouponListItem extends StatelessWidget {
                     ],
                   ),
                 ),
-
                 Row(
                   children: [
                     IconButton(
                       onPressed: () {
-                        provider.decrementCouponQuantity(index);
+                        provider.decrementCouponQuantity(widget.index);
                       },
                       icon: const Icon(Icons.remove),
                     ),
-                    Text(
-                      '${coupon.quantity}',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                    SizedBox(
+                      width: 50,
+                      child: TextFormField(
+                        controller: _controller,
+                        focusNode: _focusNode,
+                        keyboardType: TextInputType.number,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                        decoration: const InputDecoration(
+                          border: InputBorder.none,
+                          isDense: true,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(5),
+                        ],
+                        onFieldSubmitted: (_) => _updateQuantity(),
+                        onEditingComplete: () => _updateQuantity(),
                       ),
                     ),
                     IconButton(
                       onPressed: () {
                         if (coupon.stock <= 0 || coupon.quantity >= coupon.stock) {
-
                           final String message = coupon.stock <= 0
                               ? "No stock available for ${coupon.name}"
                               : "Stock limit reached for ${coupon.name}";
@@ -208,7 +361,7 @@ class CouponListItem extends StatelessWidget {
                           return;
                         }
 
-                        provider.incrementCouponQuantity(index);
+                        provider.incrementCouponQuantity(widget.index);
                       },
                       icon: const Icon(Icons.add),
                     ),

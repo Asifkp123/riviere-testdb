@@ -1,6 +1,7 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:intl/intl.dart';
 
 // Updated SelectedProduct class
 class SelectedProduct {
@@ -160,6 +161,8 @@ class ServiceAgreementModel {
 
   final String customerPhone;
 
+  final String customerEmail;
+
   final String customerType;
 
   final String route;
@@ -214,6 +217,11 @@ class ServiceAgreementModel {
 
     return types.join(", ");
   }
+  String get addedByDateString {
+    if (addedByDateMillis == 0) return '';
+    final dt = DateTime.fromMillisecondsSinceEpoch(addedByDateMillis);
+    return DateFormat('yyyy-MM-dd HH:mm:ss').format(dt);
+  }
   ServiceAgreementModel({
     required this.serialNumber,
 
@@ -232,6 +240,8 @@ class ServiceAgreementModel {
     required this.customerName,
 
     required this.customerPhone,
+
+    required this.customerEmail,
 
     required this.customerType,
 
@@ -292,11 +302,12 @@ serialNumber: _toInt(map['serialNumber'], index + 1),
 floorNumber: map['FLOOR']?.toString(),
 roomNumber: map['ROOM_NUMBER']?.toString(),
 agreementId: map['AGREEMENT_ID']?.toString() ?? '',
-agreementType: map['AGREEMENT_TYPE']?.toString() ?? '',
+  agreementType: map['AGREEMENT_TYPE']?.toString() ?? '',
 customerId: map['CUSTOMER_ID']?.toString() ?? '',
 customerCode: map['CUSTOMER_CODE']?.toString() ?? '',
 customerName: map['CUSTOMER_NAME']?.toString() ?? '',
 customerPhone: map['CUSTOMER_PHONE']?.toString() ?? '',
+customerEmail: map['EMAIL_ID']?.toString() ?? '',
 customerType: map['CUSTOMER_CATEGORY']?.toString() ?? '',
 route: map['ROUTE_NUMBER']?.toString() ?? '',
 region: map['REGION']?.toString() ?? '',
@@ -309,7 +320,7 @@ totalPrice: _toDouble(map['TOTAL_PRICE']),
 dsrBottle: _toInt(map['DSR_BOTTLES']),
 filledFiveGallonBottle: _toInt(map['FILLED_FIVE_GALLON_BOTTLE']),
 requiredBottle: _toInt(map['REQUIRED_BOTTLES']),
-addedByDateMillis: _toInt(map['ADDED_BY_DATE_MILLIS']),
+addedByDateMillis: _parseAddedByDateToMillis(map['ADDED_BY_DATE'], map['ADDED_BY_DATE_MILLIS']),
 products: map['PRODUCTS'] != null ? Map<String, dynamic>.from(map['PRODUCTS']) : null,
 fiveGallonBottle: bottleData,
 remark: map['remark']?.toString() ?? map['CANCELLED_REMARKS']?.toString() ?? '',
@@ -354,6 +365,100 @@ if (bottles == null) return "0.00 AED";
 final int dep = _toInt(bottles["DEPOSIT"]);
 final double price = _toDouble(bottles["DEPOSIT_PRICE"]);
 return "${(dep * price).toStringAsFixed(2)} AED";
+}
+
+static int _parseAddedByDateToMillis(dynamic addedByDateVal, dynamic addedByDateMillisVal) {
+  int millis = _toInt(addedByDateMillisVal);
+  if (millis > 0) {
+    return millis;
+  }
+
+  if (addedByDateVal == null) return 0;
+
+  if (addedByDateVal is int) {
+    return addedByDateVal;
+  }
+  if (addedByDateVal is Timestamp) {
+    return addedByDateVal.millisecondsSinceEpoch;
+  }
+
+  final String dateStr = addedByDateVal.toString().trim();
+  if (dateStr.isEmpty) return 0;
+
+  // 1. Try standard DateTime.tryParse (handles "2026-06-10 08:39:24", etc.)
+  DateTime? parsed = DateTime.tryParse(dateStr);
+  if (parsed != null) {
+    return parsed.millisecondsSinceEpoch;
+  }
+
+  // 2. Try parsing human-readable format like "June 8, 2026 at 8:50:29 PM UTC+5:30"
+  try {
+    final normalized = dateStr.replaceAll(RegExp(r'\s+'), ' ');
+    final match = RegExp(
+      r'^([A-Za-z]+)\s+(\d{1,2}),\s+(\d{4})\s+at\s+(\d{1,2}):(\d{2}):(\d{2})\s*([APMapm]{2})',
+      caseSensitive: false,
+    ).firstMatch(normalized);
+
+    if (match != null) {
+      final monthStr = match.group(1)!;
+      final day = int.parse(match.group(2)!);
+      final year = int.parse(match.group(3)!);
+      int hour = int.parse(match.group(4)!);
+      final minute = int.parse(match.group(5)!);
+      final second = int.parse(match.group(6)!);
+      final amPm = match.group(7)!.toUpperCase();
+
+      if (amPm == 'PM' && hour < 12) {
+        hour += 12;
+      } else if (amPm == 'AM' && hour == 12) {
+        hour = 0;
+      }
+
+      final monthMap = {
+        'january': 1, 'jan': 1,
+        'february': 2, 'feb': 2,
+        'march': 3, 'mar': 3,
+        'april': 4, 'apr': 4,
+        'may': 5,
+        'june': 6, 'jun': 6,
+        'july': 7, 'jul': 7,
+        'august': 8, 'aug': 8,
+        'september': 9, 'sep': 9, 'sept': 9,
+        'october': 10, 'oct': 10,
+        'november': 11, 'nov': 11,
+        'december': 12, 'dec': 12,
+      };
+
+      final month = monthMap[monthStr.toLowerCase()];
+      if (month != null) {
+        int offsetHours = 0;
+        int offsetMinutes = 0;
+        bool isUtc = false;
+
+        final tzMatch = RegExp(r'UTC([+-])(\d{1,2}):(\d{2})').firstMatch(normalized);
+        if (tzMatch != null) {
+          isUtc = true;
+          final sign = tzMatch.group(1) == '+' ? 1 : -1;
+          offsetHours = sign * int.parse(tzMatch.group(2)!);
+          offsetMinutes = sign * int.parse(tzMatch.group(3)!);
+        } else if (normalized.toUpperCase().contains('UTC') || normalized.toUpperCase().contains('GMT')) {
+          isUtc = true;
+        }
+
+        if (isUtc) {
+          final utcTime = DateTime.utc(year, month, day, hour, minute, second);
+          final adjusted = utcTime.subtract(Duration(hours: offsetHours, minutes: offsetMinutes));
+          return adjusted.millisecondsSinceEpoch;
+        } else {
+          return DateTime(year, month, day, hour, minute, second).millisecondsSinceEpoch;
+        }
+      }
+    }
+  } catch (e) {
+    print("Error parsing human date string '$dateStr': $e");
+  }
+
+  return 0;
 }
 }
 
@@ -878,7 +983,7 @@ class CustomerConsumptionReportModel {
   String floor;
   String roomNumber;
   String agreementType;
-  DateTime? activeDate;
+  String? activeDate;
 
   int focBottles;
   int mFocBottles;
@@ -891,6 +996,7 @@ class CustomerConsumptionReportModel {
   FiveGallonBottleModelNew? fiveGallonBottle;
   List<ProductModel> products;
   List<CouponModelForCustomerConsumption> coupons;
+  String addedByName;
 
   CustomerConsumptionReportModel({
     this.serialNumber,
@@ -917,15 +1023,28 @@ class CustomerConsumptionReportModel {
     required this.fiveGallonBottle,
     required this.products,
     required this.coupons,
+    this.addedByName = '',
   });
 
   factory CustomerConsumptionReportModel.fromMap(Map<String, dynamic> map) {
-    DateTime? getDate(dynamic ts) {
+    String? getDate(dynamic ts) {
       if (ts == null) return null;
-      if (ts is Timestamp) return ts.toDate();
-      if (ts is int) return DateTime.fromMillisecondsSinceEpoch(ts);
-      if (ts is DateTime) return ts;
-      return null;
+
+      DateTime? date;
+
+      if (ts is Timestamp) {
+        date = ts.toDate();
+      } else if (ts is int) {
+        date = DateTime.fromMillisecondsSinceEpoch(ts);
+      } else if (ts is DateTime) {
+        date = ts;
+      }else if (ts is String) {
+        date = DateTime.tryParse(ts);
+      }
+
+      if (date == null) return null;
+
+      return DateFormat('dd MMM yyyy, hh:mm a').format(date); // e.g. 02:35 PM
     }
 
     /// ===== Extract PRODUCTS =====
@@ -984,7 +1103,7 @@ class CustomerConsumptionReportModel {
       roomNumber: map["ROOM_NUMBER"] is List
           ? (map["ROOM_NUMBER"] as List).first.toString()
           : map["ROOM_NUMBER"] ?? '',
-      activeDate: getDate(map["ADDED_BY_DATE"]),
+      activeDate: getDate(map["ADDED_BY_DATE"])??'',
       focBottles: (map["FOC_BOTTLES"] ?? 0).toInt(),
       mFocBottles: (map["M_FOC_BOTTLES"] ?? 0).toInt(),
       productCount: (map["PRODUCT_COUNT"] ?? 0).toInt(),
@@ -992,6 +1111,7 @@ class CustomerConsumptionReportModel {
       fiveGallonBottle: fiveGallon,
       products: productList,
       coupons: couponList,
+      addedByName: map['ADDED_BY_NAME']?.toString() ?? '',
     );
   }
 }

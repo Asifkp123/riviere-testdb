@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart' hide BoxDecoration, BoxShadow;
-import 'package:flutter_inset_box_shadow/flutter_inset_box_shadow.dart';
+import 'package:flutter_inset_shadow/flutter_inset_shadow.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/agent_overView_dashboard_section.dart';
@@ -82,7 +82,7 @@ class _AgentOverviewScreenState extends State<AgentOverviewScreen>
                   labelColor: Colors.white,
                   labelPadding: const EdgeInsets.symmetric(vertical: 5),
                   labelStyle:
-                      const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+                  const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
                   indicator: BoxDecoration(
                     borderRadius: BorderRadius.circular(30),
                     color: blue8ED0,

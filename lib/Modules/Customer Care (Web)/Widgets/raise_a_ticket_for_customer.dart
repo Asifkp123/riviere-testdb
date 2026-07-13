@@ -12,10 +12,23 @@ import '../modalClass/jobRoles.dart';
 import '../utils/ComplaintForm.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 
-class RaiseATicketForCustomer extends StatelessWidget {
+class RaiseATicketForCustomer extends StatefulWidget {
   final String cusId;
 
   const RaiseATicketForCustomer({super.key, required this.cusId});
+
+  @override
+  State<RaiseATicketForCustomer> createState() => _RaiseATicketForCustomerState();
+}
+
+class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<CustomerCareWebMainProvider>().clearPhoneOrder();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -93,6 +106,76 @@ class RaiseATicketForCustomer extends StatelessWidget {
                                 hoverColor: Colors.white),
                           ),
                         ],
+                      ),
+                    );
+                  },
+                ),
+                sizedBoxHT10,
+                Text_Widget(
+                  text: "Delivery Date",
+                  fontSize: font11,
+                  color: grey5454,
+                  fontweight: wt400,
+                ),
+                sizedBoxHT5,
+                Consumer<CustomerCareWebMainProvider>(
+                  builder: (context, value, child) {
+                    return InkWell(
+                      onTap: () async {
+                        DateTime? pickedDate = await showDatePicker(
+                          context: context,
+                          initialDate: DateTime.now(),
+                          firstDate: DateTime.now(),
+                          lastDate: DateTime(2101),
+                        );
+                        if (pickedDate != null) {
+                          value.updateDate(pickedDate);
+                        }
+                      },
+                      child: Container(
+                        width: width / 3.5,
+                        height: 45,
+                        padding: const EdgeInsets.symmetric(vertical: 13),
+                        decoration: BoxDecoration(
+                          color: clFFFFFF,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                value.selectedDate != null
+                                    ? "${value.selectedDate!.day}/${value.selectedDate!.month}/${value.selectedDate!.year}"
+                                    : "Select",
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.black,
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: () async {
+                                  DateTime? pickedDate = await showDatePicker(
+                                    context: context,
+                                    initialDate: DateTime.now(),
+                                    firstDate: DateTime.now(),
+                                    lastDate: DateTime(2101),
+                                  );
+                                  if (pickedDate != null) {
+                                    value.updateDate(pickedDate);
+                                  }
+                                },
+                                child: const Icon(
+                                  Icons.calendar_month,
+                                  color: Colors.black,
+                                  size: 18,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     );
                   },
@@ -307,12 +390,24 @@ class RaiseATicketForCustomer extends StatelessWidget {
                                       .map((e) => e.agentName));
                                   print("value10.selectedAgents");
 
+                                  if (value10.selectedDate == null ||
+                                      value10.selectedDate.toString().isEmpty) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text("Please select a date"),
+                                        backgroundColor: Colors.red,
+                                        duration: Duration(seconds: 2),
+                                      ),
+                                    );
+                                    return;
+                                  }
+
                                   final jobRoleError =
-                                      value10.jobRollValidation(
-                                          selectedAgents:
-                                              value10.selectedAgents,
-                                          rolesList: value10
-                                              .fetchRaiseTicketJobRolesList);
+                                      value10.validateJobAssignment(
+                                          rolesList: value10.fetchRaiseTicketJobRolesList,
+                                          selectedAgents: value10.selectedAgents,
+                                          selectedExecutive: value10.selectedExecutive,
+                                          selectedRouteId: value10.selectedPhoneOrderRouteId);
 
                                   if (jobRoleError != null) {
                                     ScaffoldMessenger.of(context).showSnackBar(
@@ -332,7 +427,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                                       final customerDoc =
                                           await FirebaseFirestore.instance
                                               .collection('CUSTOMERS')
-                                              .doc(cusId)
+                                              .doc(widget.cusId)
                                               .get();
 
                                       if (!context.mounted) return;
@@ -352,7 +447,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
 
                              
                                       await value10.addCustomerComplaint(
-                                        customerData['CUSTOMER_ID'] ?? cusId,
+                                        customerData['CUSTOMER_ID'] ?? widget.cusId,
                                         customerData['CUSTOMER_NAME'] ?? '',
                                         value10.chosenComplaint ?? '',
                                         value10.selectedSubOption ?? '',
@@ -365,10 +460,10 @@ class RaiseATicketForCustomer extends StatelessWidget {
 
                                       if (!context.mounted) return;
 
-                                      // ✅ Both bottle & non-bottle — addTicketToFirestore call ആകുന്നു
+
                                       final result =
                                           await value10.addTicketToFirestore(
-                                        customerId: cusId,
+                                        customerId: widget.cusId,
                                         complaintBrief: value10
                                             .briefForTicketsController.text,
                                         customerMessage:
@@ -378,7 +473,6 @@ class RaiseATicketForCustomer extends StatelessWidget {
 
                                       if (!context.mounted) return;
 
-                                      // ✅ Pending Tasks update ആകുന്നു
                                       if (result.success) {
                                         Provider.of<PendingTasksProvider>(
                                                 context,
@@ -386,7 +480,6 @@ class RaiseATicketForCustomer extends StatelessWidget {
                                             .fetchAllPendingTaskTicketRaisedCount();
                                       }
 
-                                      // ✅ Pop & Snackbar — both cases handle ആകുന്നു
                                       navigator.pop();
                                       messenger.showSnackBar(
                                         SnackBar(

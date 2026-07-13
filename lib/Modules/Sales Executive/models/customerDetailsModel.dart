@@ -68,6 +68,7 @@ class CustomerDetailsModel {
   final List<FollowUpHistoryModel> followUpHistoryList;
   final FiveGallonBottleModel fiveGallonBottle;
   final Map<String, dynamic> products;
+  final Map<String, dynamic> oldProducts;
   final Map<String, dynamic> coupons;
   double totalAmount;
   int dsrBottles;
@@ -94,6 +95,7 @@ class CustomerDetailsModel {
   final String? productStatus;
   final String orderStatus;
   final String oneTimeCustomer;
+  final String isNewCustomerEnquiry;
 
   CustomerDetailsModel({
     required this.agreementID,
@@ -160,6 +162,7 @@ class CustomerDetailsModel {
     required this.followUpHistoryList,
     required this.fiveGallonBottle,
     this.products = const {},
+    this.oldProducts = const {},
     this.coupons = const {},
     this.totalAmount = 0,
     this.dsrBottles = 0,
@@ -186,6 +189,7 @@ class CustomerDetailsModel {
     this.productStatus,
     this.orderStatus = '',
     this.oneTimeCustomer = '',
+    this.isNewCustomerEnquiry = '',
 
   });
 
@@ -225,6 +229,7 @@ class CustomerDetailsModel {
       sameCustomerStatus: "",
       petBottleProducts: order.petBottleProducts ?? {},
       orderStatus: '',
+      isNewCustomerEnquiry: '',
     );
   }
 
@@ -429,6 +434,7 @@ class CustomerDetailsModel {
     int? extraRequestedMFOCCount,
     Map<String, dynamic>? petBottleProducts,
     String? orderStatus,
+    String? isNewCustomerEnquiry,
   }) {
     return CustomerDetailsModel(
       agreementID: agreementID ?? this.agreementID,
@@ -526,6 +532,7 @@ class CustomerDetailsModel {
           extraRequestedMFOCCount ?? this.extraRequestedMFOCCount, // ✅ FIXED
       petBottleProducts: petBottleProducts ?? this.petBottleProducts,
       orderStatus: orderStatus ?? this.orderStatus,
+      isNewCustomerEnquiry: isNewCustomerEnquiry ?? this.isNewCustomerEnquiry,
     );
   }
 
@@ -560,7 +567,12 @@ class CustomerDetailsModel {
             productImage: value.productImage,
             quantity: value.quantity,
             plans: value.plans,
-            originalPrice: value.originalPrice);
+            originalPrice: value.originalPrice,
+            piecesCount: value.piecesCount);
+
+
+
+
       }
     });
 
@@ -693,6 +705,7 @@ class CustomerDetailsModel {
       extraRequestedMFOCCount: extraRequestedMFOCCount, // ✅ ADDED
       petBottleProducts: Map.from(petBottleProducts),
       orderStatus: orderStatus,
+      isNewCustomerEnquiry: isNewCustomerEnquiry,
     );
   }
 
@@ -719,22 +732,54 @@ class CustomerDetailsModel {
     print(map["EXTRA_FOC_REQUEST_STATUS"]);
     print(map["TOTAL_BILL_AMOUNT"]);
     print("fwjbhbghjfsbgfh");
-    List<FollowUpHistoryModel> followUpHistory = [
-      FollowUpHistoryModel(
-        'Initial contact made. Customer interested in our service',
-        DateTime.now(),
-        DateTime.now(),
-      )
-    ];
+    List<FollowUpHistoryModel> followUpHistory = [];
+    String initialRemark = map['REMARKS']?.toString() ?? '';
+    if (initialRemark.isEmpty) {
+      initialRemark = 'Nil';
+    }
+
+    DateTime addedDate = DateTime.now();
+    if (map['ADDED_DATE'] != null) {
+      if (map['ADDED_DATE'] is Timestamp) {
+        addedDate = (map['ADDED_DATE'] as Timestamp).toDate();
+      } else if (map['ADDED_DATE'] is int) {
+        addedDate = DateTime.fromMillisecondsSinceEpoch(map['ADDED_DATE']);
+      }
+    }
+
+    DateTime followUpDate = addedDate.add(const Duration(days: 7));
+    if (map['FOLLOW_UP_DATE'] != null) {
+      if (map['FOLLOW_UP_DATE'] is Timestamp) {
+        followUpDate = (map['FOLLOW_UP_DATE'] as Timestamp).toDate();
+      } else if (map['FOLLOW_UP_DATE'] is int) {
+        followUpDate = DateTime.fromMillisecondsSinceEpoch(map['FOLLOW_UP_DATE']);
+      }
+    }
+
     if (map['FOLLOWUP_HISTORY'] != null) {
       try {
         followUpHistory =
             (map['FOLLOWUP_HISTORY'] as List<dynamic>).map((item) {
           final itemMap = item as Map<String, dynamic>;
+          
+          DateTime dateVal = DateTime.now();
+          if (itemMap['DATE'] != null) {
+            dateVal = itemMap['DATE'] is Timestamp 
+                ? (itemMap['DATE'] as Timestamp).toDate() 
+                : DateTime.fromMillisecondsSinceEpoch(itemMap['DATE'] as int);
+          }
+          
+          DateTime addedDateVal = DateTime.now();
+          if (itemMap['ADDED_DATE'] != null) {
+            addedDateVal = itemMap['ADDED_DATE'] is Timestamp 
+                ? (itemMap['ADDED_DATE'] as Timestamp).toDate() 
+                : DateTime.fromMillisecondsSinceEpoch(itemMap['ADDED_DATE'] as int);
+          }
+
           return FollowUpHistoryModel(
             itemMap['REMARKS'] ?? '',
-            (itemMap['DATE'] as Timestamp).toDate(),
-            (itemMap['ADDED_DATE'] as Timestamp).toDate(),
+            dateVal,
+            addedDateVal,
           );
         }).toList();
         followUpHistory.sort((b, a) => a.addedDate.compareTo(b.addedDate));
@@ -742,6 +787,16 @@ class CustomerDetailsModel {
         print('Error parsing FOLLOWUP_HISTORY: $e');
         followUpHistory = [];
       }
+    }
+
+    if (followUpHistory.isEmpty) {
+      followUpHistory = [
+        FollowUpHistoryModel(
+          initialRemark,
+          followUpDate,
+          addedDate,
+        )
+      ];
     }
 
     FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
@@ -782,6 +837,17 @@ class CustomerDetailsModel {
         });
       } catch (e) {
         print('Error parsing PRODUCTS: $e');
+      }
+    }
+    Map<String, dynamic> oldProducts = {};
+    if (map['PRE_PRODUCTS'] != null) {
+      try {
+        final productsMap = map['PRE_PRODUCTS'] as Map<String, dynamic>;
+        productsMap.forEach((key, value) {
+          products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+        });
+      } catch (e) {
+        print('Error parsing PRE_PRODUCTS: $e');
       }
     }
 
@@ -897,6 +963,7 @@ class CustomerDetailsModel {
       followUpHistoryList: followUpHistory ?? [],
       fiveGallonBottle: fiveGallonBottle,
       products: products,
+      oldProducts: oldProducts,
       coupons: coupons,
       totalAmount: _toDoubleSafe(map['TOTAL_AMOUNT']),
       dsrBottles: _toIntSafe(map["DSR_BOTTLES"] ?? 0),
@@ -940,6 +1007,7 @@ class CustomerDetailsModel {
       productStatus: map['PRODUCT_STATUS'] ?? '',
       orderStatus: map['ORDER_STATUS'] ?? '',
       oneTimeCustomer: map['ONE_TIME'] ?? 'NO',
+      isNewCustomerEnquiry: map['IS_NEW_CUSTOMER_ENQUIRY'] ?? 'NO',
     );
   }
 
@@ -1026,6 +1094,7 @@ class CustomerDetailsModel {
       'FOLLOWUP_HISTORY': followUpHistoryList,
       'FIVE_GALLON_BOTTLE': fiveGallonBottle.toMap(),
       'PRODUCTS': products,
+      'PRE_PRODUCTS': oldProducts,
       'TOTAL_AMOUNT': totalAmount,
       'DSR_BOTTLES': dsrBottles,
       'APPROVED_FOC_BOTTLES': approvedFocBottles,
@@ -1048,6 +1117,7 @@ class CustomerDetailsModel {
       'PRODUCT_STATUS': productStatus,
       'ORDER_STATUS': orderStatus,
       'ONE_TIME_CUSTOMER': oneTimeCustomer,
+      'IS_NEW_CUSTOMER_ENQUIRY': isNewCustomerEnquiry,
     };
   }
 }
@@ -1114,6 +1184,31 @@ class FiveGallonBottleModel {
       'LOST_FIVE_GALLON': lostFiveGallon,
     };
   }
+  FiveGallonBottleModel copyWith({
+    int? deposit,
+    int? facility,
+    double? totalVatAmount,
+    double? totalPrice,
+    double? totalCount,
+    double? depositPrice,
+    double? facilityPrice,
+    int? lostFiveGallon,
+    int? focExtra,
+    int? mFocExtra,
+  }) {
+    return FiveGallonBottleModel(
+      deposit: deposit ?? this.deposit,
+      facility: facility ?? this.facility,
+      totalVatAmount: totalVatAmount ?? this.totalVatAmount,
+      totalPrice: totalPrice ?? this.totalPrice,
+      totalCount: totalCount ?? this.totalCount,
+      depositPrice: depositPrice ?? this.depositPrice,
+      facilityPrice: facilityPrice ?? this.facilityPrice,
+      lostFiveGallon: lostFiveGallon ?? this.lostFiveGallon,
+      focExtra: focExtra ?? this.focExtra,
+      mFocExtra: mFocExtra ?? this.mFocExtra,
+    );
+  }
 }
 
 class ProductsModel {
@@ -1134,6 +1229,7 @@ class ProductsModel {
   final int salesQty;
   final int facilityQty;
   String productStatus;
+  int? piecesCount;
   ProductsModel({
     required this.productId,
     required this.productName,
@@ -1152,6 +1248,7 @@ class ProductsModel {
     this.salesQty = 0,
     this.facilityQty = 0,
     this.productStatus = '',
+    this.piecesCount,
   });
 
   factory ProductsModel.fromMap(Map<String, dynamic> map) {
@@ -1174,6 +1271,7 @@ class ProductsModel {
       facilityQty: (map['FACILITY_QUANTITY'] ?? 0).toInt(),
       originalPrice: (map['ORIGINAL_PRICE'] as num? ?? 0).toDouble(),
       productStatus: map['PRODUCT_STATUS'] as String? ?? '',
+      piecesCount: map['PIECES_COUNT'] != null ? (map['PIECES_COUNT'] as num).toInt() : null,
     );
   }
 
@@ -1182,9 +1280,11 @@ class ProductsModel {
       'PRODUCT_ID': productId,
       'NAME': productName,
       'PRICE': price,
+      'ORIGINAL_PRICE': originalPrice,
       'QUANTITY': quantity,
       'FOC': focCount,
       'PLAN': plans,
+      'IMAGE_URL': productImage,
       'CATEGORY': productCategory,
       'SALE_COUNT': salesCount,
       'AGREEMENT_TYPE': agreementType,
@@ -1193,6 +1293,8 @@ class ProductsModel {
       'FOC_APPROVAL_STATUS': focApprovalStatus,
       'SALE_QUANTITY': salesQty,
       'FACILITY_QUANTITY': facilityQty,
+      'PRODUCT_STATUS': productStatus,
+      if (piecesCount != null) 'PIECES_COUNT': piecesCount,
     };
   }
 
@@ -1210,6 +1312,7 @@ class ProductsModel {
     int? saleCount,
     String? agreementType,
     String? returnProductId,
+    int? piecesCount,
   }) {
     return ProductsModel(
       productId: productId ?? this.productId,
@@ -1226,6 +1329,7 @@ class ProductsModel {
       returnProductId: returnProductId ?? this.returnProductId,
       approvalStatus: approvalStatus ?? this.approvalStatus,
       focApprovalStatus: focApprovalStatus ?? this.focApprovalStatus,
+      piecesCount: piecesCount ?? this.piecesCount,
     );
   }
 
@@ -1243,6 +1347,7 @@ class ProductsModel {
       productCategory: productCategory,
       salesCount: salesCount,
       agreementType: agreementType,
+      piecesCount: piecesCount,
     );
   }
 }

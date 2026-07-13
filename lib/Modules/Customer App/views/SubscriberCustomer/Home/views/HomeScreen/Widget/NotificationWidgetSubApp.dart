@@ -17,6 +17,7 @@ class _NotificationBellWidgetSubAppState extends State<NotificationBellWidgetSub
   late AnimationController _controller;
   late Animation<double> _animation;
   late Animation<double> _opacityAnimation; // New opacity animation
+  Stream<int>? _unreadCountStream;
 
   @override
   void initState() {
@@ -50,6 +51,26 @@ class _NotificationBellWidgetSubAppState extends State<NotificationBellWidgetSub
 
     // Repeat the animation
     _controller.repeat(reverse: true);
+
+    // Initialize notification count stream
+    _initStream();
+  }
+
+  void _initStream() {
+    if (widget.customerId.isEmpty) {
+      _unreadCountStream = Stream.value(0);
+    } else {
+      _unreadCountStream = Provider.of<CustomerProvider>(context, listen: false)
+          .getUnreadNotificationsCountForCustomer(widget.customerId);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant NotificationBellWidgetSubApp oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.customerId != widget.customerId) {
+      _initStream();
+    }
   }
 
   @override
@@ -88,9 +109,7 @@ class _NotificationBellWidgetSubAppState extends State<NotificationBellWidgetSub
                   ),
                   // Apply opacity animation to the red notification container
                   StreamBuilder<int>(
-                    stream: widget.customerId.isEmpty 
-                      ? Stream.value(0) 
-                      : customerProvider.getUnreadNotificationsCountForCustomer(widget.customerId),
+                    stream: _unreadCountStream,
                     initialData: 0,
                     builder: (context, snapshot) {
                       int notViewedCount = snapshot.data ?? 0;

@@ -879,7 +879,7 @@ class _ReturnServiceAgreementScreenState
         "DSR",
         "Product",
         "Return",
-        "SalesMan",
+        "Staff",
         "Sale Type",
         "Return Amount",
         'Agreement Type',

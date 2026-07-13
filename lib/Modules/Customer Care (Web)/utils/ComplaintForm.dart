@@ -70,7 +70,7 @@ class _ComplaintFormState extends State<ComplaintForm> {
 
                       ...type.subOptions.map((subOption) {
                         //  Skip "Cooler Problems"
-                        if (subOption == 'Cooler Problems') {
+                        if (subOption == 'Cooler Problems' || (provider.chosenComplaint == 'Quality' && subOption == '5 Gallon Bottle')) {
                           return const SizedBox.shrink();
                         }
 
@@ -96,17 +96,35 @@ class _ComplaintFormState extends State<ComplaintForm> {
                                 color: grey5454,
                               ),
                               sizedBoxHT10,
-                              Wrap(
-                                spacing: 10,
-                                runSpacing: 10,
-                                children: type.subOptionDetails[subOption]!.map((detail) {
-                                  return _buildSubOptionDetail(
+                              if (subOption == 'Water Quality' || subOption == 'Bottle Quality')
+                                provider.isFetchingComplaintProducts
+                                    ? const Center(child: CircularProgressIndicator())
+                                    : Wrap(
+                                  spacing: 10,
+                                  runSpacing: 10,
+                                  children: provider.complaintReasonProducts
+                                      .where((p) => subOption == 'Water Quality'
+                                      ? ['Taste Difference', 'Expiry bottle'].contains(p.productName)
+                                      : ['Bottle Leak', 'Cap Leak', 'Others'].contains(p.productName))
+                                      .map((product) => _buildSubOptionDetail(
                                     context,
                                     provider.selectedSubOptionDetails[type.name] ?? [],
-                                    detail,
-                                  );
-                                }).toList(),
-                              ),
+                                    product.productName,
+                                  ))
+                                      .toList(),
+                                )
+                              else
+                                Wrap(
+                                  spacing: 10,
+                                  runSpacing: 10,
+                                  children: type.subOptionDetails[subOption]!.map((detail) {
+                                    return _buildSubOptionDetail(
+                                      context,
+                                      provider.selectedSubOptionDetails[type.name] ?? [],
+                                      detail,
+                                    );
+                                  }).toList(),
+                                ),
                               SizedBox(height: 20),
                             ],
                           ],
@@ -162,11 +180,19 @@ class _ComplaintFormState extends State<ComplaintForm> {
 
                     // Render bottle count if required
                     // if (type.requiresBottleCount) ...[
-                    if (provider.selectedSubOption == '5 Gallon Bottle') ...[
+                    // if (provider.selectedSubOption == '5 Gallon Bottle' && provider.chosenComplaint != 'Quality') ...[
+                    //   sizedBoxHT10,
+                    //   _buildBottleCountWidget(context),
+                    // ],
+                    if (provider.selectedSubOption == '5 Gallon Bottle' && provider.chosenComplaint != 'Quality') ...[
                       sizedBoxHT10,
                       _buildBottleCountWidget(context),
                     ],
-
+                    if (provider.chosenComplaint == 'Quality' &&
+                        (provider.selectedSubOption == 'Water Quality' || provider.selectedSubOption == 'Bottle Quality')) ...[
+                      sizedBoxHT10,
+                      _buildBottleCountWidget(context),
+                    ],
                     // Render text input if required
                     if (type.name=="Other") ...[
                       sizedBoxHT10,

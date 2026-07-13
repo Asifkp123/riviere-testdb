@@ -579,6 +579,11 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
         });
       }
     }
+    final selectedInHand = provider.selectedStaffCoupons.where((coupon) {
+      final couponName = (coupon['name'] ?? '').toString().trim().toLowerCase();
+      return transferItems.any((item) =>
+      item['name'].toString().trim().toLowerCase() == couponName);
+    }).toList();
 
     showDialog(
       context: context,
@@ -587,190 +592,252 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Container(
-            width: MediaQuery.of(context).size.width * 0.45,
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(context).size.height * 0.85,
-            ),
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Header
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Transfer Preview',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF111111),
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ],
-                ),
-                const Divider(),
-                const SizedBox(height: 15),
-
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF3F9DFF).withOpacity(0.05),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF3F9DFF).withOpacity(0.2)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          child: SingleChildScrollView(
+            child: Container(
+              width: MediaQuery.of(context).size.width * 0.45,
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.85,
+              ),
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Header
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text(
-                        'TRANSFER TO',
-                        style: TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.bold, letterSpacing: 1),
+                        'Transfer Preview',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF111111),
+                        ),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        provider.selectedStaff!.staffName,
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF2C3F54)),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        "${provider.selectedStaff!.staffJobRole} • ${provider.selectedStaff!.staffPhoneNumber}",
-                        style: const TextStyle(fontSize: 13, color: Colors.black54),
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () => Navigator.pop(context),
                       ),
                     ],
                   ),
-                ),
+                  const Divider(),
+                  const SizedBox(height: 15),
 
-                const SizedBox(height: 20),
-
-
-                const Text(
-                  'Selected Items',
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: Color(0xFF111111)),
-                ),
-                const SizedBox(height: 10),
-
-
-                Flexible(
-                  child: SingleChildScrollView(
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF3F9DFF).withOpacity(0.05),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFF3F9DFF).withOpacity(0.2)),
+                    ),
                     child: Column(
-                      children: transferItems.map((item) {
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            border: Border.all(color: const Color(0xFFEBEBEB)),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Row(
-                            children: [
-                              // Coupon Image/Icon
-                              Container(
-                                width: 45,
-                                height: 45,
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF7F7F7),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Image.asset(
-                                  'assets/coupen_Img.png',
-                                  fit: BoxFit.contain,
-                                ),
-                              ),
-                              const SizedBox(width: 15),
-
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      item['name'],
-                                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Row(
-                                      children: [
-                                        Text(
-                                          'Serial: ${item['serialNumber'] ?? 'N/A'}',
-                                          style: const TextStyle(fontSize: 12, color: Colors.grey),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Text(
-                                          'Leafs: ${item['leafCount'] ?? 0}',
-                                          style: const TextStyle(fontSize: 12, color: Colors.grey),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFBAFFD4).withOpacity(0.3), // Light Green
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  "${item['quantity']}",
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                    color: Colors.green,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'TRANSFER TO',
+                          style: TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.bold, letterSpacing: 1),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          provider.selectedStaff!.staffName,
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF2C3F54)),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          "${provider.selectedStaff!.staffJobRole} • ${provider.selectedStaff!.staffPhoneNumber}",
+                          style: const TextStyle(fontSize: 13, color: Colors.black54),
+                        ),
+                      ],
                     ),
                   ),
-                ),
 
-                const SizedBox(height: 25),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Current In-Hand Coupons',
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: Color(0xFF111111)),
+                  ),
+                  const SizedBox(height: 10),
 
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 18),
-                        ),
-                        child: const Text('Edit Selection', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w600)),
+                  Container(
+                    width: double.infinity,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade50,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.grey.shade200),
+                    ),
+                    child: selectedInHand.isEmpty
+                        ? const Center(child: Text('No selected coupons', style: TextStyle(color: Colors.grey)))
+                        : SingleChildScrollView(
+                      child: Column(
+                        children: selectedInHand.map((coupon) {
+                          final String couponName = (coupon['name'] ?? '').toString().trim();
+                          return Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            decoration: BoxDecoration(
+                              border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    couponName,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.blue.shade700,
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: Colors.blue.shade100,
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Text(
+                                    '${coupon['stock'] ?? 0}',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.blue.shade900,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }).toList(),
                       ),
                     ),
-                    const SizedBox(width: 15),
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.pop(context);
-                          provider.submitCouponTransfer(context, widget.cashierId);
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: blue3F9D,
-                          padding: const EdgeInsets.symmetric(vertical: 18),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        ),
-                        child: const Text(
-                            'Confirm & Transfer',
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)
-                        ),
+                  ),
+
+                  const SizedBox(height: 25),
+
+                  const Text(
+                    'Selected Items',
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: Color(0xFF111111)),
+                  ),
+                  const SizedBox(height: 10),
+
+
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: transferItems.map((item) {
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 12),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              border: Border.all(color: const Color(0xFFEBEBEB)),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              children: [
+                                // Coupon Image/Icon
+                                Container(
+                                  width: 45,
+                                  height: 45,
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF7F7F7),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Image.asset(
+                                    'assets/coupen_Img.png',
+                                    fit: BoxFit.contain,
+                                  ),
+                                ),
+                                const SizedBox(width: 15),
+
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item['name'],
+                                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Row(
+                                        children: [
+                                          Text(
+                                            'Serial: ${item['serialNumber'] ?? 'N/A'}',
+                                            style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Text(
+                                            'Leafs: ${item['leafCount'] ?? 0}',
+                                            style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFBAFFD4).withOpacity(0.3), // Light Green
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    "${item['quantity']}",
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                      color: Colors.green,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }).toList(),
                       ),
                     ),
-                  ],
-                ),
-              ],
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 18),
+                          ),
+                          child: const Text('Edit Selection', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w600)),
+                        ),
+                      ),
+                      const SizedBox(width: 15),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () {
+                            Navigator.pop(context);
+                            provider.submitCouponTransfer(context, widget.cashierId);
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: blue3F9D,
+                            padding: const EdgeInsets.symmetric(vertical: 18),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          ),
+                          child: const Text(
+                              'Confirm & Transfer',
+                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         );

@@ -406,6 +406,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
     const headers = [
       'SL No.',
       'Customer Name',
+      'Route',
       'Mobile number',
       'Customer Id',
       'Product',
@@ -418,6 +419,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
     final flexMap = {
       'SL No.': 0.7,
       'Customer Name': 1.8,
+      'Route': 1.2,
       'Mobile number': 1.4,
       'Customer Id': 1.3,
       'Product': 2.5, // More space for long product names
@@ -475,6 +477,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
     final flexMap = {
       'SL No.': 0.7,
       'Customer Name': 1.8,
+      'Route': 1.2,
       'Mobile number': 1.4,
       'Customer Id': 1.3,
       'Product': 2.5,
@@ -518,7 +521,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
 
             // Customer Name
             _buildCell(i: 0, text: row['customer name'] ?? '', flex: flexMap['Customer Name']!, align: Alignment.centerLeft),
-
+            _buildCell(i: 0, text: row['route'] ?? '', flex: flexMap['Route']!, align: Alignment.center),
             // Mobile Number
             _buildCell(i: 0, text: row['customer phone'] ?? '', flex: flexMap['Mobile number']!, align: Alignment.center),
 
@@ -615,7 +618,26 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
             // Time (only once)
             _buildCell(
               i: 0,
-              text: row['time'] ?? '',
+              text: () {
+                final timeVal = row['time'];
+                if (timeVal == null) return '';
+                if (timeVal is DateTime) {
+                  return outputTimeFormat.format(timeVal);
+                }
+                if (timeVal.runtimeType.toString() == 'Timestamp') {
+                  try {
+                    return outputTimeFormat.format((timeVal as dynamic).toDate());
+                  } catch (_) {}
+                }
+                if (timeVal is String) {
+                  final parsed = DateTime.tryParse(timeVal);
+                  if (parsed != null) {
+                    return outputTimeFormat.format(parsed);
+                  }
+                  return timeVal;
+                }
+                return timeVal.toString();
+              }(),
               flex: flexMap['Time']!,
               align: Alignment.center,
             ),

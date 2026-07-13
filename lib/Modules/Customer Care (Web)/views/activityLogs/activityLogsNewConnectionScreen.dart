@@ -598,7 +598,22 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                               fontWeight: FontWeight.w500,
                                               fontSize: width / 120)),
                                     ),
-
+                                    SizedBox(
+                                      width: width / 10,
+                                      child: Text("Date&Time",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
+                                    ),
+                                    SizedBox(
+                                      width: width / 10,
+                                      child: Text("Order Number",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
+                                    ),
                                     SizedBox(
                                       width: width / 9,
                                       child: Text("Agent Name",
@@ -639,14 +654,6 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                               fontWeight: FontWeight.w500,
                                               fontSize: width / 120)),
                                     ),
-                                    // SizedBox(
-                                    //   width: width / 9,
-                                    //   child: Text("Customer ID", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    // ),
-                                    // SizedBox(
-                                    //   width: width / 9,
-                                    //   child: Text("Mobile Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    // ),
                                     SizedBox(
                                       width: width / 9.5,
                                       child: Text("Service Day",
@@ -679,31 +686,6 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                               fontWeight: FontWeight.w500,
                                               fontSize: width / 120)),
                                     ),
-
-                                    // SizedBox(
-                                    //   width: width / 8.5,
-                                    //   child: Text("Complaint", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    // ),
-                                    // SizedBox(
-                                    //   width: width / 9,
-                                    //   child: Text("Complaint brief", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    // ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text("Date",
-                                          style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 7,
-                                      child: Text("Time",
-                                          style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120)),
-                                    ),
                                     SizedBox(
                                       width: width / 10,
                                       child: Text("Assigned To",
@@ -712,10 +694,6 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                               fontWeight: FontWeight.w500,
                                               fontSize: width / 120)),
                                     ),
-                                    // SizedBox(
-                                    //   width: width / 8,
-                                    //   child: Text("Customer Message", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    // ),
                                     SizedBox(
                                       width: width / 9,
                                       child: Row(
@@ -733,6 +711,14 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                               scale: height / 125),
                                         ],
                                       ),
+                                    ),
+                                    SizedBox(
+                                      width: width / 9,
+                                      child: Text(" Date&Time",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
                                     ),
                                   ],
                                 ),
@@ -791,47 +777,30 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                         } else {
                                           return Table(
                                             columnWidths: {
-                                              0: FixedColumnWidth(
-                                                  width / 19), // SL.No
-
-                                              1: FixedColumnWidth(
-                                                  width / 9), // Agent Name
-                                              2: FixedColumnWidth(
-                                                  width / 8), // Region
-                                              3: FixedColumnWidth(
-                                                  width / 9), // Route
-                                              4: FixedColumnWidth(
-                                                  width / 7), // Customer Type
-                                              5: FixedColumnWidth(
-                                                  width / 10), // Customer Name
-                                              // 6: FixedColumnWidth(width / 9), // Customer ID
-                                              // 7: FixedColumnWidth(width / 9), // Mobile Number
-                                              6: FixedColumnWidth(
-                                                  width / 9.5), // Service Day
-                                              7: FixedColumnWidth(
-                                                  width / 9.5), // Building Name
-                                              8: FixedColumnWidth(
-                                                  width / 9), // Floor Number
-                                              9: FixedColumnWidth(
-                                                  width / 8), // Room Number
-                                              // 2: FixedColumnWidth(width / 8.5), // Complaint
-                                              // 3: FixedColumnWidth(width / 9), // Complaint Category
-                                              10: FixedColumnWidth(
-                                                  width / 9), //  Date
-                                              11: FixedColumnWidth(
-                                                  width / 7), //  Time
-
-                                              12: FixedColumnWidth(
-                                                  width / 10), // Assigned To
-                                              // 7: FixedColumnWidth(width / 8), // Customer Message
-                                              13: FixedColumnWidth(
-                                                  width / 9), // Customer Status
+                                              0: FixedColumnWidth(width / 19), // SL.No
+                                              1: FixedColumnWidth(width / 10), // Date&Time
+                                              2: FixedColumnWidth(width / 10), // Order Number
+                                              3: FixedColumnWidth(width / 9), // Agent Name
+                                              4: FixedColumnWidth(width / 8), // Region
+                                              5: FixedColumnWidth(width / 9), // Route
+                                              6: FixedColumnWidth(width / 7), // Customer Type
+                                              7: FixedColumnWidth(width / 10), // Customer Name
+                                              8: FixedColumnWidth(width / 9.5), // Service Day
+                                              9: FixedColumnWidth(width / 9.5), // Building Name
+                                              10: FixedColumnWidth(width / 9), // Floor Number
+                                              11: FixedColumnWidth(width / 8), // Room Number
+                                              12: FixedColumnWidth(width / 10), // Assigned To
+                                              13: FixedColumnWidth(width / 9), // Customer Status
+                                              14: FixedColumnWidth(width / 9), // Status Date&Time
                                             },
                                             children: List.generate(
                                                 tValue.activityLogsList.length,
                                                 (index) {
                                               var activity = tValue
                                                   .activityLogsList[index];
+
+                                              final status =
+                                              activity.customerStatus.trim().toLowerCase();
                                               Color colorRow = index.isEven
                                                   ? Colors.white
                                                   : whiteF4F4;
@@ -846,7 +815,14 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                                       height,
                                                       customHeight:
                                                           height / 15),
-
+                                                  tableCellText(
+                                                      '${activity.date} ${activity.time}',
+                                                      width,
+                                                      height),
+                                                  tableCellText(
+                                                      activity.orderNumber.isEmpty ? "-" : activity.orderNumber,
+                                                      width,
+                                                      height),
                                                   tableCellText(
                                                       activity.agentName ??
                                                           "N/A",
@@ -872,8 +848,6 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                                           "N/A",
                                                       width,
                                                       height),
-                                                  // tableCellText(activity.customerId ?? "N/A", width, height),
-                                                  // tableCellText("${activity.customerPhoneNumber[0]}", width, height),
                                                   tableCellText(
                                                       _getSafeListAsString(activity
                                                               .customerDeliveryDay) ??
@@ -895,92 +869,90 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                                           "N/A",
                                                       width,
                                                       height),
-                                                  // tableCellText(activity.mainIssue ?? "N/A", width, height),
-                                                  // tableCellText(activity.complaintBrief ?? "N/A", width, height),
                                                   tableCellText(
-                                                      activity.date ?? "N/A",
+                                                      activity.assignedRoute.isNotEmpty && activity.assignedRoute != ''
+                                                          ? activity.assignedRoute
+                                                          : activity.assignedStaffName.isNotEmpty
+                                                          ? activity.assignedStaffName.join(', ')
+                                                          : '',
                                                       width,
                                                       height),
-                                                  tableCellText(
-                                                      activity.time ?? "N/A",
-                                                      width,
-                                                      height),
-
-                                                  tableCellText(
-                                                      activity.assignedTo ??
-                                                          "N/A",
-                                                      width,
-                                                      height),
-                                                  // tableCellText(activity.customerMessage ?? "N/A", width, height),
                                                   TableCell(
                                                     child: Container(
                                                       alignment:
                                                           Alignment.centerLeft,
                                                       height: height / 15,
-                                                      child: Row(
-                                                        children: [
-                                                          Container(
-                                                            width: width / 18,
-                                                            height: height / 26,
-                                                            decoration:
-                                                                BoxDecoration(
-                                                              color: activity
-                                                                          .customerStatus
-                                                                          ?.trim()
-                                                                          .toLowerCase() ==
-                                                                      "pending"
-                                                                  ? webBC8
-                                                                  : webFC7,
-                                                              borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                          12),
-                                                            ),
-                                                            child: Center(
-                                                              child:
-                                                                  Text_Widget(
-                                                                text: activity
-                                                                        .customerStatus ??
-                                                                    "N/A",
-                                                                fontSize:
-                                                                    width / 135,
-                                                                color: Colors
-                                                                    .black,
-                                                                fontweight:
-                                                                    FontWeight
-                                                                        .w500,
+                                                      child: SingleChildScrollView(
+                                                        scrollDirection:
+                                                        Axis.horizontal,
+                                                        child: Row(
+                                                          children: [
+                                                            Container(
+
+                                                              width: width / 18,
+                                                              height: height / 26,
+                                                              decoration:
+                                                              BoxDecoration(
+                                                                color: status == "completed" || status == "delivered"
+                                                                    ? const Color(0xFF4CAF50) // Green
+                                                                    : status == "cancelled"
+                                                                    ? const Color(0xFFC62828) // Red
+                                                                    : status == "pending"
+                                                                    ? const Color(0xFFFFCC80) // Orange
+                                                                    : status == "reschedule"
+                                                                    ? const Color(0xFF78909C) // Blue Grey
+                                                                    : const Color(0xFF91C4BF), // Default
+                                                                borderRadius: BorderRadius.circular(12),
+                                                              ),                                                              child: Center(
+                                                                child:
+                                                                    Text_Widget(
+                                                                  text: activity
+                                                                          .customerStatus ??
+                                                                      "N/A",
+                                                                  fontSize:
+                                                                      width / 135,
+                                                                  color: Colors
+                                                                      .white,
+                                                                  fontweight:
+                                                                      FontWeight
+                                                                          .w500,
+                                                                ),
                                                               ),
                                                             ),
-                                                          ),
-                                                          SizedBox(
-                                                              width:
-                                                                  8), // sizedBoxWT5 → horizontal spacing
-                                                          // Status change dropdown - only show when assigned to Customer Care
-                                                          if (activity.assignedTo == "Customer Care")
-                                                            Consumer<
-                                                                ActivityLogsProvider>(
-                                                              builder: (context,
-                                                                  activityProvider,
-                                                                  child) {
-                                                                return GestureDetector(
-                                                                  onTap: () {},
-                                                                  child: activityProvider
-                                                                      .buildStatusChangeDialog(
-                                                                    activity
-                                                                        .otherCallStatus,
-                                                                    activity.id,
-                                                                    activity
-                                                                        .callType,
-                                                                    context,
-                                                                    activity,
-                                                                  ),
-                                                                );
-                                                              },
-                                                            ),
-                                                        ],
+                                                            SizedBox(
+                                                                width:
+                                                                    8), // sizedBoxWT5 → horizontal spacing
+                                                            // Status change dropdown - only show when assigned to Customer Care
+                                                            if (activity.assignedTo == "Customer Care")
+                                                              Consumer<
+                                                                  ActivityLogsProvider>(
+                                                                builder: (context,
+                                                                    activityProvider,
+                                                                    child) {
+                                                                  return GestureDetector(
+                                                                    onTap: () {},
+                                                                    child: activityProvider
+                                                                        .buildStatusChangeDialog(
+                                                                      activity
+                                                                          .otherCallStatus,
+                                                                      activity.id,
+                                                                      activity
+                                                                          .callType,
+                                                                      context,
+                                                                      activity,
+                                                                    ),
+                                                                  );
+                                                                },
+                                                              ),
+                                                          ],
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
+                                                  tableCellText(
+                                                      activity.statusActionDateTime.isEmpty ? "-" : activity.statusActionDateTime,
+                                                      width,
+                                                      height),
                                                 ],
                                               );
                                             }),

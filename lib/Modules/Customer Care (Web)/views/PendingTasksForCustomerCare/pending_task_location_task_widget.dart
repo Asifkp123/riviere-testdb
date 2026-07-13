@@ -1,7 +1,3 @@
-
-
-
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -18,22 +14,20 @@ import '../../Controllers/pendingTasksProvider.dart';
 import '../../Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
 import 'loadMoreForPendingTask.dart';
 
-
 class PendingTaskLocationTaskWidget extends StatefulWidget {
   PendingTaskLocationTaskWidget({super.key});
 
   @override
-  State<PendingTaskLocationTaskWidget> createState() => _PendingTaskLocationTaskWidgetState();
+  State<PendingTaskLocationTaskWidget> createState() =>
+      _PendingTaskLocationTaskWidgetState();
 }
 
-class _PendingTaskLocationTaskWidgetState extends State<PendingTaskLocationTaskWidget> {
+class _PendingTaskLocationTaskWidgetState
+    extends State<PendingTaskLocationTaskWidget> {
   final selectedRouteNotifier = ValueNotifier<String?>(null);
   late ScrollController horizontalScrollController;
 
-  ScrollController verticalScrollCT= ScrollController();
-
-
-
+  ScrollController verticalScrollCT = ScrollController();
 
   @override
   void initState() {
@@ -42,7 +36,7 @@ class _PendingTaskLocationTaskWidgetState extends State<PendingTaskLocationTaskW
     // Fetch pending tasks after the first frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<PendingTasksProvider>(context, listen: false)
-          .fetchInitalPendingTasks("SHIFT_LOCATION",context);
+          .fetchInitalPendingTasks("SHIFT_LOCATION", context);
       Provider.of<PendingTasksProvider>(context, listen: false)
           .fetchAllPendingTaskLocationShiftedCount();
     });
@@ -55,987 +49,1211 @@ class _PendingTaskLocationTaskWidgetState extends State<PendingTaskLocationTaskW
   }
 
   @override
-
   Widget build(BuildContext context) {
     // double screenWidth = MediaQuery.of(context).size.width;
     // double screenHeight = MediaQuery.of(context).size.height;
     // double baseFontSize = (screenWidth / 1920) * 14;
     // double baseIconSize = (screenWidth / 1920) * 20;
     // double basePadding = (screenWidth / 1920) * 10;
-    var height=MediaQuery.of(context).size.height;
-    var width=MediaQuery.of(context).size.width;
-    return  WillPopScope(
-      onWillPop: () async{
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return WillPopScope(
+      onWillPop: () async {
         return false;
       },
       child: Expanded(
         child: Column(
-            children: [
-              sizedBoxHT8,
-              Consumer<PendingTasksProvider>(
-                  builder: (context,val,child) {
-                    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          height: height/16.5,
-                          width: width/3.8,
-                          decoration: BoxDecoration(
-                              color: blueF3FF,
-                              borderRadius: BorderRadius.circular(8)
+          children: [
+            sizedBoxHT8,
+            Consumer<PendingTasksProvider>(builder: (context, val, child) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    height: height / 16.5,
+                    width: width / 3.8,
+                    decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(8)),
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text_Widget(
+                            text: "Total",
+                            fontSize: width / 138,
+                            fontweight: FontWeight.w500,
                           ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(5),
-                            child: Row(mainAxisAlignment: MainAxisAlignment.start,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Text_Widget(text: "Total", fontSize: width/138,fontweight: FontWeight.w500,),
-                                sizedBoxWT30,
-                                Text_Widget(text: val.pendingTaskDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                              ],
-                            ),
+                          sizedBoxWT30,
+                          Text_Widget(
+                            text: val.pendingTaskDocCount.toString(),
+                            fontSize: width / 98,
+                            fontweight: FontWeight.w700,
+                            color: blue3F9D,
                           ),
-                        ),
-                        sizedBoxWT5,
-                        Container(
-                          height: height/16.5,
-                          width: width/3.8,
-                          decoration: BoxDecoration(
-                              color: blueF3FF,
-                              borderRadius: BorderRadius.circular(8)
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(5),
-                            child: Row(mainAxisAlignment: MainAxisAlignment.start,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Text_Widget(text: "Attending", fontSize: width/138,fontweight: FontWeight.w500,),
-                                sizedBoxWT30,
-                                Text_Widget(text: val.locationShifted_AttentingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                              ],
-                            ),
-                          ),
-                        ),
-                        sizedBoxWT5,
-                        Container(
-                          height: height/16.5,
-                          width: width/3.8,
-                          decoration: BoxDecoration(
-                              color: blueF3FF,
-                              borderRadius: BorderRadius.circular(8)
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(5),
-                            child: Row(mainAxisAlignment: MainAxisAlignment.start,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Text_Widget(text: "Pending", fontSize: width/138,fontweight: FontWeight.w500,),
-                                sizedBoxWT30,
-                                Text_Widget(text: val.locationShifted_PendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                              ],
-                            ),
-                          ),
-                        ),
-                        sizedBoxWT5,
-                        InkWell(
-                          onTap: () {
-                            val.exportActivityReportToExcel("SHIFT_LOCATION",context);
-                          },
-                          child: Container(
-                            height: height/16.5,
-                            width: width/7.5,
-                            decoration: BoxDecoration(
-                              color: blue3F9D,
-                              borderRadius: BorderRadius.circular(28),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
-                                ),
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  blurRadius: 6,
-                                  spreadRadius: -0.25,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset("assets/images/excel icon.png",scale:4.5,),
-                                sizedBoxWT5,
-                                Text_Widget(
-                                  text: "Download",
-                                  fontSize: width/108,
-                                  fontweight: wt500,
-                                  color: Colors.white,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  }
-              ),
-              sizedBoxHT8,
-              Flexible(
-                fit: FlexFit.tight,
-                child: Container(
-                  height: height / 1.2,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    color: Colors.white,
+                        ],
+                      ),
+                    ),
                   ),
-                  child: Column(
-                    children: [
-                      ///
-                      Container(
-                        height: height/1.40,
-                        child: Consumer<PendingTasksProvider>(
-                            builder: (context, val, child) {
-                              return SingleChildScrollView(
-                                scrollDirection: Axis.vertical,
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      child: SingleChildScrollView(
-                                        scrollDirection: Axis.horizontal,
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                  sizedBoxWT5,
+                  Container(
+                    height: height / 16.5,
+                    width: width / 3.8,
+                    decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(8)),
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text_Widget(
+                            text: "Attending",
+                            fontSize: width / 138,
+                            fontweight: FontWeight.w500,
+                          ),
+                          sizedBoxWT30,
+                          Text_Widget(
+                            text: val.locationShifted_AttentingCount.toString(),
+                            fontSize: width / 98,
+                            fontweight: FontWeight.w700,
+                            color: blue3F9D,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  sizedBoxWT5,
+                  Container(
+                    height: height / 16.5,
+                    width: width / 3.8,
+                    decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(8)),
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text_Widget(
+                            text: "Pending",
+                            fontSize: width / 138,
+                            fontweight: FontWeight.w500,
+                          ),
+                          sizedBoxWT30,
+                          Text_Widget(
+                            text: val.locationShifted_PendingCount.toString(),
+                            fontSize: width / 98,
+                            fontweight: FontWeight.w700,
+                            color: blue3F9D,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  sizedBoxWT5,
+                  InkWell(
+                    onTap: () {
+                      val.exportActivityReportToExcel(
+                          "SHIFT_LOCATION", context);
+                    },
+                    child: Container(
+                      height: height / 16.5,
+                      width: width / 7.5,
+                      decoration: BoxDecoration(
+                        color: blue3F9D,
+                        borderRadius: BorderRadius.circular(28),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            "assets/images/excel icon.png",
+                            scale: 4.5,
+                          ),
+                          sizedBoxWT5,
+                          Text_Widget(
+                            text: "Download",
+                            fontSize: width / 108,
+                            fontweight: wt500,
+                            color: Colors.white,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }),
+            sizedBoxHT8,
+            Flexible(
+              fit: FlexFit.tight,
+              child: Container(
+                height: height / 1.2,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: Colors.white,
+                ),
+                child: Column(
+                  children: [
+                    ///
+                    Container(
+                      height: height / 1.40,
+                      child: Consumer<PendingTasksProvider>(
+                          builder: (context, val, child) {
+                        return SingleChildScrollView(
+                          scrollDirection: Axis.vertical,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      // Header Row - Fixed Status Column
+                                      Container(
+                                        decoration: BoxDecoration(
+                                            color: tableblue,
+                                            borderRadius:
+                                                BorderRadius.circular(8)),
+                                        height: 54,
+                                        padding: EdgeInsets.only(left: 10),
+                                        child: Row(
                                           children: [
-                                            // Header Row - Fixed Status Column
-                                            Container(
-                                              decoration: BoxDecoration(
-                                                  color: tableblue,
-                                                  borderRadius: BorderRadius.circular(8)
-                                              ),
-                                              height: 54,
-                                              padding: EdgeInsets.only(left: 10),
-                                              child: Row(
-                                                children: [
-                                                  SizedBox(
-                                                    width: width / 19,
-                                                    child: Text(
-                                                      "SL.No",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 8,
-                                                    child: Text(
-                                                      "Agent Name",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 9,
-                                                    child: Text(
-                                                      "Customer type",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 9,
-                                                    child: Text(
-                                                      "Customer Name",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 7,
-                                                    child: Text(
-                                                      "Customer ID",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 10,
-                                                    child: Text(
-                                                      "Mobile Number",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 9,
-                                                    child: Text(
-                                                      "Service Day",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 9,
-                                                    child: Text(
-                                                      "DSR Bottles",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 9.5,
-                                                    child: Text(
-                                                      "Previous Region",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 9.5,
-                                                    child: Text(
-                                                      "Previous Route",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 9,
-                                                    child: Text(
-                                                      "Previous Building",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 8,
-                                                    child: Text(
-                                                      "Previous Floor",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 9,
-                                                    child: Text(
-                                                      "Previous Room",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 7,
-                                                    child: Text(
-                                                      "Date",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 9,
-                                                    child: Text(
-                                                      "Time",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 8.5,
-                                                    child: Text(
-                                                      "Shifted Region",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 9,
-                                                    child: Text(
-                                                      "Shifted Route",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 10,
-                                                    child: Text(
-                                                      "Location",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 9,
-                                                    child: Text(
-                                                      "Shifted Building",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 9,
-                                                    child: Text(
-                                                      "Shifted Floor",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 9,
-                                                    child: Text(
-                                                      "Shifted Room",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 10,
-                                                    child: Text(
-                                                      "Assigned To",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 9,
-                                                    child: Text(
-                                                      "Edit",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
+                                            SizedBox(
+                                              width: width / 19,
+                                              child: Text(
+                                                "SL.No",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
                                               ),
                                             ),
-
-                                            // Data Rows - Fixed Status Column with Synchronized Scrolling
-                                            Consumer<PendingTasksProvider>(
-                                                builder: (context, tval, _) {
-                                                  if (tval.isLoadingFetchpendingTask) {
-                                                    return Container(
-                                                      height: height / 2,
-                                                      width: width,
-                                                      alignment: Alignment.center,
-                                                      child: const Column(
-                                                        mainAxisAlignment: MainAxisAlignment.center,
-                                                        children: [
-                                                          Center(
-                                                            child: CircularProgressIndicator(color: Colors.blue),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    );
-                                                  }
-                                                  else if (tval.pendingTaskList.isEmpty) {
-                                                    return Container(
-                                                      height: height / 2,
-                                                      width: width,
-                                                      alignment: Alignment.center,
-                                                      child: Column(
-                                                        mainAxisAlignment: MainAxisAlignment.center,
-                                                        children: [
-                                                          Text(
-                                                            "No records found",
-                                                            style: GoogleFonts.poppins(
-                                                              color: Colors.black54,
-                                                              fontWeight: FontWeight.w500,
-                                                              fontSize: width / 80,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    );
-                                                  }
-                                                  else {
-                                                    return SizedBox(
-                                                      child: Column(
-                                                        children: List.generate(tval.pendingTaskList.length, (index) {
-                                                          var activity = tval.pendingTaskList[index];
-                                                          Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-
-                                                          return Container(
-                                                            height: height / 15,
-                                                            decoration: BoxDecoration(color: colorRow),
-                                                            padding: EdgeInsets.only(left: 10),
-                                                            child: Row(
-                                                              children: [
-                                                                // SL.No
-                                                                Container(
-                                                                  width: width / 19,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    (activity.sl).toString(),
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Agent Name
-                                                                Container(
-                                                                  width: width / 8,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    activity.agentName,
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Customer Category
-                                                                Container(
-                                                                  width: width / 9,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    activity.customerCategory,
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Customer Name
-                                                                Container(
-                                                                  width: width / 9,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    activity.customerName,
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Customer ID
-                                                                Container(
-                                                                  width: width / 7,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    activity.customerId,
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Mobile Number
-                                                                Container(
-                                                                  width: width / 10,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    "${activity.customerPhoneNumber[0]}",
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Service Day
-                                                                Container(
-                                                                  width: width / 9,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    activity.customerDeliveryDay.join(', '),
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // DSR Bottles
-                                                                Container(
-                                                                  width: width / 9,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    activity.dsrBottles,
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Previous Region
-                                                                Container(
-                                                                  width: width / 9.5,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    activity.customerRegion,
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Previous Route
-                                                                Container(
-                                                                  width: width / 9.5,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    activity.customerRoute,
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Previous Building
-                                                                Container(
-                                                                  width: width / 9,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    activity.customerBuildingName,
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Previous Floor
-                                                                Container(
-                                                                  width: width / 8,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    activity.customerFloorNo,
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Previous Room
-                                                                Container(
-                                                                  width: width / 9,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    activity.customerRoomNo,
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Date
-                                                                Container(
-                                                                  width: width / 7,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    activity.shiftedDate,
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Time
-                                                                Container(
-                                                                  width: width / 9,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    activity.time,
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Shifted Region
-                                                                Container(
-                                                                  width: width / 8.5,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    activity.shiftedRegion,
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Shifted Route
-                                                                Container(
-                                                                  width: width / 9,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    activity.shiftedRoute,
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Location
-                                                                Container(
-                                                                  width: width / 10,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    activity.shiftedLandmark,
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Shifted Building
-                                                                Container(
-                                                                  width: width / 9,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    activity.shiftedBuildingName,
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Shifted Floor
-                                                                Container(
-                                                                  width: width / 9,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    activity.shiftedFloor,
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Shifted Room
-                                                                Container(
-                                                                  width: width / 9,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    activity.shiftedRoomNo,
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Assigned To
-                                                                Container(
-                                                                  width: width / 10,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  child: Text(
-                                                                    activity.assignedTo,
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 135,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                // Edit Button
-                                                                Consumer<CustomerCareWebMainProvider>(
-                                                                    builder: (context, value100, child) {
-                                                                      return Container(
-                                                                        width: width / 9,
-                                                                        height: height / 15,
-                                                                        alignment: Alignment.centerLeft,
-                                                                        child: InkWell(
-                                                                          onTap: () async {
-                                                                            print("Tapped  shiftlocation ");
-                                                                            print("dddddd+${activity.id}");
-                                                                            print("agfsgshgjshassigned to+${activity.assignedTo}");
-                                                                            print("dddddd-----------+${activity.customerId}");
-                                                                            value100.updateShiftLocation(activity);
-                                                                            value100.isEditing = true;
-                                                                            value100.fetchShiftLocationJobRoles();
-
-                                                                            showDialog(
-                                                                              context: context,
-                                                                              builder: (BuildContext context) {
-                                                                                return ShiftCustomer_showDialogue(
-                                                                                  cusID: activity.customerId,
-                                                                                  docId: activity.id,
-                                                                                  isEditing: true,
-                                                                                  region: activity.customerRegion!,
-                                                                                  routeId: activity.assignedRoute,
-                                                                                );
-                                                                              },
-                                                                            );
-                                                                          },
-                                                                          child: Container(
-                                                                            width: width / 18,
-                                                                            height: height / 26,
-                                                                            decoration: BoxDecoration(
-                                                                              color: Colors.blueAccent,
-                                                                              borderRadius: BorderRadius.circular(8),
-                                                                            ),
-                                                                            child: Center(
-                                                                                child: Text_Widget(
-                                                                                  text: "Edit",
-                                                                                  fontSize: width / 135,
-                                                                                  color: Colors.white,
-                                                                                )
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                      );
-                                                                    }
-                                                                ),
-                                                              ],
-                                                            ),
-                                                          );
-                                                        }),
-                                                      ),
-                                                    );
-                                                  }
-                                                }
+                                            SizedBox(
+                                              width: width / 8,
+                                              child: Text(
+                                                "Agent Name",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 9,
+                                              child: Text(
+                                                "Customer type",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 9,
+                                              child: Text(
+                                                "Customer Name",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 7,
+                                              child: Text(
+                                                "Customer ID",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 10,
+                                              child: Text(
+                                                "Mobile Number",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 9,
+                                              child: Text(
+                                                "Service Day",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 9,
+                                              child: Text(
+                                                "DSR Bottles",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 9.5,
+                                              child: Text(
+                                                "Previous Region",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 9.5,
+                                              child: Text(
+                                                "Previous Route",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 9,
+                                              child: Text(
+                                                "Previous Building",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 8,
+                                              child: Text(
+                                                "Previous Floor",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 9,
+                                              child: Text(
+                                                "Previous Room",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 7,
+                                              child: Text(
+                                                "Date",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 9,
+                                              child: Text(
+                                                "Time",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 8.5,
+                                              child: Text(
+                                                "Shifted Region",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 9,
+                                              child: Text(
+                                                "Shifted Route",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 10,
+                                              child: Text(
+                                                "Location",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 9,
+                                              child: Text(
+                                                "Shifted Building",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 9,
+                                              child: Text(
+                                                "Shifted Floor",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 9,
+                                              child: Text(
+                                                "Shifted Room",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 10,
+                                              child: Text(
+                                                "Assigned To",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 9,
+                                              child: Text(
+                                                "Edit",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
                                             ),
                                           ],
                                         ),
                                       ),
-                                    ),
-                                    Container(
-                                      width: width / 9,
-                                      decoration: BoxDecoration(
-                                        border: Border(
-                                          left: BorderSide(color: Colors.grey.shade300, width: 1),
-                                        ),
-                                      ),
-                                      child: Column(
-                                        children: [
-                                          Container(
-                                            width: width / 9,
-                                            height: 54,
-                                            color: tableblue,
+
+                                      // Data Rows - Fixed Status Column with Synchronized Scrolling
+                                      Consumer<PendingTasksProvider>(
+                                          builder: (context, tval, _) {
+                                        if (tval.isLoadingFetchpendingTask) {
+                                          return Container(
+                                            height: height / 2,
+                                            width: width,
                                             alignment: Alignment.center,
-                                            child: Text(
-                                              "Status",
-                                              style: GoogleFonts.poppins(
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: width / 120,
-                                              ),
+                                            child: const Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Center(
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                          color: Colors.blue),
+                                                ),
+                                              ],
                                             ),
-                                          ),
-                                          // Fixed Status Column
-                                          Consumer<PendingTasksProvider>(
-                                            builder: (context, tval, _) {
-                                              if (tval.isLoadingFetchpendingTask) {
-                                                return Container(
-                                                  height: height / 2,
-                                                  width: width,
-                                                  alignment: Alignment.center,
-                                                  child: const Column(
-                                                    mainAxisAlignment: MainAxisAlignment.center,
-                                                    children: [
-                                                      Center(
-                                                        child: CircularProgressIndicator(color: Colors.blue),
-                                                      ),
-                                                    ],
+                                          );
+                                        } else if (tval
+                                            .pendingTaskList.isEmpty) {
+                                          return Container(
+                                            height: height / 2,
+                                            width: width,
+                                            alignment: Alignment.center,
+                                            child: Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Text(
+                                                  "No records found",
+                                                  style: GoogleFonts.poppins(
+                                                    color: Colors.black54,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: width / 80,
                                                   ),
-                                                );
-                                              } else if (tval.pendingTaskList.isEmpty) {
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        } else {
+                                          return SizedBox(
+                                            child: Column(
+                                              children: List.generate(
+                                                  tval.pendingTaskList.length,
+                                                  (index) {
+                                                var activity =
+                                                    tval.pendingTaskList[index];
+                                                Color colorRow = index.isEven
+                                                    ? Colors.white
+                                                    : whiteF4F4;
+
                                                 return Container(
-                                                  height: height / 2,
-                                                  width: width,
-                                                  alignment: Alignment.center,
-                                                  child: Column(
-                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                  height: height / 15,
+                                                  decoration: BoxDecoration(
+                                                      color: colorRow),
+                                                  padding:
+                                                      EdgeInsets.only(left: 10),
+                                                  child: Row(
                                                     children: [
-                                                      Text(
-                                                        "No records found",
-                                                        style: GoogleFonts.poppins(
-                                                          color: Colors.black54,
-                                                          fontWeight: FontWeight.w500,
-                                                          fontSize: width / 80,
+                                                      // SL.No
+                                                      Container(
+                                                        width: width / 19,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          (activity.sl)
+                                                              .toString(),
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
                                                         ),
                                                       ),
-                                                    ],
-                                                  ),
-                                                );
-                                              } else {
-                                                return SizedBox(
-                                                  child: Column(
-                                                    children: List.generate(tval.pendingTaskList.length, (index) {
-                                                      var activity = tval.pendingTaskList[index];
-                                                      Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-                                                      final List<String> statusOptions = ["Pending", "Attending"];
-                                                      final currentStatus = activity.calledStatus ?? "Pending"; // Use calledStatus
-                                                      // Default to "Pending" if status is invalid
-                                                      final validValue = statusOptions.contains(currentStatus) ? currentStatus : "Pending";
-
-                                                      return Container(
+                                                      // Agent Name
+                                                      Container(
+                                                        width: width / 8,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          activity.agentName,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      // Customer Category
+                                                      Container(
                                                         width: width / 9,
                                                         height: height / 15,
-                                                        color: colorRow,
-                                                        alignment: Alignment.center,
-                                                        child: Container(
-                                                          width: width / 18,
-                                                          height: height / 26,
-                                                          decoration: BoxDecoration(
-                                                            color: validValue == "Pending" ? webBC8 : webFC7,
-                                                            borderRadius: BorderRadius.circular(12),
-                                                          ),
-                                                          child: DropdownButtonHideUnderline(
-                                                            child: DropdownButton<String>(
-                                                              value: validValue,
-                                                              icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
-                                                              dropdownColor: Colors.white,
-                                                              style: GoogleFonts.poppins(
-                                                                fontWeight: FontWeight.w500,
-                                                                fontSize: width / 135,
-                                                                color: Colors.black,
-                                                              ),
-                                                              items: statusOptions.map((String value) {
-                                                                return DropdownMenuItem<String>(
-                                                                  value: value,
-                                                                  child: Text(value),
-                                                                );
-                                                              }).toList(),
-                                                              onChanged: (newValue) async {
-                                                                if (newValue != null && newValue != currentStatus) {
-                                                                  await tval.changeCallingStatusForShiftLocation(newValue, activity.id,context);
-                                                                  ScaffoldMessenger.of(context).showSnackBar(
-                                                                    SnackBar(
-                                                                      content: Text("Status updated to $newValue"),
-                                                                      backgroundColor: Colors.green,
-                                                                      behavior: SnackBarBehavior.floating,
-                                                                      duration: const Duration(seconds: 2),
-                                                                    ),
-                                                                  );
-                                                                }
-                                                              },
-                                                            ),
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          activity
+                                                              .customerCategory,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
                                                           ),
                                                         ),
-                                                      );
-                                                    }),
+                                                      ),
+                                                      // Customer Name
+                                                      Container(
+                                                        width: width / 9,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          activity.customerName,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      // Customer ID
+                                                      Container(
+                                                        width: width / 7,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          activity.customerId,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      // Mobile Number
+                                                      Container(
+                                                        width: width / 10,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          "${activity.customerPhoneNumber[0]}",
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      // Service Day
+                                                      Container(
+                                                        width: width / 9,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          activity
+                                                              .customerDeliveryDay
+                                                              .join(', '),
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      // DSR Bottles
+                                                      Container(
+                                                        width: width / 9,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          activity.dsrBottles,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      // Previous Region
+                                                      Container(
+                                                        width: width / 9.5,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          activity
+                                                              .customerRegion,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      // Previous Route
+                                                      Container(
+                                                        width: width / 9.5,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          activity
+                                                              .customerRoute,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      // Previous Building
+                                                      Container(
+                                                        width: width / 9,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          activity
+                                                              .customerBuildingName,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      // Previous Floor
+                                                      Container(
+                                                        width: width / 8,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          activity
+                                                              .customerFloorNo,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      // Previous Room
+                                                      Container(
+                                                        width: width / 9,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          activity
+                                                              .customerRoomNo,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      // Date
+                                                      Container(
+                                                        width: width / 7,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          activity.shiftedDate,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      // Time
+                                                      Container(
+                                                        width: width / 9,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          activity.time,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      // Shifted Region
+                                                      Container(
+                                                        width: width / 8.5,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          activity
+                                                              .shiftedRegion,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      // Shifted Route
+                                                      Container(
+                                                        width: width / 9,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          activity.shiftedRoute,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      // Location
+                                                      Container(
+                                                        width: width / 10,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          activity
+                                                              .shiftedLandmark,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      // Shifted Building
+                                                      Container(
+                                                        width: width / 9,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          activity
+                                                              .shiftedBuildingName,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      // Shifted Floor
+                                                      Container(
+                                                        width: width / 9,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          activity.shiftedFloor,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      // Shifted Room
+                                                      Container(
+                                                        width: width / 9,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          activity
+                                                              .shiftedRoomNo,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      // Assigned To
+                                                      Container(
+                                                        width: width / 10,
+                                                        height: height / 15,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          activity.assignedTo,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 135,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      // Edit Button
+                                                      Consumer<
+                                                              CustomerCareWebMainProvider>(
+                                                          builder: (context,
+                                                              value100, child) {
+                                                        return Container(
+                                                          width: width / 9,
+                                                          height: height / 15,
+                                                          alignment: Alignment
+                                                              .centerLeft,
+                                                          child: InkWell(
+                                                            onTap: () async {
+                                                              print(
+                                                                  "Tapped  shiftlocation ");
+                                                              print(
+                                                                  "dddddd+${activity.id}");
+                                                              print(
+                                                                  "agfsgshgjshassigned to+${activity.assignedTo}");
+                                                              print(
+                                                                  "dddddd-----------+${activity.customerId}");
+                                                              value100
+                                                                  .updateShiftLocation(
+                                                                      activity,
+                                                                      context);
+                                                              value100.isEditing =
+                                                                  true;
+                                                              value100
+                                                                  .fetchShiftLocationJobRoles();
+
+                                                              showDialog(
+                                                                context:
+                                                                    context,
+                                                                builder:
+                                                                    (BuildContext
+                                                                        context) {
+                                                                  return ShiftCustomer_showDialogue(
+                                                                    cusID: activity
+                                                                        .customerId,
+                                                                    docId:
+                                                                        activity
+                                                                            .id,
+                                                                    isEditing:
+                                                                        true,
+                                                                    region: activity
+                                                                        .customerRegion!,
+                                                                    routeId:
+                                                                        activity
+                                                                            .assignedRoute,
+                                                                  );
+                                                                },
+                                                              );
+                                                            },
+                                                            child: Container(
+                                                              width: width / 18,
+                                                              height:
+                                                                  height / 26,
+                                                              decoration:
+                                                                  BoxDecoration(
+                                                                color: Colors
+                                                                    .blueAccent,
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            8),
+                                                              ),
+                                                              child: Center(
+                                                                  child:
+                                                                      Text_Widget(
+                                                                text: "Edit",
+                                                                fontSize:
+                                                                    width / 135,
+                                                                color: Colors
+                                                                    .white,
+                                                              )),
+                                                            ),
+                                                          ),
+                                                        );
+                                                      }),
+                                                    ],
                                                   ),
                                                 );
-                                              }
-                                            },
-                                          ),
-                                        ],
-                                      ),
-                                    )                                  ],
+                                              }),
+                                            ),
+                                          );
+                                        }
+                                      }),
+                                    ],
+                                  ),
                                 ),
-                              );
-                            }
-                        ),
-                      ),
-                      PaginationForPendingTaskWidget(callType: "SHIFT_LOCATION")
-                    ],
-                  ),
+                              ),
+                              Container(
+                                width: width / 9,
+                                decoration: BoxDecoration(
+                                  border: Border(
+                                    left: BorderSide(
+                                        color: Colors.grey.shade300, width: 1),
+                                  ),
+                                ),
+                                child: Column(
+                                  children: [
+                                    Container(
+                                      width: width / 9,
+                                      height: 54,
+                                      color: tableblue,
+                                      alignment: Alignment.center,
+                                      child: Text(
+                                        "Status",
+                                        style: GoogleFonts.poppins(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: width / 120,
+                                        ),
+                                      ),
+                                    ),
+                                    // Fixed Status Column
+                                    Consumer<PendingTasksProvider>(
+                                      builder: (context, tval, _) {
+                                        if (tval.isLoadingFetchpendingTask) {
+                                          return Container(
+                                            height: height / 2,
+                                            width: width,
+                                            alignment: Alignment.center,
+                                            child: const Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Center(
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                          color: Colors.blue),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        } else if (tval
+                                            .pendingTaskList.isEmpty) {
+                                          return Container(
+                                            height: height / 2,
+                                            width: width,
+                                            alignment: Alignment.center,
+                                            child: Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Text(
+                                                  "No records found",
+                                                  style: GoogleFonts.poppins(
+                                                    color: Colors.black54,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: width / 80,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        } else {
+                                          return SizedBox(
+                                            child: Column(
+                                              children: List.generate(
+                                                  tval.pendingTaskList.length,
+                                                  (index) {
+                                                var activity =
+                                                    tval.pendingTaskList[index];
+                                                Color colorRow = index.isEven
+                                                    ? Colors.white
+                                                    : whiteF4F4;
+                                                final List<String>
+                                                    statusOptions = [
+                                                  "Pending",
+                                                  "Attending"
+                                                ];
+                                                final currentStatus = activity
+                                                        .calledStatus ??
+                                                    "Pending"; // Use calledStatus
+                                                // Default to "Pending" if status is invalid
+                                                final validValue = statusOptions
+                                                        .contains(currentStatus)
+                                                    ? currentStatus
+                                                    : "Pending";
+
+                                                return Container(
+                                                  width: width / 9,
+                                                  height: height / 15,
+                                                  color: colorRow,
+                                                  alignment: Alignment.center,
+                                                  child: Container(
+                                                    width: width / 18,
+                                                    height: height / 26,
+                                                    decoration: BoxDecoration(
+                                                      color: validValue ==
+                                                              "Pending"
+                                                          ? webBC8
+                                                          : webFC7,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              12),
+                                                    ),
+                                                    child:
+                                                        DropdownButtonHideUnderline(
+                                                      child: DropdownButton<
+                                                          String>(
+                                                        value: validValue,
+                                                        icon: const Icon(
+                                                            Icons
+                                                                .keyboard_arrow_down_rounded,
+                                                            size: 18),
+                                                        dropdownColor:
+                                                            Colors.white,
+                                                        style:
+                                                            GoogleFonts.poppins(
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                          fontSize: width / 135,
+                                                          color: Colors.black,
+                                                        ),
+                                                        items: statusOptions
+                                                            .map(
+                                                                (String value) {
+                                                          return DropdownMenuItem<
+                                                              String>(
+                                                            value: value,
+                                                            child: Text(value),
+                                                          );
+                                                        }).toList(),
+                                                        onChanged:
+                                                            (newValue) async {
+                                                          if (newValue !=
+                                                                  null &&
+                                                              newValue !=
+                                                                  currentStatus) {
+                                                            await tval
+                                                                .changeCallingStatusForShiftLocation(
+                                                                    newValue,
+                                                                    activity.id,
+                                                                    context);
+                                                            ScaffoldMessenger
+                                                                    .of(context)
+                                                                .showSnackBar(
+                                                              SnackBar(
+                                                                content: Text(
+                                                                    "Status updated to $newValue"),
+                                                                backgroundColor:
+                                                                    Colors
+                                                                        .green,
+                                                                behavior:
+                                                                    SnackBarBehavior
+                                                                        .floating,
+                                                                duration:
+                                                                    const Duration(
+                                                                        seconds:
+                                                                            2),
+                                                              ),
+                                                            );
+                                                          }
+                                                        },
+                                                      ),
+                                                    ),
+                                                  ),
+                                                );
+                                              }),
+                                            ),
+                                          );
+                                        }
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              )
+                            ],
+                          ),
+                        );
+                      }),
+                    ),
+                    PaginationForPendingTaskWidget(callType: "SHIFT_LOCATION")
+                  ],
                 ),
               ),
-            ],
+            ),
+          ],
           // ),
         ),
       ),
     );
   }
 
-  Widget tableCellText(String text, double width, double height, {double? customHeight}) {
+  Widget tableCellText(String text, double width, double height,
+      {double? customHeight}) {
     return TableCell(
       child: Container(
         alignment: Alignment.centerLeft,
@@ -1052,9 +1270,11 @@ class _PendingTaskLocationTaskWidgetState extends State<PendingTaskLocationTaskW
     );
   }
 }
+
 String formatDate(DateTime? date) {
   return date != null ? "${date.day}/${date.month}/${date.year}" : "From Date";
 }
+
 String ToDate(DateTime? date) {
   return date != null ? "${date.day}/${date.month}/${date.year}" : "To Date";
 }

@@ -1,7 +1,9 @@
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/corporate_customer_detail_screen.dart';
@@ -13,6 +15,7 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/wid
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/head_cashiers_info.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/widgets/corporateCustomerDetailScreenHC.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
@@ -38,16 +41,14 @@ import '../finance_settlement_report.dart';
 import '../head_cashiers/widgets/couponBookDetailScreenHC.dart';
 import '../loginScreen/loginScreenForFM.dart';
 
+const String financeManagerVersion = "1";
+
 class DashboardScreenForFinanceManager extends StatelessWidget {
   final String? staffName;
   final String? jobRole;
   final String? staffId;
-  DashboardScreenForFinanceManager({
-    this.staffName,
-    this.jobRole,
-    this.staffId
-  });
-
+  DashboardScreenForFinanceManager(
+      {this.staffName, this.jobRole, this.staffId});
 
   @override
   Widget build(BuildContext context) {
@@ -57,56 +58,115 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
       FinanceRoutes(),
       FinanceSettlementTab(),
       CreditSettlement(),
-      CorporateCustomersScreen(staffId: staffId ?? '',jobRole: jobRole??'',)
+      CorporateCustomersScreen(
+        staffId: staffId ?? '',
+        jobRole: jobRole ?? '',
+      )
     ];
     final sidebarProvider = Provider.of<DashboardScreenProvider>(context);
 
     return Consumer<FinanaceManagerMainProvider>(
-      builder: (context1,value,child) {
-        return Scaffold(
-          backgroundColor: whiteFFFF,
-          body: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 50.0, vertical: 15),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    InkWell(
-                      onTap: () {
-                        print("asdasdasd");
-                        showProfileDialog2(
-                          context,
-                          staffName??'no Name',
-                          "",
-                        );
-                      },
-                      child: CircleAvatar(
-                        radius: 20,
-                        backgroundColor: Colors.white,
-                        backgroundImage: AssetImage('assets/person.png'),
+        builder: (context1, value, child) {
+      return Scaffold(
+        backgroundColor: whiteFFFF,
+        body: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 50.0, vertical: 15),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    children: [
+                      Row(
+                        children: [
+                          InkWell(
+                            onTap: () {
+                              print("asdasdasd");
+                              showProfileDialog2(
+                                context,
+                                staffName ?? 'no Name',
+                                "",
+                              );
+                            },
+                            child: CircleAvatar(
+                              radius: 20,
+                              backgroundColor: Colors.white,
+                              backgroundImage: AssetImage('assets/person.png'),
+                            ),
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text_Widget(
+                                text: staffName ?? 'no Name',
+                                fontSize: font14,
+                                color: blue3F9D,
+                                fontweight: wt600,
+                              ),
+                              Text_Widget(
+                                text: 'Finance Manager',
+                                fontSize: font14,
+                                color: grey5454,
+                                fontweight: wt600,
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text_Widget(
-                          text: staffName??'no Name',
-                          fontSize: font14,
-                          color: blue3F9D,
-                          fontweight: wt600,
-                        ),
-                        Text_Widget(
-                          text: 'Finance Manager',
-                          fontSize: font14,
-                          color: grey5454,
-                          fontweight: wt600,
-                        ),
-                      ],
-                    ),
-                    Spacer(),
-            if (sidebarProvider.selectedIndex != 0 &&sidebarProvider.selectedIndex != 2 &&sidebarProvider.selectedIndex != 3) ...[
+                      sizedBoxHT10,
+                      FutureBuilder<DataSnapshot>(
+                        future: FirebaseDatabase.instance
+                            .ref()
+                            .child("0")
+                            .child("FN_MANAGER_VERSION")
+                            .get(),
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState ==
+                                  ConnectionState.done &&
+                              snapshot.hasData &&
+                              snapshot.data!.value != null) {
+                            final serverVersion =
+                                snapshot.data!.value.toString();
+
+                            if (serverVersion != financeManagerVersion) {
+                              return PulsingUpdateBadge(
+                                currentVersion: financeManagerVersion,
+                                latestVersion: serverVersion,
+                              );
+                            }
+                          }
+
+                          return Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: blueF3FF.withOpacity(0.8),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: blue3F9D.withOpacity(0.3),
+                                width: 1,
+                              ),
+                            ),
+                            child: Text_Widget(
+                              text: "Version: $financeManagerVersion",
+                              fontSize: font9,
+                              fontweight: wt700,
+                              color: blue3F9D,
+                            ),
+                          );
+                        },
+                      )
+                    ],
+                  ),
+
+                  Spacer(),
+                  if (sidebarProvider.selectedIndex != 0 &&
+                      sidebarProvider.selectedIndex != 2 &&
+                      sidebarProvider.selectedIndex != 3) ...[
                     Container(
                       width: 300,
                       decoration: BoxDecoration(
@@ -124,28 +184,35 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                         ],
                       ),
                       child: TextField(
-                        controller: sidebarProvider.getSearchController(sidebarProvider, value),
-                        enabled:sidebarProvider.isSearchEnabled(sidebarProvider.selectedIndex),
+                        controller: sidebarProvider.getSearchController(
+                            sidebarProvider, value),
+                        enabled: sidebarProvider
+                            .isSearchEnabled(sidebarProvider.selectedIndex),
                         onChanged: (query) {
-                          value. clearDateFilter();
+                          value.clearDateFilter();
                           value.clearSettlementDateFilter();
-                          sidebarProvider.handleSearch(sidebarProvider.selectedIndex, query, value);
+                          sidebarProvider.handleSearch(
+                              sidebarProvider.selectedIndex, query, value);
                         },
                         decoration: InputDecoration(
-                          hintText: sidebarProvider.getHintText(sidebarProvider.selectedIndex),
+                          hintText: sidebarProvider
+                              .getHintText(sidebarProvider.selectedIndex),
                           prefixIcon: Icon(
                             Icons.search,
-                            color: sidebarProvider.isSearchEnabled(sidebarProvider.selectedIndex)
+                            color: sidebarProvider.isSearchEnabled(
+                                    sidebarProvider.selectedIndex)
                                 ? Colors.grey[600]
                                 : Colors.grey[400],
                           ),
-                          suffixIcon: sidebarProvider.shouldShowClearButton(sidebarProvider.selectedIndex, value)
+                          suffixIcon: sidebarProvider.shouldShowClearButton(
+                                  sidebarProvider.selectedIndex, value)
                               ? IconButton(
-                            icon: Icon(Icons.clear, size: 18),
-                            onPressed: () {
-                              sidebarProvider.handleClearSearch(sidebarProvider.selectedIndex, value);
-                            },
-                          )
+                                  icon: Icon(Icons.clear, size: 18),
+                                  onPressed: () {
+                                    sidebarProvider.handleClearSearch(
+                                        sidebarProvider.selectedIndex, value);
+                                  },
+                                )
                               : null,
                           border: OutlineInputBorder(
                             borderSide: BorderSide(color: grey5454),
@@ -166,937 +233,986 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                             ),
                           ),
                           focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                            borderRadius:
+                                BorderRadius.all(Radius.circular(30.0)),
                           ),
                         ),
                       ),
-                    ),],
-                    SizedBox(width: 10),
-                    if (sidebarProvider.selectedIndex == 2) ...[
-                        Consumer<FinanaceManagerMainProvider>(
-                          builder: (context,financePro,_) {
-                            return Container(
-                              width: 165,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                                color: whiteFFFF,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.5),
-                                    spreadRadius: 1,
-                                    blurRadius: 2,
-                                    offset: Offset(0, 1),
-                                  ),
-                                ],
-                              ),
-                              child: TextField(
-                                controller: financePro.toDateController,
-                                readOnly: true,
-                                onTap: () {
-                                  financePro.selectToDate(context);
-                                },
-                                style: GoogleFonts.poppins(
-                                  fontWeight:FontWeight.w500,
-                                  fontSize: 13,
-                                  color: Colors.grey[700],
-                                ),
-                                decoration: InputDecoration(
-                                  hintText: 'Select Date',
-                                  hintStyle: GoogleFonts.poppins(
-                                    fontWeight:FontWeight.w400,
-                                    fontSize: 15,
-                                    color: Colors.grey[700],
-                                  ),
-                                  prefixIcon: Icon(
-                                    Icons.calendar_today,
-                                    color: Colors.grey[600],
-                                    size: 16,
-                                  ),
-                                  suffixIcon: financePro.startSettlementDate != null||financePro.endSettlementDate!=null
-                                      ? IconButton(
-                                    icon: Icon(Icons.clear, size: 16),
-                                    onPressed: () {
-                                      financePro.clearDateFilter();
-                                    },
-                                  )
-                                      : null,
-                                  border: OutlineInputBorder(
-                                    borderSide: BorderSide(color: grey9B9B),
-                                    borderRadius: BorderRadius.all(
-                                      Radius.circular(30.0),
-                                    ),
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderSide: BorderSide(color: grey9B9B),
-                                    borderRadius: BorderRadius.all(
-                                      Radius.circular(30.0),
-                                    ),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                                  ),
-                                ),
-                              ),
-                            );
-                          }
-                      ),
-                      sizedBoxWT15,
-                      Consumer<FinanaceManagerMainProvider>(
-                          builder: (context1,financePro,_) {
-                            return SizedBox(
-                              width: 165,
-                              height: 50, // Adjust width as needed
-                              child: CustomAutocompleteForRoute(
-                                controller: financePro.routeController,
-                                key: ValueKey(financePro.selectedCityRegion),
-                                showTitle: false,
-                                title: "",
-                                hintText: "Select Routes",
-                                hintTextSize: 14,
-                                options:
-                                financePro.getRoutesByRegion(
-                                    context, financePro.selectedCityRegion),
-                                onSelected: (String? selection) {
-                                  if (selection != null) {
-                                    financePro.setSelectedRoute(selection);
-                                    print(
-                                        'Selected Route: $selection');
-                                  }
-                                },
-                                onChanged: (value) {
-                                  if (value.isEmpty) {
-                                    financePro.setSelectedRoute('');
-                                    financePro.routeController.clear();
-                                    print('Route cleared');
-                                  }
-                                },
-                                borderRadius: 30,
-                                borderColor: grey9B9B,
-                                showShadow: true,
-                              ),
-                            );
-                          }
-                      ),
-                      sizedBoxWT15,
-                      Consumer<FinanaceManagerMainProvider>(
-                          builder: (context1,financePro,_) {
-                          return SizedBox(
-                            width: 160,
-                            height: 50,
-                            child: CustomDropdownWidget(
-                              title: '',
-                              showTitle: false,
-                              borderColor: grey9B9B,
-                              borderRadius: 30,
-                              width: 250,
-                              label: 'Staff Type',
-                              textColor: grey5454,
-                              fontSize: 14,
-                              fontWeight: wt400,
-                              selectedValue: financePro.selectedJobRoll,
-                              onChanged: (val) async {
-                                financePro.setSelectJobRoll(val!);
-                              },
-                              items: financePro.jobRoles,
-                              showShadow: true,
-                            ),
-                          );
-                        }
-                      ),
-                      sizedBoxWT15,
-
-                      Consumer<FinanaceManagerMainProvider>(
+                    ),
+                  ],
+                  SizedBox(width: 10),
+                  if (sidebarProvider.selectedIndex == 2) ...[
+                    Consumer<FinanaceManagerMainProvider>(
                         builder: (context, financePro, _) {
-                          return SizedBox(
-                            width: 165,
-                            height: 50,
-                            child: CustomAutocompleteForRoute(
-                              controller: financePro.staffController,
-                              key: ValueKey(financePro.selectedJobRoll),
-                              showTitle: false,
-                              title: "",
-                              hintText: "Select Staff",
-                              hintTextSize: 14,
-
-                              options: financePro.staffListByRole
-                                  .map((e) => e.name)
-                                  .toList(),
-
-                              onSelected: (String? selection) {
-                                if (selection != null) {
-                                  final staff = financePro.staffListByRole
-                                      .firstWhere((e) => e.name == selection);
-                                  financePro.setSelectedStaff(staff);
-
-                                  debugPrint("Selected Staff: ${staff.name} | ID: ${staff.id}");
-                                }
-                              },
-
-                              onChanged: (value) {
-                                if (value.isEmpty) {
-                                  financePro.selectedStaff = null;
-                                }
-                              },
-
-                              borderRadius: 30,
-                              borderColor: grey9B9B,
-                              showShadow: true,
+                      return Container(
+                        width: 165,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.all(
+                            Radius.circular(30.0),
+                          ),
+                          color: whiteFFFF,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.5),
+                              spreadRadius: 1,
+                              blurRadius: 2,
+                              offset: Offset(0, 1),
                             ),
-                          );
-                        },
-                      ),
-                      sizedBoxWT15,
-                      Consumer<FinanaceManagerMainProvider>(
-                          builder: (context1,financePro,_) {
-                            return SizedBox(
-                              width: 165,
-                              height: 50,
-                              child: CustomDropdownWidget(
-                                title: '',
-                                showTitle: false,
-                                borderColor: grey9B9B,
-                                borderRadius: 30,
-                                width: 250,
-                                label: 'Select Cashier',
-                                textColor: grey5454,
-                                fontSize: 14,
-                                fontWeight: wt400,
-                                selectedValue: financePro.selectedCashier?.name,
-                                items: financePro.cashierModelList.map((e) => e.name)
-                                    .toList(),
-                                onChanged: (val) async {
-                                  final cashier = financePro.cashierModelList
-                                      .firstWhere((e) => e.name == val);
-                                  financePro.setSelectedCashier(cashier);
-                                },
-
-                                showShadow: true,
-                              ),
-                            );
-                          }
-                      ),
-
-                      sizedBoxWT15,
-                      Consumer<FinanaceManagerMainProvider>(
-                        builder: (context, financePro, _) {
-                          return MonthDropdown(
-                            selectedMonth: financePro.selectedMonth,
-                            onChanged: (DateTime? month) {
-                              financePro.setSelectedMonth(month);
-                            },
-                          );
-                        },
-                      ),
-
-                      sizedBoxWT15,
-                      Consumer<FinanaceManagerMainProvider>(
-                          builder: (context1, financePro, _) {
-                            return GestureDetector(
-                              onTap: () {
-                                // financePro.fetchCashiersByJobRole();
-                                financePro.fetchCashierSettlementReportAlgolia(
-                                    regionId: value.selectedRegionId,
-                                    singleDate: value.selectedToDate,
-                                    routeNo: value.selectedRoute,
-                                    staffId: value.selectedStaffId,
-                                    staffJobRole: value.selectedJobRoll,
-                                    cashierId: value.selectedCashier?.id,
-                                   selectedMonth: value.selectedMonth,
-                                );
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: 12, horizontal: 15),
-                                decoration: BoxDecoration(
-                                  color: blue3F9D,
-                                  borderRadius: BorderRadius.circular(27),
-                                ),
-                                child: const Row(
-                                  mainAxisAlignment:
-                                  MainAxisAlignment.center,
-                                  children: [
-                                    Icon(Icons.search, color: whiteFFFF),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }),
-                      sizedBoxWT15,
-                      Consumer2<FinanaceManagerMainProvider,FinanceManagerProvider>(
-                          builder: (context1, financePro,financeManagePro, _) {
-                            return InkWell(
-                              onTap: () {
-                                // financePro.refresh();
-                                financePro.getRoutesByRegion(context,"All");
-                                financePro.setSelectedRoute("");
-                                financePro.setSelectedRegion("","");
-                                financeManagePro.selectTab("All");
-                                financePro.refreshSettlement();
-                                // financePro.clearSelectedCashier();
-                                financePro.fetchCashierSettlementReportAlgolia(
-                                    regionId: '',
-                                    singleDate: DateTime.now(),
-                                    routeNo: '',
-                                  staffId: '',
-                                  staffJobRole: '',
-                                  cashierId: '',
-                                  selectedMonth: null,
-
-                                );
-                                financePro.fetchCashiersByJobRole();
-                              },
-                              child: Container(
-                                  height: 50,
-                                  width: 50,
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(color: grey),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Center(
-                                    child: Icon(
-                                      Icons.replay,
-                                      size: 30,
-                                      color: black0000,
-                                    ),
-                                  )),
-                            );
-                          }),
-                      // Row(
-                      //   children: [
-                      //     Container(
-                      //       width: 150,
-                      //       decoration: BoxDecoration(
-                      //         borderRadius: BorderRadius.all(
-                      //           Radius.circular(30.0),
-                      //         ),
-                      //         color: whiteFFFF,
-                      //         boxShadow: [
-                      //           BoxShadow(
-                      //             color: Colors.grey.withOpacity(0.5),
-                      //             spreadRadius: 1,
-                      //             blurRadius: 2,
-                      //             offset: Offset(0, 1),
-                      //           ),
-                      //         ],
-                      //       ),
-                      //       child: TextField(
-                      //         controller: value.toDateController,
-                      //         readOnly: true,
-                      //         onTap: () {
-                      //           value.selectToDate(context);
-                      //           value.clearSettlementSearch();
-                      //           value.clearSearch();
-                      //         },
-                      //         decoration: InputDecoration(
-                      //           hintText: 'Select Date',
-                      //           prefixIcon: Icon(
-                      //             Icons.calendar_today,
-                      //             color: Colors.grey[600],
-                      //             size: 18,
-                      //           ),
-                      //           suffixIcon: value.selectedToDate != null
-                      //               ? IconButton(
-                      //             icon: Icon(Icons.clear, size: 16),
-                      //             onPressed: () {
-                      //               value.clearDateFilter();
-                      //             },
-                      //           )
-                      //               : null,
-                      //           border: OutlineInputBorder(
-                      //             borderSide: BorderSide(color: grey5454),
-                      //             borderRadius: BorderRadius.all(
-                      //               Radius.circular(30.0),
-                      //             ),
-                      //           ),
-                      //           enabledBorder: OutlineInputBorder(
-                      //             borderSide: BorderSide(color: grey5454),
-                      //             borderRadius: BorderRadius.all(
-                      //               Radius.circular(30.0),
-                      //             ),
-                      //           ),
-                      //           focusedBorder: OutlineInputBorder(
-                      //             borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                      //           ),
-                      //         ),
-                      //       ),
-                      //     ),
-                      //     sizedBoxWT15,
-                      //     Center(
-                      //       child: InkWell(
-                      //         onTap: () {
-                      //           value.downloadRouteReportPDF(context, value);
-                      //         },
-                      //         child: Container(
-                      //           width: 44,
-                      //           height: 44,
-                      //           decoration: BoxDecoration(
-                      //             color: Colors.white,
-                      //             borderRadius: BorderRadius.circular(8),
-                      //             boxShadow: [
-                      //               BoxShadow(
-                      //                 color: Colors.black.withOpacity(0.2),
-                      //                 offset: Offset(0, 4),
-                      //                 blurRadius: 8,
-                      //                 spreadRadius: 0,
-                      //               ),
-                      //             ],
-                      //           ),
-                      //           child: Center(
-                      //               child: Image.asset(
-                      //                 "assets/images/vscode-icons_file-type-pdf2.png",
-                      //                 scale: 4,
-                      //               )),
-                      //         ),
-                      //       ),
-                      //     ),
-                      //     sizedBoxWT10,
-                      //     Center(
-                      //       child: InkWell(
-                      //         onTap: () {
-                      //           value.downloadRouteReportExcel(context, value);
-                      //         },
-                      //         child: Container(
-                      //           width: 44,
-                      //           height: 44,
-                      //           decoration: BoxDecoration(
-                      //             color: Colors.white,
-                      //             borderRadius: BorderRadius.circular(8),
-                      //             boxShadow: [
-                      //               BoxShadow(
-                      //                 color: Colors.black.withOpacity(0.2),
-                      //                 offset: Offset(0, 4),
-                      //                 blurRadius: 8,
-                      //                 spreadRadius: 0,
-                      //               ),
-                      //             ],
-                      //           ),
-                      //           child: Center(
-                      //               child: Image.asset(
-                      //                 "assets/images/vscode-icons_file-type-excel.png",
-                      //                 scale: 4,
-                      //               )),
-                      //         ),
-                      //       ),
-                      //     ),
-                      //   ],
-                      // ),
-                    ],
-                    if (sidebarProvider.selectedIndex == 3) ...[
-                      Consumer<FinanaceManagerMainProvider>(
-                          builder: (context,financePro,_) {
-                            return Container(
-                              width: 165,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                                color: whiteFFFF,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.5),
-                                    spreadRadius: 1,
-                                    blurRadius: 2,
-                                    offset: Offset(0, 1),
-                                  ),
-                                ],
-                              ),
-                              child: TextField(
-                                controller: financePro.toDateController,
-                                readOnly: true,
-                                onTap: () {
-                                  financePro.selectToDate(context);
-                                },
-                                style: GoogleFonts.poppins(
-                                  fontWeight:FontWeight.w500,
-                                  fontSize: 13,
-                                  color: Colors.grey[700],
-                                ),
-                                decoration: InputDecoration(
-                                  hintText: 'Select Date',
-                                  hintStyle: GoogleFonts.poppins(
-                                    fontWeight:FontWeight.w400,
-                                    fontSize: 15,
-                                    color: Colors.grey[700],
-                                  ),
-                                  prefixIcon: Icon(
-                                    Icons.calendar_today,
-                                    color: Colors.grey[600],
-                                    size: 16,
-                                  ),
-                                  suffixIcon: financePro.selectedToDate != null
-                                      ? IconButton(
-                                    icon: Icon(Icons.clear, size: 16),
-                                    onPressed: () {
-                                      financePro.clearDateFilter();
-                                    },
-                                  )
-                                      : null,
-                                  border: OutlineInputBorder(
-                                    borderSide: BorderSide(color: grey9B9B),
-                                    borderRadius: BorderRadius.all(
-                                      Radius.circular(30.0),
-                                    ),
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderSide: BorderSide(color: grey9B9B),
-                                    borderRadius: BorderRadius.all(
-                                      Radius.circular(30.0),
-                                    ),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                                  ),
-                                ),
-                              ),
-                            );
-                          }
-                      ),
-                      sizedBoxWT15,
-                      Consumer<FinanaceManagerMainProvider>(
-                          builder: (context1,financePro,_) {
-                            return SizedBox(
-                              width: 165,
-                              height: 50, // Adjust width as needed
-                              child: CustomAutocompleteForRoute(
-                                controller: financePro.routeController,
-                                key: ValueKey(financePro.selectedCityRegion),
-                                showTitle: false,
-                                title: "",
-                                hintText: "Select Routes",
-                                hintTextSize: 14,
-                                options:
-                                financePro.getRoutesByRegion(
-                                    context, financePro.selectedCityRegion),
-                                onSelected: (String? selection) {
-                                  if (selection != null) {
-                                    financePro.setSelectedRoute(selection);
-                                    print(
-                                        'Selected Route: $selection');
-                                  }
-                                },
-                                onChanged: (value) {
-                                  if (value.isEmpty) {
-                                    financePro.setSelectedRoute('');
-                                    financePro.routeController.clear();
-                                    print('Route cleared');
-                                  }
-                                },
-                                borderRadius: 30,
-                                borderColor: grey9B9B,
-                                showShadow: true,
-                              ),
-                            );
-                          }
-                      ),
-                      sizedBoxWT15,
-                      Consumer<FinanaceManagerMainProvider>(
-                          builder: (context1,financePro,_) {
-                            return SizedBox(
-                              width: 160,
-                              height: 50,
-                              child: CustomDropdownWidget(
-                                title: '',
-                                showTitle: false,
-                                borderColor: grey9B9B,
-                                borderRadius: 30,
-                                width: 250,
-                                label: 'Staff Type',
-                                textColor: grey5454,
-                                fontSize: 14,
-                                fontWeight: wt400,
-                                selectedValue: financePro.selectedJobRoll,
-                                onChanged: (val) async {
-                                  financePro.setSelectJobRoll(val!);
-                                },
-                                items: financePro.jobRoles,
-                                showShadow: true,
-                              ),
-                            );
-                          }
-                      ),
-                      sizedBoxWT15,
-
-                      Consumer<FinanaceManagerMainProvider>(
-                        builder: (context, financePro, _) {
-                          return SizedBox(
-                            width: 165,
-                            height: 50,
-                            child: CustomAutocompleteForRoute(
-                              controller: financePro.staffController,
-                              key: ValueKey(financePro.selectedJobRoll),
-                              showTitle: false,
-                              title: "",
-                              hintText: "Select Staff",
-                              hintTextSize: 14,
-
-                              options: financePro.staffListByRole
-                                  .map((e) => e.name)
-                                  .toList(),
-
-                              onSelected: (String? selection) {
-                                if (selection != null) {
-                                  final staff = financePro.staffListByRole
-                                      .firstWhere((e) => e.name == selection);
-                                  financePro.setSelectedStaff(staff);
-
-                                  debugPrint("Selected Staff: ${staff.name} | ID: ${staff.id}");
-                                }
-                              },
-
-                              onChanged: (value) {
-                                if (value.isEmpty) {
-                                  financePro.selectedStaff = null;
-                                }
-                              },
-
-                              borderRadius: 30,
-                              borderColor: grey9B9B,
-                              showShadow: true,
+                          ],
+                        ),
+                        child: TextField(
+                          controller: financePro.toDateController,
+                          readOnly: true,
+                          onTap: () {
+                            financePro.selectToDate(context);
+                          },
+                          style: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w500,
+                            fontSize: 13,
+                            color: Colors.grey[700],
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'Select Date',
+                            hintStyle: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w400,
+                              fontSize: 15,
+                              color: Colors.grey[700],
                             ),
-                          );
-                        },
-                      ),
-                      sizedBoxWT15,
-                      Consumer<FinanaceManagerMainProvider>(
-                          builder: (context1,financePro,_) {
-                            return SizedBox(
-                              width: 165,
-                              height: 50,
-                              child: CustomDropdownWidget(
-                                title: '',
-                                showTitle: false,
-                                borderColor: grey9B9B,
-                                borderRadius: 30,
-                                width: 250,
-                                label: 'Select Cashier',
-                                textColor: grey5454,
-                                fontSize: 14,
-                                fontWeight: wt400,
-                                selectedValue: financePro.selectedCashier?.name,
-                                items: financePro.cashierModelList.map((e) => e.name)
-                                    .toList(),
-                                onChanged: (val) async {
-                                  final cashier = financePro.cashierModelList
-                                      .firstWhere((e) => e.name == val);
-                                  financePro.setSelectedCashier(cashier);
-                                },
-
-                                showShadow: true,
-                              ),
-                            );
-                          }
-                      ),
-
-                      sizedBoxWT15,
-                      Consumer<FinanaceManagerMainProvider>(
-                        builder: (context, financePro, _) {
-                          return MonthDropdown(
-                            selectedMonth: financePro.selectedMonth,
-                            onChanged: (DateTime? month) {
-                              financePro.setSelectedMonth(month);
-                            },
-                          );
-                        },
-                      ),
-
-                      sizedBoxWT15,
-                      Consumer<FinanaceManagerMainProvider>(
-                          builder: (context1, financePro, _) {
-                            return GestureDetector(
-                              onTap: () {
-                                // financePro.fetchCashiersByJobRole();
-                                financePro.fetchCreditSettlementReportAlgolia(
-                                  regionId: value.selectedRegionId,
-                                  singleDate: value.selectedToDate,
-                                  routeNo: value.selectedRoute,
-                                  staffId: value.selectedStaffId,
-                                  staffJobRole: value.selectedJobRoll,
-                                  cashierId: value.selectedCashier?.id,
-                                  selectedMonth: value.selectedMonth,
-                                );
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: 12, horizontal: 15),
-                                decoration: BoxDecoration(
-                                  color: blue3F9D,
-                                  borderRadius: BorderRadius.circular(27),
-                                ),
-                                child: const Row(
-                                  mainAxisAlignment:
-                                  MainAxisAlignment.center,
-                                  children: [
-                                    Icon(Icons.search, color: whiteFFFF),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }),
-                      sizedBoxWT15,
-                      Consumer2<FinanaceManagerMainProvider,FinanceManagerProvider>(
-                          builder: (context1, financePro,financeManagePro, _) {
-                            return InkWell(
-                              onTap: () {
-                                // financePro.refresh();
-                                financePro.getRoutesByRegion(context,"All");
-                                financePro.setSelectedRoute("");
-                                financePro.setSelectedRegion("","");
-                                financeManagePro.selectTab("All");
-                                financePro.refreshSettlement();
-                                // financePro.clearSelectedCashier();
-                                financePro.fetchCreditSettlementReportAlgolia(
-                                  regionId: '',
-                                  singleDate: DateTime.now(),
-                                  routeNo: '',
-                                  staffId: '',
-                                  staffJobRole: '',
-                                  cashierId: '',
-                                  selectedMonth: null,
-
-                                );
-                                financePro.fetchCashiersByJobRole();
-                              },
-                              child: Container(
-                                  height: 50,
-                                  width: 50,
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(color: grey),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Center(
-                                    child: Icon(
-                                      Icons.replay,
-                                      size: 30,
-                                      color: black0000,
-                                    ),
-                                  )),
-                            );
-                          }),
-                      // Row(
-                      //   children: [
-                      //     // Single Date Container (like index 2)
-                      //     Container(
-                      //       width: 150,
-                      //       decoration: BoxDecoration(
-                      //         borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                      //         color: whiteFFFF,
-                      //         boxShadow: [
-                      //           BoxShadow(
-                      //             color: Colors.grey.withOpacity(0.5),
-                      //             spreadRadius: 1,
-                      //             blurRadius: 2,
-                      //             offset: Offset(0, 1),
-                      //           ),
-                      //         ],
-                      //       ),
-                      //       child: TextField(
-                      //         controller: value.settlementDateController, // Changed name
-                      //         readOnly: true,
-                      //         onTap: () {
-                      //           value.selectSettlementDate(context); // Changed method name
-                      //           value.clearSettlementSearch();
-                      //         },
-                      //         decoration: InputDecoration(
-                      //           hintText: 'Select Date',
-                      //           prefixIcon: Icon(
-                      //             Icons.calendar_today,
-                      //             color: Colors.grey[600],
-                      //             size: 18,
-                      //           ),
-                      //           suffixIcon: value.selectedSettlementDate != null
-                      //               ? IconButton(
-                      //             icon: Icon(Icons.clear, size: 16),
-                      //             onPressed: () {
-                      //               value.selectedSettlementDate = null;
-                      //               value.settlementDateController.clear();
-                      //               value.filterSettlementByDate(); // Changed method name
-                      //             },
-                      //           )
-                      //               : null,
-                      //           border: OutlineInputBorder(
-                      //             borderSide: BorderSide(color: grey5454),
-                      //             borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                      //           ),
-                      //           enabledBorder: OutlineInputBorder(
-                      //             borderSide: BorderSide(color: grey5454),
-                      //             borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                      //           ),
-                      //           focusedBorder: OutlineInputBorder(
-                      //             borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                      //           ),
-                      //         ),
-                      //       ),
-                      //     ),
-                      //   ],
-                      // ),
-                    ],
-                    if (sidebarProvider.selectedIndex == 4) ...[
-                      Row(
-                        children: [
-                          // Credit Settlement Date Container
-                          Container(
-                            width: 150,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                              color: whiteFFFF,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.grey.withOpacity(0.5),
-                                  spreadRadius: 1,
-                                  blurRadius: 2,
-                                  offset: Offset(0, 1),
-                                ),
-                              ],
+                            prefixIcon: Icon(
+                              Icons.calendar_today,
+                              color: Colors.grey[600],
+                              size: 16,
                             ),
-                            child: TextField(
-                              controller: value.creditCustomerDateController,
-                              readOnly: true,
-                              onTap: () {
-                                value.selectCreditCustomerDate(context);
-                                value.clearCreditSettlementSearch();
-                              },
-                              decoration: InputDecoration(
-                                hintText: 'Select Date',
-                                prefixIcon: Icon(
-                                  Icons.calendar_today,
-                                  color: Colors.grey[600],
-                                  size: 18,
-                                ),
-                                suffixIcon: value.selectedCreditCustomerDate != null
+                            suffixIcon:
+                                financePro.startSettlementDate != null ||
+                                        financePro.endSettlementDate != null
                                     ? IconButton(
-                                  icon: Icon(Icons.clear, size: 16),
-                                  onPressed: () {
-                                    value.clearCreditCustomerDateFilter(context);
-                                  },
-                                )
+                                        icon: Icon(Icons.clear, size: 16),
+                                        onPressed: () {
+                                          financePro.clearDateFilter();
+                                        },
+                                      )
                                     : null,
-                                border: OutlineInputBorder(
-                                  borderSide: BorderSide(color: grey5454),
-                                  borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(color: grey5454),
-                                  borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                                ),
+                            border: OutlineInputBorder(
+                              borderSide: BorderSide(color: grey9B9B),
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(30.0),
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderSide: BorderSide(color: grey9B9B),
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(30.0),
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(30.0)),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                    sizedBoxWT15,
+                    Consumer<FinanaceManagerMainProvider>(
+                        builder: (context1, financePro, _) {
+                      return SizedBox(
+                        width: 165,
+                        height: 50, // Adjust width as needed
+                        child: CustomAutocompleteForRoute(
+                          controller: financePro.routeController,
+                          key: ValueKey(financePro.selectedCityRegion),
+                          showTitle: false,
+                          title: "",
+                          hintText: "Select Routes",
+                          hintTextSize: 14,
+                          options: financePro.getRoutesByRegion(
+                              context, financePro.selectedCityRegion),
+                          onSelected: (String? selection) {
+                            if (selection != null) {
+                              financePro.setSelectedRoute(selection);
+                              print('Selected Route: $selection');
+                            }
+                          },
+                          onChanged: (value) {
+                            if (value.isEmpty) {
+                              financePro.setSelectedRoute('');
+                              financePro.routeController.clear();
+                              print('Route cleared');
+                            }
+                          },
+                          borderRadius: 30,
+                          borderColor: grey9B9B,
+                          showShadow: true,
+                        ),
+                      );
+                    }),
+                    sizedBoxWT15,
+                    Consumer<FinanaceManagerMainProvider>(
+                        builder: (context1, financePro, _) {
+                      return SizedBox(
+                        width: 160,
+                        height: 50,
+                        child: CustomDropdownWidget(
+                          title: '',
+                          showTitle: false,
+                          borderColor: grey9B9B,
+                          borderRadius: 30,
+                          width: 250,
+                          label: 'Staff Type',
+                          textColor: grey5454,
+                          fontSize: 14,
+                          fontWeight: wt400,
+                          selectedValue: financePro.selectedJobRoll,
+                          onChanged: (val) async {
+                            financePro.setSelectJobRoll(val!);
+                          },
+                          items: financePro.jobRoles,
+                          showShadow: true,
+                        ),
+                      );
+                    }),
+                    sizedBoxWT15,
+
+                    Consumer<FinanaceManagerMainProvider>(
+                      builder: (context, financePro, _) {
+                        return SizedBox(
+                          width: 165,
+                          height: 50,
+                          child: CustomAutocompleteForRoute(
+                            controller: financePro.staffController,
+                            key: ValueKey(financePro.selectedJobRoll),
+                            showTitle: false,
+                            title: "",
+                            hintText: "Select Staff",
+                            hintTextSize: 14,
+                            options: financePro.staffListByRole
+                                .map((e) => e.name)
+                                .toList(),
+                            onSelected: (String? selection) {
+                              if (selection != null) {
+                                final staff = financePro.staffListByRole
+                                    .firstWhere((e) => e.name == selection);
+                                financePro.setSelectedStaff(staff);
+
+                                debugPrint(
+                                    "Selected Staff: ${staff.name} | ID: ${staff.id}");
+                              }
+                            },
+                            onChanged: (value) {
+                              if (value.isEmpty) {
+                                financePro.selectedStaff = null;
+                              }
+                            },
+                            borderRadius: 30,
+                            borderColor: grey9B9B,
+                            showShadow: true,
+                          ),
+                        );
+                      },
+                    ),
+                    sizedBoxWT15,
+                    Consumer<FinanaceManagerMainProvider>(
+                        builder: (context1, financePro, _) {
+                      return SizedBox(
+                        width: 165,
+                        height: 50,
+                        child: CustomDropdownWidget(
+                          title: '',
+                          showTitle: false,
+                          borderColor: grey9B9B,
+                          borderRadius: 30,
+                          width: 250,
+                          label: 'Select Cashier',
+                          textColor: grey5454,
+                          fontSize: 14,
+                          fontWeight: wt400,
+                          selectedValue: financePro.selectedCashier?.name,
+                          items: financePro.cashierModelList
+                              .map((e) => e.name)
+                              .toList(),
+                          onChanged: (val) async {
+                            final cashier = financePro.cashierModelList
+                                .firstWhere((e) => e.name == val);
+                            financePro.setSelectedCashier(cashier);
+                          },
+                          showShadow: true,
+                        ),
+                      );
+                    }),
+
+                    sizedBoxWT15,
+                    Consumer<FinanaceManagerMainProvider>(
+                      builder: (context, financePro, _) {
+                        return MonthDropdown(
+                          selectedMonth: financePro.selectedMonth,
+                          onChanged: (DateTime? month) {
+                            financePro.setSelectedMonth(month);
+                          },
+                        );
+                      },
+                    ),
+
+                    sizedBoxWT15,
+                    Consumer<FinanaceManagerMainProvider>(
+                        builder: (context1, financePro, _) {
+                      return GestureDetector(
+                        onTap: () {
+                          // financePro.fetchCashiersByJobRole();
+                          financePro.fetchCashierSettlementReportAlgolia(
+                            regionId: value.selectedRegionId,
+                            singleDate: value.selectedToDate,
+                            routeNo: value.selectedRoute,
+                            staffId: value.selectedStaffId,
+                            staffJobRole: value.selectedJobRoll,
+                            cashierId: value.selectedCashier?.id,
+                            selectedMonth: value.selectedMonth,
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 12, horizontal: 15),
+                          decoration: BoxDecoration(
+                            color: blue3F9D,
+                            borderRadius: BorderRadius.circular(27),
+                          ),
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.search, color: whiteFFFF),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+                    sizedBoxWT15,
+                    Consumer2<FinanaceManagerMainProvider,
+                            FinanceManagerProvider>(
+                        builder: (context1, financePro, financeManagePro, _) {
+                      return InkWell(
+                        onTap: () {
+                          // financePro.refresh();
+                          financePro.getRoutesByRegion(context, "All");
+                          financePro.setSelectedRoute("");
+                          financePro.setSelectedRegion("", "");
+                          financeManagePro.selectTab("All");
+                          financePro.refreshSettlement();
+                          // financePro.clearSelectedCashier();
+                          financePro.fetchCashierSettlementReportAlgolia(
+                            regionId: '',
+                            singleDate: DateTime.now(),
+                            routeNo: '',
+                            staffId: '',
+                            staffJobRole: '',
+                            cashierId: '',
+                            selectedMonth: null,
+                          );
+                          financePro.fetchCashiersByJobRole();
+                        },
+                        child: Container(
+                            height: 50,
+                            width: 50,
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: grey),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Center(
+                              child: Icon(
+                                Icons.replay,
+                                size: 30,
+                                color: black0000,
+                              ),
+                            )),
+                      );
+                    }),
+                    // Row(
+                    //   children: [
+                    //     Container(
+                    //       width: 150,
+                    //       decoration: BoxDecoration(
+                    //         borderRadius: BorderRadius.all(
+                    //           Radius.circular(30.0),
+                    //         ),
+                    //         color: whiteFFFF,
+                    //         boxShadow: [
+                    //           BoxShadow(
+                    //             color: Colors.grey.withOpacity(0.5),
+                    //             spreadRadius: 1,
+                    //             blurRadius: 2,
+                    //             offset: Offset(0, 1),
+                    //           ),
+                    //         ],
+                    //       ),
+                    //       child: TextField(
+                    //         controller: value.toDateController,
+                    //         readOnly: true,
+                    //         onTap: () {
+                    //           value.selectToDate(context);
+                    //           value.clearSettlementSearch();
+                    //           value.clearSearch();
+                    //         },
+                    //         decoration: InputDecoration(
+                    //           hintText: 'Select Date',
+                    //           prefixIcon: Icon(
+                    //             Icons.calendar_today,
+                    //             color: Colors.grey[600],
+                    //             size: 18,
+                    //           ),
+                    //           suffixIcon: value.selectedToDate != null
+                    //               ? IconButton(
+                    //             icon: Icon(Icons.clear, size: 16),
+                    //             onPressed: () {
+                    //               value.clearDateFilter();
+                    //             },
+                    //           )
+                    //               : null,
+                    //           border: OutlineInputBorder(
+                    //             borderSide: BorderSide(color: grey5454),
+                    //             borderRadius: BorderRadius.all(
+                    //               Radius.circular(30.0),
+                    //             ),
+                    //           ),
+                    //           enabledBorder: OutlineInputBorder(
+                    //             borderSide: BorderSide(color: grey5454),
+                    //             borderRadius: BorderRadius.all(
+                    //               Radius.circular(30.0),
+                    //             ),
+                    //           ),
+                    //           focusedBorder: OutlineInputBorder(
+                    //             borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                    //           ),
+                    //         ),
+                    //       ),
+                    //     ),
+                    //     sizedBoxWT15,
+                    //     Center(
+                    //       child: InkWell(
+                    //         onTap: () {
+                    //           value.downloadRouteReportPDF(context, value);
+                    //         },
+                    //         child: Container(
+                    //           width: 44,
+                    //           height: 44,
+                    //           decoration: BoxDecoration(
+                    //             color: Colors.white,
+                    //             borderRadius: BorderRadius.circular(8),
+                    //             boxShadow: [
+                    //               BoxShadow(
+                    //                 color: Colors.black.withOpacity(0.2),
+                    //                 offset: Offset(0, 4),
+                    //                 blurRadius: 8,
+                    //                 spreadRadius: 0,
+                    //               ),
+                    //             ],
+                    //           ),
+                    //           child: Center(
+                    //               child: Image.asset(
+                    //                 "assets/images/vscode-icons_file-type-pdf2.png",
+                    //                 scale: 4,
+                    //               )),
+                    //         ),
+                    //       ),
+                    //     ),
+                    //     sizedBoxWT10,
+                    //     Center(
+                    //       child: InkWell(
+                    //         onTap: () {
+                    //           value.downloadRouteReportExcel(context, value);
+                    //         },
+                    //         child: Container(
+                    //           width: 44,
+                    //           height: 44,
+                    //           decoration: BoxDecoration(
+                    //             color: Colors.white,
+                    //             borderRadius: BorderRadius.circular(8),
+                    //             boxShadow: [
+                    //               BoxShadow(
+                    //                 color: Colors.black.withOpacity(0.2),
+                    //                 offset: Offset(0, 4),
+                    //                 blurRadius: 8,
+                    //                 spreadRadius: 0,
+                    //               ),
+                    //             ],
+                    //           ),
+                    //           child: Center(
+                    //               child: Image.asset(
+                    //                 "assets/images/vscode-icons_file-type-excel.png",
+                    //                 scale: 4,
+                    //               )),
+                    //         ),
+                    //       ),
+                    //     ),
+                    //   ],
+                    // ),
+                  ],
+                  if (sidebarProvider.selectedIndex == 3) ...[
+                    Consumer<FinanaceManagerMainProvider>(
+                        builder: (context, financePro, _) {
+                      return Container(
+                        width: 165,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.all(
+                            Radius.circular(30.0),
+                          ),
+                          color: whiteFFFF,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.5),
+                              spreadRadius: 1,
+                              blurRadius: 2,
+                              offset: Offset(0, 1),
+                            ),
+                          ],
+                        ),
+                        child: TextField(
+                          controller: financePro.toDateController,
+                          readOnly: true,
+                          onTap: () {
+                            financePro.selectToDate(context);
+                          },
+                          style: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w500,
+                            fontSize: 13,
+                            color: Colors.grey[700],
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'Select Date',
+                            hintStyle: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w400,
+                              fontSize: 15,
+                              color: Colors.grey[700],
+                            ),
+                            prefixIcon: Icon(
+                              Icons.calendar_today,
+                              color: Colors.grey[600],
+                              size: 16,
+                            ),
+                            suffixIcon: financePro.selectedToDate != null
+                                ? IconButton(
+                                    icon: Icon(Icons.clear, size: 16),
+                                    onPressed: () {
+                                      financePro.clearDateFilter();
+                                    },
+                                  )
+                                : null,
+                            border: OutlineInputBorder(
+                              borderSide: BorderSide(color: grey9B9B),
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(30.0),
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderSide: BorderSide(color: grey9B9B),
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(30.0),
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(30.0)),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                    sizedBoxWT15,
+                    Consumer<FinanaceManagerMainProvider>(
+                        builder: (context1, financePro, _) {
+                      return SizedBox(
+                        width: 165,
+                        height: 50, // Adjust width as needed
+                        child: CustomAutocompleteForRoute(
+                          controller: financePro.routeController,
+                          key: ValueKey(financePro.selectedCityRegion),
+                          showTitle: false,
+                          title: "",
+                          hintText: "Select Routes",
+                          hintTextSize: 14,
+                          options: financePro.getRoutesByRegion(
+                              context, financePro.selectedCityRegion),
+                          onSelected: (String? selection) {
+                            if (selection != null) {
+                              financePro.setSelectedRoute(selection);
+                              print('Selected Route: $selection');
+                            }
+                          },
+                          onChanged: (value) {
+                            if (value.isEmpty) {
+                              financePro.setSelectedRoute('');
+                              financePro.routeController.clear();
+                              print('Route cleared');
+                            }
+                          },
+                          borderRadius: 30,
+                          borderColor: grey9B9B,
+                          showShadow: true,
+                        ),
+                      );
+                    }),
+                    sizedBoxWT15,
+                    Consumer<FinanaceManagerMainProvider>(
+                        builder: (context1, financePro, _) {
+                      return SizedBox(
+                        width: 160,
+                        height: 50,
+                        child: CustomDropdownWidget(
+                          title: '',
+                          showTitle: false,
+                          borderColor: grey9B9B,
+                          borderRadius: 30,
+                          width: 250,
+                          label: 'Staff Type',
+                          textColor: grey5454,
+                          fontSize: 14,
+                          fontWeight: wt400,
+                          selectedValue: financePro.selectedJobRoll,
+                          onChanged: (val) async {
+                            financePro.setSelectJobRoll(val!);
+                          },
+                          items: financePro.jobRoles,
+                          showShadow: true,
+                        ),
+                      );
+                    }),
+                    sizedBoxWT15,
+
+                    Consumer<FinanaceManagerMainProvider>(
+                      builder: (context, financePro, _) {
+                        return SizedBox(
+                          width: 165,
+                          height: 50,
+                          child: CustomAutocompleteForRoute(
+                            controller: financePro.staffController,
+                            key: ValueKey(financePro.selectedJobRoll),
+                            showTitle: false,
+                            title: "",
+                            hintText: "Select Staff",
+                            hintTextSize: 14,
+                            options: financePro.staffListByRole
+                                .map((e) => e.name)
+                                .toList(),
+                            onSelected: (String? selection) {
+                              if (selection != null) {
+                                final staff = financePro.staffListByRole
+                                    .firstWhere((e) => e.name == selection);
+                                financePro.setSelectedStaff(staff);
+
+                                debugPrint(
+                                    "Selected Staff: ${staff.name} | ID: ${staff.id}");
+                              }
+                            },
+                            onChanged: (value) {
+                              if (value.isEmpty) {
+                                financePro.selectedStaff = null;
+                              }
+                            },
+                            borderRadius: 30,
+                            borderColor: grey9B9B,
+                            showShadow: true,
+                          ),
+                        );
+                      },
+                    ),
+                    sizedBoxWT15,
+                    Consumer<FinanaceManagerMainProvider>(
+                        builder: (context1, financePro, _) {
+                      return SizedBox(
+                        width: 165,
+                        height: 50,
+                        child: CustomDropdownWidget(
+                          title: '',
+                          showTitle: false,
+                          borderColor: grey9B9B,
+                          borderRadius: 30,
+                          width: 250,
+                          label: 'Select Cashier',
+                          textColor: grey5454,
+                          fontSize: 14,
+                          fontWeight: wt400,
+                          selectedValue: financePro.selectedCashier?.name,
+                          items: financePro.cashierModelList
+                              .map((e) => e.name)
+                              .toList(),
+                          onChanged: (val) async {
+                            final cashier = financePro.cashierModelList
+                                .firstWhere((e) => e.name == val);
+                            financePro.setSelectedCashier(cashier);
+                          },
+                          showShadow: true,
+                        ),
+                      );
+                    }),
+
+                    sizedBoxWT15,
+                    Consumer<FinanaceManagerMainProvider>(
+                      builder: (context, financePro, _) {
+                        return MonthDropdown(
+                          selectedMonth: financePro.selectedMonth,
+                          onChanged: (DateTime? month) {
+                            financePro.setSelectedMonth(month);
+                          },
+                        );
+                      },
+                    ),
+
+                    sizedBoxWT15,
+                    Consumer<FinanaceManagerMainProvider>(
+                        builder: (context1, financePro, _) {
+                      return GestureDetector(
+                        onTap: () {
+                          // financePro.fetchCashiersByJobRole();
+                          financePro.fetchCreditSettlementReportAlgolia(
+                            regionId: value.selectedRegionId,
+                            singleDate: value.selectedToDate,
+                            routeNo: value.selectedRoute,
+                            staffId: value.selectedStaffId,
+                            staffJobRole: value.selectedJobRoll,
+                            cashierId: value.selectedCashier?.id,
+                            selectedMonth: value.selectedMonth,
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 12, horizontal: 15),
+                          decoration: BoxDecoration(
+                            color: blue3F9D,
+                            borderRadius: BorderRadius.circular(27),
+                          ),
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.search, color: whiteFFFF),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+                    sizedBoxWT15,
+                    Consumer2<FinanaceManagerMainProvider,
+                            FinanceManagerProvider>(
+                        builder: (context1, financePro, financeManagePro, _) {
+                      return InkWell(
+                        onTap: () {
+                          // financePro.refresh();
+                          financePro.getRoutesByRegion(context, "All");
+                          financePro.setSelectedRoute("");
+                          financePro.setSelectedRegion("", "");
+                          financeManagePro.selectTab("All");
+                          financePro.refreshSettlement();
+                          // financePro.clearSelectedCashier();
+                          financePro.fetchCreditSettlementReportAlgolia(
+                            regionId: "All",
+                            singleDate: DateTime.now(),
+                            routeNo: '',
+                            staffId: '',
+                            staffJobRole: '',
+                            cashierId: '',
+                            selectedMonth: null,
+                          );
+                          financePro.fetchCashiersByJobRole();
+                        },
+                        child: Container(
+                            height: 50,
+                            width: 50,
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: grey),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Center(
+                              child: Icon(
+                                Icons.replay,
+                                size: 30,
+                                color: black0000,
+                              ),
+                            )),
+                      );
+                    }),
+                    // Row(
+                    //   children: [
+                    //     // Single Date Container (like index 2)
+                    //     Container(
+                    //       width: 150,
+                    //       decoration: BoxDecoration(
+                    //         borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                    //         color: whiteFFFF,
+                    //         boxShadow: [
+                    //           BoxShadow(
+                    //             color: Colors.grey.withOpacity(0.5),
+                    //             spreadRadius: 1,
+                    //             blurRadius: 2,
+                    //             offset: Offset(0, 1),
+                    //           ),
+                    //         ],
+                    //       ),
+                    //       child: TextField(
+                    //         controller: value.settlementDateController, // Changed name
+                    //         readOnly: true,
+                    //         onTap: () {
+                    //           value.selectSettlementDate(context); // Changed method name
+                    //           value.clearSettlementSearch();
+                    //         },
+                    //         decoration: InputDecoration(
+                    //           hintText: 'Select Date',
+                    //           prefixIcon: Icon(
+                    //             Icons.calendar_today,
+                    //             color: Colors.grey[600],
+                    //             size: 18,
+                    //           ),
+                    //           suffixIcon: value.selectedSettlementDate != null
+                    //               ? IconButton(
+                    //             icon: Icon(Icons.clear, size: 16),
+                    //             onPressed: () {
+                    //               value.selectedSettlementDate = null;
+                    //               value.settlementDateController.clear();
+                    //               value.filterSettlementByDate(); // Changed method name
+                    //             },
+                    //           )
+                    //               : null,
+                    //           border: OutlineInputBorder(
+                    //             borderSide: BorderSide(color: grey5454),
+                    //             borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                    //           ),
+                    //           enabledBorder: OutlineInputBorder(
+                    //             borderSide: BorderSide(color: grey5454),
+                    //             borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                    //           ),
+                    //           focusedBorder: OutlineInputBorder(
+                    //             borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                    //           ),
+                    //         ),
+                    //       ),
+                    //     ),
+                    //   ],
+                    // ),
+                  ],
+                  if (sidebarProvider.selectedIndex == 4) ...[
+                    Row(
+                      children: [
+                        // Credit Settlement Date Container
+                        Container(
+                          width: 150,
+                          decoration: BoxDecoration(
+                            borderRadius:
+                                BorderRadius.all(Radius.circular(30.0)),
+                            color: whiteFFFF,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.grey.withOpacity(0.5),
+                                spreadRadius: 1,
+                                blurRadius: 2,
+                                offset: Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                          child: TextField(
+                            controller: value.creditCustomerDateController,
+                            readOnly: true,
+                            onTap: () {
+                              value.selectCreditCustomerDate(context);
+                              value.clearCreditSettlementSearch();
+                            },
+                            decoration: InputDecoration(
+                              hintText: 'Select Date',
+                              prefixIcon: Icon(
+                                Icons.calendar_today,
+                                color: Colors.grey[600],
+                                size: 18,
+                              ),
+                              suffixIcon:
+                                  value.selectedCreditCustomerDate != null
+                                      ? IconButton(
+                                          icon: Icon(Icons.clear, size: 16),
+                                          onPressed: () {
+                                            value.clearCreditCustomerDateFilter(
+                                                context);
+                                          },
+                                        )
+                                      : null,
+                              border: OutlineInputBorder(
+                                borderSide: BorderSide(color: grey5454),
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(30.0)),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderSide: BorderSide(color: grey5454),
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(30.0)),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(30.0)),
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                    ],
-                    if (sidebarProvider.selectedIndex == 5)  ...[
-                      StatusDropDown()
-                    ],
-                    // SizedBox(width: 10),
+                        ),
+                      ],
+                    ),
+                  ],
+                  if (sidebarProvider.selectedIndex == 5) ...[StatusDropDown()],
+                  // SizedBox(width: 10),
+                ],
+              ),
+              sizedBoxHT10,
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Sidebar(),
+                    sizedBoxWT10,
+                    // Main Content
+                    Expanded(
+                      child: sidebarProvider.showSalesByCard == true &&
+                              sidebarProvider.selectedIndex == 0
+                          ? BottleLossForCashier(fromWhere: 'FINANCE')
+
+                          /// bottle lose
+                          : sidebarProvider.showSalesByCash == true &&
+                                  sidebarProvider.selectedIndex == 0
+                              ? SalesByCashForCashier(
+                                  fromWhere: "FINANCE",
+                                )
+
+                              /// salesBy cash
+                              : sidebarProvider.showSalesByCreditDetailScreen == true &&
+                                      sidebarProvider.selectedIndex == 0
+                                  ? SalesByCreditCutomersForCashier(
+                                      fromWhere: 'FINANCE')
+
+                                  /// credit sale
+                                  : sidebarProvider.showSalesByOnlineCouponDetailScreen == true &&
+                                          sidebarProvider.selectedIndex == 0
+                                      ? CorporateCustomersForCashier(
+                                          fromWhere: 'FINANCE')
+                                      : sidebarProvider.showCompanyAdjustmentDetailScreen == true &&
+                                              sidebarProvider.selectedIndex == 0
+                                          ? CouponSaleForCashier(
+                                              fromWhere: 'FINANCE',
+                                            )
+
+                                          /// coupon sale
+                                          : sidebarProvider.showPenaltyDetailScreen == true &&
+                                                  sidebarProvider.selectedIndex ==
+                                                      0
+                                              ? shortageExcess(
+                                                  fromWhere: 'FINANCE',
+                                                  dataType: 'Shortage')
+
+                                              /// shortage
+                                              : sidebarProvider.showSalesByOfflineCouponDetailScreen ==
+                                                          true &&
+                                                      sidebarProvider.selectedIndex ==
+                                                          0
+                                                  ? SalesByCardForCashier(
+                                                      fromWhere: "FINANCE",
+                                                    )
+
+                                                  /// salesBy card
+                                                  : sidebarProvider.showCorporateCustomersDetailScreen ==
+                                                              true &&
+                                                          sidebarProvider.selectedIndex ==
+                                                              0
+                                                      ? DepositReturn(
+                                                          fromWhere: 'FINANCE')
+
+                                                      /// depositReturn
+                                                      : sidebarProvider.showMaintenanceChargeDetailScreen ==
+                                                                  true &&
+                                                              sidebarProvider.selectedIndex ==
+                                                                  0
+                                                          ? MaintenanceChargeDetailScreen()
+                                                          : sidebarProvider.showCouponBookSaleDetailScreen ==
+                                                                      true &&
+                                                                  sidebarProvider.selectedIndex == 0
+                                                              ? CouponBookSaleForCashier(
+                                                                  fromWhere:
+                                                                      'FINANCE',
+                                                                )
+
+                                                              /// coupon book sale
+                                                              : sidebarProvider.showCouponBookSaleDetailScreenFM == true && sidebarProvider.selectedIndex == 1
+                                                                  ? CouponBookSaleForCashier(
+                                                                      fromWhere:
+                                                                          'FINANCE',
+                                                                    )
+
+                                                                  /// coupon book sale
+                                                                  : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 0
+                                                                      ? TotalSalesAmountForCashier(
+                                                                          fromWhere:
+                                                                              'FINANCE',
+                                                                        )
+
+                                                                      /// total sale amount
+                                                                      : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
+                                                                          ? TotalReceivedAmountForCashier(
+                                                                              fromWhere: "FINANCE",
+                                                                            )
+
+                                                                          /// total received amount
+                                                                          : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
+                                                                              ? PaymentHistory(
+                                                                                  customer: sidebarProvider.selectedStaffForPaymentHisto!,
+                                                                                )
+                                                                              : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 4
+                                                                                  ? CorporateCustomer2DetailScreenFinanace(
+                                                                                      customer: sidebarProvider.customer!,
+                                                                                      staffId: sidebarProvider.selectedStaffId!,
+                                                                                      staffJobRole: sidebarProvider.selectedJobRole!,
+                                                                                    )
+                                                                                  : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
+                                                                                      ? TotalSalesAmountForCashier(
+                                                                                          fromWhere: 'FINANCE',
+                                                                                        )
+
+                                                                                      /// total sale amount
+                                                                                      : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
+                                                                                          ? TotalReceivedAmountForCashier(
+                                                                                              fromWhere: "FINANCE",
+                                                                                            )
+                                                                                          : sidebarProvider.showSalesByCardHC == true && sidebarProvider.selectedIndex == 1
+                                                                                              ? SalesByCardForCashier(
+                                                                                                  fromWhere: "FINANCE",
+                                                                                                )
+                                                                                              : sidebarProvider.showSalesByCashHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                  ? SalesByCashForCashier(
+                                                                                                      fromWhere: "FINANCE",
+                                                                                                    )
+                                                                                                  : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                      ? SalesByCreditCutomersForCashier(fromWhere: 'FINANCE')
+
+                                                                                                      /// credit sale
+                                                                                                      : sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                          ? CouponSaleForCashier(
+                                                                                                              fromWhere: 'FINANCE',
+                                                                                                            )
+                                                                                                          : sidebarProvider.showCompanyAdjustmentDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                              ? CorporateCustomersForCashier(fromWhere: 'FINANCE')
+                                                                                                              : sidebarProvider.showPenaltyDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                  ? BottleLossForCashier(fromWhere: 'FINANCE')
+                                                                                                                  : sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                      ? DepositReturn(fromWhere: 'FINANCE')
+                                                                                                                      : sidebarProvider.showCorporateCustomersDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                          ? CorporateCustomerDetailScreenHC()
+                                                                                                                          : sidebarProvider.showMaintenanceChargeDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                              ? shortageExcess(fromWhere: 'FINANCE', dataType: 'Shortage')
+                                                                                                                              : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                                  ? CouponBookSaleDetailScreenHC()
+                                                                                                                                  : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 1
+                                                                                                                                      ? HeadCashiersDetailsScreen(
+                                                                                                                                          staff: sidebarProvider.selectedStaff!,
+                                                                                                                                        )
+                                                                                                                                      : sections[sidebarProvider.selectedIndex],
+                    ),
                   ],
                 ),
-                sizedBoxHT10,
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Sidebar(),
-                      sizedBoxWT10,
-                      // Main Content
-                      Expanded(
-                        child: sidebarProvider.showSalesByCard == true &&
-                                sidebarProvider.selectedIndex == 0
-                            ? BottleLossForCashier(fromWhere: 'FINANCE')/// bottle lose
-                            : sidebarProvider.showSalesByCash == true &&
-                                    sidebarProvider.selectedIndex == 0
-                                ? SalesByCashForCashier(fromWhere: "FINANCE",)/// salesBy cash
-                                : sidebarProvider.showSalesByCreditDetailScreen == true &&
-                                        sidebarProvider.selectedIndex == 0
-                                    ? SalesByCreditCutomersForCashier(fromWhere: 'FINANCE')/// credit sale
-                                    : sidebarProvider.showSalesByOnlineCouponDetailScreen ==
-                                                true &&
-                                            sidebarProvider.selectedIndex == 0
-                                        ? CorporateCustomersForCashier(fromWhere: 'FINANCE')
-                                        : sidebarProvider.showCompanyAdjustmentDetailScreen ==
-                                                    true &&
-                                                sidebarProvider.selectedIndex == 0
-                            ? CouponSaleForCashier(fromWhere: 'FINANCE',) /// coupon sale
-                                            : sidebarProvider.showPenaltyDetailScreen ==
-                                                        true &&
-                                                    sidebarProvider.selectedIndex ==
-                                                        0
-                                                ? shortageExcess(fromWhere: 'FINANCE', dataType: 'Shortage') /// shortage
-                                                : sidebarProvider.showSalesByOfflineCouponDetailScreen ==
-                                                            true &&
-                                                        sidebarProvider.selectedIndex ==
-                                                            0
-                                                     ? SalesByCardForCashier(fromWhere: "FINANCE",)/// salesBy card
-                                                    : sidebarProvider.showCorporateCustomersDetailScreen ==
-                                                                true &&
-                                                            sidebarProvider.selectedIndex ==
-                                                                0
-                                                        ? DepositReturn(fromWhere: 'FINANCE')/// depositReturn
-                                                        : sidebarProvider.showMaintenanceChargeDetailScreen ==
-                                                                    true &&
-                                                                sidebarProvider.selectedIndex ==
-                                                                    0
-                                                            ? MaintenanceChargeDetailScreen()
-                                                            : sidebarProvider.showCouponBookSaleDetailScreen ==
-                                                                        true &&
-                                                                    sidebarProvider.selectedIndex == 0
-                                                                ? CouponBookSaleForCashier(fromWhere: 'FINANCE',)/// coupon book sale
-                                                        : sidebarProvider.showCouponBookSaleDetailScreenFM ==
-                                                                    true &&
-                                                              sidebarProvider.selectedIndex == 1
-                                                           ? CouponBookSaleForCashier(fromWhere: 'FINANCE',)/// coupon book sale
-                                                                : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 0
-                                                                    ? TotalSalesAmountForCashier(fromWhere: 'FINANCE',) /// total sale amount
-                                                                    : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
-                                                                        ? TotalReceivedAmountForCashier(fromWhere:"FINANCE",) /// total received amount
-                                                                        : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
-                                                                            ? PaymentHistory(customer: sidebarProvider.selectedStaffForPaymentHisto!,)
-                                                                            : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 4
-                                                                                ? CorporateCustomer2DetailScreenFinanace(
-                                                                                customer: sidebarProvider.customer!,staffId: sidebarProvider.selectedStaffId!,staffJobRole: sidebarProvider.selectedJobRole!,)
-                                                                                : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                    ? TotalSalesAmountForCashier(fromWhere: 'FINANCE',) /// total sale amount
-                                                                                    : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                      ? TotalReceivedAmountForCashier(fromWhere:"FINANCE",)
-                                                                                        : sidebarProvider.showSalesByCardHC == true && sidebarProvider.selectedIndex == 1
-                                                                                         ? SalesByCardForCashier(fromWhere: "FINANCE",)
-                                                                                            : sidebarProvider.showSalesByCashHC == true && sidebarProvider.selectedIndex == 1
-                                                                                            ? SalesByCashForCashier(fromWhere: "FINANCE",)
-                                                                                                 : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                     ? SalesByCreditCutomersForCashier(fromWhere: 'FINANCE')/// credit sale
-                                                                                                    : sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                       ? CouponSaleForCashier(fromWhere: 'FINANCE',)
-                                                                                                        : sidebarProvider.showCompanyAdjustmentDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                            ? CorporateCustomersForCashier(fromWhere: 'FINANCE')
-                                                                                                            : sidebarProvider.showPenaltyDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                  ? BottleLossForCashier(fromWhere: 'FINANCE')
-                                                                                                                : sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                    ? DepositReturn(fromWhere: 'FINANCE')
-                                                                                                                    : sidebarProvider.showCorporateCustomersDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                        ? CorporateCustomerDetailScreenHC()
-                                                                                                                        : sidebarProvider.showMaintenanceChargeDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                           ? shortageExcess(fromWhere: 'FINANCE', dataType: 'Shortage')
-                                                                                                                            : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                ? CouponBookSaleDetailScreenHC()
-                                                                                                                                : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                    ? HeadCashiersDetailsScreen(staff: sidebarProvider.selectedStaff!,)
-                                                                                                                                    : sections[sidebarProvider.selectedIndex],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        );
-      }
-    );
+        ),
+      );
+    });
   }
 }
 
@@ -1315,6 +1431,7 @@ class NavigationItem extends StatelessWidget {
     );
   }
 }
+
 void showProfileDialog2(BuildContext context, String name, String phone) {
   showDialog(
     context: context,
@@ -1351,19 +1468,23 @@ void showProfileDialog2(BuildContext context, String name, String phone) {
                 SecondaryButton_Widget(
                   text: "Logout",
                   onPressed: () async {
-                    LoginScreenProviderFM log = Provider.of<LoginScreenProviderFM>(context, listen: false);
-                    LoginScreenProviderFM authCashier = Provider.of<LoginScreenProviderFM>(context, listen: false);
+                    LoginScreenProviderFM log =
+                        Provider.of<LoginScreenProviderFM>(context,
+                            listen: false);
+                    LoginScreenProviderFM authCashier =
+                        Provider.of<LoginScreenProviderFM>(context,
+                            listen: false);
                     // authCashier.stopLoading();
                     authCashier.mobileController.clear();
                     authCashier.otpController.clear();
                     // authCashier.notifyOtpSendValue(false);
-                    SharedPreferences prefs = await SharedPreferences.getInstance();
+                    SharedPreferences prefs =
+                        await SharedPreferences.getInstance();
                     await prefs.clear();
 
                     // Navigate back to login screen
                     pushAndRemoveUntil(const LoginScreenForFM(), context);
                   },
-
                   borderColor: whiteFFFF,
                   textColor: red3B30,
                 ),
@@ -1417,10 +1538,8 @@ class StatusDropDown extends StatelessWidget {
                   Icons.keyboard_arrow_down,
                   color: Colors.black,
                 ),
-                style: TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w500
-                ),
+                style:
+                    TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
                 onChanged: (String? newValue) {
                   provider.filterByPaymentStatus(newValue!);
                 },
@@ -1438,7 +1557,6 @@ class StatusDropDown extends StatelessWidget {
     );
   }
 }
-
 
 class MonthDropdown extends StatelessWidget {
   final DateTime? selectedMonth;
@@ -1468,8 +1586,18 @@ class MonthDropdown extends StatelessWidget {
   String _monthName(int month) {
     const names = [
       "",
-      "January", "February", "March", "April", "May", "June",
-      "July", "August", "September", "October", "November", "December"
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
     ];
     return names[month];
   }

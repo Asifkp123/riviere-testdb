@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
+import 'package:riviere/Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'previous_cancelled_delivery.dart';
 
 class CancelDeliveryCustomerScreen extends StatelessWidget {
   final dynamic customerData;
@@ -69,6 +74,54 @@ class CancelDeliveryCustomerScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                sizedBoxHT15,
+                Center(
+                  child: Consumer<CustomerProvider>(
+                    builder: (context1, custPro, _) {
+                      return InkWell(
+                        onTap: () async {
+                          if (custPro.isLoadingCancellations) {
+                            return;
+                          }
+                          SharedPreferences prefs = await SharedPreferences.getInstance();
+                          String? custId = prefs.getString("customerId");
+                          if (custId != null) {
+                            custPro.fetchCustomerCancellations(custId);
+                          }
+                          callNext(const PreviousCancelledDeliveryPage(), context);
+                        },
+                        child: Container(
+                          height: MediaQuery.of(context).size.height / 16,
+                          width: MediaQuery.of(context).size.width / 2.2,
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: whiteFFFF),
+                            boxShadow: [
+                              BoxShadow(
+                                color: whiteEBEB,
+                                blurRadius: 6,
+                                spreadRadius: -0.25,
+                                offset: const Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                          child: const Center(
+                            child: Text_Widget(
+                              text: "Previous Cancelled",
+                              fontSize: 12,
+                              fontweight: FontWeight.w600,
+                              color: blue3F9D,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                  ),
+                ),
+                sizedBoxHT25,
+                _buildDatePickerSection(context, val),
                 sizedBoxHT25,
                 const Text_Widget(
                   text: "Select Reason",
@@ -116,7 +169,7 @@ class CancelDeliveryCustomerScreen extends StatelessWidget {
                         width: width,
                         padding: const EdgeInsets.symmetric(vertical: 15),
                         decoration: BoxDecoration(
-                          color: redFF3010,
+                          color: blue3F9D,
                           borderRadius: BorderRadius.circular(12),
                           boxShadow: [
                             BoxShadow(
@@ -134,11 +187,11 @@ class CancelDeliveryCustomerScreen extends StatelessWidget {
                             child: CircularProgressIndicator(color: Colors.white,),
                           ):
                           Text(
-                            "Confirm Cancellation",
+                            "Submit",
                             style: GoogleFonts.poppins(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
+                              fontSize: font11,
+                              fontWeight: wt600,
+                              color: whiteFFFF,
                             ),
                           ),
                         ),
@@ -149,29 +202,79 @@ class CancelDeliveryCustomerScreen extends StatelessWidget {
               ],
             ):
             Center(
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: blueDBF3FF.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(15),
-                  border: Border.all(color: blueDBF3FF),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.info_outline, color: blue2C3F),
-                    sizedBoxWT15,
-                    Expanded(
-                      child: Text(
-                        "Your delivery for today has already been cancelled due to the reason: '$reason'.",
-                        style: GoogleFonts.poppins(
-                          fontSize: 13,
-                          color: blue2C3F,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: blueDBF3FF.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(15),
+                      border: Border.all(color: blueDBF3FF),
                     ),
-                  ],
-                ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.info_outline, color: blue2C3F),
+                        sizedBoxWT15,
+                        Expanded(
+                          child: Text(
+                            "Your delivery for today has already been cancelled due to the reason: '$reason'.",
+                            style: GoogleFonts.poppins(
+                              fontSize: 13,
+                              color: blue2C3F,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  sizedBoxHT25,
+                  Consumer<CustomerProvider>(
+                    builder: (context1, custPro, _) {
+                      return InkWell(
+                        onTap: () async {
+                          if (custPro.isLoadingCancellations) {
+                            return;
+                          }
+                          SharedPreferences prefs = await SharedPreferences.getInstance();
+                          String? custId = prefs.getString("customerId");
+                          if (custId != null) {
+                            custPro.fetchCustomerCancellations(custId);
+                          }
+                          callNext(const PreviousCancelledDeliveryPage(), context);
+                        },
+                        child: Container(
+                          height: MediaQuery.of(context).size.height / 16,
+                          width: MediaQuery.of(context).size.width / 2.2,
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: whiteFFFF),
+                            boxShadow: [
+                              BoxShadow(
+                                color: whiteEBEB,
+                                blurRadius: 6,
+                                spreadRadius: -0.25,
+                                offset: const Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                          child: const Center(
+                            child: Text_Widget(
+                              text: "Previous Cancelled",
+                              fontSize: 12,
+                              fontweight: FontWeight.w600,
+                              color: blue3F9D,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                  ),
+                ],
               ),
             ),
 
@@ -179,6 +282,163 @@ class CancelDeliveryCustomerScreen extends StatelessWidget {
         }
       ),
     );
+  }
+
+  Widget _buildDatePickerSection(BuildContext context, CustomerProvider val) {
+    final allowedWeekdays = _parseDeliveryDays(customerData.serviceDay);
+    final hasDeliveryDays = allowedWeekdays.isNotEmpty;
+    final DateTime today = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+
+    DateTime initialDate = val.selectedCancelDeliveryDate ?? _nextAllowedDate(today, allowedWeekdays);
+    if (initialDate.isBefore(today)) {
+      initialDate = _nextAllowedDate(today, allowedWeekdays);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "CANCELLED DATE",
+          style: GoogleFonts.poppins(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: Colors.black54,
+          ),
+        ),
+        if (hasDeliveryDays)
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 4),
+            child: Text(
+              "Only delivery days are selectable",
+              style: GoogleFonts.poppins(
+                fontSize: 11,
+                fontWeight: FontWeight.w400,
+                color: blue2C3F.withOpacity(0.8),
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 4),
+            child: Row(
+              children: [
+                Icon(Icons.warning_amber_rounded,
+                    size: 13, color: Colors.orange.shade700),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    "No delivery days configured — date cannot be selected",
+                    style: GoogleFonts.poppins(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w400,
+                      color: Colors.orange.shade700,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        sizedBoxHT5,
+        InkWell(
+          onTap: (!hasDeliveryDays)
+              ? null
+              : () async {
+                  final DateTime? picked = await showDatePicker(
+                    context: context,
+                    initialDate: initialDate,
+                    firstDate: today,
+                    lastDate: today.add(const Duration(days: 365)),
+                    selectableDayPredicate: (day) => allowedWeekdays.contains(day.weekday),
+                    builder: (context, child) {
+                      return Theme(
+                        data: Theme.of(context).copyWith(
+                          colorScheme: ColorScheme.light(
+                            primary: blue2C3F,
+                            onPrimary: Colors.white,
+                            surface: Colors.white,
+                            onSurface: Colors.black87,
+                          ),
+                          textButtonTheme: TextButtonThemeData(
+                            style: TextButton.styleFrom(
+                              foregroundColor: blue2C3F,
+                            ),
+                          ),
+                        ),
+                        child: child!,
+                      );
+                    },
+                  );
+                  if (picked != null && picked != initialDate) {
+                    val.setSelectedCancelDeliveryDate(picked);
+                  }
+                },
+          child: Opacity(
+            opacity: hasDeliveryDays ? 1.0 : 0.4,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+              decoration: BoxDecoration(
+                color: hasDeliveryDays ? Colors.white : Colors.grey.shade200,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    DateFormat('yyyy-MM-dd').format(initialDate),
+                    style: GoogleFonts.poppins(
+                      color: hasDeliveryDays ? Colors.black87 : Colors.grey,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(width: 15),
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    color: hasDeliveryDays ? blue2C3F : Colors.grey,
+                    size: 16,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  static const Map<String, int> _dayNameToWeekday = {
+    'monday': DateTime.monday,
+    'tuesday': DateTime.tuesday,
+    'wednesday': DateTime.wednesday,
+    'thursday': DateTime.thursday,
+    'friday': DateTime.friday,
+    'saturday': DateTime.saturday,
+    'sunday': DateTime.sunday,
+  };
+
+  Set<int> _parseDeliveryDays(String serviceDay) {
+    if (serviceDay == '_' || serviceDay.isEmpty) return {};
+    final List<String> days = serviceDay.split(',');
+    final Set<int> result = {};
+    for (final d in days) {
+      final key = d.trim().toLowerCase();
+      final weekday = _dayNameToWeekday[key];
+      if (weekday != null) result.add(weekday);
+    }
+    return result;
+  }
+
+  DateTime _nextAllowedDate(DateTime from, Set<int> allowedWeekdays) {
+    if (allowedWeekdays.isEmpty) return from;
+    DateTime candidate = DateTime(from.year, from.month, from.day);
+    for (int i = 0; i < 7; i++) {
+      if (allowedWeekdays.contains(candidate.weekday)) return candidate;
+      candidate = candidate.add(const Duration(days: 1));
+    }
+    return from;
   }
 
   Widget _buildReasonTile(String reason, CustomerProvider val) {

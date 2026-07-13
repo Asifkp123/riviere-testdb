@@ -42,6 +42,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatefulWidget {
       userId,
       userName,
       userPhone,
+      customerPhone,
       region,
       regionId,
       route,
@@ -57,6 +58,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatefulWidget {
     required this.userId,
     required this.userName,
     required this.userPhone,
+    required this.customerPhone,
     required this.region,
     required this.regionId,
     required this.route,
@@ -507,9 +509,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                                         final int? newVal = int.tryParse(value);
                                         final selectedId =
                                             await PrefsHelper.getSelectedId();
-                                        print("routeeeeeeeeeeeedecrement" +
-                                            selectedId);
-                                        print("depositrote" + selectedId!);
+
                                         if (newVal != null) {
                                           await provider.setDepositQuantity(
                                               context,
@@ -544,8 +544,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                                       // final staffRouteId = prefs.getStringList('routeId');
                                       final selectedId =
                                           await PrefsHelper.getSelectedId();
-                                      print("incrementroute........." +
-                                          selectedId);
+
                                       // provider.increaseDepositQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
                                       await provider.increaseDepositQuantity(
                                           context, selectedId, productId);
@@ -2812,10 +2811,15 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                                     onChanged: (value) async {
                                                                       if (!item.isSelected) return;
                                                                       if (value.isEmpty) return;
-
                                                                       final int? typed = int.tryParse(value);
                                                                       if (typed == null) return;
                                                                       if (typed == item.selectedQuantity) return;
+
+                                                                      final bool hasStock = await salesManPro.checkCouponStock(context, item, typed);
+                                                                      if (!hasStock) {
+                                                                        salesManPro.getCouponController(item.couponId).text = item.selectedQuantity.toString();
+                                                                        return;
+                                                                      }
 
                                                                       salesManPro.setCouponQtyDirectly(item.couponId, typed, null, context);
 
@@ -3960,6 +3964,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                                               userId: widget.userId,
                                               userName: widget.userName,
                                               userPhone: widget.userPhone,
+                                              customerPhone: widget.customerPhone,
                                               region: widget.region,
                                               regionId: widget.regionId,
                                               route: widget.route,

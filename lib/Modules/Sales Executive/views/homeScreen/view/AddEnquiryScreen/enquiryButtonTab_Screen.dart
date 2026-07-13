@@ -16,11 +16,12 @@ import 'addEnquiryResidence_Screen.dart';
 import 'addEnquiryShop_Screen.dart';
 import 'addEnquiryWatchman_Screen.dart';
 
-class EnquiryButtonTabScreen extends StatelessWidget {
-  String callType;
-  String userId,
+class EnquiryButtonTabScreen extends StatefulWidget {
+  final String callType;
+  final String userId,
       userName,
       userPhone,
+      customerPhone,
       region,
       regionId,
       fromWhere,
@@ -28,15 +29,16 @@ class EnquiryButtonTabScreen extends StatelessWidget {
       userJobRole,
       taskId,
       customerId;
-  bool isFromTask;
-  bool isFromCustReq;
-  String logId;
+  final bool isFromTask;
+  final bool isFromCustReq;
+  final String logId;
   EnquiryButtonTabScreen({
     super.key,
     required this.callType,
     required this.userId,
     required this.userName,
     required this.userPhone,
+    required this.customerPhone,
     required this.region,
     required this.regionId,
     required this.fromWhere,
@@ -49,6 +51,11 @@ class EnquiryButtonTabScreen extends StatelessWidget {
     required this.logId,
   });
 
+  @override
+  State<EnquiryButtonTabScreen> createState() => _EnquiryButtonTabScreenState();
+}
+
+class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
   final formKey = GlobalKey<FormState>();
   final List<String> customerCategoryList = [
     "Residence Customer",
@@ -64,11 +71,48 @@ class EnquiryButtonTabScreen extends StatelessWidget {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+      
+      final String upperCallType = widget.callType.trim().toUpperCase();
+      if (upperCallType == 'EXISTING CUSTOMER' || upperCallType == 'EXISTING_CUSTOMER') {
+        provider.existingCustomer(true);
+      }
+
+      // Sales Executive pre-fetches routes before navigating here - skip.
+      // Salesman hides the route section entirely - skip.
+      // All other roles (Sales Manager etc.) need routes fetched on entry.
+      final String cleanRole = widget.userJobRole.trim().toLowerCase();
+      final bool needsFetch = cleanRole != 'sales executive' &&
+          cleanRole != 'salesman';
+      if (needsFetch) {
+        // Clear stale lists so no false warnings appear before a route is picked.
+        provider.locationList.clear();
+        provider.filteredLocationList.clear();
+        provider.buildingsList.clear();
+        provider.filteredBuildingsList.clear();
+        provider.fetchSalesExecutiveRoutes(widget.regionId,
+            regionName: widget.region,
+            userJobRole: widget.userJobRole);
+      } else if (cleanRole == 'sales executive') {
+        if (provider.selectedRoute.isNotEmpty) {
+          provider.fetchLocation(provider.selectedRoute, widget.region);
+          provider.fetchBuildings(widget.region, provider.selectedRoute, '', fromLoc: true);
+        }
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutiveProvider =
         Provider.of<SalesExecutiveProvider>(context, listen: false);
+    print(widget.userJobRole);
+    print("userJobRole");
     return PopScope(
       canPop: true,
       onPopInvoked: (bool didPop) async {
@@ -77,7 +121,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
-          title: fromWhere == 'EDIT' ? 'Edit Enquiry' : 'Add Enquiry',
+          title: widget.fromWhere == 'EDIT' ? 'Edit Enquiry' : 'Add Enquiry',
           backgroundColor: whiteFFFF,
           onBackPressed: () {
             Navigator.pop(context);
@@ -92,7 +136,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  userJobRole == "Salesman"
+                  widget.userJobRole == "Salesman"
                       ? const SizedBox.shrink()
                       : Column(
                           mainAxisAlignment: MainAxisAlignment.start,
@@ -119,12 +163,8 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                           var item =
                                               value.newRoutesListForSE[index];
                                           return GestureDetector(
-                                            onTap: () {
-                                              value.selectRouteFromAddEnquiry(index);
-                                              // Fire and forget - don't block UI, runs in background
-                                              value.fetchLocation(item, region).catchError((error) {
-                                                debugPrint("Error fetching location: $error");
-                                              });
+                                            onTap: () async {
+                                              await value.changeRoute(index, widget.region);
                                             },
                                             child: Container(
                                               margin:
@@ -173,7 +213,6 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                             ),
                           ],
                         ),
-
                   const SizedBox(
                     height: 15,
                   ),
@@ -195,7 +234,6 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                       )
                     ],
                   ),
-
                   Container(
                     padding: const EdgeInsets.only(),
                     child: Consumer<SalesExecutiveProvider>(
@@ -208,9 +246,9 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                   flex: 3,
                                   child: GestureDetector(
                                     onTap: () {
-                                      value.clearAddEnquiryControllers();
+                                      value.clearAddEnquiryControllersForCategory();
                                       value.fetchWaterPriceByRegion(
-                                          regionName: region);
+                                          regionName: widget.region);
                                       value
                                           .updateIndex(customerCategoryList[0]);
                                       value.setSelectedCategory(
@@ -242,9 +280,9 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                   flex: 2,
                                   child: GestureDetector(
                                     onTap: () {
-                                      value.clearAddEnquiryControllers();
+                                      value.clearAddEnquiryControllersForCategory();
                                       value.fetchWaterPriceByRegion(
-                                          regionName: region);
+                                          regionName: widget.region);
                                       value
                                           .updateIndex(customerCategoryList[1]);
                                       value.setSelectedCategory(
@@ -284,9 +322,9 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                       value.isCreditCustomer = false;
                                       print(
                                           "credit customer is ${value.isCreditCustomer}");
-                                      value.clearAddEnquiryControllers();
+                                      value.clearAddEnquiryControllersForCategory();
                                       value.fetchWaterPriceByRegion(
-                                          regionName: region);
+                                          regionName: widget.region);
                                       value
                                           .updateIndex(customerCategoryList[2]);
                                       value.setSelectedCategory(
@@ -318,9 +356,9 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                   flex: 2,
                                   child: GestureDetector(
                                     onTap: () {
-                                      value.clearAddEnquiryControllers();
+                                      value.clearAddEnquiryControllersForCategory();
                                       value.fetchWaterPriceByRegion(
-                                          regionName: region);
+                                          regionName: widget.region);
                                       value
                                           .updateIndex(customerCategoryList[3]);
                                       value.setSelectedCategory(
@@ -360,82 +398,86 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                     builder: (context89, value, child) {
                       return value.currentIndexName == "Residence Customer"
                           ? AddEnquiryResidence_Screen(
-                              logId: logId,
+                              logId: widget.logId.isEmpty ? widget.taskId : widget.logId,
                               formKey: formKey,
-                              userId: userId,
-                              userName: userName,
-                              userPhone: userPhone,
-                              region: region,
-                              regionId: regionId,
-                              fromWhere: fromWhere,
-                              enquiryId: enquiryId,
-                              loginUserType: 'SALES_EXECUTIVE',
+                              userId: widget.userId,
+                              userName: widget.userName,
+                              userPhone: widget.userPhone,
+                              customerPhone: widget.customerPhone,
+                              region: widget.region,
+                              regionId: widget.regionId,
+                              fromWhere: widget.fromWhere,
+                              enquiryId: widget.enquiryId,
+                              loginUserType: widget.userJobRole,
                               route: value.selectedRoute,
-                              from: fromWhere,
-                              taskId: taskId,
-                              isFromTask: isFromTask,
-                              customerId: customerId,
-                              callType: callType,
-                              isFromCustReq: isFromCustReq,
+                              from: widget.fromWhere,
+                              taskId: widget.taskId,
+                              isFromTask: widget.isFromTask,
+                              customerId: widget.customerId,
+                              callType: widget.callType,
+                              isFromCustReq: widget.isFromCustReq,
                             )
                           : value.currentIndexName == "Watchman"
                               ? AddEnquiryWatchman_Screen(
-                                  logId: logId,
+                                  logId: widget.logId.isEmpty ? widget.taskId : widget.logId,
                                   formKey: formKey,
-                                  userId: userId,
-                                  userName: userName,
-                                  userPhone: userPhone,
-                                  region: region,
-                                  regionId: regionId,
-                                  fromWhere: fromWhere,
-                                  enquiryId: enquiryId,
-                                  loginUserType: 'SALES_EXECUTIVE',
+                                  userId: widget.userId,
+                                  userName: widget.userName,
+                                  userPhone: widget.userPhone,
+                                  customerPhone: widget.customerPhone,
+                                  region: widget.region,
+                                  regionId: widget.regionId,
+                                  fromWhere: widget.fromWhere,
+                                  enquiryId: widget.enquiryId,
+                                  loginUserType: widget.userJobRole,
                                   route: value.selectedRoute,
-                                  from: fromWhere,
-                                  taskId: taskId,
-                                  isFromTask: isFromTask,
-                                  customerId: customerId,
-                                  callType: callType,
-                                  isFromCustReq: isFromCustReq,
+                                  from: widget.fromWhere,
+                                  taskId: widget.taskId,
+                                  isFromTask: widget.isFromTask,
+                                  customerId: widget.customerId,
+                                  callType: widget.callType,
+                                  isFromCustReq: widget.isFromCustReq,
                                 )
                               : value.currentIndexName == "Corporate Customer"
                                   ? AddEnquiryCorporate_Screen(
-                                      logId: logId,
+                                      logId: widget.logId.isEmpty ? widget.taskId : widget.logId,
                                       formKey: formKey,
-                                      userId: userId,
-                                      userName: userName,
-                                      userPhone: userPhone,
-                                      region: region,
-                                      regionId: regionId,
-                                      fromWhere: fromWhere,
-                                      enquiryId: enquiryId,
-                                      loginUserType: 'SALES_EXECUTIVE',
+                                      userId: widget.userId,
+                                      userName: widget.userName,
+                                      userPhone: widget.userPhone,
+                                      customerPhone: widget.customerPhone,
+                                      region: widget.region,
+                                      regionId: widget.regionId,
+                                      fromWhere: widget.fromWhere,
+                                      enquiryId: widget.enquiryId,
+                                      loginUserType: widget.userJobRole,
                                       route: value.selectedRoute,
-                                      from: fromWhere,
-                                      taskId: taskId,
-                                      isFromTask: isFromTask,
-                                      customerId: customerId,
-                                      callType: callType,
-                                      isFromCustReq: isFromCustReq,
+                                      from: widget.fromWhere,
+                                      taskId: widget.taskId,
+                                      isFromTask: widget.isFromTask,
+                                      customerId: widget.customerId,
+                                      callType: widget.callType,
+                                      isFromCustReq: widget.isFromCustReq,
                                     )
                                   : AddEnquiryShop_Screen(
-                                      logId: logId,
+                                      logId: widget.logId.isEmpty ? widget.taskId : widget.logId,
                                       formKey: formKey,
-                                      userId: userId,
-                                      userName: userName,
-                                      userPhone: userPhone,
-                                      region: region,
-                                      regionId: regionId,
-                                      fromWhere: fromWhere,
-                                      enquiryId: enquiryId,
-                                      loginUserType: 'SALES_EXECUTIVE',
+                                      userId: widget.userId,
+                                      userName: widget.userName,
+                                      userPhone: widget.userPhone,
+                                      customerPhone: widget.customerPhone,
+                                      region: widget.region,
+                                      regionId: widget.regionId,
+                                      fromWhere: widget.fromWhere,
+                                      enquiryId: widget.enquiryId,
+                                      loginUserType: widget.userJobRole,
                                       route: value.selectedRoute,
-                                      from: fromWhere,
-                                      taskId: taskId,
-                                      isFromTask: isFromTask,
-                                      customerId: customerId,
-                                      callType: callType,
-                                      isFromCustReq: isFromCustReq,
+                                      from: widget.fromWhere,
+                                      taskId: widget.taskId,
+                                      isFromTask: widget.isFromTask,
+                                      customerId: widget.customerId,
+                                      callType: widget.callType,
+                                      isFromCustReq: widget.isFromCustReq,
                                     );
                     },
                   ),

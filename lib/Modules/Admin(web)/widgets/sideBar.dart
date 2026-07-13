@@ -1,27 +1,27 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBarItem.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontroller.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Customer App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import '../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
-import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../controllers/admin_controllers.dart';
 import '../controllers/admin_web_controller.dart';
 import '../views/LoginScreen/loginScreen.dart';
 
+const localAdminVersion = "3";
 const int _adminCouponTabIndex = 6;
 
 class SidebarForAdmin extends StatelessWidget {
@@ -62,28 +62,80 @@ class SidebarForAdmin extends StatelessWidget {
           children: [
             Row(
               children: [
-                const CircleAvatar(
-                  radius: 20,
-                  backgroundColor: Colors.white,
-                  backgroundImage: AssetImage('assets/person.png'),
-                ),
                 Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text_Widget(
-                      text: adminName,
-                      fontSize: font14,
-                      color: blue3F9D,
-                      fontweight: wt600,
+                    Row(
+                      children: [
+                        const CircleAvatar(
+                          radius: 20,
+                          backgroundColor: Colors.white,
+                          backgroundImage: AssetImage('assets/person.png'),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                              text: adminName,
+                              fontSize: font14,
+                              color: blue3F9D,
+                              fontweight: wt600,
+                            ),
+                            Text_Widget(
+                              text: 'Admin',
+                              fontSize: font14,
+                              color: grey5454,
+                              fontweight: wt600,
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                    Text_Widget(
-                      text: 'Admin',
-                      fontSize: font14,
-                      color: grey5454,
-                      fontweight: wt600,
+                    FutureBuilder<DataSnapshot>(
+                      future: FirebaseDatabase.instance
+                          .ref()
+                          .child("0")
+                          .child("ADMIN_VERSION")
+                          .get(),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.done &&
+                            snapshot.hasData &&
+                            snapshot.data!.value != null) {
+                          final serverVersion = snapshot.data!.value.toString();
+
+                          if (serverVersion != localAdminVersion) {
+                            return PulsingUpdateBadge(
+                              currentVersion: localAdminVersion,
+                              latestVersion: serverVersion,
+                            );
+                          }
+                        }
+
+                        return Container(
+                          margin: const EdgeInsets.only(left: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: blueF3FF.withOpacity(0.8),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: blue3F9D.withOpacity(0.3),
+                              width: 1,
+                            ),
+                          ),
+                          child: Text_Widget(
+                            text: "Version: $localAdminVersion",
+                            fontSize: font9,
+                            fontweight: wt700,
+                            color: blue3F9D,
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
+                const SizedBox(height: 10),
               ],
             ),
             sizedBoxHT25,
@@ -124,6 +176,7 @@ class SidebarForAdmin extends StatelessWidget {
                 await adminProvider.fetchRegions();
                 adminProvider.fetchSameCustomersPage(
                   isInitial: true,
+                  page: 1,
                   enquiryByQuery: adminWebProvider.selectedEnquiryBy,
                   executiveQuery: adminWebProvider.selectedExecutive,
                   toDate: adminWebProvider.toEnquiryDate,
@@ -213,31 +266,47 @@ class SidebarForAdmin extends StatelessWidget {
                   sidebarProvider.setSelectedIndex(9);
                   adminProvider.showAddCustomer = false;
                   adminProvider.refreshCustomerReport();
-                  adminProvider.fetchInitialCustomersDetailsReport(
-                    status: adminProvider.selectedCustomerStatus.isNotEmpty
+                  adminProvider.fetchCustomersDetailsAtPage(
+                    0,
+                    fromPetBottle:
+                        adminProvider.isPetBottleFilterClicked ? "Yes" : null,
+                    status: adminProvider.selectedCustomerStatus != ''
                         ? adminProvider.selectedCustomerStatus
                         : null,
-                    fromPetBottle:
-                    adminProvider.isPetBottleFilterClicked
-                        ? "Yes"
-                        : null,
+                    queryText: adminProvider.searchCustomerController.text,
                     foc: adminProvider.selectedFocForReport,
                     mFoc: adminProvider.selectedMFocForReport,
-                    queryText:
-                    adminProvider.searchCustomerController.text,
-                    regionQuery:
-                    adminProvider.selectedCity != "All"
-                        ? adminProvider.selectedCity
-                        : null,
-                    routeNumber:
-                    adminProvider.selectedRouteNoForReport != "Route"
-                        ? adminProvider.selectedRouteNoForReport
-                        : null,
+                    routeNumber: adminProvider.selectedRouteNoForReport,
+                    regionQuery: adminProvider.selectedCity,
                     customerTypeQuery:
-                    adminProvider.selectedCustomerTypeForReport != "Customer Type"
-                        ? adminProvider.selectedCustomerTypeForReport
-                        : null,
+                        adminProvider.selectedCustomerTypeForReport,
+                    customerLocation: adminProvider.selectedCustomerLocation,
+                    customerBuildingName: adminProvider.selectedBuilding,
+                    customerBuildingNumber:
+                        adminProvider.selectedBuildingNumber,
+                      serviceDay: adminProvider.selectedServiceDayForReport
                   );
+                  // adminProvider.fetchInitialCustomersDetailsReport(
+                  //   status: adminProvider.selectedCustomerStatus!=''?adminProvider.selectedCustomerStatus:null,
+                  //
+                  //   fromPetBottle: adminProvider.isPetBottleFilterClicked?"Yes":null,
+                  //
+                  //   foc: adminProvider.selectedFocForReport,
+                  //   mFoc: adminProvider.selectedMFocForReport,
+                  //   queryText: adminProvider.searchCustomerController.text,
+                  //   regionQuery:
+                  //   adminProvider.selectedCity != "All" ? adminProvider.selectedCity : null,
+                  //   routeNumber: adminProvider.selectedRouteNoForReport != "Route"
+                  //       ? adminProvider.selectedRouteNoForReport
+                  //       : null,
+                  //   customerTypeQuery:
+                  //   adminProvider.selectedCustomerTypeForReport != "Customer Type"
+                  //       ? adminProvider.selectedCustomerTypeForReport
+                  //       : null,
+                  //   customerLocation: adminProvider.selectedCustomerLocation,
+                  //   customerBuildingName: adminProvider.selectedBuilding,
+                  //   customerBuildingNumber: adminProvider.selectedBuildingNumber,
+                  // );
                 }),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/report.png",
@@ -336,18 +405,18 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 20,
               onTap: () {
                 sidebarProvider.setSelectedIndex(20);
-                adminProvider.selectedDsrStatus="REQUESTED";
+                adminProvider.selectedDsrStatus = "REQUESTED";
                 adminProvider.clearDsrClearanceFilters();
                 adminProvider.fetchAllRegions();
                 adminProvider.fetchInitialDsrClearance(
-                  queryText: adminProvider.dsrClearanceSearchQuery.text,
-                  regionQuery: adminProvider.selectedRegionForDSR == "All"
-                      ? null
-                      : adminProvider.selectedRegionForDSR,
-                  statusQuery: adminProvider.selectedDsrStatus,
-                  fromDate: adminProvider.fromDate,
-                  toDate: adminProvider.toDate,
-                );
+                    queryText: adminProvider.dsrClearanceSearchQuery.text,
+                    regionQuery: adminProvider.selectedRegionForDSR == "All"
+                        ? null
+                        : adminProvider.selectedRegionForDSR,
+                    statusQuery: adminProvider.selectedDsrStatus,
+                    fromDate: adminProvider.fromDate,
+                    toDate: adminProvider.toDate,
+                    route: adminProvider.selectedRouteNoForDsr);
               },
             ),
             SidebarItemForAdmin(
@@ -389,7 +458,6 @@ class SidebarForAdmin extends StatelessWidget {
                 sidebarProvider.setSelectedIndex(24);
               },
             ),
-
             SidebarItemForAdmin(
               unselectedicon:
                   "assets/adminImages/log-out (1).png", // Add a logout icon to your assets
@@ -642,7 +710,6 @@ class IconSidebarForAdmin extends StatelessWidget {
                 sidebarProvider.setSelectedIndex(24);
               },
             ),
-
             IconSidebarItemForAdmin(
               unselectedicon: "assets/adminImages/log-out (1).png",
               selected: false,
@@ -763,15 +830,35 @@ class ReportSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedReportIndex == 2,
               onTap: () {
                 sidebarProvider.setSelectedReportIndex(2);
+
                 adminPro.setSelectedServiceAgreementFilter("NEW", context);
                 adminPro.clearServiceAgreementReports();
+
                 context
                     .read<CustomerCareWebMainProvider>()
                     .selectedProductName
                     .value = null;
+
+                final now = DateTime.now();
+
                 adminPro.fetchInitialServiceAgreements(
                   serviceAgreementType: adminPro.selectedServiceAgreementFilter,
+                  fromDate: DateTime(
+                    now.year,
+                    now.month,
+                    now.day,
+                  ),
+                  toDate: DateTime(
+                    now.year,
+                    now.month,
+                    now.day,
+                    23,
+                    59,
+                    59,
+                    999,
+                  ),
                 );
+
                 custCare.getAllProducts('', '');
               },
             ),
@@ -912,6 +999,14 @@ class ReportSidebarForAdmin extends StatelessWidget {
                 // sidebarProvider.setSelectedIndex(3);
               },
             ),
+            ReportSidebarItemForAdmin(
+              label: 'Cancelled DSR Report',
+              selected: sidebarProvider.selectedReportIndex == 19,
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(19);
+                reportsPro.refreshCancelledDsrReport(adminPro);
+              },
+            ),
             if (userRole == 'Branch Manager') ...[
               ReportSidebarItemForAdmin(
                 label: 'Price Request Report',
@@ -1030,9 +1125,12 @@ Future _handleLogout(BuildContext context, LoginProvider adminPro) async {
   final adminProvider = Provider.of<AdminProvider>(context, listen: false);
   final adminWebProvider =
       Provider.of<AdminWebProvider>(context, listen: false);
+  final adminProviderTwo =
+      Provider.of<AdminProviderTwo>(context, listen: false);
 
   adminProvider.markAsLoggedOut();
   adminWebProvider.markAsLoggedOut();
+  adminProviderTwo.markAsLoggedOut();
 
   adminPro.loginPhoneController.clear();
   adminPro.otpController.clear();

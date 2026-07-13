@@ -40,8 +40,27 @@ class CouponRedemptionReportModel {
     DateTime? getDate(dynamic ts) {
       if (ts == null) return null;
       if (ts is Timestamp) return ts.toDate();
-      if (ts is int) return DateTime.fromMillisecondsSinceEpoch(ts);
+      if (ts is num) {
+        final ms = ts < 10000000000 ? ts * 1000 : ts;
+        return DateTime.fromMillisecondsSinceEpoch(ms.toInt());
+      }
       if (ts is DateTime) return ts;
+      if (ts is Map) {
+        final sec = ts['_seconds'] ?? ts['seconds'];
+        if (sec != null) {
+          final ms = sec is int ? sec * 1000 : (double.tryParse(sec.toString()) ?? 0.0).toInt() * 1000;
+          return DateTime.fromMillisecondsSinceEpoch(ms);
+        }
+      }
+      if (ts is String) {
+        final parsed = DateTime.tryParse(ts);
+        if (parsed != null) return parsed;
+        final p = int.tryParse(ts) ?? double.tryParse(ts)?.toInt();
+        if (p != null) {
+          final ms = p < 10000000000 ? p * 1000 : p;
+          return DateTime.fromMillisecondsSinceEpoch(ms);
+        }
+      }
       return null;
     }
 
@@ -157,6 +176,7 @@ class CouponIssueReportModel {
   String staffType;
   DateTime? transferDate;
   String transferStaffName;
+  String transferStaffType;
 
   List<CouponIssueDetailModel> coupons;
 
@@ -171,6 +191,7 @@ class CouponIssueReportModel {
     required this.staffType,
     required this.transferDate,
     required this.transferStaffName,
+    required this.transferStaffType,
     required this.coupons,
     required this.totalQuantity,
   });
@@ -178,8 +199,15 @@ class CouponIssueReportModel {
   factory CouponIssueReportModel.fromMap(Map<String, dynamic> map) {
     DateTime? getDate(dynamic ts) {
       if (ts == null) return null;
-      if (ts is int) return DateTime.fromMillisecondsSinceEpoch(ts);
+      if (ts is Timestamp) return ts.toDate();
+      if (ts is num) return DateTime.fromMillisecondsSinceEpoch(ts.toInt());
       if (ts is DateTime) return ts;
+      if (ts is String) {
+        final parsed = DateTime.tryParse(ts);
+        if (parsed != null) return parsed;
+        final p = int.tryParse(ts) ?? double.tryParse(ts)?.toInt();
+        if (p != null) return DateTime.fromMillisecondsSinceEpoch(p);
+      }
       return null;
     }
 
@@ -203,16 +231,23 @@ class CouponIssueReportModel {
       totalQty += c.quantity;
     }
 
+    String staffName = map["TRANSFER_TO_STAFF_NAME"] ?? map["TRANSFER_TO_CASHIER_NAME"] ?? "";
+    String staffType = map["TRANSFER_TO_STAFF_TYPE"] ?? "";
+    if (staffType.isEmpty && (map["TRANSFER_TO_CASHIER_NAME"] != null || map["TRANSFER_TO_CASHIER_ID"] != null)) {
+      staffType = "Cashier";
+    }
+
     return CouponIssueReportModel(
       transferId: map["ID"] ?? "",
       route: map["TRANSFER_TO_STAFF_ROUTE"] is List
           ? (map["TRANSFER_TO_STAFF_ROUTE"] as List).join(", ")
           : map["TRANSFER_TO_STAFF_ROUTE"] ?? "",
       regionName: map["REGION_NAME"] ?? "",
-      staffType: map["TRANSFER_TO_STAFF_TYPE"] ?? "",
-      staff: map["TRANSFER_TO_STAFF_NAME"] ?? "",
+      staffType: staffType,
+      staff: staffName,
       transferDate: getDate(map["ADDED_DATE"]),
       transferStaffName: map["ADDED_BY_NAME"] ?? "",
+      transferStaffType: map["ADDED_BY_TYPE"] ?? "",
       coupons: couponList,
       totalQuantity: totalQty,
     );

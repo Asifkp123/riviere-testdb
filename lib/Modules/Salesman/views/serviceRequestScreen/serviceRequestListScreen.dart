@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -7,11 +6,9 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
-
 import 'package:riviere/Modules/Salesman/views/serviceRequestScreen/ApprovedServiceRequestList.dart';
 import 'package:riviere/Modules/Salesman/views/serviceRequestScreen/PendingServiceRequestList.dart';
 import 'package:riviere/Modules/Salesman/views/serviceRequestScreen/serviceRequestTabbar.dart';
@@ -21,7 +18,6 @@ import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
-import '../../../../Widgets/customerCardWidget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 import '../../../Sales Executive/views/homeScreen/view/TaskScreenForSe/cancelledDeliveries_screen.dart';
@@ -29,15 +25,14 @@ import '../../../Sales Executive/views/homeScreen/view/TaskScreenForSe/locationS
 import '../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import '../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/subserviceagreement_return.dart';
 import '../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
+import '../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
-import '../../controllers/serviceAgreementController.dart';
-import '../../models/serviceRequestSalesman.dart';
-import '../../models/ticketPendingModel.dart';
 import '../../../SalesManager/modalClass/modalClass.dart';
 import '../../../SalesManager/views/homeScreen.dart/editShiftLocationScreen.dart';
+import '../../models/serviceRequestSalesman.dart';
+import '../../models/ticketPendingModel.dart';
 import '../customerDetailsForReplacement/cutomerdetiailsForReplcement.dart';
 import '../lostAdjustment/lostAdjustment.dart';
-import '../serviceAgreementScreen/views/ServiceAgreementForRetrun.dart'; // Assuming this exists
 
 class PendingTaskScreenForSalesMan extends StatelessWidget {
   final String addedById;
@@ -67,7 +62,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
   Widget build(BuildContext context) {
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
-    final isWeb=width>600;
+    final isWeb = width > 600;
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: const Appbar_Widget(
@@ -85,7 +80,11 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                     Consumer<Servicerequestcontrollers>(
                       builder: (context, controller, _) {
                         return ReusableTabBar(
-                          categories: const ["Pending", "Rescheduled", "Completed"],
+                          categories: const [
+                            "Pending",
+                            "Rescheduled",
+                            "Completed"
+                          ],
                           selectedCategory: controller.selectedCategory,
                           onCategorySelected: (selectedCategory) async {
                             try {
@@ -108,7 +107,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                   addedRoute,
                                   regionId,
                                 );
-                                await salesManProvider.fetchAssignedPendingTasks(
+                                await salesManProvider
+                                    .fetchAssignedPendingTasks(
                                   regionId,
                                   addedRoute,
                                   fromWhere,
@@ -127,17 +127,29 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                 }
                               } else if (selectedCategory == "Rescheduled") {
                                 print("called rescheduled fetch");
-                                serviceController.fetchRescheduledServiceRequests(
-                                    addedRoute, regionId);
-                                await salesManProvider.fetchAssignedPendingTasks(
+                                serviceController
+                                    .fetchRescheduledServiceRequests(
+                                        addedRoute, regionId);
+                                await salesManProvider
+                                    .fetchAssignedPendingTasks(
                                   regionId,
                                   addedRoute,
                                   fromWhere,
                                   addedById,
                                   status: "Rescheduled",
                                 );
+                                if (fromWhere == "SE") {
+                                  print("reevvvvvvvvvvvvvvvvvvvvvvvvvvvv");
+
+                                  await salesExecutiveProvider
+                                      .fetchDeliveriesCount(
+                                    regionId,
+                                    'RESCHEDULED',
+                                  );
+                                }
                               } else if (selectedCategory == "Completed") {
                                 print("sdfffffffffffffffffffffffff");
+                                print(selectedCategory);
 
                                 await serviceController
                                     .fetchApprovedServiceRequests(
@@ -193,7 +205,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
       String category, userId, userName, userPhone, BuildContext context) {
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
-    final isWeb=width>600;
+    final isWeb = width > 600;
     SalesExecutiveProvider salesExe =
         Provider.of<SalesExecutiveProvider>(context, listen: false);
     SalesManProvider salesmanPro =
@@ -213,16 +225,60 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
           // }
           return Column(
             children: [
+              Consumer<SalesManProvider>(builder: (context2, salesManPro, _) {
+                return GestureDetector(
+                  onTap: () {
+                    salesManPro.selectTaskFilterDate(
+                      context: context,
+                      regionId: regionId,
+                      routeNumber: addedRoute,
+                      fromWhere: fromWhere,
+                      userId: addedById,
+                      status: category,
+                    );
+                  },
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      width: width / 2.6,
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      margin: const EdgeInsets.symmetric(horizontal: 15),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          Text_Widget(
+                            text: salesManPro.dateController.text.isEmpty
+                                ? DateFormat('E,dd MMM').format(DateTime.now())
+                                : salesManPro.dateController.text,
+                            fontSize: 14,
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(
+                            Icons.calendar_month,
+                            color: grey5454,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }),
+              sizedBoxHT10,
               if (fromWhere == "SE")
                 InkWell(
                   onTap: () async {
-                    // final prefs = await SharedPreferences.getInstance();
-                    // List<String> routeList =
-                    //     prefs.getStringList('routeString') ?? [];
-                    await salesExe.setCancelledDeliveryFromDate(DateTime.now());
-                    await salesExe.setCancelledDeliveryToDate(DateTime.now());
-                    // salesExe.fetchCancelledDeliveries(
-                    //     regionId, routeList, "PENDING");
+                    final prefs = await SharedPreferences.getInstance();
+                    List<String> routeList =
+                        prefs.getStringList('routeString') ?? [];
+                    await salesExe.initializeCancelledDeliveriesScreen(
+                      regionId: regionId,
+                      routeList: routeList,
+                      status: category == "Pending" ? "PENDING" : "RESCHEDULED",
+                    );
                     callNext(const CancelledDeliveriesScreen(), context);
                   },
                   child: Container(
@@ -247,13 +303,17 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.start,
                             children: [
-                              Text(
-                                "${salesExe.cancelledDeliveriesCount}",
-                                style: GoogleFonts.inter(
-                                  fontSize: 18,
-                                  color: red3B30,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                              Consumer<SalesExecutiveProvider>(
+                                builder: (context, salesExPro, _) {
+                                  return Text(
+                                    "${salesExPro.cancelledDeliveriesCount}",
+                                    style: GoogleFonts.inter(
+                                      fontSize: 18,
+                                      color: red3B30,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  );
+                                },
                               ),
                               Text(
                                 "Cancelled deliveries ",
@@ -292,7 +352,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        Image.asset('assets/icons/shiftLocation.png', scale: isWeb?2:3),
+                        Image.asset('assets/icons/shiftLocation.png',
+                            scale: isWeb ? 2 : 3),
                         sizedBoxWT8,
                         Expanded(
                           child: Column(
@@ -302,7 +363,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                               Text(
                                 "Location Shifted Customers",
                                 style: GoogleFonts.inter(
-                                  fontSize: isWeb?16:14,
+                                  fontSize: isWeb ? 16 : 14,
                                   color: black5454,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -310,10 +371,10 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                             ],
                           ),
                         ),
-                         Icon(
+                        Icon(
                           Icons.chevron_right,
                           color: Colors.black,
-                          size: isWeb?28:25,
+                          size: isWeb ? 28 : 25,
                         ),
                       ],
                     ),
@@ -376,15 +437,92 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                 onTap: () async {
                                   if (myTicketModelSm.acknowledgmentStatus !=
                                       'ACCEPTED') {
-                                    ScaffoldMessenger.of(context)
-                                        .showSnackBar(const SnackBar(
-                                      content:
-                                          Text("Please Accept the task first"),
-                                    ));
+                                    if (myTicketModelSm.callType ==
+                                        "SHIFT_LOCATION") {
+                                      var taskData =
+                                          CustomerCareTaskClass.fromJson(
+                                              myTicketModelSm.toMap());
+                                      callNext(
+                                          EditShiftLocationScreen(
+                                              taskData: taskData),
+                                          context);
+                                    } else {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(const SnackBar(
+                                        content: Text(
+                                            "Please Accept the task first"),
+                                      ));
+                                    }
                                     return;
                                   }
                                   switch (myTicketModelSm.callType) {
                                     // case "NEW_CONNECTION"||"NEW CUSTOMER":
+                                    case "EXISTING CUSTOMER":
+                                    case "EXISTING_CUSTOMER":
+                                      SalesExecutiveProvider provider =
+                                          Provider.of<SalesExecutiveProvider>(
+                                              context,
+                                              listen: false);
+                                      MainProvider mainPro =
+                                          Provider.of<MainProvider>(context,
+                                              listen: false);
+                                      provider.clearPickUpControllers();
+                                      mainPro.toggleDismiss();
+                                      showDialog(
+                                        context: context,
+                                        barrierDismissible: false,
+                                        builder: (BuildContext context) {
+                                          return Center(
+                                              child: Image.asset(
+                                                  'assets/loading.gif',
+                                                  scale: 5));
+                                        },
+                                      );
+                                      salesmanPro
+                                          .getCustomerDetails(
+                                              myTicketModelSm.customerId)
+                                          .then((customerDetailsModel) {
+                                        print("this two calledddddd");
+
+                                        Navigator.pop(context);
+                                        if (customerDetailsModel != null) {
+                                          final updatedCustomerData = _updateCustomerDetailsWithTicket(
+                                               customerDetailsModel,
+                                               myTicketModelSm);
+
+                                          provider
+                                              .setFollowupNotRequired(false);
+                                          provider.fetchFocRequestStatus(
+                                              updatedCustomerData.customerId);
+                                          provider
+                                              .fetchCouponRegionWise(region);
+                                          provider
+                                              .fetchPetBottlesAndAccessories(
+                                                  region);
+                                          callNext(
+                                              EnquiryCustomerDetailsScreen(
+                                                callType:
+                                                    myTicketModelSm.callType,
+                                                customerData:
+                                                    updatedCustomerData,
+                                                userId: addedById,
+                                                userName: addedbyName,
+                                                userPhone: addedbyPhone,
+                                                region: region,
+                                                regionId: regionId,
+                                                fromWhere: 'UPDATE',
+                                                fromTasks: 'YES',
+                                                taskId: myTicketModelSm.docId,
+                                              ),
+                                              context);
+                                        } else {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(const SnackBar(
+                                                  content: Text(
+                                                      'Customer details not found')));
+                                        }
+                                      });
+                                      break;
                                     case "NEW CUSTOMER":
                                       SalesExecutiveProvider provider =
                                           Provider.of<SalesExecutiveProvider>(
@@ -399,12 +537,17 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           .getCustomerDetailsFromEnquiries(
                                               myTicketModelSm.docId)
                                           .then((customerDetailsModel) {
+                                        Navigator.pop(context);
                                         if (customerDetailsModel != null) {
+                                          print("this one calledddddd");
+                                          final updatedCustomerData = _updateCustomerDetailsWithTicket(
+                                              customerDetailsModel,
+                                              myTicketModelSm);
                                           provider
                                               .setFollowupNotRequired(false);
                                           // if(myTicketModelSm.customerCategory=="Watchman"){
                                           provider.fetchFocRequestStatus(
-                                              customerDetailsModel.customerId);
+                                              updatedCustomerData.customerId);
                                           // }
                                           provider
                                               .fetchCouponRegionWise(region);
@@ -417,7 +560,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                 callType:
                                                     myTicketModelSm.callType,
                                                 customerData:
-                                                    customerDetailsModel,
+                                                    updatedCustomerData,
                                                 userId: addedById,
                                                 userName: addedbyName,
                                                 userPhone: addedbyPhone,
@@ -425,7 +568,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                 regionId: regionId,
                                                 fromWhere: 'UPDATE',
                                                 fromTasks: 'YES',
-                                                taskId: taskId,
+                                                taskId: myTicketModelSm.docId,
                                               ),
                                               context);
                                         } else {
@@ -444,6 +587,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       MainProvider mainPro =
                                           Provider.of<MainProvider>(context,
                                               listen: false);
+                                      showLoaderDialog(context);
                                       provider.clearAddEnquiryControllers();
                                       provider.fetchSuppliers();
                                       provider.fetchPetBottlesAndAccessories(
@@ -469,12 +613,16 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           .getCustomerDetailsFromEnquiries(
                                               myTicketModelSm.docId)
                                           .then((customerDetailsModel) {
+                                        Navigator.pop(context);
                                         if (customerDetailsModel != null) {
+                                          final updatedCustomerData = _updateCustomerDetailsWithTicket(
+                                              customerDetailsModel,
+                                              myTicketModelSm);
                                           provider.setCustomerWaterPrice(
-                                              customerDetailsModel
+                                              updatedCustomerData
                                                   .customerPrice);
                                           provider.initializeControllers(
-                                              customerDetailsModel);
+                                              updatedCustomerData);
 
                                           callNext(
                                             EnquiryButtonTabScreen(
@@ -483,15 +631,18 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               userId: addedById,
                                               userName: addedbyName,
                                               userPhone: addedbyPhone,
+                                              customerPhone:
+                                                  updatedCustomerData
+                                                      .customerPhone,
                                               region: region,
                                               regionId: regionId,
                                               fromWhere: 'EDIT',
-                                              enquiryId: customerDetailsModel
+                                              enquiryId: updatedCustomerData
                                                   .enquiryId,
                                               userJobRole: jobRole,
-                                              taskId: taskId,
+                                              taskId: myTicketModelSm.docId,
                                               isFromTask: true,
-                                              customerId: customerDetailsModel
+                                              customerId: updatedCustomerData
                                                   .customerId,
                                               logId: 'ENQUIRY',
                                               isFromCustReq: true,
@@ -504,6 +655,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                   content: Text(
                                                       'Customer details not found')));
                                         }
+                                      }).catchError((e) {
+                                        Navigator.pop(context);
+                                        print("Error: $e");
                                       });
                                       break;
                                     case "NEW_CONNECTION":
@@ -512,6 +666,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               context,
                                               listen: false);
 
+                                      showLoaderDialog(context);
                                       provider.clearCalenderController();
                                       provider.setHomeRouteForEnquiryRoute();
                                       provider.clearAddEnquiryControllers();
@@ -541,9 +696,13 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           .getCustomerDetailsFromCustomers(
                                               myTicketModelSm.docId)
                                           .then((customerDetailsModel) {
+                                        Navigator.pop(context);
                                         if (customerDetailsModel != null) {
+                                           final updatedCustomerData = _updateCustomerDetailsWithTicket(
+                                               customerDetailsModel,
+                                               myTicketModelSm);
                                           provider.initializeControllers(
-                                              customerDetailsModel);
+                                              updatedCustomerData);
 
                                           callNext(
                                             EnquiryButtonTabScreen(
@@ -552,16 +711,19 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               userId: userId,
                                               userName: userName,
                                               userPhone: userPhone,
+                                              customerPhone:
+                                                  updatedCustomerData
+                                                      .customerPhone,
                                               region: region,
                                               regionId: regionId,
                                               fromWhere: 'NEW_CONNECTION',
-                                              enquiryId: customerDetailsModel
+                                              enquiryId: updatedCustomerData
                                                   .customerId,
                                               userJobRole: 'Sales Executive',
-                                              taskId: taskId,
+                                              taskId: myTicketModelSm.docId,
                                               isFromTask: true,
                                               isFromCustReq: false,
-                                              customerId: customerDetailsModel
+                                              customerId: updatedCustomerData
                                                   .customerId,
                                               logId: myTicketModelSm.docId,
                                             ),
@@ -573,9 +735,28 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                   content: Text(
                                                       'Customer details not found')));
                                         }
+                                      }).catchError((e) {
+                                        Navigator.pop(context);
+                                        print("Error: $e");
                                       });
                                       break;
                                     case "SHIFT_LOCATION":
+                                      if (myTicketModelSm.shiftedRoute ==
+                                              null ||
+                                          myTicketModelSm.shiftedRoute!
+                                              .trim()
+                                              .isEmpty) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                                "Shifted route is empty. Cannot proceed."),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                        break;
+                                      }
+
                                       var customerDetailsModel =
                                           await salesmanPro.getCustomerDetails(
                                               myTicketModelSm.customerId);
@@ -595,6 +776,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                         salesmanPro.notifyAgreementPdf(false);
                                         salesExPro.clearQrControllers();
                                         salesExPro.clearCouponQRVariables();
+                                        // await salesmanPro.fetchAndApplyApprovedPetBottlePrices(customerDetailsModel.customerId);
                                         salesmanPro.showOtherProducts(
                                             customerDetailsModel);
                                         salesmanPro.salesDetailsGrandTotalSum(
@@ -667,14 +849,21 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
 
                                       break;
 
-                                    // case "Replacement":
-                                    //   provider.weeklyAverageConsumption(myTicketModelSm.customerId);
-                                    //   provider.setInitialCount(myTicketModelSm.bottleCount!.toInt());
-                                    //   callNext(SalesDetailsContainer_Widget_forReplacement(customerData: myTicketModelSm,), context);
-                                    //   break;
                                     case "Replacement":
                                       if (myTicketModelSm.callTypeStatus ==
                                           "APPROVED") {
+                                        final freshTicket =
+                                            await sPro.fetchSingleTicket(
+                                                myTicketModelSm.docId);
+                                        if (freshTicket == null) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            const SnackBar(
+                                                content: Text(
+                                                    "Failed to load ticket data")),
+                                          );
+                                          return;
+                                        }
                                         provider.weeklyAverageConsumption(
                                             myTicketModelSm.customerId);
                                         provider.setInitialCount(myTicketModelSm
@@ -682,7 +871,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                             .toInt());
                                         callNext(
                                           SalesDetailsContainer_Widget_forReplacement(
-                                            customerData: myTicketModelSm,
+                                            customerData: freshTicket,
                                           ),
                                           context,
                                         );
@@ -699,6 +888,18 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     case "Quality":
                                       if (myTicketModelSm.callTypeStatus ==
                                           "APPROVED") {
+                                        final freshTicket =
+                                            await sPro.fetchSingleTicket(
+                                                myTicketModelSm.docId);
+                                        if (freshTicket == null) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            const SnackBar(
+                                                content: Text(
+                                                    "Failed to load ticket data")),
+                                          );
+                                          return;
+                                        }
                                         provider.weeklyAverageConsumption(
                                             myTicketModelSm.customerId);
                                         provider.setInitialCount(myTicketModelSm
@@ -706,7 +907,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                             .toInt());
                                         callNext(
                                           SalesDetailsContainer_Widget_forReplacement(
-                                            customerData: myTicketModelSm,
+                                            customerData: freshTicket,
                                           ),
                                           context,
                                         );
@@ -1244,12 +1445,68 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               ),
                                             ),
                                             const SizedBox(width: 10),
+                                            // Expanded(
+                                            //   child: ElevatedButton(
+                                            //     onPressed: () {
+                                            //       showDialog(
+                                            //         context: context,
+                                            //         builder: (context) =>
+                                            //             AlertDialog(
+                                            //           title: const Text(
+                                            //               "Accept Task"),
+                                            //           content: const Text(
+                                            //               "Are you sure you want to accept this task?"),
+                                            //           actions: [
+                                            //             TextButton(
+                                            //               onPressed: () =>
+                                            //                   Navigator.pop(
+                                            //                       context),
+                                            //               child: const Text(
+                                            //                   "Cancel"),
+                                            //             ),
+                                            //             TextButton(
+                                            //               onPressed: () {
+                                            //                 Navigator.pop(
+                                            //                     context);
+                                            //                 sPro.updateTicketAcknowledgmentStatus(
+                                            //                     myTicketModelSm
+                                            //                         .docId,
+                                            //                     'ACCEPTED',
+                                            //                     context);
+                                            //               },
+                                            //               child: const Text(
+                                            //                   "Accept",
+                                            //                   style: TextStyle(
+                                            //                       color: Colors
+                                            //                           .green)),
+                                            //             ),
+                                            //           ],
+                                            //         ),
+                                            //       );
+                                            //     },
+                                            //     style: ElevatedButton.styleFrom(
+                                            //       backgroundColor: Colors.green,
+                                            //       shape: RoundedRectangleBorder(
+                                            //         borderRadius:
+                                            //             BorderRadius.circular(
+                                            //                 10),
+                                            //       ),
+                                            //     ),
+                                            //     child: const Text("Accept",
+                                            //         style: TextStyle(
+                                            //             color: Colors.white)),
+                                            //   ),
+                                            // ),
+                                            const SizedBox(width: 10),
+                                            const SizedBox(width: 10),
                                             Expanded(
                                               child: ElevatedButton(
                                                 onPressed: () {
+                                                  final pageContext =
+                                                      context; // ✅ page context store
                                                   showDialog(
-                                                    context: context,
-                                                    builder: (context) =>
+                                                    context: pageContext,
+                                                    builder: (dialogContext) =>
                                                         AlertDialog(
                                                       title: const Text(
                                                           "Accept Task"),
@@ -1259,19 +1516,38 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                         TextButton(
                                                           onPressed: () =>
                                                               Navigator.pop(
-                                                                  context),
+                                                                  dialogContext),
                                                           child: const Text(
                                                               "Cancel"),
                                                         ),
                                                         TextButton(
-                                                          onPressed: () {
+                                                          onPressed: () async {
                                                             Navigator.pop(
-                                                                context);
-                                                            sPro.updateTicketAcknowledgmentStatus(
-                                                                myTicketModelSm
-                                                                    .docId,
-                                                                'ACCEPTED',
-                                                                context);
+                                                                dialogContext); // alert close
+                                                            showDialog(
+                                                              context:
+                                                                  pageContext, // ✅ page context
+                                                              barrierDismissible:
+                                                                  false,
+                                                              builder: (_) =>
+                                                                  Center(
+                                                                child: Image.asset(
+                                                                    'assets/loading.gif',
+                                                                    scale: 4.5),
+                                                              ),
+                                                            );
+                                                            try {
+                                                              await sPro.updateTicketAcknowledgmentStatus(
+                                                                  myTicketModelSm
+                                                                      .docId,
+                                                                  'ACCEPTED',
+                                                                  pageContext);
+                                                            } finally {
+                                                              if (pageContext
+                                                                  .mounted)
+                                                                Navigator.pop(
+                                                                    pageContext); // ✅ loader close
+                                                            }
                                                           },
                                                           child: const Text(
                                                               "Accept",
@@ -1299,9 +1575,11 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           ],
                                         ),
                                       ),
-                                    if (servicePro.selectedCategory == "Pending")
+                                    if (servicePro.selectedCategory ==
+                                        "Pending")
                                       Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 8),
                                         child: SizedBox(
                                           width: double.infinity,
                                           child: ElevatedButton(
@@ -1319,11 +1597,13 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                             style: ElevatedButton.styleFrom(
                                               backgroundColor: Colors.blue,
                                               shape: RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(10),
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
                                               ),
                                             ),
                                             child: const Text("Reschedule Task",
-                                                style: TextStyle(color: Colors.white)),
+                                                style: TextStyle(
+                                                    color: Colors.white)),
                                           ),
                                         ),
                                       ),
@@ -1353,14 +1633,61 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
       case "Completed":
         return Column(
           children: [
+            Consumer<SalesManProvider>(builder: (context2, salesManPro, _) {
+              return GestureDetector(
+                onTap: () {
+                  salesManPro.selectTaskFilterDate(
+                    context: context,
+                    regionId: regionId,
+                    routeNumber: addedRoute,
+                    fromWhere: fromWhere,
+                    userId: addedById,
+                    status: 'Completed',
+                  );
+                },
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    width: width / 2.6,
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    margin: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        Text_Widget(
+                          text: salesManPro.dateController.text.isEmpty
+                              ? DateFormat('E,dd MMM').format(DateTime.now())
+                              : salesManPro.dateController.text,
+                          fontSize: 14,
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(
+                          Icons.calendar_month,
+                          color: grey5454,
+                          size: 24,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }),
+            sizedBoxHT10,
             if (fromWhere == "SE")
               InkWell(
                 onTap: () async {
                   final prefs = await SharedPreferences.getInstance();
                   List<String> routeList =
                       prefs.getStringList('routeString') ?? [];
-                  salesExe.fetchCancelledDeliveries(
-                      regionId, routeList, "COMPLETED");
+                  await salesExe.initializeCancelledDeliveriesScreen(
+                    regionId: regionId,
+                    routeList: routeList,
+                    status: "COMPLETED",
+                  );
                   callNext(const CancelledDeliveriesScreen(), context);
                 },
                 child: Container(
@@ -1385,13 +1712,17 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                            Text(
-                              "${salesExe.cancelledDeliveriesCount}",
-                              style: GoogleFonts.inter(
-                                fontSize: 18,
-                                color: red3B30,
-                                fontWeight: FontWeight.w600,
-                              ),
+                            Consumer<SalesExecutiveProvider>(
+                              builder: (context, salesExPro, _) {
+                                return Text(
+                                  "${salesExPro.cancelledDeliveriesCount}",
+                                  style: GoogleFonts.inter(
+                                    fontSize: 18,
+                                    color: red3B30,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                );
+                              },
                             ),
                             Text(
                               "Cancelled deliveries ",
@@ -1460,7 +1791,10 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                             return InkWell(
                               onTap: () async {
                                 switch (myTicketModelSm.callType) {
-                                  case "NEW_CONNECTION" || "NEW CUSTOMER":
+                                  case "NEW_CONNECTION" ||
+                                        "NEW CUSTOMER" ||
+                                        "EXISTING CUSTOMER" ||
+                                        "EXISTING_CUSTOMER":
                                     break;
                                   case "SHIFT_LOCATION":
                                     break;
@@ -2256,6 +2590,7 @@ class TicketCard extends StatelessWidget {
               if (ticket.callType == "SHIFT_LOCATION" && isPending)
                 InkWell(
                   onTap: () {
+                    print("fsdfdsfsdfsdfsdfsdf");
                     var taskData =
                         CustomerCareTaskClass.fromJson(ticket.toMap());
                     callNext(
@@ -2508,9 +2843,11 @@ class TicketCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      if (ticket.calledStatus == "Rescheduled" && ticket.rescheduledDate != null)
+                      if (ticket.calledStatus == "Rescheduled" &&
+                          ticket.rescheduledDate != null)
                         Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 4, horizontal: 4),
                           child: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
@@ -2523,7 +2860,8 @@ class TicketCard extends StatelessWidget {
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(Icons.event_repeat, color: Colors.orange, size: 16),
+                                    const Icon(Icons.event_repeat,
+                                        color: Colors.orange, size: 16),
                                     const SizedBox(width: 6),
                                     Text(
                                       "Rescheduled: ${DateFormat('dd-MM-yyyy').format(ticket.rescheduledDate!)}",
@@ -2535,9 +2873,11 @@ class TicketCard extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                if (ticket.rescheduledRemark != null && ticket.rescheduledRemark!.isNotEmpty)
+                                if (ticket.rescheduledRemark != null &&
+                                    ticket.rescheduledRemark!.isNotEmpty)
                                   Padding(
-                                    padding: const EdgeInsets.only(top: 4, left: 22),
+                                    padding:
+                                        const EdgeInsets.only(top: 4, left: 22),
                                     child: Text(
                                       "Remark: ${ticket.rescheduledRemark}",
                                       style: TextStyle(
@@ -2779,6 +3119,15 @@ class TicketCard extends StatelessWidget {
         return _buildRowWithIcon(
           icon: Image.asset('assets/icons/newCustomerBlkColor.png', scale: 3),
           text: "New Enquiry",
+          fontSize: font15,
+          color: Colors.black87,
+          fontWeight: wt500,
+        );
+      case "EXISTING CUSTOMER":
+      case "EXISTING_CUSTOMER":
+        return _buildRowWithIcon(
+          icon: Image.asset('assets/icons/newCustomerBlkColor.png', scale: 3),
+          text: "Existing Customer",
           fontSize: font15,
           color: Colors.black87,
           fontWeight: wt500,
@@ -3258,15 +3607,16 @@ void showOtherCallCompletedDialog(BuildContext context, String taskId) {
 }
 
 void showRescheduleDialog(
-    BuildContext context, 
-    String taskId, 
-    SalesManProvider sPro, 
-    String regionId, 
-    String addedRoute, 
-    String fromWhere, 
-    String addedById, 
+    BuildContext context,
+    String taskId,
+    SalesManProvider sPro,
+    String regionId,
+    String addedRoute,
+    String fromWhere,
+    String addedById,
     String category) {
-  final serviceController = Provider.of<Servicerequestcontrollers>(context, listen: false);
+  final serviceController =
+      Provider.of<Servicerequestcontrollers>(context, listen: false);
   DateTime selectedDate = DateTime.now();
   final TextEditingController remarkController = TextEditingController();
 
@@ -3276,7 +3626,8 @@ void showRescheduleDialog(
       return StatefulBuilder(
         builder: (context, setState) {
           return Dialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             child: Padding(
               padding: const EdgeInsets.all(24.0),
               child: Column(
@@ -3324,7 +3675,8 @@ void showRescheduleDialog(
                       }
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
                       decoration: BoxDecoration(
                         color: const Color(0xFFEFF4FF),
                         borderRadius: BorderRadius.circular(8),
@@ -3332,7 +3684,8 @@ void showRescheduleDialog(
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.calendar_today_outlined, color: Color(0xFF0061A4), size: 20),
+                          const Icon(Icons.calendar_today_outlined,
+                              color: Color(0xFF0061A4), size: 20),
                           const SizedBox(width: 12),
                           Text(
                             "Select Date: ${DateFormat('dd-MM-yyyy').format(selectedDate)}",
@@ -3399,18 +3752,20 @@ void showRescheduleDialog(
                               final navigator = Navigator.of(context);
 
                               try {
-                                await sPro.rescheduleTicketTask(
-                                    taskId, selectedDate, remarkController.text);
-                                
+                                await sPro.rescheduleTicketTask(taskId,
+                                    selectedDate, remarkController.text);
+
                                 // Refresh both lists using the passed parameters
                                 await sPro.fetchAssignedPendingTasks(
-                                    regionId, addedRoute, fromWhere, addedById, 
+                                    regionId, addedRoute, fromWhere, addedById,
                                     status: category);
-                                await serviceController.fetchPendingServiceRequests(
-                                    addedRoute, regionId);
+                                await serviceController
+                                    .fetchPendingServiceRequests(
+                                        addedRoute, regionId);
                                 if (category == "Rescheduled") {
-                                  await serviceController.fetchRescheduledServiceRequests(
-                                      addedRoute, regionId);
+                                  await serviceController
+                                      .fetchRescheduledServiceRequests(
+                                          addedRoute, regionId);
                                 }
 
                                 navigator.pop();
@@ -3431,13 +3786,15 @@ void showRescheduleDialog(
                               }
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text("Please enter a remark")),
+                                const SnackBar(
+                                    content: Text("Please enter a remark")),
                               );
                             }
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF0061A4),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8)),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             elevation: 0,
                           ),
@@ -3460,5 +3817,75 @@ void showRescheduleDialog(
         },
       );
     },
+  );
+}
+
+void showLoaderDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (BuildContext context) {
+      return Center(
+        child: Image.asset(
+          'assets/loading.gif',
+          height: 300,
+          width: 300,
+        ),
+      );
+    },
+  );
+}
+
+CustomerDetailsModel _updateCustomerDetailsWithTicket(
+    CustomerDetailsModel customerDetailsModel, TicketModelSm myTicketModelSm) {
+  return customerDetailsModel.copyWith(
+    name: myTicketModelSm.customerName.isNotEmpty
+        ? myTicketModelSm.customerName
+        : null,
+    phone: myTicketModelSm.customerPhone.isNotEmpty
+        ? myTicketModelSm.customerPhone
+        : null,
+    route: myTicketModelSm.routeNumber.isNotEmpty
+        ? myTicketModelSm.routeNumber
+        : null,
+    buildingName: myTicketModelSm.buildingName.isNotEmpty
+        ? myTicketModelSm.buildingName
+        : null,
+    buildingNumber: myTicketModelSm.buildingNumber.isNotEmpty
+        ? myTicketModelSm.buildingNumber
+        : null,
+    floor: myTicketModelSm.floor.isNotEmpty ? myTicketModelSm.floor : null,
+    roomNumber: myTicketModelSm.roomNumber.isNotEmpty
+        ? myTicketModelSm.roomNumber
+        : null,
+    customerPrice: myTicketModelSm.customerPrice > 0
+        ? myTicketModelSm.customerPrice
+        : null,
+    buildingLocation: myTicketModelSm.buildingLocation?.isNotEmpty == true
+        ? myTicketModelSm.buildingLocation
+        : null,
+    location:
+        myTicketModelSm.location.isNotEmpty ? myTicketModelSm.location : null,
+    mainRoad:
+        myTicketModelSm.mainRoad.isNotEmpty ? myTicketModelSm.mainRoad : null,
+    streetName: myTicketModelSm.streetName.isNotEmpty
+        ? myTicketModelSm.streetName
+        : null,
+    whatsappNumber: myTicketModelSm.customerWhatsapp?.isNotEmpty == true
+        ? myTicketModelSm.customerWhatsapp
+        : null,
+    email: myTicketModelSm.emailId?.isNotEmpty == true
+        ? myTicketModelSm.emailId
+        : null,
+    remarks: myTicketModelSm.remarks?.isNotEmpty == true
+        ? myTicketModelSm.remarks
+        : null,
+    latitude: myTicketModelSm.latitude != null && myTicketModelSm.latitude! > 0
+        ? myTicketModelSm.latitude
+        : null,
+    longitude:
+        myTicketModelSm.longitude != null && myTicketModelSm.longitude! > 0
+            ? myTicketModelSm.longitude
+            : null,
   );
 }

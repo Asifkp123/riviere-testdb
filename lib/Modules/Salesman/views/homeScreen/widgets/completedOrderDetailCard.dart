@@ -123,10 +123,20 @@ class CompletedOrderDetailCard extends StatelessWidget {
                         )
                       ],
                     ),
+                    customerData.isPetBottleCustomer == 'YES'? Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,),
+                    ):SizedBox(),
                     Expanded(
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
+                          if (customerData.isNewCustomerEnquiry == "FALSE")
+                            const Icon(
+                              Icons.circle,
+                              size: 13.5,
+                              color: greenCF08,
+                            ),
                           if (customerData.dndStatus == "YES")
                             const Icon(
                               Icons.remove_circle,
@@ -153,7 +163,10 @@ class CompletedOrderDetailCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                CustomerCardWidget(items:EnquiryModel.fromSalesManPhoneOrder(customerData),),
+                CustomerCardWidget(
+                  items: EnquiryModel.fromSalesManPhoneOrder(customerData),
+                  fromPhoneOrder: true,
+                ),
                 Align(
                     alignment: Alignment.topLeft,
                     child: customerData.customerMessage != ''

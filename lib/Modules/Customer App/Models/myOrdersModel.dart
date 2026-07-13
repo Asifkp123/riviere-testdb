@@ -144,6 +144,7 @@ class BillProductModel {
   final double price;
   final int quantity;
   final double productVatAmountTotal;
+  final int? piecesCount;
 
   BillProductModel({
     required this.name,
@@ -153,6 +154,7 @@ class BillProductModel {
     required this.price,
     required this.quantity,
     required this.productVatAmountTotal,
+    this.piecesCount,
   });
 
   factory BillProductModel.fromMap(Map<String, dynamic> map) {
@@ -164,6 +166,7 @@ class BillProductModel {
       price: (map['PRICE'] ?? 0).toDouble(),
       quantity: (map['QUANTITY'] ?? 0).toInt(),
       productVatAmountTotal: (map['PRODUCT_VAT_AMOUNT_TOTAL'] ?? 0).toDouble(),
+      piecesCount: map['PIECES_COUNT'] != null ? (map['PIECES_COUNT'] as num).toInt() : null,
     );
   }
 }
@@ -215,9 +218,7 @@ class BillModel {
       totalSalesAmount: (map['TOTAL_SALES_AMOUNT'] ?? 0).toDouble(),
       paymentType: List<String>.from(map['PAYMENT_TYPE'] ?? []),
       products: productsList,
-      addedByDate: map['ADDED_BY_DATE'] != null
-          ? (map['ADDED_BY_DATE'] as Timestamp).toDate()
-          : null,
+      addedByDate: _parseBillDate(map['ADDED_BY_DATE']),
       filledFiveGallonBottle: (map['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt(),
       fiveGallonBottleVatAmountTotal:
       (map['FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL'] ?? 0).toDouble(),
@@ -225,5 +226,15 @@ class BillModel {
       (map['TOTAL_FIVE_GALLON_BOTTLE_PRICE'] ?? 0).toDouble(),
       returnBottles: (map['RETURN_BOTTLES'] ?? 0).toInt(),
     );
+  }
+
+  static DateTime? _parseBillDate(dynamic value) {
+    if (value == null) return null;
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    if (value is String && value.trim().isNotEmpty && value != 'null') {
+      return DateTime.tryParse(value);
+    }
+    return null;
   }
 }

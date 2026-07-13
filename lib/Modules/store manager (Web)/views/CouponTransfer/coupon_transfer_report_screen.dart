@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 import '../../Controllers/store_manager_web_controller.dart';
 import '../../modal/couponModel.dart';
@@ -77,18 +78,26 @@ class CouponTransferReportScreen extends StatelessWidget {
 
   Widget _buildExportActions(StoreManagerWebProvider provider,      BuildContext context
       ) {
-    final String formattedDate = DateFormat("dd-MM-yyyy")
-        .format(provider.selectedReportDate ?? DateTime.now());
+    print("clicking here");
+    final String formattedDate;
+    if (provider.reportStartDate != null && provider.reportEndDate != null) {
+      formattedDate = "${DateFormat("dd-MM-yyyy").format(provider.reportStartDate!)} to ${DateFormat("dd-MM-yyyy").format(provider.reportEndDate!)}";
+    } else {
+      formattedDate = DateFormat("dd-MM-yyyy").format(DateTime.now());
+    }
+    final bool isGeneratingExport = provider.isGeneratingExport;
     return Row(
       children: [
         _ActionButton(
           iconPath: "assets/images/vscode-icons_file-type-pdf2.png",
-          onTap: () => provider.generateCouponDistributionPDF(regionId, formattedDate,),
+          isLoading: provider.isGeneratingPdf,
+          onTap: isGeneratingExport ? () {} : () => provider.generateCouponDistributionPDF(regionId, formattedDate,),
         ),
         const SizedBox(width: 15),
         _ActionButton(
           iconPath: "assets/images/vscode-icons_file-type-excel.png",
-          onTap: () => provider.generateCouponDistributionExcel(regionId, formattedDate),
+          isLoading: provider.isGeneratingExcel,
+          onTap: isGeneratingExport ? () {} : () => provider.generateCouponDistributionExcel(regionId, formattedDate),
         ),
       ],
     );
@@ -119,20 +128,62 @@ class CouponTransferReportScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _LabelText('Select Date'),
+        const _LabelText('Date Range'),
         const SizedBox(height: 10),
         InkWell(
           onTap: () async {
-            DateTime? pickedDate = await showDatePicker(
+            PickerDateRange? pickedRange;
+
+            await showDialog(
+              barrierDismissible: false,
               context: context,
-              initialDate: provider.selectedReportDate ?? DateTime.now(),
-              firstDate: DateTime(2020),
-              lastDate: DateTime.now(),
+              builder: (dialogContext) {
+                return StatefulBuilder(
+                  builder: (context, setDialogState) {
+                    return AlertDialog(
+                      title: Text("Select Date Range", style: GoogleFonts.poppins()),
+                      content: SizedBox(
+                        width: 300,
+                        height: 350,
+                        child: SfDateRangePicker(
+                          selectionMode: DateRangePickerSelectionMode.range,
+                          initialSelectedRange: provider.reportStartDate != null && provider.reportEndDate != null
+                              ? PickerDateRange(provider.reportStartDate!, provider.reportEndDate!)
+                              : null,
+                          minDate: DateTime(2020),
+                          maxDate: DateTime.now(),
+                          onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                            setDialogState(() {
+                              pickedRange = args.value;
+                            });
+                          },
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogContext),
+                          child: Text("Cancel", style: GoogleFonts.poppins()),
+                        ),
+                        ElevatedButton(
+                          onPressed: (pickedRange != null && pickedRange!.startDate != null)
+                              ? () async {
+                            final selectedStart = pickedRange!.startDate!;
+                            final selectedEnd = pickedRange!.endDate ?? selectedStart;
+
+                            Navigator.pop(dialogContext);
+
+                            provider.selectReportDateRange(selectedStart, selectedEnd);
+                            await provider.fetchCouponTransferReport(regionId);
+                          }
+                              : null,
+                          child: Text("OK", style: GoogleFonts.poppins()),
+                        ),
+                      ],
+                    );
+                  },
+                );
+              },
             );
-            if (pickedDate != null) {
-              provider.selectReportDate(pickedDate);
-              await provider.fetchCouponTransferReport(regionId);
-            }
           },
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
@@ -141,10 +192,9 @@ class CouponTransferReportScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  provider.selectedReportDate != null
-                      ? DateFormat('dd MMM yyyy')
-                          .format(provider.selectedReportDate!)
-                      : 'Select Date',
+                  provider.reportStartDate != null
+                      ? "${DateFormat('dd/MM/yyyy').format(provider.reportStartDate!)}-${provider.reportEndDate == null ? "End date" : DateFormat('dd/MM/yyyy').format(provider.reportEndDate!)}"
+                      : 'Select Date Range',
                   style: GoogleFonts.poppins(fontSize: 13),
                 ),
                 const Icon(Icons.calendar_today, color: blue3F9D, size: 20),
@@ -530,12 +580,17 @@ class _LabelText extends StatelessWidget {
 class _ActionButton extends StatelessWidget {
   final String iconPath;
   final VoidCallback onTap;
-  const _ActionButton({required this.iconPath, required this.onTap});
+  final bool isLoading;
+  const _ActionButton({
+    required this.iconPath,
+    required this.onTap,
+    this.isLoading = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: onTap,
+      onTap: isLoading ? null : onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: 4),
         width: 44,
@@ -550,7 +605,15 @@ class _ActionButton extends StatelessWidget {
                 offset: const Offset(0, 2))
           ],
         ),
-        child: Center(child: Image.asset(iconPath, scale: 4)),
+        child: Center(
+          child: isLoading
+              ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Image.asset(iconPath, scale: 4),
+        ),
       ),
     );
   }

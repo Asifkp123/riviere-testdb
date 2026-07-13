@@ -13,12 +13,19 @@ import '../../../../Constants/report_section_widgets.dart';
 import '../../../Branch Manager (web)/views/CRM/views/agentScreen/widgets/DropDouwnButtonExapmle.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../models/adminModels.dart';
+import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 
-class AllCustomersScreen extends StatelessWidget {
-  AllCustomersScreen({super.key});
+class AllCustomersScreen extends StatefulWidget {
+  const AllCustomersScreen({super.key});
 
+  @override
+  State<AllCustomersScreen> createState() => _AllCustomersScreenState();
+}
+
+class _AllCustomersScreenState extends State<AllCustomersScreen> {
   List<String> headingsForCustomerConsumption = [
     'SL',
+    'Added Date',
     'Region',
     'Route',
     'Customer Type',
@@ -41,6 +48,35 @@ class AllCustomersScreen extends StatelessWidget {
     // 'Facility Gallon Bottle',
     // 'Facility Hot & Cool Dispenser',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      adminPro.fetchAndAddSalesExecutiveNames();
+      adminPro.fetchAndAddSalesManNames();
+      adminPro.fetchStaffForPhoneOrderFilter();
+      adminPro.fetchInitialCustomersReport(
+        fromPetBottle: adminPro.isPetBottleFilterClicked ? "Yes" : null,
+        fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked ? "All" : null,
+        foc: adminPro.selectedFocForReport,
+        mFoc: adminPro.selectedMFocForReport,
+        statusQuery: adminPro.selectedCustomerStatus,
+        salesExecutiveQuery: adminPro.selectedValueforreport,
+        routeNumber: adminPro.selectedRouteNoForReport,
+        customerTypeQuery: adminPro.selectedCustomerTypeForReport,
+        serviceDayQuery: adminPro.selectedServiceDayForReport,
+        regionQuery: adminPro.selectedRegionForCustomerReport,
+        queryText: adminPro.searchControllerforCustomerReport.text,
+        fromDate: adminPro.fromCustomerReportDate,
+        toDate: adminPro.toCustomerReportDate,
+        dsrBottlesQuery: adminPro.dsrbottlecontroller.text,
+        staffTypeQuery: adminPro.selectedStaffTypeReport,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -107,6 +143,12 @@ class AllCustomersScreen extends StatelessWidget {
               ),
               child: Consumer<AdminProvider>(
                 builder: (context1, adminPro, child) {
+                  if (adminPro.phoneOrderStaffList.isEmpty &&
+                      !adminPro.isStaffLoading) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      adminPro.fetchStaffForPhoneOrderFilter();
+                    });
+                  }
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -130,33 +172,82 @@ class AllCustomersScreen extends StatelessWidget {
                                         hintText:
                                             'Search Name, ID, Building Name',
                                       ),
-                                      CustomFilterButton(
-                                        text: adminPro.fromCustomerReportDate !=
-                                                null
-                                            ? DateFormat('dd/MM/yyyy').format(
-                                                adminPro
-                                                    .fromCustomerReportDate!)
-                                            : "From Date",
-                                        onTap: () => adminPro
-                                            .selectFromDateCustomerReport(
-                                                context),
-                                        trailingIcon: Icons.calendar_month,
-                                        iconColor: const Color(0xff545454),
-                                        width: 140,
-                                      ),
-                                      CustomFilterButton(
-                                        text: adminPro.toCustomerReportDate !=
-                                                null
-                                            ? DateFormat('dd/MM/yyyy').format(
-                                                adminPro.toCustomerReportDate!)
-                                            : "To Date",
-                                        onTap: () =>
-                                            adminPro.selectToDateCustomerReport(
-                                                context),
-                                        trailingIcon: Icons.calendar_month,
-                                        iconColor: const Color(0xff545454),
-                                        width: 130,
-                                      ),
+                                      Consumer<AdminProvider>(
+                                          builder: (context, adPro, _) {
+                                        return GestureDetector(
+                                          onTap: () async {
+                                            adPro
+                                                .selectCustomerReportDateFilter(
+                                                    context);
+                                          },
+                                          child: Container(
+                                            width: 220,
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 12),
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                                  BorderRadius.circular(30),
+                                              border: Border.all(
+                                                  color: Colors.grey),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.grey
+                                                      .withOpacity(0.5),
+                                                  spreadRadius: 1,
+                                                  blurRadius: 2,
+                                                  offset: const Offset(0, 1),
+                                                ),
+                                              ],
+                                              color: Colors.white,
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                Expanded(
+                                                  child: Text(
+                                                    adPro.fromCustomerReportDate !=
+                                                                null &&
+                                                            adPro.toCustomerReportDate !=
+                                                                null
+                                                        ? (DateFormat('dd/MM/yyyy')
+                                                                    .format(adPro
+                                                                        .fromCustomerReportDate!) ==
+                                                                DateFormat(
+                                                                        'dd/MM/yyyy')
+                                                                    .format(adPro
+                                                                        .toCustomerReportDate!)
+                                                            ? DateFormat(
+                                                                    'dd/MM/yyyy')
+                                                                .format(adPro
+                                                                    .fromCustomerReportDate!)
+                                                            : '${DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(adPro.toCustomerReportDate!)}')
+                                                        : 'Select Date Range',
+                                                    style: const TextStyle(
+                                                      fontSize: 14,
+                                                      fontWeight:
+                                                          FontWeight.w400,
+                                                      color: grey5454,
+                                                    ),
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    textAlign: TextAlign.center,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 5),
+                                                const Icon(
+                                                  Icons.calendar_month,
+                                                  color: grey5454,
+                                                  size: 20,
+                                                ),
+                                                const SizedBox(width: 10),
+                                              ],
+                                            ),
+                                          ),
+                                        );
+                                      }),
+
                                       CustomDropdownButton(
                                         options: adminPro.regionListForRepost,
                                         initialValue: adminPro
@@ -189,8 +280,8 @@ class AllCustomersScreen extends StatelessWidget {
                                       CustomDropdownButton(
                                         options: const [
                                           'Residence Customer',
-                                          'Corporate customer',
-                                          'Watch Man',
+                                          'Corporate Customer',
+                                          'Watchman',
                                           'Shop',
                                         ],
                                         initialValue: adminPro
@@ -213,6 +304,7 @@ class AllCustomersScreen extends StatelessWidget {
                                           'Tuesday',
                                           'Wednesday',
                                           'Thursday',
+                                          'Friday',
                                           'Saturday',
                                           'Sunday',
                                         ],
@@ -246,10 +338,58 @@ class AllCustomersScreen extends StatelessWidget {
                                       ),
                                       SizedBox(
                                         width: 180,
-                                        child:
-                                            CustomAutocompleteReportExampleBM(
-                                                initialValue: adminPro
-                                                    .selectedValueforreport),
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(30),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.grey
+                                                    .withOpacity(0.5),
+                                                spreadRadius: 1,
+                                                blurRadius: 2,
+                                                offset: const Offset(0, 1),
+                                              ),
+                                            ],
+                                          ),
+                                          child: DropdownServiceAgreement(
+                                            options: const [
+                                              'Staff Type',
+                                              'Sales Man',
+                                              'Sales Executive',
+                                              'Driver',
+                                              'Customer Care',
+                                            ],
+                                            value: adminPro
+                                                .selectedStaffTypeReport,
+                                            onChanged: (String? selection) {
+                                              if (selection != null) {
+                                                adminPro.setSelectedStaffTypeReport(selection);
+                                                adminPro.updateSelectedValue('');
+                                              }
+                                            },
+                                          ),
+                                        ),
+                                      ),
+
+                                      SizedBox(
+                                        width: 220,
+                                        child: CustomAutocompleteCustomerReport(
+                                          initialValue: adminPro
+                                              .selectedCustomerNameForReport,
+                                          options: adminPro
+                                              .filterCustomersReportList
+                                              .map((e) => e.customerName)
+                                              .where((name) => name.isNotEmpty)
+                                              .toSet()
+                                              .toList()
+                                            ..sort(),
+                                          onChanged: (String value) {
+                                            adminPro
+                                                .setSelectedCustomerNameForReport(
+                                                value);
+                                          },
+                                        ),
                                       ),
                                       Container(
                                         width: width / 8.7,
@@ -369,7 +509,10 @@ class AllCustomersScreen extends StatelessWidget {
                                             adminPro.setPetBottle();
                                             adminPro
                                                 .fetchInitialCustomersReport(
-                                              fromPetBottle: "Yes",
+                                              fromPetBottle: adminPro
+                                                      .isPetBottleFilterClicked
+                                                  ? "Yes"
+                                                  : null,
                                               fromPetBottleFoc: adminPro
                                                       .isPetBottleFocFilterClicked
                                                   ? "All"
@@ -399,6 +542,8 @@ class AllCustomersScreen extends StatelessWidget {
                                                   adminPro.toCustomerReportDate,
                                               dsrBottlesQuery: adminPro
                                                   .dsrbottlecontroller.text,
+                                              staffTypeQuery: adminPro
+                                                  .selectedStaffTypeReport,
                                             );
                                           },
                                           child: Container(
@@ -448,7 +593,10 @@ class AllCustomersScreen extends StatelessWidget {
                                                       .isPetBottleFilterClicked
                                                   ? "Yes"
                                                   : null,
-                                              fromPetBottleFoc: 'All',
+                                              fromPetBottleFoc: adminPro
+                                                      .isPetBottleFocFilterClicked
+                                                  ? "All"
+                                                  : null,
                                               foc:
                                                   adminPro.selectedFocForReport,
                                               mFoc: adminPro
@@ -474,6 +622,8 @@ class AllCustomersScreen extends StatelessWidget {
                                                   adminPro.toCustomerReportDate,
                                               dsrBottlesQuery: adminPro
                                                   .dsrbottlecontroller.text,
+                                              staffTypeQuery: adminPro
+                                                  .selectedStaffTypeReport,
                                             );
                                           },
                                           child: Container(
@@ -551,15 +701,25 @@ class AllCustomersScreen extends StatelessWidget {
                                         toDate: adminPro.toCustomerReportDate,
                                         dsrBottlesQuery:
                                             adminPro.dsrbottlecontroller.text,
+                                        staffTypeQuery:
+                                            adminPro.selectedStaffTypeReport,
                                       ),
                                     ),
                                     sizedBoxWT12,
                                     RefreshButton(
                                         onTap: adminPro.refreshCustomerReport),
                                     sizedBoxWT12,
-                                    ExcelDownloadButton(
-                                        onTap: adminPro
-                                            .downloadFilteredCustomerReportAsExcel),
+                                    adminPro.isDownloadingExcel
+                                        ? const Center(
+                                            child: Padding(
+                                            padding: EdgeInsets.all(8.0),
+                                            child: CircularProgressIndicator(),
+                                          ))
+                                        : ExcelDownloadButton(
+                                            onTap: () => adminPro
+                                                    .downloadAllCustomersReportAsExcel(
+                                                  fromWhere: null,
+                                                )),
                                   ],
                                 ),
                               ],
@@ -572,7 +732,14 @@ class AllCustomersScreen extends StatelessWidget {
                         child: _buildDataTable(
                             headingsForCustomerConsumption,
                             convertCustomerReportToRows(
-                                adminPro.filterCustomersReportList),
+                                adminPro.selectedCustomerNameForReport.isEmpty
+                                    ? adminPro.filterCustomersReportList
+                                    : adminPro.filterCustomersReportList
+                                        .where((customer) =>
+                                            customer.customerName ==
+                                            adminPro
+                                                .selectedCustomerNameForReport)
+                                        .toList()),
                             context),
                       ),
                     ],
@@ -620,6 +787,7 @@ class AllCustomersScreen extends StatelessWidget {
 
     final List<double> colWidths = [
       50, // SL
+      120, // Added Date
       120, // Region
       100, // Route
       150, // Customer Type
@@ -781,6 +949,9 @@ List<List<String>> convertCustomerReportToRows(
   return reports.map((report) {
     return [
       report.serialNo?.toString() ?? '-',
+      report.addedDate != null
+          ? DateFormat('dd-MM-yyyy').format(report.addedDate!)
+          : '-',
       report.region,
       report.route,
       report.customerCategory,
@@ -819,7 +990,7 @@ class PaginationCustomerWidget extends StatelessWidget {
           isLoading: provider.isLoadingCustomers,
           callType: '',
           onPageSelected: (pageIndex, callType) {
-            provider.fetchCustomersReportAtPage(pageIndex,
+             provider.fetchCustomersReportAtPage(pageIndex,
                 fromPetBottle: provider.isPetBottleFilterClicked ? "Yes" : null,
                 fromPetBottleFoc:
                     provider.isPetBottleFocFilterClicked ? "All" : null,
@@ -834,7 +1005,8 @@ class PaginationCustomerWidget extends StatelessWidget {
                 toDate: provider.toCustomerReportDate,
                 statusQuery: provider.selectedCustomerStatus,
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
-                salesExecutiveQuery: provider.selectedValueforreport);
+                salesExecutiveQuery: provider.selectedValueforreport,
+                staffTypeQuery: provider.selectedStaffTypeReport);
           },
           onPreviousPage: () {
             provider.fetchCustomersReportAtPage(
@@ -853,7 +1025,8 @@ class PaginationCustomerWidget extends StatelessWidget {
                 toDate: provider.toCustomerReportDate,
                 statusQuery: provider.selectedCustomerStatus,
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
-                salesExecutiveQuery: provider.selectedValueforreport);
+                salesExecutiveQuery: provider.selectedValueforreport,
+                staffTypeQuery: provider.selectedStaffTypeReport);
           },
           onNextPage: (callType) {
             provider.fetchCustomersReportAtPage(
@@ -872,13 +1045,384 @@ class PaginationCustomerWidget extends StatelessWidget {
                 toDate: provider.toCustomerReportDate,
                 statusQuery: provider.selectedCustomerStatus,
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
-                salesExecutiveQuery: provider.selectedValueforreport);
+                salesExecutiveQuery: provider.selectedValueforreport,
+                staffTypeQuery: provider.selectedStaffTypeReport);
           },
           selectedColor: const Color(0xFF3F9DFF),
           unselectedColor: Colors.white,
           borderColor: const Color(0xFF9B9B9B),
           textColor: const Color(0xFF111111),
           selectedTextColor: Colors.white,
+        );
+      },
+    );
+  }
+}
+
+class CustomAutocompleteStaffReport extends StatefulWidget {
+  final String initialValue;
+  final List<String> options;
+  final ValueChanged<String>? onChanged;
+
+  const CustomAutocompleteStaffReport({
+    super.key,
+    required this.initialValue,
+    required this.options,
+    this.onChanged,
+  });
+
+  @override
+  State<CustomAutocompleteStaffReport> createState() =>
+      _CustomAutocompleteStaffReportState();
+}
+
+class _CustomAutocompleteStaffReportState
+    extends State<CustomAutocompleteStaffReport> {
+  TextEditingController? _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void didUpdateWidget(covariant CustomAutocompleteStaffReport oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialValue != widget.initialValue) {
+      _controller?.text = widget.initialValue;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    _controller = null;
+    super.dispose();
+  }
+
+  String _getValidDropdownValue(
+      List<String> list, String value, String fallback) {
+    return list.contains(value) ? value : fallback;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(
+      builder: (context, dropdownProvider, child) {
+        final options = widget.options;
+
+        final validInitialValue = _getValidDropdownValue(
+          options,
+          dropdownProvider.selectedValueforreport,
+          widget.initialValue,
+        );
+
+        return Autocomplete<String>(
+          optionsMaxHeight: 200,
+          initialValue: TextEditingValue(text: validInitialValue),
+          optionsBuilder: (TextEditingValue textEditingValue) {
+            if (textEditingValue.text.isEmpty) {
+              return options;
+            }
+            return options.where((String option) {
+              return option
+                  .toLowerCase()
+                  .contains(textEditingValue.text.toLowerCase());
+            });
+          },
+          onSelected: (String selection) {
+            setState(() {
+              _controller?.text = selection;
+            });
+            dropdownProvider.updateSelectedValue(selection);
+            if (widget.onChanged != null) widget.onChanged!(selection);
+          },
+          fieldViewBuilder:
+              (context, controller, focusNode, onEditingComplete) {
+            controller.text = _controller?.text ?? '';
+
+            return Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(25.79),
+                color: clFFFFFF,
+                border: Border.all(
+                  width: 0.86,
+                  color: const Color(0xff9b9b9b),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xff0C0C0D).withValues(alpha: 0.05),
+                    spreadRadius: -1,
+                    blurRadius: 4,
+                    offset: const Offset(0, 4),
+                  ),
+                  BoxShadow(
+                    color: const Color(0xff0C0C0D).withValues(alpha: 0.10),
+                    spreadRadius: -1,
+                    blurRadius: 4,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: TextField(
+                controller: controller,
+                focusNode: focusNode,
+                onChanged: widget.onChanged,
+                style: GoogleFonts.poppins(
+                  fontSize: 12.04,
+                  fontWeight: FontWeight.w400,
+                  color: black1111,
+                ),
+                decoration: InputDecoration(
+                  suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
+                  suffixIconConstraints:
+                      const BoxConstraints(minWidth: 30, minHeight: 24),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  hintText: 'Select Staff',
+                  hintStyle: GoogleFonts.poppins(
+                    fontSize: 12.04,
+                    fontWeight: FontWeight.w400,
+                    color: black1111,
+                  ),
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(25.79),
+                      borderSide: BorderSide.none),
+                  enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(25.79),
+                      borderSide: BorderSide.none),
+                  focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(25.79),
+                      borderSide: BorderSide.none),
+                ),
+              ),
+            );
+          },
+          optionsViewBuilder: (context, onSelected, options) => Align(
+            alignment: Alignment.topLeft,
+            child: Material(
+              borderRadius: BorderRadius.circular(25.79),
+              elevation: 3,
+              child: Container(
+                width: 220,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(25.79),
+                ),
+                child: ListView.builder(
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  itemCount: options.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    final String option = options.elementAt(index);
+                    return InkWell(
+                      onTap: () => onSelected(option),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16.0, vertical: 12.0),
+                        child: Text(
+                          option,
+                          style: GoogleFonts.poppins(
+                            fontSize: 12.04,
+                            fontWeight: FontWeight.w400,
+                            color: black1111,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class CustomAutocompleteCustomerReport extends StatefulWidget {
+  final String initialValue;
+  final List<String> options;
+  final ValueChanged<String>? onChanged;
+
+  const CustomAutocompleteCustomerReport({
+    super.key,
+    required this.initialValue,
+    required this.options,
+    this.onChanged,
+  });
+
+  @override
+  State<CustomAutocompleteCustomerReport> createState() =>
+      _CustomAutocompleteCustomerReportState();
+}
+
+class _CustomAutocompleteCustomerReportState
+    extends State<CustomAutocompleteCustomerReport> {
+  TextEditingController? _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void didUpdateWidget(covariant CustomAutocompleteCustomerReport oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialValue != widget.initialValue) {
+      _controller?.text = widget.initialValue;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    _controller = null;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(
+      builder: (context, dropdownProvider, child) {
+        final options = widget.options;
+
+        return Autocomplete<String>(
+          optionsMaxHeight: 200,
+          initialValue: TextEditingValue(text: widget.initialValue),
+          optionsBuilder: (TextEditingValue textEditingValue) {
+            if (textEditingValue.text.isEmpty) {
+              return options;
+            }
+            return options.where((String option) {
+              return option
+                  .toLowerCase()
+                  .contains(textEditingValue.text.toLowerCase());
+            });
+          },
+          onSelected: (String selection) {
+            setState(() {
+              _controller?.text = selection;
+            });
+            if (widget.onChanged != null) widget.onChanged!(selection);
+          },
+          fieldViewBuilder:
+              (context, controller, focusNode, onEditingComplete) {
+            controller.text = _controller?.text ?? '';
+
+            return Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(25.79),
+                color: clFFFFFF,
+                border: Border.all(
+                  width: 0.86,
+                  color: const Color(0xff9b9b9b),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xff0C0C0D).withValues(alpha: 0.05),
+                    spreadRadius: -1,
+                    blurRadius: 4,
+                    offset: const Offset(0, 4),
+                  ),
+                  BoxShadow(
+                    color: const Color(0xff0C0C0D).withValues(alpha: 0.10),
+                    spreadRadius: -1,
+                    blurRadius: 4,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: TextField(
+                controller: controller,
+                focusNode: focusNode,
+                style: GoogleFonts.poppins(
+                  fontSize: 12.04,
+                  fontWeight: FontWeight.w400,
+                  color: black1111,
+                ),
+                decoration: InputDecoration(
+                  suffixIcon: _controller?.text.isNotEmpty == true
+                      ? IconButton(
+                          icon: const Icon(Icons.clear, size: 18),
+                          onPressed: () {
+                            setState(() {
+                              _controller?.clear();
+                              controller.clear();
+                            });
+                            if (widget.onChanged != null) widget.onChanged!('');
+                          },
+                        )
+                      : const Icon(Icons.keyboard_arrow_down_rounded),
+                  suffixIconConstraints:
+                      const BoxConstraints(minWidth: 30, minHeight: 24),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  hintText: 'Select staff',
+                  hintStyle: GoogleFonts.poppins(
+                    fontSize: 12.04,
+                    fontWeight: FontWeight.w400,
+                    color: black1111,
+                  ),
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(25.79),
+                      borderSide: BorderSide.none),
+                  enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(25.79),
+                      borderSide: BorderSide.none),
+                  focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(25.79),
+                      borderSide: BorderSide.none),
+                ),
+              ),
+            );
+          },
+          optionsViewBuilder: (context, onSelected, options) => Align(
+            alignment: Alignment.topLeft,
+            child: Material(
+              borderRadius: BorderRadius.circular(25.79),
+              elevation: 3,
+              child: Container(
+                width: 220,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(25.79),
+                ),
+                child: ListView.builder(
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  itemCount: options.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    final String option = options.elementAt(index);
+                    return InkWell(
+                      onTap: () => onSelected(option),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16.0, vertical: 12.0),
+                        child: Text(
+                          option,
+                          style: GoogleFonts.poppins(
+                            fontSize: 12.04,
+                            fontWeight: FontWeight.w400,
+                            color: black1111,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
         );
       },
     );

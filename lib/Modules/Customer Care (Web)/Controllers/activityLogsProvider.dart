@@ -33,7 +33,7 @@ class ActivityLogsProvider with ChangeNotifier {
   TextEditingController remarkController = TextEditingController();
 
   // Build status chip widget
-  Widget buildStatusChip(String status) {
+  Widget buildStatusChip(String status, {bool showDropdown = true}) {
     Color backgroundColor;
     Color textColor;
     Color borderColor;
@@ -42,29 +42,47 @@ class ActivityLogsProvider with ChangeNotifier {
 
     switch (status.toLowerCase()) {
       case 'pending':
-        backgroundColor = Color(0xffFFF5CC);
-        textColor = Color(0xffE5B800);
-        borderColor = Color(0xffE5B800);
+        backgroundColor = const Color(0xFFFFA726).withOpacity(0.15);
+        textColor = const Color(0xFFFFA726);
+        borderColor = const Color(0xFFFFA726);
         icon = null;
         image = const Image(
           image: AssetImage(
             "assets/pending_icon.png",
           ),
-          height: 15,
-          width: 15,
+          height: 14,
+          width: 14,
         );
         break;
       case 'attending':
-        backgroundColor = Colors.purple[50]!;
-        textColor = Colors.purple[700]!;
-        borderColor = Colors.purple[200]!;
+        backgroundColor = const Color(0xFF7986CB).withOpacity(0.15);
+        textColor = const Color(0xFF7986CB);
+        borderColor = const Color(0xFF7986CB);
         icon = Icons.person;
         break;
-      case 'completed':
-        backgroundColor = Colors.green[50]!;
-        textColor = Colors.green[700]!;
-        borderColor = Colors.green[200]!;
+      case 'accepted':
+        backgroundColor = const Color(0xFF4CAF50).withOpacity(0.15);
+        textColor = const Color(0xFF4CAF50);
+        borderColor = const Color(0xFF4CAF50);
         icon = Icons.check_circle;
+        break;
+      case 'completed':
+        backgroundColor = const Color(0xFF4CAF50).withOpacity(0.15);
+        textColor = const Color(0xFF4CAF50);
+        borderColor = const Color(0xFF4CAF50);
+        icon = Icons.check_circle;
+        break;
+      case 'cancelled':
+        backgroundColor = const Color(0xFFC62828).withOpacity(0.15);
+        textColor = const Color(0xFFC62828);
+        borderColor = const Color(0xFFC62828);
+        icon = Icons.cancel;
+        break;
+      case 'reschedule':
+        backgroundColor = const Color(0xFF78909C).withOpacity(0.15);
+        textColor = const Color(0xFF78909C);
+        borderColor = const Color(0xFF78909C);
+        icon = Icons.schedule;
         break;
       default:
         backgroundColor = Colors.grey[50]!;
@@ -74,30 +92,33 @@ class ActivityLogsProvider with ChangeNotifier {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: borderColor),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: borderColor.withOpacity(0.4), width: 1.2),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null)
-            Icon(icon, size: 14, color: textColor)
+            Icon(icon, size: 13, color: textColor)
           else if (image != null)
             image,
-          const SizedBox(width: 4),
+          const SizedBox(width: 6),
           Text(
-            status,
+            status.toUpperCase(),
             style: GoogleFonts.poppins(
               color: textColor,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.5,
             ),
           ),
-          const SizedBox(width: 4),
-          Icon(Icons.keyboard_arrow_down, size: 18, color: textColor),
+          if (showDropdown) ...[
+            const SizedBox(width: 4),
+            Icon(Icons.arrow_drop_down, size: 16, color: textColor),
+          ],
         ],
       ),
     );
@@ -107,11 +128,23 @@ class ActivityLogsProvider with ChangeNotifier {
   Widget buildStatusChangeDialog(String currentStatus, String docId,
       String callType, BuildContext context, ActivityModel activity,
       {Widget? child}) {
-    String actualStatus = (activity.calledStatus?.isNotEmpty == true)
+    String actualStatus = (activity.calledStatus?.isNotEmpty == true && activity.calledStatus != "-")
         ? activity.calledStatus!
         : currentStatus;
 
+    final actualStatusUpper = actualStatus.toUpperCase();
+    if (actualStatusUpper == 'CANCELLED' || actualStatusUpper == 'CANCEL') {
+      return child ?? buildStatusChip(actualStatus, showDropdown: false);
+    }
+
     return PopupMenuButton<String>(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: Colors.grey.shade200, width: 1),
+      ),
+      elevation: 4,
+      color: Colors.white,
+      offset: const Offset(0, 32),
       child: child ?? buildStatusChip(actualStatus),
       onSelected: (newStatus) async {
         if (newStatus != actualStatus) {
@@ -124,13 +157,13 @@ class ActivityLogsProvider with ChangeNotifier {
 
         // Check if Phone Order is Rescheduled or Cancelled - show Completed option
         bool isPhoneOrderRescheduledOrCancelled = callType.toUpperCase() ==
-                'PHONEORDER' &&
+            'PHONEORDER' &&
             (activity.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED' ||
                 activity.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED');
 
         // Check if it's a regular Phone Order or special call types - no Completed option
         bool isRestrictedCallType = (callType.toUpperCase() == 'PHONEORDER' &&
-                !isPhoneOrderRescheduledOrCancelled) ||
+            !isPhoneOrderRescheduledOrCancelled) ||
             callType.toUpperCase() == 'SHIFT_LOCATION' ||
             callType.toUpperCase() == 'PRODUCT RETURN' ||
             callType.toUpperCase() == 'NEW_CUSTOMER' ||
@@ -145,12 +178,20 @@ class ActivityLogsProvider with ChangeNotifier {
                 value: 'Pending',
                 child: Row(
                   children: [
-                    Image(
-                        image: AssetImage("assets/pending_icon.png"),
-                        height: 15,
-                        width: 15),
-                    const SizedBox(width: 8),
-                    Text('Mark as Pending'),
+                    const Image(
+                      image: AssetImage("assets/pending_icon.png"),
+                      height: 14,
+                      width: 14,
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Pending',
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFFFFA726),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -163,9 +204,16 @@ class ActivityLogsProvider with ChangeNotifier {
                 value: 'Attending',
                 child: Row(
                   children: [
-                    Icon(Icons.person, size: 16, color: Colors.purple[700]),
-                    const SizedBox(width: 8),
-                    Text('Mark as Attending'),
+                     Icon(Icons.person, size: 16, color: const Color(0xFF7986CB)),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Attending',
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF7986CB),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -180,13 +228,20 @@ class ActivityLogsProvider with ChangeNotifier {
                 value: 'Pending',
                 child: Row(
                   children: [
-                    Image(
+                    const Image(
                       image: AssetImage("assets/pending_icon.png"),
-                      height: 15,
-                      width: 15,
+                      height: 14,
+                      width: 14,
                     ),
-                    const SizedBox(width: 8),
-                    Text('Mark as Pending'),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Pending',
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFFFFA726),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -199,9 +254,16 @@ class ActivityLogsProvider with ChangeNotifier {
                 value: 'Attending',
                 child: Row(
                   children: [
-                    Icon(Icons.person, size: 16, color: Colors.purple[700]),
-                    const SizedBox(width: 8),
-                    Text('Mark as Attending'),
+                    Icon(Icons.person, size: 16, color: const Color(0xFF7986CB)),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Attending',
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF7986CB),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -215,9 +277,16 @@ class ActivityLogsProvider with ChangeNotifier {
                 child: Row(
                   children: [
                     Icon(Icons.check_circle,
-                        size: 16, color: Colors.green[700]),
-                    const SizedBox(width: 8),
-                    Text('Mark as Completed'),
+                        size: 16, color: const Color(0xFF4CAF50)),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Completed',
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF4CAF50),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -265,7 +334,7 @@ class ActivityLogsProvider with ChangeNotifier {
           TextButton(
             onPressed: () => Navigator.pop(context),
             child:
-                Text('Cancel', style: GoogleFonts.poppins(color: Colors.grey)),
+            Text('Cancel', style: GoogleFonts.poppins(color: Colors.grey)),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -280,7 +349,7 @@ class ActivityLogsProvider with ChangeNotifier {
                   borderRadius: BorderRadius.circular(10)),
             ),
             child:
-                Text('Submit', style: GoogleFonts.poppins(color: Colors.white)),
+            Text('Submit', style: GoogleFonts.poppins(color: Colors.white)),
           ),
         ],
       ),
@@ -295,7 +364,7 @@ class ActivityLogsProvider with ChangeNotifier {
         "ActivityLogsProvider changeStatus: docId=$docId, newStatus=$newStatus, callType=$callType");
 
     final pendingTasksProvider =
-        Provider.of<PendingTasksProvider>(context, listen: false);
+    Provider.of<PendingTasksProvider>(context, listen: false);
 
     String? originalStatus;
     String? originalAttendingBy;
@@ -309,7 +378,7 @@ class ActivityLogsProvider with ChangeNotifier {
     try {
       // Find task from multiple sources (same logic as PendingTaskProviderNew)
       final taskIndex =
-          pendingTasksProvider.pendingTaskList.indexWhere((t) => t.id == docId);
+      pendingTasksProvider.pendingTaskList.indexWhere((t) => t.id == docId);
 
       if (taskIndex != -1) {
         task = pendingTasksProvider.pendingTaskList[taskIndex];
@@ -324,7 +393,7 @@ class ActivityLogsProvider with ChangeNotifier {
         } else {
           // Check in ThreeitemfilteractivityLogsList
           final filteredLogIndex =
-              ThreeitemfilteractivityLogsList.indexWhere((t) => t.id == docId);
+          ThreeitemfilteractivityLogsList.indexWhere((t) => t.id == docId);
           if (filteredLogIndex != -1) {
             task = ThreeitemfilteractivityLogsList[filteredLogIndex];
             print("Task found in ThreeitemfilteractivityLogsList");
@@ -550,6 +619,28 @@ class ActivityLogsProvider with ChangeNotifier {
       }
     }
 
+    // Mutate type-specific status fields so the UI updates immediately
+    String statusUpper = newStatus.toUpperCase();
+    if (callType.toUpperCase() == 'CALL_BACK') {
+      task.calledStatus = newStatus;
+    } else if (callType.toUpperCase() == 'TICKET') {
+      task.otherCallStatus = statusUpper;
+    } else if (callType.toUpperCase() == 'PHONEORDER') {
+      task.phoneOrderDeliveryStatus = statusUpper;
+    } else if (callType.toUpperCase() == 'SHIFT_LOCATION') {
+      task.shiftedStatus = statusUpper;
+    } else if (callType.toUpperCase() == 'MARK VACATION') {
+      task.vacationStatus = statusUpper;
+    } else if (callType.toUpperCase() == 'PRODUCT RETURN') {
+      task.returnStatus = statusUpper;
+    } else if (callType.toUpperCase() == 'OTHERCALL') {
+      task.otherCallStatus = statusUpper;
+    } else if (callType.toUpperCase() == 'NEW_CONNECTION' ||
+        callType.toUpperCase() == 'SERVICE_REQUEST' ||
+        callType.toUpperCase() == 'NEW CUSTOMER') {
+      task.customerStatus = statusUpper;
+    }
+
     // ✅ Replace the object in BOTH lists so Flutter detects the change
     final activityIndex = activityLogsList.indexWhere((t) => t.id == task.id);
     if (activityIndex != -1) {
@@ -767,7 +858,7 @@ class ActivityLogsProvider with ChangeNotifier {
 
   String? selectedActivityComplaintt;
   ValueNotifier<String?> selectedActivityComplaint =
-      ValueNotifier<String?>(null);
+  ValueNotifier<String?>(null);
 
   List<ComplaintModel> complaintCategoryList = [];
 
@@ -777,7 +868,7 @@ class ActivityLogsProvider with ChangeNotifier {
         .orderBy("ADDED_DATE", descending: true)
         .get()
         .then(
-      (value) {
+          (value) {
         if (value.docs.isNotEmpty) {
           complaintCategoryList.clear();
           for (var element in value.docs) {
@@ -845,7 +936,7 @@ class ActivityLogsProvider with ChangeNotifier {
   }
 
   String selectedComplaint = "";
-  int activityLogsPageSize = 8;
+  int activityLogsPageSize = 20;
   DocumentSnapshot? activityLogsLastDocument;
   List<List<DocumentSnapshot>> activityLogsPages = [];
   int activityLogsCurrentPageIndex = -1;
@@ -857,9 +948,9 @@ class ActivityLogsProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
   ValueNotifier<String?> selectedActivityLogsRegion =
-      ValueNotifier<String?>(null);
+  ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedActivityLogsRoute =
-      ValueNotifier<String?>(null);
+  ValueNotifier<String?>(null);
 
   // Filter variables
   DateTime? fromDate;
@@ -983,8 +1074,13 @@ class ActivityLogsProvider with ChangeNotifier {
         59,
       );
     } else {
-      fromDate = DateTime.now().subtract(const Duration(days: 180));
-      toDate = DateTime.now();
+      if (selectedCustomerID.isNotEmpty) {
+        fromDate = null;
+        toDate = null;
+      } else {
+        fromDate = DateTime.now().subtract(const Duration(days: 180));
+        toDate = DateTime.now();
+      }
     }
     print(fromDate);
     print(toDate);
@@ -1033,8 +1129,13 @@ class ActivityLogsProvider with ChangeNotifier {
   void selectMonth(String month) {
     selectedMonth = month;
     if (selectedMonth == "Select Month") {
-      fromDate = DateTime.now().subtract(const Duration(days: 180));
-      toDate = DateTime.now();
+      if (selectedCustomerID.isNotEmpty) {
+        fromDate = null;
+        toDate = null;
+      } else {
+        fromDate = DateTime.now().subtract(const Duration(days: 180));
+        toDate = DateTime.now();
+      }
     } else {
       int monthIndex = _getMonthIndex(month);
       fromDate = DateTime(DateTime.now().year, monthIndex, 1);
@@ -1176,6 +1277,56 @@ class ActivityLogsProvider with ChangeNotifier {
 
   bool isActivityLogsFilterActive = false;
 
+  Query<Map<String, dynamic>> _buildFilteredQuery(String callType) {
+    Query<Map<String, dynamic>> query = db.collection("CUSTOMER_LOGS");
+
+    if (callType != "" && callType != "ALL") {
+      query = query.where("CALL_TYPE", isEqualTo: callType);
+    }
+
+    if (callType == "MARK VACATION") {
+      query = query.where("VACATION_STATUS", isNotEqualTo: "CANCELLED");
+    }
+
+    if (selectedCustomerID != "") {
+      query = query.where("CUSTOMER_ID", isEqualTo: selectedCustomerID);
+    }
+
+    if (activityLogsSearchController.text.isNotEmpty) {
+      String searchText = activityLogsSearchController.text.trim().toLowerCase();
+      query = query.where(
+        "SEARCHABLE_FIELD",
+        arrayContainsAny: [searchText],
+      );
+    }
+
+    // Apply date range filters if they exist
+    if (fromDate != null) {
+      query = query.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+    }
+    if (toDate != null) {
+      // Ensure toDate includes the full day by setting it to 23:59:59
+      DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+      query = query.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+    }
+
+    // Apply region filter if set
+    if (selectedPendingTaskRegion.value != null &&
+        selectedPendingTaskRegion.value!.isNotEmpty &&
+        selectedPendingTaskRegion.value != "Select Region") {
+      query = query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+    }
+
+    // Apply route filter if set
+    if (selectedPendingTaskRoute.value != null &&
+        selectedPendingTaskRoute.value!.isNotEmpty &&
+        selectedPendingTaskRoute.value != "Select Route") {
+      query = query.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+    }
+
+    return query;
+  }
+
   Future<void> applyInitalActivityLogs(String callType) async {
     print("activity logs function called" + callType);
     print("toDate: $toDate");
@@ -1187,74 +1338,17 @@ class ActivityLogsProvider with ChangeNotifier {
 
     try {
       // Base query for the collection
-      Query<Map<String, dynamic>> collectionRef =
-          db.collection("CUSTOMER_LOGS");
-      if (callType != "") {
-        collectionRef = collectionRef.where("CALL_TYPE", isEqualTo: callType);
-      }
+      Query<Map<String, dynamic>> collectionRef = _buildFilteredQuery(callType);
 
-      if (callType == "MARK VACATION") {
-        collectionRef =
-            collectionRef.where("VACATION_STATUS", isNotEqualTo: "CANCELLED");
-      }
-
-      if (selectedCustomerID != "") {
-        print("customer id indd");
-        print(selectedCustomerID);
-        collectionRef =
-            collectionRef.where("CUSTOMER_ID", isEqualTo: selectedCustomerID);
-      }
-
-      if (activityLogsSearchController.text.isNotEmpty) {
-        String searchText =
-            activityLogsSearchController.text.trim().toLowerCase();
-        print("Applying search filter for: $searchText");
-        collectionRef = collectionRef.where(
-          "SEARCHABLE_FIELD",
-          arrayContainsAny: [searchText],
-        );
-        isActivityLogsFilterActive = true;
-      }
-
-      // Apply date range filters if they exist
-      if (fromDate != null) {
-        print("Applying search filter for:11111111");
-
-        collectionRef =
-            collectionRef.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
-        isActivityLogsFilterActive = true;
-      }
-      if (toDate != null) {
-        print("Applying search filter for:222222222");
-
-        // Ensure toDate includes the full day by setting it to 23:59:59
-        DateTime endOfDay =
-            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        collectionRef =
-            collectionRef.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
-        isActivityLogsFilterActive = true;
-      }
-
-      // Apply region filter if set
-      // Apply region filter if set
-      if (selectedPendingTaskRegion.value != null &&
-          selectedPendingTaskRegion.value!.isNotEmpty &&
-          selectedPendingTaskRegion.value != "Select Region") {
-        collectionRef = collectionRef.where("REGION",
-            isEqualTo: selectedPendingTaskRegion.value);
-        isActivityLogsFilterActive = true;
-        print("Applying search filter for:333333333333");
-      }
-
-      // Apply route filter if set
-      if (selectedPendingTaskRoute.value != null &&
-          selectedPendingTaskRoute.value!.isNotEmpty &&
-          selectedPendingTaskRoute.value != "Select Route") {
-        collectionRef = collectionRef.where("ROUTE",
-            isEqualTo: selectedPendingTaskRoute.value);
-        isActivityLogsFilterActive = true;
-        print("Applying search filter for:4444444");
-      }
+      isActivityLogsFilterActive = activityLogsSearchController.text.isNotEmpty ||
+          fromDate != null ||
+          toDate != null ||
+          (selectedPendingTaskRegion.value != null &&
+              selectedPendingTaskRegion.value!.isNotEmpty &&
+              selectedPendingTaskRegion.value != "Select Region") ||
+          (selectedPendingTaskRoute.value != null &&
+              selectedPendingTaskRoute.value!.isNotEmpty &&
+              selectedPendingTaskRoute.value != "Select Route");
 
       // Final query with ordering and pagination
       var query = collectionRef
@@ -1281,6 +1375,9 @@ class ActivityLogsProvider with ChangeNotifier {
         activityLogsLastDocument = value1.docs.last;
         processFetchedActivities(value1.docs);
       } else {
+        activityLogsPages.clear();
+        activityLogsCurrentPageIndex = 0;
+        activityLogsLastDocument = null;
         activityLogsList.clear();
         filteractivityLogsList.clear();
 
@@ -1295,97 +1392,7 @@ class ActivityLogsProvider with ChangeNotifier {
   }
 
   Future<void> applyInitalActivityLogsAll() async {
-    isLoadingFetchactivityLogs = true;
-    notifyListeners();
-
-    try {
-      // Base query for the collection
-      Query<Map<String, dynamic>> collectionRef =
-          db.collection("CUSTOMER_LOGS");
-
-      if (selectedCustomerID != "") {
-        print("customer id indd");
-        print(selectedCustomerID);
-        collectionRef =
-            collectionRef.where("CUSTOMER_ID", isEqualTo: selectedCustomerID);
-      }
-
-      if (activityLogsSearchController.text.isNotEmpty) {
-        String searchText =
-            activityLogsSearchController.text.trim().toLowerCase();
-        print("Applying search filter for: $searchText");
-        collectionRef = collectionRef.where(
-          "SEARCHABLE_FIELD",
-          arrayContainsAny: [searchText],
-        );
-      }
-
-      // Apply date range filters if they exist
-      if (fromDate != null) {
-        collectionRef =
-            collectionRef.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
-      }
-      if (toDate != null) {
-        // Ensure toDate includes the full day by setting it to 23:59:59
-        DateTime endOfDay =
-            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        collectionRef =
-            collectionRef.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
-      }
-
-      // Apply region filter if set
-      // Apply region filter if set
-      if (selectedPendingTaskRegion.value != null &&
-          selectedPendingTaskRegion.value!.isNotEmpty &&
-          selectedPendingTaskRegion.value != "Select Region") {
-        collectionRef = collectionRef.where("REGION",
-            isEqualTo: selectedPendingTaskRegion.value);
-      }
-
-      // Apply route filter if set
-      if (selectedPendingTaskRoute.value != null &&
-          selectedPendingTaskRoute.value!.isNotEmpty &&
-          selectedPendingTaskRoute.value != "Select Route") {
-        collectionRef = collectionRef.where("ROUTE",
-            isEqualTo: selectedPendingTaskRoute.value);
-      }
-
-      // Final query with ordering and pagination
-      var query = collectionRef
-          .orderBy("CREATED_AT", descending: true)
-          .limit(activityLogsPageSize);
-
-      // Get the total count of documents matching the filter
-      final countQuery = collectionRef.count();
-      final snapshot = await countQuery.get();
-      activityLogsDocCount = snapshot.count!;
-      print(
-          "Total documents found with filters ACTIVITY: $activityLogsDocCount");
-      notifyListeners();
-
-      // Execute the query
-      final value1 = await query.get();
-      if (value1.docs.isNotEmpty) {
-        print("Fetched ${value1.docs.length} documents with applied filters");
-        activityLogsPages.clear();
-        activityLogsList.clear();
-        filteractivityLogsList.clear();
-        activityLogsPages = [value1.docs];
-        activityLogsCurrentPageIndex = 1;
-        activityLogsLastDocument = value1.docs.last;
-        processFetchedActivities(value1.docs);
-      } else {
-        activityLogsList.clear();
-        filteractivityLogsList.clear();
-
-        print("No documents found with the applied filters");
-      }
-    } catch (e) {
-      print("Unable to fetch the activities with filters: $e");
-    } finally {
-      isLoadingFetchactivityLogs = false;
-      notifyListeners();
-    }
+    await applyInitalActivityLogs("ALL");
   }
 
   Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
@@ -1397,7 +1404,7 @@ class ActivityLogsProvider with ChangeNotifier {
     notifyListeners();
 
     if (pageIndex < activityLogsPages.length) {
-      activityLogsCurrentPageIndex = pageIndex;
+      activityLogsCurrentPageIndex = pageIndex + 1;
       processFetchedActivities(activityLogsPages[pageIndex]);
       isLoadingFetchactivityLogs = false;
       notifyListeners();
@@ -1409,7 +1416,7 @@ class ActivityLogsProvider with ChangeNotifier {
     }
 
     if (pageIndex < activityLogsPages.length) {
-      activityLogsCurrentPageIndex = pageIndex;
+      activityLogsCurrentPageIndex = pageIndex + 1;
       processFetchedActivities(activityLogsPages[pageIndex]);
     }
     isLoadingFetchactivityLogs = false;
@@ -1481,13 +1488,8 @@ class ActivityLogsProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      dynamic query = db
-          .collection("CUSTOMER_LOGS")
-          .where("CALL_TYPE", isEqualTo: callType);
-      if (callType == "MARK VACATION") {
-        query = query.where("VACATION_STATUS", isNotEqualTo: "CANCELLED");
-      }
-      query = query
+      Query<Map<String, dynamic>> collectionRef = _buildFilteredQuery(callType);
+      var query = collectionRef
           .orderBy("CREATED_AT", descending: true)
           .startAfterDocument(activityLogsLastDocument!)
           .limit(activityLogsPageSize);
@@ -1947,7 +1949,7 @@ class ActivityLogsProvider with ChangeNotifier {
     print(docID);
     print("docIDdocIDdocID");
     ThreeitemfilteractivityLogsList[index].phoneOrderDeliveryStatus =
-        "CANCELLED";
+    "CANCELLED";
     db
         .collection("CUSTOMER_LOGS")
         .doc(docID)
@@ -1972,57 +1974,202 @@ class ActivityLogsProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> cancelVacationByCustomerCare(
-      String docID, int index, BuildContext context, String customerId) async {
-    HashMap<String, Object> phoneOrderMap = HashMap();
+  Future<void> cancelTaskByCustomerCare(
+      String docID, int index, String callType, BuildContext context) async {
+    // 1. Update local model object in all lists instantly
+    String reason = cancellationReasonCt.text;
+    String message = customerMessageCt.text;
+    
+    ActivityModel? task;
+    final filteredIndex = ThreeitemfilteractivityLogsList.indexWhere((t) => t.id == docID);
+    if (filteredIndex != -1) {
+      task = ThreeitemfilteractivityLogsList[filteredIndex];
+    }
+    final activityIndex = activityLogsList.indexWhere((t) => t.id == docID);
+    if (activityIndex != -1) {
+      task ??= activityLogsList[activityIndex];
+    }
 
-    final pro =
-        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-    final prefs = await SharedPreferences.getInstance();
-    String agentID = prefs.getString('id') ?? 'Unknown';
-    String agentName = prefs.getString('user_name') ?? 'Unknown';
-    String? agentDesignation = prefs.getString('Designation');
+    String type = callType.toUpperCase();
+    if (task != null) {
+      task.calledStatus = "CANCELLED";
+      task.cancellationReason = reason;
+      
+      if (type == "TICKET" || type == "TICKETS RAISED") {
+        task.otherCallStatus = "CANCELLED";
+        task.complaintStatus = "CANCELLED";
+      } else if (type == "SERVICE_REQUEST" || type == "SERVICE REQUEST") {
+        task.customerStatus = "CANCELLED";
+        task.otherCallStatus = "CANCELLED";
+      } else if (type == "SHIFT_LOCATION" || type == "SHIFT LOCATION" || type == "LOCATION SHIFTED") {
+        task.shiftedStatus = "CANCELLED";
+        task.otherCallStatus = "CANCELLED";
+      } else if (type == "PRODUCT RETURN" || type == "RETURN PRODUCT") {
+        task.returnStatus = "CANCELLED";
+        task.otherCallStatus = "CANCELLED";
+      } else if (type == "NEW_CONNECTION" || type == "NEW CONNECTION" || type == "NEW CUSTOMER") {
+        task.customerStatus = "CANCELLED";
+        task.otherCallStatus = "CANCELLED";
+      } else if (type == "OTHERCALL" || type == "OTHER" || type == "OTHER CALL") {
+        task.otherCallStatus = "CANCELLED";
+      } else if (type == "PHONEORDER" || type == "PHONE ORDER" || type == "PHONE ORDERS") {
+        task.phoneOrderDeliveryStatus = "CANCELLED";
+        task.otherCallStatus = "CANCELLED";
+      }
+      
+      if (filteredIndex != -1) {
+        ThreeitemfilteractivityLogsList[filteredIndex] = task;
+      }
+      if (activityIndex != -1) {
+        activityLogsList[activityIndex] = task;
+      }
+    }
 
-    phoneOrderMap["CANCELLED_BY_ID"] = agentID;
-    phoneOrderMap["CANCELLED_BY_NAME"] = agentName;
-    phoneOrderMap["CANCELLED_BY_DESIGNATION"] = agentDesignation!;
-    phoneOrderMap["VACATION_STATUS"] = "CANCELLED";
-    phoneOrderMap["CUSTOMER_STATUS"] = "ACTIVE";
-    // phoneOrderMap["CALL_TYPE"]="CANCELLED_ORDER";
-    phoneOrderMap["CANCELLATION_REASON"] = vacationCancellationReasonCt.text;
-    phoneOrderMap["REASON"] = vacationCancellationReasonCt.text;
-    // phoneOrderMap["CUSTOMER_MESSAGE"]=customerMessageCt.text;
-    phoneOrderMap["CANCELLED_DATE"] = FieldValue.serverTimestamp();
-    phoneOrderMap["CANCELLED_DATE_MILLIS"] =
-        DateTime.now().microsecondsSinceEpoch;
-    print(docID);
-    print("docIDdocIDdocID");
-    ThreeitemfilteractivityLogsList[index].vacationStatus = "CANCELLED";
-    db
-        .collection("CUSTOMER_LOGS")
-        .doc(docID)
-        .set(phoneOrderMap, SetOptions(merge: true));
-    db
-        .collection("CUSTOMER_CARE_PENDING_TASKS")
-        .doc(docID)
-        .set(phoneOrderMap, SetOptions(merge: true));
-    // Delete from CUSTOMER_CARE_LOGS when vacation is cancelled
-    db.collection("CUSTOMER_CARE_LOGS").doc(docID).delete();
-    db.collection("CUSTOMERS").doc(customerId).set({
-      "CUSTOMER_STATUS": "ACTIVE",
-      'VACATION_STATUS': 'NO',
-    }, SetOptions(merge: true));
-    pro.customerDetailsForExistingCustomer!["CUSTOMER_STATUS"] = "ACTIVE";
+    // 2. Pop dialog and notify listeners immediately so UI responds instantly
     finish(context);
     notifyListeners();
+
+    // 3. Perform async operations and background writes
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String agentID = prefs.getString('id') ?? 'Unknown';
+      String agentName = prefs.getString('user_name') ?? 'Unknown';
+      String agentDesignation = prefs.getString('Designation') ?? 'Unknown';
+
+      HashMap<String, Object> updateMap = HashMap();
+      updateMap["CANCELLED_BY_ID"] = agentID;
+      updateMap["CANCELLED_BY_NAME"] = agentName;
+      updateMap["CANCELLED_BY_DESIGNATION"] = agentDesignation;
+      updateMap["CANCELLED_DATE"] = FieldValue.serverTimestamp();
+      updateMap["CANCELLED_DATE_MILLIS"] = DateTime.now().microsecondsSinceEpoch;
+      updateMap["CANCELLATION_REASON"] = reason;
+      updateMap["REASON"] = reason;
+      updateMap["CUSTOMER_MESSAGE"] = message;
+
+      // Set all status fields to CANCELLED in Firestore
+      updateMap["CALLED_STATUS"] = "CANCELLED";
+      updateMap["STATUS"] = "CANCELLED";
+      updateMap["CALL_TYPE_STATUS"] = "CANCELLED";
+
+      if (type == "TICKET" || type == "TICKETS RAISED") {
+        updateMap["COMPLAINT_STATUS"] = "CANCELLED";
+      } else if (type == "SERVICE_REQUEST" || type == "SERVICE REQUEST") {
+        updateMap["REQUEST_STATUS"] = "CANCELLED";
+        updateMap["CUSTOMER_STATUS"] = "CANCELLED";
+      } else if (type == "SHIFT_LOCATION" || type == "SHIFT LOCATION" || type == "LOCATION SHIFTED") {
+        updateMap["SHIFTED_STATUS"] = "CANCELLED";
+      } else if (type == "PRODUCT RETURN" || type == "RETURN PRODUCT") {
+        updateMap["RETURN_STATUS"] = "CANCELLED";
+      } else if (type == "NEW_CONNECTION" || type == "NEW CONNECTION" || type == "NEW CUSTOMER") {
+        updateMap["CUSTOMER_STATUS"] = "CANCELLED";
+      } else if (type == "PHONEORDER" || type == "PHONE ORDER" || type == "PHONE ORDERS") {
+        updateMap["PHONE_ORDER_STATUS"] = "CANCELLED";
+      }
+
+      WriteBatch batch = db.batch();
+
+      List<String> universalCollections = [
+        'CUSTOMER_LOGS',
+        'CUSTOMER_CARE_PENDING_TASKS',
+        'CUSTOMER_CARE_LOGS',
+      ];
+
+      for (String coll in universalCollections) {
+        batch.set(
+          db.collection(coll).doc(docID),
+          updateMap,
+          SetOptions(merge: true),
+        );
+      }
+
+      if (type == "TICKET" || type == "TICKETS RAISED") {
+        batch.set(db.collection("CUSTOMER_COMPLAINTS").doc(docID), updateMap, SetOptions(merge: true));
+      } else if (type == "OTHERCALL" || type == "OTHER" || type == "OTHER CALL") {
+        batch.set(db.collection("OTHERCALL").doc(docID), updateMap, SetOptions(merge: true));
+        batch.set(db.collection("CUSTOMER_COMPLAINTS").doc(docID), updateMap, SetOptions(merge: true));
+      } else if (type == "SERVICE_REQUEST" || type == "SERVICE REQUEST") {
+        batch.set(db.collection("SERVICE_REQUEST").doc(docID), updateMap, SetOptions(merge: true));
+      } else if (type == "PRODUCT RETURN" || type == "RETURN PRODUCT") {
+        batch.set(db.collection("PRODUCT RETURN").doc(docID), updateMap, SetOptions(merge: true));
+      } else if (type == "NEW_CONNECTION" || type == "NEW CONNECTION" || type == "NEW CUSTOMER") {
+        batch.set(db.collection("ENQUIRIES").doc(docID), updateMap, SetOptions(merge: true));
+        batch.set(db.collection("FOC_REQUESTS").doc(docID), updateMap, SetOptions(merge: true));
+        batch.set(db.collection("CUSTOMERS").doc(docID), updateMap, SetOptions(merge: true));
+      } else if (type == "SHIFT_LOCATION" || type == "SHIFT LOCATION" || type == "LOCATION SHIFTED") {
+        batch.set(db.collection("SHIFT_LOCATION").doc(docID), updateMap, SetOptions(merge: true));
+        batch.set(db.collection("SHIFT_LOCATION_REQUEST").doc(docID), updateMap, SetOptions(merge: true));
+      } else if (type == "PHONEORDER" || type == "PHONE ORDER" || type == "PHONE ORDERS") {
+        batch.set(db.collection("PHONE_ORDERS").doc(docID), updateMap, SetOptions(merge: true));
+        addToCustomerOrders(docID, 'cancelled');
+      }
+
+      await batch.commit();
+
+      final pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+      _refreshCountsInBackground(pendingTasksProvider, callType, task ?? ActivityModel.fromMap({}));
+    } catch (error) {
+      print("Error executing cancelTaskByCustomerCare in background: $error");
+    }
+  }
+
+  Future<void> cancelVacationByCustomerCare(
+      String docID, int index, BuildContext context, String customerId) async {
+    // 1. Update local state instantly
+    ThreeitemfilteractivityLogsList[index].vacationStatus = "CANCELLED";
+    String reason = vacationCancellationReasonCt.text;
+
+    // 2. Pop dialog and notify listeners immediately so UI responds instantly
+    finish(context);
+    notifyListeners();
+
+    // 3. Perform async operations and background writes
+    try {
+      final pro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      final prefs = await SharedPreferences.getInstance();
+      String agentID = prefs.getString('id') ?? 'Unknown';
+      String agentName = prefs.getString('user_name') ?? 'Unknown';
+      String agentDesignation = prefs.getString('Designation') ?? 'Unknown';
+
+      HashMap<String, Object> phoneOrderMap = HashMap();
+      phoneOrderMap["CANCELLED_BY_ID"] = agentID;
+      phoneOrderMap["CANCELLED_BY_NAME"] = agentName;
+      phoneOrderMap["CANCELLED_BY_DESIGNATION"] = agentDesignation;
+      phoneOrderMap["VACATION_STATUS"] = "CANCELLED";
+      phoneOrderMap["CUSTOMER_STATUS"] = "ACTIVE";
+      phoneOrderMap["CANCELLATION_REASON"] = reason;
+      phoneOrderMap["REASON"] = reason;
+      phoneOrderMap["CANCELLED_DATE"] = FieldValue.serverTimestamp();
+      phoneOrderMap["CANCELLED_DATE_MILLIS"] = DateTime.now().microsecondsSinceEpoch;
+
+      WriteBatch batch = db.batch();
+
+      batch.set(db.collection("CUSTOMER_LOGS").doc(docID), phoneOrderMap, SetOptions(merge: true));
+      batch.set(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docID), phoneOrderMap, SetOptions(merge: true));
+      batch.delete(db.collection("CUSTOMER_CARE_LOGS").doc(docID));
+      batch.set(db.collection("CUSTOMERS").doc(customerId), {
+        "CUSTOMER_STATUS": "ACTIVE",
+        'VACATION_STATUS': 'NO',
+      }, SetOptions(merge: true));
+
+      await batch.commit();
+
+      pro.customerDetailsForExistingCustomer!["CUSTOMER_STATUS"] = "ACTIVE";
+    } catch (error) {
+      print("Error executing cancelVacationByCustomerCare in background: $error");
+    }
   }
 
   void resetActivityLogsFilters() {
     print("======= RESETTING FILTERS =======");
 
     // Reset date filters
-    fromDate = DateTime.now().subtract(const Duration(days: 180));
-    toDate = DateTime.now();
+    if (selectedCustomerID.isNotEmpty) {
+      fromDate = null;
+      toDate = null;
+    } else {
+      fromDate = DateTime.now().subtract(const Duration(days: 180));
+      toDate = DateTime.now();
+    }
     selectedWeek = "Select Week";
     selectedMonth = "Select Month";
 
@@ -2145,11 +2292,11 @@ class ActivityLogsProvider with ChangeNotifier {
             .collection('SERVICE_REQUEST')
             .doc(logId)
             .set({
-              'REQUEST_STATUS': 'RESCHEDULED',
-              'POSTPONED_TIME': Timestamp.fromDate(parsedDate),
-              'DATE': DateFormat('yyyy-MM-dd').format(parsedDate),
-              ...map,
-            }, SetOptions(merge: true)));
+          'REQUEST_STATUS': 'RESCHEDULED',
+          'POSTPONED_TIME': Timestamp.fromDate(parsedDate),
+          'DATE': DateFormat('yyyy-MM-dd').format(parsedDate),
+          ...map,
+        }, SetOptions(merge: true)));
       } else if (callType == "TICKET" || callType == "Other" || callType == "OTHERCALL" || callType == "Quality") {
         futures.add(db
             .collection('CUSTOMER_COMPLAINTS')
@@ -2161,7 +2308,7 @@ class ActivityLogsProvider with ChangeNotifier {
 
       // Update local state
       ThreeitemfilteractivityLogsList[index].deliveryDate = newDate;
-      ThreeitemfilteractivityLogsList[index].rescheduledDate = newDate;
+      ThreeitemfilteractivityLogsList[index].phoneOrderRescheduledDate = newDate;
       ThreeitemfilteractivityLogsList[index].customerMessage = message;
       ThreeitemfilteractivityLogsList[index].remarks = message;
       ThreeitemfilteractivityLogsList[index].calledStatus = "Rescheduled";
@@ -2187,9 +2334,9 @@ class ActivityLogsProvider with ChangeNotifier {
   }
 
   addToCustomerOrders(
-    String key,
-    String from,
-  ) async {
+      String key,
+      String from,
+      ) async {
     try {
       HashMap<String, Object> orderMap = HashMap();
       final now = Timestamp.fromDate(DateTime.now());
@@ -2213,15 +2360,15 @@ class ActivityLogsProvider with ChangeNotifier {
   }
 
   Future<void> rescheduleOrderForTableRechedule(
-    String logId,
-    String newDate,
-    String message,
-    BuildContext context,
-    int index,
-  ) async {
+      String logId,
+      String newDate,
+      String message,
+      BuildContext context,
+      int index,
+      ) async {
     try {
       final pendingTasksProvider =
-          Provider.of<PendingTasksProvider>(context, listen: false);
+      Provider.of<PendingTasksProvider>(context, listen: false);
 
       print(logId);
       print("logId");
@@ -2313,11 +2460,11 @@ class ActivityLogsProvider with ChangeNotifier {
             .collection('SERVICE_REQUEST')
             .doc(logId)
             .set({
-              'REQUEST_STATUS': 'RESCHEDULED',
-              'POSTPONED_TIME': Timestamp.fromDate(parsedDate),
-              'DATE': DateFormat('yyyy-MM-dd').format(parsedDate),
-              ...map,
-            }, SetOptions(merge: true)));
+          'REQUEST_STATUS': 'RESCHEDULED',
+          'POSTPONED_TIME': Timestamp.fromDate(parsedDate),
+          'DATE': DateFormat('yyyy-MM-dd').format(parsedDate),
+          ...map,
+        }, SetOptions(merge: true)));
       } else if (callType == "TICKET" || callType == "Other" || callType == "OTHERCALL" || callType == "Quality") {
         futures.add(db
             .collection('CUSTOMER_COMPLAINTS')
@@ -2329,7 +2476,7 @@ class ActivityLogsProvider with ChangeNotifier {
 
       // Update local state
       ThreeitemfilteractivityLogsList[index].deliveryDate = newDate;
-      ThreeitemfilteractivityLogsList[index].rescheduledDate = newDate;
+      ThreeitemfilteractivityLogsList[index].phoneOrderRescheduledDate = newDate;
       ThreeitemfilteractivityLogsList[index].customerMessage = message;
       ThreeitemfilteractivityLogsList[index].remarks = message;
       ThreeitemfilteractivityLogsList[index].calledStatus = "Rescheduled";
@@ -2346,7 +2493,7 @@ class ActivityLogsProvider with ChangeNotifier {
         ThreeitemfilteractivityLogsList[index].complaintStatus = "Rescheduled";
       }
 
-      pendingTasksProvider.pendingTaskList[index].rescheduledDate = newDate;
+      pendingTasksProvider.pendingTaskList[index].phoneOrderRescheduledDate = newDate;
       finish(context);
       print("Rescheduled log $logId to $newDate with message $message");
     } catch (e) {
@@ -2360,7 +2507,7 @@ class ActivityLogsProvider with ChangeNotifier {
     try {
       await db
           .collection(
-              'CUSTOMER_LOGS') // Adjust collection name as per your schema
+          'CUSTOMER_LOGS') // Adjust collection name as per your schema
           .doc(logId)
           .set({
         'CUSTOMER_STATUS': 'CANCELLED',
@@ -2408,7 +2555,7 @@ class ActivityLogsProvider with ChangeNotifier {
           "Customer Message": "customerMessage",
         }
       },
-      "All": {
+      "ALL": {
         "headers": [
           "Sl. No",
           "Region",
@@ -2422,11 +2569,12 @@ class ActivityLogsProvider with ChangeNotifier {
           "Building Name",
           "Floor",
           "Room",
-          "Ticket Raised Date",
-          "Ticket Raised Time",
+          "Date",
+          "Time",
           "Complaint Category",
           "Complaint",
-          "Assigned To"
+          "Assigned To",
+          "Status"
         ],
         "fieldMapping": {
           "Sl. No": "sl",
@@ -2441,11 +2589,12 @@ class ActivityLogsProvider with ChangeNotifier {
           "Building Name": "customerBuildingName",
           "Floor": "customerFloorNo",
           "Room": "customerRoomNo",
-          "Ticket Raised Date": "ticketRaisedDate",
-          "Ticket Raised Time": "ticketRaisedTime",
+          "Date": "date",
+          "Time": "time",
           "Complaint Category": "issue",
           "Complaint": "complaintBrief",
-          "Assigned To": "assignedTo"
+          "Assigned To": "assignedTo",
+          "Status": "correspondedStatus"
         }
       },
       "TICKET": {
@@ -2683,7 +2832,8 @@ class ActivityLogsProvider with ChangeNotifier {
           "Shifted Room",
           "Assigned To",
           "Customer Message",
-          "Status"
+          "Status",
+          "Shifted Date"
         ],
         "fieldMapping": {
           "Sl. No": "sl",
@@ -2699,7 +2849,8 @@ class ActivityLogsProvider with ChangeNotifier {
           "Shifted Room": "shiftedRoomNo",
           "Assigned To": "assignedTo",
           "Customer Message": "customerMessage",
-          "Status": "shiftedStatus"
+          "Status": "shiftedStatus",
+          "Shifted Date": "shiftedCompletedDate"
         }
       },
       "PHONEORDER": {
@@ -2833,7 +2984,7 @@ class ActivityLogsProvider with ChangeNotifier {
     };
 
     // Get configuration for the specific call type
-    var config = callTypeConfigurations[callType];
+    var config = callTypeConfigurations[callType.toUpperCase()] ?? callTypeConfigurations[callType];
     if (config == null) {
       print("Invalid call type: $callType");
       return;
@@ -2841,7 +2992,7 @@ class ActivityLogsProvider with ChangeNotifier {
 
     List<String> headers = List<String>.from(config["headers"]);
     Map<String, String> fieldMapping =
-        Map<String, String>.from(config["fieldMapping"]);
+    Map<String, String>.from(config["fieldMapping"]);
 
     // Create a new Excel workbook and worksheet
     final workbook = xlsio.Workbook();
@@ -2903,6 +3054,8 @@ class ActivityLogsProvider with ChangeNotifier {
 
   dynamic _getValueByFieldName(ActivityModel model, String fieldName) {
     switch (fieldName) {
+      case 'correspondedStatus':
+        return model.correspondedStatus;
       case 'product':
         if (model.callType == 'PHONEORDER') {
           List<String> productNames = [];
@@ -2910,7 +3063,7 @@ class ActivityLogsProvider with ChangeNotifier {
           // Same logic as table
           for (var product in accessoriesListNew) {
             var matchedProduct = model.productModel.firstWhere(
-              (p) => p.productName == product.productName,
+                  (p) => p.productName == product.productName,
               orElse: () => SelectedProduct(
                   productID: '',
                   productName: '',
@@ -2925,7 +3078,7 @@ class ActivityLogsProvider with ChangeNotifier {
           }
           for (var product in petBottlesListNew) {
             var matchedProduct = model.productModel.firstWhere(
-              (p) => p.productName == product.productName,
+                  (p) => p.productName == product.productName,
               orElse: () => SelectedProduct(
                   productID: '',
                   productName: '',
@@ -2940,7 +3093,7 @@ class ActivityLogsProvider with ChangeNotifier {
           }
           for (var product in fiveGallonListNew) {
             var matchedProduct = model.productModel.firstWhere(
-              (p) => p.productName == product.productName,
+                  (p) => p.productName == product.productName,
               orElse: () => SelectedProduct(
                   productID: '',
                   productName: '',
@@ -2983,7 +3136,7 @@ class ActivityLogsProvider with ChangeNotifier {
           if (productReturnData != null) {
             // 5 Gallon Bottle
             final fiveGallonReturn =
-                productReturnData['fiveGallonBottle']?['return'];
+            productReturnData['fiveGallonBottle']?['return'];
             if (fiveGallonReturn != null && fiveGallonReturn > 0) {
               productNames.add('5 Gallon Bottle');
             }
@@ -3012,7 +3165,7 @@ class ActivityLogsProvider with ChangeNotifier {
           // Same logic as table
           for (var product in accessoriesListNew) {
             var matchedProduct = model.productModel.firstWhere(
-              (p) => p.productName == product.productName,
+                  (p) => p.productName == product.productName,
               orElse: () => SelectedProduct(
                   productID: '',
                   productName: '',
@@ -3027,7 +3180,7 @@ class ActivityLogsProvider with ChangeNotifier {
           }
           for (var product in petBottlesListNew) {
             var matchedProduct = model.productModel.firstWhere(
-              (p) => p.productName == product.productName,
+                  (p) => p.productName == product.productName,
               orElse: () => SelectedProduct(
                   productID: '',
                   productName: '',
@@ -3042,7 +3195,7 @@ class ActivityLogsProvider with ChangeNotifier {
           }
           for (var product in fiveGallonListNew) {
             var matchedProduct = model.productModel.firstWhere(
-              (p) => p.productName == product.productName,
+                  (p) => p.productName == product.productName,
               orElse: () => SelectedProduct(
                   productID: '',
                   productName: '',
@@ -3083,7 +3236,7 @@ class ActivityLogsProvider with ChangeNotifier {
           if (productReturnData != null) {
             // 5 Gallon Bottle
             final fiveGallonReturn =
-                productReturnData['fiveGallonBottle']?['return'];
+            productReturnData['fiveGallonBottle']?['return'];
             if (fiveGallonReturn != null && fiveGallonReturn > 0) {
               quantities.add(fiveGallonReturn.toString());
             }
@@ -3185,12 +3338,12 @@ class ActivityLogsProvider with ChangeNotifier {
         return model.dsrBottles;
       case 'address':
         return "${model.shiftedStreet}, ${model.shiftedLandmark}";
-      // case 'followUpDate': return model.followUpDate;
-      // case 'fiveGallonBottle': return model.fiveGallonBottle;
-      // case 'minidispenser': return model.minidispenser;
+    // case 'followUpDate': return model.followUpDate;
+    // case 'fiveGallonBottle': return model.fiveGallonBottle;
+    // case 'minidispenser': return model.minidispenser;
       case 'customerStatus':
         return model.customerStatus;
-      // case 'newCustomerName': return model.newCustomerName;
+    // case 'newCustomerName': return model.newCustomerName;
       case 'shiftedRegion':
         return model.shiftedRegion;
       case 'shiftedRoute':
@@ -3207,6 +3360,10 @@ class ActivityLogsProvider with ChangeNotifier {
         return model.complaintStatus;
       case 'shiftedStatus':
         return model.shiftedStatus;
+      case 'shiftedCompletedDate':
+        bool isCompleted = model.shiftedStatus.trim().toLowerCase() == 'completed' ||
+            model.otherCallStatus.trim().toLowerCase() == 'completed';
+        return isCompleted ? model.statusActionDateTime : '-';
       case 'paymentType':
         return model.paymentType;
       case 'urgentOrder':
@@ -3225,9 +3382,9 @@ class ActivityLogsProvider with ChangeNotifier {
         return model.cancellationReason;
       case 'cancelledByName':
         return model.cancelledByName;
-        case 'calledStatus':
+      case 'calledStatus':
         return model.calledStatus.toLowerCase();
-      // case "returnDate": return model.productReturnData?['returnDate'];
+    // case "returnDate": return model.productReturnData?['returnDate'];
       case 'location':
         return convertToDMS(model.shiftedLocLat, model.shiftedLocLong);
       default:
@@ -3305,9 +3462,9 @@ class ActivityLogsProvider with ChangeNotifier {
   // }
 
   ValueNotifier<String?> selectedPendingTaskRegion =
-      ValueNotifier<String?>(null);
+  ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedPendingTaskRoute =
-      ValueNotifier<String?>(null);
+  ValueNotifier<String?>(null);
 
   List<RegionModel> regionModelList = [];
   Future<void> getRegionsForAdmin() async {
@@ -3339,7 +3496,15 @@ class ActivityLogsProvider with ChangeNotifier {
 
   int selectedTabIndex = 0;
   final List<Map<String, dynamic>> tabOptions = [
-    ///shib commented
+    {
+      'label': 'All',
+      'Image': 'assets/icons/otherIconBlkColor.png',
+      'tab': 'ALL',
+      'action': (ActivityLogsProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.applyInitalActivityLogs("ALL");
+      },
+    },
     {
       'label': 'Call Back',
       'Image': 'assets/icons/otherIconBlkColor.png',
@@ -3445,18 +3610,13 @@ class ActivityLogsProvider with ChangeNotifier {
   // }
 
   void resetFilterActivityLogsFilters() {
-    isActivityLogsFilterActive = false;
-    DateTime day = DateTime.now();
-    DateTime firstDate = day.subtract(const Duration(days: 180));
-
-    fromDate = firstDate;
-    toDate = day;
-    notifyListeners();
+    resetActivityLogsFilters();
   }
 
   setSecondFilter(int index) {
     selectedTabIndex = index;
-    selectedWeek = 'Select Month';
+    selectedWeek = 'Select Week';
+    selectedMonth = 'Select Month';
 
     notifyListeners();
   }

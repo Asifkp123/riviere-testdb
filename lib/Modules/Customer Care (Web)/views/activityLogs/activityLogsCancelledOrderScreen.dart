@@ -523,67 +523,39 @@ class ActivityLogsCancelledOrderScreen extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.start,
                                   children: [
                                     SizedBox(
-                                      width: width / 15,
+                                      width: width / 19,
                                       child: Text("  SL.No",
                                           style: GoogleFonts.poppins(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
                                               fontSize: width / 120)),
                                     ),
-                                    // SizedBox(
-                                    //   width: width / 10,
-                                    //   child: Text("Region", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    // ),
-                                    // SizedBox(
-                                    //   width: width / 10,
-                                    //   child: Text("Route", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    // ),
                                     SizedBox(
-                                      width: width / 6,
+                                      width: width / 10,
+                                      child: Text("Date&Time",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
+                                    ),
+                                    SizedBox(
+                                      width: width / 10,
+                                      child: Text("Order Number",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
+                                    ),
+                                    SizedBox(
+                                      width: width / 7,
                                       child: Text("Agent Name",
                                           style: GoogleFonts.poppins(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
                                               fontSize: width / 120)),
                                     ),
-                                    // SizedBox(
-                                    //   width: width / 7,
-                                    //   child: Text("Customer Type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    // ),
-                                    // SizedBox(
-                                    //   width: width / 7,
-                                    //   child: Text("Customer Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    // ),
-                                    // SizedBox(
-                                    //   width: width / 9,
-                                    //   child: Text("Customer ID", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    // ),
-                                    // SizedBox(
-                                    //   width: width / 9,
-                                    //   child: Text("Mobile Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    // ),
-                                    // SizedBox(
-                                    //   width: width / 9.5,
-                                    //   child: Text("Service Day", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    // ),
                                     SizedBox(
-                                      width: width / 9,
-                                      child: Text("Date",
-                                          style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 8,
-                                      child: Text("Time",
-                                          style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 4,
+                                      width: width / 3.5,
                                       child: Text("Cancellation Reason",
                                           style: GoogleFonts.poppins(
                                               color: Colors.black,
@@ -591,7 +563,7 @@ class ActivityLogsCancelledOrderScreen extends StatelessWidget {
                                               fontSize: width / 120)),
                                     ),
                                     SizedBox(
-                                      width: width / 4,
+                                      width: width / 3.5,
                                       child: Text("Customer Remark",
                                           style: GoogleFonts.poppins(
                                               color: Colors.black,
@@ -601,6 +573,14 @@ class ActivityLogsCancelledOrderScreen extends StatelessWidget {
                                     SizedBox(
                                       width: width / 5,
                                       child: Text("Cancelled By",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
+                                    ),
+                                    SizedBox(
+                                      width: width / 9,
+                                      child: Text(" Date&Time",
                                           style: GoogleFonts.poppins(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
@@ -663,26 +643,14 @@ class ActivityLogsCancelledOrderScreen extends StatelessWidget {
                                         } else {
                                           return Table(
                                             columnWidths: {
-                                              0: FixedColumnWidth(
-                                                  width / 14), // SL.No
-                                              // 1: FixedColumnWidth(width / 10), // Region
-                                              // 2: FixedColumnWidth(width / 10), // Route
-                                              1: FixedColumnWidth(
-                                                  width / 7), // Agent Name
-                                              // 4: FixedColumnWidth(width / 7), // Customer Type
-                                              // 5: FixedColumnWidth(width / 7), // Customer Name
-                                              // 6: FixedColumnWidth(width / 9), // Customer ID
-                                              // 7: FixedColumnWidth(width / 9), // Mobile Number
-                                              // 8: FixedColumnWidth(width / 9.5), // Service Day
-                                              2: FixedColumnWidth(
-                                                  width / 8), // Date
-                                              3: FixedColumnWidth(
-                                                  width / 8), // Time
-                                              4: FixedColumnWidth(width /
-                                                  3.5), // Customer Message
-                                              5: FixedColumnWidth(width /
-                                                  3.5), // Customer Message
-                                                  6: FixedColumnWidth(width / 5),
+                                              0: FixedColumnWidth(width / 19), // SL.No
+                                              1: FixedColumnWidth(width / 10), // Date&Time
+                                              2: FixedColumnWidth(width / 10), // Order Number
+                                              3: FixedColumnWidth(width / 7), // Agent Name
+                                              4: FixedColumnWidth(width / 3.5), // Cancellation Reason
+                                              5: FixedColumnWidth(width / 3.5), // Customer Remark
+                                              6: FixedColumnWidth(width / 5), // Cancelled By
+                                              7: FixedColumnWidth(width / 9), // Status Date&Time
                                             },
                                             children: List.generate(
                                                 tValue.activityLogsList.length,
@@ -703,24 +671,17 @@ class ActivityLogsCancelledOrderScreen extends StatelessWidget {
                                                       height,
                                                       customHeight:
                                                           height / 15),
-                                                  // tableCellText(activity.customerRegion ?? "N/A", width, height),
-                                                  // tableCellText(activity.customerRoute ?? "N/A", width, height),
+                                                  tableCellText(
+                                                      '${activity.date ?? "N/A"} ${activity.time ?? "N/A"}',
+                                                      width,
+                                                      height),
+                                                  tableCellText(
+                                                      activity.orderNumber.isEmpty ? "-" : activity.orderNumber,
+                                                      width,
+                                                      height),
                                                   tableCellText(
                                                       activity.agentName ??
                                                           "N/A",
-                                                      width,
-                                                      height),
-                                                  // tableCellText(activity.customerCategory ?? "N/A", width, height),
-                                                  // tableCellText(activity.customerName ?? "N/A", width, height),
-                                                  // tableCellText(activity.customerId ?? "N/A", width, height),
-                                                  // tableCellText("${activity.customerPhoneNumber[0]}", width, height),
-                                                  // tableCellText(activity.deliveryDay ?? "N/A", width, height),
-                                                  tableCellText(
-                                                      activity.date ?? "N/A",
-                                                      width,
-                                                      height),
-                                                  tableCellText(
-                                                      activity.time ?? "N/A",
                                                       width,
                                                       height),
                                                   tableCellText(
@@ -738,57 +699,10 @@ class ActivityLogsCancelledOrderScreen extends StatelessWidget {
                                                           "N/A",
                                                       width,
                                                       height),
-//                                                  TableCell(
-//   child: Container(
-//     alignment: Alignment.centerLeft,
-//     height: height / 15,
-//     child: SingleChildScrollView(
-//       scrollDirection: Axis.horizontal,
-//       child: Row(
-//         mainAxisSize: MainAxisSize.min,
-//         children: [
-//           // Status Badge
-//           Container(
-//             padding: const EdgeInsets.symmetric(horizontal: 8), // ✅ fixed width-ന് പകരം padding
-//             height: height / 26,
-//             decoration: BoxDecoration(
-//               color: activity.calledStatus.trim().toLowerCase() == "completed"
-//                   ? webFC7
-//                   : activity.calledStatus.trim().toLowerCase() == "pending"
-//                       ? Color(0XFFFFC471)
-//                       : webBC8,
-//               borderRadius: BorderRadius.circular(12),
-//             ),
-//             child: Center(
-//               child: Text_Widget(
-//                 text: activity.calledStatus,
-//                 fontSize: width / 135,
-//                 color: Colors.black,
-//                 fontweight: FontWeight.w500,
-//               ),
-//             ),
-//           ),
-//           const SizedBox(width: 8),
-//           // Status Change Button
-//           Consumer<ActivityLogsProvider>(
-//             builder: (context, activityProvider, child) {
-//               return GestureDetector(
-//                 onTap: () {},
-//                 child: activityProvider.buildStatusChangeDialog(
-//                   activity.calledStatus,
-//                   activity.id,
-//                   activity.callType,
-//                   context,
-//                   activity,
-//                 ),
-//               );
-//             },
-//           ),
-//         ],
-//       ),
-//     ),
-//   ),
-// ),
+                                                  tableCellText(
+                                                      activity.statusActionDateTime.isEmpty ? "-" : activity.statusActionDateTime,
+                                                      width,
+                                                      height),
                                                 ],
                                               );
                                             }),
@@ -803,7 +717,8 @@ class ActivityLogsCancelledOrderScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const ActivityLogPaginationWidget(callType: "CANCELLED_ORDER"),
+                      const ActivityLogPaginationWidget(
+                          callType: "CANCELLED_ORDER"),
                     ],
                   ),
                 ),

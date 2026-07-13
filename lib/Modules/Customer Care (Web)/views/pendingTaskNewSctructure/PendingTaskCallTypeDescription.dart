@@ -93,14 +93,28 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                               onTap: () {
                                 val.selectTask(index);
                               },
-                              child: Container(
-                                height: 140,
-                                decoration: BoxDecoration(
-                                    color: isSelected ? stockblue : clFFFFFF,
-                                    borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(
-                                        color: isSelected ? blue008E : clFFFFFF)
-                                ),
+                              child: Builder(
+                                builder: (context) {
+                                  final String cStatus = task.correspondedStatus.trim().toUpperCase();
+                                  final bool isCancelled = cStatus == 'CANCELLED';
+                                  final String cancelledByStr = (task.cancelledByName.isNotEmpty && task.cancelledByName != '-')
+                                      ? task.cancelledByName
+                                      : 'Customer Care';
+                                  final String cancelReason = task.cancellationReason.trim();
+                                  return Container(
+                                  height: isCancelled ? null : 140,
+                                  decoration: BoxDecoration(
+                                      color: isCancelled
+                                          ? (isSelected ? const Color(0xFFFFCDD2) : const Color(0xFFFFF5F5))
+                                          : (isSelected ? stockblue : clFFFFFF),
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: Border.all(
+                                          color: isCancelled
+                                              ? const Color(0xFFEF9A9A)
+                                              : (isSelected ? blue008E : clFFFFFF),
+                                          width: isCancelled ? 1.2 : 1.0,
+                                      )
+                                  ),
                                 padding: const EdgeInsets.symmetric(
                                     vertical: 14, horizontal: 10),
                                 margin: const EdgeInsets.only(bottom: 10,),
@@ -241,6 +255,47 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                                     ],
                                                   ),
 
+                                                  // Cancelled info
+                                                  if (isCancelled) ...[
+                                                    const SizedBox(height: 6),
+                                                    Row(
+                                                      children: [
+                                                        const Icon(Icons.cancel_outlined, size: 12, color: Color(0xFFC62828)),
+                                                        const SizedBox(width: 4),
+                                                        Flexible(
+                                                          child: Text(
+                                                            'By $cancelledByStr',
+                                                            overflow: TextOverflow.ellipsis,
+                                                            style: GoogleFonts.poppins(
+                                                              color: const Color(0xFFC62828),
+                                                              fontWeight: FontWeight.w500,
+                                                              fontSize: 11,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    if (cancelReason.isNotEmpty) ...[
+                                                      const SizedBox(height: 2),
+                                                      Row(
+                                                        children: [
+                                                          const SizedBox(width: 16),
+                                                          Flexible(
+                                                            child: Text(
+                                                              cancelReason,
+                                                              overflow: TextOverflow.ellipsis,
+                                                              maxLines: 2,
+                                                              style: GoogleFonts.poppins(
+                                                                color: const Color(0xFFC62828),
+                                                                fontWeight: FontWeight.w400,
+                                                                fontSize: 11,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ],
+                                                  ],
                                                 ],
                                               ),
                                               const SizedBox(width: 50),
@@ -251,6 +306,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                     ),
                                   ],
                                 ),
+                              );
+                                },
                               ),
                             );
                           },
@@ -399,6 +456,64 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             ],
           ),
 
+          // Cancelled info banner in detail view
+          Builder(builder: (context) {
+            final bool isCancelled = task.correspondedStatus.trim().toUpperCase() == 'CANCELLED';
+            if (!isCancelled) return const SizedBox.shrink();
+            final String cancelledByStr = (task.cancelledByName.isNotEmpty && task.cancelledByName != '-')
+                ? task.cancelledByName
+                : 'Customer Care';
+            final String cancelReason = task.cancellationReason.trim();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFEBEE),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFEF9A9A)),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.cancel_outlined, size: 16, color: Color(0xFFC62828)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Cancelled by $cancelledByStr',
+                              style: GoogleFonts.poppins(
+                                color: const Color(0xFFC62828),
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                              ),
+                            ),
+                            if (cancelReason.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                cancelReason,
+                                style: GoogleFonts.poppins(
+                                  color: const Color(0xFFC62828),
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          }),
+
           const SizedBox(height: 12),
         ],
       ),
@@ -443,7 +558,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                 _buildReturnProductDetailsLayout(task,context)
               else if (task.callType.toUpperCase() == 'NEW_CONNECTION')
                   _buildNewConnectionDetailsLayout(task,context)
-                else if (task.callType.toUpperCase() == 'NEW CUSTOMER')
+                else if (task.callType.toUpperCase() == 'NEW CUSTOMER' || task.callType.toUpperCase() == 'EXISTING CUSTOMER' || task.callType.toUpperCase() == 'EXISTING_CUSTOMER')
                   // _buildNewCustomerDetailsLayout(task,context)
                     const SizedBox(height: 0)
                   else if (task.callType.toUpperCase() == 'OTHERCALL')
@@ -1767,8 +1882,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              task.rescheduledDate.isNotEmpty
-                  ? 'Order rescheduled to ${task.rescheduledDate}'
+              task.phoneOrderRescheduledDate.isNotEmpty
+                  ? 'Order rescheduled to ${task.phoneOrderRescheduledDate}'
                   : 'No reschedule reason provided',
               style: GoogleFonts.poppins(
                 color: black1111,
@@ -1909,6 +2024,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         return 'Service Request Details';
       case 'NEW CUSTOMER':
         return 'New Customer Details';
+      case 'EXISTING CUSTOMER':
+      case 'EXISTING_CUSTOMER':
+        return 'Existing Customer Details';
       case 'PRODUCT RETURN':
         return 'Product Return Details';
       case 'NEW_CONNECTION':
@@ -1975,6 +2093,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         }
         break;
 
+      case 'EXISTING CUSTOMER':
+      case 'EXISTING_CUSTOMER':
       case 'NEW CUSTOMER':
       case 'NEW_CONNECTION':
       // Display required bottles
@@ -2005,6 +2125,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         return task.phoneOrderDeliveryDate.isNotEmpty
             ? task.phoneOrderDeliveryDate
             : 'Not specified';
+      case 'EXISTING CUSTOMER':
+      case 'EXISTING_CUSTOMER':
       case 'NEW CUSTOMER':
       case 'NEW_CONNECTION':
         return task.deliveryDate.isNotEmpty
@@ -2031,6 +2153,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
   String _getPaymentType(ActivityModel task) {
     switch (task.callType.toUpperCase()) {
       case 'PHONEORDER':
+      case 'EXISTING CUSTOMER':
+      case 'EXISTING_CUSTOMER':
       case 'NEW CUSTOMER':
       case 'NEW_CONNECTION':
         return task.paymentType.isNotEmpty
@@ -2128,6 +2252,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
       case 'PRODUCT RETURN':
         additionalRows.addAll(_buildProductReturnDetails(task));
         break;
+      case 'EXISTING CUSTOMER':
+      case 'EXISTING_CUSTOMER':
       case 'NEW CUSTOMER':
       case 'NEW_CONNECTION':
         additionalRows.addAll(_buildNewCustomerDetails(task));
@@ -2208,7 +2334,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
   }
 
   List<Widget> _buildNewCustomerDetails(ActivityModel task) {
-    return [
+    final List<Widget> list = [
       const SizedBox(height: 16),
       Row(
         children: [
@@ -2230,6 +2356,85 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         ],
       ),
     ];
+
+    final List<Map<String, String>> products = [];
+    if (task.orderedProductsList != null && task.orderedProductsList!.isNotEmpty) {
+      task.orderedProductsList!.forEach((productId, productData) {
+        if (productData is Map) {
+          final name = productData['NAME']?.toString() ?? productData['productName']?.toString() ?? 'Unknown Product';
+          final qty = productData['QUANTITY']?.toString() ?? productData['qty']?.toString() ?? '0';
+          products.add({'name': name, 'qty': qty});
+        }
+      });
+    } else if (task.productModel.isNotEmpty) {
+      for (var product in task.productModel) {
+        products.add({
+          'name': product.productName,
+          'qty': product.quantity.toString().replaceAll(RegExp(r'\.0$'), ''),
+        });
+      }
+    }
+
+    if (products.isNotEmpty) {
+      list.addAll([
+        const SizedBox(height: 16),
+        const Divider(height: 24),
+        Text(
+          'PRODUCTS',
+          style: GoogleFonts.poppins(
+            color: black1111,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
+          ),
+        ),
+        const SizedBox(height: 16),
+        ...List.generate((products.length / 2).ceil(), (index) {
+          final firstProductIndex = index * 2;
+          final secondProductIndex = firstProductIndex + 1;
+          final hasSecond = secondProductIndex < products.length;
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _buildDetailItem(
+                    'Name',
+                    products[firstProductIndex]['name'] ?? '',
+                  ),
+                ),
+                Expanded(
+                  child: _buildDetailItem(
+                    'Qty.',
+                    products[firstProductIndex]['qty'] ?? '0',
+                  ),
+                ),
+                if (hasSecond) ...[
+                  Expanded(
+                    child: _buildDetailItem(
+                      'Name',
+                      products[secondProductIndex]['name'] ?? '',
+                    ),
+                  ),
+                  Expanded(
+                    child: _buildDetailItem(
+                      'Qty.',
+                      products[secondProductIndex]['qty'] ?? '0',
+                    ),
+                  ),
+                ] else ...[
+                  const Expanded(child: SizedBox()),
+                  const Expanded(child: SizedBox()),
+                ],
+                const Expanded(child: SizedBox()), // 5th column space to match layout alignment
+              ],
+            ),
+          );
+        }),
+      ]);
+    }
+
+    return list;
   }
 
   Widget _buildDetailItem(String label, String value, {bool isClickable = false}) {

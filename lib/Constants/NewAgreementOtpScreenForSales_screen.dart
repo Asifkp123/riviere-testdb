@@ -25,6 +25,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
   String callType;
   String phoneNumber,
+      customerPhone,
       docId,
       customerId,
       fromWhere,
@@ -41,6 +42,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
     super.key,
     required this.callType,
     required this.phoneNumber,
+    required this.customerPhone,
     required this.docId,
     required this.customerId,
     required this.fromWhere,
@@ -57,6 +59,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print(customerPhone);
+    print("adssssssssssssssssssss");
     final defaultPinTheme = PinTheme(
       width: 56,
       height: 56,
@@ -123,7 +127,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                       ),
                       sizedBoxHT8,
                       Text_Widget(
-                        text: phoneNumber,
+                        text: customerPhone,
                         fontSize: font12,
                         textAlign: TextAlign.center,
                       ),
@@ -208,7 +212,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                               .customerPhoneControllers
                               .map((controller) => controller.text.trim())
                               .toList();
-                          provider.addEnquiry(
+                          await provider.addEnquiry(
                             context,
                             callType,
                             route,
@@ -256,6 +260,12 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             double dbCoolerPrice = 0.0;
                             bool foundCoolerPackage =
                                 customerDetailsModel.coupons.values.any((v) {
+                                      final matches = salesmanPro.couponsDataList
+                                          .where((c) => c.couponId == v.couponId);
+                                      if (matches.isNotEmpty) {
+                                        return matches.first.couponProducts
+                                            .isNotEmpty;
+                                      }
                                       final nameLower = v.name.toLowerCase();
                                       return v.couponId == "1774249286458" ||
                                           (nameLower.contains("cooler") &&
@@ -497,13 +507,9 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             if (purchasedCoupons.isNotEmpty) {
                               for (var coupon in purchasedCoupons) {
                                 // Robust check: case-insensitive match for "cooler" and "coupon" / "coupen" or specific ID
-                                final nameLower =
-                                    coupon.couponName.toLowerCase();
                                 final isCoolerCoupon =
                                     coupon.couponId == "1774249286458" ||
-                                        (nameLower.contains("cooler") &&
-                                            (nameLower.contains("coupon") ||
-                                                nameLower.contains("coupen")));
+                                        salesmanPro.hasCoolerProductInCoupon(coupon.couponProducts);
 
                                 int qty = coupon.selectedQuantity > 0
                                     ? coupon.selectedQuantity
@@ -650,44 +656,44 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                   );
                 }),
                 sizedBoxHT25,
-                Consumer<SalesManProvider>(
-                    builder: (context21, salesmanPro, child) {
-                  return TextButton(
-                    // onPressed: (){},
-                    onPressed: !salesmanPro.canResendOtp
-                        ? () => salesmanPro.sendOTPForNewAgreement(
-                            context,
-                            phoneNumber,
-                            'ResendOtp',
-                            docId,
-                            customerId,
-                            fromWhere,
-                            userId,
-                            userName,
-                            userPhone,
-                            region,
-                            regionId,
-                            route,
-                            taskId,
-                            isFromTask,
-                            null)
-                        : null,
-                    child: Text(
-                      'Resend OTP',
-                      style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                          fontSize: font14,
-                          fontWeight: wt500,
-                          color: blue8ED0,
-                          decoration: TextDecoration.underline,
-                          decorationColor: blue8ED0,
-                          decorationThickness: 2,
-                          decorationStyle: TextDecorationStyle.solid,
-                        ),
-                      ),
-                    ),
-                  );
-                }),
+                // Consumer<SalesManProvider>(
+                //     builder: (context21, salesmanPro, child) {
+                //   return TextButton(
+                //     // onPressed: (){},
+                //     onPressed: !salesmanPro.canResendOtp
+                //         ? () => salesmanPro.sendOTPForNewAgreement(
+                //             context,
+                //             phoneNumber,
+                //             'ResendOtp',
+                //             docId,
+                //             customerId,
+                //             fromWhere,
+                //             userId,
+                //             userName,
+                //             userPhone,
+                //             region,
+                //             regionId,
+                //             route,
+                //             taskId,
+                //             isFromTask,
+                //             null)
+                //         : null,
+                //     child: Text(
+                //       'Resend OTP',
+                //       style: GoogleFonts.poppins(
+                //         textStyle: TextStyle(
+                //           fontSize: font14,
+                //           fontWeight: wt500,
+                //           color: blue8ED0,
+                //           decoration: TextDecoration.underline,
+                //           decorationColor: blue8ED0,
+                //           decorationThickness: 2,
+                //           decorationStyle: TextDecorationStyle.solid,
+                //         ),
+                //       ),
+                //     ),
+                //   );
+                // }),
               ],
             ),
           ],

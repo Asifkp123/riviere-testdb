@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -248,13 +250,31 @@ class _CartpageSubscriberState extends State<CartpageSubscriber> {
                                     Row(
                                       children: [
                                         // PRODUCT IMAGE
-                                        Container(
+                                        SizedBox(
                                           width: 66,
-                                          height: isWeb?100:66,
-                                          decoration: BoxDecoration(
-                                            image: DecorationImage(
-                                              image: NetworkImage(item.productImage),
-                                              fit: BoxFit.fitHeight,
+                                          height: isWeb ? 100 : 66,
+                                          child: CachedNetworkImage(
+                                            imageUrl: item.productImage,
+                                            imageBuilder: (context, imageProvider) => Container(
+                                              decoration: BoxDecoration(
+                                                image: DecorationImage(
+                                                  image: imageProvider,
+                                                  fit: BoxFit.fitHeight,
+                                                ),
+                                              ),
+                                            ),
+                                            placeholder: (context, url) => Shimmer.fromColors(
+                                              baseColor: Colors.grey.shade300,
+                                              highlightColor: Colors.grey.shade100,
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white,
+                                                  borderRadius: BorderRadius.circular(8),
+                                                ),
+                                              ),
+                                            ),
+                                            errorWidget: (context, url, error) => const Center(
+                                              child: Icon(Icons.error, color: Colors.grey),
                                             ),
                                           ),
                                         ),

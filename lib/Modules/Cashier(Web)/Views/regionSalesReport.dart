@@ -34,12 +34,14 @@ class RegionsalesReport extends StatefulWidget {
   final String adminRegionId;
   final String routeNumber;
   final String regionName;
+  final String cashierId;
 
   const RegionsalesReport({
     super.key,
     required this.adminRegionId,
     required this.routeNumber,
     required this.regionName,
+    required this.cashierId,
   });
 
   @override
@@ -55,6 +57,8 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
 
   @override
   Widget build(BuildContext context) {
+    print(widget.cashierId);
+    print("sddddddddddddddddddddddddddd");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Container(
@@ -123,51 +127,51 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        Consumer2<CashierProvider, HeadCashierMainProvider>(
-                            builder: (context, cashierPro, headMainPro, child) {
-                          return GestureDetector(
-                            onTap: () {
-                              cashierPro.downloadRegionSalesReportCashSheetPDF(
-                                context,
-                                regionId: widget.adminRegionId,
-                                selectedRoute:
-                                    headMainPro.selectedSalesReportRoute,
-                              );
-                            },
-                            child: Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(8),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.2),
-                                    offset: Offset(0, 4),
-                                    blurRadius: 8,
-                                    spreadRadius: 0,
-                                  ),
-                                ],
-                              ),
-                              child: Center(
-                                  child: cashierPro
-                                          .isRegionSalesCashSheetPdfLoading
-                                      ? const Padding(
-                                          padding: EdgeInsets.all(8.0),
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                          ),
-                                        )
-                                      : Image.asset(
-                                          "assets/images/vscode-icons_file-type-pdf2.png",
-                                          scale: 4,
-                                        )),
-                            ),
-                          );
-                        }),
-                        const SizedBox(
-                          width: 15,
-                        ),
+                        // Consumer2<CashierProvider, HeadCashierMainProvider>(
+                        //     builder: (context, cashierPro, headMainPro, child) {
+                        //   return GestureDetector(
+                        //     onTap: () {
+                        //       cashierPro.downloadRegionSalesReportCashSheetPDF(
+                        //         context,
+                        //         regionId: widget.adminRegionId,
+                        //         selectedRoute:
+                        //             headMainPro.selectedSalesReportRoute,
+                        //       );
+                        //     },
+                        //     child: Container(
+                        //       width: 44,
+                        //       height: 44,
+                        //       decoration: BoxDecoration(
+                        //         color: Colors.white,
+                        //         borderRadius: BorderRadius.circular(8),
+                        //         boxShadow: [
+                        //           BoxShadow(
+                        //             color: Colors.black.withOpacity(0.2),
+                        //             offset: Offset(0, 4),
+                        //             blurRadius: 8,
+                        //             spreadRadius: 0,
+                        //           ),
+                        //         ],
+                        //       ),
+                        //       child: Center(
+                        //           child: cashierPro
+                        //                   .isRegionSalesCashSheetPdfLoading
+                        //               ? const Padding(
+                        //                   padding: EdgeInsets.all(8.0),
+                        //                   child: CircularProgressIndicator(
+                        //                     strokeWidth: 2,
+                        //                   ),
+                        //                 )
+                        //               : Image.asset(
+                        //                   "assets/images/vscode-icons_file-type-pdf2.png",
+                        //                   scale: 4,
+                        //                 )),
+                        //     ),
+                        //   );
+                        // }),
+                        // const SizedBox(
+                        //   width: 15,
+                        // ),
                         Consumer2<CashierProvider, HeadCashierMainProvider>(
                             builder: (context, cashierPro, headMainPro, child) {
                           return GestureDetector(
@@ -230,48 +234,48 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                       children: [
                         Row(
                           children: [
-                            Consumer2<CashierProvider, HeadCashierMainProvider>(
-                                builder: (context, cashierPro, headMainPro, child) {
-                              return GestureDetector(
-                                onTap: () {
-                                  cashierPro.downloadRegionSalesReportPDF(context,
-                                      regionId: widget.adminRegionId ?? "",
-                                      selectedRoute:
-                                          headMainPro.selectedSalesReportRoute);
-                                },
-                                child: Container(
-                                  width: 44,
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(8),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.2),
-                                        offset: Offset(0, 4),
-                                        blurRadius: 8,
-                                        spreadRadius: 0,
-                                      ),
-                                    ],
-                                  ),
-                                  child: Center(
-                                      child: cashierPro.isLoading
-                                          ? const Padding(
-                                              padding: EdgeInsets.all(8.0),
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                              ),
-                                            )
-                                          : Image.asset(
-                                              "assets/images/vscode-icons_file-type-pdf2.png",
-                                              scale: 4,
-                                            )),
-                                ),
-                              );
-                            }),
-                            SizedBox(
-                              width: 15,
-                            ),
+                            // Consumer2<CashierProvider, HeadCashierMainProvider>(
+                            //     builder: (context, cashierPro, headMainPro, child) {
+                            //   return GestureDetector(
+                            //     onTap: () {
+                            //       cashierPro.downloadRegionSalesReportPDF(context,
+                            //           regionId: widget.adminRegionId ?? "",
+                            //           selectedRoute:
+                            //               headMainPro.selectedSalesReportRoute);
+                            //     },
+                            //     child: Container(
+                            //       width: 44,
+                            //       height: 44,
+                            //       decoration: BoxDecoration(
+                            //         color: Colors.white,
+                            //         borderRadius: BorderRadius.circular(8),
+                            //         boxShadow: [
+                            //           BoxShadow(
+                            //             color: Colors.black.withOpacity(0.2),
+                            //             offset: Offset(0, 4),
+                            //             blurRadius: 8,
+                            //             spreadRadius: 0,
+                            //           ),
+                            //         ],
+                            //       ),
+                            //       child: Center(
+                            //           child: cashierPro.isLoading
+                            //               ? const Padding(
+                            //                   padding: EdgeInsets.all(8.0),
+                            //                   child: CircularProgressIndicator(
+                            //                     strokeWidth: 2,
+                            //                   ),
+                            //                 )
+                            //               : Image.asset(
+                            //                   "assets/images/vscode-icons_file-type-pdf2.png",
+                            //                   scale: 4,
+                            //                 )),
+                            //     ),
+                            //   );
+                            // }),
+                            // SizedBox(
+                            //   width: 15,
+                            // ),
                             Consumer2<CashierProvider, HeadCashierMainProvider>(
                                 builder: (context, cashierPro, headMainPro, child) {
                               return GestureDetector(
@@ -297,7 +301,7 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                                     ],
                                   ),
                                   child: Center(
-                                      child: cashierPro.isExcelLoading
+                                      child: cashierPro.isRegionSalesReportExcelLoading
                                           ? const Padding(
                                               padding: EdgeInsets.all(8.0),
                                               child: CircularProgressIndicator(
@@ -332,7 +336,7 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                                 "Executives",
                                 context,
                                 widget.adminRegionId,
-                                widget.regionName))),
+                                widget.regionName,widget.cashierId))),
                     const SizedBox(
                       width: 10,
                     ),
@@ -342,7 +346,7 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                             width: context.width / 7,
                             color: clFFFFFF,
                             child: routeWiseDropdown("Routes", context,
-                                widget.adminRegionId, widget.regionName))),
+                                widget.adminRegionId, widget.regionName,widget.cashierId))),
                     sizedBoxWT10,
                     Consumer3<HeadCashierDashboardScreenProvider, HeadCashierMainProvider,CashierProvider>(
                         builder: (context1, headDashPro, headMainPro, cashierPro,child) {
@@ -399,7 +403,7 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                                 print("   date passed: $startOfDay");
 
                                 await cashierPro.fetchSettlementDetailsForRegion(
-                                  widget.adminRegionId,
+                                  widget.cashierId,
                                   startOfDay,
                                   endOfDay,
                                   selectedRoute: headMainPro.selectedSalesReportRoute,
@@ -815,6 +819,28 @@ class StatsGridForHeadCashier extends StatelessWidget {
   String adminRegionId;
   StatsGridForHeadCashier({super.key, required this.adminRegionId});
 
+  Future<void> _showLoadingAndExecute(
+      BuildContext context, Future<void> Function() action) async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) {
+        return Center(
+          child: Image.asset('assets/loading.gif'),
+        );
+      },
+    );
+    try {
+      await action();
+    } catch (e) {
+      print("Error during fetch operation: $e");
+    } finally {
+      if (context.mounted) {
+        Navigator.of(context).pop();
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
@@ -837,10 +863,12 @@ class StatsGridForHeadCashier extends StatelessWidget {
               // print("mainPro.totalSalesAmount + mainPro.saleByCouponAmount");
 
               // cashierPro.totalSalesAmount = mainPro.totalSalesAmount;
-              await cashierPro.fetchTotalProductsFromTotalSalesForCashier(
-                  adminRegionId,
-                  mainPro.selectedSalesReportRoute ?? "",
-                  context);
+              await _showLoadingAndExecute(context, () async {
+                await cashierPro.fetchTotalProductsFromTotalSalesForCashier(
+                    adminRegionId,
+                    mainPro.selectedSalesReportRoute ?? "",
+                    context);
+              });
               callNext(
                   TotalSalesAmountForCashier(
                     fromWhere: 'sale',
@@ -861,10 +889,12 @@ class StatsGridForHeadCashier extends StatelessWidget {
               mainPro.depositReturnedAmount.abs();
           return InkWell(
             onTap: () async {
-              await cashierPro.fetchCustomersByCashReceivedForCashier(
-                  adminRegionId,
-                  mainPro.selectedSalesReportRoute ?? "",
-                  context);
+              await _showLoadingAndExecute(context, () async {
+                await cashierPro.fetchCustomersByCashReceivedForCashier(
+                    adminRegionId,
+                    mainPro.selectedSalesReportRoute ?? "",
+                    context);
+              });
               callNext(
                   TotalReceivedAmountForCashier(
                     fromWhere: 'sale',
@@ -878,7 +908,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
           );
         }),
         InkWell(
-          onTap: () {
+          onTap: () async {
             final dateProvider =
                 Provider.of<HeadCashierDashboardScreenProvider>(context,
                     listen: false);
@@ -901,13 +931,15 @@ class StatsGridForHeadCashier extends StatelessWidget {
               999,
             );
 
-            mainprovider.fetchCustomersByPaymentTypeForCashier(
-                'CASH',
-                adminRegionId,
-                mainprovider.selectedSalesReportRoute ?? "",
-                firstDate,
-                endDate,
-                staffId: cash.selectedSalesExecutiveId);
+            await _showLoadingAndExecute(context, () async {
+              await mainprovider.fetchCustomersByPaymentTypeForCashier(
+                  'CASH',
+                  adminRegionId,
+                  mainprovider.selectedSalesReportRoute ?? "",
+                  firstDate,
+                  endDate,
+                  staffId: cash.selectedSalesExecutiveId);
+            });
             // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
             callNext(SalesByCashForCashier(fromWhere: 'sale'), context);
           },
@@ -921,7 +953,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
           ),
         ),
         InkWell(
-          onTap: () {
+          onTap: () async {
             final dateProvider =
                 Provider.of<HeadCashierDashboardScreenProvider>(context,
                     listen: false);
@@ -943,13 +975,15 @@ class StatsGridForHeadCashier extends StatelessWidget {
               59,
               999,
             );
-            mainprovider.fetchCustomersByPaymentTypeForCashier(
-                'CARD',
-                adminRegionId,
-                mainprovider.selectedSalesReportRoute ?? "",
-                firstDate,
-                endDate,
-                staffId: cash.selectedSalesExecutiveId);
+            await _showLoadingAndExecute(context, () async {
+              await mainprovider.fetchCustomersByPaymentTypeForCashier(
+                  'CARD',
+                  adminRegionId,
+                  mainprovider.selectedSalesReportRoute ?? "",
+                  firstDate,
+                  endDate,
+                  staffId: cash.selectedSalesExecutiveId);
+            });
             // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
             callNext(SalesByCardForCashier(fromWhere: 'sale'), context);
           },
@@ -963,29 +997,8 @@ class StatsGridForHeadCashier extends StatelessWidget {
           ),
         ),
 
-        // InkWell(
-        //   onTap: () {
-        //     final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
-        //     DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
-        //     DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
-        //     ;
-        //     mainprovider.fetchCustomersByPaymentTypeForHeadCashier('CREDIT',adminRegionId,firstDate,endDate);
-        //     // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
-        //     provider.showCorporateCustomersScreen();
-        //   },
-        //   child: StatCardForHeadCashier(
-        //       color: Color(0xFFF0FCFF),
-        //       icon: "assets/finantialManager/corporatecustomer.png",
-        //       themeColor: blue8ED0,
-        //       title: 'Corporate Customers',
-        //       subTitle2: 'Bottle Quantity',
-        //       count: mainprovider.totalSalesByCorporateCustomersCount.toString(),
-        //       notShowAED: true,
-        //       amount: mainprovider.totalSalesByCorporateCustomers.toString()),
-        // ),
-
         InkWell(
-          onTap: () {
+          onTap: () async {
             final dateProvider =
                 Provider.of<HeadCashierDashboardScreenProvider>(context,
                     listen: false);
@@ -1007,13 +1020,15 @@ class StatsGridForHeadCashier extends StatelessWidget {
               59,
               999,
             );
-            mainprovider.fetchCustomersByPaymentTypeForCashier(
-                'LOST',
-                adminRegionId,
-                mainprovider.selectedSalesReportRoute ?? "",
-                firstDate,
-                endDate,
-                staffId: cash.selectedSalesExecutiveId);
+            await _showLoadingAndExecute(context, () async {
+              await mainprovider.fetchCustomersByPaymentTypeForCashier(
+                  'LOST',
+                  adminRegionId,
+                  mainprovider.selectedSalesReportRoute ?? "",
+                  firstDate,
+                  endDate,
+                  staffId: cash.selectedSalesExecutiveId);
+            });
             // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
             callNext(BottleLossForCashier(fromWhere: 'sale'), context);
           },
@@ -1028,12 +1043,14 @@ class StatsGridForHeadCashier extends StatelessWidget {
 
         InkWell(
           onTap: () async {
-            await mainprovider.fetchShortageOrExcessForCashier(
-                adminRegionId,
-                mainprovider.selectedSalesReportRoute ?? "",
-                'Shortage',
-                context,
-                staffId: cash.selectedSalesExecutiveId);
+            await _showLoadingAndExecute(context, () async {
+              await mainprovider.fetchShortageOrExcessForCashier(
+                  adminRegionId,
+                  mainprovider.selectedSalesReportRoute ?? "",
+                  'Shortage',
+                  context,
+                  staffId: cash.selectedSalesExecutiveId);
+            });
             callNext(shortageExcess(fromWhere: 'sale', dataType: 'Shortage'),
                 context);
           },
@@ -1061,7 +1078,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
         //       color: Color(0xFFF0FFF4)),
         // ),
         InkWell(
-          onTap: () {
+          onTap: () async {
             print(' JR FHJBRHJRF ');
             CashierProvider cashierProvider =
                 Provider.of<CashierProvider>(context, listen: false);
@@ -1087,15 +1104,6 @@ class StatsGridForHeadCashier extends StatelessWidget {
               999,
             );
 
-            mainprovider.fetchCouponSalesForCashier(adminRegionId, firstDate,
-                endDate, mainprovider.selectedSalesReportRoute ?? "",
-                staffId: cash.selectedSalesExecutiveId);
-
-            print(dateProvider.startDateForRegionSalesReport.toString() +
-                ' FJRFNRJKFRNF ');
-            print(dateProvider.endDateForRegionSalesReport.toString() +
-                ' FJRFNRJKFRNF ');
-
             final startday = dateProvider.startDateForRegionSalesReport;
             final endday = dateProvider.endDateForRegionSalesReport;
             if (startday == null || endday == null) {
@@ -1116,12 +1124,23 @@ class StatsGridForHeadCashier extends StatelessWidget {
               999,
             );
 
-            cashierProvider.fetchCouponReportsByRouteCashier(
-                startOfDay,
-                endOfDay,
-                adminRegionId,
-                mainprovider.selectedSalesReportRoute ?? "",
-                'sale');
+            await _showLoadingAndExecute(context, () async {
+              await mainprovider.fetchCouponSalesForCashier(adminRegionId, firstDate,
+                  endDate, mainprovider.selectedSalesReportRoute ?? "",
+                  staffId: cash.selectedSalesExecutiveId);
+
+              print(dateProvider.startDateForRegionSalesReport.toString() +
+                  ' FJRFNRJKFRNF ');
+              print(dateProvider.endDateForRegionSalesReport.toString() +
+                  ' FJRFNRJKFRNF ');
+
+              await cashierProvider.fetchCouponReportsByRouteCashier(
+                  startOfDay,
+                  endOfDay,
+                  adminRegionId,
+                  mainprovider.selectedSalesReportRoute ?? "",
+                  'sale');
+            });
             callNext(CouponSaleForCashier(fromWhere: 'sale'), context);
           },
           child: StatCardForHeadCashier(
@@ -1164,7 +1183,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
             }
 
             return InkWell(
-              onTap: () {
+              onTap: () async {
                 final dateProvider =
                     Provider.of<HeadCashierDashboardScreenProvider>(context,
                         listen: false);
@@ -1189,11 +1208,13 @@ class StatsGridForHeadCashier extends StatelessWidget {
                   59,
                   999,
                 );
-                cashierProvider.fetchCouponBookSalesForCashier(
-                    adminRegionId,
-                    mainprovider.selectedSalesReportRoute ?? "",
-                    firstDate,
-                    endDate);
+                await _showLoadingAndExecute(context, () async {
+                  await cashierProvider.fetchCouponBookSalesForCashier(
+                      adminRegionId,
+                      mainprovider.selectedSalesReportRoute ?? "",
+                      firstDate,
+                      endDate);
+                });
                 callNext(CouponBookSaleForCashier(fromWhere: 'sale'), context);
               },
               child: StatCardForHeadCashier(
@@ -1213,8 +1234,10 @@ class StatsGridForHeadCashier extends StatelessWidget {
 
         InkWell(
           onTap: () async {
-            await cash.fetchDepositReturnsCashier(adminRegionId,
-                mainprovider.selectedSalesReportRoute ?? "", context);
+            await _showLoadingAndExecute(context, () async {
+              await cash.fetchDepositReturnsCashier(adminRegionId,
+                  mainprovider.selectedSalesReportRoute ?? "", context);
+            });
             callNext(DepositReturn(fromWhere: 'HC'), context);
           },
           child: StatCardForHeadCashier(
@@ -1251,11 +1274,13 @@ class StatsGridForHeadCashier extends StatelessWidget {
               59,
               999,
             );
-            await cash.fetchCustomersCreditDashForCashier(
-                adminRegionId,
-                mainprovider.selectedSalesReportRoute ?? "",
-                firstDate,
-                endDate);
+            await _showLoadingAndExecute(context, () async {
+              await cash.fetchCustomersCreditDashForCashier(
+                  adminRegionId,
+                  mainprovider.selectedSalesReportRoute ?? "",
+                  firstDate,
+                  endDate);
+            });
             callNext(
                 SalesByCreditCutomersForCashier(fromWhere: 'sale'), context);
           },
@@ -1392,6 +1417,7 @@ Widget routeSaleExecutiveDropdown(
   BuildContext context,
   String regionId,
   String regionName,
+  String cashierId,
 ) {
   return Consumer3<HeadCashierDashboardScreenProvider, HeadCashierMainProvider,
       CashierProvider>(
@@ -1473,7 +1499,7 @@ Widget routeSaleExecutiveDropdown(
                 staffId: staffId,
               );
               await pro.fetchSettlementDetailsForRegion(
-                regionId,
+                cashierId,
                 headDashPro.startDateForRegionSalesReport!,
                 headDashPro.endDateForRegionSalesReport!,
                 selectedRoute: headMainPro.selectedSalesReportRoute,
@@ -1497,6 +1523,7 @@ Widget routeWiseDropdown(
   BuildContext context,
   String regionId,
   String regionName,
+  String cashierId,
 ) {
   return Consumer3<HeadCashierDashboardScreenProvider, HeadCashierMainProvider,
       CashierProvider>(
@@ -1507,6 +1534,7 @@ Widget routeWiseDropdown(
             context,
             hint,
             regionId,
+            cashierId,
             headDashPro,
             headMainPro,
             pro,
@@ -1545,6 +1573,7 @@ void showRouteSearchDialog(
   BuildContext context,
   String hint,
   String regionId,
+  String cashierId,
   HeadCashierDashboardScreenProvider headDashPro,
   HeadCashierMainProvider headMainPro,
   CashierProvider pro,
@@ -1649,7 +1678,7 @@ void showRouteSearchDialog(
                                     targetRoute,
                                   );
                                   await pro.fetchSettlementDetailsForRegion(
-                                    regionId,
+                                    cashierId,
                                     headDashPro.startDateForRegionSalesReport!,
                                     headDashPro.endDateForRegionSalesReport!,
                                     selectedRoute: targetRoute,

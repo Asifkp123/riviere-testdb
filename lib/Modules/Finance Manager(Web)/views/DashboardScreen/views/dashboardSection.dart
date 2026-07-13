@@ -315,6 +315,28 @@ class Dashboardsection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Future<void> _showLoadingAndExecute(
+        BuildContext context, Future<void> Function() action) async {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) {
+          return Center(
+            child: Image.asset('assets/loading.gif'),
+          );
+        },
+      );
+      try {
+        await action();
+      } catch (e) {
+        print("Error during fetch operation: $e");
+      } finally {
+        if (context.mounted) {
+          Navigator.of(context).pop();
+        }
+      }
+    }
+
     final dateProvider = Provider.of<DashboardScreenProvider>(context);
     final value = Provider.of<FinanaceManagerMainProvider>(context);
     return Container(
@@ -349,26 +371,30 @@ class Dashboardsection extends StatelessWidget {
 
                     if (pickedDate != null) {
                       dateProvider.updateDate(pickedDate);
-                      final financeProvider = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
-                      final dashboardProvider = Provider.of<DashboardScreenProvider>(context, listen: false);
 
-                      DateTime endOfDay = pickedDate.add(Duration(days: 1)).subtract(Duration(seconds: 1));
+                      final financeProvider =
+                      Provider.of<FinanaceManagerMainProvider>(context, listen: false);
 
-                      if (financeProvider.selectedRegionId == null ||
-                          financeProvider.selectedRegionId == "All") {
+                      DateTime endOfDay =
+                      pickedDate.add(const Duration(days: 1)).subtract(const Duration(seconds: 1));
 
-                        await financeProvider.fetchAllSalesCountAndAmounts(pickedDate, endOfDay);
-                      } else {
-                        await financeProvider.fetchAllSalesCountAndAmountsRegionWise(
-                          pickedDate,
-                          endOfDay,
-                          financeProvider.selectedRegionId!,
-                        );
-
-                      }
+                      await _showLoadingAndExecute(context, () async {
+                        if (financeProvider.selectedRegionId == null ||
+                            financeProvider.selectedRegionId == "All") {
+                          await financeProvider.fetchAllSalesCountAndAmounts(
+                            pickedDate,
+                            endOfDay,
+                          );
+                        } else {
+                          await financeProvider.fetchAllSalesCountAndAmountsRegionWise(
+                            pickedDate,
+                            endOfDay,
+                            financeProvider.selectedRegionId!,
+                          );
+                        }
+                      });
                     }
                   },
-
                   child: Container(
                     padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
                     decoration: BoxDecoration(
@@ -433,26 +459,38 @@ class Dashboardsection extends StatelessWidget {
                       regionId = selectedRegionModel.regionId;
                     }
 
-                    final dashboardProvider = Provider.of<DashboardScreenProvider>(context, listen: false);
                     value.setSelectedRegion(regionId, selectedRegion);
+
                     DateTime day = DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    if (regionId == "All") {
-                      await value1.fetchAllSalesCountAndAmounts(
-                          firstDate, endDate
-                      );
-                    } else {
-                      await value1.fetchAllSalesCountAndAmountsRegionWise(
-                          firstDate, endDate, regionId
-                      );
-                      double selectedRegionAmount =
-                      await value1.getRegionTotalAmount(selectedRegion, firstDate);
+                    DateTime endDate = firstDate.add(
+                      const Duration(hours: 23, minutes: 59, seconds: 59),
+                    );
 
-                      value1.totalSaleAmount = selectedRegionAmount;
-                      value1.notifyListeners();
+                    await _showLoadingAndExecute(context, () async {
+                      if (regionId == "All") {
+                        await value1.fetchAllSalesCountAndAmounts(
+                          firstDate,
+                          endDate,
+                        );
+                      } else {
+                        await value1.fetchAllSalesCountAndAmountsRegionWise(
+                          firstDate,
+                          endDate,
+                          regionId,
+                        );
 
-                    }
+                        double selectedRegionAmount =
+                        await value1.getRegionTotalAmount(
+                          selectedRegion,
+                          firstDate,
+                        );
+
+                        value1.totalSaleAmount = selectedRegionAmount;
+                        value1.notifyListeners();
+                      }
+                    });
+
                     print("Selected Region: $selectedRegion, ID: $regionId");
                   },
                   isVacationActive: false,
@@ -818,7 +856,6 @@ class CustomTabBarForFM extends StatelessWidget {
     );
   }
 }
-
 class AmountCard extends StatelessWidget {
   final String title;
   final String amount;
@@ -828,7 +865,8 @@ class AmountCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(8),
@@ -845,12 +883,30 @@ class AmountCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(title,
-              style:
-              TextStyle(fontSize: 18, color: grey5454, fontWeight: wt400)),
-          Text(amount,
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Text(
+              title,
+              style: TextStyle(fontSize: 16, color: grey5454, fontWeight: wt400),
+              maxLines: 1,
+            ),
+          ),
+
+          const SizedBox(height: 4),
+
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              amount,
               style: TextStyle(
-                  fontSize: 20, fontWeight: FontWeight.w600, color: black0000)),
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: black0000,
+              ),
+              maxLines: 1,
+            ),
+          ),
         ],
       ),
     );

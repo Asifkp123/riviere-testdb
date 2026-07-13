@@ -1496,18 +1496,15 @@
 // }
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
-
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/CustomerDetails_edit.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:riviere/utils/extention.dart';
 
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../views/widgets/copy_to_clipboard_widget.dart';
@@ -1629,9 +1626,13 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                 value.getCustomerValue("CUSTOMER_COMMON_REMARK", "-"),
             'weekly': value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-"),
             'isNewEnquiry':
-                value.getCustomerValue("IS_NEW_CUSTOMER_ENQUIRY", "FALSE"),
+                value.getCustomerValue("IS_NEW_CUSTOMER_ENQUIRY", "TRUE"),
             'dndStatus': value.getCustomerValue("DND_STATUS", "YES"),
             'added_by': value.getCustomerValue("ADDED_BY_NAME", "-"),
+            'isPetBottleCustomer':
+                value.getCustomerValue("PET_BOTTLE_CUSTOMER", "-"),
+            'ADDED_ADMIN_TYPE': value.getCustomerValue("ADDED_ADMIN_TYPE", "-"),
+            'ADDED_BY_NAME': value.getCustomerValue("ADDED_BY_NAME", "-"),
           };
 
           return Column(
@@ -1664,6 +1665,25 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             fontweight: wt700,
                           ),
                         ),
+                      ] else if (dataMap['isNewEnquiry'] == "FALSE" ||
+                          dataMap['isNewEnquiry'] == "false" ||
+                          dataMap['isNewEnquiry'] == false) ...[
+                        sizedBoxWT10,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                              color: Colors.green.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(5),
+                              border: Border.all(
+                                  color: Colors.green[900]!, width: 1)),
+                          child: Text_Widget(
+                            text: "New Customer",
+                            fontSize: font10,
+                            color: Colors.green[900],
+                            fontweight: wt700,
+                          ),
+                        ),
                       ],
                       if (dataMap['dndStatus'] == "YES") ...[
                         sizedBoxWT5,
@@ -1684,6 +1704,15 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           ),
                         ),
                       ],
+                      dataMap['isPetBottleCustomer'] == "YES"
+                          ? sizedBoxWT10
+                          : SizedBox(),
+                      dataMap['isPetBottleCustomer'] == "YES"
+                          ? Image.asset(
+                              'assets/petBottles/petBottleCustomerIcon.png',
+                              scale: 25,
+                            )
+                          : SizedBox(),
                       sizedBoxWT10,
                       InkWell(
                         onTap: () {
@@ -1862,27 +1891,59 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
   }
 
   Widget _buildStatusColumn(Map<String, dynamic> data, BuildContext context) {
+    String status = data['status']?.toString() ?? "-";
+
+    Color statusColor;
+
+    switch (status.toUpperCase()) {
+      case 'PENDING':
+        statusColor = const Color(0xFFFFA726);
+        break;
+
+      case 'ACTIVE':
+        statusColor = const Color(0xFF4CAF50);
+        break;
+
+      case 'CANCELLED':
+      case 'INACTIVE':
+        statusColor = const Color(0xFFC62828);
+        break;
+
+      case 'VACATION':
+        statusColor = const Color(0xFF91C4BF);
+        break;
+
+      default:
+        statusColor = Colors.black;
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Row(
           children: [
-            Text_Widget(text: "Customer Status", fontSize: font12),
+            Text_Widget(
+              text: "Customer Status",
+              fontSize: font12,
+            ),
             sizedBoxWT5,
             Text_Widget(
-                text: data['status'],
-                fontSize: font11,
-                fontweight: wt700,
-                color: Colors.greenAccent[700]),
-            if (data['status'] != "-")
-              buildCopyIcon(textToCopy: data['status'], context: context),
+              text: status,
+              fontSize: font11,
+              fontweight: wt700,
+              color: statusColor,
+            ),
+            if (status != "-")
+              buildCopyIcon(
+                textToCopy: status,
+                context: context,
+              ),
           ],
         ),
         Row(children: []),
       ],
     );
   }
-
   // --- DETAILED GRID ---
   Widget _buildDetailedGrid(
       BuildContext context,
@@ -1897,91 +1958,122 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
     return Column(
       children: [
         Row(children: [
-          _buildDetailCell("customer", data['name'], context, value),
+          _buildDetailCell("route", data['route'], context, value),
           _buildDetailCell("Phone Number 1", data['phone1'], context, value,
               isPhone: true, phoneIndex: 0),
-          _buildDetailCell("Phone Number 2", data['phone2'], context, value),
-        ]),
-        sizedBoxHT10,
-        Row(children: [
-          _buildDetailCell(hasCode ? "code" : "Customer id",
-              hasCode ? data['code'] : data['custIdFull'], context, value),
-          _buildDetailCell("Phone Number 3", data['phone3'], context, value),
-          _buildDetailCell("Phone Number 4", data['phone4'], context, value),
-        ]),
-        sizedBoxHT10,
-        Row(children: [
-          _buildDetailCell("route", data['route'], context, value),
-          _buildDetailCell("Street Name", data['street'], context, value),
-          _buildDetailCell("WhatsApp Number", data['whatsapp'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
           _buildDetailCell("room", data['room'], context, value),
-          _buildDetailCell("Emirates", data['region'], context, value),
-          _buildDetailCell("Email", data['email'], context, value,
-              color: blue8ED0),
+          _buildDetailCell("Phone Number 2", data['phone2'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
           _buildDetailCell("floor", data['floor'], context, value),
-          _buildDetailCell("Main Road", data['mainRoad'], context, value),
-          _buildDetailCell("Customer Type", data['category'], context, value),
+          _buildDetailCell("Phone Number 3", data['phone3'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
           _buildDetailCell("building no", data['bldgNum'], context, value),
-          _buildDetailCell(
-              width: 200, "building location", data['bldgLoc'], context, value),
-          _buildDetailCell("Weekly Average Consumption",
-              salesPro.customerAverageConsumption.toString(), context, value,
-              isBold: true, color: blue8ED0),
+          _buildDetailCell("Phone Number 4", data['phone4'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
           _buildDetailCell("building name", data['bldgName'], context, value),
-          _buildDetailCell("Customer Price", data['price'], context, value,
-              isBold: true, color: blue3F9D),
-          _buildDetailCell("Joined Date", data['joined'], context, value),
+          _buildDetailCell("WhatsApp Number", data['whatsapp'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
           _buildDetailCell("location", data['location'], context, value,
               isLink: true, isExpandedText: true),
           _buildDetailCell(
-              "Previous Supplier", data['prevSupplier'], context, value),
-          _buildDetailCell("Next Service Date",
-              value.getNextDeliveryDate(data['weekly']), context, value),
+              width: 200, "building location", data['bldgLoc'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
           _buildDetailCell("land mark", data['landmark'], context, value),
-          _buildDetailCell("Remarks", data['remarks'], context, value),
-          const Expanded(child: SizedBox.shrink()),
+          _buildDetailCell("Customer Price", data['price'], context, value,
+              isBold: true, color: blue3F9D),
         ]),
         sizedBoxHT10,
         Row(children: [
           _buildServiceDayCell(context, value),
-          _buildDetailCell("Added By", data['added_by'] ?? '', context, value),
-          const Expanded(child: SizedBox.shrink()),
+          _buildDetailCell(
+              "Previous Supplier", data['prevSupplier'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
           _buildDetailCell("salesman", salesManName, context, value,
               isExpandedText: true),
-          const Expanded(child: SizedBox.shrink()),
-          const Expanded(child: SizedBox.shrink()),
+          _buildDetailCell("Remarks", data['remarks'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
+          // _buildConditionalDetailCell(
+          //     "executive", salesExecutiveName, context, value, 200,
+          //     isVisible: salesExecutiveName != "No Name" &&
+          //         salesExecutiveName != "NIL" &&
+          //         salesExecutiveName != "Error"),
           _buildConditionalDetailCell(
-              "executive", salesExecutiveName, context, value,
-              isVisible: salesExecutiveName != "No Name" &&
-                  salesExecutiveName != "NIL" &&
-                  salesExecutiveName != "Error"),
-          const Expanded(child: SizedBox.shrink()),
-          const Expanded(child: SizedBox.shrink()),
+            "executive",
+            data['ADDED_ADMIN_TYPE'] == "Sales Executive"
+                ? (data['ADDED_BY_NAME'] ?? '')
+                : salesExecutiveName,
+            context,
+            value,
+            200,
+            isVisible: data['ADDED_ADMIN_TYPE'] == "Sales Executive"
+                ? (data['ADDED_BY_NAME'] != null &&
+                    data['ADDED_BY_NAME'].toString().isNotEmpty)
+                : (salesExecutiveName != "No Name" &&
+                    salesExecutiveName != "NIL" &&
+                    salesExecutiveName != "Error"),
+          ),
+
+          _buildDetailCell("Added By", data['added_by'] ?? '', context, value),
+          //const Expanded(child: SizedBox.shrink()),
         ]),
+        sizedBoxHT10,
+        Row(
+          children: [
+            _buildDetailCell("Street Name", data['street'], context, value),
+            _buildDetailCell("Emirates", data['region'], context, value),
+          ],
+        ),
+        sizedBoxHT10,
+        Row(
+          children: [
+            _buildDetailCell("Main Road", data['mainRoad'], context, value),
+            _buildDetailCell("Email", data['email'], context, value,
+                color: blue8ED0),
+          ],
+        ),
+        sizedBoxHT10,
+        Row(
+          children: [
+            _buildDetailCell("Customer Type", data['category'], context, value),
+            _buildDetailCell("Weekly Average Consumption",
+                salesPro.customerAverageConsumption.toString(), context, value,
+                isBold: true, color: blue8ED0),
+          ],
+        ),
+        sizedBoxHT10,
+        Row(
+          children: [
+            _buildDetailCell("Weekly Average Consumption",
+                salesPro.customerAverageConsumption.toString(), context, value,
+                isBold: true, color: blue8ED0),
+            _buildDetailCell("Joined Date", data['joined'], context, value),
+          ],
+        ),
+        sizedBoxHT10,
+        Row(
+          children: [
+            _buildDetailCell("Next Service Date",
+                value.getNextDeliveryDate(data['weekly']), context, value),
+            _buildDetailCell("Customer id", data['custIdFull'], context, value),
+          ],
+        )
       ],
     );
   }
@@ -1995,49 +2087,60 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
           _buildDetailCell("Route", data['route'], context, value),
           _buildDetailCell("Location", data['location'], context, value,
               isLink: true, isExpandedText: true),
-          _buildDetailCell("Building Name", data['bldgName'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
           _buildDetailCell("Building Number", data['bldgNum'], context, value),
           _buildDetailCell("Floor", data['floor'], context, value),
-          _buildDetailCell("Room Number", data['room'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
           _buildDetailCell("Phone Number 1", data['phone1'], context, value,
               isPhone: true, phoneIndex: 0),
           _buildDetailCell("Phone Number 2", data['phone2'], context, value),
-          _buildDetailCell("Phone Number 3", data['phone3'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
           _buildDetailCell("Phone Number 4", data['phone4'], context, value),
           _buildDetailCell("Street Name", data['street'], context, value),
-          _buildDetailCell("WhatsApp Number", data['whatsapp'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
           _buildDetailCell("Emirates", data['region'], context, value),
           _buildDetailCell("Customer Price", data['price'], context, value,
               isBold: true, color: blue3F9D),
-          _buildDetailCell(
-              "Weekly Average Consumption", data['weekly'], context, value,
-              isBold: true, color: blue8ED0),
         ]),
         sizedBoxHT10,
         Row(children: [
           _buildServiceDayCell(context, value),
           _buildDetailCell("Main Road", data['mainRoad'], context, value),
-          const Expanded(child: SizedBox.shrink()),
+          //const Expanded(child: SizedBox.shrink()),
         ]),
         sizedBoxHT10,
         Row(children: [
-          const Expanded(child: SizedBox.shrink()),
+          //const Expanded(child: SizedBox.shrink()),
           _buildDetailCell(
-              "building location", data['bldgLoc'], context, value),
-          const Expanded(child: SizedBox.shrink()),
+              width: 200, "building location", data['bldgLoc'], context, value),
+          // const Expanded(child: SizedBox.shrink()),
+          _buildDetailCell(
+              "Weekly Average Consumption", data['weekly'], context, value,
+              isBold: true, color: blue8ED0),
         ]),
+        sizedBoxHT10,
+        Row(
+          children: [
+            _buildDetailCell("Building Name", data['bldgName'], context, value),
+            _buildDetailCell("Room Number", data['room'], context, value),
+          ],
+        ),
+        sizedBoxHT10,
+        Row(
+          children: [
+            _buildDetailCell("Phone Number 3", data['phone3'], context, value),
+            _buildDetailCell(
+                "WhatsApp Number", data['whatsapp'], context, value),
+          ],
+        ),
       ],
     );
   }
@@ -2061,55 +2164,59 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text_Widget(text: label, fontSize: font13, color: grey9B9B),
           Row(
             children: [
-              isExpandedText
-                  ? Expanded(
-                      child: SizedBox(
-                      width: width,
-                      child: Text_Widget(
-                          text: valueTxt,
-                          fontSize: font12,
-                          maxLine: 2,
-                          fontweight: isBold ? wt700 : wt400,
-                          color: color ?? (isLink ? blue3F9D : black1111)),
-                    ))
-                  : SizedBox(
-                      width: width,
-                      child: Text_Widget(
-                          text: valueTxt,
-                          fontSize: font12,
-                          maxLine: 2,
-                          fontweight: isBold ? wt700 : wt400,
-                          color: color ?? (isLink ? blue3F9D : black1111)),
-                    ),
+              Text_Widget(text: label, fontSize: font13, color: grey9B9B),
               sizedBoxWT5,
-              if (valueTxt != "-" && valueTxt != "Loading...")
-                buildCopyIcon(textToCopy: valueTxt, context: context),
-              if (isPhone && phoneIndex != null && phoneIndex == 0) ...[
-                sizedBoxWT5,
-                InkWell(
-                  onTap: () async {
-                    if (provider.customerDetailsForExistingCustomer != null) {
-                      showDialog(
-                        context: context,
-                        builder: (BuildContext context) {
-                          return EditCustomerCareDetails(cusID: widget.CustID);
+              Text(":"),
+              sizedBoxWT5,
+              Expanded(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        width: width,
+                        child: Text_Widget(
+                            text: valueTxt,
+                            fontSize: font12,
+                            maxLine: 2,
+                            textOverflow: TextOverflow.ellipsis,
+                            fontweight: isBold ? wt700 : wt400,
+                            color: color ?? (isLink ? blue3F9D : black1111)),
+                      ),
+                    ),
+                    sizedBoxWT5,
+                    if (valueTxt != "-" && valueTxt != "Loading...")
+                      buildCopyIcon(textToCopy: valueTxt, context: context),
+                    if (isPhone && phoneIndex != null && phoneIndex == 0) ...[
+                      sizedBoxWT5,
+                      InkWell(
+                        onTap: () async {
+                          if (provider.customerDetailsForExistingCustomer !=
+                              null) {
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext context) {
+                                return EditCustomerCareDetails(
+                                    cusID: widget.CustID);
+                              },
+                            );
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                  content: Text(
+                                      "Customer data loading. Please wait.")),
+                            );
+                          }
+                          provider.loadCustomerForEdit(widget.CustID);
                         },
-                      );
-                    } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                            content:
-                                Text("Customer data loading. Please wait.")),
-                      );
-                    }
-                    provider.loadCustomerForEdit(widget.CustID);
-                  },
-                  child: const Icon(Icons.edit, size: 12, color: blue3F9D),
+                        child:
+                            const Icon(Icons.edit, size: 12, color: blue3F9D),
+                      ),
+                    ],
+                  ],
                 ),
-              ],
+              ),
             ],
           ),
         ],
@@ -2118,10 +2225,10 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
   }
 
   Widget _buildConditionalDetailCell(String label, String valueTxt,
-      BuildContext context, CustomerCareWebMainProvider provider,
+      BuildContext context, CustomerCareWebMainProvider provider, double width,
       {required bool isVisible}) {
     return isVisible
-        ? _buildDetailCell(label, valueTxt, context, provider)
+        ? _buildDetailCell(label, valueTxt, context, provider, width: width)
         : const Expanded(child: SizedBox.shrink());
   }
 
@@ -2174,10 +2281,11 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         children: [
           Text_Widget(text: "Service Day", fontSize: font13, color: grey9B9B),
           Row(
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
               deliveryDay == "-"
                   ? Text_Widget(text: "-", fontSize: font12)
-                  : Expanded(
+                  : Flexible(
                       child: Wrap(
                         spacing: 5,
                         children: deliveryDay.split(",").map((day) {

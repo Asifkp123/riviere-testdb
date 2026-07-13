@@ -154,21 +154,44 @@ class StaffDetailsClass {
       routeIds = [map["STAFF_ROUTE_ID"].toString()];
     }
 
-    String addedDate = '';
-    if (map['ADDED_TIME'] is Timestamp) {
-      addedDate = DateFormat('dd-MM-yyyy')
-          .format((map['ADDED_TIME'] as Timestamp).toDate());
+    String formatTimestamp(dynamic val) {
+      if (val == null) return '';
+      if (val is Timestamp) {
+        return DateFormat('dd-MM-yyyy').format(val.toDate());
+      }
+      if (val is Map) {
+        final sec = val['_seconds'] ?? val['seconds'];
+        if (sec != null) {
+          final ms = sec is int ? sec * 1000 : (double.tryParse(sec.toString()) ?? 0.0).toInt() * 1000;
+          return DateFormat('dd-MM-yyyy').format(DateTime.fromMillisecondsSinceEpoch(ms));
+        }
+      }
+      if (val is int) {
+        final ms = val < 10000000000 ? val * 1000 : val;
+        return DateFormat('dd-MM-yyyy').format(DateTime.fromMillisecondsSinceEpoch(ms));
+      }
+      if (val is double) {
+        final ms = val < 10000000000 ? (val * 1000).toInt() : val.toInt();
+        return DateFormat('dd-MM-yyyy').format(DateTime.fromMillisecondsSinceEpoch(ms));
+      }
+      if (val is String) {
+        if (val.contains('-')) return val;
+        final parsedInt = int.tryParse(val);
+        if (parsedInt != null) {
+          final ms = parsedInt < 10000000000 ? parsedInt * 1000 : parsedInt;
+          return DateFormat('dd-MM-yyyy').format(DateTime.fromMillisecondsSinceEpoch(ms));
+        }
+        final parsedDate = DateTime.tryParse(val);
+        if (parsedDate != null) {
+          return DateFormat('dd-MM-yyyy').format(parsedDate);
+        }
+      }
+      return '';
     }
 
-    String vacationFrom = '', vacationTo = '';
-    if (map['VACATION_FROM'] is Timestamp) {
-      vacationFrom = DateFormat('dd-MM-yyyy')
-          .format((map['VACATION_FROM'] as Timestamp).toDate());
-    }
-    if (map['VACATION_TO'] is Timestamp) {
-      vacationTo = DateFormat('dd-MM-yyyy')
-          .format((map['VACATION_TO'] as Timestamp).toDate());
-    }
+    String addedDate = formatTimestamp(map['ADDED_TIME']);
+    String vacationFrom = formatTimestamp(map['VACATION_FROM']);
+    String vacationTo = formatTimestamp(map['VACATION_TO']);
 
     return StaffDetailsClass(
       map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
@@ -910,16 +933,23 @@ class CustomerReportModel {
   String section;
   String customerStatus;
   String taxCategory;
+  String petBottleCustomer;
+  String oneTimeCustomer;
+  String creditCustomer;
+  String buildingLocation;
 
   final int depositCount;
   final int facilityCount;
   final int hotAndCoolDispenserCount;
   final Map<String, dynamic>? products;
+  final Map<String, dynamic>? oldProducts;
   final Map<String, dynamic>? couponData;
   final Map<String, dynamic>? inHandProducts;
   final List<String> customerPhoneNumbers;
-  final String foc;
-  final String mFoc;
+   String foc;
+   String mFoc;
+  final DateTime? inactiveDate;
+  final DateTime? joinedDate;
   CustomerReportModel(
       this.enquiryId,
       this.customerCategory,
@@ -967,74 +997,113 @@ class CustomerReportModel {
       this.facilityCount,
       this.hotAndCoolDispenserCount,
       this.products,
+      this.oldProducts,
       this.couponData,
       this.inHandProducts,
       this.customerPhoneNumbers,
+      this.petBottleCustomer,
+      this.oneTimeCustomer,
+      this.creditCustomer,
       this.foc,
       this.mFoc,
-      {this.serialNo});
+      {this.serialNo, this.inactiveDate, this.joinedDate, this.buildingLocation = ""});
 
-  CustomerReportModel copyWith({
+   CustomerReportModel copyWith({
     String? customerName,
     String? customerPhone,
     List<String>? customerPhoneNumbers,
     double? customerPrice,
     String? taxCategory,
     String? customerStatus,
+    String? whatsappNumber,
+    String? email,
+    String? customerCategory,
+    String? dndStatus,
+    String? vacationStatus,
+    String? route,
+    String? region,
+    String? section,
+    String? buildingName,
+    String? buildingNumber,
+    String? floor,
+    String? roomNumber,
+    String? landmark,
+    String? street,
+    String? road,
+    int? requiredBottles,
+    int? dsrBottles,
+    double? vatAmount,
+    int? depositCount,
+    int? facilityCount,
+    int? hotAndCoolDispenserCount,
+    String? remark,
+    String? location,
+    List<String>? serviceDay,
+    DateTime? inactiveDate,
+    DateTime? joinedDate,
+    String? buildingLocation,
   }) {
     return CustomerReportModel(
-        enquiryId,
-        customerCategory,
-        buildingName,
-        buildingId,
-        customerName ?? this.customerName,
-        customerPhone ?? this.customerPhone,
-        customerId,
-        customerCode,
-        route,
-        buildingNumber,
-        dndStatus,
-        recentlyAdded,
-        vacationStatus,
-        enquiryStatus,
-        followUpStatus,
-        roomNumber,
-        floor,
-        requiredBottles,
-        dsrBottles,
-        customerPrice ?? this.customerPrice,
-        vatAmount ?? this.vatAmount,
-        enquiryDate,
-        followUpDate,
-        addedDate,
-        whatsappNumber,
-        serviceDay,
-        email,
-        location,
-        street,
-        road,
-        salesman,
-        salesexecutive,
-        customerLat,
-        customerLong,
-        addedType,
-        region,
-        landmark,
-        addedBy,
-        remark,
-        section,
-        customerStatus ?? this.customerStatus,
-        taxCategory ?? this.taxCategory,
-        depositCount,
-        facilityCount,
-        hotAndCoolDispenserCount,
-        products,
-        couponData ?? this.couponData,
-        serialNo: serialNo,
-        inHandProducts,
-        customerPhoneNumbers ?? this.customerPhoneNumbers,
-        foc,
-        mFoc);
+      enquiryId,
+      customerCategory ?? this.customerCategory,
+      buildingName ?? this.buildingName,
+      buildingId,
+      customerName ?? this.customerName,
+      customerPhone ?? this.customerPhone,
+      customerId,
+      customerCode,
+      route ?? this.route,
+      buildingNumber ?? this.buildingNumber,
+      dndStatus ?? this.dndStatus,
+      recentlyAdded,
+      vacationStatus ?? this.vacationStatus,
+      enquiryStatus,
+      followUpStatus,
+      roomNumber ?? this.roomNumber,
+      floor ?? this.floor,
+      requiredBottles ?? this.requiredBottles,
+      dsrBottles ?? this.dsrBottles,
+      customerPrice ?? this.customerPrice,
+      vatAmount ?? this.vatAmount,
+      enquiryDate,
+      followUpDate,
+      addedDate,
+      whatsappNumber ?? this.whatsappNumber,
+      serviceDay ?? this.serviceDay,
+      email ?? this.email,
+      location ?? this.location,
+      street ?? this.street,
+      road ?? this.road,
+      salesman,
+      salesexecutive,
+      customerLat,
+      customerLong,
+      addedType,
+      region ?? this.region,
+      landmark ?? this.landmark,
+      addedBy,
+      remark ?? this.remark,
+      section ?? this.section,
+      customerStatus ?? this.customerStatus,
+      taxCategory ?? this.taxCategory,
+      depositCount ?? this.depositCount,
+      facilityCount ?? this.facilityCount,
+      hotAndCoolDispenserCount ?? this.hotAndCoolDispenserCount,
+      products,
+      oldProducts,
+      couponData,
+      serialNo: serialNo,
+      inHandProducts,
+      customerPhoneNumbers ?? this.customerPhoneNumbers,
+      petBottleCustomer,
+      oneTimeCustomer,
+      creditCustomer,
+      foc,
+      mFoc,
+      inactiveDate: inactiveDate ?? this.inactiveDate,
+      joinedDate: joinedDate ?? this.joinedDate,
+      buildingLocation: buildingLocation ?? this.buildingLocation,
+    );
   }
 
   factory CustomerReportModel.fromMap(Map<String, dynamic> map) {
@@ -1082,11 +1151,14 @@ class CustomerReportModel {
         _parseString(map["SECTION"]),
         _parseString(map["CUSTOMER_STATUS"]),
         _parseString(map["CUSTOMER_TAX_CATEGORY"]),
-        _parseInt(map["REQUIRED_BOTTLES"]),
-        _parseInt(map["DSR_BOTTLES"]),
-        _parseInt(map["REQUIRED_BOTTLES"]),
+        _parseFiveGallonCount(map, ["DEPOSIT"], _parseInt(map["REQUIRED_BOTTLES"])),
+        _parseFiveGallonCount(map, ["FACILITY"], _parseInt(map["DSR_BOTTLES"])),
+        _parseFiveGallonCount(map, ["HOT_AND_COOL_DISPENSOR", "HOT_AND_COOL_DISPENSER"], _parseInt(map["REQUIRED_BOTTLES"])),
         map["PRODUCTS"] != null && map["PRODUCTS"] is Map
             ? Map<String, dynamic>.from(map["PRODUCTS"] as Map)
+            : null,
+        map["PRE_PRODUCTS"] != null && map["PRE_PRODUCTS"] is Map
+            ? Map<String, dynamic>.from(map["PRE_PRODUCTS"] as Map)
             : null,
         map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map
             ? Map<String, dynamic>.from(map["COUPON_DATA"] as Map)
@@ -1095,8 +1167,16 @@ class CustomerReportModel {
             ? Map<String, dynamic>.from(map["inHandProducts"] as Map)
             : null,
         _parseStringList(map["CUSTOMER_PHONE_NUMBERS"]),
+        _parseString(map["PET_BOTTLE_CUSTOMER"]),
+        _parseString(map["ONE_TIME_CUSTOMER"]),
+        _parseString(map["CREDIT_CUSTOMER"]),
         _parseString(map["EXTRA_APPROVED_FOC_COUNT"]),
         _parseString(map["NUMBER_OF_MARKETING_FOC_BOTTLES"]),
+        inactiveDate: map["INACTIVE_DATE"] != null ? _parseDate(map["INACTIVE_DATE"]) : null,
+        joinedDate: map["ADDED_BY_DATE_MILLIS"] != null
+            ? _parseDate(map["ADDED_BY_DATE_MILLIS"])
+            : (map["ADDED_DATE"] != null ? _parseDate(map["ADDED_DATE"]) : null),
+        buildingLocation: _parseString(map["BUILDING_LOCATION"]),
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
@@ -1150,9 +1230,14 @@ class CustomerReportModel {
           null,
           null,
           null,
+          null,
           [],
           '',
-          '');
+          '',
+          '',
+          '',
+          '',
+          buildingLocation: '');
     }
   }
 
@@ -1190,6 +1275,20 @@ class CustomerReportModel {
           .toList();
     }
     return [value.toString()];
+  }
+
+  static int _parseFiveGallonCount(dynamic map, List<String> keys, int fallbackValue) {
+    if (map != null && map is Map) {
+      final fg = map["FIVE_GALLON_BOTTLE"];
+      if (fg != null && fg is Map) {
+        for (final key in keys) {
+          if (fg[key] != null) {
+            return _parseInt(fg[key]);
+          }
+        }
+      }
+    }
+    return fallbackValue;
   }
 
   static DateTime _parseDate(dynamic value) {
@@ -1260,7 +1359,8 @@ class CustomerReportModel {
       'PRODUCTS': products,
       'COUPON_DATA': couponData,
       'EXTRA_APPROVED_FOC_COUNT': foc,
-      'NUMBER_OF_MARKETING_FOC_BOTTLES': mFoc
+      'NUMBER_OF_MARKETING_FOC_BOTTLES': mFoc,
+      "BUILDING_LOCATION": buildingLocation,
     };
   }
 }
@@ -1299,9 +1399,11 @@ extension CustomerReportUI on CustomerReportModel {
       "Facility Count": facilityCount,
       "Hot & Cool Dispenser": hotAndCoolDispenserCount,
 
-      "Added By Name": salesman,
+      "Added Staff": salesman,
       "Added Type": addedType,
       "Added By": addedBy,
+       "Joined Date": joinedDate,
+      "Inactive Date": inactiveDate,
 
       // "Enquiry Date": enquiryDate,
       // "Follow Up Date": followUpDate,

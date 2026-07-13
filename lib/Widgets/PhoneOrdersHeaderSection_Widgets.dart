@@ -120,6 +120,23 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
               ),
             ],
           )),
+          sizedBoxWT5,
+          SizedBox(
+              child: Row(
+            children: [
+              Image.asset(
+                    'assets/petBottles/petBottleCustomerIcon.png',
+                    scale: 41,
+                  ),
+
+              // sizedBoxWT3,
+              Text_Widget(
+                text: 'PET',
+                fontSize: font11,
+                color: grey8181,
+              ),
+            ],
+          )),
           Spacer()
         ],
       ),

@@ -21,8 +21,24 @@ import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_man
 import '../../controllers/admin_controllers.dart';
 import 'allCustomersScreen.dart';
 
-class ServiceAgreementReportScreen extends StatelessWidget {
-  ServiceAgreementReportScreen({super.key});
+class ServiceAgreementReportScreen extends StatefulWidget {
+  const ServiceAgreementReportScreen({super.key});
+
+  @override
+  State<ServiceAgreementReportScreen> createState() =>
+      _ServiceAgreementReportScreenState();
+}
+
+class _ServiceAgreementReportScreenState
+    extends State<ServiceAgreementReportScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      adminPro.fetchStaffForPhoneOrderFilter();
+    });
+  }
 
   List<String> generateRoutes() {
     return List.generate(
@@ -171,107 +187,63 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                 flex: 12,
                                 child: Row(
                                   children: [
-                                    Expanded(
-                                      flex: 1,
-                                      child: InkWell(
-                                        onTap: () {
-                                          adminPro.selectFromDateCustomerReport(context);
-                                        },
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: 12,horizontal: 2),
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(30),
-                                            color: Colors.white,
-                                            border: Border.all(color: Colors.grey),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Colors.grey.withOpacity(0.5),
-                                                spreadRadius: 1,
-                                                blurRadius: 2,
-                                                offset: const Offset(0, 0),
-                                              ),
-                                            ],
-                                          ),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                            children: [
-                                              const Icon(
-                                                Icons.calendar_month,
-                                                color: grey5454,
-                                                size: 21,
-                                              ),
-                                              const SizedBox(width: 5),
-                                              Flexible(
-                                                child: Text(
-                                                  adminPro.fromCustomerReportDate != null
-                                                      ? DateFormat('dd-MM-yyyy').format(adminPro.fromCustomerReportDate!)
-                                                      : 'Select Date',
-                                                  style: const TextStyle(
-                                                    fontSize: 14,
-                                                  ),
-                                                  overflow: TextOverflow.ellipsis,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 16.0),
                                     Consumer<AdminProvider>(
-                                        builder: (context,adminPro,_) {
-                                        return Expanded(
-                                          flex: 1,
-                                          child: InkWell(
-                                            onTap: () {
-                                              adminPro.selectToDateCustomerReport(context);
+                                        builder: (context,adPro,_) {
+                                          return GestureDetector(
+                                            onTap: () async {
+
+                                              adPro.selectCustomerReportDateFilter(context);
                                             },
                                             child: Container(
+                                              width: 220,
                                               padding: const EdgeInsets.symmetric(
-                                                  vertical: 12,horizontal: 2),
+                                                  vertical: 12),
                                               decoration: BoxDecoration(
                                                 borderRadius: BorderRadius.circular(30),
-                                                color: Colors.white,
                                                 border: Border.all(color: Colors.grey),
                                                 boxShadow: [
                                                   BoxShadow(
                                                     color: Colors.grey.withOpacity(0.5),
                                                     spreadRadius: 1,
                                                     blurRadius: 2,
-                                                    offset: const Offset(0, 0),
+                                                    offset: const Offset(0, 1),
                                                   ),
                                                 ],
+                                                color: Colors.white,
                                               ),
                                               child: Row(
-                                                mainAxisAlignment:
-                                                MainAxisAlignment.center,
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                 children: [
+                                                  Expanded(
+                                                    child: Text(
+                                                      adPro.fromCustomerReportDate != null && adPro.toCustomerReportDate != null
+                                                          ? (DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!) == DateFormat('dd/MM/yyyy').format(adPro.toCustomerReportDate!)
+                                                          ? DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!)
+                                                          : '${DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(adPro.toCustomerReportDate!)}')
+                                                          : 'Select Date Range',
+                                                      style: const TextStyle(
+                                                        fontSize: 14,
+                                                        fontWeight: FontWeight.w400,
+                                                        color: grey5454,
+                                                      ),
+                                                      overflow: TextOverflow.ellipsis,
+                                                      textAlign: TextAlign.center,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 5),
                                                   const Icon(
                                                     Icons.calendar_month,
                                                     color: grey5454,
-                                                    size: 21,
+                                                    size: 20,
                                                   ),
-                                                  const SizedBox(width: 5),
-                                                  Flexible(
-                                                    child: Text(
-                                                      adminPro.toCustomerReportDate != null
-                                                          ? DateFormat('dd-MM-yyyy').format(adminPro.toCustomerReportDate!)
-                                                          : 'Select Date',
-                                                      style: const TextStyle(
-                                                        fontSize: 14,
-                                                      ),
-                                                      overflow: TextOverflow.ellipsis,
-                                                    ),
-                                                  ),
+                                                  const SizedBox(width: 10),
                                                 ],
                                               ),
                                             ),
-                                          ),
-                                        );
-                                      }
+                                          );
+                                        }
                                     ),
+
                                     const SizedBox(width: 16.0),
                                     Consumer<AdminProvider>(
                                       builder: (context,adminPro,_) {
@@ -515,6 +487,32 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                   ));
                             }
                         ),
+                        sizedBoxWT10,
+
+                        Consumer<AdminProvider>(
+                            builder: (context,adPro,_) {
+                              return SizedBox(
+                              width: 220,
+                              child: CustomAutocompleteCustomerReport(
+                                initialValue: adPro
+                                    .selectedSalesMan,
+                                options: adPro
+                                    .filterServiceAgreementReportList
+                                    .map((e) => e.addedByName)
+                                    .where((name) => name.isNotEmpty)
+                                    .toSet()
+                                    .toList()
+                                  ..sort(),
+                                onChanged: (String value) {
+                                  adPro
+                                      .updateSelectedSalesManValue(
+                                      value);
+                                },
+                              ),
+                            );
+                          }
+                        ),
+
                         Spacer(),
                         Row(
                           children: [
@@ -594,6 +592,12 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                             sizedBoxWT10,
                             Consumer<AdminProvider>(
                                 builder: (context1,adminPro,_) {
+                                  if(adminPro.isDownlodeServiceAgreementExcel){
+                                    return const Center(child: Padding(
+                                      padding: EdgeInsets.all(8.0),
+                                      child: CircularProgressIndicator(),
+                                    ));
+                                  }
                                   return InkWell(
                                     onTap: (){
                                       adminPro.getDownLoadExcelForFilter(adminPro.selectedServiceAgreementFilter,context);
@@ -768,7 +772,13 @@ class NewAgreementTable extends StatelessWidget {
       );
     }
 
-    if (agreementProvider.filterServiceAgreementReportList.isEmpty) {
+    final displayList = agreementProvider.selectedSalesMan.isEmpty
+        ? agreementProvider.filterServiceAgreementReportList
+        : agreementProvider.filterServiceAgreementReportList
+            .where((e) => e.addedByName == agreementProvider.selectedSalesMan)
+            .toList();
+
+    if (displayList.isEmpty) {
       return const Padding(
         padding: EdgeInsets.all(32.0),
         child: Center(child: Text('No data available')),
@@ -822,6 +832,10 @@ class NewAgreementTable extends StatelessWidget {
                 color: black1111,
                 fontSize: 14,
                 fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Email',  style: TextStyle(
+                color: black1111,
+                fontSize: 14,
+                fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Service Day',  style: TextStyle(
                 color: black1111,
                 fontSize: 14,
@@ -856,8 +870,11 @@ class NewAgreementTable extends StatelessWidget {
                 fontWeight: FontWeight.w600),)),
 
           ],
-          rows: List.generate(agreementProvider.filterServiceAgreementReportList.length, (index) {
-            final model = agreementProvider.filterServiceAgreementReportList[index];
+          rows: List.generate(displayList.length, (index) {
+            final model = displayList[index];
+            print("hbvhrbvjhrtbv "+model.addedByType);
+            print("jhfbdevjwrhbhjrt "+model.addedByName);
+            print("jhfbdevjwrhbhjrt "+model.agreementId);
 
             return DataRow(
               color: MaterialStateProperty.all(
@@ -873,9 +890,7 @@ class NewAgreementTable extends StatelessWidget {
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.addedByDateMillis != null
-                    ? DateFormat('dd/MM/yyyy hh:mm a').format(
-                    DateTime.fromMillisecondsSinceEpoch(model.addedByDateMillis!)) : '',
+                DataCell(Text(model.addedByDateString,
                   style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
@@ -901,6 +916,10 @@ class NewAgreementTable extends StatelessWidget {
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
                 DataCell(Text(model.customerPhone,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerEmail,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
@@ -1025,7 +1044,13 @@ class ExtraAgreementTable extends StatelessWidget {
       return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator(color: Color(0xFF3F9DFF),)));
     }
 
-    if (agreementProvider.filterServiceAgreementReportList.isEmpty) {
+    final displayList = agreementProvider.selectedSalesMan.isEmpty
+        ? agreementProvider.filterServiceAgreementReportList
+        : agreementProvider.filterServiceAgreementReportList
+            .where((e) => e.addedByName == agreementProvider.selectedSalesMan)
+            .toList();
+
+    if (displayList.isEmpty) {
       return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: Text('No data available')));
     }
 
@@ -1051,6 +1076,7 @@ class ExtraAgreementTable extends StatelessWidget {
             DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Email',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
@@ -1060,8 +1086,8 @@ class ExtraAgreementTable extends StatelessWidget {
             DataColumn(label: Text('Room Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Products & Quantity',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
           ],
-          rows: List.generate(agreementProvider.filterServiceAgreementReportList.length, (index) {
-            final model = agreementProvider.filterServiceAgreementReportList[index];
+          rows: List.generate(displayList.length, (index) {
+            final model = displayList[index];
 
             return DataRow(
               color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
@@ -1075,9 +1101,7 @@ class ExtraAgreementTable extends StatelessWidget {
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.addedByDateMillis != null
-                    ? DateFormat('dd/MM/yyyy hh:mm a').format(
-                    DateTime.fromMillisecondsSinceEpoch(model.addedByDateMillis!)) : '',style: const TextStyle(
+                DataCell(Text(model.addedByDateString,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
@@ -1104,6 +1128,10 @@ class ExtraAgreementTable extends StatelessWidget {
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
                 DataCell(Text(model.customerPhone,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerEmail,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
@@ -1161,7 +1189,13 @@ class ReturnAgreementTable extends StatelessWidget {
       return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator(color: Color(0xFF3F9DFF),)));
     }
 
-    if (agreementProvider.filterServiceAgreementReportList.isEmpty) {
+    final displayList = agreementProvider.selectedSalesMan.isEmpty
+        ? agreementProvider.filterServiceAgreementReportList
+        : agreementProvider.filterServiceAgreementReportList
+            .where((e) => e.addedByName == agreementProvider.selectedSalesMan)
+            .toList();
+
+    if (displayList.isEmpty) {
       return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: Text('No data available')));
     }
 
@@ -1189,6 +1223,7 @@ class ReturnAgreementTable extends StatelessWidget {
             DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Email',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
@@ -1198,8 +1233,8 @@ class ReturnAgreementTable extends StatelessWidget {
             DataColumn(label: Text('Room Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Products & Quantity',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
           ],
-          rows: List.generate(agreementProvider.filterServiceAgreementReportList.length, (index) {
-            final model = agreementProvider.filterServiceAgreementReportList[index];
+          rows: List.generate(displayList.length, (index) {
+            final model = displayList[index];
 
             return DataRow(
               color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
@@ -1213,9 +1248,7 @@ class ReturnAgreementTable extends StatelessWidget {
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.addedByDateMillis != null
-                    ? DateFormat('dd/MM/yyyy hh:mm a').format(
-                    DateTime.fromMillisecondsSinceEpoch(model.addedByDateMillis!)) : '',style: const TextStyle(
+                DataCell(Text(model.addedByDateString,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
@@ -1248,6 +1281,10 @@ class ReturnAgreementTable extends StatelessWidget {
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
                 DataCell(Text(model.customerPhone,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerEmail,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
@@ -1303,7 +1340,13 @@ class LostAgreementTable extends StatelessWidget {
       return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator(color: Color(0xFF3F9DFF),)));
     }
 
-    if (agreementProvider.filterServiceAgreementReportList.isEmpty) {
+    final displayList = agreementProvider.selectedSalesMan.isEmpty
+        ? agreementProvider.filterServiceAgreementReportList
+        : agreementProvider.filterServiceAgreementReportList
+            .where((e) => e.addedByName == agreementProvider.selectedSalesMan)
+            .toList();
+
+    if (displayList.isEmpty) {
       return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: Text('No data available')));
     }
 
@@ -1334,6 +1377,7 @@ class LostAgreementTable extends StatelessWidget {
             DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Email',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
@@ -1343,8 +1387,8 @@ class LostAgreementTable extends StatelessWidget {
             DataColumn(label: Text('Room Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Products & Quantity',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
           ],
-          rows: List.generate(agreementProvider.filterServiceAgreementReportList.length, (index) {
-            final model = agreementProvider.filterServiceAgreementReportList[index];
+          rows: List.generate(displayList.length, (index) {
+            final model = displayList[index];
 
             return DataRow(
               color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
@@ -1358,9 +1402,7 @@ class LostAgreementTable extends StatelessWidget {
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.addedByDateMillis != null
-                    ? DateFormat('dd/MM/yyyy hh:mm a').format(
-                    DateTime.fromMillisecondsSinceEpoch(model.addedByDateMillis!)) : '',style: const TextStyle(
+                DataCell(Text(model.addedByDateString,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
@@ -1399,6 +1441,10 @@ class LostAgreementTable extends StatelessWidget {
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
                 DataCell(Text(model.customerPhone,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerEmail,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
@@ -1453,7 +1499,13 @@ class CancelAgreementTable extends StatelessWidget {
       return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator(color: Color(0xFF3F9DFF),)));
     }
 
-    if (agreementProvider.filterServiceAgreementReportList.isEmpty) {
+    final displayList = agreementProvider.selectedSalesMan.isEmpty
+        ? agreementProvider.filterServiceAgreementReportList
+        : agreementProvider.filterServiceAgreementReportList
+            .where((e) => e.addedByName == agreementProvider.selectedSalesMan)
+            .toList();
+
+    if (displayList.isEmpty) {
       return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: Text('No data available')));
     }
 
@@ -1481,6 +1533,7 @@ class CancelAgreementTable extends StatelessWidget {
             DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Email',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             // DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
@@ -1490,8 +1543,8 @@ class CancelAgreementTable extends StatelessWidget {
             DataColumn(label: Text('Room Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Products & Quantity',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
           ],
-          rows: List.generate(agreementProvider.filterServiceAgreementReportList.length, (index) {
-            final model = agreementProvider.filterServiceAgreementReportList[index];
+          rows: List.generate(displayList.length, (index) {
+            final model = displayList[index];
 
             return DataRow(
               color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
@@ -1505,9 +1558,7 @@ class CancelAgreementTable extends StatelessWidget {
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.addedByDateMillis != null
-                    ? DateFormat('dd/MM/yyyy hh:mm a').format(
-                    DateTime.fromMillisecondsSinceEpoch(model.addedByDateMillis!)) : '',style: const TextStyle(
+                DataCell(Text(model.addedByDateString,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
@@ -1547,6 +1598,10 @@ class CancelAgreementTable extends StatelessWidget {
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
                 DataCell(Text(model.customerPhone,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerEmail,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
@@ -1903,7 +1958,6 @@ class DropdownServiceAgreement extends StatelessWidget {
   final List<String> options;
   final String value;
   final ValueChanged<String?> onChanged;
-
   const DropdownServiceAgreement({
     Key? key,
     required this.options,
@@ -1921,7 +1975,7 @@ class DropdownServiceAgreement extends StatelessWidget {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: DropdownButton<String>(
-        value: value,
+        value: getValidDropdownValue(options, value, options.isNotEmpty ? options.first : ''),
         isExpanded: true,
         underline: const SizedBox(),
         style: const TextStyle(color: Colors.black),

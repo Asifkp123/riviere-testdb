@@ -12,7 +12,7 @@ import '../../../../../Sales Executive/controller/serviceAgreementControllerForS
 import '../../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../../Salesman/pdfGenerate/invoicePdfForSalesMan.dart';
-import '../../../../Models/myOrdersModel.dart';
+import 'package:riviere/Modules/Customer%20App/Models/myOrdersModel.dart';
 import 'package:provider/provider.dart';
 
 class PaymentDetailsCardWidget extends StatefulWidget {
@@ -214,6 +214,7 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCardWidget> {
                         ),
                         child: Consumer2<SalesManProvider, ServiceAgreementProviderForSE>(
                             builder: (ctx, salesmanPro, agreementPro, _) {
+                            final bool showDeliveryNote = !(widget.customerData.creditCustomerStatus == "PENDING" || (widget.customerData.creditCustomerStatus?.isEmpty ?? true));
                             return TextButton.icon(
                               onPressed: () {
                                 runOnce((){
@@ -229,7 +230,7 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCardWidget> {
                                       billId: widget.billId,
                                       salesmanPro: Provider.of<SalesManProvider>(context, listen: false),
                                       totalAmount: '${custPro.phoneOrderedBill == null ? widget.totalPrice : custPro.phoneOrderedBill?.totalSalesAmount.toStringAsFixed(2)} AED',
-                                      showDeliveryNote: false,
+                                      showDeliveryNote: showDeliveryNote,
                                     );
                               },);
                                 },
@@ -238,8 +239,10 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCardWidget> {
                                    height: 30,
                                   width: 30,
                                   child: CircularProgressIndicator(color: Color(0xFF3949AB),))): Text(
-                                'Download Invoice',
-                                style: TextStyle(color: Color(0xFF3949AB)),
+                                showDeliveryNote
+                                    ? 'Download Delivery Note'
+                                    : 'Download Invoice',
+                                style: const TextStyle(color: Color(0xFF3949AB)),
                               ),
                             );
                           }

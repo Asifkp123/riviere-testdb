@@ -13,6 +13,7 @@ import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
+import '../PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 import '../../Widgets/serviceRequestForCustomerCare.dart';
 import 'loadMoreForPendingTask.dart';
 
@@ -624,9 +625,16 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                                                   ///status
                                                                   TableCell(
                                                                     child: InkWell(
-                                                                      onTap: (){
-                                                                        value.fetchComplaintCategories();
-                                                                        value.fetchServiceRequestDataToEdit(activity.id);
+                                                                      onTap: () async {
+                                                                        showLoaderDialog(context);
+                                                                        try {
+                                                                          await value.fetchComplaintCategories();
+                                                                          await value.fetchServiceRequestDataToEdit(activity.id);
+                                                                        } catch (e) {
+                                                                          print("Error loading data: $e");
+                                                                        } finally {
+                                                                          hideLoader(context);
+                                                                        }
                                                                         callNext(ServiceRequestForCustomerCare( cusID: activity.customerId,requestId: activity.id,), context);
                                                                         print("object");
 

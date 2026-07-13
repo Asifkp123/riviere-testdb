@@ -107,7 +107,7 @@ class CancelServiceAgreementScreenNew extends StatelessWidget {
       "Product",
       'Agreement Type',
       "Cancel",
-      "SalesMan",
+      "Staff",
       "Sale Type",
       "Return Amount",
 

@@ -449,6 +449,7 @@ class BottleLossForCashier extends StatelessWidget {
     const headers = [
       'SL No.',
       'Customer Name',
+      'Route',
       'Mobile Number',
       'Customer Id',
       'Product',
@@ -461,6 +462,7 @@ class BottleLossForCashier extends StatelessWidget {
     final flexMap = {
       'SL No.': 0.6,
       'Customer Name': 2.0,
+      'Route': 1.2,
       'Mobile Number': 1.5,
       'Customer Id': 1.2,
       'Product': 2.4, // a bit more room for long names
@@ -536,7 +538,11 @@ print("${productList.length}wfffffffffffffffffff");
             flex: 2.0,
             left: true,
           ),
-
+          _buildMultiLineCell(
+            texts: [row['route'] ?? ''],
+            flex: 1.2,
+            center: true,
+          ),
           // Mobile Number
           _buildMultiLineCell(
             texts: [row['customer phone'] ?? ''],
@@ -1138,7 +1144,7 @@ class shortageExcess extends StatelessWidget {
   }
 
   Widget _buildTableHeader() {
-    final headers = ['SL No.', 'Route', 'Product', 'Quantity', 'Amount'];
+    final headers = ['SL No.', 'Route', 'Product', 'Quantity', 'Amount', 'Total Amount'];
 
     return Container(
       color: blueF3FF,
@@ -1169,6 +1175,9 @@ class shortageExcess extends StatelessWidget {
   }
 
   Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
+    double qty = (row['quantity'] ?? 0).toDouble();
+    double amount = (row['price'] ?? 0).toDouble();
+    double totalAmount = qty * amount;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
       child: Row(
@@ -1245,6 +1254,21 @@ class shortageExcess extends StatelessWidget {
                 textStyle: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
+                  color: Colors.black,
+                ),
+              ),
+            ),
+          ),
+
+          Expanded(
+            flex: 1,
+            child: Text(
+              '${totalAmount.toStringAsFixed(2)} AED',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
                   color: Colors.black,
                 ),
               ),

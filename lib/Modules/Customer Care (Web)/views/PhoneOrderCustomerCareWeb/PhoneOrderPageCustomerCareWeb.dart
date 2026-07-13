@@ -943,6 +943,22 @@ class _PhoneOrderPageCustomerCareWebState
                                           ),
                                         );
                                       } else {
+                                        final jobRoleError = value.validateJobAssignment(
+                                            rolesList: value.fetchPhoneOrderJobRolesList,
+                                            selectedAgents: value.selectedAgents,
+                                            selectedExecutive: value.selectedExecutive,
+                                            selectedRouteId: value.selectedPhoneOrderRouteId,
+                                        );
+                                        if (jobRoleError != null) {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(
+                                              content: Text(jobRoleError),
+                                              backgroundColor: Colors.red,
+                                            ),
+                                          );
+                                          return;
+                                        }
+
                                         print("isEdit ${widget.isEdit}");
                                         value.addCustomerPhoneOrder(
                                             isEditDetails: widget.isEditDetails,
@@ -1077,28 +1093,41 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                     provider.notifyListeners();
                   }
                   hideLoader(context);
-                  showRouteSelectionAlert(context, provider);
+                  showRouteSelectionAlert(context, provider, jobRolesList: provider.fetchPhoneOrderJobRolesList);
                 } else if (provider
                         .fetchPhoneOrderJobRolesList[index].jobRollName ==
                     'Sales Manager') {
                   await provider.fetchSalesMangerData(
                       '', context, value.selectedCustomerRouteId);
                   hideLoader(context);
-                  selectStaffList(context, '');
+                  selectStaffList(context, '', jobRolesList: provider.fetchPhoneOrderJobRolesList);
                 } else if (provider
                         .fetchPhoneOrderJobRolesList[index].jobRollName ==
                     'Sales Executive') {
-                  print(
-                      "provider.fetchShiftLocationJobRolesList[index].jobRollName");
-                  print(
-                      "provider.fetchShiftLocationJobRolesList[index].jobRollName");
-                  print(routeId);
-                  print(routeNo);
-                  await provider.fetchSalesExecitiveData(
-                      '', context, routeId, routeNo);
-                  print("im seletceddddddd1111111111 ");
+                  String? regionId;
+
+                  if (provider.selectedPhoneOrderRouteId != null &&
+                      provider.selectedPhoneOrderRouteId!.isNotEmpty) {
+                    final matchedRoute = provider.phoneOrderRoutesList.firstWhere(
+                      (r) => r['routeNumber'] == provider.selectedPhoneOrderRouteId,
+                      orElse: () => <String, dynamic>{},
+                    );
+                    if (matchedRoute.isNotEmpty && matchedRoute['regionId'] != null) {
+                      regionId = matchedRoute['regionId']!.toString();
+                    }
+                  }
+                  //
+                  // if (regionId == null || regionId.isEmpty) {
+                  //   // final customerDoc = await FirebaseFirestore.instance.collection('CUSTOMERS').doc(widget.cusID).get();
+                  //   if (customerDoc.exists) {
+                  //     regionId = customerDoc.data()?['REGION_ID']?.toString();
+                  //   }
+                  // }
+
+                  await provider.fetchSalesExecitiveDataByRegion(
+                      '', context, regionId ?? '');
                   hideLoader(context);
-                  selectStaffListPhoneOrderSalesExecutive(context, '');
+                  selectStaffListPhoneOrderSalesExecutive(context, '', jobRolesList: provider.fetchPhoneOrderJobRolesList);
                 } else {
                   hideLoader(context);
                 }
@@ -1156,7 +1185,19 @@ void showRouteSelectionNewAlert(
             final filteredRoutes = provider.phoneOrderRoutesList.where((route) {
               final routeNumber =
                   route['routeNumber']?.toString().toLowerCase() ?? '';
-              return routeNumber.contains(searchQuery.toLowerCase());
+              final routeRegionId = route['regionId']?.toString() ?? '';
+              final routeRegionName = route['regionName']?.toString() ?? '';
+
+              bool matchesRegion = true;
+              if (provider.regionId.isNotEmpty) {
+                matchesRegion = routeRegionId == provider.regionId;
+              } else if (provider.regionName.isNotEmpty) {
+                matchesRegion = routeRegionName.toLowerCase() ==
+                    provider.regionName.toLowerCase();
+              }
+
+              return matchesRegion &&
+                  routeNumber.contains(searchQuery.toLowerCase());
             }).toList();
 
             /// Keep selected route on top
@@ -1291,7 +1332,7 @@ void showRouteSelectionNewAlert(
 }
 
 void showRouteSelectionAlert(
-    BuildContext context, CustomerCareWebMainProvider provider) {
+    BuildContext context, CustomerCareWebMainProvider provider, {List<JobRolls>? jobRolesList}) {
   showDialog(
     context: context,
     builder: (context) {
@@ -1301,12 +1342,24 @@ void showRouteSelectionAlert(
         builder: (context, setState) {
           return Consumer<CustomerCareWebMainProvider>(
             builder: (context3, provider, child) {
-              // Filter routes based on search query
+              // Filter routes based on search query and selected region
               final filteredRoutes =
                   provider.phoneOrderRoutesList.where((route) {
                 final routeNumber =
                     route['routeNumber']?.toString().toLowerCase() ?? '';
-                return routeNumber.contains(searchQuery.toLowerCase());
+                final routeRegionId = route['regionId']?.toString() ?? '';
+                final routeRegionName = route['regionName']?.toString() ?? '';
+
+                bool matchesRegion = true;
+                if (provider.regionId.isNotEmpty) {
+                  matchesRegion = routeRegionId == provider.regionId;
+                } else if (provider.regionName.isNotEmpty) {
+                  matchesRegion = routeRegionName.toLowerCase() ==
+                      provider.regionName.toLowerCase();
+                }
+
+                return matchesRegion &&
+                    routeNumber.contains(searchQuery.toLowerCase());
               }).toList();
 
               // Sort routes so selected route appears first
@@ -1426,7 +1479,20 @@ void showRouteSelectionAlert(
                 ),
                 actions: [
                   TextButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () {
+                      final activeList = jobRolesList ?? provider.fetchPhoneOrderJobRolesList;
+                      if (activeList.isNotEmpty) {
+                        final routeIndex = activeList.indexWhere((r) => r.jobRollName == 'Route');
+                        if (routeIndex != -1) {
+                          activeList[routeIndex].isJobRollSelected = false;
+                        }
+                      }
+                      provider.selectedPhoneOrderRouteId = null;
+                      provider.selectedPhoneOrderRegionId = '';
+                      provider.selectedPhoneOrderRegionName = '';
+                      provider.notifyListeners();
+                      Navigator.pop(context);
+                    },
                     child: const Text('Cancel'),
                   ),
                 ],

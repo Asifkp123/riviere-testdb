@@ -77,7 +77,7 @@ Widget normalViewList(BuildContext context, BranchProvider branchValue ,String r
             //   bmSalesProvider.getDashBoardCount(route.routeNo);
             // },
             onTap: () async {
-              // ✅ Dialog ഉടനെ show ആകും
+
               showDialog(
                 context: context,
                 barrierDismissible: false,

@@ -2014,8 +2014,8 @@ class CalltypeDescriptionWidgetsForCustomerCareManager extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              task.rescheduledDate.isNotEmpty
-                  ? 'Order rescheduled to ${task.rescheduledDate}'
+              task.phoneOrderRescheduledDate.isNotEmpty
+                  ? 'Order rescheduled to ${task.phoneOrderRescheduledDate}'
                   : 'No reschedule reason provided',
               style: GoogleFonts.poppins(
                 color: black1111,
@@ -2750,7 +2750,7 @@ class CalltypeDescriptionWidgetsForCustomerCareManager extends StatelessWidget {
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
             Expanded(child: _buildDetailItem('WhatsApp Number', task.customerWhatsapp)),
             Expanded(child: _buildDetailItem('Service Day', task.deliveryDay)),
-            Expanded(child: _buildDetailItem('Required Bottles', task.customerDsrBottles.toString())),
+            Expanded(child: _buildDetailItem('Required Bottles', task.requiredBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
           ],
         ),
@@ -2786,6 +2786,63 @@ class CalltypeDescriptionWidgetsForCustomerCareManager extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
+
+        if (task.productModel.isNotEmpty) ...[
+          const Divider(height: 24),
+          Text(
+            'PRODUCTS',
+            style: GoogleFonts.poppins(
+              color: black1111,
+              fontWeight: FontWeight.w500,
+              fontSize: 15,
+            ),
+          ),
+          const SizedBox(height: 16),
+          // Loop through products and build rows
+          ...List.generate((task.productModel.length / 2).ceil(), (index) {
+            final firstProductIndex = index * 2;
+            final secondProductIndex = firstProductIndex + 1;
+            final hasSecond = secondProductIndex < task.productModel.length;
+
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12.0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _buildDetailItem(
+                      'Name',
+                      task.productModel[firstProductIndex].productName,
+                    ),
+                  ),
+                  Expanded(
+                    child: _buildDetailItem(
+                      'Qty.',
+                      task.productModel[firstProductIndex].quantity.toString(),
+                    ),
+                  ),
+                  if (hasSecond) ...[
+                    Expanded(
+                      child: _buildDetailItem(
+                        'Name',
+                        task.productModel[secondProductIndex].productName,
+                      ),
+                    ),
+                    Expanded(
+                      child: _buildDetailItem(
+                        'Qty.',
+                        task.productModel[secondProductIndex].quantity.toString(),
+                      ),
+                    ),
+                  ] else ...[
+                    const Expanded(child: SizedBox()),
+                    const Expanded(child: SizedBox()),
+                  ],
+                  const Expanded(child: SizedBox()), // 5th column space to match layout alignment
+                ],
+              ),
+            );
+          }),
+        ],
       ],
     );
   }

@@ -78,6 +78,29 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                         ),
                       ),
                       sizedBoxWT5,
+                      Consumer<DriverProvider>(
+                        builder: (context, driverPro, child) {
+                          return GestureDetector(
+                            onTap: () {
+                              driverPro.isLocationSearch = !driverPro.isLocationSearch;
+                              driverPro.notifyListeners();
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: driverPro.isLocationSearch ? Colors.blue : Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                Icons.location_on,
+                                color: driverPro.isLocationSearch ? Colors.white : Colors.grey,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+
+                      sizedBoxWT5,
                       Expanded(
                         flex: 5,
                         child: Consumer3<DriverProvider,SaleReportScreenProvider,MainProvider>(
@@ -177,6 +200,17 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                     sizedBoxWT3,
                     Text_Widget(
                       text: 'DND',
+                      fontSize: font12,
+                      color: grey8181,
+                    ),
+                    sizedBoxWT5,
+                    const Image(
+                      image: AssetImage('assets/petBottles/petBottleCustomerIcon.png'),
+                      width: 13,
+                    ),
+                    sizedBoxWT3,
+                    Text_Widget(
+                      text: 'PET',
                       fontSize: font12,
                       color: grey8181,
                     ),

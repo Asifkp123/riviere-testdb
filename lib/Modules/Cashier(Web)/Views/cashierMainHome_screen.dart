@@ -1,4 +1,4 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -7,35 +7,30 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/CashierCouponTransferPage.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/regionSalesReport.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/searchSelectField.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
-import '../../Branch Manager (web)/views/Accounts/DashboardScreen/widgets/sideBar.dart';
 import '../../Customer Care (Web)/Controllers/authProviderForCustomerCare.dart';
-import '../../Driver/views/homeScreen.dart/homeScreen.dart';
 import '../../General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
 import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
-import '../../Head Cashier/views/DashboardScreen/views/DashboardScreenForHeadCashier.dart';
-import '../../store manager (Web)/Controllers/authProviderForStoreManager.dart';
-import '../../store manager (Web)/Controllers/store_manager_web_controller.dart';
-import '../../store manager (Web)/views/LoginScreen/loginScreenForStoreManager.dart';
-import '../../store manager (Web)/views/widgets/sideBar.dart';
 import '../Controllers/authProviderForCashier.dart';
 import '../Controllers/casher_controller.dart';
 import '../Controllers/cashierSettlementProvider.dart';
+import '../models/searchRoute_Model.dart';
 import 'CashierCouponStockPage.dart';
 import 'LoginScreen/loginScreenForCashier.dart';
-import '../models/searchRoute_Model.dart';
-import '../models/search_tabs_Model.dart';
 import 'cashier_homescreen.dart';
 import 'cashier_settlementreport.dart';
 import 'credit_settlement_screen.dart';
 import 'notifications.dart';
+
+const String localCashierVersion = "7";
 
 class CashierMainHomeScreen extends StatelessWidget {
   String userName, userId, userPhone, regionId, regionName, routeNumber;
@@ -73,6 +68,49 @@ class CashierMainHomeScreen extends StatelessWidget {
           actions: [
             Row(
               children: [
+                FutureBuilder<DataSnapshot>(
+                  future: FirebaseDatabase.instance
+                      .ref()
+                      .child("0")
+                      .child("CASHIER_VERSION")
+                      .get(),
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.done &&
+                        snapshot.hasData &&
+                        snapshot.data!.value != null) {
+                      final serverVersion = snapshot.data!.value.toString();
+
+                      if (serverVersion != localCashierVersion) {
+                        return PulsingUpdateBadge(
+                          currentVersion: localCashierVersion,
+                          latestVersion: serverVersion,
+                        );
+                      }
+                    }
+
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: blueF3FF.withOpacity(0.8),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: blue3F9D.withOpacity(0.3),
+                          width: 1,
+                        ),
+                      ),
+                      child: Text_Widget(
+                        text: "Version: $localCashierVersion",
+                        fontSize: font9,
+                        fontweight: wt700,
+                        color: blue3F9D,
+                      ),
+                    );
+                  },
+                ),
+                sizedBoxWT10,
                 Consumer<CashierProvider>(builder: (context4, value4, child) {
                   return Stack(
                     children: [
@@ -221,6 +259,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                           builder: (context, value10, child) {
                         return InkWell(
                           onTap: () {
+                            value10.setDefaultTodayDate();
                             value10.resetAndFetchPendingTaskProvider(
                                 from: 'cashier');
                             callNext(CashierSettlementReport(), context);
@@ -269,12 +308,13 @@ class CashierMainHomeScreen extends StatelessWidget {
                             CashierProvider cashierProvider =
                                 Provider.of<CashierProvider>(context,
                                     listen: false);
-                            cashierProvider.filterStartDate = null;
-                            cashierProvider.filterEndDate = null;
+                            // cashierProvider.filterStartDate = null;
+                            // cashierProvider.filterEndDate = null;
 
-                            cashierProvider.getCreditSettlementReport(regionId);
+
+                            cashierProvider.setDefaultTodayDateCredit();
                             cashierProvider.clearFiltersForCredit();
-
+                            cashierProvider.getCreditSettlementReport(regionId);
                             callNext(
                               CreditSettlementScreen(
                                   regionid: regionId, fromWhere: 'HOME'),
@@ -375,19 +415,22 @@ class CashierMainHomeScreen extends StatelessWidget {
                                           headProvider
                                               .endDateForRegionSalesReport!,
                                           null);
-                                  await cashierPro.fetchSettlementDetailsForRegion(
-                                    regionId,
+                                  await cashierPro
+                                      .fetchSettlementDetailsForRegion(
+                                    userId,
                                     headProvider.startDateForRegionSalesReport!,
                                     headProvider.endDateForRegionSalesReport!,
                                   );
                                   await cashierPro
                                       .fetchSalesExecutive(regionId);
-
+                                  print(userId);
+                                  print("dssssssssssssssssssssfsdf");
                                   callNext(
                                       RegionsalesReport(
                                         adminRegionId: regionId,
                                         routeNumber: routeNumber,
                                         regionName: regionName,
+                                        cashierId: userId,
                                       ),
                                       context);
                                 },

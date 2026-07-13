@@ -28,7 +28,7 @@ class DamageReportScreenServiceTechnician extends StatelessWidget {
     required this.userRegion,
     required this.userRegionId,
   }) {
-    // ✅ Constructor-ൽ initialize — build-ൽ recreate ആകില്ല
+
     _scrollController = ScrollController();
   }
 

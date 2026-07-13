@@ -7,8 +7,13 @@ import 'package:riviere/Widgets/showBottomSheerCustom.dart';
 
 class DeliveryDaySelectionButton_Widget extends StatelessWidget {
   final SalesExecutiveProvider provider;
+  final bool isMandatory;
 
-  const DeliveryDaySelectionButton_Widget({Key? key, required this.provider}) : super(key: key);
+  const DeliveryDaySelectionButton_Widget({
+    Key? key,
+    required this.provider,
+    this.isMandatory = true,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -27,18 +32,22 @@ class DeliveryDaySelectionButton_Widget extends StatelessWidget {
                 ),
               ),
             ),
-            const Text(
-              ' *',
-              style: TextStyle(
-                color: Colors.red,
-                fontSize: 13,
+            if (isMandatory)
+              const Text(
+                ' *',
+                style: TextStyle(
+                  color: Colors.red,
+                  fontSize: 13,
+                ),
               ),
-            ),
           ],
         ),
         const SizedBox(height: 5),
         InkWell(
-          onTap: () {
+          onTap: () async {
+            if (provider.deliveryDayList.isEmpty) {
+              await provider.fetchDeliveryDays();
+            }
             provider.setSelectedDeliveryDays();
             showWeekBottomSheet(context, provider.enquiryCustomerDeliveryDayCt.text);
           },

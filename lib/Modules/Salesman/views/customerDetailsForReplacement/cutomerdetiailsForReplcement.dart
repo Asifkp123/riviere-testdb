@@ -25,13 +25,29 @@ import 'package:intl/intl.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 
-class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
+class SalesDetailsContainer_Widget_forReplacement extends StatefulWidget {
   final TicketModelSm customerData;
   SalesDetailsContainer_Widget_forReplacement({
     super.key,
     required this.customerData,
   });
 
+  @override
+  State<SalesDetailsContainer_Widget_forReplacement> createState() => _SalesDetailsContainer_Widget_forReplacementState();
+}
+
+class _SalesDetailsContainer_Widget_forReplacementState extends State<SalesDetailsContainer_Widget_forReplacement> {
+  @override
+  void initState() {
+    super.initState();
+
+    print("📌 SalesDetailsContainer_Widget_forReplacement initState");
+    print("Received damageItems: ${widget.customerData.damageItems?.length ?? 0}");
+    print("Damage Items Content: ${widget.customerData.damageItems}");
+
+    // Optional: Fresh fetch if needed
+    // _loadFreshDamageItems();
+  }
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -94,7 +110,7 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                   padding: const EdgeInsets.only(
                                       top: 3, bottom: 3, left: 5),
                                   child: Text_Widget(
-                                    text: customerData.customerCategory,
+                                    text: widget.customerData.customerCategory,
                                     fontSize: font11,
                                     color: blue3F9D,
                                   ),
@@ -146,7 +162,7 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                             child: Padding(
                               padding: const EdgeInsets.only(left: 8),
                               child: Text_Widget(
-                                text: customerData.buildingName,
+                                text: widget.customerData.buildingName,
                                 fontSize: font14,
                                 fontweight: wt500,
                                 textOverflow: TextOverflow
@@ -181,7 +197,7 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                             MainAxisAlignment.center,
                                         children: [
                                           Text_Widget(
-                                            text: customerData
+                                            text: widget.customerData
                                                     .roomNumber.isNotEmpty
                                                 ? 'Room'
                                                 : 'Floor',
@@ -191,11 +207,11 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                           ),
                                           Text_Widget(
                                             text:
-                                                customerData
+                                                widget.customerData
                                                         .roomNumber.isNotEmpty
-                                                    ? customerData.roomNumber
+                                                    ? widget.customerData.roomNumber
                                                         .toString()
-                                                    : customerData.floor
+                                                    : widget.customerData.floor
                                                         .toString(),
                                             fontSize: 20,
                                             fontweight: wt700,
@@ -248,7 +264,7 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                           ),
                                           sizedBoxWT5,
                                           Text_Widget(
-                                            text: customerData.dsrBottles
+                                            text: widget.customerData.dsrBottles
                                                 .toString(),
                                             fontSize: font16,
                                             color: whiteFFFF,
@@ -298,7 +314,7 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text_Widget(
-                                            text: customerData.customerName,
+                                            text: widget.customerData.customerName,
                                             color: black0000,
                                             fontweight: wt500,
                                             fontSize: font13),
@@ -314,14 +330,14 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                                   CrossAxisAlignment.start,
                                               children: [
                                                 Text_Widget(
-                                                  text: customerData
+                                                  text: widget.customerData
                                                       .customerPhone,
                                                   fontSize: font13,
                                                   color: grey5A5A,
                                                 ),
                                                 Text_Widget(
                                                   // text: 'dummy',
-                                                  text: customerData.customerId,
+                                                  text: widget.customerData.customerId,
                                                   fontSize: font13,
                                                   color: grey5A5A,
                                                 )
@@ -329,7 +345,7 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                             ),
                                             Text_Widget(
                                               text:
-                                                  "${customerData.customerPrice.toStringAsFixed(2)} AED",
+                                                  "${widget.customerData.customerPrice.toStringAsFixed(2)} AED",
                                               fontSize: 13.5,
                                               fontweight: wt600,
                                               color: blue3F9D,
@@ -368,7 +384,7 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                               ),
                                               Text_Widget(
                                                 text:
-                                                    customerData.buildingNumber,
+                                                    widget.customerData.buildingNumber,
                                                 fontSize: font14,
                                                 fontweight: wt500,
                                               ),
@@ -376,7 +392,7 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                           ),
                                         ),
 
-                                        customerData.floor.isNotEmpty
+                                        widget.customerData.floor.isNotEmpty
                                             ? Container(
                                                 margin: const EdgeInsets.only(
                                                     left: 10),
@@ -400,7 +416,7 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                                       width: 2,
                                                     ),
                                                     Text_Widget(
-                                                      text: customerData.floor
+                                                      text: widget.customerData.floor
                                                           .toString(),
                                                       fontSize: font14,
                                                       fontweight: wt500,
@@ -432,7 +448,7 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                                 width: 2,
                                               ),
                                               Text_Widget(
-                                                text: customerData.routeNumber,
+                                                text: widget.customerData.routeNumber,
                                                 fontSize: font14,
                                                 fontweight: wt500,
                                               ),
@@ -488,7 +504,7 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                             onTap: () async {
                               callNext(
                                   CustomerDetailsScreenReplacement(
-                                      customerData: customerData),
+                                      customerData: widget.customerData),
                                   context);
                             },
                             child: AnimatedContainer(
@@ -552,7 +568,7 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text_Widget(
-                        text: customerData.bottleType == 'Replacement'
+                        text: widget.customerData.bottleType == 'Replacement'
                             ? "Replacement"
                             : 'Quality',
                         fontSize: font16,
@@ -566,7 +582,7 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text_Widget(
-                                text: customerData.bottleType ?? 'N/A',
+                                text: widget.customerData.bottleType ?? 'N/A',
                                 fontSize: font14,
                                 fontweight: wt600,
                                 color: Colors.black,
@@ -602,10 +618,10 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                         alignment: Alignment.bottomLeft,
                         child: Text_Widget(
                           text: DateFormat('dd MMM yyyy, hh:mm a').format(
-                            customerData.addedDate is DateTime
-                                ? customerData.addedDate as DateTime
+                            widget.customerData.addedDate is DateTime
+                                ? widget.customerData.addedDate as DateTime
                                 : (DateTime.tryParse(
-                                        customerData.addedDate?.toString() ??
+                                        widget.customerData.addedDate?.toString() ??
                                             '') ??
                                     DateTime.now()),
                           ),
@@ -633,11 +649,18 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                   Expanded(
                     child: PrimaryButton_Widget(
                       height: 34,
-                      text: customerData.bottleType == 'Replacement'
+                      text: widget.customerData.bottleType == 'Replacement'
                           ? 'Replace'
                           : 'Quality Issue',
                       fontSize: 13,
                       onPressed: () async {
+                        print('======== CONFIRM BUTTON PRESSED ========');
+                        print('addedBy raw: ${widget.customerData.addedBy}');
+
+                        print('callType: ${widget.customerData.callType}');
+                        print('damageItems from model: ${widget.customerData.damageItems}');
+                        print('DAMAGE_ITEMS in toMap: ${widget.customerData.toMap()['DAMAGE_ITEMS']}');
+                        print('========================================');
                         showDialog(
                           context: context,
                           builder: (BuildContext dialogContext) {
@@ -647,7 +670,7 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               title: Text_Widget(
-                                text: customerData.bottleType == 'Replacement'
+                                text: widget.customerData.bottleType == 'Replacement'
                                     ? 'Confirm Replace'
                                     : 'Confirm Quality Issue',
                                 fontSize: font16,
@@ -655,7 +678,7 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                 color: Colors.black,
                               ),
                               content: Text_Widget(
-                                text: customerData.bottleType == 'Replacement'
+                                text: widget.customerData.bottleType == 'Replacement'
                                     ? 'Are you sure you want to approve this replacement with ${value.bottleCount} bottles?'
                                     : 'Are you sure you want to approve this Quality Issue with ${value.bottleCount} bottles?',
                                 fontSize: font14,
@@ -691,7 +714,7 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                           fontSize: 13,
 
                                           onPressed: () async {
-                                            final addedBy = customerData.addedBy
+                                            final addedBy = widget.customerData.addedBy
                                                     ?.trim()
                                                     .toLowerCase() ??
                                                 '';
@@ -703,25 +726,33 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                             print(
                                                 '======== CONFIRM BUTTON PRESSED ========');
                                             print(
-                                                'addedBy raw: ${customerData.addedBy}');
+                                                'addedBy raw: ${widget.customerData.addedBy}');
                                             print('addedBy cleaned: $addedBy');
                                             print(
                                                 'isCustomerCareOrSalesman: $isCustomerCareOrSalesman');
                                             print(
-                                                'bottleType: ${customerData.bottleType}');
+                                                'bottleType: ${widget.customerData.bottleType}');
                                             print(
-                                                'bottleCount: ${customerData.bottleCount}');
+                                                'bottleCount: ${widget.customerData.bottleCount}');
                                             print(
-                                                'docId: ${customerData.docId}');
+                                                'docId: ${widget.customerData.docId}');
                                             print(
-                                                'routeNumber: ${customerData.routeNumber}');
+                                                'routeNumber: ${widget.customerData.routeNumber}');
                                             print(
-                                                'regionId: ${customerData.regionId}');
+                                                'regionId: ${widget.customerData.regionId}');
                                             print(
-                                                'addedById: ${customerData.addedById}');
+                                                'addedById: ${widget.customerData.addedById}');
                                             print(
                                                 '========================================');
+                                            print('======== CONFIRM BUTTON PRESSED ========');
+                                            print('addedBy raw: ${widget.customerData.addedBy}');
+// ... existing prints same ...
 
+// ↓ NEW prints add ↓
+                                            print('callType: ${widget.customerData.callType}');
+                                            print('damageItems from model: ${widget.customerData.damageItems}');
+                                            print('DAMAGE_ITEMS in toMap: ${widget.customerData.toMap()['DAMAGE_ITEMS']}');
+                                            print('========================================');
                                             if (isCustomerCareOrSalesman) {
                                               print(
                                                   '✅ Branch: Salesman / Customer Care');
@@ -740,42 +771,42 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                               print(
                                                   'routeId from prefs: $routeId');
                                               print(
-                                                  'bottleType check (Five Gallon Bottle?): ${customerData.bottleType == "Five Gallon Bottle"}');
+                                                  'bottleType check (Five Gallon Bottle?): ${widget.customerData.bottleType == "Five Gallon Bottle"}');
 
                                               sale.updateReplacementStatus(
-                                                  customerData.docId);
+                                                  widget.customerData.docId);
                                               print(
                                                   '✅ updateReplacementStatus called');
-                                              if (customerData.bottleType ==
+                                              if (widget.customerData.bottleType ==
                                                       "Five Gallon Bottle" ||
-                                                  customerData.bottleType ==
+                                                  widget.customerData.bottleType ==
                                                       "5 Gallon Bottle") {
                                                 print(
                                                     '✅ addReplacementDamageAdd calling...');
                                                 print(
-                                                    '   count: ${customerData.bottleCount!.toInt()}');
+                                                    '   count: ${widget.customerData.bottleCount!.toInt()}');
                                                 print(
-                                                    '   ticketId: ${customerData.docId}');
+                                                    '   ticketId: ${widget.customerData.docId}');
                                                 print(
-                                                    '   routeNumber: ${customerData.routeNumber}');
+                                                    '   routeNumber: ${widget.customerData.routeNumber}');
                                                 print(
-                                                    '   regionId: ${customerData.regionId}');
+                                                    '   regionId: ${widget.customerData.regionId}');
                                                 print('   routeId: $routeId');
                                                 print(
-                                                    '   customerData map: ${customerData.toMap()}');
+                                                    '   customerData map: ${widget.customerData.toMap()}');
 
                                                 value.addReplacementDamageAdd(
-                                                  count: customerData
+                                                  count: widget.customerData
                                                       .bottleCount!
                                                       .toInt(),
-                                                  ticketId: customerData.docId,
+                                                  ticketId: widget.customerData.docId,
                                                   routeNumber:
-                                                      customerData.routeNumber,
+                                                      widget.customerData.routeNumber,
                                                   regionId:
-                                                      customerData.regionId,
+                                                      widget.customerData.regionId,
                                                   routeId: routeId,
                                                   customerData:
-                                                      customerData.toMap(),
+                                                      widget.customerData.toMap(),
                                                   context: context,
                                                 );
                                                 print(
@@ -792,41 +823,41 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                                   '✅ Branch: Sales Executive');
 
                                               sale.updateReplacementStatus(
-                                                  customerData.docId);
+                                                  widget.customerData.docId);
                                               print(
                                                   '✅ updateReplacementStatus called');
-                                              if (customerData.bottleType ==
+                                              if (widget.customerData.bottleType ==
                                                       "Five Gallon Bottle" ||
-                                                  customerData.bottleType ==
+                                                  widget.customerData.bottleType ==
                                                       "5 Gallon Bottle") {
                                                 print(
                                                     '✅ addReplacementDamageAddExecutive calling...');
                                                 print(
-                                                    '   count: ${customerData.bottleCount!.toInt()}');
+                                                    '   count: ${widget.customerData.bottleCount!.toInt()}');
                                                 print(
-                                                    '   ticketId: ${customerData.docId}');
+                                                    '   ticketId: ${widget.customerData.docId}');
                                                 print(
-                                                    '   routeNumber: ${customerData.routeNumber}');
+                                                    '   routeNumber: ${widget.customerData.routeNumber}');
                                                 print(
-                                                    '   regionId: ${customerData.regionId}');
+                                                    '   regionId: ${widget.customerData.regionId}');
                                                 print(
-                                                    '   staffId: ${customerData.addedById}');
+                                                    '   staffId: ${widget.customerData.addedById}');
 
                                                 value
                                                     .addReplacementDamageAddExecutive(
-                                                  count: customerData
+                                                  count: widget.customerData
                                                       .bottleCount!
                                                       .toInt(),
-                                                  ticketId: customerData.docId,
+                                                  ticketId: widget.customerData.docId,
                                                   routeNumber:
-                                                      customerData.routeNumber,
+                                                      widget.customerData.routeNumber,
                                                   regionId:
-                                                      customerData.regionId,
+                                                      widget.customerData.regionId,
                                                   staffId:
-                                                      customerData.addedById!,
+                                                      widget.customerData.addedById!,
                                                   context: context,
                                                   customerData:
-                                                      customerData.toMap(),
+                                                      widget.customerData.toMap(),
                                                 );
                                                 print(
                                                     '✅ addReplacementDamageAddExecutive called successfully');

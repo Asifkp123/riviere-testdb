@@ -37,17 +37,60 @@ String addedByPhone,String addedRegion) {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child:   InkWell(
-                  onTap: ()async {
-                    final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
-                    managerProvider.getRouteNumbersForChange(item.staffRegionId);
-                    print("1111111111111111"+item.staffRegionId);
-                    managerProvider.getDriverEnquiry(addedById,'SAVED',item.staffRegionId,filterByDate: true,
-                      filterDate: DateTime.now(),);
+                  onTap: () async {
+                    final managerProvider =
+                        Provider.of<SalesManagerMainProvider>(context,
+                            listen: false);
+                    managerProvider
+                        .getRouteNumbersForChange(item.staffRegionId);
+                    print("1111111111111111" + item.staffRegionId);
+                    managerProvider.getDriverEnquiry(
+                      addedById,
+                      'SAVED',
+                      item.staffRegionId,
+                      filterByDate: true,
+                      filterDate: DateTime.now(),
+                    );
                     // final today = DateFormat('EEEE').format(date);
-                    DateTime date=DateTime.now();
+                    DateTime date = DateTime.now();
                     final first = DateTime(date.year, date.month, date.day);
-                    final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                    await managerProvider.fetchTodayDeliveriesCount(item.staffRegionId,item.staffRoute.first, first, last,form: "salesMen",userId: item.staffId);
+                    final last = first.add(const Duration(
+                        hours: 23, minutes: 59, seconds: 59));
+
+                    showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (_) => const Center(
+                          child: CircularProgressIndicator(
+                        color: blue0DED,
+                      )),
+                    );
+
+                    try {
+                      await Future.wait([
+                        managerProvider.fetchSalesGraphDataForSalesMen(
+                          first,
+                          last,
+                          item.staffRouteId.first,
+                          item.staffRoute.isNotEmpty ? item.staffRoute.first : '',
+                          item.staffRegionId,
+                          item.staffId,
+                          item.section,
+                        ),
+                        managerProviderServive.fetchServiceAgreementsForSalesMan(
+                          DateTime.now(),
+                          'salesman',
+                          item.staffRoute.isNotEmpty ? item.staffRoute.first : '',
+                          staffId: item.staffId,
+                          agreementType: "NEW",
+                        ),
+                      ]);
+                    } catch (e) {
+                      print("Error fetching vacationed salesman data: $e");
+                    }
+
+                    if (context.mounted) Navigator.of(context).pop();
+
                     callNext(
                       SalesmanDetailsWithThreeTab(
                         vacationStatus: item.vacationCustomer,
@@ -67,6 +110,7 @@ String addedByPhone,String addedRegion) {
                         addedRegion: addedRegion,
                         staffRegionId: item.staffRegionId,
                         routeId: item.staffRouteId.first,
+                        routeNumber: item.staffRoute.isNotEmpty ? item.staffRoute.first : '',
                         staffSection: item.section,
                         from: "vacation",
                       ),

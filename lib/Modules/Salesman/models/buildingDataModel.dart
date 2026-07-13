@@ -98,7 +98,7 @@ class BuildingsData {
 
   List<Building> get buildingsList => buildings.values.toList();
 
-  BuildingsData searchEnquiries(String query) {
+  BuildingsData searchEnquiries(String query, bool isLocationSearch) {
     final trimmedQuery = query.trim().toLowerCase();
     if (trimmedQuery.isEmpty) return this;
 
@@ -118,6 +118,10 @@ class BuildingsData {
         final matchedEnquiries = floor.enquiries.where((enquiry) {
           final name = enquiry.customerName.toLowerCase();
           final phone = enquiry.customerPhone.toLowerCase();
+          final location = enquiry.location.toLowerCase();
+          if (isLocationSearch) {
+            return location.contains(trimmedQuery);
+          }
 
           return name.contains(trimmedQuery) || phone.contains(trimmedQuery);
         }).toList();

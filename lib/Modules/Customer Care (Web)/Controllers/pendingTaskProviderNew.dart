@@ -125,6 +125,19 @@ class PendingTaskProviderNew extends ChangeNotifier {
       },
     },
     {
+      'label': 'Existing Customer',
+      'Image': 'assets/icons/newCustomerBlkColor.png',
+      'tab': 'EXISTING CUSTOMER',
+      'action': (CustomerCareWebMainProvider carePro,
+          PendingTasksProvider pendingPro, BuildContext context) async {
+        carePro.fetchActivityRegions();
+        await Future.wait([
+          pendingPro.fetchInitalPendingTasks("EXISTING CUSTOMER", context),
+          pendingPro.fetchAllPendingTaskExistingCustomerCount(),
+        ]);
+      },
+    },
+    {
       'label': 'Return Product',
       'Image': 'assets/icons/newCusBlkColor.jpg',
       'tab': 'PRODUCT RETURN',
@@ -337,6 +350,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
         return 'assets/icons/otherIconBlkColor.png';
       case 'NEW CUSTOMER':
         return 'assets/icons/newCusBlkColor.jpg';
+      case 'EXISTING CUSTOMER':
+        return 'assets/icons/newCustomerBlkColor.png';
       case 'PRODUCT RETURN':
         return 'assets/icons/return_product_img.png';
       case 'SERVICE_REQUEST':
@@ -369,6 +384,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
         return cl000000;
       case 'NEW CUSTOMER':
         return Colors.blue[600]!;
+      case 'EXISTING CUSTOMER':
+        return Colors.blue[600]!;
       case 'PRODUCT RETURN':
         return Color(0xff00DA30);
       case 'SERVICE_REQUEST':
@@ -399,6 +416,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
         return 'Other';
       case 'NEW CUSTOMER':
         return 'New Customer';
+      case 'EXISTING CUSTOMER':
+        return 'Existing Customer';
       case 'PRODUCT RETURN':
         return 'Return Product';
       case 'SERVICE_REQUEST':
@@ -426,6 +445,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
       case 'OTHERCALL':
         return 'assets/customer_care/otherIcon.png';
       case 'NEW CUSTOMER':
+        return 'assets/icons/newCustomerBlkColor.png';
+      case 'EXISTING CUSTOMER':
         return 'assets/icons/newCustomerBlkColor.png';
       case 'PRODUCT RETURN':
         return 'assets/icons/return_product_img.png';
@@ -485,9 +506,9 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
     switch (status.toLowerCase()) {
       case 'pending':
-        backgroundColor = Color(0xffFFF5CC);
-        textColor = Color(0xffE5B800);
-        borderColor = Color(0xffE5B800);
+        backgroundColor = Color(0xFFFFCC80);
+        textColor = Colors.white;
+        borderColor = Color(0xFFFFCC80);
         icon = null;
         image = const Image(
           image: AssetImage(
@@ -498,26 +519,24 @@ class PendingTaskProviderNew extends ChangeNotifier {
         );
         break;
       case 'attending':
-        backgroundColor = Colors.purple[50]!;
-        textColor = Colors.purple[700]!;
-        borderColor = Colors.purple[200]!;
+        backgroundColor = Color(0xFF7986CB);
+        textColor = Colors.white;
+        borderColor =Color(0xFF7986CB) ;
         icon = Icons.person;
         break;
-      case 'completed':
-        backgroundColor = Colors.green[50]!;
-        textColor = Colors.green[700]!;
-        borderColor = Colors.green[200]!;
+        case 'completed':
+        backgroundColor = Color(0xFF4CAF50);
+        textColor = Colors.white;
+        borderColor = Color(0xFF4CAF50);
         icon = Icons.check_circle;
         break;
-      default:
+        default:
         backgroundColor = Colors.grey[50]!;
         textColor = Colors.grey[700]!;
         borderColor = Colors.grey[200]!;
         icon = Icons.info;
     }
-
     print('Building status widget with status: $status');
-
     Widget statusWidget = Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -767,7 +786,6 @@ class PendingTaskProviderNew extends ChangeNotifier {
       originalCalledDate = task.calledDate;
       originalCalledTime = task.calledTime;
 
-      // ✅ Local state update (both lists sync ആകും)
       await _updateLocalTaskState(task, newStatus, callType, context);
 
       if (context.mounted) {
@@ -1177,7 +1195,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
           // Show only Pending and Attending (no Completed)
           if (actualStatus.toLowerCase() != 'pending') {
             items.add(
-              PopupMenuItem(
+              const PopupMenuItem(
                 value: 'Pending',
                 child: Row(
                   children: [
@@ -1188,7 +1206,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
                       height: 15,
                       width: 15,
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                     Text('Mark as Pending'),
                   ],
                 ),
@@ -1353,6 +1371,9 @@ class PendingTaskProviderNew extends ChangeNotifier {
       case 'NEW CUSTOMER':
         _handleNewCustomerEdit(activity, context, provider);
         break;
+      case 'EXISTING CUSTOMER':
+        _handleExistingCustomerEdit(activity, context, provider);
+        break;
       case 'PRODUCT RETURN':
         _handleProductReturnEdit(activity, context, provider);
         break;
@@ -1405,44 +1426,52 @@ class PendingTaskProviderNew extends ChangeNotifier {
       BuildContext context, CustomerCareWebMainProvider provider) async {
     print("🔵 Step 1: Starting phone order edit");
 
-    // Update phone order data in provider
-    await provider.updatePhoneOrder(activity);
-    print("🔵 Step 2: updatePhoneOrder completed");
+    showLoaderDialog(context);
+    try {
+      // Update phone order data in provider
+      await provider.updatePhoneOrder(activity);
+      print("🔵 Step 2: updatePhoneOrder completed");
 
-    // Verify the data is actually set
-    if (provider.selectedProductsForCC.isNotEmpty) {
-      for (int i = 0; i < provider.selectedProductsForCC.length; i++) {
-        print(
-            "🔵 Product1111111 ${i}: ${provider.selectedProductsForCC[i].productName}, Controller: '${provider.selectedProductsForCC[i].proQuantity.text}'");
+      // Verify the data is actually set
+      if (provider.selectedProductsForCC.isNotEmpty) {
+        for (int i = 0; i < provider.selectedProductsForCC.length; i++) {
+          print(
+              "🔵 Product1111111 ${i}: ${provider.selectedProductsForCC[i].productName}, Controller: '${provider.selectedProductsForCC[i].proQuantity.text}'");
+        }
       }
+
+      // Force multiple notifyListeners to ensure all consumers update
+      provider.notifyListeners();
+      await Future.delayed(const Duration(milliseconds: 50));
+      provider.notifyListeners();
+      await Future.delayed(const Duration(milliseconds: 50));
+      provider.notifyListeners();
+
+      print("🔵 Step 3: Multiple notifyListeners called");
+
+      // Get ActivityLogsProvider and set selected customer details
+      final activityPro =
+          Provider.of<ActivityLogsProvider>(context, listen: false);
+      activityPro.selectedCustomerRegion = activity.customerRegion;
+      activityPro.selectedCustomerID = activity.customerId;
+      activityPro.selectedCustomerRouteId = activity.customerRoute;
+
+      print("🔵 Step 4: About to navigate - final check:");
+      if (provider.selectedProductsForCC.length > 2) {
+        print(
+            "🔵 Five Gallon Bottle quantity before nav: '${provider.selectedProductsForCC[2].proQuantity.text}'");
+      }
+      await provider.fetchPhoneOrderJobRoles();
+      await provider.getAllProducts(
+        activity.customerRegion,
+        activity.customerPrice.toString(),
+      );
+    } catch (e) {
+      print("Error in _handlePhoneOrderEdit: $e");
+    } finally {
+      hideLoader(context);
     }
 
-    // Force multiple notifyListeners to ensure all consumers update
-    provider.notifyListeners();
-    await Future.delayed(const Duration(milliseconds: 50));
-    provider.notifyListeners();
-    await Future.delayed(const Duration(milliseconds: 50));
-    provider.notifyListeners();
-
-    print("🔵 Step 3: Multiple notifyListeners called");
-
-    // Get ActivityLogsProvider and set selected customer details
-    final activityPro =
-        Provider.of<ActivityLogsProvider>(context, listen: false);
-    activityPro.selectedCustomerRegion = activity.customerRegion;
-    activityPro.selectedCustomerID = activity.customerId;
-    activityPro.selectedCustomerRouteId = activity.customerRoute;
-
-    print("🔵 Step 4: About to navigate - final check:");
-    if (provider.selectedProductsForCC.length > 2) {
-      print(
-          "🔵 Five Gallon Bottle quantity before nav: '${provider.selectedProductsForCC[2].proQuantity.text}'");
-    }
-
-    provider.getAllProducts(
-      activity.customerRegion,
-      activity.customerPrice.toString(),
-    );
     // Navigate to phone order edit screen
     callNext(
       PhoneOrderPage_CustomerCareWeb(
@@ -1461,7 +1490,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
   // Shift Location edit flow - using ShiftCustomer_showDialogue
   void _handleLocationShiftEdit(ActivityModel activity, BuildContext context,
-      CustomerCareWebMainProvider provider) {
+      CustomerCareWebMainProvider provider) async {
     print("=== [DEBUG START] _handleLocationShiftEdit ===");
     print("Activity ID: ${activity.id}");
     print("Assigned To: ${activity.assignedTo}");
@@ -1469,21 +1498,28 @@ class PendingTaskProviderNew extends ChangeNotifier {
     print("Customer Region: ${activity.customerRegion}");
     print("Assigned Route: ${activity.assignedRoute}");
 
-    // 1. Trigger Data Fetching
-    print("1. Calling fetchRegionsForLocation()...");
-    provider.fetchRegionsForLocation();
+    showLoaderDialog(context);
+    try {
+      // 1. Trigger Data Fetching
+      print("1. Calling fetchRegionsForLocation()...");
+      await provider.fetchRegionsForLocation();
 
-    // 2. Map existing data to controllers/variables
-    print("2. Calling updateShiftLocation()...");
-    provider.updateShiftLocation(activity);
+      // 2. Map existing data to controllers/variables
+      print("2. Calling updateShiftLocation()...");
+      provider.updateShiftLocation(activity, context);
 
-    // 3. Set editing mode flag
-    provider.isEditing = true;
-    print("3. provider.isEditing set to: ${provider.isEditing}");
+      // 3. Set editing mode flag
+      provider.isEditing = true;
+      print("3. provider.isEditing set to: ${provider.isEditing}");
 
-    // 4. Fetch job roles
-    print("4. Calling fetchShiftLocationJobRoles()...");
-    provider.fetchShiftLocationJobRoles();
+      // 4. Fetch job roles
+      print("4. Calling fetchShiftLocationJobRoles()...");
+      await provider.fetchShiftLocationJobRoles();
+    } catch (e) {
+      print("Error in _handleLocationShiftEdit: $e");
+    } finally {
+      hideLoader(context);
+    }
 
     print("5. Attempting to open dialog...");
 
@@ -1515,9 +1551,16 @@ class PendingTaskProviderNew extends ChangeNotifier {
   // Service Request edit flow - using ServiceRequestForCustomerCare
   void _handleServiceRequestEdit(ActivityModel activity, BuildContext context,
       CustomerCareWebMainProvider provider) async {
-    // Fetch complaint categories first, then service request data for editing
-    await provider.fetchComplaintCategories();
-    await provider.fetchServiceRequestDataToEdit(activity.id);
+    showLoaderDialog(context);
+    try {
+      // Fetch complaint categories first, then service request data for editing
+      await provider.fetchComplaintCategories();
+      await provider.fetchServiceRequestDataToEdit(activity.id);
+    } catch (e) {
+      print("Error in _handleServiceRequestEdit: $e");
+    } finally {
+      hideLoader(context);
+    }
 
     // Navigate to ServiceRequestForCustomerCare screen\\
 
@@ -1537,21 +1580,28 @@ class PendingTaskProviderNew extends ChangeNotifier {
   // New Customer edit flow - using CustomerFormScreen
   void _handleNewCustomerEdit(ActivityModel activity, BuildContext context,
       CustomerCareWebMainProvider provider) async {
-    // Fetch data for editing the customer
-    provider.getCoupenProducts(activity.customerRegion);
+    showLoaderDialog(context);
+    try {
+      // Fetch data for editing the customer
+      await provider.getCoupenProducts(activity.customerRegion);
 
-    await provider.fetchDataForEdit(context, activity.customerId);
+      await provider.fetchDataForEdit(context, activity.customerId);
 
-    // Print debug information
-    print(
-        "${activity.id} trestttttttttt ${provider.bottlePriceController.text}  ${provider.weeklyConsumptionController.text}   ${provider.regionName}");
+      // Print debug information
+      print(
+          "${activity.id} trestttttttttt ${provider.bottlePriceController.text}  ${provider.weeklyConsumptionController.text}   ${provider.regionName}");
 
-    // Fetch routes for the selected region
-    provider.fetchRoutes(context, provider.regionName);
+      // Fetch routes for the selected region
+      await provider.fetchRoutes(context, provider.regionName);
 
-    // Fetch bottle price calculation based on weekly consumption
-    provider
-        .fetchBottlePriceCalculation(provider.weeklyConsumptionController.text);
+      // Fetch bottle price calculation based on weekly consumption
+      await provider
+          .fetchBottlePriceCalculation(provider.weeklyConsumptionController.text);
+    } catch (e) {
+      print("Error in _handleNewCustomerEdit: $e");
+    } finally {
+      hideLoader(context);
+    }
 
     // Navigate to CustomerFormScreen for editing
     Navigator.push(
@@ -1560,6 +1610,48 @@ class PendingTaskProviderNew extends ChangeNotifier {
         builder: (context) => CustomerFormScreen(
           id: activity.customerId,
           from: "New",
+          isEditing: true,
+          existingMobileNumbers: provider.fetchedMobileNumbers,
+          existingWhatsAppIndexes: {}, // First mobile number is WhatsApp
+          existingManualWhatsApp: provider.fetchedWhatsAppNumbers,
+        ),
+      ),
+    );
+  }
+
+  // Existing Customer edit flow - using CustomerFormScreen
+  void _handleExistingCustomerEdit(ActivityModel activity, BuildContext context,
+      CustomerCareWebMainProvider provider) async {
+    showLoaderDialog(context);
+    try {
+      // Fetch data for editing the customer
+      await provider.getCoupenProducts(activity.customerRegion);
+
+      await provider.fetchDataForEdit(context, activity.customerId);
+
+      // Print debug information
+      print(
+          "${activity.id} trestttttttttt ${provider.bottlePriceController.text}  ${provider.weeklyConsumptionController.text}   ${provider.regionName}");
+
+      // Fetch routes for the selected region
+      await provider.fetchRoutes(context, provider.regionName);
+
+      // Fetch bottle price calculation based on weekly consumption
+      await provider
+          .fetchBottlePriceCalculation(provider.weeklyConsumptionController.text);
+    } catch (e) {
+      print("Error in _handleExistingCustomerEdit: $e");
+    } finally {
+      hideLoader(context);
+    }
+
+    // Navigate to CustomerFormScreen for editing
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CustomerFormScreen(
+          id: activity.customerId,
+          from: "Existing",
           isEditing: true,
           existingMobileNumbers: provider.fetchedMobileNumbers,
           existingWhatsAppIndexes: {}, // First mobile number is WhatsApp
@@ -1605,22 +1697,30 @@ class PendingTaskProviderNew extends ChangeNotifier {
           docId: activity.id,
           routeNo: activity.customerRoute,
         );
+
       },
     );
   }
 
   // New Connection edit flow - using CustomerFormScreen
   void _handleNewConnectionEdit(ActivityModel activity, BuildContext context,
-      CustomerCareWebMainProvider provider) {
-    // Fetch data for editing the new connection
-    provider.fetchDataForEdit(context, activity.customerId);
-    provider.getCoupenProducts(activity.customerRegion);
-    // Print debug information
-    print(activity.id + "trestttttttttt");
-    print(activity.customerRegion + "eeeeeeeeeeeeee");
+      CustomerCareWebMainProvider provider) async {
+    showLoaderDialog(context);
+    try {
+      // Fetch data for editing the new connection
+      await provider.fetchDataForEdit(context, activity.customerId);
+      await provider.getCoupenProducts(activity.customerRegion);
+      // Print debug information
+      print(activity.id + "trestttttttttt");
+      print(activity.customerRegion + "eeeeeeeeeeeeee");
 
-    // Fetch bottle price calculation
-    provider.fetchBottlePriceCalculation(provider.bottlePriceController.text);
+      // Fetch bottle price calculation
+      await provider.fetchBottlePriceCalculation(provider.bottlePriceController.text);
+    } catch (e) {
+      print("Error in _handleNewConnectionEdit: $e");
+    } finally {
+      hideLoader(context);
+    }
 
     // Navigate to CustomerFormScreen for new connection editing
     Navigator.push(
@@ -1642,11 +1742,18 @@ class PendingTaskProviderNew extends ChangeNotifier {
       CustomerCareWebMainProvider provider) async {
     print("🔵 Starting other call edit for: ${activity.id}");
 
-    // Fetch job roles first
-    await provider.fetchOtherCallJobRoles();
+    showLoaderDialog(context);
+    try {
+      // Fetch job roles first
+      await provider.fetchOtherCallJobRoles();
 
-    // Fetch other call data for editing
-    await provider.fetchOtherCallDataToEdit(activity.id);
+      // Fetch other call data for editing
+      await provider.fetchOtherCallDataToEdit(activity.id);
+    } catch (e) {
+      print("Error in _handleOtherCallEdit: $e");
+    } finally {
+      hideLoader(context);
+    }
 
     // Note: Agents are loaded dynamically when job role is selected in the dialog
     // So we don't need to fetch them here - they'll be loaded when the user selects a job role

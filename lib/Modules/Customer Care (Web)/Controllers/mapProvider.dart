@@ -602,9 +602,89 @@ class MapProvider with ChangeNotifier {
       SnackBar(content: Text(message)),
     );
   }
-  void locationTextAdd(String value){
-    _selectedLocation=null;
-    _address=value;
+
+  void locationTextAdd(String value) {
+    _address = value;
     notifyListeners();
+
+    final cleanUrl = value.trim();
+    final isMapUrl = cleanUrl.contains("maps.app.goo.gl") ||
+                     cleanUrl.contains("goo.gl/maps") ||
+                     cleanUrl.contains("google.com/maps") ||
+                     cleanUrl.contains("maps.google.com");
+
+    if (isMapUrl) {
+      String formattedUrl = cleanUrl;
+      if (!formattedUrl.startsWith("http://") && !formattedUrl.startsWith("https://")) {
+        formattedUrl = "https://" + formattedUrl;
+      }
+      tryExtractLocationFromUrl(formattedUrl);
+    } else {
+      _selectedLocation = null;
+    }
+  }
+
+  Future<void> tryExtractLocationFromUrl(String urlString) async {
+    if (!urlString.contains("maps") && !urlString.contains("google.com")) {
+      return;
+    }
+
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      String finalUrl = urlString;
+
+      // Handle redirect for short URLs
+      if (urlString.contains("maps.app.goo.gl") || urlString.contains("goo.gl/maps")) {
+        try {
+          final request = http.Request('GET', Uri.parse(urlString))..followRedirects = false;
+          final response = await http.Client().send(request);
+          final redirectUrl = response.headers['location'];
+          if (redirectUrl != null) {
+            finalUrl = redirectUrl;
+          }
+        } catch (e) {
+          debugPrint("Direct redirect check failed (CORS restriction). Trying CORS proxy...");
+          try {
+            final proxyUrl = "https://api.allorigins.win/get?url=${Uri.encodeComponent(urlString)}";
+            final response = await http.get(Uri.parse(proxyUrl));
+            if (response.statusCode == 200) {
+              final data = jsonDecode(response.body);
+              final redirectUrl = data['status']?['url'];
+              if (redirectUrl != null) {
+                finalUrl = redirectUrl;
+              }
+            }
+          } catch (proxyError) {
+            debugPrint("CORS proxy check failed: $proxyError");
+          }
+        }
+      }
+
+      debugPrint("Resolved maps URL: $finalUrl");
+
+      final decodedUrl = Uri.decodeFull(finalUrl).replaceAll('+', ' ');
+      final regExpCoords = RegExp(r'(-?\d+\.\d+),\s*(-?\d+\.\d+)');
+      final matchCoords = regExpCoords.firstMatch(decodedUrl);
+
+      if (matchCoords != null) {
+        final lat = double.tryParse(matchCoords.group(1) ?? '');
+        final lng = double.tryParse(matchCoords.group(2) ?? '');
+        if (lat != null && lng != null) {
+          final extractedLatLng = LatLng(lat, lng);
+          debugPrint("Extracted coordinates: $extractedLatLng");
+          
+          await updateSelectedLocation(extractedLatLng);
+          _shiftLocationController.text = _address;
+          await animateCamera(extractedLatLng, 15);
+        }
+      }
+    } catch (e) {
+      debugPrint("Error extracting location from maps URL: $e");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 }

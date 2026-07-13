@@ -608,6 +608,27 @@ Widget buildFiltersRow(BuildContext context) {
               },
             ),
             RefreshButton(onTap: dbProvider.refreshUpdatedCustomerReport),
+            Consumer<AdminProvider>(
+                builder: (context,adminPro,child) {
+                  if(adminPro.isDownloadingUpdateAgreementExcel){
+                    return const SizedBox(
+                      width: 50,
+                      height: 50,
+                      child:Padding(
+                        padding: EdgeInsets.all(10.0),
+                        child: CircularProgressIndicator(),
+                      ),
+                    );
+                  }
+                  return SizedBox(
+                    width: 50,
+                    height: 50,
+                    child:ExcelDownloadButton(
+                        onTap: adminPro
+                            .downloadUpdateAgreementAsExcel),
+                  );
+                }
+            ),
           ],
         ),
       );
