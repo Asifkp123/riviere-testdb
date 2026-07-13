@@ -8,6 +8,7 @@ import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../Sales Executive/models/salesReportModelForSe.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../models/salesDetailsModel.dart';
+import 'salesManProvider.dart';
 
 class SaleReportScreenProvider with ChangeNotifier {
   String _selectedCategory = "Dashboard"; // Default value
@@ -691,9 +692,10 @@ print(1111111111111);
               if (productId == targetProductId) {
                 if(couponData!=null){
                   couponData.forEach((key, couponInfo) {
+                    final String couponId = couponInfo['COUPON_ID'] ?? '';
                     final String couponName = couponInfo['NAME'] ?? '';
-                    if (couponName.contains('J Coupon- 28+Cooler') ||
-                        couponName.contains('U Coupon Cooler - 11')) {
+                    if (SalesManProvider.coolerCouponIds.contains(couponId) ||
+                        couponName.toLowerCase().contains('cooler')) {
                       final int couponQuantity = (couponInfo['QUANTITY'] ?? 0).toInt();
                       totalProductCount += couponQuantity;
                       print("Coupon applied: +$couponQuantity for $productId");

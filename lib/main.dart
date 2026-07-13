@@ -91,6 +91,7 @@ import 'Modules/Customer Care (Web)/Controllers/keyboard_manager.dart';
 import 'Modules/Customer Care (Web)/Controllers/pendingTaskProviderNew.dart';
 import 'Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/testPaginationProvider.dart';
+import 'Modules/Customer Care Manager(web)/views/SplashScreen/splashScreenForCustomerCareManager.dart';
 import 'Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
@@ -584,7 +585,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const StockClearPortal(),
-            home: SplashScreenForAdmin(),
+            // home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),
@@ -601,7 +602,7 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
             // home: SplashScreenForCustomerApp(),
-            // home:SplashScreenForCustomerCareManager(),
+            home:SplashScreenForCustomerCareManager(),
             // home:SplashScreenForServiceTechnician(),
             // home:PhoneOrderAutoFixPage(),
             // home:StockTransferReportPage(),

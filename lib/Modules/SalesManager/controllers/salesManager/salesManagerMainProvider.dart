@@ -20,6 +20,7 @@ import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../Salesman/models/SalesManPhoneOrderModel.dart';
 import '../../../Salesman/models/salesDetailsModel.dart';
+import '../../../Salesman/controllers/salesManProvider.dart';
 import '../../../Store Operator/modals/class.dart';
 import '../../modalClass/Focrequest.dart';
 import '../../modalClass/MissingAndExcessModel.dart';
@@ -4945,8 +4946,9 @@ class SalesManagerMainProvider with ChangeNotifier {
                   for (final coupon in couponDataFromBill.values) {
                     if (coupon is! Map<String, dynamic>) continue;
                     final couponName = coupon['NAME']?.toString() ?? '';
-                    if (couponName.contains('J Coupon- 28+Cooler') ||
-                        couponName.contains('U Coupon Cooler - 11')) {
+                    final couponId = coupon['COUPON_ID']?.toString() ?? '';
+                    if (SalesManProvider.coolerCouponIds.contains(couponId) ||
+                        couponName.toLowerCase().contains('cooler')) {
                       finalQty += _safeIntConversion(coupon['QUANTITY']);
                     }
                   }
@@ -5308,11 +5310,13 @@ class SalesManagerMainProvider with ChangeNotifier {
                       final couponDataFromBill = billData["COUPON_DATA"];
                       if (couponDataFromBill is Map<String, dynamic>) {
                         couponDataFromBill.forEach((key, couponInfo) {
-                          if (couponInfo is Map<String, dynamic>) {
+                          if (couponInfo is Map) {
                             final String couponName =
                                 couponInfo['NAME']?.toString() ?? '';
-                            if (couponName.contains('J Coupon- 28+Cooler') ||
-                                couponName.contains('U Coupon Cooler - 11')) {
+                            final String couponId =
+                                couponInfo['COUPON_ID']?.toString() ?? '';
+                            if (SalesManProvider.coolerCouponIds.contains(couponId) ||
+                                couponName.toLowerCase().contains('cooler')) {
                               final int couponQuantity =
                                   _safeIntConversion(couponInfo['QUANTITY']);
                               finalQuantity += couponQuantity;
@@ -5643,8 +5647,10 @@ class SalesManagerMainProvider with ChangeNotifier {
                           if (couponInfo is Map<String, dynamic>) {
                             final String couponName =
                                 couponInfo['NAME']?.toString() ?? '';
-                            if (couponName.contains('J Coupon- 28+Cooler') ||
-                                couponName.contains('U Coupon Cooler - 11')) {
+                            final String couponId =
+                                couponInfo['COUPON_ID']?.toString() ?? '';
+                            if (SalesManProvider.coolerCouponIds.contains(couponId) ||
+                                couponName.toLowerCase().contains('cooler')) {
                               final int couponQuantity =
                                   _safeIntConversion(couponInfo['QUANTITY']);
                               finalQuantity += couponQuantity;

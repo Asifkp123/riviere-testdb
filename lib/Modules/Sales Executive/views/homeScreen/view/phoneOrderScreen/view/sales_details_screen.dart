@@ -3576,8 +3576,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               padding: const EdgeInsets.all(6),
                               itemBuilder: (context, index) {
                                 var item = salesManPro.couponsDataList[index];
-                                // print(item.couponName);
-                                // print("item.couponNameeeeeeeee");
+
                                 return GestureDetector(
                                   onLongPress: () {
                                     showEditPriceDialog(
@@ -3811,6 +3810,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                                     final int? typed = int.tryParse(value);
                                                                     if (typed == null) return;
                                                                     if (typed == item.selectedQuantity) return;
+
+                                                                    final bool hasStock = await salesManPro.checkCouponStock(context, item, typed);
+                                                                    if (!hasStock) {
+                                                                      salesManPro.getCouponController(item.couponId).text = item.selectedQuantity.toString();
+                                                                      return;
+                                                                    }
 
                                                                     salesManPro.setCouponQtyDirectly(item.couponId, typed, widget.customerData, context);
                                                                     salesManPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);
@@ -5881,7 +5886,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                       e.isSelected && e.salesCount != 0 && e.productStatus != "COUPON_PRODUCT") ||
                           salesmanPro
                               .getSelectedCouponItems()
-                              .where((item) => !item.couponName.toLowerCase().contains('coupon') || item.couponName.toLowerCase().contains('cooler') || item.couponName.toLowerCase().contains('dispenser')).isNotEmpty
+                              .where((item) => !item.couponName.toLowerCase().contains('coupon') || salesmanPro.hasCoolerProductInCoupon(item.couponProducts)).isNotEmpty
                           ? Padding(
                         padding: const EdgeInsets.only(top: 5),
                         child: Row(
