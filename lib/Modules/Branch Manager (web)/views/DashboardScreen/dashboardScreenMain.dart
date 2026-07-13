@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+  import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRegionScreen/addRegionScreen.dart';
@@ -56,7 +56,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Route.
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/homeScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Missing%20Adjustment/Missing%20Excess%20Tab.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/RouteScreen_BM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/Store%20Operators/Store%20Operators.dart';
+// import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/Store%20Operators/Store%20Operators.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/branchRouteScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/currentStatusScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/inventoryReport/inventoryScreen_tabBar.dart';
@@ -338,7 +338,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       CurrentStatusScreenBm(),//25
       BranchRouteScreenBm(),
       InventoryscreenTabbar(),
-      StoreOperatorsScreenBranch(),//28
+      // StoreOperatorsScreenBranch(),//28
 
       // AddBuildingScreen(),
       // AddRoutesScreen(),

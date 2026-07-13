@@ -487,13 +487,13 @@ class _SidebarForBMState extends State<SidebarForBM> {
                 },
                 title: 'Inventory Reports',
               ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 27,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(27);
-                },
-                title: 'Store Operators',
-              ),
+              // SideBarItemForBM(
+              //   selected: sidebarProvider.selectedIndex == 27,
+              //   onTap: () {
+              //     sidebarProvider.setSelectedIndex(27);
+              //   },
+              //   title: 'Store Operators',
+              // ),
             ],
           ),
           Padding(
