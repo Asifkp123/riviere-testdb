@@ -31,6 +31,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/AdvancedSearch.dar
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/authProviderForCashier.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/customerCareManagerDashboardProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/SplashScreen/splashScreenForCustomerCareManager.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Driver/Provider/authProviderForDriver.dart';
 import 'package:riviere/Modules/Driver/Provider/saleReportScreenController_Driver.dart';
@@ -602,7 +603,7 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
             // home: SplashScreenForCustomerApp(),
-            home:SplashScreenForCustomerCareManager(),
+            home: const SplashScreenForCustomerCareManager(),
             // home:SplashScreenForServiceTechnician(),
             // home:PhoneOrderAutoFixPage(),
             // home:StockTransferReportPage(),
