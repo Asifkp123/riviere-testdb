@@ -1258,13 +1258,7 @@ class SalesOverview extends StatelessWidget {
                                             p.cancelledCustomersCount);
                                     return val < 0 ? 0 : val;
                                   },
-                                  second: (p) {
-                                    final val = (p.totalBottlesCount -
-                                            (p.totalCompletedBottlesCount +
-                                                p.totalCancelledBottlesCount))
-                                        .toInt();
-                                    return val < 0 ? 0 : val;
-                                  },
+                                   second: (p) => p.totalPendingBottlesCount.toInt(),
                                 ),
                               ),
                               Flexible(

@@ -1563,6 +1563,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   double totalBottlesCount = 0;
   double totalCompletedBottlesCount = 0;
   double totalCancelledBottlesCount = 0;
+  double totalPendingBottlesCount = 0;
   int totalPhoneOrders = 0;
   int completedPhoneOrders = 0;
   int cancelledPhoneOrders = 0;
@@ -1612,6 +1613,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalBottlesCount = 0;
     totalCompletedBottlesCount = 0;
     totalCancelledBottlesCount = 0;
+    totalPendingBottlesCount = 0;
     totalPhoneOrders = 0;
     completedPhoneOrders = 0;
     cancelledPhoneOrders = 0;
@@ -1768,12 +1770,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
               billCustomerIds.contains(customerData["id"]?.toString()))
           .toList();
 
-      // Cancelled bills
+      // Cancelled bills (exclude completed customer IDs)
       List<String> cancelBillCustomerIds = cancelBillQuerySnapshot.docs
           .map((doc) =>
               (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString() ??
               "")
-          .where((id) => id.isNotEmpty)
+          .where((id) => id.isNotEmpty && !billCustomerIds.contains(id))
           .toList();
 
       List<Map<String, dynamic>> cancelFilteredCustomers = rawData
@@ -1786,8 +1788,35 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       totalCompletedBottlesCount =
           billCompletedBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
       cancelledCustomersCount = cancelFilteredCustomers.length;
-      totalCancelledBottlesCount =
-          cancelBillCancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0;
+      
+      // Calculate cancelled bottles count excluding completed customers
+      totalCancelledBottlesCount = cancelBillQuerySnapshot.docs.fold<double>(0.0, (p, doc) {
+        final data = doc.data() as Map<String, dynamic>?;
+        final customerId = data?['CUSTOMER_ID'] as String? ?? '';
+        if (customerId.isNotEmpty && billCustomerIds.contains(customerId)) {
+          return p;
+        }
+        final value = data?['DSR_BOTTLES'] ?? 0;
+        double amt = 0.0;
+        if (value is num) amt = value.toDouble();
+        else if (value is String) amt = double.tryParse(value) ?? 0.0;
+        return p + amt;
+      });
+
+      totalPendingBottlesCount = rawData
+          .where((e) =>
+              !billCustomerIds.contains(e['id']?.toString()) &&
+              !cancelBillCustomerIds.contains(e['id']?.toString()))
+          .fold<double>(0.0, (p, e) {
+        try {
+          final value = e['DSR_BOTTLES'];
+          if (value is num) return p + value.toDouble();
+          if (value is String) return p + (double.tryParse(value) ?? 0.0);
+        } catch (err) {
+          print("Error parsing pending DSR_BOTTLES: $err");
+        }
+        return p;
+      });
 
       // Calculate route progress
       for (var routeDoc in routesSnapshot.docs) {
@@ -1967,9 +1996,19 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         return data?['STATUS'] == 'COMPLETED';
       }).toList();
 
+      final completedCustIds = completedBills
+          .map((b) =>
+              ((b.data() as Map<String, dynamic>?)?['CUSTOMER_ID']
+                  as String?) ??
+              '')
+          .where((id) => id.isNotEmpty)
+          .toSet();
+
       final cancelledBills = allBillDocs.where((b) {
         final data = b.data() as Map<String, dynamic>?;
-        return data?['STATUS'] == 'CANCELLED';
+        if (data?['STATUS'] != 'CANCELLED') return false;
+        final custId = data?['CUSTOMER_ID'] as String? ?? '';
+        return !completedCustIds.contains(custId);
       }).toList();
 
       // Add any unscheduled/new billed customer to custById
@@ -2022,14 +2061,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         }
         return p;
       }).toDouble();
-
-      final completedCustIds = completedBills
-          .map((b) =>
-              ((b.data() as Map<String, dynamic>?)?['CUSTOMER_ID']
-                  as String?) ??
-              '')
-          .where((id) => id.isNotEmpty)
-          .toSet();
 
       final cancelledCustIds = cancelledBills
           .map((b) =>
@@ -2132,10 +2163,22 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           (completedCustomersCount + cancelledCustomersCount);
       if (pendingCustomers < 0) pendingCustomers = 0;
 
-      int pendingBottles = (totalBottlesCount -
-              (totalCompletedBottlesCount + totalCancelledBottlesCount))
-          .toInt();
-      if (pendingBottles < 0) pendingBottles = 0;
+      int pendingBottles = custById.values
+          .where((e) =>
+              !completedCustIds.contains(e['id']?.toString()) &&
+              !cancelledCustIds.contains(e['id']?.toString()))
+          .fold<int>(0, (p, e) {
+        try {
+          final value = e['DSR_BOTTLES'];
+          if (value is int) return p + value;
+          if (value is double) return p + value.toInt();
+          if (value is String) return p + (int.tryParse(value) ?? 0);
+        } catch (err) {
+          print("Error parsing pending DSR_BOTTLES: $err");
+        }
+        return p;
+      });
+      totalPendingBottlesCount = pendingBottles.toDouble();
 
       int pendingPhoneOrders =
           totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders);
@@ -2428,13 +2471,17 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     // ---------- BILLS ----------
     final completedBills =
         allBillDocs.where((b) => b['STATUS'] == 'COMPLETED').toList();
-    final cancelledBills =
-        allBillDocs.where((b) => b['STATUS'] == 'CANCELLED').toList();
 
     final completedCustIds = completedBills
         .map((b) => (b['CUSTOMER_ID'] as String?) ?? '')
         .where((id) => id.isNotEmpty)
         .toSet();
+
+    final cancelledBills = allBillDocs.where((b) {
+      if (b['STATUS'] != 'CANCELLED') return false;
+      final custId = (b['CUSTOMER_ID'] as String?) ?? '';
+      return !completedCustIds.contains(custId);
+    }).toList();
 
     final cancelledCustIds = cancelledBills
         .map((b) => (b['CUSTOMER_ID'] as String?) ?? '')
@@ -2647,14 +2694,16 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         return b['STATUS'] == 'COMPLETED';
       }).toList();
 
-      final cancelledBillsData = billSnapData.where((b) {
-        return b['STATUS'] == 'CANCELLED';
-      }).toList();
-
       final completedCustIds = completedBillsData
           .map((data) => (data['CUSTOMER_ID'] as String?) ?? '')
           .where((id) => id.isNotEmpty)
           .toSet();
+
+      final cancelledBillsData = billSnapData.where((b) {
+        if (b['STATUS'] != 'CANCELLED') return false;
+        final custId = (b['CUSTOMER_ID'] as String?) ?? '';
+        return !completedCustIds.contains(custId);
+      }).toList();
 
       final cancelledCustIds = cancelledBillsData
           .map((data) => (data['CUSTOMER_ID'] as String?) ?? '')
@@ -2930,7 +2979,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             ((doc.data() as Map<String, dynamic>?)?['CUSTOMER_ID']
                 as String?) ??
             '')
-        .where((id) => id.isNotEmpty)
+        .where((id) => id.isNotEmpty && !completedCustomerIds.contains(id))
         .toSet();
 
     totalDeliveredBuilding = 0;
@@ -2988,13 +3037,30 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       completedPhoneOrders,
       0
     ];
+    final pendingCustomersVal = totalCustomersCount - (completedCustomersCount + cancelledCustomersCount);
+    final pendingBottlesVal = custById.values
+        .where((e) =>
+            !completedCustomerIds.contains(e['id']?.toString()) &&
+            !cancelledCustomerIds.contains(e['id']?.toString()))
+        .fold<int>(0, (p, e) {
+      try {
+        final value = e['DSR_BOTTLES'];
+        if (value is int) return p + value;
+        if (value is double) return p + value.toInt();
+        if (value is String) return p + (int.tryParse(value) ?? 0);
+      } catch (err) {
+        print("Error parsing pending DSR_BOTTLES: $err");
+      }
+      return p;
+    });
+    totalPendingBottlesCount = pendingBottlesVal.toDouble();
+    final pendingPhoneOrdersVal = totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders);
+
     pendingProgressItems = [
-      totalCustomersCount - (completedCustomersCount + cancelledCustomersCount),
-      (totalBottlesCount -
-              (totalCompletedBottlesCount + totalCancelledBottlesCount))
-          .toInt(),
-      // (totalBottlesCount-(totalCompletedBottlesCount+totalCancelledBottlesCount)),
-      totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders), 0
+      pendingCustomersVal < 0 ? 0 : pendingCustomersVal,
+      pendingBottlesVal < 0 ? 0 : pendingBottlesVal,
+      pendingPhoneOrdersVal < 0 ? 0 : pendingPhoneOrdersVal,
+      0
     ];
 
     notifyListeners();
@@ -3016,6 +3082,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalCancelledBuildings = 0;
     totalPendingBuilding = 0;
     totalDeliveredBuilding = 0;
+    totalPendingBottlesCount = 0;
 
     final Map<String, List<String>> buildingCustomers = {};
     for (final doc in customersDocs) {
@@ -3043,7 +3110,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     final Set<String> cancelledCustomerIds = cancelledDocs
         .map((data) => (data['CUSTOMER_ID'] as String?) ?? '')
-        .where((id) => id.isNotEmpty)
+        .where((id) => id.isNotEmpty && !completedCustomerIds.contains(id))
         .toSet();
 
     totalDeliveredBuilding = 0;
@@ -3104,12 +3171,34 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       0
     ];
 
+    final pendingCustomersVal = totalCustomersCount - (completedCustomersCount + cancelledCustomersCount);
+    final pendingBottlesVal = customersDocs.where((doc) {
+      final data = doc is QueryDocumentSnapshot
+          ? doc.data() as Map<String, dynamic>?
+          : doc as Map<String, dynamic>?;
+      final customerId = data?['CUSTOMER_ID'] as String? ?? data?['id'] as String? ?? '';
+      return !completedCustomerIds.contains(customerId) && !cancelledCustomerIds.contains(customerId);
+    }).fold<int>(0, (p, doc) {
+      try {
+        final data = doc is QueryDocumentSnapshot
+            ? doc.data() as Map<String, dynamic>?
+            : doc as Map<String, dynamic>?;
+        final value = data?['DSR_BOTTLES'];
+        if (value is int) return p + value;
+        if (value is double) return p + value.toInt();
+        if (value is String) return p + (int.tryParse(value) ?? 0);
+      } catch (err) {
+        print("Error parsing pending DSR_BOTTLES in fetchTodayOverViewGM: $err");
+      }
+      return p;
+    });
+    totalPendingBottlesCount = pendingBottlesVal.toDouble();
+    final pendingPhoneOrdersVal = totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders);
+
     pendingProgressItems = [
-      totalCustomersCount - (completedCustomersCount + cancelledCustomersCount),
-      (totalBottlesCount -
-              (totalCompletedBottlesCount + totalCancelledBottlesCount))
-          .toInt(),
-      totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders),
+      pendingCustomersVal < 0 ? 0 : pendingCustomersVal,
+      pendingBottlesVal < 0 ? 0 : pendingBottlesVal,
+      pendingPhoneOrdersVal < 0 ? 0 : pendingPhoneOrdersVal,
       0
     ];
 
@@ -4693,13 +4782,17 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     // ---------- BILLS ----------
     final completedBills =
         billSnap.docs.where((b) => b['STATUS'] == 'COMPLETED').toList();
-    final cancelledBills =
-        billSnap.docs.where((b) => b['STATUS'] == 'CANCELLED').toList();
 
     final completedCustIds = completedBills
         .map((b) => (b['CUSTOMER_ID'] as String?) ?? '')
         .where((id) => id.isNotEmpty)
         .toSet();
+
+    final cancelledBills = billSnap.docs.where((b) {
+      if (b['STATUS'] != 'CANCELLED') return false;
+      final custId = (b['CUSTOMER_ID'] as String?) ?? '';
+      return !completedCustIds.contains(custId);
+    }).toList();
 
     final cancelledCustIds = cancelledBills
         .map((b) => (b['CUSTOMER_ID'] as String?) ?? '')
@@ -4742,6 +4835,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalCancelledBuildings = 0;
     totalPendingBuilding = 0;
     totalDeliveredBuilding = 0;
+    totalPendingBottlesCount = 0;
     String today = DateFormat('EEEE').format(startDate);
     final startDateStr =
         "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
@@ -4826,6 +4920,53 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
     final cancelledDocs = cancelledMap.values.toList();
 
+    final custById = <String, Map<String, dynamic>>{};
+    for (final doc in customersQuery.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      data['id'] = doc.id;
+      custById[doc.id] = data;
+    }
+
+    for (final doc in completedDocs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) continue;
+      final customerId = data['CUSTOMER_ID'] as String?;
+      if (customerId == null || customerId.isEmpty) continue;
+      if (!custById.containsKey(customerId)) {
+        final buildingId = data['BUILDING_ID'] as String? ?? '';
+        final buildingName = data['BUILDING_NAME'] as String? ?? '';
+        final dsrBottles =
+            data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        custById[customerId] = {
+          'id': customerId,
+          'CUSTOMER_ID': customerId,
+          'BUILDING_ID': buildingId,
+          'BUILDING_NAME': buildingName,
+          'DSR_BOTTLES': dsrBottles,
+        };
+      }
+    }
+
+    for (final doc in cancelledDocs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) continue;
+      final customerId = data['CUSTOMER_ID'] as String?;
+      if (customerId == null || customerId.isEmpty) continue;
+      if (!custById.containsKey(customerId)) {
+        final buildingId = data['BUILDING_ID'] as String? ?? '';
+        final buildingName = data['BUILDING_NAME'] as String? ?? '';
+        final dsrBottles =
+            data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        custById[customerId] = {
+          'id': customerId,
+          'CUSTOMER_ID': customerId,
+          'BUILDING_ID': buildingId,
+          'BUILDING_NAME': buildingName,
+          'DSR_BOTTLES': dsrBottles,
+        };
+      }
+    }
+
     final Map<String, List<String>> buildingCustomers = {};
     for (final doc in customersQuery.docs) {
       final bid = doc.data()['BUILDING_ID'] as String?;
@@ -4855,7 +4996,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             ((doc.data() as Map<String, dynamic>?)?['CUSTOMER_ID']
                 as String?) ??
             '')
-        .where((id) => id.isNotEmpty)
+        .where((id) => id.isNotEmpty && !completedCustomerIds.contains(id))
         .toSet();
 
     totalDeliveredBuilding = 0;
@@ -4913,13 +5054,30 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       completedPhoneOrders,
       0
     ];
+    final pendingCustomersVal = totalCustomersCount - (completedCustomersCount + cancelledCustomersCount);
+    final pendingBottlesVal = custById.values
+        .where((e) =>
+            !completedCustomerIds.contains(e['CUSTOMER_ID'] ?? e['id'] ?? '') &&
+            !cancelledCustomerIds.contains(e['CUSTOMER_ID'] ?? e['id'] ?? ''))
+        .fold<int>(0, (p, e) {
+      try {
+        final value = e['DSR_BOTTLES'];
+        if (value is int) return p + value;
+        if (value is double) return p + value.toInt();
+        if (value is String) return p + (int.tryParse(value) ?? 0);
+      } catch (err) {
+        print("Error parsing pending DSR_BOTTLES: $err");
+      }
+      return p;
+    });
+    totalPendingBottlesCount = pendingBottlesVal.toDouble();
+    final pendingPhoneOrdersVal = totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders);
+
     pendingProgressItems = [
-      totalCustomersCount - (completedCustomersCount + cancelledCustomersCount),
-      (totalBottlesCount -
-              (totalCompletedBottlesCount + totalCancelledBottlesCount))
-          .toInt(),
-      // (totalBottlesCount-(totalCompletedBottlesCount+totalCancelledBottlesCount)),
-      totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders), 0
+      pendingCustomersVal < 0 ? 0 : pendingCustomersVal,
+      pendingBottlesVal < 0 ? 0 : pendingBottlesVal,
+      pendingPhoneOrdersVal < 0 ? 0 : pendingPhoneOrdersVal,
+      0
     ];
 
     notifyListeners();

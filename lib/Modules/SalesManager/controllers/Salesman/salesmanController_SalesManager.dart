@@ -538,6 +538,7 @@ class SalesmanProvider_SalesManager with ChangeNotifier {
     totalBottlesCount=0;
     totalCompletedBottlesCount=0;
     totalCancelledBottlesCount=0;
+    totalPendingBottlesCount=0;
     totalPhoneOrders=0;
     completedPhoneOrders=0;
     cancelledPhoneOrders=0;
@@ -738,6 +739,22 @@ class SalesmanProvider_SalesManager with ChangeNotifier {
     totalCompletedBottlesCount = billCompletedBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
     cancelledCustomersCount = cancelFilteredCustomers.length;
     totalCancelledBottlesCount = cancelBillCancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0;
+
+    totalPendingBottlesCount = rawData
+        .where((e) =>
+            !billCustomerIds.contains((e['CUSTOMER_ID'] ?? e['id'] ?? '').toString()) &&
+            !cancelBillCustomerIds.contains((e['CUSTOMER_ID'] ?? e['id'] ?? '').toString()))
+        .fold<double>(0.0, (p, e) {
+      try {
+        final value = e['DSR_BOTTLES'];
+        if (value is num) return p + value.toDouble();
+        if (value is String) return p + (double.tryParse(value) ?? 0.0);
+      } catch (err) {
+        print("Error parsing pending DSR_BOTTLES: $err");
+      }
+      return p;
+    });
+
     notifyListeners();
     await fetchTodayOverViewForSalesMan(regionId,routeNumber,startDate,endDate);
     await fetchPetBottlesOverviewForSalesMan(regionId,routeNumber, selectedDate: startDate);
@@ -753,6 +770,7 @@ class SalesmanProvider_SalesManager with ChangeNotifier {
   double totalBottlesCount=0;
   double totalCompletedBottlesCount=0;
   double totalCancelledBottlesCount=0;
+  double totalPendingBottlesCount=0;
   int totalPhoneOrders=0;
   int completedPhoneOrders=0;
   int cancelledPhoneOrders=0;
@@ -768,6 +786,7 @@ class SalesmanProvider_SalesManager with ChangeNotifier {
     totalCancelledBuildings = 0;
     totalPendingBuilding = 0;
     totalDeliveredBuilding = 0;
+    totalPendingBottlesCount = 0;
     String today = DateFormat('EEEE').format(startDate);
     final startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
     final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
@@ -874,6 +893,16 @@ class SalesmanProvider_SalesManager with ChangeNotifier {
       }
     }
 
+    final Set<String> completedCustomerIds = completedBillsQuery.docs
+        .map((doc) => (doc.data()['CUSTOMER_ID'] ?? '').toString())
+        .where((id) => id.isNotEmpty)
+        .toSet();
+
+    final Set<String> cancelledCustomerIds = cancelledBillsQuery.docs
+        .map((doc) => (doc.data()['CUSTOMER_ID'] ?? '').toString())
+        .where((id) => id.isNotEmpty && !completedCustomerIds.contains(id))
+        .toSet();
+
     totalDeliveredBuilding=totalDeliveredBuilding+totalCancelledBuildings;
     totalPendingBuilding=totalBuildings-totalDeliveredBuilding;
     totalProgressItems=[
@@ -894,7 +923,24 @@ class SalesmanProvider_SalesManager with ChangeNotifier {
       completedPhoneOrders,0
     ];
     final pendingCustomers = totalCustomersCount - (completedCustomersCount + cancelledCustomersCount);
-    final pendingBottles = (totalBottlesCount - (totalCompletedBottlesCount + totalCancelledBottlesCount)).toInt();
+    
+    final pendingBottles = allCustData.values
+        .where((e) =>
+            !completedCustomerIds.contains((e['CUSTOMER_ID'] ?? e['id'] ?? '').toString()) &&
+            !cancelledCustomerIds.contains((e['CUSTOMER_ID'] ?? e['id'] ?? '').toString()))
+        .fold<int>(0, (p, e) {
+      try {
+        final value = e['DSR_BOTTLES'];
+        if (value is int) return p + value;
+        if (value is double) return p + value.toInt();
+        if (value is String) return p + (int.tryParse(value) ?? 0);
+      } catch (err) {
+        print("Error parsing pending DSR_BOTTLES: $err");
+      }
+      return p;
+    });
+    totalPendingBottlesCount = pendingBottles.toDouble();
+    
     final pendingPhone = totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders);
 
     pendingProgressItems = [

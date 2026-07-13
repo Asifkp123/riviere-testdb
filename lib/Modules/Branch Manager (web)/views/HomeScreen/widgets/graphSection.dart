@@ -253,7 +253,7 @@ class HorizontalGraphSection extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    "${smMainPro.totalBottlesCount - (smMainPro.totalCompletedBottlesCount+smMainPro.totalCancelledBottlesCount)}",
+                                    "${smMainPro.totalPendingBottlesCount.toInt()}",
                                     style: GoogleFonts.inter(
                                       color: whiteFFFF,
                                       fontWeight: FontWeight.w500,
