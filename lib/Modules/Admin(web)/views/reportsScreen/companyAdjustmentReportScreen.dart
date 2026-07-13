@@ -201,8 +201,8 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
                               CustomDropdownButton(
                                 width: 120,
                                 initialValue: adminPro.selectedRouteNoForReport,
-                                onChanged: (v) => adminPro
-                                    .setSelectedRouteForMissingReport(v),
+                                // onChanged: (v) => adminPro
+                                //     .setSelectedRouteForMissingReport(v),
                                 hintText: "Route",
                                 options: adminProvider.getRoutesByRegion(context,
                                     adminProvider.selectedRegionForCustomerReport),
