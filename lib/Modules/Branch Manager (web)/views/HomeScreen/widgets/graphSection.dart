@@ -115,7 +115,7 @@ class HorizontalGraphSection extends StatelessWidget {
                             Positioned(
                               bottom: 4,
                               child: Text(
-                                "${smMainPro.smCurrentPercent.toStringAsFixed(0)}%",
+                                "${smMainPro.smCurrentPercent.toStringAsFixed(smMainPro.smCurrentPercent % 1 == 0 ? 0 : 1)}%",
                                 style: GoogleFonts.inter(
                                   color: Colors.white,
                                   fontSize: 42,

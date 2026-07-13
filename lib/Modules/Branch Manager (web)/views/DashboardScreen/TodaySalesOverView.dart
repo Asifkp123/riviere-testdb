@@ -234,7 +234,7 @@ class SalesOverviewBM extends StatelessWidget {
                                                     smMainPro.smCurrentPercent),
                                               ),
                                               Text(
-                                                "${smMainPro.smCurrentPercent.toStringAsFixed(0)}%",
+                                                 "${smMainPro.smCurrentPercent.toStringAsFixed(smMainPro.smCurrentPercent % 1 == 0 ? 0 : 1)}%",
                                                 style: GoogleFonts.inter(
                                                   color: Colors.white,
                                                   fontSize: 25,
@@ -1405,7 +1405,7 @@ class SalesOverviewGM extends StatelessWidget {
                                                           .smCurrentPercent),
                                                 ),
                                                 Text(
-                                                  "${smMainPro.smCurrentPercent.toStringAsFixed(0)}%",
+                                                  "${smMainPro.smCurrentPercent.toStringAsFixed(smMainPro.smCurrentPercent % 1 == 0 ? 0 : 1)}%",
                                                   style: GoogleFonts.inter(
                                                     color: Colors.white,
                                                     fontSize: 25,

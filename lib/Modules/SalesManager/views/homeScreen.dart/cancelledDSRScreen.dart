@@ -1155,7 +1155,7 @@ class SalesOverview extends StatelessWidget {
                                                 .smCurrentPercent), // 18% progress
                                           ),
                                           Text(
-                                            "${smMainPro.smCurrentPercent.toStringAsFixed(0)}%", // Dynamic percentage text
+                                            "${smMainPro.smCurrentPercent.toStringAsFixed(smMainPro.smCurrentPercent % 1 == 0 ? 0 : 1)}%", // Dynamic percentage text
                                             style: GoogleFonts.inter(
                                               color: Colors.white,
                                               fontSize: 25,
