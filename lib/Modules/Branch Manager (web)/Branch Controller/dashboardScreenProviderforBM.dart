@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../views/sales/Provider/branchManager_sales_provider.dart';
 
 import '../../Admin(web)/models/adminModels.dart';
 
@@ -382,10 +383,12 @@ void backAgreement() {
     notifyListeners();
   }
 
-  void showNewCustomerScreen() {
+  void showNewCustomerScreen(BranchManagerSalesProvider bmSalesProvider) {
+    bmSalesProvider.clearFilterNewCustomers('');
+    // bmSalesProvider.getBranchAllNewCustomers('', '');
     showNewCustomer = true;
     notifyListeners();
-    }
+  }
   String? selectedRegionName;
   String? fromProduct;
     void showProductWiseSalesReportScreen(String regionId,String regionName,String routeId,String from,String routeNumber) {
