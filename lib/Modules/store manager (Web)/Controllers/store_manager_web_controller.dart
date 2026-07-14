@@ -7483,11 +7483,17 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> fetchSalesExecutives() async {
     try {
-      if (currentStaffDetails?.staffRegionId == null) {
-        await loadCurrentStaffDetails();
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? rId = currentStaffDetails?.staffRegionId ?? prefs.getString('staffRegionId') ?? prefs.getString('regionId');
+
+      if (rId == null || rId.isEmpty) {
+        if (currentStaffDetails?.staffRegionId == null) {
+          await loadCurrentStaffDetails();
+          rId = currentStaffDetails?.staffRegionId;
+        }
       }
 
-      if (currentStaffDetails?.staffRegionId == null) {
+      if (rId == null || rId.isEmpty) {
         print("Error: staffRegionId is null");
         return;
       }

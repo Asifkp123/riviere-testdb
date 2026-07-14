@@ -260,6 +260,12 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             double dbCoolerPrice = 0.0;
                             bool foundCoolerPackage =
                                 customerDetailsModel.coupons.values.any((v) {
+                                      final matches = salesmanPro.couponsDataList
+                                          .where((c) => c.couponId == v.couponId);
+                                      if (matches.isNotEmpty) {
+                                        return matches.first.couponProducts
+                                            .isNotEmpty;
+                                      }
                                       final nameLower = v.name.toLowerCase();
                                       return v.couponId == "1774249286458" ||
                                           (nameLower.contains("cooler") &&
@@ -501,13 +507,9 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             if (purchasedCoupons.isNotEmpty) {
                               for (var coupon in purchasedCoupons) {
                                 // Robust check: case-insensitive match for "cooler" and "coupon" / "coupen" or specific ID
-                                final nameLower =
-                                    coupon.couponName.toLowerCase();
                                 final isCoolerCoupon =
                                     coupon.couponId == "1774249286458" ||
-                                        (nameLower.contains("cooler") &&
-                                            (nameLower.contains("coupon") ||
-                                                nameLower.contains("coupen")));
+                                        salesmanPro.hasCoolerProductInCoupon(coupon.couponProducts);
 
                                 int qty = coupon.selectedQuantity > 0
                                     ? coupon.selectedQuantity

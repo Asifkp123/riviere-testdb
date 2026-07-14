@@ -23293,12 +23293,32 @@ List<String> locationNamesTo=[];
     }if (lower == 'customercare' || lower == 'customer care') {
       return ['Customer Care', 'customer care'];
     }
+
+    // Fallback: no mapping needed, use as-is.
+    return [trimmed];
+  }
+  List<String>? _mapSCustomerypeQueryToStoredValues(String customerTypeQuery) {
+    final trimmed = customerTypeQuery.trim();
+    final lower = trimmed.toLowerCase();
+
+    if (lower == 'corporate customer' || lower == 'corporatecustomer') {
+      return ['CO CORPORATE', 'CORPORATE','salesman'];
+    }
+    if (lower == 'residence customer' || lower == 'residencecustomer') {
+      return ['RESIDANCE', 'RESIDENCE','Residence','Residence Customer','Residency Customer'];
+    }if ( lower == 'watch man'||lower=='watchman') {
+      return ['watchman', 'Watchman','WATCH MAN'];
+    }if (lower == 'shop') {
+      return ['shop', 'Shop','SHOP'];
+    }
+
     // Fallback: no mapping needed, use as-is.
     return [trimmed];
   }
   Query<Map<String, dynamic>> _buildCustomersBaseQuery({
     String? fromWhere,
     String? fromPetBottle,
+    String? fromPetBottleFoc,
     String? regionQuery,
     String? salesExecutiveQuery,
     String? customerTypeQuery,
@@ -23342,6 +23362,9 @@ List<String> locationNamesTo=[];
       } else if (trimmed.toLowerCase() == 'watch man' ||
           trimmed.toLowerCase() == 'watchman') {
         mappedCustomerTypeQuery = 'Watchman';
+      }else if (trimmed.toLowerCase() == 'watch man' ||
+          trimmed.toLowerCase() == 'watchman') {
+        mappedCustomerTypeQuery = 'Watchman';
       }
     }
 
@@ -23352,6 +23375,10 @@ List<String> locationNamesTo=[];
     }
     if (fromPetBottle == "Yes") {
       ref = ref.where('PET_BOTTLE_CUSTOMER', isEqualTo: "YES");
+    }if (fromPetBottleFoc != null && fromPetBottleFoc != "") {
+      if (fromPetBottleFoc == "All") {
+        ref=ref.where('PET_BOTTLE_FOC_COUNT', isGreaterThan: 0);
+      }
     }
     if (routeNumber != null && routeNumber != "Route" && routeNumber.trim().isNotEmpty) {
       ref = ref.where('ROUTE_NUMBER', isEqualTo: routeNumber);
@@ -23379,7 +23406,14 @@ List<String> locationNamesTo=[];
     if (mappedCustomerTypeQuery != null &&
         mappedCustomerTypeQuery != "Customer Type" &&
         mappedCustomerTypeQuery.trim().isNotEmpty) {
-      ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: mappedCustomerTypeQuery);
+      final mappedValues = _mapSCustomerypeQueryToStoredValues(customerTypeQuery!);
+      if (mappedValues != null && mappedValues.isNotEmpty) {
+        if (mappedValues.length == 1) {
+          ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: mappedValues.first);
+        } else {
+          ref = ref.where('CUSTOMER_CATEGORY', whereIn: mappedValues);
+        }
+      }
     }
     if (serviceDayQuery != null &&
         serviceDayQuery != "Service Day" &&
@@ -23599,6 +23633,7 @@ List<String> locationNamesTo=[];
           Query<Map<String, dynamic>> batchQuery = _buildCustomersBaseQuery(
             fromWhere: fromWhere,
             fromPetBottle: fromPetBottle,
+            fromPetBottleFoc: fromPetBottleFoc,
             regionQuery: regionQuery,
             salesExecutiveQuery: salesExecutiveQuery,
             customerTypeQuery: customerTypeQuery,
@@ -23647,9 +23682,13 @@ List<String> locationNamesTo=[];
           }
         }
 
-        _customersPageCursors[p] = lastRawDoc ?? startAfterDoc!;
-        startAfterDoc = lastRawDoc;
+        final cursor = lastRawDoc ?? startAfterDoc;
 
+        if (cursor != null) {
+          _customersPageCursors[p] = cursor;
+        }
+
+        startAfterDoc = lastRawDoc;
         if (p == page) {
           targetPageData = pageAccumulator.take(finalHitsPerPage).toList();
           if (targetPageData.isEmpty && exhausted) ranOutOfData = true;
@@ -24300,7 +24339,7 @@ List<String> locationNamesTo=[];
     };
   }
 
-  String selectedRegionForCustomerReport = 'Region';
+  String selectedRegionForCustomerReport = '';
   String selectedShiftedRegionForCustomerReport = '';
   List<String> availableRoutes = [];
   List<String> regionListForRepost = ['Region'];
@@ -34396,8 +34435,13 @@ List<String> locationNamesTo=[];
     if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty) {
       ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
     }
-    if (serviceDay != null && serviceDay != "Service Day" && serviceDay.isNotEmpty) {
-      ref = ref.where('DELIVERY_DAY', isEqualTo: serviceDay);
+    if (serviceDay != null &&
+        serviceDay != "Service Day" &&
+        serviceDay.isNotEmpty) {
+      ref = ref.where(
+        'DELIVERY_DAY',
+        arrayContains: serviceDay,
+      );
     }
     if (consumptionStatus == true) {
       ref = ref.where('CONSUMPTION_STATUS', isEqualTo: 'LOW');
@@ -34572,7 +34616,12 @@ List<String> locationNamesTo=[];
           }
         }
 
-        _consumptionPageCursors[p] = lastRawDoc ?? startAfterDoc!;
+        if (lastRawDoc != null) {
+          _consumptionPageCursors[p] = lastRawDoc;
+        } else if (startAfterDoc != null) {
+          _consumptionPageCursors[p] = startAfterDoc;
+        }
+
         startAfterDoc = lastRawDoc;
 
         if (p == page) {

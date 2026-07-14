@@ -419,7 +419,7 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
                             child: DropdownServiceAgreement(
                               options: const [
                                 'Staff Type',
-                                'Sales Man',
+                                'Salesman',
                                 'Sales Executive',
                                 'Driver',
                                 'Customer Care'

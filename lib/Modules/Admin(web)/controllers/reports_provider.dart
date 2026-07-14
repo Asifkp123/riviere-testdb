@@ -26,7 +26,7 @@ class ReportsProvider with ChangeNotifier {
 
   ///missing adjustment report section
 
-  String _selectedRouteNoForReport = 'Route';
+  String _selectedRouteNoForReport = '';
 
   String get selectedRouteNoForReport => _selectedRouteNoForReport;
 
@@ -529,13 +529,13 @@ class ReportsProvider with ChangeNotifier {
 
       Query<Map<String, dynamic>> ref = db.collection("SHORTAGE_OR_EXCESS");
 
-      if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
+      if (regionQuery != null && regionQuery != "Region" && regionQuery.trim().isNotEmpty) {
         ref = ref.where('REGION_NAME', isEqualTo: regionQuery);
       }
-      if (routeQuery != null && routeQuery != "Route" && routeQuery.isNotEmpty) {
+      if (routeQuery != null && routeQuery != "Route" && routeQuery.trim().isNotEmpty) {
         ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
       }
-      if (staff != null && staff != "Staff Name" && staff.isNotEmpty) {
+      if (staff != null && staff != "Staff Name" && staff.trim().isNotEmpty) {
         ref = ref.where('ADDED_BY_NAME', isEqualTo: staff);
       }
       if (staffType != null && staffType != 'Staff Type' && staffType.trim().isNotEmpty) {
@@ -3060,7 +3060,11 @@ class ReportsProvider with ChangeNotifier {
           }
         }
 
-        _lostAdjustmentPageCursors[p] = lastRawDoc ?? startAfterDoc!;
+        if (lastRawDoc != null) {
+          _lostAdjustmentPageCursors[p] = lastRawDoc;
+        } else if (startAfterDoc != null) {
+          _lostAdjustmentPageCursors[p] = startAfterDoc;
+        }
         startAfterDoc = lastRawDoc;
 
         if (p == page) {
@@ -4017,9 +4021,30 @@ class ReportsProvider with ChangeNotifier {
     }
 
     if (fromDate != null && toDate != null) {
+      final startOfDay = DateTime(
+        fromDate.year,
+        fromDate.month,
+        fromDate.day,
+      );
+
+      final endOfDay = DateTime(
+        toDate.year,
+        toDate.month,
+        toDate.day,
+        23,
+        59,
+        59,
+      );
+
       ref = ref
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: fromDate.millisecondsSinceEpoch)
-          .where('ADDED_DATE', isLessThanOrEqualTo: toDate.millisecondsSinceEpoch);
+          .where(
+        'ADDED_DATE',
+        isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay),
+      )
+          .where(
+        'ADDED_DATE',
+        isLessThanOrEqualTo: Timestamp.fromDate(endOfDay),
+      );
     }
 
     return ref.orderBy('ADDED_DATE', descending: true);
@@ -5596,6 +5621,23 @@ class ReportsProvider with ChangeNotifier {
 
   // Builds the filtered + ordered Firestore query (everything except
   // limit/startAfterDocument, which are applied per-page in the caller).
+  List<String>? _mapCustomerTypeQueryToStoredValues(String customerTypeQuery) {
+    final trimmed = customerTypeQuery.trim();
+    final lower = trimmed.toLowerCase();
+
+    if (lower == 'sales man' || lower == 'salesman') {
+      return ['Salesman', 'Sales Man','salesman'];
+    }
+    if (lower == 'sales executive' || lower == 'salesexecutive') {
+      return ['salesexecutive', 'sales executive'];
+    }if ( lower == 'driver') {
+      return ['Driver', 'driver'];
+    }if (lower == 'customercare' || lower == 'customer care') {
+      return ['Customer Care', 'customer care'];
+    }
+    // Fallback: no mapping needed, use as-is.
+    return [trimmed];
+  }
   Query<Map<String, dynamic>> _buildBaseQuery({
     String? regionQuery,
     String? routeQuery,
@@ -5637,7 +5679,7 @@ class ReportsProvider with ChangeNotifier {
     }
 
     if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
-      ref = ref.where('CANCELLED_STAFF_ROLE', isEqualTo: staffType);
+      ref = ref.where('CANCELLED_STAFF_TYPE', isEqualTo: staffType);
     }
 
     if (staff != null && staff.isNotEmpty && staff != "Select Staff") {
