@@ -1234,7 +1234,7 @@ void showRegisterComplaintDialog(
                             buildSelectableComplaintType('Service Issue'),
                             // buildSelectableComplaintType('Equipment Issue'),
                             buildSelectableComplaintType('Support Agent'),
-                            buildSelectableComplaintType('Replacement'),
+                            // buildSelectableComplaintType('Replacement'),
                             buildSelectableComplaintType('Other'),
                           ],
                         ),

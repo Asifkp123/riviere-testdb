@@ -71,6 +71,7 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForBM>(context);
+    final branchSalesPro = Provider.of<BranchManagerSalesProvider>(context);
     SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: true);
     SalesmenHomescreenProvider salesHomePro = Provider.of<SalesmenHomescreenProvider>(context, listen: true);
     MainProvider mainProvider = Provider.of<MainProvider>(context, listen: false);
@@ -138,7 +139,7 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
                         ),
                         sizedBoxWT15,
                         Text_Widget(
-                          text: "Sale Executive",
+                          text: branchSalesPro.bmSalesExcecutiveData.name,
                           fontSize: 18,
                           fontweight: FontWeight.w600,
                           color: black1111,

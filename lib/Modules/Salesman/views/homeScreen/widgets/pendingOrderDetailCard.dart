@@ -109,6 +109,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
 
   @override
   Widget build(BuildContext context) {
+    print("fsaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro =
@@ -907,6 +908,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             }
 
             if (!context.mounted) return;
+            print("hehehehehasdasdasdsade "+customerDetailsModel.customerId!);
             callNext(
               SalesDetailsScreen(
                 newfrom: fromWhere,

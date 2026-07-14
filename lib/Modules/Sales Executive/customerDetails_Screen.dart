@@ -1584,8 +1584,8 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
                           //     selectedComplaints, 'Equipment Issue'),
                           _buildSelectableComplaintType(context, setState,
                               selectedComplaints, 'Support Agent'),
-                          _buildSelectableComplaintType(context, setState,
-                              selectedComplaints, 'Replacement'),
+                          // _buildSelectableComplaintType(context, setState,
+                          //     selectedComplaints, 'Replacement'),
                           _buildSelectableComplaintType(
                               context, setState, selectedComplaints, 'Other'),
                         ],
