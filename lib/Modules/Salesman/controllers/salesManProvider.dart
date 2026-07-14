@@ -7341,8 +7341,8 @@ class SalesManProvider extends ChangeNotifier {
     final agreementSnapshot = await db
         .collection("SERVICE_AGREEMENTS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        // .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+        // .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
         .where("AGREEMENT_TYPE", whereIn: ["RETURN", "LOST", "CANCEL"])
         .get();
 

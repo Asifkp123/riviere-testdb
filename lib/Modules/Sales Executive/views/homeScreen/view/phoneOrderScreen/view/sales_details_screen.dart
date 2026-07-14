@@ -3186,6 +3186,16 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               builder: (context23, salesmanPro, child) {
                             return InkWell(
                               onTap: () => runOnce(() async{
+
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (context) => Center(
+                                    child: Image.asset(
+                                        'assets/loading.gif', scale: 4.5),
+                                  ),
+                                );
+
                                 print('dsrBottles: ${widget.customerData.dsrBottles}, approvedFocBottles: ${widget.customerData.approvedFocBottles}');
                                 print('fiveGallonBottle.deposit: ${widget.customerData.fiveGallonBottle.deposit}, fiveGallonBottle.facility: ${widget.customerData.fiveGallonBottle.facility}');
                                 ServiceAgreementProviderForSalesMan
@@ -3233,6 +3243,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   fiveGallonBottle: updatedFiveGallonBottle,
                                 );
                                 print('🟣 FINAL updatedCustomerData — Deposit: ${updatedCustomerData.fiveGallonBottle.deposit}, Facility: ${updatedCustomerData.fiveGallonBottle.facility}');
+                                Navigator.of(context, rootNavigator: true).pop();
                                 callNext(
                                     ServiceAgreementSubscreen(
                                       customerData: updatedCustomerData,
