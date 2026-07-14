@@ -2037,7 +2037,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           try {
             final data = e.data() as Map<String, dynamic>?;
             if (data == null) return p;
-            final value = data[field];
+            final value = data[field] ?? data['FILLED_FIVE_GALLON_BOTTLE'];
             if (value is int) return p + value;
             if (value is double) return p + value.toInt();
             if (value is String) return p + (int.tryParse(value) ?? 0);
@@ -2443,7 +2443,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         try {
           final data = e.data() as Map<String, dynamic>?;
           if (data == null) return p;
-          final value = data[field];
+          final value = data[field] ?? data['FILLED_FIVE_GALLON_BOTTLE'];
           if (value is int) return p + value;
           if (value is double) return p + value.toInt();
           if (value is String) return p + (int.tryParse(value) ?? 0);
@@ -2715,7 +2715,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       totalCompletedBottlesCount = 0;
       for (var billData in completedBillsData) {
         try {
-          final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"];
+          final bottleData = billData["DSR_BOTTLES"] ?? billData["FILLED_FIVE_GALLON_BOTTLE"];
           int bottleCount = 0;
           if (bottleData is int)
             bottleCount = bottleData;
@@ -2744,7 +2744,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       totalCancelledBottlesCount = 0;
       for (var billData in cancelledBillsData) {
         try {
-          final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"];
+          final bottleData = billData["DSR_BOTTLES"] ?? billData["FILLED_FIVE_GALLON_BOTTLE"];
           int bottleCount = 0;
           if (bottleData is int)
             bottleCount = bottleData;
@@ -3054,6 +3054,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       return p;
     });
     totalPendingBottlesCount = pendingBottlesVal.toDouble();
+    totalBottlesCount = totalCompletedBottlesCount + totalPendingBottlesCount + totalCancelledBottlesCount;
+    totalProgressItems[1] = totalBottlesCount.toInt();
     final pendingPhoneOrdersVal = totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders);
 
     pendingProgressItems = [
@@ -3193,6 +3195,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       return p;
     });
     totalPendingBottlesCount = pendingBottlesVal.toDouble();
+    totalBottlesCount = totalCompletedBottlesCount + totalPendingBottlesCount + totalCancelledBottlesCount;
+    totalProgressItems[1] = totalBottlesCount.toInt();
     final pendingPhoneOrdersVal = totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders);
 
     pendingProgressItems = [
@@ -4754,7 +4758,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         try {
           final data = e.data() as Map<String, dynamic>?;
           if (data == null) return p;
-          final value = data[field];
+          final value = data[field] ?? data['FILLED_FIVE_GALLON_BOTTLE'];
           if (value is int) return p + value;
           if (value is double) return p + value.toInt();
           if (value is String) return p + (int.tryParse(value) ?? 0);
@@ -5071,6 +5075,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       return p;
     });
     totalPendingBottlesCount = pendingBottlesVal.toDouble();
+    totalBottlesCount = totalCompletedBottlesCount + totalPendingBottlesCount + totalCancelledBottlesCount;
+    totalProgressItems[1] = totalBottlesCount.toInt();
     final pendingPhoneOrdersVal = totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders);
 
     pendingProgressItems = [

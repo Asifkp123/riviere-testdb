@@ -98,11 +98,15 @@ class DriverViewActive extends StatelessWidget {
                           ),
                         ),
                         sizedBoxWT15,
-                        const Text_Widget(
-                          text: "Driver",
-                          fontSize: 18,
-                          fontweight: FontWeight.w600,
-                          color: black1111,
+                        Consumer<BranchManagerProvider>(
+                          builder: (context, bmPro, child) {
+                            return Text_Widget(
+                              text: bmPro.driverItem.staffName,
+                              fontSize: 18,
+                              fontweight: FontWeight.w600,
+                              color: black1111,
+                            );
+                          },
                         ),
                       ],
                     ),
