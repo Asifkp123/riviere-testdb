@@ -23,6 +23,7 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
   int phoneOrders_PendingCount = 0;
   int phoneOrders_DeliveredCount = 0;
   int phoneOrders_CancelledCount = 0;
+  int phoneOrders_RescheduledCount = 0;
 
   // ==================== LOCATION SHIFTED COUNTS (TODAY ONLY) ====================
   int locationShifted_TotalCount = 0;
@@ -43,6 +44,7 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
   int pendingTask_TotalCount = 0;
   int pendingTask_PendingCount = 0;
   int pendingTask_CompletedCount = 0;
+  int pendingTask_AttendingCount = 0;
 
   // ==================== AGENTS COUNT ====================
   int agents_TotalCount = 0;
@@ -79,7 +81,7 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
       final collection = db.collection("CUSTOMER_CARE_LOGS");
 
       // Fetch from TICKETS collection using CALL_TYPE_STATUS field
-      // COMPLETED = Resolved, PENDING = Pending, Total = sum of both
+      // COMPLETED = Resolved, PENDING = Pending, REQUESTED = Requested
       final results = await Future.wait([
         collection
             .where("CALL_TYPE", isEqualTo: 'TICKET')
@@ -91,11 +93,16 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
             .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
             .count()
             .get(),
+        collection
+            .where("CALL_TYPE", isEqualTo: 'TICKET')
+            .where("CALL_TYPE_STATUS", isEqualTo: "REQUESTED")
+            .count()
+            .get(),
       ]);
 
-      ticketRaised_PendingCount = results[0].count ?? 0;
+      ticketRaised_PendingCount = (results[0].count ?? 0) + (results[2].count ?? 0);
       ticketRaised_CompletedCount = results[1].count ?? 0;
-      // Total = sum of PENDING + COMPLETED
+      // Total = sum of PENDING + COMPLETED + REQUESTED
       ticketRaised_TotalCount = ticketRaised_PendingCount + ticketRaised_CompletedCount;
       // Delivered count is not used for TICKETS collection
       ticketRaised_DeliveredCount = 0;
@@ -112,8 +119,8 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
     try {
       final (startOfDay, endOfDay) = _getTodayDateRange();
       final baseQuery = db.collection("CUSTOMER_CARE_LOGS")
-          .where("CREATED_AT", isGreaterThanOrEqualTo: startOfDay)
-          .where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+          .where("EFFECTIVE_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("EFFECTIVE_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
 
       final results = await Future.wait([
         baseQuery
@@ -133,6 +140,11 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
             .get(),
         baseQuery
             .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+            .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
+            .count()
+            .get(),
+        baseQuery
+            .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
             .count()
             .get(), // Total
       ]);
@@ -140,7 +152,8 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
       phoneOrders_PendingCount = results[0].count ?? 0;
       phoneOrders_DeliveredCount = results[1].count ?? 0;
       phoneOrders_CancelledCount = results[2].count ?? 0;
-      phoneOrders_TotalCount = results[3].count ?? 0;
+      phoneOrders_RescheduledCount = results[3].count ?? 0;
+      phoneOrders_TotalCount = results[4].count ?? 0;
 
       notifyListeners();
     } catch (e) {
@@ -154,8 +167,8 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
     try {
       final (startOfDay, endOfDay) = _getTodayDateRange();
       final baseQuery = db.collection("CUSTOMER_CARE_LOGS")
-          .where("CREATED_AT", isGreaterThanOrEqualTo: startOfDay)
-          .where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+          .where("EFFECTIVE_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("EFFECTIVE_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
 
       final results = await Future.wait([
         baseQuery
@@ -192,8 +205,8 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
     try {
       final (startOfDay, endOfDay) = _getTodayDateRange();
       final baseQuery = db.collection("CUSTOMER_CARE_LOGS")
-          .where("CREATED_AT", isGreaterThanOrEqualTo: startOfDay)
-          .where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+          .where("EFFECTIVE_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("EFFECTIVE_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
 
       final results = await Future.wait([
         // baseQuery
@@ -227,9 +240,9 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
   Future<void> fetchOtherCallCountsToday() async {
     try {
       final (startOfDay, endOfDay) = _getTodayDateRange();
-      final baseQuery = db.collection("CUSTOMER_CARE_PENDING_TASKS")
-          .where("CREATED_AT", isGreaterThanOrEqualTo: startOfDay)
-          .where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+      final baseQuery = db.collection("CUSTOMER_CARE_LOGS")
+          .where("EFFECTIVE_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("EFFECTIVE_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
 
       final results = await Future.wait([
         baseQuery
@@ -264,16 +277,20 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
     try {
       final (startOfDay, endOfDay) = _getTodayDateRange();
       final baseQuery = db.collection("CUSTOMER_CARE_PENDING_TASKS")
-          .where("CREATED_AT", isGreaterThanOrEqualTo: startOfDay)
-          .where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+          .where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
 
       final results = await Future.wait([
         baseQuery
-            .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING')
+            .where("CALLED_STATUS", isEqualTo: 'Pending')
             .count()
             .get(),
         baseQuery
-            .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED')
+            .where("CALLED_STATUS", isEqualTo: 'Completed')
+            .count()
+            .get(),
+        baseQuery
+            .where("CALLED_STATUS", isEqualTo: 'Attending')
             .count()
             .get(),
         baseQuery
@@ -283,7 +300,8 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
 
       pendingTask_PendingCount = results[0].count ?? 0;
       pendingTask_CompletedCount = results[1].count ?? 0;
-      pendingTask_TotalCount = results[2].count ?? 0;
+      pendingTask_AttendingCount = results[2].count ?? 0;
+      pendingTask_TotalCount = results[3].count ?? 0;
 
       notifyListeners();
     } catch (e) {
@@ -320,8 +338,8 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
     try {
       final (startOfDay, endOfDay) = _getTodayDateRange();
       final baseQuery = db.collection("CUSTOMER_CARE_LOGS")
-          .where("CREATED_AT", isGreaterThanOrEqualTo: startOfDay)
-          .where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+          .where("EFFECTIVE_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("EFFECTIVE_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
 
       final results = await Future.wait([
         baseQuery
@@ -344,9 +362,9 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
   Future<void> fetchExistingCustomerCountsToday() async {
     try {
       final (startOfDay, endOfDay) = _getTodayDateRange();
-      final baseQuery = db.collection("CUSTOMER_LOGS")
-          .where("CREATED_AT", isGreaterThanOrEqualTo: startOfDay)
-          .where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+      final baseQuery = db.collection("CUSTOMER_CARE_LOGS")
+          .where("EFFECTIVE_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("EFFECTIVE_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
 
       final results = await Future.wait([
         baseQuery
@@ -413,6 +431,7 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
     phoneOrders_PendingCount = 0;
     phoneOrders_DeliveredCount = 0;
     phoneOrders_CancelledCount = 0;
+    phoneOrders_RescheduledCount = 0;
 
     locationShifted_TotalCount = 0;
     locationShifted_PendingCount = 0;
@@ -429,6 +448,7 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
     pendingTask_TotalCount = 0;
     pendingTask_PendingCount = 0;
     pendingTask_CompletedCount = 0;
+    pendingTask_AttendingCount = 0;
 
     agents_TotalCount = 0;
     agents_CompletedCount = 0;
