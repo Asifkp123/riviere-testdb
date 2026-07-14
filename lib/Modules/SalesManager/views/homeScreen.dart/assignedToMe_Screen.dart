@@ -377,19 +377,18 @@ print("assssssssssssssssssssss");
                                       String jobRole =
                                           prefs.getString('job_role') ?? '';
 
-                                      final Future<dynamic> fetchFuture;
-                                      //  if (task.callType == "NEW_CONNECTION" ||
-                                      //      task.callType == "EXISTING CUSTOMER" ||
-                                      //      task.callType == "EXISTING_CUSTOMER") {
-                                      //    String targetId = (task.customerId.isNotEmpty && task.customerId != "-")
-                                      //        ? task.customerId
-                                      //        : task.id;
-                                      //    fetchFuture = provider
-                                      //        .getCustomerDetailsFromCustomers(targetId);
-                                      //  } else {
+                                       final Future<dynamic> fetchFuture;
+                                       if (task.callType == "EXISTING CUSTOMER" ||
+                                           task.callType == "EXISTING_CUSTOMER") {
+                                         String targetId = (task.customerId.isNotEmpty && task.customerId != "-")
+                                             ? task.customerId
+                                             : task.id;
+                                         fetchFuture = provider
+                                             .getCustomerDetailsFromCustomers(targetId);
+                                       } else {
                                          fetchFuture = provider
                                              .getCustomerDetailsFromEnquiries(task.id);
-                                       // }
+                                       }
 
                                       fetchFuture.then((customerDetailsModel) {
                                         Navigator.pop(context); // Dismiss loader

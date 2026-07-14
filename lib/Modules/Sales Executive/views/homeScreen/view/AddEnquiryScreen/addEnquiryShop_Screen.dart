@@ -668,6 +668,27 @@ print("sdfsdfsdfsdfsdfsdfds");
                     return null;
                   },
                 ),
+                if (provider.isLocationLoading)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          height: 12,
+                          width: 12,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: blue008E,
+                          ),
+                        ),
+                        SizedBox(width: 8),
+                        Text(
+                          "Loading locations...",
+                          style: TextStyle(fontSize: 11, color: Colors.grey),
+                        ),
+                      ],
+                    ),
+                  ),
                 if (isNewLocation)
                   Container(
                     width: double.infinity,
@@ -776,6 +797,27 @@ print("sdfsdfsdfsdfsdfsdfds");
                     }),
                   ],
                 ),
+                if (provider.isBuildingLoading)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          height: 12,
+                          width: 12,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: blue008E,
+                          ),
+                        ),
+                        SizedBox(width: 8),
+                        Text(
+                          "Loading buildings...",
+                          style: TextStyle(fontSize: 11, color: Colors.grey),
+                        ),
+                      ],
+                    ),
+                  ),
                 if (isNewBuilding)
                   Container(
                     width: double.infinity,
