@@ -368,6 +368,53 @@ class AdminCustomerDetailsScreenForSalesman extends StatelessWidget {
                       ],
                     ),
                     sizedBoxHT10,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                sizedBoxHT10,
+                                Text_Widget(
+                                    text: "FOC",
+                                    color: grey9B9B,
+                                    fontSize: font12),
+                                sizedBoxHT5,
+                                Text_Widget(
+                                    text: customerData.foc.isNotEmpty ? customerData.foc : "Nil",
+                                    fontSize: font14),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 20),
+                        Expanded(
+                          child: SizedBox(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                sizedBoxHT10,
+                                Text_Widget(
+                                    text: "Marketing FOC",
+                                    color: grey9B9B,
+                                    fontSize: font12),
+                                sizedBoxHT5,
+                                Text_Widget(
+                                    text: customerData.mFoc.isNotEmpty ? customerData.mFoc : "Nil",
+                                    fontSize: font14),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 20),
+                        const Expanded(child: SizedBox.shrink()),
+                        const SizedBox(width: 20),
+                        const Expanded(child: SizedBox.shrink()),
+                      ],
+                    ),
+                    sizedBoxHT10,
 
                     // Expanded content
                     if (value.isExpanded)

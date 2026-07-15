@@ -18106,8 +18106,21 @@ List<String> locationNamesTo=[];
     notifyListeners();
   }
 
+  Future<CustomerReportModel> getLatestCustomerDetails(
+      String customerId, CustomerReportModel fallback) async {
+    try {
+      final doc = await db.collection("CUSTOMERS").doc(customerId).get();
+      if (doc.exists && doc.data() != null) {
+        return CustomerReportModel.fromMap(doc.data()!);
+      }
+    } catch (e) {
+      print("Error in getLatestCustomerDetails: $e");
+    }
+    return fallback;
+  }
+
   /// ---------------- INIT EDIT DATA ----------------
-  void initCustomerEdit(CustomerReportModel customer) {
+  Future<void> initCustomerEdit(CustomerReportModel customer) async {
     nameController.text = customer.customerName;
     whatsappController.text = customer.whatsappNumber;
     phoneController.text = customer.customerPhone;
@@ -18163,6 +18176,11 @@ List<String> locationNamesTo=[];
 
     print("Primary Phone: ${customer.customerPhone}");
     print("Alternate Phones: $phones");
+
+    if (customer.route.isNotEmpty) {
+      await loadLocationsForRoute(customer.route);
+      await getBuildingDetailsRoutes(customer.route);
+    }
 
     notifyListeners();
   }
