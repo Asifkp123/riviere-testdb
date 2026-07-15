@@ -249,7 +249,9 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                         Expanded(
                                           child: InkWell(
                                             onTap: () {
-                                              provider.showNewCustomerScreen();
+                                              provider.showNewCustomerScreen(
+                                                Provider.of<BranchManagerSalesProvider>(context, listen: false),
+                                              );
                                               //callNext(const AssignedToMeScreen(), context);
                                             },
                                             child: Container(
@@ -318,7 +320,9 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                                   DateTime day = salesManagerPro.homeSelectedDate;
                                                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                                                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                                  salesManagerPro.fetchEnquiries(regionId??'',firstDate,endDate);
+                                                  // salesManagerPro.fetchEnquiries(regionId??'',firstDate,endDate);
+                                                  salesManagerPro.clearEnquiryFilters(regionId??'');
+                                                  salesManagerPro.fetchEnquiriesPaginated(regionId??'',isRefresh: true);
                                                   callNext(NewEnqueryScrennBM(addedRegion:regionId??''), context);
                                                 },
                                                 child: Container(
@@ -800,7 +804,7 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                                               title: '5 Gallon Bottles - $totalBottles',
                                                               filledCount: inventoryProvider.fiveGallonData['filled'].toString(),
                                                               emptyCount: inventoryProvider.fiveGallonData['empty'].toString(),
-                                                              damagedCount: inventoryProvider.fiveGallonData['damaged'].toString(),
+                                                              damagedCount: inventoryProvider.fiveGallonData['damageRemaining'].toString(),
                                                             ),
                                                           ),
                                                         ],

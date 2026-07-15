@@ -105,6 +105,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   bool isLocationLoading = false;
+  bool hasFetchedLocations = false;
+  bool hasFetchedBuildings = false;
 
   // Fetch bill details by billId
   Future<void> fetchBillDetails(String billId) async {
@@ -4208,8 +4210,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     //   addNewCurrentSupplierName(route,region,regionId,userId,userName,userPhone);
     // }
 
-    if (addedType == "Continue") {
-      print("entered to from continue .. ");
+    if (addedType == "Continue" || addedType == "Save") {
+      print("entered to from continue/save .. ");
       recentlyAdded = "YES";
       customerMap["ENQUIRY_ID"] = enquiryId;
       customerMap["ENQUIRY_DATE"] = now;
@@ -4217,14 +4219,25 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["NEW_REGISTERED"] = "FALSE";
       customerMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
       customerMap["CUSTOMER_ID"] = customerId;
-      customerMap["ADDED_DATE"] = DateTime.now();
-      customerMap["ADDED_BY_ID"] = ""; //its not show in referrals
-      customerMap["ADDED_BY_NAME"] = userName;
-      customerMap["ADDED_BY_PHONE"] = userPhone;
-      customerMap["ADDED_ADMIN_TYPE"] = userData["job_role"] ?? "";
-      customerMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
-      customerMap["ADDED_BY_DATE_MILLIS"] =
-          DateTime.now().millisecondsSinceEpoch;
+      if (fromWhere == "NEW") {
+        customerMap["ADDED_DATE"] = DateTime.now();
+        customerMap["ADDED_BY_ID"] = ""; //its not show in referrals
+        customerMap["ADDED_BY_NAME"] = userName;
+        customerMap["ADDED_BY_PHONE"] = userPhone;
+        customerMap["ADDED_ADMIN_TYPE"] = userData["job_role"] ?? "";
+        customerMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
+        customerMap["ADDED_BY_DATE_MILLIS"] =
+            DateTime.now().millisecondsSinceEpoch;
+      } else {
+        customerMap["EDITED_DATE"] = DateTime.now();
+        customerMap["EDITED_BY_ID"] = userId;
+        customerMap["EDITED_BY_NAME"] = userName;
+        customerMap["EDITED_BY_PHONE"] = userPhone;
+        customerMap["EDITED_ADMIN_TYPE"] = userData["job_role"] ?? "";
+        customerMap["EDITED_BY_DATE"] = FieldValue.serverTimestamp();
+        customerMap["EDITED_BY_DATE_MILLIS"] =
+            DateTime.now().millisecondsSinceEpoch;
+      }
       customerMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
       customerMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
       List<String> phoneNumbers = customerPhoneControllers
@@ -4457,14 +4470,6 @@ class SalesExecutiveProvider with ChangeNotifier {
           backgroundColor: green00A82A,
         ),
       );
-      if (isFromTask == true) {
-        finish(context);
-      } else {
-        if (fromWhere == "EDIT") {
-          finish(context);
-        }
-        finish(context);
-      }
     }
 
     isEnquiryLoaderOff();
@@ -5236,6 +5241,10 @@ class SalesExecutiveProvider with ChangeNotifier {
     isPetBottleCustomer = false;
     isOneTimeCustomer = false;
     isCreditCustomer = false;
+    isLocationLoading = false;
+    isBuildingLoading = false;
+    hasFetchedLocations = false;
+    hasFetchedBuildings = false;
     phoneExistsMap.clear();
     for (var product in petBottleList) {
       product.isSelected = false;
@@ -5905,7 +5914,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     enquiryMap["PRODUCTS"] = productsMap;
     enquiryMap["LAST_SERVICE_DATE"] = DateTime.now();
-    enquiryMap["LAST_SERVICE_QUANTITY"] = depositQuantity + facilityQuantity;
+    enquiryMap["LAST_SERVICE_QUANTITY"] = deposit + facility;
     // await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
     if (roomExists || hasAnyPhoneConflict) {
       enquiryMap["SAME_CUSTOMER_STATUS"] = "REQUESTED";
@@ -8008,6 +8017,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       print("route123");
 
       isLocationLoading = true;
+      hasFetchedLocations = false;
       notifyListeners();
       filteredLocationList.clear();
       locationList.clear();
@@ -8141,7 +8151,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       debugPrint("Final Location count: ${locationList.length}");
 
       filteredLocationList = locationList;
+      hasFetchedLocations = true;
     } catch (error) {
+      hasFetchedLocations = false;
       debugPrint("Error fetching locations: $error");
     } finally {
       isLocationLoading = false;
@@ -8169,6 +8181,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
     try {
       isBuildingLoading = true;
+      hasFetchedBuildings = false;
       notifyListeners();
       filteredBuildingsList.clear();
       buildingsList.clear();
@@ -8228,9 +8241,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         filteredBuildingsList = List.from(buildingsList);
       }
 
+      hasFetchedBuildings = true;
       isBuildingLoading = false;
       notifyListeners();
     } catch (e) {
+      hasFetchedBuildings = false;
       isBuildingLoading = false;
       notifyListeners();
       debugPrint("Error fetching buildings: $e");
@@ -8976,6 +8991,20 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   bool get hasSelectedRoute => selectedRoute.trim().isNotEmpty;
 
+  bool isNewLocation() {
+    if (!hasSelectedRoute) return true;
+    if (isLocationLoading || !hasFetchedLocations) return false;
+    if (enquiryCustomerLocationCt.text.trim().isEmpty) return false;
+    return !isLocationExists();
+  }
+
+  bool isNewBuilding() {
+    if (!hasSelectedRoute) return true;
+    if (isBuildingLoading || !hasFetchedBuildings) return false;
+    if (enquiryCustomerBuildingNameCt.text.trim().isEmpty) return false;
+    return !isBuildingExists();
+  }
+
   bool isLocationExists() {
     print(selectedRoute);
     print("selectedRoutrrrrrrre");
@@ -9159,14 +9188,27 @@ class SalesExecutiveProvider with ChangeNotifier {
             if (regionName.isNotEmpty) {
               fetchBuildings(regionName, selectedRoute, '', fromLoc: true);
             }
+          } else {
+            isLocationLoading = false;
+            isBuildingLoading = false;
+            notifyListeners();
           }
+        } else {
+          isLocationLoading = false;
+          isBuildingLoading = false;
+          notifyListeners();
+          debugPrint("No routes found for region id: $staffId");
         }
-
-        notifyListeners();
       } else {
+        isLocationLoading = false;
+        isBuildingLoading = false;
+        notifyListeners();
         debugPrint("No routes found for region id: $staffId");
       }
     } catch (error) {
+      isLocationLoading = false;
+      isBuildingLoading = false;
+      notifyListeners();
       debugPrint("Error fetching sales executive routes: $error");
     }
   }

@@ -1155,7 +1155,7 @@ class SalesOverview extends StatelessWidget {
                                                 .smCurrentPercent), // 18% progress
                                           ),
                                           Text(
-                                            "${smMainPro.smCurrentPercent.toStringAsFixed(0)}%", // Dynamic percentage text
+                                            "${smMainPro.smCurrentPercent.toStringAsFixed(smMainPro.smCurrentPercent % 1 == 0 ? 0 : 1)}%", // Dynamic percentage text
                                             style: GoogleFonts.inter(
                                               color: Colors.white,
                                               fontSize: 25,
@@ -1258,13 +1258,7 @@ class SalesOverview extends StatelessWidget {
                                             p.cancelledCustomersCount);
                                     return val < 0 ? 0 : val;
                                   },
-                                  second: (p) {
-                                    final val = (p.totalBottlesCount -
-                                            (p.totalCompletedBottlesCount +
-                                                p.totalCancelledBottlesCount))
-                                        .toInt();
-                                    return val < 0 ? 0 : val;
-                                  },
+                                   second: (p) => p.totalPendingBottlesCount.toInt(),
                                 ),
                               ),
                               Flexible(

@@ -497,7 +497,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
   }
 
   // Build status chip with optional onTap callback
-  Widget buildStatusChip(String status, {VoidCallback? onTap}) {
+  Widget buildStatusChip(String status, {VoidCallback? onTap, bool showDropdown = true}) {
     Color backgroundColor;
     Color textColor;
     Color borderColor;
@@ -559,10 +559,10 @@ class PendingTaskProviderNew extends ChangeNotifier {
               fontWeight: FontWeight.w500,
             ),
           ),
-          // if (onTap != null) ...[
-          const SizedBox(width: 4),
-          Icon(Icons.keyboard_arrow_down, size: 18, color: textColor),
-          // ],
+          if (showDropdown) ...[
+            const SizedBox(width: 4),
+            Icon(Icons.keyboard_arrow_down, size: 18, color: textColor),
+          ],
         ],
       ),
     );

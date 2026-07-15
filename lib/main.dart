@@ -31,6 +31,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/AdvancedSearch.dar
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/authProviderForCashier.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/customerCareManagerDashboardProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/SplashScreen/splashScreenForCustomerCareManager.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Driver/Provider/authProviderForDriver.dart';
 import 'package:riviere/Modules/Driver/Provider/saleReportScreenController_Driver.dart';
@@ -91,6 +92,7 @@ import 'Modules/Customer Care (Web)/Controllers/keyboard_manager.dart';
 import 'Modules/Customer Care (Web)/Controllers/pendingTaskProviderNew.dart';
 import 'Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/testPaginationProvider.dart';
+import 'Modules/Customer Care Manager(web)/views/SplashScreen/splashScreenForCustomerCareManager.dart';
 import 'Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
@@ -568,7 +570,7 @@ class _MyAppState extends State<MyApp> {
             // home: const LoginScreenForSalesManagerWeb(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
-            // home: const SplashScreen(), /// CUSTOMER CARE
+            home: const SplashScreen(), /// CUSTOMER CARE
             // home: const SplashScreenForSalesMan(),
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
@@ -584,7 +586,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const StockClearPortal(),
-            home: SplashScreenForAdmin(),
+            // home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),
@@ -601,7 +603,7 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
             // home: SplashScreenForCustomerApp(),
-            // home:SplashScreenForCustomerCareManager(),
+            // home: const SplashScreenForCustomerCareManager(),
             // home:SplashScreenForServiceTechnician(),
             // home:PhoneOrderAutoFixPage(),
             // home:StockTransferReportPage(),

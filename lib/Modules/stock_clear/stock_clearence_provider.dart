@@ -155,6 +155,18 @@ class StockClearProvider with ChangeNotifier {
           regionId:_selectedRegionId??'',
         );
 
+        await deleteByRoute(
+          collectionName: "BUILDINGS",
+          routeNumber: _selectedRouteName??'',
+          regionId: _selectedRegionId??'',
+        );
+
+        await deleteByRoute(
+          collectionName: "LOCATIONS",
+          routeNumber: _selectedRouteName??'',
+          regionId: _selectedRegionId??'',
+        );
+
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("Customer Clearance Successful")),
         );
@@ -212,6 +224,7 @@ class StockClearProvider with ChangeNotifier {
     required String regionId,
   }) async {
     print("🔥 Deleting from $collectionName...");
+    print("🔥 Deleting region id $regionId...");
 
     if (routeNumber.isEmpty || regionId.isEmpty) {
       print("❌ Invalid input: routeNumber or regionId is empty");
@@ -220,11 +233,20 @@ class StockClearProvider with ChangeNotifier {
 
     final db = FirebaseFirestore.instance;
 
-    final snap = await db
-        .collection(collectionName)
-        .where("REGION_ID", isEqualTo: regionId)
-        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-        .get();
+    final Query query;
+    if (collectionName == "LOCATIONS") {
+      query = db
+          .collection(collectionName)
+          // .where("LOCATION_REGION_ID", isEqualTo: regionId)
+          .where("LOCATION_ROUTE", isEqualTo: routeNumber);
+    } else {
+      query = db
+          .collection(collectionName)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber);
+    }
+
+    final snap = await query.get();
 
     print("Total docs found in $collectionName: ${snap.docs.length}");
 

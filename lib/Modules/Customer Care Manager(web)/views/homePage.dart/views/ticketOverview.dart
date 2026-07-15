@@ -24,7 +24,7 @@ import '../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.
 import '../../../../Customer Care (Web)/Controllers/pendingTaskProviderNew.dart';
 import '../../../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import '../../../../Customer Care (Web)/utils/SearchCustomerWidget.dart';
-import '../../../../Customer Care (Web)/views/activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
+import '../../../../Customer Care (Web)/views/activityLogs/activities_new_structure/activities_new_structure_dashboard_manager.dart';
 import '../../../../Customer Care (Web)/views/widgets/searchCustomerForCustomerCaremanager.dart';
 
 class Ticketoverview extends StatelessWidget {
@@ -46,7 +46,7 @@ class Ticketoverview extends StatelessWidget {
                   return InkWell(
                     onTap: () {
                       // callNext(TicketsRaisedScreen(), context);
-                      callNext(const ActivitiesNewStructureDashboard(isReadOnly: true, initialCategory: 'Tickets Raised'), context);
+                      callNext(const ActivitiesNewStructureDashboardManager(isReadOnly: true, initialCategory: 'Tickets Raised'), context);
                     },
                     child: CategoryContainer(
                       completedVisibility: true,
@@ -138,7 +138,7 @@ class Ticketoverview extends StatelessWidget {
                   builder: (context, dashboardProvider, child) {
                     return InkWell(
                       onTap: () => callNext(
-                          const ActivitiesNewStructureDashboard(isReadOnly: true, initialCategory: 'Phoneorder'), context),
+                          const ActivitiesNewStructureDashboardManager(isReadOnly: true, initialCategory: 'Phoneorder'), context),
                       child: CategoryContainer(
                         completedVisibility: false,
                         scale: 0.8,
@@ -150,6 +150,8 @@ class Ticketoverview extends StatelessWidget {
                         cancelledCount: dashboardProvider.phoneOrders_CancelledCount,
                         deliveredCount: dashboardProvider.phoneOrders_DeliveredCount,
                         pendingCount: dashboardProvider.phoneOrders_PendingCount,
+                        rescheduledCount: dashboardProvider.phoneOrders_RescheduledCount,
+                        rescheduledVisibility: true,
                         categoryTitle: 'Phone Orders',
                         iconBgColor: const Color.fromARGB(20, 0, 102, 255),
                         iconImg: 'assets/icons/order.png',
@@ -161,9 +163,10 @@ class Ticketoverview extends StatelessWidget {
                 Consumer<CustomerCareManagerDashboardProvider>(
                   builder: (context, dashboardProvider, child) {
                     return InkWell(
-                      onTap: () => callNext(const ActivitiesNewStructureDashboard(isReadOnly: true, initialCategory: 'Location shifted'), context),
+                      onTap: () => callNext(const ActivitiesNewStructureDashboardManager(isReadOnly: true, initialCategory: 'Location shifted'), context),
                       child: CategoryContainer(
                         completedVisibility: true,
+                        completedLabel: 'Verified',
                         scale: 1,
                         iconColor: const Color(0xFF00C6E1),
                         cancelledVisibility: false,
@@ -204,16 +207,19 @@ class Ticketoverview extends StatelessWidget {
 
                           },
                           child: CategoryContainer(
-                            completedVisibility: false,
+                            completedVisibility: true,
+                            completedLabel: 'Completed',
                             scale: 1,
                             iconColor: const Color(0xFFF49E01),
                             cancelledVisibility: false,
-                            deleverdVisibility: true,
+                            deleverdVisibility: false,
                             pendingVisibility: true,
+                            attendingVisibility: true,
                             totalVisibility: true,
                             cancelledCount: 0,
                             deliveredCount: dashboardProvider.pendingTask_CompletedCount,
                             pendingCount: dashboardProvider.pendingTask_PendingCount,
+                            attendingCount: dashboardProvider.pendingTask_AttendingCount,
                             categoryTitle: 'Pending Task',
                             iconBgColor: const Color.fromARGB(51, 219, 211, 0),
                             iconImg: 'assets/icons/pendingTask.png',
@@ -227,7 +233,7 @@ class Ticketoverview extends StatelessWidget {
                 Consumer<CustomerCareManagerDashboardProvider>(
                   builder: (context, dashboardProvider, child) {
                     return InkWell(
-                      onTap: () => callNext(const ActivitiesNewStructureDashboard(isReadOnly: true, initialCategory: 'New customers'), context),
+                      onTap: () => callNext(const ActivitiesNewStructureDashboardManager(isReadOnly: true, initialCategory: 'New customers'), context),
                       child: CategoryContainer(
                         completedVisibility: false,
                         iconColor: blue3F9D,
@@ -236,8 +242,8 @@ class Ticketoverview extends StatelessWidget {
                         pendingVisibility: false,
                         totalVisibility: true,
                         cancelledCount: 0,
-                        deliveredCount: 0,
-                        pendingCount: 0,
+                        deliveredCount: dashboardProvider.newCustomers_ActiveCount,
+                        pendingCount: dashboardProvider.newCustomers_PendingCount,
                         categoryTitle: 'New Customers',
                         iconBgColor: const Color.fromARGB(22, 44, 63, 157),
                         iconImg: 'assets/icons/group_add.png',
@@ -249,7 +255,7 @@ class Ticketoverview extends StatelessWidget {
                 Consumer<CustomerCareManagerDashboardProvider>(
                   builder: (context, dashboardProvider, child) {
                     return InkWell(
-                      onTap: () => callNext(const ActivitiesNewStructureDashboard(isReadOnly: true, initialCategory: 'Other call'), context),
+                      onTap: () => callNext(const ActivitiesNewStructureDashboardManager(isReadOnly: true, initialCategory: 'Other call'), context),
                       child: CategoryContainer(
                         completedVisibility: false,
                         iconColor: black0000,
@@ -258,8 +264,8 @@ class Ticketoverview extends StatelessWidget {
                         pendingVisibility: false,
                         totalVisibility: true,
                         cancelledCount: 0,
-                        deliveredCount: 0,
-                        pendingCount: 0,
+                        deliveredCount: dashboardProvider.otherCall_CompletedCount,
+                        pendingCount: dashboardProvider.otherCall_PendingCount,
                         categoryTitle: 'Other Call',
                         iconBgColor: const Color.fromARGB(20, 112, 112, 112),
                         iconImg: 'assets/icons/more.png',
@@ -271,7 +277,7 @@ class Ticketoverview extends StatelessWidget {
                 Consumer<CustomerCareManagerDashboardProvider>(
                   builder: (context, dashboardProvider, child) {
                     return InkWell(
-                      onTap: () => callNext(const ActivitiesNewStructureDashboard(isReadOnly: true, initialCategory: 'Customer on vacation'), context),
+                      onTap: () => callNext(const ActivitiesNewStructureDashboardManager(isReadOnly: true, initialCategory: 'Customer on vacation'), context),
                       child: CategoryContainer(
                         completedVisibility: false,
                         scale: 1,
@@ -295,7 +301,7 @@ class Ticketoverview extends StatelessWidget {
                   builder: (context, dashboardProvider, child) {
                     return InkWell(
                       onTap: () =>
-                          callNext(const ActivitiesNewStructureDashboard(isReadOnly: true, initialCategory: 'Existing customer'), context),
+                          callNext(const ActivitiesNewStructureDashboardManager(isReadOnly: true, initialCategory: 'Existing customer'), context),
                       child: CategoryContainer(
                         completedVisibility: false,
                         iconColor: const Color(0xFFB11F9F),

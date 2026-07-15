@@ -170,9 +170,20 @@ class CustomerScreen extends StatelessWidget {
               child: Consumer2<DashboardScreenProviderForAdmin,CustomerProvider>(
                 builder: (context,dashPro,customerPro,child) {
                   return InkWell(
-                    onTap: (){
-                      customerPro.calculateNextDay(days:customer.serviceDay.join(','));
-                      dashPro.showCustomerDetailsScreen(customer);
+                    onTap: () async {
+                      showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (context) => const Center(
+                          child: CircularProgressIndicator(),
+                        ),
+                      );
+                      final latestCustomer = await dbProvider.getLatestCustomerDetails(customer.customerId, customer);
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                        customerPro.calculateNextDay(days: latestCustomer.serviceDay.join(','));
+                        dashPro.showCustomerDetailsScreen(latestCustomer);
+                      }
                     },
                     child: Container(
                                 padding: const EdgeInsets.all(8),
@@ -288,13 +299,25 @@ class CustomerScreen extends StatelessWidget {
                           Consumer<AdminProvider>(builder: (context, value10, child) {
                             return InkWell(
                                 onTap: () async {
-                                  // value10.fetchInitialCustomersDetailsReport();
-                                  value10.initCustomerEdit(customer);
-                                  callNext(
-                                      CustomerEditDetailScreen(
-                                        customer: customer,
-                                      ),
-                                      context);
+                                  showDialog(
+                                    context: context,
+                                    barrierDismissible: false,
+                                    builder: (context) => const Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                  );
+                                  final latestCustomer = await value10.getLatestCustomerDetails(customer.customerId, customer);
+                                  if (context.mounted) {
+                                    await value10.initCustomerEdit(latestCustomer);
+                                    if (context.mounted) {
+                                      Navigator.pop(context);
+                                      callNext(
+                                          CustomerEditDetailScreen(
+                                            customer: latestCustomer,
+                                          ),
+                                          context);
+                                    }
+                                  }
                                 },
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(

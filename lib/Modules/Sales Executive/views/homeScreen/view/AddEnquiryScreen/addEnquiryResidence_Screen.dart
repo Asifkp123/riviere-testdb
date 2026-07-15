@@ -666,10 +666,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context12, provider, child) {
-            final isNewLocation = !provider.hasSelectedRoute ||
-                (!provider.isLocationLoading &&
-                    provider.enquiryCustomerLocationCt.text.isNotEmpty &&
-                    !provider.isLocationExists());
+            final isNewLocation = provider.isNewLocation();
             
 
             return Column(
@@ -698,6 +695,27 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                     return null;
                   },
                 ),
+                if (provider.isLocationLoading)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          height: 12,
+                          width: 12,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: blue008E,
+                          ),
+                        ),
+                        SizedBox(width: 8),
+                        Text(
+                          "Loading locations...",
+                          style: TextStyle(fontSize: 11, color: Colors.grey),
+                        ),
+                      ],
+                    ),
+                  ),
                 if (isNewLocation)
                   Container(
                     width: double.infinity,
@@ -753,10 +771,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context15, provider, child) {
-            final isNewBuilding = !provider.hasSelectedRoute ||
-                (!provider.isBuildingLoading &&
-                    provider.enquiryCustomerBuildingNameCt.text.isNotEmpty &&
-                    !provider.isBuildingExists());
+            final isNewBuilding = provider.isNewBuilding();
 
 
             return Column(
@@ -805,6 +820,27 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                     ),
                   ],
                 ),
+                if (provider.isBuildingLoading)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          height: 12,
+                          width: 12,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: blue008E,
+                          ),
+                        ),
+                        SizedBox(width: 8),
+                        Text(
+                          "Loading buildings...",
+                          style: TextStyle(fontSize: 11, color: Colors.grey),
+                        ),
+                      ],
+                    ),
+                  ),
                 if (isNewBuilding)
                   Container(
                     width: double.infinity,

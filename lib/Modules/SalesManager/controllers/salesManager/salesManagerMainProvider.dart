@@ -13,6 +13,12 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
+import 'package:universal_html/html.dart' as html;
+import 'package:excel/excel.dart' as excelLib;
+import 'package:share_plus/share_plus.dart';
+
 import '../../../../Constants/myColors.dart';
 import '../../../../Models/couponModel.dart';
 import '../../../Admin(web)/models/adminModels.dart';
@@ -6877,6 +6883,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   double totalBottlesCount = 0;
   double totalCompletedBottlesCount = 0;
   double totalCancelledBottlesCount = 0;
+  double totalPendingBottlesCount = 0;
   int totalPhoneOrders = 0;
   int completedPhoneOrders = 0;
   int pendingPhoneOrders = 0;
@@ -7095,7 +7102,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in cancelledBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       final customerId = data?['CUSTOMER_ID'] as String?;
-      if (customerId != null && customerId.isNotEmpty) {
+      if (customerId != null && customerId.isNotEmpty && !completedCustomerIds.contains(customerId)) {
         cancelledCustomerIds.add(customerId);
       }
     }
@@ -7105,7 +7112,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in cancelledBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data != null) {
-        final cancelledBottles = data['DSR_BOTTLES'] as int? ?? 0;
+        final customerId = data['CUSTOMER_ID'] as String?;
+        if (customerId != null && completedCustomerIds.contains(customerId)) {
+          continue;
+        }
+        final value = data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        int cancelledBottles = 0;
+        if (value is num) cancelledBottles = value.toInt();
+        else if (value is String) cancelledBottles = int.tryParse(value) ?? 0;
         totalCancelledBottlesCount += cancelledBottles;
       }
     }
@@ -7162,8 +7176,11 @@ class SalesManagerMainProvider with ChangeNotifier {
       final data = doc.data() as Map<String, dynamic>?;
 
       if (data != null) {
-        final filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] as int? ?? 0;
-        totalSaleBottlesCount += filledBottles;
+        final value = data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        double amt = 0.0;
+        if (value is num) amt = value.toDouble();
+        else if (value is String) amt = double.tryParse(value) ?? 0.0;
+        totalSaleBottlesCount += amt.toInt();
       }
     }
 
@@ -7215,9 +7232,24 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     final pendingCustomers = totalCustomersCount -
         (completedCustomersCount + cancelledCustomersCount);
-    final pendingBottles = (totalBottlesCount -
-            (totalCompletedBottlesCount + totalCancelledBottlesCount))
-        .toInt();
+    final pendingBottles = allCustData.values
+        .where((e) =>
+            !completedCustomerIds.contains(e['CUSTOMER_ID'] ?? e['id']) &&
+            !cancelledCustomerIds.contains(e['CUSTOMER_ID'] ?? e['id']))
+        .fold<int>(0, (p, e) {
+      try {
+        final value = e['DSR_BOTTLES'];
+        if (value is int) return p + value;
+        if (value is double) return p + value.toInt();
+        if (value is String) return p + (int.tryParse(value) ?? 0);
+      } catch (err) {
+        print("Error parsing pending DSR_BOTTLES: $err");
+      }
+      return p;
+    });
+    totalPendingBottlesCount = pendingBottles.toDouble();
+    totalBottlesCount = totalCompletedBottlesCount + totalPendingBottlesCount + totalCancelledBottlesCount;
+    totalProgressItems[1] = totalBottlesCount.toInt();
 
     pendingProgressItems = [
       pendingCustomers < 0 ? 0 : pendingCustomers,
@@ -7443,7 +7475,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in cancelledBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       final customerId = data?['CUSTOMER_ID'] as String?;
-      if (customerId != null && customerId.isNotEmpty) {
+      if (customerId != null && customerId.isNotEmpty && !completedCustomerIds.contains(customerId)) {
         cancelledCustomerIds.add(customerId);
       }
     }
@@ -7453,7 +7485,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in cancelledBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data != null) {
-        final cancelledBottles = data['DSR_BOTTLES'] as int? ?? 0;
+        final customerId = data['CUSTOMER_ID'] as String?;
+        if (customerId != null && completedCustomerIds.contains(customerId)) {
+          continue;
+        }
+        final value = data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        int cancelledBottles = 0;
+        if (value is num) cancelledBottles = value.toInt();
+        else if (value is String) cancelledBottles = int.tryParse(value) ?? 0;
         totalCancelledBottlesCount += cancelledBottles;
       }
     }
@@ -7514,8 +7553,11 @@ class SalesManagerMainProvider with ChangeNotifier {
       final data = doc.data() as Map<String, dynamic>?;
 
       if (data != null) {
-        final filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] as int? ?? 0;
-        totalSaleBottlesCount += filledBottles;
+        final value = data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        double amt = 0.0;
+        if (value is num) amt = value.toDouble();
+        else if (value is String) amt = double.tryParse(value) ?? 0.0;
+        totalSaleBottlesCount += amt.toInt();
       }
     }
 
@@ -7567,9 +7609,25 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     final pendingCustomers = totalCustomersCount -
         (completedCustomersCount + cancelledCustomersCount);
-    final pendingBottles = (totalBottlesCount -
-            (totalCompletedBottlesCount + totalCancelledBottlesCount))
-        .toInt();
+    final pendingBottles = allCustData.values
+        .where((e) =>
+            !completedCustomerIds.contains(e['CUSTOMER_ID'] ?? e['id']) &&
+            !cancelledCustomerIds.contains(e['CUSTOMER_ID'] ?? e['id']))
+        .fold<int>(0, (p, e) {
+      try {
+        final value = e['DSR_BOTTLES'];
+        if (value is int) return p + value;
+        if (value is double) return p + value.toInt();
+        if (value is String) return p + (int.tryParse(value) ?? 0);
+      } catch (err) {
+        print("Error parsing pending DSR_BOTTLES: $err");
+      }
+      return p;
+    });
+    totalPendingBottlesCountSalesMen = pendingBottles.toDouble();
+    totalPendingBottlesCount = pendingBottles.toDouble();
+    totalBottlesCount = totalCompletedBottlesCount + totalPendingBottlesCount + totalCancelledBottlesCount;
+    totalProgressItems[1] = totalBottlesCount.toInt();
 
     pendingProgressItems = [
       pendingCustomers < 0 ? 0 : pendingCustomers,
@@ -7959,7 +8017,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           return (data["CUSTOMER_ID"] ?? "").toString();
         })
-        .where((id) => id.isNotEmpty)
+        .where((id) => id.isNotEmpty && !billCustomerIds.contains(id))
         .toList();
 
     List<Map<String, dynamic>> cancelFilteredCustomers = cancelRawData
@@ -7968,11 +8026,28 @@ class SalesManagerMainProvider with ChangeNotifier {
         .toList();
 
     completedCustomersCount = filteredCustomers.length;
-    totalCompletedBottlesCount =
-        billCompletedBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+    totalCompletedBottlesCount = billQuerySnapshot.docs.fold<double>(0.0, (p, doc) {
+      final data = doc.data() as Map<String, dynamic>?;
+      final value = data?['DSR_BOTTLES'] ?? data?['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+      double amt = 0.0;
+      if (value is num) amt = value.toDouble();
+      else if (value is String) amt = double.tryParse(value) ?? 0.0;
+      return p + amt;
+    });
     cancelledCustomersCount = cancelFilteredCustomers.length;
-    totalCancelledBottlesCount =
-        cancelBillCancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0;
+
+    totalCancelledBottlesCount = cancelBillQuerySnapshot.docs.fold<double>(0.0, (p, doc) {
+      final data = doc.data() as Map<String, dynamic>?;
+      final customerId = data?['CUSTOMER_ID'] as String? ?? '';
+      if (customerId.isNotEmpty && billCustomerIds.contains(customerId)) {
+        return p;
+      }
+      final value = data?['DSR_BOTTLES'] ?? data?['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+      double amt = 0.0;
+      if (value is num) amt = value.toDouble();
+      else if (value is String) amt = double.tryParse(value) ?? 0.0;
+      return p + amt;
+    });
 
     updatePercentage();
     await fetchTodayOverView(regionId, rote, startDate, endDate,
@@ -8244,7 +8319,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           return (data["CUSTOMER_ID"] ?? "").toString();
         })
-        .where((id) => id.isNotEmpty)
+        .where((id) => id.isNotEmpty && !billCustomerIds.contains(id))
         .toList();
 
     List<Map<String, dynamic>> cancelFilteredCustomers = cancelRawData
@@ -8253,11 +8328,28 @@ class SalesManagerMainProvider with ChangeNotifier {
         .toList();
 
     completedCustomersCount = filteredCustomers.length;
-    totalCompletedBottlesCount =
-        billCompletedBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+    totalCompletedBottlesCount = billQuerySnapshot.docs.fold<double>(0.0, (p, doc) {
+      final data = doc.data() as Map<String, dynamic>?;
+      final value = data?['DSR_BOTTLES'] ?? data?['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+      double amt = 0.0;
+      if (value is num) amt = value.toDouble();
+      else if (value is String) amt = double.tryParse(value) ?? 0.0;
+      return p + amt;
+    });
     cancelledCustomersCount = cancelFilteredCustomers.length;
-    totalCancelledBottlesCount =
-        cancelBillCancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0;
+
+    totalCancelledBottlesCount = cancelBillQuerySnapshot.docs.fold<double>(0.0, (p, doc) {
+      final data = doc.data() as Map<String, dynamic>?;
+      final customerId = data?['CUSTOMER_ID'] as String? ?? '';
+      if (customerId.isNotEmpty && billCustomerIds.contains(customerId)) {
+        return p;
+      }
+      final value = data?['DSR_BOTTLES'] ?? data?['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+      double amt = 0.0;
+      if (value is num) amt = value.toDouble();
+      else if (value is String) amt = double.tryParse(value) ?? 0.0;
+      return p + amt;
+    });
 
     updatePercentage();
     await fetchTodayOverViewBM(routeId, startDate, endDate,
@@ -8276,6 +8368,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   double totalBottlesCountSalesMen = 0;
   double totalCompletedBottlesCountSalesMen = 0;
   double totalCancelledBottlesCountSalesMen = 0;
+  double totalPendingBottlesCountSalesMen = 0;
   int totalPhoneOrdersSalesMen = 0;
   int completedPhoneOrdersSalesMen = 0;
   int pendingPhoneOrdersSalesMen = 0;
@@ -8526,7 +8619,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           return (data["CUSTOMER_ID"] ?? "").toString();
         })
-        .where((id) => id.isNotEmpty)
+        .where((id) => id.isNotEmpty && !billCustomerIds.contains(id))
         .toList();
 
     List<Map<String, dynamic>> cancelFilteredCustomers = cancelRawData
@@ -8535,11 +8628,28 @@ class SalesManagerMainProvider with ChangeNotifier {
         .toList();
 
     completedCustomersCountSalesMen = filteredCustomers.length;
-    totalCompletedBottlesCountSalesMen =
-        billCompletedBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+    totalCompletedBottlesCountSalesMen = billQuerySnapshot.docs.fold<double>(0.0, (p, doc) {
+      final data = doc.data() as Map<String, dynamic>?;
+      final value = data?['DSR_BOTTLES'] ?? data?['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+      double amt = 0.0;
+      if (value is num) amt = value.toDouble();
+      else if (value is String) amt = double.tryParse(value) ?? 0.0;
+      return p + amt;
+    });
     cancelledCustomersCountSalesMen = cancelFilteredCustomers.length;
-    totalCancelledBottlesCountSalesMen =
-        cancelBillCancelledBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+
+    totalCancelledBottlesCountSalesMen = cancelBillQuerySnapshot.docs.fold<double>(0.0, (p, doc) {
+      final data = doc.data() as Map<String, dynamic>?;
+      final customerId = data?['CUSTOMER_ID'] as String? ?? '';
+      if (customerId.isNotEmpty && billCustomerIds.contains(customerId)) {
+        return p;
+      }
+      final value = data?['FILLED_FIVE_GALLON_BOTTLE'] ?? data?['DSR_BOTTLES'] ?? 0;
+      double amt = 0.0;
+      if (value is num) amt = value.toDouble();
+      else if (value is String) amt = double.tryParse(value) ?? 0.0;
+      return p + amt;
+    });
 
     updatePercentageSalesMen();
     await fetchTodayOverViewSalesMen(regionId, rote, startDate, endDate,
@@ -8816,7 +8926,6 @@ class SalesManagerMainProvider with ChangeNotifier {
     totalExpectedBottlesSalesMen = 0;
     int cancelledCustomersCountSalesMen = 0;
     int cancelledPhoneOrdersSalesMen = 0;
-    int totalCancelledBottlesCountSalesMen = 0;
 
     String today = DateFormat('EEEE').format(startDate);
     final startDateStr =
@@ -8984,7 +9093,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in cancelledBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       final customerId = data?['CUSTOMER_ID'] as String?;
-      if (customerId != null && customerId.isNotEmpty) {
+      if (customerId != null && customerId.isNotEmpty && !completedCustomerIds.contains(customerId)) {
         cancelledCustomerIds.add(customerId);
       }
     }
@@ -9030,6 +9139,21 @@ class SalesManagerMainProvider with ChangeNotifier {
         totalCancelledBuildingsSalesMen;
     // CHANGED BUILDING LOGIC - END
 
+    for (final doc in cancelledBillsQuery.docs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data != null) {
+        final customerId = data['CUSTOMER_ID'] as String?;
+        if (customerId != null && completedCustomerIds.contains(customerId)) {
+          continue;
+        }
+        final value = data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        int cancelledBottles = 0;
+        if (value is num) cancelledBottles = value.toInt();
+        else if (value is String) cancelledBottles = int.tryParse(value) ?? 0;
+        totalCancelledBottlesCountSalesMen += cancelledBottles;
+      }
+    }
+
     final Set<String> uniqueCustomers = {};
     for (final doc in completedBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
@@ -9046,8 +9170,11 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in completedBillsSnapshot.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data != null) {
-        final filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] as int? ?? 0;
-        totalSaleBottlesCountSalesMen += filledBottles;
+        final value = data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        double amt = 0.0;
+        if (value is num) amt = value.toDouble();
+        else if (value is String) amt = double.tryParse(value) ?? 0.0;
+        totalSaleBottlesCountSalesMen += amt.toInt();
       }
     }
 
@@ -9097,13 +9224,29 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     final pendingCustomers = totalCustomersCountSalesMen -
         (completedCustomersCountSalesMen + cancelledCustomersCountSalesMen);
-    final pendingBottles = totalBottlesCountSalesMen -
-        (totalCompletedBottlesCountSalesMen +
-            totalCancelledBottlesCountSalesMen);
+    final pendingBottles = allCustData.values
+        .where((e) =>
+            !completedCustomerIds.contains(e['CUSTOMER_ID'] ?? e['id']) &&
+            !cancelledCustomerIds.contains(e['CUSTOMER_ID'] ?? e['id']))
+        .fold<int>(0, (p, e) {
+      try {
+        final value = e['DSR_BOTTLES'];
+        if (value is int) return p + value;
+        if (value is double) return p + value.toInt();
+        if (value is String) return p + (int.tryParse(value) ?? 0);
+      } catch (err) {
+        print("Error parsing pending DSR_BOTTLES: $err");
+      }
+      return p;
+    });
+    totalPendingBottlesCountSalesMen = pendingBottles.toDouble();
+    totalPendingBottlesCount = pendingBottles.toDouble();
+    totalBottlesCountSalesMen = totalCompletedBottlesCountSalesMen + totalPendingBottlesCountSalesMen + totalCancelledBottlesCountSalesMen;
+    totalProgressItemsSalesMen[1] = totalBottlesCountSalesMen.toInt();
 
     pendingProgressItemsSalesMen = [
       pendingCustomers < 0 ? 0 : pendingCustomers,
-      pendingBottles < 0 ? 0 : pendingBottles.toInt(),
+      pendingBottles < 0 ? 0 : pendingBottles,
       pendingPhoneOrdersSalesMen,
       0
     ];
@@ -11503,6 +11646,26 @@ class SalesManagerMainProvider with ChangeNotifier {
   DateTime? enquiryToDateTime;
   String enquiryToDate = "";
 
+  DocumentSnapshot? lastEnquiryDoc;
+  bool hasMoreEnquiries = true;
+  bool isEnquiryLoadingMore = false;
+  int enquiryLimit = 30;
+
+  int enquiryCurrentPage = 1;
+  int enquiryTotalPages = 1;
+  List<DocumentSnapshot> enquiryPageLastDocs = [];
+
+  DateTime? enquirySelectedFromDate;
+  DateTime? enquirySelectedToDate;
+
+  String get formattedEnquirySelectedFromDate => enquirySelectedFromDate != null
+      ? "${enquirySelectedFromDate!.day}/${enquirySelectedFromDate!.month}/${enquirySelectedFromDate!.year}"
+      : "From Date";
+
+  String get formattedEnquirySelectedToDate => enquirySelectedToDate != null
+      ? "${enquirySelectedToDate!.day}/${enquirySelectedToDate!.month}/${enquirySelectedToDate!.year}"
+      : "To Date";
+
   setEnquiryFromDate(DateTime date) {
     enquiryToDate = "";
     enquiryFromDateTime = date;
@@ -12031,6 +12194,511 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     isEnquiryLoading = false;
     notifyListeners();
+  }
+
+  Future<void> fetchEnquiriesPaginated(
+    String regionId, {
+    bool isRefresh = true,
+  }) async {
+    if (isRefresh) {
+      enquiryCurrentPage = 1;
+      enquiryPageLastDocs.clear();
+      await calculateTotalEnquiryPages(regionId);
+    }
+    await fetchEnquiryPage(enquiryCurrentPage, regionId);
+  }
+
+  Future<void> calculateTotalEnquiryPages(String regionId) async {
+    try {
+      DateTime startDate;
+      DateTime endDate;
+
+      if (enquirySelectedFromDate != null && enquirySelectedToDate != null) {
+        startDate = DateTime(
+          enquirySelectedFromDate!.year,
+          enquirySelectedFromDate!.month,
+          enquirySelectedFromDate!.day,
+        );
+        endDate = DateTime(
+          enquirySelectedToDate!.year,
+          enquirySelectedToDate!.month,
+          enquirySelectedToDate!.day,
+          23,
+          59,
+          59,
+          999,
+        );
+      } else {
+        DateTime startDateLocal = DateTime(
+            homeSelectedDate.year, homeSelectedDate.month, homeSelectedDate.day);
+        DateTime endDateLocal = startDateLocal.add(const Duration(
+            hours: 23, minutes: 59, seconds: 59, milliseconds: 999));
+        startDate = startDateLocal;
+        endDate = endDateLocal;
+      }
+
+      Query<Map<String, dynamic>> countQuery = db
+          .collection("ENQUIRIES")
+          .where("REGION_ID", isEqualTo: regionId);
+
+      if (selectedNewEnquiryRoute.isNotEmpty && selectedNewEnquiryRoute != "All") {
+        countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: selectedNewEnquiryRoute);
+      }
+
+      if (selectedNewEnquiryExecutiveId.isNotEmpty) {
+        countQuery = countQuery.where("ADDED_BY_ID", isEqualTo: selectedNewEnquiryExecutiveId);
+      }
+
+      if (_selectedEnquiriesType == 'Enq') {
+        countQuery = countQuery
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate);
+      } else if (_selectedEnquiriesType == 'Sale') {
+        countQuery = countQuery
+            .where("ENQUIRY_STATUS", isEqualTo: 'SALE')
+            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate);
+      } else if (_selectedEnquiriesType == 'followUp') {
+        countQuery = countQuery
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+            .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate);
+      }
+
+      final countSnapshot = await countQuery.count().get();
+      int totalDocs = countSnapshot.count ?? 0;
+      enquiryTotalPages = (totalDocs / enquiryLimit).ceil();
+      if (enquiryTotalPages == 0) {
+        enquiryTotalPages = 1;
+      }
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error calculating total enquiry pages: $e");
+    }
+  }
+
+  Future<void> fetchEnquiryPage(int page, String regionId) async {
+    isEnquiryLoading = true;
+    notifyListeners();
+
+    try {
+      enquiryCurrentPage = page;
+
+      DateTime startDate;
+      DateTime endDate;
+
+      if (enquirySelectedFromDate != null && enquirySelectedToDate != null) {
+        startDate = DateTime(
+          enquirySelectedFromDate!.year,
+          enquirySelectedFromDate!.month,
+          enquirySelectedFromDate!.day,
+        );
+        endDate = DateTime(
+          enquirySelectedToDate!.year,
+          enquirySelectedToDate!.month,
+          enquirySelectedToDate!.day,
+          23,
+          59,
+          59,
+          999,
+        );
+      } else {
+        DateTime startDateLocal = DateTime(
+            homeSelectedDate.year, homeSelectedDate.month, homeSelectedDate.day);
+        DateTime endDateLocal = startDateLocal.add(const Duration(
+            hours: 23, minutes: 59, seconds: 59, milliseconds: 999));
+        startDate = startDateLocal;
+        endDate = endDateLocal;
+      }
+
+      Query<Map<String, dynamic>> query = db
+          .collection("ENQUIRIES")
+          .where("REGION_ID", isEqualTo: regionId);
+
+      if (selectedNewEnquiryRoute.isNotEmpty && selectedNewEnquiryRoute != "All") {
+        query = query.where("ROUTE_NUMBER", isEqualTo: selectedNewEnquiryRoute);
+      }
+
+      if (selectedNewEnquiryExecutiveId.isNotEmpty) {
+        query = query.where("ADDED_BY_ID", isEqualTo: selectedNewEnquiryExecutiveId);
+      }
+
+      if (_selectedEnquiriesType == 'Enq') {
+        query = query
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("ENQUIRY_DATE", descending: true);
+      } else if (_selectedEnquiriesType == 'Sale') {
+        query = query
+            .where("ENQUIRY_STATUS", isEqualTo: 'SALE')
+            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("ENQUIRY_DATE", descending: true);
+      } else if (_selectedEnquiriesType == 'followUp') {
+        query = query
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+            .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("FOLLOW_UP_DATE", descending: true);
+      }
+
+      query = query.limit(enquiryLimit);
+
+      if (page > 1) {
+        while (enquiryPageLastDocs.length < page - 1) {
+          int nextNeededPage = enquiryPageLastDocs.length + 1;
+          
+          Query<Map<String, dynamic>> tempQuery = db
+              .collection("ENQUIRIES")
+              .where("REGION_ID", isEqualTo: regionId);
+
+          if (selectedNewEnquiryRoute.isNotEmpty && selectedNewEnquiryRoute != "All") {
+            tempQuery = tempQuery.where("ROUTE_NUMBER", isEqualTo: selectedNewEnquiryRoute);
+          }
+
+          if (selectedNewEnquiryExecutiveId.isNotEmpty) {
+            tempQuery = tempQuery.where("ADDED_BY_ID", isEqualTo: selectedNewEnquiryExecutiveId);
+          }
+
+          if (_selectedEnquiriesType == 'Enq') {
+            tempQuery = tempQuery
+                .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+                .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+                .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
+                .orderBy("ENQUIRY_DATE", descending: true);
+          } else if (_selectedEnquiriesType == 'Sale') {
+            tempQuery = tempQuery
+                .where("ENQUIRY_STATUS", isEqualTo: 'SALE')
+                .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+                .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
+                .orderBy("ENQUIRY_DATE", descending: true);
+          } else if (_selectedEnquiriesType == 'followUp') {
+            tempQuery = tempQuery
+                .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+                .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
+                .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
+                .orderBy("FOLLOW_UP_DATE", descending: true);
+          }
+
+          tempQuery = tempQuery.limit(enquiryLimit);
+
+          if (nextNeededPage > 1) {
+            tempQuery = tempQuery.startAfterDocument(enquiryPageLastDocs[nextNeededPage - 2]);
+          }
+
+          final tempSnapshot = await tempQuery.get();
+          if (tempSnapshot.docs.isNotEmpty) {
+            enquiryPageLastDocs.add(tempSnapshot.docs.last);
+          } else {
+            break;
+          }
+        }
+
+        if (enquiryPageLastDocs.length >= page - 1) {
+          query = query.startAfterDocument(enquiryPageLastDocs[page - 2]);
+        } else {
+          if (enquiryPageLastDocs.isNotEmpty) {
+            query = query.startAfterDocument(enquiryPageLastDocs.last);
+            enquiryCurrentPage = enquiryPageLastDocs.length + 1;
+          }
+        }
+      }
+
+      final querySnapshot = await query.get();
+      List<EnquiryModel> tempEnquiryList = [];
+
+      for (var doc in querySnapshot.docs) {
+        var map = doc.data();
+        String customerPhone = "";
+        if (map["CUSTOMER_PHONE"] is String) {
+          customerPhone = map["CUSTOMER_PHONE"] ?? "";
+        } else if (map["CUSTOMER_PHONE"] is List) {
+          customerPhone = (map["CUSTOMER_PHONE"] as List).isNotEmpty
+              ? (map["CUSTOMER_PHONE"] as List).first.toString()
+              : "";
+        }
+
+        tempEnquiryList.add(
+          EnquiryModel(
+            doc.id,
+            map["CUSTOMER_CATEGORY"] ?? "",
+            map["BUILDING_NAME"] ?? "",
+            map["BUILDING_ID"] ?? "",
+            _parseToInt(map["SORT_NUMBER"]),
+            map["CUSTOMER_NAME"] ?? "",
+            customerPhone,
+            map["CUSTOMER_ID"] ?? "",
+            map["ROUTE_NUMBER"] ?? "",
+            map["BUILDING_NUMBER"] ?? "",
+            map["BUILDING_LOCATION"] ?? "",
+            map["DND_STATUS"] ?? "",
+            map["RECENTLY_ADDED"] ?? "",
+            map["VACATION_STATUS"] ?? "",
+            map["ENQUIRY_STATUS"] ?? "",
+            map["FOLLOWUP_STATUS"] ?? "",
+            map["ROOM_NUMBER"] ?? "",
+            map["FLOOR"] ?? "",
+            _parseToInt(map["REQUIRED_BOTTLES"]),
+            _parseToInt(map["DSR_BOTTLES"]),
+            _parseToDouble(map["CUSTOMER_PRICE"]),
+            (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+            (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+            (map["FOLLOWUP_STATUS_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+            map["WHATSAPP_NUMBER"] ?? "",
+            map["DELIVERY_DAY"] != null ? List<String>.from(map["DELIVERY_DAY"]) : [],
+            map["EMAIL_ID"] ?? "",
+            map["LOCATION"] ?? "",
+            map["STREET_NAME"] ?? "",
+            map["MAIN_ROAD"] ?? "",
+            map["ADDED_BY_NAME"] ?? "",
+            "",
+            _parseToDouble(map["LATITUDE"]),
+            _parseToDouble(map["LONGITUDE"]),
+            map["ADDED_ADMIN_TYPE"] ?? "",
+            map["REGION"] ?? "",
+            map["LAND_MARK"] ?? "",
+            map["ADDED_BY_NAME"] ?? "",
+            map["REMARKS"] ?? "",
+            map["CUSTOMER_COMMON_REMARK"] ?? "",
+            map["SECTION"] ?? "",
+            map["CREDIT_LIMIT"] ?? "",
+            map["PAYMENT_MODE"] ?? "",
+            map["PAYMENT_TERM"] ?? "",
+            map["CURRENT_SUPPLIER"] ?? "",
+            map["ORDER_STATUS"] ?? "",
+            map["PET_BOTTLE_CUSTOMER"] ?? "",
+            map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
+          ),
+        );
+      }
+
+      enquirySM.clear();
+      enquirySM.addAll(tempEnquiryList);
+      filteredEnquirySM = List.from(enquirySM);
+
+      if (querySnapshot.docs.isNotEmpty) {
+        final lastDoc = querySnapshot.docs.last;
+        if (enquiryPageLastDocs.length < page) {
+          enquiryPageLastDocs.add(lastDoc);
+        } else {
+          enquiryPageLastDocs[page - 1] = lastDoc;
+        }
+      }
+    } catch (e) {
+      debugPrint("Error fetching enquiry page: $e");
+    } finally {
+      isEnquiryLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void filterEnquiriesByRoutePaginated(RouteOrExecutiveModel? suggestion, String regionId) {
+    if (suggestion == null) {
+      selectedNewEnquiryRoute = '';
+    } else {
+      selectedNewEnquiryRoute = suggestion.displayName;
+    }
+    notifyListeners();
+    fetchEnquiriesPaginated(regionId, isRefresh: true);
+  }
+
+  void setEnquiryFilterDateRange(DateTime? start, DateTime? end, String regionId) {
+    enquirySelectedFromDate = start;
+    enquirySelectedToDate = end;
+    notifyListeners();
+    fetchEnquiriesPaginated(regionId, isRefresh: true);
+  }
+
+  void clearEnquiryFilters(String regionId) {
+    enquirySelectedFromDate = null;
+    enquirySelectedToDate = null;
+    selectedNewEnquiryRoute = '';
+    selectedNewEnquiryExecutiveId = '';
+    selectedNewEnquiryFilterName = '';
+    notifyListeners();
+    fetchEnquiriesPaginated(regionId, isRefresh: true);
+  }
+
+  bool isExportingEnquiriesExcel = false;
+
+  Future<void> exportEnquiriesToExcel(String regionId) async {
+    isExportingEnquiriesExcel = true;
+    notifyListeners();
+
+    try {
+      DateTime startDate;
+      DateTime endDate;
+
+      if (enquirySelectedFromDate != null && enquirySelectedToDate != null) {
+        startDate = DateTime(
+          enquirySelectedFromDate!.year,
+          enquirySelectedFromDate!.month,
+          enquirySelectedFromDate!.day,
+        );
+        endDate = DateTime(
+          enquirySelectedToDate!.year,
+          enquirySelectedToDate!.month,
+          enquirySelectedToDate!.day,
+          23,
+          59,
+          59,
+          999,
+        );
+      } else {
+        DateTime startDateLocal = DateTime(
+            homeSelectedDate.year, homeSelectedDate.month, homeSelectedDate.day);
+        DateTime endDateLocal = startDateLocal.add(const Duration(
+            hours: 23, minutes: 59, seconds: 59, milliseconds: 999));
+        startDate = startDateLocal;
+        endDate = endDateLocal;
+      }
+
+      Query<Map<String, dynamic>> query = db
+          .collection("ENQUIRIES")
+          .where("REGION_ID", isEqualTo: regionId);
+
+      if (selectedNewEnquiryRoute.isNotEmpty && selectedNewEnquiryRoute != "All") {
+        query = query.where("ROUTE_NUMBER", isEqualTo: selectedNewEnquiryRoute);
+      }
+
+      if (selectedNewEnquiryExecutiveId.isNotEmpty) {
+        query = query.where("ADDED_BY_ID", isEqualTo: selectedNewEnquiryExecutiveId);
+      }
+
+      if (_selectedEnquiriesType == 'Enq') {
+        query = query
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("ENQUIRY_DATE", descending: true);
+      } else if (_selectedEnquiriesType == 'Sale') {
+        query = query
+            .where("ENQUIRY_STATUS", isEqualTo: 'SALE')
+            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("ENQUIRY_DATE", descending: true);
+      } else if (_selectedEnquiriesType == 'followUp') {
+        query = query
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+            .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("FOLLOW_UP_DATE", descending: true);
+      }
+
+      final querySnapshot = await query.get();
+      if (querySnapshot.docs.isEmpty) {
+        isExportingEnquiriesExcel = false;
+        notifyListeners();
+        return;
+      }
+
+      final excel = excelLib.Excel.createExcel();
+      final excelLib.Sheet sheet = excel['Sheet1'];
+
+      final headers = [
+        'SL',
+        'Customer Name',
+        'Phone',
+        'Route',
+        'Building Name',
+        'Building Number',
+        'Room Number',
+        'Floor',
+        'Required Bottles',
+        'DSR Bottles',
+        'Enquiry Date',
+        'Follow Up Date',
+        'Status',
+        'Added By',
+      ];
+
+      List<dynamic> headerRow = headers;
+      sheet.appendRow(headerRow);
+
+      for (int i = 0; i < headers.length; i++) {
+        var cell = sheet.cell(
+          excelLib.CellIndex.indexByColumnRow(
+            columnIndex: i,
+            rowIndex: 0,
+          ),
+        );
+        cell.cellStyle = excelLib.CellStyle(
+          bold: true,
+          horizontalAlign: excelLib.HorizontalAlign.Center,
+        );
+      }
+
+      int slNo = 1;
+      final dateFormat = DateFormat('dd-MM-yyyy');
+
+      for (var doc in querySnapshot.docs) {
+        var map = doc.data();
+        String customerPhone = "";
+        if (map["CUSTOMER_PHONE"] is String) {
+          customerPhone = map["CUSTOMER_PHONE"] ?? "";
+        } else if (map["CUSTOMER_PHONE"] is List) {
+          customerPhone = (map["CUSTOMER_PHONE"] as List).isNotEmpty
+              ? (map["CUSTOMER_PHONE"] as List).first.toString()
+              : "";
+        }
+
+        DateTime enquiryDate = (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now();
+        DateTime followUpDate = (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now();
+
+        final row = [
+          slNo++,
+          map["CUSTOMER_NAME"] ?? "",
+          customerPhone,
+          map["ROUTE_NUMBER"] ?? "",
+          map["BUILDING_NAME"] ?? "",
+          map["BUILDING_NUMBER"] ?? "",
+          map["ROOM_NUMBER"] ?? "",
+          map["FLOOR"] ?? "",
+          _parseToInt(map["REQUIRED_BOTTLES"]),
+          _parseToInt(map["DSR_BOTTLES"]),
+          dateFormat.format(enquiryDate),
+          dateFormat.format(followUpDate),
+          map["ENQUIRY_STATUS"] ?? "",
+          map["ADDED_BY_NAME"] ?? "",
+        ];
+        sheet.appendRow(row);
+      }
+
+      for (int i = 0; i < headers.length; i++) {
+        sheet.setColWidth(i, 18);
+      }
+
+      final bytes = excel.encode();
+      if (bytes != null) {
+        final String fileName =
+            "Enquiries_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx";
+        final String mimeType =
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+        if (kIsWeb) {
+          final blob = html.Blob([bytes], mimeType);
+          final url = html.Url.createObjectUrlFromBlob(blob);
+          final anchor = html.AnchorElement(href: url)
+            ..setAttribute("download", fileName)
+            ..click();
+          html.Url.revokeObjectUrl(url);
+        } else {
+          final XFile xFile = XFile.fromData(
+            Uint8List.fromList(bytes),
+            name: fileName,
+            mimeType: mimeType,
+          );
+          await Share.shareXFiles([xFile]);
+        }
+      }
+    } catch (e) {
+      debugPrint("🔥 Enquiry Excel Export Error: $e");
+    } finally {
+      isExportingEnquiriesExcel = false;
+      notifyListeners();
+    }
   }
 
   // Add this helper method to your class
@@ -16421,7 +17089,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             final data = doc.data() as Map<String, dynamic>?;
             return (data?["CUSTOMER_ID"] ?? "").toString();
           })
-          .where((id) => id.isNotEmpty)
+          .where((id) => id.isNotEmpty && !completedCustomerIds.contains(id))
           .toSet();
 
       int completedBuildingsCount = 0;
@@ -16488,10 +17156,22 @@ class SalesManagerMainProvider with ChangeNotifier {
       }
       totalCancelledBottlesCountSalesMen = totalCancelledBottles;
 
-      double pendingBottlesCountSalesMen = totalBottlesCountSalesMen -
-          (totalCompletedBottlesCountSalesMen +
-              totalCancelledBottlesCountSalesMen);
-      if (pendingBottlesCountSalesMen < 0) pendingBottlesCountSalesMen = 0;
+      double pendingBottlesCountSalesMen = rawData
+          .where((e) =>
+              !completedCustomerIds.contains(e['CUSTOMER_ID'] ?? e['id']) &&
+              !cancelledCustomerIds.contains(e['CUSTOMER_ID'] ?? e['id']))
+          .fold<double>(0.0, (p, e) {
+        try {
+          final value = e['DSR_BOTTLES'];
+          if (value is num) return p + value.toDouble();
+          if (value is String) return p + (double.tryParse(value) ?? 0.0);
+        } catch (err) {
+          print("Error parsing pending DSR_BOTTLES: $err");
+        }
+        return p;
+      });
+      totalPendingBottlesCountSalesMen = pendingBottlesCountSalesMen;
+      totalPendingBottlesCount = pendingBottlesCountSalesMen;
 
       buildingOverViewFromRouteSalesMen = [
         ChartData(

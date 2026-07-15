@@ -22,6 +22,10 @@ class CategoryContainer extends StatelessWidget {
     required this.iconColor,
     required this.completedVisibility,
     this.completedLabel,
+    this.rescheduledCount,
+    this.rescheduledVisibility = false,
+    this.attendingCount,
+    this.attendingVisibility = false,
   });
 
   final Color iconColor;
@@ -39,6 +43,10 @@ class CategoryContainer extends StatelessWidget {
   final bool pendingVisibility;
   final int? cancelledCount;
   final String? completedLabel; // Optional custom label for completed/resolved
+  final int? rescheduledCount;
+  final bool rescheduledVisibility;
+  final int? attendingCount;
+  final bool attendingVisibility;
 
   @override
   Widget build(BuildContext context) {
@@ -152,12 +160,38 @@ class CategoryContainer extends StatelessWidget {
                               ),
                               constraints: constraints,
                             ),
+                          if (attendingVisibility)
+                            buildStatColumn(
+                              'Attending',
+                              attendingCount?.toString() ?? '0',
+                              gradient: LinearGradient(
+                                colors: [
+                                  Color(0xFFF59E0B),
+                                  Color(0xFFD97706),
+                                  Color(0xFFB45309),
+                                ],
+                              ),
+                              constraints: constraints,
+                            ),
                           if (cancelledVisibility)
                             buildStatColumn(
                               'Cancelled',
                               cancelledCount?.toString() ?? '0',
                               gradient: LinearGradient(
                                 colors: [Colors.red, Colors.red, Colors.red],
+                              ),
+                              constraints: constraints,
+                            ),
+                          if (rescheduledVisibility)
+                            buildStatColumn(
+                              'Rescheduled',
+                              rescheduledCount?.toString() ?? '0',
+                              gradient: LinearGradient(
+                                colors: [
+                                  Color(0xFFA855F7),
+                                  Color(0xFF8B5CF6),
+                                  Color(0xFF7C3AED),
+                                ],
                               ),
                               constraints: constraints,
                             ),

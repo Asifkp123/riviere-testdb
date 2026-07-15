@@ -2885,13 +2885,12 @@
 // }
 //
 
-import 'dart:developer';
 import 'dart:convert';
-import 'dart:typed_data';
-import 'package:flutter/services.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -2902,45 +2901,36 @@ import 'package:riviere/Modules/Admin(web)/views/routes/routeEnquiriesScreen.dar
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/datePickerHeaderSection.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/graphSection.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Missing%20Adjustment/Missing%20Excess%20Tab.dart';
-import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Widgets/pendingDetailsCardGM.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Branch Manager (web)/Providers/branch_manager_provider.dart';
-import '../../../Branch Manager (web)/views/HomeScreen/Product_wise_sales_Report.dart';
-// import 'missing_excess_admin_route.dart';
-import 'product_wise_sales_report_for_admin.dart';
-import 'views_serviceAgreements/ServiceAgreementScreen_for_admin.dart';
-import '../../../Branch Manager (web)/views/sales/New Customers/newCustomerScreen.dart';
-import '../../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
 import '../../../Branch Manager (web)/views/sales/Drivers/driverView_Active.dart';
-import '../../../Branch Manager (web)/views/sales/Sales Men/sales MenView_Active.dart';
-import '../../../Branch Manager (web)/views/sales/Sales Executives/sales ExecutiveView_Active.dart';
-
+import '../../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
 import '../../../Branch Manager (web)/views/sales/Sales Executives/models/BranchExecutiveModel.dart';
+import '../../../Branch Manager (web)/views/sales/Sales Executives/sales ExecutiveView_Active.dart';
 import '../../../Branch Manager (web)/views/sales/Sales Men/models/BranchSalesManModel.dart';
+import '../../../Branch Manager (web)/views/sales/Sales Men/sales MenView_Active.dart';
 import '../../../Branch Manager (web)/views/serviceAgreement_tabBar.dart';
 import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
-import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
 import '../../../SalesManager/views/Routes/buidingWidget.dart';
-import '../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/admin_web_controller.dart';
 import '../../controllers/dashboardScreenControllerForAdmin.dart';
 import '../../models/adminModels.dart';
+// import 'missing_excess_admin_route.dart';
+import 'product_wise_sales_report_for_admin.dart';
 
 class RouteDetailScreenForAdmin extends StatelessWidget {
   String? routeId;
@@ -3047,7 +3037,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
             ),
             sizedBoxWT15,
             Text_Widget(
-              text: "Route",
+              text: "Route - $routeNumber",
               fontSize: 18,
               fontweight: FontWeight.w500,
               color: black1111,
@@ -3112,9 +3102,13 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Consumer4<SalesManagerMainProvider,
-                      SalesManagerHomeScreenProvider,AdminWebProvider,DashboardScreenProviderForAdmin>(
-                  builder: (context55, managerPro, homePro,adminWeb,dashPro, _) {
+              Consumer4<
+                      SalesManagerMainProvider,
+                      SalesManagerHomeScreenProvider,
+                      AdminWebProvider,
+                      DashboardScreenProviderForAdmin>(
+                  builder:
+                      (context55, managerPro, homePro, adminWeb, dashPro, _) {
                 return Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
@@ -3270,17 +3264,25 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
 
                                         try {
                                           final today = DateTime.now();
-                                          final start = DateTime(today.year, today.month, today.day);
-                                          final end = start.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                                          final start = DateTime(today.year,
+                                              today.month, today.day);
+                                          final end = start.add(const Duration(
+                                              hours: 23,
+                                              minutes: 59,
+                                              seconds: 59));
 
-                                          await managerPro.fetchTodayDeliveriesCount(
-                                              regionId ?? "",
-                                              routeNumber ?? "",
-                                              start,
-                                              end);
-                                          dashPro.getDashBoardCountAdmin(bmSalesProvider.routeNoSelected, adminWeb.setRegionId);
+                                          await managerPro
+                                              .fetchTodayDeliveriesCount(
+                                                  regionId ?? "",
+                                                  routeNumber ?? "",
+                                                  start,
+                                                  end);
+                                          dashPro.getDashBoardCountAdmin(
+                                              bmSalesProvider.routeNoSelected,
+                                              adminWeb.setRegionId);
                                         } catch (e, stackTrace) {
-                                          print('Error in fetching default data: $e');
+                                          print(
+                                              'Error in fetching default data: $e');
                                           print(stackTrace);
                                         }
 
@@ -3358,7 +3360,9 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                                         .routeSelectedFromDate!,
                                                     managerPro
                                                         .routeSelectedToDate!);
-                                            dashPro.getDashBoardCountAdmin(bmSalesProvider.routeNoSelected, adminWeb.setRegionId);
+                                            dashPro.getDashBoardCountAdmin(
+                                                bmSalesProvider.routeNoSelected,
+                                                adminWeb.setRegionId);
                                           } catch (e, stackTrace) {
                                             print('Error in fetching: $e');
                                             print(stackTrace);
@@ -3869,7 +3873,8 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                         );
                         bmSalesProvider
                             .setBMSelectedExcecutiveData(selectedExecutive);
-                        callNext(const SalesExecutiveviewActive(from: 'GM'), context);
+                        callNext(const SalesExecutiveviewActive(from: 'GM'),
+                            context);
                       },
                       child: Container(
                         padding: const EdgeInsets.all(8),
@@ -4569,7 +4574,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
 
                         // ✅ Now you can use the full model
                         bmPro.setSelectedDriverDetails(item);
-                        callNext(DriverViewActive(from: 'GM'), context); 
+                        callNext(DriverViewActive(from: 'GM'), context);
 
                         driverPro.fetchDriverStatus(
                           item.staffRouteId.isNotEmpty

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+  import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/companyAdjustmentDetailScreen.dart';
@@ -36,6 +36,8 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Report
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Route.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/homeScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Missing%20Adjustment/Missing%20Excess%20Tab.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/RouteScreen_BM.dart';
+// import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/Store%20Operators/Store%20Operators.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/Store%20Operators/Store%20Operators.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/branchRouteScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/currentStatusScreen_BM.dart';
@@ -75,6 +77,7 @@ import '../../../Finance Manager(Web)/views/DashboardScreen/widgets/statsGrids.d
 import '../../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../../../Head Cashier/views/Corporate Customers/views/corporate_customers_screen.dart';
+import '../../../store manager (Web)/Controllers/store_manager_web_controller.dart';
 import '../../Branch Controller/branchProvider.dart';
 import '../../Providers/branch_manager_provider.dart';
 import '../sales/Provider/branchManager_sales_provider.dart';
@@ -291,10 +294,11 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       case 27:
         branchProvider.fetchStoreOperators();
       case 26:
+        branchProvider.getAllProductsForCurrentReport();
+        branchProvider.fetchSalesExecutives();
         branchProvider.calculateTotalPages();
-        branchProvider.calculateTotalPagesInvetry('Inventory In');
-        branchProvider.fetchAllStoreTransferReport();
-        branchProvider.getInventoryInOutReports("Inventory In");
+        branchProvider.calculateTotalPagesInventory('Inventory In');
+        branchProvider.getInventoryInOutReports("Inventory In", page: 1, isInitial: true);
         break;
     }
   }
@@ -359,7 +363,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       CurrentStatusScreenBm(), //25
       BranchRouteScreenBm(),
       InventoryscreenTabbar(),
-      StoreOperatorsScreenBranch(), //28
+      // StoreOperatorsScreenBranch(), //28
 
       // AddBuildingScreen(),
       // AddRoutesScreen(),
