@@ -1589,7 +1589,8 @@ class TopHeader extends StatelessWidget {
                     onPressed: () {
                       try {
                         care2.resetAndFetchPendingTaskProvider(
-                            proNew.selectedCategory, context);
+                            proNew.selectedCategory, context,
+                            resetDate: true);
                       } catch (e, stack) {
                         print('Error in resetPendingFilters: $e\n$stack');
                       }

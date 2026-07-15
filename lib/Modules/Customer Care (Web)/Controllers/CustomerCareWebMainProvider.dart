@@ -10680,7 +10680,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  void resetActivityFilters() {
+  void resetActivityFilters({bool resetDate = true}) {
     print("======= RESETTING FILTERS =======");
     selectedProductName.value = null;
     selectedProductName.value?.productName = "Product";
@@ -10688,12 +10688,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     selectedComplaintType.value = null;
     _selectedStatusFilter = null;
     // Reset date filters
-    fromDate =
-        DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
-    toDate =
-        DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
-    selectedWeek = "Select Week";
-    selectedActivityMonth = "Select Month";
+    if (resetDate) {
+      fromDate =
+          DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+      toDate =
+          DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+      selectedWeek = "Select Week";
+      selectedActivityMonth = "Select Month";
+    }
     searchController.clear();
     // Reset region and route selections
     selectedActivityRegion.value = null;
@@ -10747,7 +10749,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
 // You might want to add a function to re-fetch initial data after resetting
-  void resetAndFetchActivities(String type) {
+  void resetAndFetchActivities(String type, {bool resetDate = false}) {
     if (type == "All") {
       type = "ALL";
     } else if (type == "Phone Orders") {
@@ -10772,7 +10774,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       type = "EXISTING CUSTOMER";
     }
 
-    resetActivityFilters();
+    resetActivityFilters(resetDate: resetDate);
     applyInitialActivityFilter(type);
     fetchAllActivitiesCount();
     isActivityFilterActive = false;

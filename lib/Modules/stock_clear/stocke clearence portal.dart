@@ -314,7 +314,9 @@ class ClearanceForm extends StatelessWidget {
               title: Text("Confirm Clearance",
                   style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
               content: Text(
-                  "Are you sure you want to clear this $tabName record?",
+                  tabName == "customers"
+                      ? "Are you sure you want to clear all customers, service agreements, buildings, and locations for this route?"
+                      : "Are you sure you want to clear this $tabName record?",
                   style: GoogleFonts.poppins()),
               actions: [
                 TextButton(

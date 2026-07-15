@@ -2853,9 +2853,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   Future<void> fetchPendingServiceRequests(
-      String servicetechroute, String regionId) async {
+      String servicetechroute, String regionId, {DateTime? filterDate}) async {
     print("${servicetechroute} ddddddddddkhvjjhvhgvh");
-    final String todayDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    final DateTime targetDate = filterDate ?? DateTime.now();
+    final String todayDate = DateFormat('yyyy-MM-dd').format(targetDate);
     try {
       _isLoading = true;
       _error = null;
@@ -2863,7 +2864,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('REQUEST_STATUS', whereIn: ['PENDING', 'SERVICED'])
+          .where('REQUEST_STATUS', whereIn: ['PENDING', 'SERVICED', 'RESCHEDULED'])
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: servicetechroute)
           .where('DATE', isEqualTo: todayDate)
@@ -2891,10 +2892,24 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   Future<void> fetchRescheduledServiceRequests(
-      String servicetechroute, String regionId) async {
+      String servicetechroute, String regionId, {DateTime? filterDate}) async {
     print("Fetching rescheduled service requests for route $servicetechroute");
-    final String todayDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
-    print(todayDate);
+    final DateTime targetDate = filterDate ?? DateTime.now();
+    final String targetDateStr = DateFormat('yyyy-MM-dd').format(targetDate);
+    final DateTime now = DateTime.now();
+    final bool isTargetToday = targetDate.year == now.year &&
+        targetDate.month == now.month &&
+        targetDate.day == now.day;
+
+    if (isTargetToday) {
+      _pendingserviceRequests = [];
+      _pendingServiceRequestsCount = 0;
+      _isLoading = false;
+      notifyListeners();
+      print("Cleared rescheduled service requests for today (listed in Pending instead)");
+      return;
+    }
+
     try {
       _isLoading = true;
       _error = null;
@@ -2905,7 +2920,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .where('REQUEST_STATUS', isEqualTo: 'RESCHEDULED')
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: servicetechroute)
-          .where('DATE', isEqualTo: todayDate)
+          .where('DATE', isEqualTo: targetDateStr)
           .get();
 
       _pendingserviceRequests = querySnapshot.docs
@@ -2914,10 +2929,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _pendingserviceRequests.sort((a, b) => a.createdDate.compareTo(b.createdDate));
       _pendingServiceRequestsCount = _pendingserviceRequests.length;
       _isLoading = false;
-
       notifyListeners();
-      print(
-          "Fetched ${_pendingserviceRequests.length} rescheduled service requests");
+      print("Fetched ${_pendingserviceRequests.length} rescheduled service requests for date $targetDateStr");
     } catch (e) {
       print('Error fetching rescheduled service requests: $e');
       _pendingServiceRequestsCount = 0;

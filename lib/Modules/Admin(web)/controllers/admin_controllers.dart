@@ -21414,6 +21414,7 @@ List<String> locationNamesTo=[];
     selectedShiftedRegionForCustomerReport = '';
     _selectedShiftedRouteNoForReport = '';
     selectedCustomerTypeForReport = '';
+    selectedStaffTypeReport = '';
     fromEnquiryReportDate = null;
     toEnquiryReportDate = null;
     shiftedCustomerSearchController.clear();
@@ -30579,7 +30580,7 @@ List<String> locationNamesTo=[];
     if (serviceDayQuery != null &&
         serviceDayQuery != "Service Day" &&
         serviceDayQuery.trim().isNotEmpty) {
-      ref = ref.where('DELIVERY_DAY', isEqualTo: serviceDayQuery);
+      ref = ref.where('DELIVERY_DAY', arrayContains: serviceDayQuery);
     }
     if (staffType != null && staffType != "Staff Type" && staffType.trim().isNotEmpty) {
       ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
@@ -34114,8 +34115,8 @@ List<String> locationNamesTo=[];
         String? fromPetBottleFoc,
         String? productCategory,
       }) {
-    if (foc != null && foc != "FOC") {
-      if (foc == "All") {
+    if (foc != null && foc != "All") {
+      if (foc == "FOC") {
         final val = (data['FOC_BOTTLES'] as num?) ?? 0;
         if (val <= 0) return false;
       } else {
@@ -34123,8 +34124,8 @@ List<String> locationNamesTo=[];
       }
     }
 
-    if (mFoc != null && mFoc != "MFOC") {
-      if (mFoc == "All") {
+    if (mFoc != null && mFoc != "All") {
+      if (mFoc == "MFOC") {
         final val = (data['M_FOC_BOTTLES'] as num?) ?? 0;
         if (val <= 0) return false;
       } else {
@@ -34137,8 +34138,8 @@ List<String> locationNamesTo=[];
       if (val <= 0) return false;
     }
 
-    if (productCategory != null && productCategory != "Product") {
-      if (productCategory == "All") {
+    if (productCategory != null && productCategory != "All") {
+      if (productCategory == "Product") {
         final val = (data['PRODUCT_COUNT'] as num?) ?? 0;
         if (val <= 0) return false;
       } else if (productCategory == "Coupon") {
@@ -34439,6 +34440,9 @@ List<String> locationNamesTo=[];
     bool? consumptionStatus,
     String? staffType,
     String? staffName,
+    String? foc,
+    String? mFoc,
+    String? fromPetBottleFoc,
   }) {
     Query<Map<String, dynamic>> ref = db.collection("BILLS");
 
@@ -34480,6 +34484,7 @@ List<String> locationNamesTo=[];
         productCategory != "Coupon") {
       ref = ref.where('PRODUCT_CATEGORIES', arrayContains: productCategory);
     }
+
     if (fromDate != null && toDate != null) {
       final start = DateTime(fromDate.year, fromDate.month, fromDate.day);
       final end = DateTime(
@@ -34605,6 +34610,9 @@ List<String> locationNamesTo=[];
             productCategory: productCategory,
             fromDate: fromDate,
             toDate: toDate,
+            foc: foc,
+            mFoc: mFoc,
+            fromPetBottleFoc: fromPetBottleFoc,
             consumptionStatus: consumptionStatus,
             staffType: staffType,
             staffName: staffName,
@@ -37794,6 +37802,7 @@ List<String> locationNamesTo=[];
       ref = ref.where('TRANSFER_TO_STAFF_TYPE', isEqualTo: staffType);
     }
     if (fromDate != null && toDate != null) {
+
       ref = ref
           .where('ADDED_DATE_MILLIS', isGreaterThanOrEqualTo: fromDate.millisecondsSinceEpoch)
           .where('ADDED_DATE_MILLIS', isLessThanOrEqualTo: toDate.millisecondsSinceEpoch);
