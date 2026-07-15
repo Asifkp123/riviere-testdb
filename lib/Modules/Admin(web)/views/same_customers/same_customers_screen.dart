@@ -502,7 +502,9 @@ class SameCustomersScreen extends StatelessWidget {
                               ),
                               const SizedBox(width: 10),
                               Text(
-                                customer.buildingName,
+                                customer.buildingName.trim().isEmpty || customer.buildingName.toLowerCase() == 'nil'
+                                    ? '-'
+                                    : customer.buildingName,
                                 style: GoogleFonts.poppins(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
@@ -519,7 +521,9 @@ class SameCustomersScreen extends StatelessWidget {
                               ),
                               const SizedBox(width: 3),
                               Text(
-                                customer.buildingNumber,
+                                customer.buildingNumber.trim().isEmpty || customer.buildingNumber.toLowerCase() == 'nil'
+                                    ? '-'
+                                    : customer.buildingNumber,
                                 style: GoogleFonts.poppins(
                                   fontSize: 14,
                                   color: black1111,

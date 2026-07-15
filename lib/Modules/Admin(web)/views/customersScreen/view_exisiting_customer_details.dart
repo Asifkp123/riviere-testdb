@@ -310,7 +310,9 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     : constraints.maxWidth,
                                 child: infoTile(
                                   title: "Building Name",
-                                  value:isChangeTab? data!.buildingName ?? '-':exData!.buildingName ?? '-',
+                                  value: isChangeTab
+                                      ? (data?.buildingName == null || data!.buildingName.trim().isEmpty || data!.buildingName.toLowerCase() == 'nil' ? '-' : data!.buildingName)
+                                      : (exData?.buildingName == null || exData!.buildingName.trim().isEmpty || exData!.buildingName.toLowerCase() == 'nil' ? '-' : exData!.buildingName),
                                 ),
                               ),
                               SizedBox(
@@ -319,7 +321,9 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     : constraints.maxWidth,
                                 child: infoTile(
                                   title: "Building Number",
-                                  value: isChangeTab?data!.buildingNumber ?? '-':exData!.buildingNumber??"-",
+                                  value: isChangeTab
+                                      ? (data?.buildingNumber == null || data!.buildingNumber.trim().isEmpty || data!.buildingNumber.toLowerCase() == 'nil' ? '-' : data!.buildingNumber)
+                                      : (exData?.buildingNumber == null || exData!.buildingNumber.trim().isEmpty || exData!.buildingNumber.toLowerCase() == 'nil' ? '-' : exData!.buildingNumber),
                                 ),
                               ),
                               SizedBox(
@@ -328,7 +332,9 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     : constraints.maxWidth,
                                 child: infoTile(
                                   title: "Region",
-                                  value:isChangeTab? data!.region ?? '-':exData!.region ?? '-',
+                                  value: isChangeTab
+                                      ? (data?.region == null || data!.region.trim().isEmpty || data!.region.toLowerCase() == 'nil' ? '-' : data!.region)
+                                      : (exData?.region == null || exData!.region.trim().isEmpty || exData!.region.toLowerCase() == 'nil' ? '-' : exData!.region),
                                 ),
                               ),
                               SizedBox(
@@ -337,7 +343,9 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     : constraints.maxWidth,
                                 child: infoTile(
                                   title: "Route",
-                                  value:isChangeTab? data!.route ?? '-':exData!.routeNumber ?? '-',
+                                  value: isChangeTab
+                                      ? (data?.route == null || data!.route.trim().isEmpty || data!.route.toLowerCase() == 'nil' ? '-' : data!.route)
+                                      : (exData?.routeNumber == null || exData!.routeNumber.trim().isEmpty || exData!.routeNumber.toLowerCase() == 'nil' ? '-' : exData!.routeNumber),
                                 ),
                               ),
                               SizedBox(
@@ -346,7 +354,9 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     : constraints.maxWidth,
                                 child: infoTile(
                                   title: "Floor",
-                                  value:isChangeTab? data!.floor:exData!.floor,
+                                  value: isChangeTab
+                                      ? (data?.floor == null || data!.floor.trim().isEmpty || data!.floor.toLowerCase() == 'nil' ? '-' : data!.floor)
+                                      : (exData?.floor == null || exData!.floor.trim().isEmpty || exData!.floor.toLowerCase() == 'nil' ? '-' : exData!.floor),
                                 ),
                               ),
                               SizedBox(
@@ -355,7 +365,9 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     : constraints.maxWidth,
                                 child: infoTile(
                                   title: "Room Number",
-                                  value: isChangeTab?data!.roomNumber:exData!.roomNumber,
+                                  value: isChangeTab
+                                      ? (data?.roomNumber == null || data!.roomNumber.trim().isEmpty || data!.roomNumber.toLowerCase() == 'nil' ? '-' : data!.roomNumber)
+                                      : (exData?.roomNumber == null || exData!.roomNumber.trim().isEmpty || exData!.roomNumber.toLowerCase() == 'nil' ? '-' : exData!.roomNumber),
                                 ),
                               ),
                             ],
