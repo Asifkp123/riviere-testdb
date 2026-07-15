@@ -2810,14 +2810,11 @@ class SalesExecutiveProvider with ChangeNotifier {
   bool checkWaterPriceChange() {
     double? newPrice = double.tryParse(enquiryCustomerWaterPriceCt.text);
 
-    // If current customer price is empty, use region price as baseline
-    double currentPrice =
-        double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? regionWaterPrice;
-    if (currentPrice <= 0) currentPrice = regionWaterPrice;
+    double currentPrice = regionWaterPrice;
 
     if (currentPrice <= 0) {
       print(
-          "CHECK_PRICE: No valid baseline price found (current and region price are 0).");
+          "CHECK_PRICE: No valid baseline price found (region price is 0).");
       return false;
     }
 
