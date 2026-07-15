@@ -377,11 +377,17 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
                                   sizedBoxWT12,
                                   ExcelDownloadButton(onTap: () {
                                     adminPro
-                                        .downloadFilteredMissingAdjustmentAsExcelWeb(
-                                            adminPro
-                                                .filterMissingAdjustmentList,
-                                            adminPro.fromDate,
-                                            adminPro.toDate);
+                                        .downloadFilteredMissingAdjustmentAsExcelWebApi(
+                                      regionQuery: adminProvider.selectedRegionForCustomerReport,
+                                      fromDate: adminPro.fromDate,
+                                      toDate: adminPro.toDate,
+                                      routeQuery: adminPro.selectedRouteNoForReport,
+                                      quantity: adminPro.quantityController.text,
+                                      productCategory: adminPro.selectProduct,
+                                      status: adminPro.selectedMissingAdjustFilter,
+                                      staff: adminProvider.selectedValueforreport,
+                                      staffType: adminProvider.selectedStaffTypeReport,
+                                    );
                                   }),
                                 ],
                               ),

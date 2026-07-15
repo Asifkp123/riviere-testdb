@@ -16,6 +16,7 @@ class StaffData {
   final String location;
   final String status;
   final String supportType; // "Call", "Whatsapp", "Call or Whatsapp"
+  final String customerCareType; // "wati", "telephone", "both" for customer care
   final Uint8List? imageBytes;
   final int ticketHandled;
   final int resolved;
@@ -35,6 +36,7 @@ class StaffData {
     required this.location,
     required this.status,
     required this.supportType,
+    required this.customerCareType,
     this.imageBytes,
     this.ticketHandled = 0,
     this.resolved = 0,
@@ -339,6 +341,8 @@ class HomeScreenProvider with ChangeNotifier {
           supportType = "Call";
         }
 
+        String customerCareType = data["CUSTOMER_CARE_TYPE"]?.toString() ?? "";
+
         // Determine status
         String status = "Active";
         if (data["ACTIVE_CUSTOMER"]?.toString() == "NO") {
@@ -367,6 +371,7 @@ class HomeScreenProvider with ChangeNotifier {
           location: data["STAFF_REGION"]?.toString() ?? "",
           status: status,
           supportType: supportType,
+          customerCareType: customerCareType,
           imageBytes: imageBytes,
           ticketHandled: ticketCounts['total'] ?? 0,
           resolved: ticketCounts['resolved'] ?? 0,
@@ -479,14 +484,15 @@ class HomeScreenProvider with ChangeNotifier {
 
       // Job role filter
       if (selectedJobRoleFilter != null &&
-          selectedJobRoleFilter != "Job Roll" &&
-          selectedJobRoleFilter != "Both") {
-        if (selectedJobRoleFilter == "Telephone" &&
-            !staff.supportType.contains("Call")) {
+          selectedJobRoleFilter != "Customer Care Type") {
+        final currentType = staff.customerCareType.toLowerCase();
+        if (selectedJobRoleFilter == "Telephone" && currentType != "telephone") {
           return false;
         }
-        if (selectedJobRoleFilter == "Watti" &&
-            !staff.supportType.contains("Whatsapp")) {
+        if ((selectedJobRoleFilter == "Wati" || selectedJobRoleFilter == "Watti") && currentType != "wati") {
+          return false;
+        }
+        if (selectedJobRoleFilter == "Both" && currentType != "both") {
           return false;
         }
       }

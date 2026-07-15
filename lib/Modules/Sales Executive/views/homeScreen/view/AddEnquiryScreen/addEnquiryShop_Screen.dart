@@ -637,10 +637,7 @@ print("sdfsdfsdfsdfsdfsdfds");
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context12, provider, child) {
-            final isNewLocation = !provider.hasSelectedRoute ||
-                (!provider.isLocationLoading &&
-                    provider.enquiryCustomerLocationCt.text.isNotEmpty &&
-                    !provider.isLocationExists());
+            final isNewLocation = provider.isNewLocation();
             
             return Column(
               children: [
@@ -745,10 +742,7 @@ print("sdfsdfsdfsdfsdfsdfds");
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context15, provider, child) {
-            final isNewBuilding = !provider.hasSelectedRoute ||
-                (!provider.isBuildingLoading &&
-                    provider.enquiryCustomerBuildingNameCt.text.isNotEmpty &&
-                    !provider.isBuildingExists());
+            final isNewBuilding = provider.isNewBuilding();
             return Column(
               children: [
                 Row(

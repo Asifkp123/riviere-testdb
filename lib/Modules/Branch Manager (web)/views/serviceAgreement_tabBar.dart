@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAggrementDetailsList.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreementforsalesmanager.dart';
@@ -40,41 +42,14 @@ class ServiceAgreementTabBar extends StatelessWidget {
         listen: false);
     final categoryProvider = Provider.of<MainProvider>(context, listen: false);
 
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: dateProvider.serviceAgreementDate,
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(primary: blue3F9D),
-          ),
-          child: child!,
-        );
-      },
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
+    await _showDateRangePickerDialog(
+      context,
+      dateProvider,
+      categoryProvider,
+      userRegionId,
+      routeNumber,
+      from,
     );
-    if (picked != null && picked != dateProvider.serviceAgreementDate) {
-      dateProvider.initializeServiceAgreementDate(picked);
-      DateTime firstDate = DateTime(picked.year, picked.month, picked.day);
-      DateTime endDate =
-          DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999);
-      final currentCategory = categoryProvider.selectedSalesManagerCategory;
-      from == "home"
-          ? categoryProvider.fetchServiceAgreementsForSalesManager(
-              userRegionId,
-              currentCategory.toUpperCase(), // Use current category
-              firstDate,
-              endDate,
-            )
-          : categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(
-              userRegionId,
-              routeNumber,
-              currentCategory.toUpperCase(), // Use current category
-              firstDate,
-              endDate,
-            );
-    }
   }
 
   @override
@@ -175,7 +150,10 @@ class ServiceAgreementTabBar extends StatelessWidget {
                             userRegionId,
                             category.toUpperCase(),
                             firstDate,
-                            endDate);
+                            endDate,
+                            page: 0,
+                            queryText: categoryProvider.agreementSearchController.text,
+                        );
                       } else {
                         categoryProvider
                             .fetchServiceAgreementsForSalesManagerBMRoute(
@@ -183,7 +161,10 @@ class ServiceAgreementTabBar extends StatelessWidget {
                                 routeNumber,
                                 category.toUpperCase(),
                                 firstDate,
-                                endDate);
+                                endDate,
+                                page: 0,
+                                queryText: categoryProvider.agreementSearchController.text,
+                            );
                       }
                     },
                     ServiceNew:
@@ -450,46 +431,156 @@ class ServiceAgreementTabBar extends StatelessWidget {
               const SizedBox(
                 height: 16,
               ),
-              Container(
-                width: width,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      const Icon(
-                        Icons.search,
-                        color: grey5454,
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: whiteFFFF,
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: TextFormField(
-                          decoration: InputDecoration(
-                            hintText: "Search Customer",
-                            hintStyle: GoogleFonts.poppins(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            const Icon(
+                              Icons.search,
                               color: grey5454,
-                              fontWeight: FontWeight.w400,
-                              fontSize: 14,
                             ),
-                            border: InputBorder.none, // Remove default border
-                          ),
-                          style: GoogleFonts.poppins(
-                            color: grey5454,
-                            fontWeight: FontWeight.w400,
-                            fontSize: 14,
-                          ),
-                          onChanged: (value) => categoryProvider
-                              .searchServiceAgreementsSalesManagerCustomers(
-                                  value),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: TextFormField(
+                                controller: categoryProvider.agreementSearchController,
+                                decoration: InputDecoration(
+                                  hintText: "Search Customer",
+                                  hintStyle: GoogleFonts.poppins(
+                                    color: grey5454,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: 14,
+                                  ),
+                                  border: InputBorder.none,
+                                ),
+                                style: GoogleFonts.poppins(
+                                  color: grey5454,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 10),
+                  InkWell(
+                    onTap: () {
+                      final start = homeProvider.serviceAgreementStartDate ?? DateTime.now();
+                      final end = homeProvider.serviceAgreementEndDate ?? DateTime.now();
+                      final currentCategory = categoryProvider.selectedSalesManagerCategory;
+                      if (from == "home") {
+                        categoryProvider.fetchServiceAgreementsForSalesManager(
+                          userRegionId,
+                          currentCategory.toUpperCase(),
+                          start,
+                          end,
+                          page: 0,
+                          queryText: categoryProvider.agreementSearchController.text,
+                        );
+                      } else {
+                        categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(
+                          userRegionId,
+                          routeNumber,
+                          currentCategory.toUpperCase(),
+                          start,
+                          end,
+                          page: 0,
+                          queryText: categoryProvider.agreementSearchController.text,
+                        );
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 12, horizontal: 15),
+                      decoration: BoxDecoration(
+                          color: blue3F9D,
+                          borderRadius: BorderRadius.circular(14)),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.search,
+                            color: whiteFFFF,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            'Search',
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: whiteFFFF,
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Consumer<SalesManagerMainProvider>(
+                    builder: (context, smPro, _) {
+                      return InkWell(
+                        onTap: () {
+                          categoryProvider.agreementSearchController.clear();
+                          final now = DateTime.now();
+                          homeProvider.initializeServiceAgreementDate(now);
+                          smPro.selectRouteNumber("All");
+                          categoryProvider.filterServiceAgreementsRouteWise("All");
+
+                          final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+                          final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+                          final currentCategory = categoryProvider.selectedSalesManagerCategory;
+
+                          if (from == "home") {
+                            categoryProvider.fetchServiceAgreementsForSalesManager(
+                              userRegionId,
+                              currentCategory.toUpperCase(),
+                              startOfDay,
+                              endOfDay,
+                              page: 0,
+                              queryText: "",
+                            );
+                          } else {
+                            categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(
+                              userRegionId,
+                              routeNumber,
+                              currentCategory.toUpperCase(),
+                              startOfDay,
+                              endOfDay,
+                              page: 0,
+                              queryText: "",
+                            );
+                          }
+                        },
+                        child: Container(
+                            height: 44,
+                            width: 44,
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: grey5454),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Center(
+                              child: Icon(
+                                Icons.replay,
+                                size: 24,
+                                color: black0000,
+                              ),
+                            )),
+                      );
+                    }
+                  ),
+                ],
               ),
               SizedBox(
                 height: 16,
@@ -498,7 +589,13 @@ class ServiceAgreementTabBar extends StatelessWidget {
                 child: from == "ADMIN"
                     ? ServiceAgreementForAdmin(context) // ← Admin list widget
                     : ServiceAgreementForSalesManagerBM(userPhone: userPhone),
-              )
+              ),
+              if (from != "ADMIN")
+                SalesManagerPaginationWidget(
+                  userRegionId: userRegionId,
+                  routeNumber: routeNumber,
+                  from: from,
+                )
             ],
           ),
         ));
@@ -541,41 +638,14 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
         listen: false);
     final categoryProvider = Provider.of<MainProvider>(context, listen: false);
 
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: dateProvider.serviceAgreementDate,
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(primary: blue3F9D),
-          ),
-          child: child!,
-        );
-      },
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
+    await _showDateRangePickerDialog(
+      context,
+      dateProvider,
+      categoryProvider,
+      userRegionId,
+      routeNumber,
+      from,
     );
-    if (picked != null && picked != dateProvider.serviceAgreementDate) {
-      dateProvider.initializeServiceAgreementDate(picked);
-      DateTime firstDate = DateTime(picked.year, picked.month, picked.day);
-      DateTime endDate =
-          DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999);
-      final currentCategory = categoryProvider.selectedSalesManagerCategory;
-      from == "home"
-          ? categoryProvider.fetchServiceAgreementsForSalesManager(
-              userRegionId,
-              currentCategory.toUpperCase(), // Use current category
-              firstDate,
-              endDate,
-            )
-          : categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(
-              userRegionId,
-              routeNumber,
-              currentCategory.toUpperCase(), // Use current category
-              firstDate,
-              endDate,
-            );
-    }
   }
 
   @override
@@ -677,7 +747,10 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                             userRegionId,
                             category.toUpperCase(),
                             firstDate,
-                            endDate);
+                            endDate,
+                            page: 0,
+                            queryText: categoryProvider.agreementSearchController.text,
+                        );
                       } else {
                         categoryProvider
                             .fetchServiceAgreementsForSalesManagerBMRoute(
@@ -685,7 +758,10 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                                 routeNumber,
                                 category.toUpperCase(),
                                 firstDate,
-                                endDate);
+                                endDate,
+                                page: 0,
+                                queryText: categoryProvider.agreementSearchController.text,
+                            );
                       }
                     },
                     ServiceNew:
@@ -952,46 +1028,156 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
               const SizedBox(
                 height: 16,
               ),
-              Container(
-                width: width,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      const Icon(
-                        Icons.search,
-                        color: grey5454,
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: whiteFFFF,
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: TextFormField(
-                          decoration: InputDecoration(
-                            hintText: "Search Customer",
-                            hintStyle: GoogleFonts.poppins(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            const Icon(
+                              Icons.search,
                               color: grey5454,
-                              fontWeight: FontWeight.w400,
-                              fontSize: 14,
                             ),
-                            border: InputBorder.none, // Remove default border
-                          ),
-                          style: GoogleFonts.poppins(
-                            color: grey5454,
-                            fontWeight: FontWeight.w400,
-                            fontSize: 14,
-                          ),
-                          onChanged: (value) => categoryProvider
-                              .searchServiceAgreementsSalesManagerCustomers(
-                                  value),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: TextFormField(
+                                controller: categoryProvider.agreementSearchController,
+                                decoration: InputDecoration(
+                                  hintText: "Search Customer",
+                                  hintStyle: GoogleFonts.poppins(
+                                    color: grey5454,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: 14,
+                                  ),
+                                  border: InputBorder.none,
+                                ),
+                                style: GoogleFonts.poppins(
+                                  color: grey5454,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 10),
+                  InkWell(
+                    onTap: () {
+                      final start = homeProvider.serviceAgreementStartDate ?? DateTime.now();
+                      final end = homeProvider.serviceAgreementEndDate ?? DateTime.now();
+                      final currentCategory = categoryProvider.selectedSalesManagerCategory;
+                      if (from == "home") {
+                        categoryProvider.fetchServiceAgreementsForSalesManager(
+                          userRegionId,
+                          currentCategory.toUpperCase(),
+                          start,
+                          end,
+                          page: 0,
+                          queryText: categoryProvider.agreementSearchController.text,
+                        );
+                      } else {
+                        categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(
+                          userRegionId,
+                          routeNumber,
+                          currentCategory.toUpperCase(),
+                          start,
+                          end,
+                          page: 0,
+                          queryText: categoryProvider.agreementSearchController.text,
+                        );
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 12, horizontal: 15),
+                      decoration: BoxDecoration(
+                          color: blue3F9D,
+                          borderRadius: BorderRadius.circular(14)),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.search,
+                            color: whiteFFFF,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            'Search',
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: whiteFFFF,
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Consumer<SalesManagerMainProvider>(
+                    builder: (context, smPro, _) {
+                      return InkWell(
+                        onTap: () {
+                          categoryProvider.agreementSearchController.clear();
+                          final now = DateTime.now();
+                          homeProvider.initializeServiceAgreementDate(now);
+                          smPro.selectRouteNumber("All");
+                          categoryProvider.filterServiceAgreementsRouteWise("All");
+
+                          final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+                          final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+                          final currentCategory = categoryProvider.selectedSalesManagerCategory;
+
+                          if (from == "home") {
+                            categoryProvider.fetchServiceAgreementsForSalesManager(
+                              userRegionId,
+                              currentCategory.toUpperCase(),
+                              startOfDay,
+                              endOfDay,
+                              page: 0,
+                              queryText: "",
+                            );
+                          } else {
+                            categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(
+                              userRegionId,
+                              routeNumber,
+                              currentCategory.toUpperCase(),
+                              startOfDay,
+                              endOfDay,
+                              page: 0,
+                              queryText: "",
+                            );
+                          }
+                        },
+                        child: Container(
+                            height: 44,
+                            width: 44,
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: grey5454),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Center(
+                              child: Icon(
+                                Icons.replay,
+                                size: 24,
+                                color: black0000,
+                              ),
+                            )),
+                      );
+                    }
+                  ),
+                ],
               ),
               SizedBox(
                 height: 16,
@@ -1000,7 +1186,13 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                 child: from == "ADMIN"
                     ? ServiceAgreementForAdmin(context) // ← Admin list widget
                     : ServiceAgreementForSalesManagerBM(userPhone: userPhone),
-              )
+              ),
+              if (from != "ADMIN")
+                SalesManagerPaginationWidget(
+                  userRegionId: userRegionId,
+                  routeNumber: routeNumber,
+                  from: from,
+                )
             ],
           ),
         ));
@@ -3364,6 +3556,221 @@ class _SalesManagerServiceAgreementScreenTabBarState
           ),
         ],
       ),
+    );
+  }
+}
+
+Future<void> _showDateRangePickerDialog(
+    BuildContext context,
+    ServiceAgreementProviderForSalesMan dateProvider,
+    MainProvider categoryProvider,
+    String userRegionId,
+    String routeNumber,
+    String from,
+) async {
+  PickerDateRange? pickedRange;
+  await showDialog(
+    barrierDismissible: false,
+    context: context,
+    builder: (context) {
+      return StatefulBuilder(
+        builder: (context, setState) {
+          return AlertDialog(
+            title: const Text("Select Date Range"),
+            content: SizedBox(
+              width: 300,
+              height: 350,
+              child: SfDateRangePicker(
+                headerStyle: DateRangePickerHeaderStyle(
+                  textStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                monthCellStyle: DateRangePickerMonthCellStyle(
+                  blackoutDateTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  disabledDatesTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  leadingDatesTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  textStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  weekendTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  todayTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  trailingDatesTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  specialDatesTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                rangeSelectionColor: blue3F9D.withOpacity(0.1),
+                todayHighlightColor: blue3F9D,
+                selectionColor: blue3F9D,
+                startRangeSelectionColor: blue3F9D,
+                endRangeSelectionColor: blue3F9D,
+                rangeTextStyle: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w500,
+                ),
+                selectionMode: DateRangePickerSelectionMode.range,
+                initialSelectedRange: dateProvider.serviceAgreementStartDate != null &&
+                        dateProvider.serviceAgreementEndDate != null
+                    ? PickerDateRange(
+                        dateProvider.serviceAgreementStartDate!,
+                        dateProvider.serviceAgreementEndDate!,
+                      )
+                    : null,
+                minDate: DateTime(2020),
+                maxDate: DateTime.now(),
+                onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                  setState(() {
+                    pickedRange = args.value;
+                  });
+                },
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  "Cancel",
+                  style: GoogleFonts.poppins(color: blue3F9D),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: (pickedRange != null &&
+                        pickedRange!.startDate != null &&
+                        pickedRange!.endDate != null)
+                    ? () {
+                        DateTime start = pickedRange!.startDate!;
+                        DateTime end = pickedRange!.endDate!;
+                        dateProvider.initializeServiceAgreementDateRange(start, end);
+
+                        if (from == "ADMIN") {
+                          DateTime firstDate = DateTime(start.year, start.month, start.day, 0, 0, 0);
+                          DateTime endDate = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
+                          final currentCategory = categoryProvider.selectedSalesManagerCategory;
+                          final adminPro = Provider.of<AdminProvider>(context, listen: false);
+                          adminPro.fetchServiceAgreementsForAdmin(
+                            userRegionId,
+                            routeNumber,
+                            currentCategory.toUpperCase(),
+                            firstDate,
+                            endDate,
+                          );
+                        }
+                        Navigator.pop(context);
+                      }
+                    : null,
+                child: Text(
+                  "OK",
+                  style: GoogleFonts.poppins(color: blue3F9D),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
+}
+
+class SalesManagerPaginationWidget extends StatelessWidget {
+  final String userRegionId;
+  final String routeNumber;
+  final String from;
+
+  const SalesManagerPaginationWidget({
+    Key? key,
+    required this.userRegionId,
+    required this.routeNumber,
+    required this.from,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer2<MainProvider, ServiceAgreementProviderForSalesMan>(
+      builder: (context, mainPro, datePro, child) {
+        final currentCategory = mainPro.selectedSalesManagerCategory;
+        final start = datePro.serviceAgreementStartDate ?? DateTime.now();
+        final end = datePro.serviceAgreementEndDate ?? DateTime.now();
+
+        return FirestorePaginationWidget(
+          totalDocCount: mainPro.serviceAgreementDocCount,
+          pageSize: mainPro.serviceAgreementPageSize,
+          currentPageIndex: mainPro.serviceAgreementCurrentPageIndex,
+          isLoading: mainPro.isLoadingService,
+          callType: currentCategory,
+          onPageSelected: (pageIndex, callType) {
+            if (from == "home") {
+              mainPro.fetchServiceAgreementsForSalesManager(
+                userRegionId,
+                currentCategory.toUpperCase(),
+                start,
+                end,
+                page: pageIndex,
+              );
+            } else {
+              mainPro.fetchServiceAgreementsForSalesManagerBMRoute(
+                userRegionId,
+                routeNumber,
+                currentCategory.toUpperCase(),
+                start,
+                end,
+                page: pageIndex,
+              );
+            }
+          },
+          onPreviousPage: () {
+            if (from == "home") {
+              mainPro.fetchServiceAgreementsForSalesManager(
+                userRegionId,
+                currentCategory.toUpperCase(),
+                start,
+                end,
+                page: mainPro.serviceAgreementCurrentPageIndex - 1,
+              );
+            } else {
+              mainPro.fetchServiceAgreementsForSalesManagerBMRoute(
+                userRegionId,
+                routeNumber,
+                currentCategory.toUpperCase(),
+                start,
+                end,
+                page: mainPro.serviceAgreementCurrentPageIndex - 1,
+              );
+            }
+          },
+          onNextPage: (callType) {
+            if (from == "home") {
+              mainPro.fetchServiceAgreementsForSalesManager(
+                userRegionId,
+                currentCategory.toUpperCase(),
+                start,
+                end,
+                page: mainPro.serviceAgreementCurrentPageIndex + 1,
+              );
+            } else {
+              mainPro.fetchServiceAgreementsForSalesManagerBMRoute(
+                userRegionId,
+                routeNumber,
+                currentCategory.toUpperCase(),
+                start,
+                end,
+                page: mainPro.serviceAgreementCurrentPageIndex + 1,
+              );
+            }
+          },
+        );
+      },
     );
   }
 }

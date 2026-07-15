@@ -104,155 +104,153 @@ class _AgentOverviewStaticSectionState
                       child: Row(
                         children: [
                           SizedBox(
-                              width: 150,
+                              width: 180,
                               child: DropdownButtonExample(
-                                options: [
-                                  'Job Roll',
+                                options: const [
+                                  'Customer Care Type',
                                   'Telephone',
-                                  'Watti',
+                                  'Wati',
                                   'Both'
                                 ],
-                                initialValue: 'Job Roll',
+                                initialValue: homeProvider.selectedJobRoleFilter ?? 'Customer Care Type',
                                 onChanged: (value) {
                                   homeProvider.updateJobRoleFilter(value);
                                 },
                               )),
                           const SizedBox(width: 16.0),
+                          // SizedBox(
+                          //     width: 150,
+                          //     child: DropdownButtonExample(
+                          //       options: homeProvider.uniqueLocations,
+                          //       initialValue: 'Location',
+                          //       onChanged: (value) {
+                          //         homeProvider.updateLocationFilter(value);
+                          //       },
+                          //     )),
+                          // const SizedBox(width: 16.0),
                           SizedBox(
                               width: 150,
                               child: DropdownButtonExample(
-                                options: homeProvider.uniqueLocations,
-                                initialValue: 'Location',
-                                onChanged: (value) {
-                                  homeProvider.updateLocationFilter(value);
-                                },
-                              )),
-                          const SizedBox(width: 16.0),
-                          SizedBox(
-                              width: 150,
-                              child: DropdownButtonExample(
-                                options: [
+                                options: const [
                                   'Status',
                                   'Active',
-                                  'Leave',
                                   'On Vacation',
-                                  'Resigned'
                                 ],
-                                initialValue: 'Status',
+                                initialValue: homeProvider.selectedStatusFilter ?? 'Status',
                                 onChanged: (value) {
                                   homeProvider.updateStatusFilter(value);
                                 },
                               )),
                           SizedBox(width: 16.0),
-                          SizedBox(
-                            width: 150,
-                            child: InkWell(
-                              onTap: () {
-                                homeProvider.selectDay(context);
-                              },
-                              child: Container(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 12),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(30),
-                                  color: Colors
-                                      .white, // Replace with your actual color
-                                  border: Border.all(
-                                      color: Colors
-                                          .grey), // Replace with your actual color
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.calendar_today,
-                                      size: 24,
-                                    ),
-                                    SizedBox(width: 5),
-                                    Text(
-                                      homeProvider.formattedSelectedDay,
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 16.0),
-                          SizedBox(
-                            width: 150,
-                            child: InkWell(
-                              onTap: () {
-                                homeProvider.selectWeek(context);
-                              },
-                              child: Container(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 12),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(30),
-                                  color: whiteFFFF,
-                                  border: Border.all(color: grey9B9B),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.date_range,
-                                      size: 24,
-                                    ),
-                                    SizedBox(width: 5),
-                                    Text(
-                                      homeProvider.formattedSelectedWeek,
-                                      style: TextStyle(fontSize: 15),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 16.0),
-                          // Expanded(flex: 3, child: SizedBox()),
-                          SizedBox(
-                            width: 150,
-                            child: InkWell(
-                              onTap: () {
-                                homeProvider.selectMonth(context);
-                              },
-                              child: Container(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 12),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(30),
-                                  color: Colors
-                                      .white, // Replace with your actual color
-                                  border: Border.all(
-                                      color: Colors
-                                          .grey), // Replace with your actual color
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.calendar_month_outlined,
-                                      size: 24,
-                                    ),
-                                    SizedBox(width: 5),
-                                    Text(
-                                      homeProvider.formattedSelectedMonth,
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
+                          // SizedBox(
+                          //   width: 150,
+                          //   child: InkWell(
+                          //     onTap: () {
+                          //       homeProvider.selectDay(context);
+                          //     },
+                          //     child: Container(
+                          //       padding:
+                          //           const EdgeInsets.symmetric(vertical: 12),
+                          //       decoration: BoxDecoration(
+                          //         borderRadius: BorderRadius.circular(30),
+                          //         color: Colors
+                          //             .white, // Replace with your actual color
+                          //         border: Border.all(
+                          //             color: Colors
+                          //                 .grey), // Replace with your actual color
+                          //       ),
+                          //       child: Row(
+                          //         mainAxisAlignment: MainAxisAlignment.center,
+                          //         children: [
+                          //           Icon(
+                          //             Icons.calendar_today,
+                          //             size: 24,
+                          //           ),
+                          //           SizedBox(width: 5),
+                          //           Text(
+                          //             homeProvider.formattedSelectedDay,
+                          //             style: TextStyle(
+                          //               fontSize: 15,
+                          //             ),
+                          //             overflow: TextOverflow.ellipsis,
+                          //           ),
+                          //         ],
+                          //       ),
+                          //     ),
+                          //   ),
+                          // ),
+                          // SizedBox(width: 16.0),
+                          // SizedBox(
+                          //   width: 150,
+                          //   child: InkWell(
+                          //     onTap: () {
+                          //       homeProvider.selectWeek(context);
+                          //     },
+                          //     child: Container(
+                          //       padding:
+                          //           const EdgeInsets.symmetric(vertical: 12),
+                          //       decoration: BoxDecoration(
+                          //         borderRadius: BorderRadius.circular(30),
+                          //         color: whiteFFFF,
+                          //         border: Border.all(color: grey9B9B),
+                          //       ),
+                          //       child: Row(
+                          //         mainAxisAlignment: MainAxisAlignment.center,
+                          //         children: [
+                          //           Icon(
+                          //             Icons.date_range,
+                          //             size: 24,
+                          //           ),
+                          //           SizedBox(width: 5),
+                          //           Text(
+                          //             homeProvider.formattedSelectedWeek,
+                          //             style: TextStyle(fontSize: 15),
+                          //             overflow: TextOverflow.ellipsis,
+                          //           ),
+                          //         ],
+                          //       ),
+                          //     ),
+                          //   ),
+                          // ),
+                          // SizedBox(width: 16.0),
+                          // // Expanded(flex: 3, child: SizedBox()),
+                          // SizedBox(
+                          //   width: 150,
+                          //   child: InkWell(
+                          //     onTap: () {
+                          //       homeProvider.selectMonth(context);
+                          //     },
+                          //     child: Container(
+                          //       padding:
+                          //           const EdgeInsets.symmetric(vertical: 12),
+                          //       decoration: BoxDecoration(
+                          //         borderRadius: BorderRadius.circular(30),
+                          //         color: Colors
+                          //             .white, // Replace with your actual color
+                          //         border: Border.all(
+                          //             color: Colors
+                          //                 .grey), // Replace with your actual color
+                          //       ),
+                          //       child: Row(
+                          //         mainAxisAlignment: MainAxisAlignment.center,
+                          //         children: [
+                          //           Icon(
+                          //             Icons.calendar_month_outlined,
+                          //             size: 24,
+                          //           ),
+                          //           SizedBox(width: 5),
+                          //           Text(
+                          //             homeProvider.formattedSelectedMonth,
+                          //             style: TextStyle(
+                          //               fontSize: 15,
+                          //             ),
+                          //             overflow: TextOverflow.ellipsis,
+                          //           ),
+                          //         ],
+                          //       ),
+                          //     ),
+                          //   ),
+                          // ),
                         ],
                       ),
                     ),
@@ -401,16 +399,13 @@ class _AgentOverviewStaticSectionState
 
               final headings = [
                 "SL.No",
-                "Photo",
                 "Name",
-                "      ",
                 "Employee Id",
                 "Username",
-                "Password",
+                "Customer Care Type",
                 "Mobile Number",
                 "Whatsapp Number",
                 "Emirates Id",
-                "Location",
                 "Ticket Holded",
                 "Resolved",
                 "Pending",
@@ -428,16 +423,19 @@ class _AgentOverviewStaticSectionState
                 final staff = entry.value;
                 return [
                   "${index + 1}",
-                  "Profile",
                   staff.name,
-                  staff.supportType,
                   staff.employeeId,
                   staff.username,
-                  staff.password.isNotEmpty ? "****" : "",
+                  staff.customerCareType == "telephone"
+                      ? "Telephone"
+                      : staff.customerCareType == "wati"
+                          ? "Wati"
+                          : staff.customerCareType == "both"
+                              ? "Both"
+                              : "N/A",
                   staff.mobileNumber,
                   staff.whatsappNumber,
                   staff.emiratesId,
-                  staff.location,
                   "${staff.ticketHandled}",
                   "${staff.resolved}",
                   "${staff.pending}",
@@ -475,7 +473,7 @@ class _AgentOverviewStaticSectionState
                       ),
                       columnWidths: {
                         for (int i = 0; i < headings.length; i++)
-                          i: const FixedColumnWidth(150),
+                          i: const FixedColumnWidth(170),
                       },
                       children: [
                         _buildTableRow(context, headings, isHeading: true),
@@ -506,29 +504,11 @@ TableRow _buildTableRow(
     decoration: BoxDecoration(
       color: isHeading ? blueDDF3 : (isOddRow ? whiteF4F4 : whiteFFFF),
     ),
-    children: cells.map((cell) {
+    children: cells.asMap().entries.map((entry) {
+      final cellIndex = entry.key;
+      final cell = entry.value;
       Widget content;
-      cell == 'Profile'
-          ? content = Container(
-              height: 40,
-              width: 40,
-              decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.grey[200],
-                  image: staffImageBytes != null
-                      ? DecorationImage(
-                          image: MemoryImage(staffImageBytes),
-                          fit: BoxFit.cover,
-                        )
-                      : null),
-              child: staffImageBytes == null
-                  ? Image.asset(
-                      'assets/images/image 36.png',
-                      fit: BoxFit.cover,
-                    )
-                  : null,
-            )
-          : cell == "Active"
+           cell == "Active"
               ? content = Container(
                   alignment: Alignment.center,
                   padding:
@@ -600,44 +580,6 @@ TableRow _buildTableRow(
                                 ),
                               ),
                             )
-                          : cell == "Call"
-                              ? content = Container(
-                                  alignment: Alignment.center,
-                                  child: Row(
-                                    children: [
-                                      Image.asset(
-                                        "assets/icons/phonelogo.png",
-                                        scale: 2.5,
-                                      ),
-                                    ],
-                                  ))
-                              : cell == "Whatsapp"
-                                  ? content = Container(
-                                      alignment: Alignment.center,
-                                      child: Row(
-                                        children: [
-                                          Image.asset(
-                                            "assets/icons/Whatsapplogo.png",
-                                            scale: 2.5,
-                                          ),
-                                        ],
-                                      ))
-                                  : cell == "Call or Whatsapp"
-                                      ? content = Container(
-                                          alignment: Alignment.center,
-                                          child: Row(
-                                            children: [
-                                              Image.asset(
-                                                "assets/icons/phonelogo.png",
-                                                scale: 2.5,
-                                              ),
-                                              sizedBoxWT3,
-                                              Image.asset(
-                                                "assets/icons/Whatsapplogo.png",
-                                                scale: 2.5,
-                                              )
-                                            ],
-                                          ))
                                       : cell == "Edit Profile Data"
                                           ? content = InkWell(
                                               onTap: () {
@@ -720,18 +662,32 @@ TableRow _buildTableRow(
                                                       .symmetric(
                                                       vertical: 6,
                                                       horizontal: 12),
-                                                  child: Text(
-                                                    cell,
-                                                    textAlign: TextAlign.center,
-                                                    softWrap: false,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: GoogleFonts.poppins(
-                                                      fontWeight: wt500,
-                                                      fontSize: font12,
-                                                      color: black1111,
-                                                    ),
-                                                  ),
+                                                  child: (!isHeading && (cellIndex == 1 || cellIndex == 3))
+                                                      ? SingleChildScrollView(
+                                                          scrollDirection: Axis.horizontal,
+                                                          child: Text(
+                                                            cell,
+                                                            textAlign: TextAlign.center,
+                                                            softWrap: false,
+                                                            style: GoogleFonts.poppins(
+                                                              fontWeight: wt500,
+                                                              fontSize: font12,
+                                                              color: black1111,
+                                                            ),
+                                                          ),
+                                                        )
+                                                      : Text(
+                                                          cell,
+                                                          textAlign: TextAlign.center,
+                                                          softWrap: false,
+                                                          overflow:
+                                                              TextOverflow.ellipsis,
+                                                          style: GoogleFonts.poppins(
+                                                            fontWeight: wt500,
+                                                            fontSize: font12,
+                                                            color: black1111,
+                                                          ),
+                                                        ),
                                                 );
 
       return Padding(

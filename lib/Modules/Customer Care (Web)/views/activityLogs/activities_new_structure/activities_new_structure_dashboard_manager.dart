@@ -99,6 +99,9 @@ class _ActivitiesNewStructureDashboardManagerState
         dbType = "EXISTING CUSTOMER";
       }
 
+      // Reset date filter to today when opening from home screen
+      carePro.setActivityAllDateClear();
+
       carePro.fetchInitalActivities(dbType);
       carePro.fetchAllActivitiesCount();
     });
@@ -1389,7 +1392,8 @@ class TopHeaderManager extends StatelessWidget {
                     onPressed: () {
                       carePro.clearActivityController();
 
-                      carePro.resetAndFetchActivities(carePro.selectedCategory);
+                      carePro.resetAndFetchActivities(carePro.selectedCategory,
+                          resetDate: true);
                     },
                     child: Container(
                       width: 50,

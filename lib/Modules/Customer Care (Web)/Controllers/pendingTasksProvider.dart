@@ -5005,14 +5005,14 @@ finish(context);
       },
     );
   }
-  Future<void> resetAndFetchPendingTaskProvider(String callType, BuildContext context)async {
-    resetPendingFilters(context);
+  Future<void> resetAndFetchPendingTaskProvider(String callType, BuildContext context, {bool resetDate = false}) async {
+    resetPendingFilters(context, resetDate: resetDate);
     _generateDateRangesForCurrentMonth();
    await fetchInitalPendingTasks(callType,context);
   }
 
 
-  void  resetPendingFilters(BuildContext context ) {
+  void  resetPendingFilters(BuildContext context, {bool resetDate = true}) {
     CustomerCareWebMainProvider pro =
     Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     print("======= RESETTING FILTERS =======");
@@ -5020,10 +5020,12 @@ finish(context);
     pro.selectedComplaintType.value = null;
     pro.setStatusFilter(null);
     // Reset date filters
-    fromDate = null;
-    toDate = null;
-    selectedWeek = "Select Week";
-    selectedMonth = "Select Month";
+    if (resetDate) {
+      fromDate = null;
+      toDate = null;
+      selectedWeek = "Select Week";
+      selectedMonth = "Select Month";
+    }
     isPendingTskFilterActive = false;
     
     // Reset additional filters

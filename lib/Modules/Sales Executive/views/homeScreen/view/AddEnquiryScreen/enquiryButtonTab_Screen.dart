@@ -93,10 +93,12 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
         provider.filteredLocationList.clear();
         provider.buildingsList.clear();
         provider.filteredBuildingsList.clear();
+        provider.hasFetchedLocations = false;
+        provider.hasFetchedBuildings = false;
         provider.fetchSalesExecutiveRoutes(widget.regionId,
             regionName: widget.region,
             userJobRole: widget.userJobRole);
-      } else if (cleanRole == 'sales executive') {
+      } else if (cleanRole == 'sales executive' || cleanRole == 'salesman') {
         if (provider.selectedRoute.isNotEmpty) {
           provider.fetchLocation(provider.selectedRoute, widget.region);
           provider.fetchBuildings(widget.region, provider.selectedRoute, '', fromLoc: true);

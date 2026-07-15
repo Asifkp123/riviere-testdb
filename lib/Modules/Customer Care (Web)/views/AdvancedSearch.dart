@@ -1622,17 +1622,24 @@ Widget buildDeliveryDayDropdown(
                 child: Consumer<CustomerCareWebMainProvider>(
                   builder: (context, provider, child) {
                     // Ensure selectedDay is valid; if not, reset to null
-                    if (provider.selectedDeliveryDays.isNotEmpty &&
-                        !defaultDays
-                            .contains(provider.selectedDeliveryDays.first)) {
-                      provider.selectedDeliveryDays.clear(); // Reset to empty
-                    }
+                    // if (provider.selectedDeliveryDays.isNotEmpty &&
+                    //     !defaultDays
+                    //         .contains(provider.selectedDeliveryDays.first)) {
+                    //   provider.selectedDeliveryDays.clear(); // Reset to empty
+                    // }
+
+
+                    // Only use days that are in the valid list
+                    final currentValue =
+                        provider.selectedDeliveryDays.isNotEmpty &&
+                                defaultDays
+                                    .contains(provider.selectedDeliveryDays.first)
+                            ? provider.selectedDeliveryDays.first
+                            : null;
 
                     return DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
-                        value: provider.selectedDeliveryDays.isNotEmpty
-                            ? provider.selectedDeliveryDays.first
-                            : null,
+                        value: currentValue,
                         isExpanded: true,
                         hint: Text(
                           'Select Delivery Day',
@@ -1660,10 +1667,13 @@ Widget buildDeliveryDayDropdown(
                         }).toList(),
                         onChanged: (String? newValue) {
                           if (newValue != null) {
-                            provider.selectedDeliveryDays.clear();
-                            provider.selectedDeliveryDays.add(newValue);
-                            serviceDayController.text =
-                                newValue; // Update the controller
+                            // provider.selectedDeliveryDays.clear();
+                            // provider.selectedDeliveryDays.add(newValue);
+
+
+                            // Use addAllDeliveryDays to replace selection
+                            provider.addAllDeliveryDays([newValue]);
+                            serviceDayController.text = newValue;
                           }
                         },
                       ),
@@ -1699,7 +1709,7 @@ Widget buildDeliveryDayDropdown(
                     final provider = Provider.of<CustomerCareWebMainProvider>(
                         context,
                         listen: false);
-                    provider.selectedDeliveryDays.clear(); // Clear the list
+                    provider.clearAllDeliveryDays(); // Clear and notify listeners
                     serviceDayController.clear(); // Clear the controller text
                   },
                 ),

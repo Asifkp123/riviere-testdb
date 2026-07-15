@@ -454,7 +454,9 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                       ),
                                       onPressed: () {
                                         try {
-                                          carePro.resetAndFetchPendingTaskProvider( carePro.selectedCallTypeNotifier.value!,context);
+                                          carePro.resetAndFetchPendingTaskProvider(
+                                              carePro.selectedCallTypeNotifier.value!, context,
+                                              resetDate: true);
                                         } catch (e, stack) {
                                           print('Error in resetPendingFilters: $e\n$stack');
                                         }

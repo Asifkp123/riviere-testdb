@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Providers/MainProvider.dart';
+import '../../../SalesManager/modalClass/MissingAndExcessModel.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -32,6 +34,10 @@ class ProductWiseSalesReport extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    final smMainProInstance = Provider.of<SalesManagerMainProvider>(context, listen: false);
+    if (smMainProInstance.salesManagerRoutes.length <= 1) {
+      Future.microtask(() => smMainProInstance.fetchSalesManagerRoutes(regionId));
+    }
     return Consumer<DashboardScreenProviderForBM>(
         builder: (context, valuePr, child) {
       return Scaffold(
@@ -52,166 +58,239 @@ class ProductWiseSalesReport extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Row(
-                    children: [
-                      Consumer<SalesManagerMainProvider>(
-                          builder: (context44, smMainPro, child) {
-                        return Expanded(
-                          flex: 1,
-                          child: InkWell(
-                            onTap: () {
-                              selectDateDialogue(
-                                context: context,
-                                lastDate: DateTime.now(),
-                                firstDate: DateTime(2015),
-                                initialDate: DateTime.now(),
-                                iconColor: blue3F9D,
-                                onDateSelected: (DateTime selectedDate) async {
-                                  DateTime firstDate = DateTime(
-                                      selectedDate.year,
-                                      selectedDate.month,
-                                      selectedDate.day);
-                                  DateTime endDate = DateTime(
-                                      selectedDate.year,
-                                      selectedDate.month,
-                                      selectedDate.day,
-                                      23,
-                                      59,
-                                      59,
-                                      999);
-                                  smMainPro
-                                      .setSalesReportFromDate(selectedDate);
-                                  from == "route"
-                                      ? smMainPro
-                                          .fetchProductSalesReportForBMRoute(
-                                              regionId: regionId,
-                                              startDate: firstDate,
-                                              endDate: endDate,
-                                              regionName: regionName,
-                                              routeNumber: routeNumber)
-                                      : smMainPro.fetchProductSalesReportForSm(
-                                          regionId: regionId,
-                                          startDate: firstDate,
-                                          endDate: endDate,
-                                          regionName: regionName);
-                                },
+                  child: Consumer<SalesManagerMainProvider>(
+                    builder: (context44, smMainPro, child) {
+                      return InkWell(
+                        onTap: () => _showProductSalesDateRangePickerDialog(
+                          context: context,
+                          smMainPro: smMainPro,
+                          onRangeSelected: (firstDate, endDate) {
+                            if (from == "route") {
+                              smMainPro.fetchProductSalesReportForBMRoute(
+                                regionId: regionId,
+                                startDate: firstDate,
+                                endDate: endDate,
+                                regionName: regionName,
+                                routeNumber: routeNumber,
                               );
-                            },
-                            child: Container(
-                              height: height / 17.5,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 15),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                color: whiteFFFF,
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                            } else {
+                              final selectedRouteName = smMainPro.selectedRoute;
+                              if (selectedRouteName.isNotEmpty && selectedRouteName != "All") {
+                                smMainPro.fetchProductSalesReportForBMRoute(
+                                  regionId: regionId,
+                                  startDate: firstDate,
+                                  endDate: endDate,
+                                  regionName: regionName,
+                                  routeNumber: selectedRouteName,
+                                );
+                              } else {
+                                smMainPro.fetchProductSalesReportForSm(
+                                  regionId: regionId,
+                                  startDate: firstDate,
+                                  endDate: endDate,
+                                  regionName: regionName,
+                                );
+                              }
+                            }
+                          },
+                        ),
+                        child: Container(
+                          height: height / 17.5,
+                          padding: const EdgeInsets.symmetric(horizontal: 15),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: whiteFFFF,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
                                 children: [
-                                  Text_Widget(
-                                      text: smMainPro
-                                              .salesReportFromDate.isNotEmpty
-                                          ? smMainPro.salesReportFromDate
-                                          : "From Date",
-                                      fontSize: font13),
-                                  const SizedBox(
-                                    width: 7,
-                                  ),
                                   const Icon(
                                     Icons.calendar_month_outlined,
                                     color: violet3F9D,
-                                  )
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                      sizedBoxWT15,
-                      Consumer<SalesManagerMainProvider>(
-                          builder: (context44, smMainPro, child) {
-                        return Expanded(
-                          flex: 1,
-                          child: InkWell(
-                            onTap: () {
-                              selectDateDialogue(
-                                context: context,
-                                lastDate: DateTime.now(),
-                                firstDate: DateTime(2015),
-                                initialDate: DateTime.now(),
-                                iconColor: blue3F9D,
-                                onDateSelected: (DateTime selectedDate) async {
-                                  if (smMainPro.salesReportFromDateTime !=
-                                      null) {
-                                    if (!selectedDate.isBefore(
-                                        smMainPro.salesReportFromDateTime!)) {
-                                      DateTime endDate = DateTime(
-                                          selectedDate.year,
-                                          selectedDate.month,
-                                          selectedDate.day,
-                                          23,
-                                          59,
-                                          59,
-                                          999);
-                                      smMainPro
-                                          .setSalesReportToDate(selectedDate);
-                                      smMainPro.fetchProductSalesReportForSm(
-                                          regionId: regionId,
-                                          startDate: smMainPro
-                                              .salesReportFromDateTime!,
-                                          endDate: endDate,
-                                          regionName: regionName);
-                                    } else {
-                                      showSnackbar(context,
-                                          "Please select a To Date that is after the From Date");
-                                    }
-                                  } else {
-                                    showSnackbar(
-                                        context, "Please select from Date");
-                                  }
-                                },
-                              );
-                            },
-                            child: Container(
-                              height: height / 17.5,
-                              // width: width/2.2,/
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 15),
-                              // margin: const EdgeInsets.symmetric(horizontal: 15),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                color: whiteFFFF,
-                              ),
-
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                      text:
-                                          smMainPro.salesReportToDate.isNotEmpty
-                                              ? smMainPro.salesReportToDate
-                                              : "To Date",
-                                      fontSize: font13),
-                                  const SizedBox(
-                                    width: 7,
                                   ),
-                                  const Icon(
-                                    Icons.calendar_month_outlined,
-                                    color: violet3F9D,
-                                  )
+                                  const SizedBox(width: 8),
+                                  Text_Widget(
+                                    text: (smMainPro.salesReportFromDate.isNotEmpty &&
+                                            smMainPro.salesReportToDate.isNotEmpty)
+                                        ? "${smMainPro.salesReportFromDate} - ${smMainPro.salesReportToDate}"
+                                        : "Select Date Range",
+                                    fontSize: font13,
+                                  ),
                                 ],
                               ),
-                            ),
+                              const Icon(
+                                Icons.keyboard_arrow_down,
+                                color: grey5454,
+                              ),
+                            ],
                           ),
-                        );
-                      }),
-                    ],
+                        ),
+                      );
+                    },
                   ),
                 ),
+                if (from != "route") ...[
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Consumer<SalesManagerMainProvider>(
+                      builder: (context, smPro, child) {
+                        return Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: whiteFFFF,
+                          ),
+                          child: Autocomplete<RoutesForSalesManagerModel>(
+                            optionsBuilder:
+                                (TextEditingValue textEditingValue) async {
+                              final pattern = textEditingValue.text;
+                              return smPro.salesManagerRoutes
+                                  .where((route) => route.routeName
+                                      .toLowerCase()
+                                      .contains(pattern.toLowerCase()))
+                                  .toList();
+                            },
+                            displayStringForOption:
+                                (RoutesForSalesManagerModel option) =>
+                                    option.routeName,
+                            fieldViewBuilder: (context, controller,
+                                focusNode, onFieldSubmitted) {
+                              if (controller.text != smPro.selectedRoute) {
+                                controller.text =
+                                    smPro.selectedRoute.isNotEmpty
+                                        ? smPro.selectedRoute
+                                        : '';
+                              }
+                              return TextField(
+                                controller: controller,
+                                focusNode: focusNode,
+                                style: GoogleFonts.poppins(
+                                  fontSize: 14,
+                                  color: Colors.black,
+                                ),
+                                onTap: () {
+                                  if (controller.text == smPro.selectedRoute) {
+                                    controller.clear();
+                                    smPro.notifyListeners();
+                                  }
+                                },
+                                decoration: InputDecoration(
+                                  hintText: "Filter by Route",
+                                  hintStyle: GoogleFonts.poppins(
+                                    height: 1.4,
+                                    fontSize: 14,
+                                    color: Colors.black,
+                                  ),
+                                  border: InputBorder.none,
+                                  contentPadding:
+                                      const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 10),
+                                  suffixIcon: const Icon(
+                                      Icons.keyboard_arrow_down),
+                                ),
+                                onSubmitted: (value) => onFieldSubmitted(),
+                              );
+                            },
+                            optionsViewBuilder:
+                                (context, onSelected, options) {
+                              return Align(
+                                alignment: Alignment.topLeft,
+                                child: Material(
+                                  elevation: 1.0,
+                                  borderRadius: BorderRadius.circular(14),
+                                  child: Container(
+                                    constraints: const BoxConstraints(
+                                        maxHeight: 200, maxWidth: 220),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(14),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black
+                                              .withOpacity(0.1),
+                                          spreadRadius: 1,
+                                          blurRadius: 4,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    child: options.isEmpty
+                                        ? const Padding(
+                                            padding: EdgeInsets.all(8.0),
+                                            child: Text(
+                                              'No routes found',
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                fontFamily: "Poppins",
+                                                color: Colors.black,
+                                              ),
+                                            ),
+                                          )
+                                        : ListView.builder(
+                                            shrinkWrap: true,
+                                            itemCount: options.length,
+                                            itemBuilder: (context, index) {
+                                              final RoutesForSalesManagerModel
+                                                  suggestion =
+                                                  options.elementAt(index);
+                                              return ListTile(
+                                                title: Text(
+                                                  suggestion.routeName,
+                                                  style: const TextStyle(
+                                                    fontSize: 14,
+                                                    fontFamily: "Poppins",
+                                                    color: Colors.black,
+                                                  ),
+                                                ),
+                                                onTap: () =>
+                                                    onSelected(suggestion),
+                                              );
+                                            },
+                                          ),
+                                  ),
+                                ),
+                              );
+                            },
+                            onSelected:
+                                (RoutesForSalesManagerModel suggestion) {
+                              smPro.selectRouteNumber(suggestion.routeName, displayName: suggestion.routeName, type: "route");
+                              FocusScope.of(context).unfocus();
+                              if (smPro.salesReportFromDateTime != null &&
+                                  smPro.salesReportToDateTime != null) {
+                                if (suggestion.routeName == "All") {
+                                  smPro.fetchProductSalesReportForSm(
+                                    regionId: regionId,
+                                    regionName: regionName,
+                                    startDate: smPro.salesReportFromDateTime!,
+                                    endDate: smPro.salesReportToDateTime!,
+                                  );
+                                } else {
+                                  smPro.fetchProductSalesReportForSm(
+                                    regionId: regionId,
+                                    regionName: regionName,
+                                    startDate: smPro.salesReportFromDateTime!,
+                                    endDate: smPro.salesReportToDateTime!,
+                                    routeNumber: suggestion.routeName,
+                                  );
+                                  // smPro.fetchProductSalesReportForBMRoute(
+                                  //   regionId: regionId,
+                                  //   regionName: regionName,
+                                  //   startDate: smPro.salesReportFromDateTime!,
+                                  //   endDate: smPro.salesReportToDateTime!,
+                                  //   routeNumber: suggestion.routeName,
+                                  // );
+                                }
+                              }
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
                 const SizedBox(
                   height: 24,
                 ),
@@ -440,6 +519,10 @@ class ProductWiseSalesReportGM extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    final smMainProInstance = Provider.of<SalesManagerMainProvider>(context, listen: false);
+    if (smMainProInstance.salesManagerRoutes.length <= 1) {
+      Future.microtask(() => smMainProInstance.fetchSalesManagerRoutes(regionId));
+    }
     return Consumer<DashboardScreenProviderForBM>(
         builder: (context, valuePr, child) {
       return Scaffold(
@@ -460,166 +543,232 @@ class ProductWiseSalesReportGM extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Row(
-                    children: [
-                      Consumer<SalesManagerMainProvider>(
-                          builder: (context44, smMainPro, child) {
-                        return Expanded(
-                          flex: 1,
-                          child: InkWell(
-                            onTap: () {
-                              selectDateDialogue(
-                                context: context,
-                                lastDate: DateTime.now(),
-                                firstDate: DateTime(2015),
-                                initialDate: DateTime.now(),
-                                iconColor: blue3F9D,
-                                onDateSelected: (DateTime selectedDate) async {
-                                  DateTime firstDate = DateTime(
-                                      selectedDate.year,
-                                      selectedDate.month,
-                                      selectedDate.day);
-                                  DateTime endDate = DateTime(
-                                      selectedDate.year,
-                                      selectedDate.month,
-                                      selectedDate.day,
-                                      23,
-                                      59,
-                                      59,
-                                      999);
-                                  smMainPro
-                                      .setSalesReportFromDate(selectedDate);
-                                  from == "route"
-                                      ? smMainPro
-                                          .fetchProductSalesReportForBMRoute(
-                                              regionId: regionId,
-                                              startDate: firstDate,
-                                              endDate: endDate,
-                                              regionName: regionName,
-                                              routeNumber: routeNumber)
-                                      : smMainPro.fetchProductSalesReportForSm(
-                                          regionId: regionId,
-                                          startDate: firstDate,
-                                          endDate: endDate,
-                                          regionName: regionName);
-                                },
+                  child: Consumer<SalesManagerMainProvider>(
+                    builder: (context44, smMainPro, child) {
+                      return InkWell(
+                        onTap: () => _showProductSalesDateRangePickerDialog(
+                          context: context,
+                          smMainPro: smMainPro,
+                          onRangeSelected: (firstDate, endDate) {
+                            if (from == "route") {
+                              smMainPro.fetchProductSalesReportForBMRoute(
+                                regionId: regionId,
+                                startDate: firstDate,
+                                endDate: endDate,
+                                regionName: regionName,
+                                routeNumber: routeNumber,
                               );
-                            },
-                            child: Container(
-                              height: height / 17.5,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 15),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                color: whiteFFFF,
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                            } else {
+                              final selectedRouteName = smMainPro.selectedRoute;
+                              if (selectedRouteName.isNotEmpty && selectedRouteName != "All") {
+                                smMainPro.fetchProductSalesReportForBMRoute(
+                                  regionId: regionId,
+                                  startDate: firstDate,
+                                  endDate: endDate,
+                                  regionName: regionName,
+                                  routeNumber: selectedRouteName,
+                                );
+                              } else {
+                                smMainPro.fetchProductSalesReportForSm(
+                                  regionId: regionId,
+                                  startDate: firstDate,
+                                  endDate: endDate,
+                                  regionName: regionName,
+                                );
+                              }
+                            }
+                          },
+                        ),
+                        child: Container(
+                          height: height / 17.5,
+                          padding: const EdgeInsets.symmetric(horizontal: 15),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: whiteFFFF,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
                                 children: [
-                                  Text_Widget(
-                                      text: smMainPro
-                                              .salesReportFromDate.isNotEmpty
-                                          ? smMainPro.salesReportFromDate
-                                          : "From Date",
-                                      fontSize: font13),
-                                  const SizedBox(
-                                    width: 7,
-                                  ),
                                   const Icon(
                                     Icons.calendar_month_outlined,
                                     color: violet3F9D,
-                                  )
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                      sizedBoxWT15,
-                      Consumer<SalesManagerMainProvider>(
-                          builder: (context44, smMainPro, child) {
-                        return Expanded(
-                          flex: 1,
-                          child: InkWell(
-                            onTap: () {
-                              selectDateDialogue(
-                                context: context,
-                                lastDate: DateTime.now(),
-                                firstDate: DateTime(2015),
-                                initialDate: DateTime.now(),
-                                iconColor: blue3F9D,
-                                onDateSelected: (DateTime selectedDate) async {
-                                  if (smMainPro.salesReportFromDateTime !=
-                                      null) {
-                                    if (!selectedDate.isBefore(
-                                        smMainPro.salesReportFromDateTime!)) {
-                                      DateTime endDate = DateTime(
-                                          selectedDate.year,
-                                          selectedDate.month,
-                                          selectedDate.day,
-                                          23,
-                                          59,
-                                          59,
-                                          999);
-                                      smMainPro
-                                          .setSalesReportToDate(selectedDate);
-                                      smMainPro.fetchProductSalesReportForSm(
-                                          regionId: regionId,
-                                          startDate: smMainPro
-                                              .salesReportFromDateTime!,
-                                          endDate: endDate,
-                                          regionName: regionName);
-                                    } else {
-                                      showSnackbar(context,
-                                          "Please select a To Date that is after the From Date");
-                                    }
-                                  } else {
-                                    showSnackbar(
-                                        context, "Please select from Date");
-                                  }
-                                },
-                              );
-                            },
-                            child: Container(
-                              height: height / 17.5,
-                              // width: width/2.2,/
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 15),
-                              // margin: const EdgeInsets.symmetric(horizontal: 15),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                color: whiteFFFF,
-                              ),
-
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                      text:
-                                          smMainPro.salesReportToDate.isNotEmpty
-                                              ? smMainPro.salesReportToDate
-                                              : "To Date",
-                                      fontSize: font13),
-                                  const SizedBox(
-                                    width: 7,
                                   ),
-                                  const Icon(
-                                    Icons.calendar_month_outlined,
-                                    color: violet3F9D,
-                                  )
+                                  const SizedBox(width: 8),
+                                  Text_Widget(
+                                    text: (smMainPro.salesReportFromDate.isNotEmpty &&
+                                            smMainPro.salesReportToDate.isNotEmpty)
+                                        ? "${smMainPro.salesReportFromDate} - ${smMainPro.salesReportToDate}"
+                                        : "Select Date Range",
+                                    fontSize: font13,
+                                  ),
                                 ],
                               ),
-                            ),
+                              const Icon(
+                                Icons.keyboard_arrow_down,
+                                color: grey5454,
+                              ),
+                            ],
                           ),
-                        );
-                      }),
-                    ],
+                        ),
+                      );
+                    },
                   ),
                 ),
+                if (from != "route") ...[
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Consumer<SalesManagerMainProvider>(
+                      builder: (context, smPro, child) {
+                        return Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: whiteFFFF,
+                          ),
+                          child: Autocomplete<RoutesForSalesManagerModel>(
+                            optionsBuilder:
+                                (TextEditingValue textEditingValue) async {
+                              final pattern = textEditingValue.text;
+                              return smPro.salesManagerRoutes
+                                  .where((route) => route.routeName
+                                      .toLowerCase()
+                                      .contains(pattern.toLowerCase()))
+                                  .toList();
+                            },
+                            displayStringForOption:
+                                (RoutesForSalesManagerModel option) =>
+                                    option.routeName,
+                            fieldViewBuilder: (context, controller,
+                                focusNode, onFieldSubmitted) {
+                              if (controller.text != smPro.selectedRoute) {
+                                controller.text =
+                                    smPro.selectedRoute.isNotEmpty
+                                        ? smPro.selectedRoute
+                                        : '';
+                              }
+                              return TextField(
+                                controller: controller,
+                                focusNode: focusNode,
+                                style: GoogleFonts.poppins(
+                                  fontSize: 14,
+                                  color: Colors.black,
+                                ),
+                                onTap: () {
+                                  if (controller.text == smPro.selectedRoute) {
+                                    controller.clear();
+                                    smPro.notifyListeners();
+                                  }
+                                },
+                                decoration: InputDecoration(
+                                  hintText: "Filter by Route",
+                                  hintStyle: GoogleFonts.poppins(
+                                    height: 1.4,
+                                    fontSize: 14,
+                                    color: Colors.black,
+                                  ),
+                                  border: InputBorder.none,
+                                  contentPadding:
+                                      const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 10),
+                                  suffixIcon: const Icon(
+                                      Icons.keyboard_arrow_down),
+                                ),
+                                onSubmitted: (value) => onFieldSubmitted(),
+                              );
+                            },
+                            optionsViewBuilder:
+                                (context, onSelected, options) {
+                              return Align(
+                                alignment: Alignment.topLeft,
+                                child: Material(
+                                  elevation: 1.0,
+                                  borderRadius: BorderRadius.circular(14),
+                                  child: Container(
+                                    constraints: const BoxConstraints(
+                                        maxHeight: 200, maxWidth: 220),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(14),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black
+                                              .withOpacity(0.1),
+                                          spreadRadius: 1,
+                                          blurRadius: 4,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    child: options.isEmpty
+                                        ? const Padding(
+                                            padding: EdgeInsets.all(8.0),
+                                            child: Text(
+                                              'No routes found',
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                fontFamily: "Poppins",
+                                                color: Colors.black,
+                                              ),
+                                            ),
+                                          )
+                                        : ListView.builder(
+                                            shrinkWrap: true,
+                                            itemCount: options.length,
+                                            itemBuilder: (context, index) {
+                                              final RoutesForSalesManagerModel
+                                                  suggestion =
+                                                  options.elementAt(index);
+                                              return ListTile(
+                                                title: Text(
+                                                  suggestion.routeName,
+                                                  style: const TextStyle(
+                                                    fontSize: 14,
+                                                    fontFamily: "Poppins",
+                                                    color: Colors.black,
+                                                  ),
+                                                ),
+                                                onTap: () =>
+                                                    onSelected(suggestion),
+                                              );
+                                            },
+                                          ),
+                                  ),
+                                ),
+                              );
+                            },
+                            onSelected:
+                                (RoutesForSalesManagerModel suggestion) {
+                              smPro.selectRouteNumber(suggestion.routeName, displayName: suggestion.routeName, type: "route");
+                              FocusScope.of(context).unfocus();
+                              if (smPro.salesReportFromDateTime != null &&
+                                  smPro.salesReportToDateTime != null) {
+                                if (suggestion.routeName == "All") {
+                                  smPro.fetchProductSalesReportForSm(
+                                    regionId: regionId,
+                                    regionName: regionName,
+                                    startDate: smPro.salesReportFromDateTime!,
+                                    endDate: smPro.salesReportToDateTime!,
+                                  );
+                                } else {
+                                  smPro.fetchProductSalesReportForBMRoute(
+                                    regionId: regionId,
+                                    regionName: regionName,
+                                    startDate: smPro.salesReportFromDateTime!,
+                                    endDate: smPro.salesReportToDateTime!,
+                                    routeNumber: suggestion.routeName,
+                                  );
+                                }
+                              }
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
                 const SizedBox(
                   height: 24,
                 ),
@@ -927,155 +1076,55 @@ class ProductWiseSalesReportGMHome extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Row(
-                    children: [
-                      Consumer<SalesManagerMainProvider>(
-                          builder: (context44, smMainPro, child) {
-                        return Expanded(
-                          flex: 1,
-                          child: InkWell(
-                            onTap: () {
-                              selectDateDialogue(
-                                context: context,
-                                lastDate: DateTime.now(),
-                                firstDate: DateTime(2015),
-                                initialDate: DateTime.now(),
-                                iconColor: blue3F9D,
-                                onDateSelected: (DateTime selectedDate) async {
-                                  DateTime firstDate = DateTime(
-                                      selectedDate.year,
-                                      selectedDate.month,
-                                      selectedDate.day);
-                                  DateTime endDate = DateTime(
-                                      selectedDate.year,
-                                      selectedDate.month,
-                                      selectedDate.day,
-                                      23,
-                                      59,
-                                      59,
-                                      999);
-                                  smMainPro
-                                      .setSalesReportFromDate(selectedDate);
-                                  smMainPro.fetchProductSalesReportForGMhome(
-                                    startDate: firstDate,
-                                    endDate: endDate,
-                                  );
-                                },
-                              );
-                            },
-                            child: Container(
-                              height: height / 17.5,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 15),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                color: whiteFFFF,
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                  child: Consumer<SalesManagerMainProvider>(
+                    builder: (context44, smMainPro, child) {
+                      return InkWell(
+                        onTap: () => _showProductSalesDateRangePickerDialog(
+                          context: context,
+                          smMainPro: smMainPro,
+                          onRangeSelected: (firstDate, endDate) {
+                            smMainPro.fetchProductSalesReportForGMhome(
+                              startDate: firstDate,
+                              endDate: endDate,
+                            );
+                          },
+                        ),
+                        child: Container(
+                          height: height / 17.5,
+                          padding: const EdgeInsets.symmetric(horizontal: 15),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: whiteFFFF,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
                                 children: [
-                                  Text_Widget(
-                                      text: smMainPro
-                                              .salesReportFromDate.isNotEmpty
-                                          ? smMainPro.salesReportFromDate
-                                          : "From Date",
-                                      fontSize: font13),
-                                  const SizedBox(
-                                    width: 7,
-                                  ),
                                   const Icon(
                                     Icons.calendar_month_outlined,
                                     color: violet3F9D,
-                                  )
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                      sizedBoxWT15,
-                      Consumer<SalesManagerMainProvider>(
-                          builder: (context44, smMainPro, child) {
-                        return Expanded(
-                          flex: 1,
-                          child: InkWell(
-                            onTap: () {
-                              selectDateDialogue(
-                                context: context,
-                                lastDate: DateTime.now(),
-                                firstDate: DateTime(2015),
-                                initialDate: DateTime.now(),
-                                iconColor: blue3F9D,
-                                onDateSelected: (DateTime selectedDate) async {
-                                  if (smMainPro.salesReportFromDateTime !=
-                                      null) {
-                                    if (!selectedDate.isBefore(
-                                        smMainPro.salesReportFromDateTime!)) {
-                                      DateTime endDate = DateTime(
-                                          selectedDate.year,
-                                          selectedDate.month,
-                                          selectedDate.day,
-                                          23,
-                                          59,
-                                          59,
-                                          999);
-                                      smMainPro
-                                          .setSalesReportToDate(selectedDate);
-                                      smMainPro
-                                          .fetchProductSalesReportForGMhome(
-                                        startDate:
-                                            smMainPro.salesReportFromDateTime!,
-                                        endDate: endDate,
-                                      );
-                                    } else {
-                                      showSnackbar(context,
-                                          "Please select a To Date that is after the From Date");
-                                    }
-                                  } else {
-                                    showSnackbar(
-                                        context, "Please select from Date");
-                                  }
-                                },
-                              );
-                            },
-                            child: Container(
-                              height: height / 17.5,
-                              // width: width/2.2,/
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 15),
-                              // margin: const EdgeInsets.symmetric(horizontal: 15),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                color: whiteFFFF,
-                              ),
-
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                      text:
-                                          smMainPro.salesReportToDate.isNotEmpty
-                                              ? smMainPro.salesReportToDate
-                                              : "To Date",
-                                      fontSize: font13),
-                                  const SizedBox(
-                                    width: 7,
                                   ),
-                                  const Icon(
-                                    Icons.calendar_month_outlined,
-                                    color: violet3F9D,
-                                  )
+                                  const SizedBox(width: 8),
+                                  Text_Widget(
+                                    text: (smMainPro.salesReportFromDate.isNotEmpty &&
+                                            smMainPro.salesReportToDate.isNotEmpty)
+                                        ? "${smMainPro.salesReportFromDate} - ${smMainPro.salesReportToDate}"
+                                        : "Select Date Range",
+                                    fontSize: font13,
+                                  ),
                                 ],
                               ),
-                            ),
+                              const Icon(
+                                Icons.keyboard_arrow_down,
+                                color: grey5454,
+                              ),
+                            ],
                           ),
-                        );
-                      }),
-                    ],
+                        ),
+                      );
+                    },
                   ),
                 ),
                 const SizedBox(
@@ -1451,4 +1500,117 @@ class ProductStatusCardGmHome extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> _showProductSalesDateRangePickerDialog({
+  required BuildContext context,
+  required SalesManagerMainProvider smMainPro,
+  required void Function(DateTime start, DateTime end) onRangeSelected,
+}) async {
+  PickerDateRange? pickedRange;
+  await showDialog(
+    barrierDismissible: false,
+    context: context,
+    builder: (context) {
+      return StatefulBuilder(
+        builder: (context, setState) {
+          return AlertDialog(
+            title: const Text("Select Date Range"),
+            content: SizedBox(
+              width: 300,
+              height: 350,
+              child: SfDateRangePicker(
+                headerStyle: DateRangePickerHeaderStyle(
+                  textStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                monthCellStyle: DateRangePickerMonthCellStyle(
+                  blackoutDateTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  disabledDatesTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  leadingDatesTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  textStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  weekendTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  todayTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  trailingDatesTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  specialDatesTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                rangeSelectionColor: blue3F9D.withOpacity(0.1),
+                todayHighlightColor: blue3F9D,
+                selectionColor: blue3F9D,
+                startRangeSelectionColor: blue3F9D,
+                endRangeSelectionColor: blue3F9D,
+                rangeTextStyle: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w500,
+                ),
+                selectionMode: DateRangePickerSelectionMode.range,
+                initialSelectedRange: smMainPro.salesReportFromDateTime != null &&
+                        smMainPro.salesReportToDateTime != null
+                    ? PickerDateRange(
+                        smMainPro.salesReportFromDateTime!,
+                        smMainPro.salesReportToDateTime!,
+                      )
+                    : null,
+                minDate: DateTime(2020),
+                maxDate: DateTime.now(),
+                onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                  setState(() {
+                    pickedRange = args.value;
+                  });
+                },
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  "Cancel",
+                  style: GoogleFonts.poppins(color: blue3F9D),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: (pickedRange != null &&
+                        pickedRange!.startDate != null &&
+                        pickedRange!.endDate != null)
+                    ? () {
+                        DateTime start = pickedRange!.startDate!;
+                        DateTime end = pickedRange!.endDate!;
+                        
+                        smMainPro.setSalesReportFromDate(start);
+                        smMainPro.setSalesReportToDate(end);
+                        
+                        DateTime firstDate = DateTime(start.year, start.month, start.day, 0, 0, 0);
+                        DateTime endDate = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
+                        
+                        onRangeSelected(firstDate, endDate);
+                        Navigator.pop(context);
+                      }
+                    : null,
+                child: Text(
+                  "OK",
+                  style: GoogleFonts.poppins(color: blue3F9D),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
 }
