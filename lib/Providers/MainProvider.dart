@@ -2610,6 +2610,13 @@ class MainProvider with ChangeNotifier {
   }
 
   bool isLoadingService = false;
+  int serviceAgreementPageSize = 20;
+  int serviceAgreementCurrentPageIndex = 0;
+  int serviceAgreementTotalPages = 0;
+  int serviceAgreementDocCount = 0;
+  final Map<int, DocumentSnapshot> _serviceAgreementPageCursors = {};
+  String _lastServiceAgreementFilterSignature = '';
+  TextEditingController agreementSearchController = TextEditingController();
   bool hideTotalCountBox = true;
 
   void setHideTotalCount(bool value) {
@@ -3030,8 +3037,10 @@ class MainProvider with ChangeNotifier {
     String addedByRegionId,
     String agreementType,
     DateTime startDate,
-    DateTime endDate,
-  ) async {
+    DateTime endDate, {
+    int page = 0,
+    String? queryText,
+  }) async {
     currentRegionId = addedByRegionId;
     currentStartDate = startDate;
     currentEndDate = endDate;
@@ -3047,6 +3056,22 @@ class MainProvider with ChangeNotifier {
     print("startDate: $startDate");
     print("endDate: $endDate");
 
+    final startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+    final endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
+
+    final signature = [
+      addedByRegionId,
+      agreementType,
+      startDate.toIso8601String(),
+      endDate.toIso8601String(),
+      queryText ?? '',
+    ].join('|');
+
+    if (signature != _lastServiceAgreementFilterSignature) {
+      _serviceAgreementPageCursors.clear();
+      _lastServiceAgreementFilterSignature = signature;
+    }
+
     try {
       isLoadingService = true;
       notifyListeners();
@@ -3054,21 +3079,82 @@ class MainProvider with ChangeNotifier {
       serviceAgreementsBySalesManager.clear();
       filterserviceAgreementsBySalesManager.clear();
 
-      final startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
-      final endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
+      int startPage = 0;
+      DocumentSnapshot? startAfterDoc;
+      for (int p = page - 1; p >= 0; p--) {
+        if (_serviceAgreementPageCursors.containsKey(p)) {
+          startPage = p + 1;
+          startAfterDoc = _serviceAgreementPageCursors[p];
+          break;
+        }
+      }
 
-      final querySnapshot = await FirebaseFirestore.instance
+      List<QueryDocumentSnapshot> targetPageDocs = [];
+      bool ranOutOfData = false;
+
+      for (int p = startPage; p <= page; p++) {
+        Query query = FirebaseFirestore.instance
+            .collection('SERVICE_AGREEMENTS')
+            .where('REGION_ID', isEqualTo: addedByRegionId)
+            .where('AGREEMENT_TYPE', isEqualTo: agreementType);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          final searchStr = queryText.toLowerCase().trim();
+          query = query
+              .where('SEARCHABLE_FIELD', arrayContains: searchStr);
+        }
+
+        query = query
+            .where("ADDED_BY_DATE_MILLIS",
+                isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch)
+            .where("ADDED_BY_DATE_MILLIS",
+                isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch)
+            .orderBy("ADDED_BY_DATE_MILLIS", descending: true)
+            .limit(serviceAgreementPageSize);
+
+        if (startAfterDoc != null) {
+          query = query.startAfterDocument(startAfterDoc);
+        }
+
+        final snapshot = await query.get();
+
+        if (snapshot.docs.isEmpty) {
+          ranOutOfData = true;
+          break;
+        }
+
+        _serviceAgreementPageCursors[p] = snapshot.docs.last;
+        startAfterDoc = snapshot.docs.last;
+
+        if (p == page) {
+          targetPageDocs = snapshot.docs;
+        }
+      }
+
+      Query countQuery = FirebaseFirestore.instance
           .collection('SERVICE_AGREEMENTS')
           .where('REGION_ID', isEqualTo: addedByRegionId)
-          .where('AGREEMENT_TYPE', isEqualTo: agreementType)
+          .where('AGREEMENT_TYPE', isEqualTo: agreementType);
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        final searchStr = queryText.toLowerCase().trim();
+        countQuery = countQuery
+            .where('SEARCHABLE_FIELD', arrayContains: searchStr);
+      }
+
+      countQuery = countQuery
           .where("ADDED_BY_DATE_MILLIS",
               isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch)
           .where("ADDED_BY_DATE_MILLIS",
-              isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch)
-          .orderBy("ADDED_BY_DATE_MILLIS", descending: true)
-          .get();
+              isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch);
 
-      final allDocs = querySnapshot.docs;
+      final countSnapshot = await countQuery.count().get();
+      serviceAgreementDocCount = countSnapshot.count ?? 0;
+      serviceAgreementTotalPages =
+          (serviceAgreementDocCount / serviceAgreementPageSize).ceil().clamp(1, 999999);
+      serviceAgreementCurrentPageIndex = page;
+
+      final allDocs = targetPageDocs;
       print('Total docs: ${allDocs.length}');
 
       /// SAFE INT
@@ -3458,9 +3544,28 @@ class MainProvider with ChangeNotifier {
     String routeNumber,
     String agreementType,
     DateTime startDate,
-    DateTime endDate,
-  ) async {
+    DateTime endDate, {
+    int page = 0,
+    String? queryText,
+  }) async {
     print("routeid..................." + routeNumber);
+    final startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+    final endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
+
+    final signature = [
+      addedByRegionId,
+      routeNumber,
+      agreementType,
+      startDate.toIso8601String(),
+      endDate.toIso8601String(),
+      queryText ?? '',
+    ].join('|');
+
+    if (signature != _lastServiceAgreementFilterSignature) {
+      _serviceAgreementPageCursors.clear();
+      _lastServiceAgreementFilterSignature = signature;
+    }
+
     try {
       // Clear previous data
       isLoadingService = true;
@@ -3468,20 +3573,85 @@ class MainProvider with ChangeNotifier {
       serviceAgreementsBySalesManager.clear();
       filterserviceAgreementsBySalesManager.clear();
 
-      final startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
-      final endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
+      int startPage = 0;
+      DocumentSnapshot? startAfterDoc;
+      for (int p = page - 1; p >= 0; p--) {
+        if (_serviceAgreementPageCursors.containsKey(p)) {
+          startPage = p + 1;
+          startAfterDoc = _serviceAgreementPageCursors[p];
+          break;
+        }
+      }
 
-      final billQuerySnapshot = await FirebaseFirestore.instance
+      List<QueryDocumentSnapshot> targetPageDocs = [];
+      bool ranOutOfData = false;
+
+      for (int p = startPage; p <= page; p++) {
+        Query query = FirebaseFirestore.instance
+            .collection("SERVICE_AGREEMENTS")
+            .where("REGION_ID", isEqualTo: addedByRegionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("AGREEMENT_TYPE", isEqualTo: agreementType);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          final searchStr = queryText.trim();
+          query = query
+              .where('CUSTOMER_NAME', isGreaterThanOrEqualTo: searchStr)
+              .where('CUSTOMER_NAME', isLessThanOrEqualTo: searchStr + '\uf8ff')
+              .orderBy('CUSTOMER_NAME');
+        }
+
+        query = query
+            .where("ADDED_BY_DATE_MILLIS",
+                isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch)
+            .where("ADDED_BY_DATE_MILLIS",
+                isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch)
+            .orderBy("ADDED_BY_DATE_MILLIS", descending: true)
+            .limit(serviceAgreementPageSize);
+
+        if (startAfterDoc != null) {
+          query = query.startAfterDocument(startAfterDoc);
+        }
+
+        final snapshot = await query.get();
+
+        if (snapshot.docs.isEmpty) {
+          ranOutOfData = true;
+          break;
+        }
+
+        _serviceAgreementPageCursors[p] = snapshot.docs.last;
+        startAfterDoc = snapshot.docs.last;
+
+        if (p == page) {
+          targetPageDocs = snapshot.docs;
+        }
+      }
+
+      Query countQuery = FirebaseFirestore.instance
           .collection("SERVICE_AGREEMENTS")
           .where("REGION_ID", isEqualTo: addedByRegionId)
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-          .where("AGREEMENT_TYPE", isEqualTo: agreementType)
+          .where("AGREEMENT_TYPE", isEqualTo: agreementType);
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        final searchStr = queryText.trim();
+        countQuery = countQuery
+            .where('CUSTOMER_NAME', isGreaterThanOrEqualTo: searchStr)
+            .where('CUSTOMER_NAME', isLessThanOrEqualTo: searchStr + '\uf8ff');
+      }
+
+      countQuery = countQuery
           .where("ADDED_BY_DATE_MILLIS",
               isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch)
           .where("ADDED_BY_DATE_MILLIS",
-              isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch)
-          .orderBy("ADDED_BY_DATE_MILLIS", descending: true)
-          .get();
+              isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch);
+
+      final countSnapshot = await countQuery.count().get();
+      serviceAgreementDocCount = countSnapshot.count ?? 0;
+      serviceAgreementTotalPages =
+          (serviceAgreementDocCount / serviceAgreementPageSize).ceil().clamp(1, 999999);
+      serviceAgreementCurrentPageIndex = page;
 
       /// SAFE INT
       int safeInt(dynamic value) {
@@ -3536,9 +3706,9 @@ class MainProvider with ChangeNotifier {
       }
 
       // Process documents if available
-      if (billQuerySnapshot.docs.isNotEmpty) {
-        for (var doc in billQuerySnapshot.docs) {
-          final map = doc.data();
+      if (targetPageDocs.isNotEmpty) {
+        for (var doc in targetPageDocs) {
+          final map = doc.data() as Map<String, dynamic>;
 
           // Parse products (only 'Accessories' category)
           final Map<String, ProductsModel> products = {};
