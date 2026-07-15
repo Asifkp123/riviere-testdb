@@ -5293,6 +5293,9 @@ List<String> locationNamesTo=[];
           _selectedJobRole == "Customer Care Manager") {
         staffDetails["STAFF_PASSWORD"] = staffPasswordController.text;
       }
+      if (_selectedJobRole.toLowerCase() == "customer care") {
+        staffDetails["CUSTOMER_CARE_TYPE"] = _selectedCustomerCareType;
+      }
 
       // Add region/route only if role requires
       if (!nonFieldRoles.contains(_selectedJobRole)) {
@@ -6114,12 +6117,19 @@ List<String> locationNamesTo=[];
   String _selectedJobRole = '';
   bool _jobRoleEditable = true;
   bool _showAllStaffJobrole = true;
+  String _selectedCustomerCareType = '';
 
   String get selectedJobRole => _selectedJobRole;
+  String get selectedCustomerCareType => _selectedCustomerCareType;
 
   bool get jobRoleEditable => _jobRoleEditable;
 
   bool get showAllStaffJobRole => _showAllStaffJobrole;
+
+  void updateCustomerCareType(String value) {
+    _selectedCustomerCareType = value;
+    notifyListeners();
+  }
 
   void updateJobRole(String newJobRole) {
     if (_jobRoleEditable) {
@@ -8460,6 +8470,9 @@ List<String> locationNamesTo=[];
       if (_selectedJobRole == "Customer Care") {
         editStaff["STAFF_PASSWORD"] = staffPasswordController.text.trim();
       }
+      if (_selectedJobRole.toLowerCase() == "customer care") {
+        editStaff["CUSTOMER_CARE_TYPE"] = _selectedCustomerCareType;
+      }
 
       // Add section for Salesman
       if (_selectedJobRole == "Salesman") {
@@ -8712,6 +8725,7 @@ List<String> locationNamesTo=[];
         _selectedRoutes = List<String>.from(data["STAFF_ROUTE"] ?? []);
         selectedSection = data["SECTION"] ?? '';
         showSectionDropdown = (_selectedJobRole == "Salesman");
+        _selectedCustomerCareType = data["CUSTOMER_CARE_TYPE"]?.toString() ?? '';
         // Load existing image URL
         staffImageUrl = data["STAFF_IMAGE"] ?? '';
         // Clear any previously selected new image
@@ -8805,6 +8819,7 @@ List<String> locationNamesTo=[];
     _selectedRegion = '';
     _selectedJobRole = '';
     selectedSection = '';
+    _selectedCustomerCareType = '';
     _selectedRoutes.clear();
     isSameAsMobileTwo = false;
     selectedStaffImage = null;
