@@ -142,7 +142,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
             ),
             sizedBoxWT15,
             Text_Widget(
-              text: "Route",
+              text: "Route - $routeNumber",
               fontSize: 18,
               fontweight: FontWeight.w500,
               color: black1111,
@@ -2596,7 +2596,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
             ),
             sizedBoxWT15,
             Text_Widget(
-              text: "Route",
+              text: 'Route - $routeNumber',
               fontSize: 18,
               fontweight: FontWeight.w500,
               color: black1111,
@@ -2847,7 +2847,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                     provider.totalBuildings.toString(),
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.inter(
-                                      color: black1111, 
+                                      color: black1111,
                                       fontWeight: FontWeight.bold,
                                       fontSize: isWeb ? 14 : 12,
                                     ),

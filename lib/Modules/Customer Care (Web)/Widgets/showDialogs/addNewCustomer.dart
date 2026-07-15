@@ -1208,6 +1208,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     builder: (context, value, child) {
                                       if (value.mobileNumbers.isEmpty) {
                                         return MobileNumberForm(
+                                          focusNode: _customerFormData.mobileNumberFocus,
                                           onNumbersChanged: (List<String>
                                                   mobileNumbers,
                                               Set<int> whatsappIndexes,
@@ -1343,6 +1344,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   rowChildren.add(
                                     Expanded(
                                       child: MobileNumberForm(
+                                        focusNode: _customerFormData.mobileNumberFocus,
                                         onNumbersChanged: (List<String>
                                                 mobileNumbers,
                                             Set<int> whatsappIndexes,
@@ -4160,8 +4162,9 @@ class mobileNumber extends StatelessWidget {
 
 class MobileNumberForm extends StatelessWidget {
   final Function(List<String>, Set<int>, [List<String>]) onNumbersChanged;
+  final FocusNode? focusNode;
 
-  MobileNumberForm({super.key, required this.onNumbersChanged});
+  MobileNumberForm({super.key, required this.onNumbersChanged, this.focusNode});
 
   // final TextEditingController _mobileController = TextEditingController();
   final TextEditingController _whatsappController = TextEditingController();
@@ -4258,7 +4261,7 @@ class MobileNumberForm extends StatelessWidget {
                       : getMobileHintText(
                           provider.mobileNumbers.length, isCorporate);
                 })(),
-                focusNode: _mobileFocus,
+                focusNode: focusNode ?? _mobileFocus,
                 isRequired: provider.mobileNumbers.isEmpty,
                 prefixIcon: InkWell(
                   onTap: () async {
@@ -4650,6 +4653,10 @@ Map<String, dynamic> validateForm(
     validationResult['isValid'] = false;
     validationResult['errors']['customerName'] =
         'Customer name must be at least 2 characters long';
+  } else if (RegExp(r'^\d+$').hasMatch(customerName.trim())) {
+    validationResult['isValid'] = false;
+    validationResult['errors']['customerName'] =
+        'Customer name cannot contain only numbers';
   }
   final RegExp digitOnly = RegExp(r'^\+?\d+$');
 

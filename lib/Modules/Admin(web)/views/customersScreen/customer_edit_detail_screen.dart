@@ -278,102 +278,209 @@ class CustomerEditDetailScreen extends StatelessWidget {
                       ),
                       SizedBox(
                         width: 350,
-                        child: _buildField(
-                          label: "Location",
-                          fieldKey: "LOCATION",
-                          provider: provider,
-                          currentValue: editData["LOCATION"]?.toString() ?? "",
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              initialValue: editData["LOCATION"]?.toString(),
-                              onChanged: (val) => editData["LOCATION"] = val,
-                              decoration: InputDecoration(
-                                contentPadding:
-                                    const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check,
-                                      color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("LOCATION");
-                                  },
+                        child: Builder(
+                          builder: (context) {
+                            final selectedRoute = editData["ROUTE_NUMBER"]?.toString() ?? "";
+                            final selectedRegion = editData["REGION"]?.toString() ?? "";
+                            final locationOptions = provider.getLocationByRoute(context, selectedRoute, selectedRegion);
+                            final currentValue = editData["LOCATION"]?.toString() ?? "";
+                            return _buildField(
+                              label: "Location",
+                              fieldKey: "LOCATION",
+                              provider: provider,
+                              currentValue: currentValue,
+                              editWidget: SizedBox(
+                                height: 45,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Autocomplete<String>(
+                                        initialValue: TextEditingValue(text: currentValue),
+                                        optionsBuilder: (TextEditingValue textEditingValue) {
+                                          if (textEditingValue.text.isEmpty) {
+                                            return locationOptions;
+                                          }
+                                          return locationOptions.where((String option) {
+                                            return option.toLowerCase().contains(textEditingValue.text.toLowerCase());
+                                          });
+                                        },
+                                        onSelected: (String selection) {
+                                          editData["LOCATION"] = selection;
+                                          provider.stopEditing("LOCATION");
+                                        },
+                                        fieldViewBuilder: (context, textEditingController, focusNode, onFieldSubmitted) {
+                                          return TextFormField(
+                                            controller: textEditingController,
+                                            focusNode: focusNode,
+                                            onChanged: (val) {
+                                              editData["LOCATION"] = val;
+                                            },
+                                            decoration: InputDecoration(
+                                              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                                              border: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              suffixIcon: const Icon(Icons.arrow_drop_down, color: Colors.grey),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.check, color: Colors.green, size: 18),
+                                      onPressed: () {
+                                        provider.stopEditing("LOCATION");
+                                      },
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ),
-                          ),
+                            );
+                          },
                         ),
                       ),
 
                       /// BUILDING NAME
                       SizedBox(
                         width: 350,
-                        child: _buildField(
-                          label: "Building Name",
-                          fieldKey: "BUILDING_NAME",
-                          provider: provider,
-                          currentValue:
-                              editData["BUILDING_NAME"]?.toString() ?? "",
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              initialValue:
-                                  editData["BUILDING_NAME"]?.toString(),
-                              onChanged: (val) =>
-                                  editData["BUILDING_NAME"] = val,
-                              decoration: InputDecoration(
-                                contentPadding:
-                                    const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check,
-                                      color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("BUILDING_NAME");
-                                  },
+                        child: Builder(
+                          builder: (context) {
+                            final selectedLocation = editData["LOCATION"]?.toString() ?? "";
+                            final buildingNameOptions = provider.buildingDetailsList
+                                .where((b) => b.location == selectedLocation)
+                                .map((b) => b.buildingName)
+                                .toSet()
+                                .toList();
+                            final currentValue = editData["BUILDING_NAME"]?.toString() ?? "";
+                            return _buildField(
+                              label: "Building Name",
+                              fieldKey: "BUILDING_NAME",
+                              provider: provider,
+                              currentValue: currentValue,
+                              editWidget: SizedBox(
+                                height: 45,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Autocomplete<String>(
+                                        initialValue: TextEditingValue(text: currentValue),
+                                        optionsBuilder: (TextEditingValue textEditingValue) {
+                                          if (textEditingValue.text.isEmpty) {
+                                            return buildingNameOptions;
+                                          }
+                                          return buildingNameOptions.where((String option) {
+                                            return option.toLowerCase().contains(textEditingValue.text.toLowerCase());
+                                          });
+                                        },
+                                        onSelected: (String selection) {
+                                          editData["BUILDING_NAME"] = selection;
+                                          // Auto-update section based on selected building
+                                          final selectedBuilding = provider.buildingDetailsList.firstWhere(
+                                            (b) => b.buildingName == selection,
+                                            orElse: () => BuildingsDetails("", "", "", "", "", 0.0, 0.0, "", "", "", ""),
+                                          );
+                                          if (selectedBuilding.section.isNotEmpty) {
+                                            editData["SECTION"] = selectedBuilding.section;
+                                          }
+                                          provider.stopEditing("BUILDING_NAME");
+                                        },
+                                        fieldViewBuilder: (context, textEditingController, focusNode, onFieldSubmitted) {
+                                          return TextFormField(
+                                            controller: textEditingController,
+                                            focusNode: focusNode,
+                                            onChanged: (val) {
+                                              editData["BUILDING_NAME"] = val;
+                                            },
+                                            decoration: InputDecoration(
+                                              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                                              border: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              suffixIcon: const Icon(Icons.arrow_drop_down, color: Colors.grey),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.check, color: Colors.green, size: 18),
+                                      onPressed: () {
+                                        provider.stopEditing("BUILDING_NAME");
+                                      },
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ),
-                          ),
+                            );
+                          },
                         ),
                       ),
 
                       /// BUILDING NUMBER
                       SizedBox(
                         width: 350,
-                        child: _buildField(
-                          label: "Building No",
-                          fieldKey: "BUILDING_NUMBER",
-                          provider: provider,
-                          currentValue:
-                              editData["BUILDING_NUMBER"]?.toString() ?? "",
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              initialValue:
-                                  editData["BUILDING_NUMBER"]?.toString(),
-                              onChanged: (val) =>
-                                  editData["BUILDING_NUMBER"] = val,
-                              decoration: InputDecoration(
-                                contentPadding:
-                                    const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check,
-                                      color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("BUILDING_NUMBER");
-                                  },
+                        child: Builder(
+                          builder: (context) {
+                            final selectedBuildingName = editData["BUILDING_NAME"]?.toString() ?? "";
+                            final buildingNumberOptions = provider.buildingDetailsList
+                                .where((b) => b.buildingName == selectedBuildingName)
+                                .map((b) => b.buildingNumber)
+                                .toSet()
+                                .toList();
+                            final currentValue = editData["BUILDING_NUMBER"]?.toString() ?? "";
+                            return _buildField(
+                              label: "Building No",
+                              fieldKey: "BUILDING_NUMBER",
+                              provider: provider,
+                              currentValue: currentValue,
+                              editWidget: SizedBox(
+                                height: 45,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Autocomplete<String>(
+                                        initialValue: TextEditingValue(text: currentValue),
+                                        optionsBuilder: (TextEditingValue textEditingValue) {
+                                          if (textEditingValue.text.isEmpty) {
+                                            return buildingNumberOptions;
+                                          }
+                                          return buildingNumberOptions.where((String option) {
+                                            return option.toLowerCase().contains(textEditingValue.text.toLowerCase());
+                                          });
+                                        },
+                                        onSelected: (String selection) {
+                                          editData["BUILDING_NUMBER"] = selection;
+                                          provider.stopEditing("BUILDING_NUMBER");
+                                        },
+                                        fieldViewBuilder: (context, textEditingController, focusNode, onFieldSubmitted) {
+                                          return TextFormField(
+                                            controller: textEditingController,
+                                            focusNode: focusNode,
+                                            onChanged: (val) {
+                                              editData["BUILDING_NUMBER"] = val;
+                                            },
+                                            decoration: InputDecoration(
+                                              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                                              border: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              suffixIcon: const Icon(Icons.arrow_drop_down, color: Colors.grey),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.check, color: Colors.green, size: 18),
+                                      onPressed: () {
+                                        provider.stopEditing("BUILDING_NUMBER");
+                                      },
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ),
-                          ),
+                            );
+                          },
                         ),
                       ),
 
@@ -443,35 +550,78 @@ class CustomerEditDetailScreen extends StatelessWidget {
                       /// BUILDING LOCATION
                       SizedBox(
                         width: 350,
-                        child: _buildField(
-                          label: "Building Location",
-                          fieldKey: "BUILDING_LOCATION",
-                          provider: provider,
-                          currentValue:
-                              editData["BUILDING_LOCATION"]?.toString() ?? "",
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              initialValue:
-                                  editData["BUILDING_LOCATION"]?.toString(),
-                              onChanged: (val) =>
-                                  editData["BUILDING_LOCATION"] = val,
-                              decoration: InputDecoration(
-                                contentPadding:
-                                    const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check,
-                                      color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("BUILDING_LOCATION");
-                                  },
+                        child: Builder(
+                          builder: (context) {
+                            final selectedBuildingName = editData["BUILDING_NAME"]?.toString() ?? "";
+                            final buildingLocationOptions = <String>{};
+                            for (var b in provider.buildingDetailsList) {
+                              if (b.buildingName == selectedBuildingName) {
+                                if (b.buildingLatitude != 0.0 && b.buildingLongitude != 0.0) {
+                                  buildingLocationOptions.add("${b.buildingLatitude}, ${b.buildingLongitude}");
+                                }
+                              }
+                            }
+                            for (var c in provider.filterCustomersReportList) {
+                              if (c.buildingName == selectedBuildingName && c.buildingLocation.isNotEmpty) {
+                                buildingLocationOptions.add(c.buildingLocation);
+                              }
+                            }
+                            final optionsList = buildingLocationOptions.toList();
+                            final currentValue = editData["BUILDING_LOCATION"]?.toString() ?? "";
+
+                            return _buildField(
+                              label: "Building Location",
+                              fieldKey: "BUILDING_LOCATION",
+                              provider: provider,
+                              currentValue: currentValue,
+                              editWidget: SizedBox(
+                                height: 45,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Autocomplete<String>(
+                                        initialValue: TextEditingValue(text: currentValue),
+                                        optionsBuilder: (TextEditingValue textEditingValue) {
+                                          if (textEditingValue.text.isEmpty) {
+                                            return optionsList;
+                                          }
+                                          return optionsList.where((String option) {
+                                            return option.toLowerCase().contains(textEditingValue.text.toLowerCase());
+                                          });
+                                        },
+                                        onSelected: (String selection) {
+                                          editData["BUILDING_LOCATION"] = selection;
+                                          provider.stopEditing("BUILDING_LOCATION");
+                                        },
+                                        fieldViewBuilder: (context, textEditingController, focusNode, onFieldSubmitted) {
+                                          return TextFormField(
+                                            controller: textEditingController,
+                                            focusNode: focusNode,
+                                            onChanged: (val) {
+                                              editData["BUILDING_LOCATION"] = val;
+                                            },
+                                            decoration: InputDecoration(
+                                              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                                              border: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              suffixIcon: const Icon(Icons.arrow_drop_down, color: Colors.grey),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.check, color: Colors.green, size: 18),
+                                      onPressed: () {
+                                        provider.stopEditing("BUILDING_LOCATION");
+                                      },
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ),
-                          ),
+                            );
+                          },
                         ),
                       ),
 
@@ -629,6 +779,67 @@ class CustomerEditDetailScreen extends StatelessWidget {
                                           color: Colors.green, size: 18),
                                       onPressed: () {
                                         provider.stopEditing("ROUTE_NUMBER");
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+
+                      /// SECTION
+                      SizedBox(
+                        width: 350,
+                        child: Builder(
+                          builder: (context) {
+                            final sectionOptions = [...provider.sectionOptions];
+                            final currentVal =
+                                editData["SECTION"]?.toString() ?? "";
+                            if (currentVal.isNotEmpty &&
+                                !sectionOptions.contains(currentVal)) {
+                              sectionOptions.add(currentVal);
+                            }
+                            return _buildField(
+                              label: "Section",
+                              fieldKey: "SECTION",
+                              provider: provider,
+                              currentValue: currentVal,
+                              editWidget: SizedBox(
+                                height: 45,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: DropdownButtonFormField<String>(
+                                        value: sectionOptions.contains(currentVal)
+                                            ? currentVal
+                                            : null,
+                                        hint: const Text("Select Section"),
+                                        items: sectionOptions
+                                            .map((e) => DropdownMenuItem(
+                                                value: e, child: Text(e)))
+                                            .toList(),
+                                        onChanged: (val) {
+                                          editData["SECTION"] = val;
+                                          provider.stopEditing("SECTION");
+                                        },
+                                        decoration: InputDecoration(
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  horizontal: 12),
+                                          border: OutlineInputBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.check,
+                                          color: Colors.green, size: 18),
+                                      onPressed: () {
+                                        provider.stopEditing("SECTION");
                                       },
                                     ),
                                   ],

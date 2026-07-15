@@ -1,8 +1,13 @@
+import 'dart:typed_data';
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:excel/excel.dart' as excelLib;
+import 'package:universal_html/html.dart' as html;
+import 'package:share_plus/share_plus.dart';
 
 import '../../../../../Models/productModel.dart';
 import '../../../Branch Controller/branchProvider.dart';
@@ -437,6 +442,234 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
     if (pickedDate != null) {
       _selectedToDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
+  void setDateRange(DateTime? start, DateTime? end) {
+    _selectedFromDate = start;
+    _selectedToDate = end;
+    notifyListeners();
+  }
+
+  bool isExportingExcel = false;
+
+  Future<void> exportNewCustomersToExcel({
+    required String screenType, // 'BM', 'GM', or 'GM_HOME'
+    required String from,
+    required String routeNo,
+    String? regionId,
+  }) async {
+    isExportingExcel = true;
+    notifyListeners();
+
+    try {
+      String resolvedRegionID = '';
+      if (screenType == 'BM') {
+        final prefs = await SharedPreferences.getInstance();
+        resolvedRegionID = prefs.getString('regionId') ?? '';
+      } else if (screenType == 'GM') {
+        resolvedRegionID = regionId ?? regionIdpassed;
+      }
+
+      Query query;
+      if (screenType == 'GM_HOME') {
+        query = _baseCustomerQueryGMHome(from, routeNo);
+      } else {
+        query = _baseCustomerQuery(resolvedRegionID, from, routeNo);
+      }
+
+      // Sort by ADDED_DATE exactly as getBranchAllNewCustomers does
+      query = query.orderBy('ADDED_DATE', descending: true);
+
+      final snap = await query.get();
+
+      if (snap.docs.isEmpty) {
+        isExportingExcel = false;
+        notifyListeners();
+        return;
+      }
+
+      final docs = snap.docs;
+      
+      DateTime now = DateTime.now().toUtc();
+      DateTime lastSunday(DateTime date) =>
+          date.subtract(Duration(days: date.weekday % 7));
+      DateTime weekSaturday(DateTime sunday) => sunday.add(Duration(
+          days: 6, hours: 23, minutes: 59, seconds: 59, milliseconds: 999));
+
+      DateTime thisWeekStart = lastSunday(now);
+      DateTime thisWeekEnd = weekSaturday(thisWeekStart);
+      DateTime lastWeekStart = thisWeekStart.subtract(Duration(days: 7));
+      DateTime lastWeekEnd = weekSaturday(lastWeekStart);
+      DateTime secondLastWeekStart = lastWeekStart.subtract(Duration(days: 7));
+      DateTime secondLastWeekEnd = weekSaturday(secondLastWeekStart);
+
+      List<String> customerIds = docs
+          .map((doc) =>
+              (doc.data() as Map<String, dynamic>)['CUSTOMER_ID'] as String? ??
+              '')
+          .where((id) => id.isNotEmpty)
+          .cast<String>()
+          .toList();
+
+      final billsByCustomer = <String, Map<String, int>>{};
+      if (customerIds.isNotEmpty) {
+        const batchSize = 30;
+        for (int i = 0; i < customerIds.length; i += batchSize) {
+          final batch = customerIds.sublist(
+              i,
+              (i + batchSize) > customerIds.length
+                  ? customerIds.length
+                  : i + batchSize);
+
+          final allBillsSnap = await db
+              .collection('BILLS')
+              .where('CUSTOMER_ID', whereIn: batch)
+              .where('ADDED_BY_DATE',
+                  isGreaterThanOrEqualTo:
+                      Timestamp.fromDate(secondLastWeekStart.toUtc()))
+              .where('ADDED_BY_DATE',
+                  isLessThanOrEqualTo: Timestamp.fromDate(thisWeekEnd.toUtc()))
+              .get();
+
+          for (var doc in allBillsSnap.docs) {
+            final billData = doc.data() as Map<String, dynamic>;
+            final customerId = billData['CUSTOMER_ID'] ?? '';
+            final addedDate = (billData['ADDED_BY_DATE'] as Timestamp).toDate();
+            final bottles = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+
+            if (customerId.isNotEmpty) {
+              billsByCustomer.putIfAbsent(
+                  customerId, () => {'week1': 0, 'week2': 0, 'week3': 0});
+
+              if (addedDate.isAfter(thisWeekStart) &&
+                  addedDate.isBefore(thisWeekEnd)) {
+                billsByCustomer[customerId]!['week1'] =
+                    (billsByCustomer[customerId]!['week1'] ?? 0) + bottles;
+              } else if (addedDate.isAfter(lastWeekStart) &&
+                  addedDate.isBefore(lastWeekEnd)) {
+                billsByCustomer[customerId]!['week2'] =
+                    (billsByCustomer[customerId]!['week2'] ?? 0) + bottles;
+              } else if (addedDate.isAfter(secondLastWeekStart) &&
+                  addedDate.isBefore(secondLastWeekEnd)) {
+                billsByCustomer[customerId]!['week3'] =
+                    (billsByCustomer[customerId]!['week3'] ?? 0) + bottles;
+              }
+            }
+          }
+        }
+      }
+
+      List<NewCustomerModel> exportCustomerList = [];
+      for (int i = 0; i < docs.length; i++) {
+        var doc = docs[i];
+        final data = doc.data() as Map<String, dynamic>;
+        final customerId = data['CUSTOMER_ID'] ?? '';
+        final weekData =
+            billsByCustomer[customerId] ?? {'week1': 0, 'week2': 0, 'week3': 0};
+
+        exportCustomerList.add(
+          NewCustomerModel(
+            i + 1,
+            customerId,
+            data['CUSTOMER_NAME'] ?? '',
+            data['ROUTE_NUMBER'] ?? '',
+            (data['ADDED_DATE'] != null)
+                ? (data['ADDED_DATE'] as Timestamp).toDate()
+                : DateTime.now(),
+            data['ADDED_BY_NAME'] ?? '',
+            (data['FIVE_GALLON_BOTTLE'] != null
+                    ? (data['FIVE_GALLON_BOTTLE']['TOTAL_COUNT'] ?? 0)
+                    : 0)
+                .toInt(),
+            (data['DSR_BOTTLES'] ?? 0).toInt(),
+            weekData['week1'].toString(),
+            weekData['week2'].toString(),
+            weekData['week3'].toString(),
+          ),
+        );
+      }
+
+      final excel = excelLib.Excel.createExcel();
+      final excelLib.Sheet sheet = excel['Sheet1'];
+
+      final headers = [
+        'SL',
+        'Route',
+        'Customer',
+        'Joined Date',
+        'Sales Executive',
+        'Initial Bottles',
+        'DSR Bottles',
+        'This Week',
+        'Last Week',
+        '2nd Last week'
+      ];
+
+      List<dynamic> headerRow = headers;
+      sheet.appendRow(headerRow);
+
+      for (int i = 0; i < headers.length; i++) {
+        var cell = sheet.cell(
+          excelLib.CellIndex.indexByColumnRow(
+            columnIndex: i,
+            rowIndex: 0,
+          ),
+        );
+        cell.cellStyle = excelLib.CellStyle(
+          bold: true,
+          horizontalAlign: excelLib.HorizontalAlign.Center,
+        );
+      }
+
+      for (final customer in exportCustomerList) {
+        final row = [
+          customer.slNo,
+          customer.rountNo,
+          customer.name,
+          "${customer.joinDate.day}/${customer.joinDate.month}/${customer.joinDate.year}",
+          customer.addedExcecutive,
+          customer.intialBottles,
+          customer.dsrBottles,
+          int.tryParse(customer.thisWeek) ?? 0,
+          int.tryParse(customer.lastWeek) ?? 0,
+          int.tryParse(customer.secondLastWeek) ?? 0,
+        ];
+        sheet.appendRow(row);
+      }
+
+      for (int i = 0; i < headers.length; i++) {
+        sheet.setColWidth(i, 18);
+      }
+
+      final bytes = excel.encode();
+      if (bytes != null) {
+        final String fileName =
+            "New_Customers_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx";
+        final String mimeType =
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+        if (kIsWeb) {
+          final blob = html.Blob([bytes], mimeType);
+          final url = html.Url.createObjectUrlFromBlob(blob);
+          final anchor = html.AnchorElement(href: url)
+            ..setAttribute("download", fileName)
+            ..click();
+          html.Url.revokeObjectUrl(url);
+        } else {
+          final XFile xFile = XFile.fromData(
+            Uint8List.fromList(bytes),
+            name: fileName,
+            mimeType: mimeType,
+          );
+          await Share.shareXFiles([xFile]);
+        }
+      }
+    } catch (e) {
+      debugPrint("🔥 Excel Export Error: $e");
+    } finally {
+      isExportingExcel = false;
       notifyListeners();
     }
   }
