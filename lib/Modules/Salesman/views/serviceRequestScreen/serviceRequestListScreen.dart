@@ -102,11 +102,19 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                               controller.setCategory(selectedCategory);
 
                               if (selectedCategory == "Pending") {
-                                await serviceController
-                                    .fetchPendingServiceRequests(
-                                  addedRoute,
-                                  regionId,
-                                );
+                                final DateTime targetDate = salesManProvider.selectedTaskDate ?? DateTime.now();
+                                final String targetDateStr = DateFormat('yyyy-MM-dd').format(targetDate);
+                                final String currentSystemDateStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
+                                final bool isTargetToday = targetDateStr == currentSystemDateStr;
+                                if (isTargetToday) {
+                                  await serviceController.fetchPendingServiceRequests(
+                                    addedRoute,
+                                    regionId,
+                                    filterDate: targetDate,
+                                  );
+                                } else {
+                                  serviceController.clearPendingServiceRequests();
+                                }
                                 await salesManProvider
                                     .fetchAssignedPendingTasks(
                                   regionId,
@@ -127,9 +135,19 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                 }
                               } else if (selectedCategory == "Rescheduled") {
                                 print("called rescheduled fetch");
-                                serviceController
-                                    .fetchRescheduledServiceRequests(
-                                        addedRoute, regionId);
+                                final DateTime targetDate = salesManProvider.selectedTaskDate ?? DateTime.now();
+                                final String targetDateStr = DateFormat('yyyy-MM-dd').format(targetDate);
+                                final String currentSystemDateStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
+                                final bool isTargetToday = targetDateStr == currentSystemDateStr;
+                                if (isTargetToday) {
+                                  serviceController.clearPendingServiceRequests();
+                                } else {
+                                  await serviceController.fetchRescheduledServiceRequests(
+                                    addedRoute,
+                                    regionId,
+                                    filterDate: targetDate,
+                                  );
+                                }
                                 await salesManProvider
                                     .fetchAssignedPendingTasks(
                                   regionId,
