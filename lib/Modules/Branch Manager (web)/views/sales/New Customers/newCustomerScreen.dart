@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -500,10 +501,10 @@ class NewCustomerScreen extends StatelessWidget {
                                   ),
                                   const SizedBox(width: 16.0),
                                   SizedBox(
-                                    width: 300, // Fixed width for FromDate
+                                    width: 300,
                                     child: InkWell(
                                       onTap: () {
-                                        salesPro.selectFromDate(context);
+                                        _showDateRangePickerDialog(context, salesPro);
                                       },
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(
@@ -517,7 +518,7 @@ class NewCustomerScreen extends StatelessWidget {
                                         ),
                                         child: Row(
                                           mainAxisAlignment:
-                                              MainAxisAlignment.center,
+                                              MainAxisAlignment.start,
                                           children: [
                                             const Icon(
                                               Icons.calendar_month,
@@ -526,50 +527,10 @@ class NewCustomerScreen extends StatelessWidget {
                                             ),
                                             const SizedBox(width: 5),
                                             Text(
-                                              salesPro
-                                                  .formattedSelectedFromDate,
-                                              // inventoryPro.formattedSelectedToDate,
-                                              style: const TextStyle(
-                                                  fontSize: 15,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: black5454),
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16.0),
-                                  SizedBox(
-                                    width: 300, // Fixed width for ToDate
-                                    child: InkWell(
-                                      onTap: () {
-                                        salesPro.selectToDate(context);
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 12),
-                                        decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(12),
-                                          color: Colors.white,
-                                          border:
-                                              Border.all(color: Colors.grey),
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            const Icon(
-                                              Icons.calendar_month,
-                                              color: black5454,
-                                              size: 24,
-                                            ),
-                                            const SizedBox(width: 5),
-                                            Text(
-                                              salesPro.formattedSelectedToDate,
-                                              // inventoryPro.formattedSelectedToDate,
+                                              salesPro.selectedFromDate != null &&
+                                                      salesPro.selectedToDate != null
+                                                  ? "${salesPro.formattedSelectedFromDate} - ${salesPro.formattedSelectedToDate}"
+                                                  : "Select Date Range",
                                               style: const TextStyle(
                                                   fontSize: 15,
                                                   fontWeight: FontWeight.w600,
@@ -677,6 +638,48 @@ class NewCustomerScreen extends StatelessWidget {
                                 color: Colors.white,
                               ),
                             ),
+                          ),
+                          const SizedBox(
+                            width: 10,
+                          ),
+                          Consumer<BranchManagerSalesProvider>(
+                            builder: (context, val, _) {
+                              return InkWell(
+                                onTap: val.isExportingExcel
+                                    ? null
+                                    : () {
+                                        val.exportNewCustomersToExcel(
+                                          screenType: 'BM',
+                                          from: from,
+                                          routeNo: val.routeNoSelected,
+                                        );
+                                      },
+                                child: Container(
+                                  width: 35,
+                                  height: 35,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Colors.white,
+                                    border: Border.all(
+                                        color: Colors.grey.shade300),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: val.isExportingExcel
+                                      ? const SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : Image.asset(
+                                          "assets/icons/excel.png",
+                                          height: 20,
+                                          width: 20,
+                                        ),
+                                ),
+                              );
+                            },
                           )
                         ],
                       ),
@@ -1401,10 +1404,10 @@ class NewCustomerScreenGM extends StatelessWidget {
                                   ),
                                   const SizedBox(width: 16.0),
                                   SizedBox(
-                                    width: 300, // Fixed width for FromDate
+                                    width: 300,
                                     child: InkWell(
                                       onTap: () {
-                                        salesPro.selectFromDate(context);
+                                        _showDateRangePickerDialog(context, salesPro);
                                       },
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(
@@ -1427,50 +1430,10 @@ class NewCustomerScreenGM extends StatelessWidget {
                                             ),
                                             const SizedBox(width: 5),
                                             Text(
-                                              salesPro
-                                                  .formattedSelectedFromDate,
-                                              // inventoryPro.formattedSelectedToDate,
-                                              style: const TextStyle(
-                                                  fontSize: 15,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: black5454),
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16.0),
-                                  SizedBox(
-                                    width: 300, // Fixed width for ToDate
-                                    child: InkWell(
-                                      onTap: () {
-                                        salesPro.selectToDate(context);
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 12),
-                                        decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(12),
-                                          color: Colors.white,
-                                          border:
-                                              Border.all(color: Colors.grey),
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            const Icon(
-                                              Icons.calendar_month,
-                                              color: black5454,
-                                              size: 24,
-                                            ),
-                                            const SizedBox(width: 5),
-                                            Text(
-                                              salesPro.formattedSelectedToDate,
-                                              // inventoryPro.formattedSelectedToDate,
+                                              salesPro.selectedFromDate != null &&
+                                                      salesPro.selectedToDate != null
+                                                  ? "${salesPro.formattedSelectedFromDate} - ${salesPro.formattedSelectedToDate}"
+                                                  : "Select Date Range",
                                               style: const TextStyle(
                                                   fontSize: 15,
                                                   fontWeight: FontWeight.w600,
@@ -1580,6 +1543,49 @@ class NewCustomerScreenGM extends StatelessWidget {
                                 color: Colors.white,
                               ),
                             ),
+                          ),
+                          const SizedBox(
+                            width: 10,
+                          ),
+                          Consumer<BranchManagerSalesProvider>(
+                            builder: (context, val, _) {
+                              return InkWell(
+                                onTap: val.isExportingExcel
+                                    ? null
+                                    : () {
+                                        val.exportNewCustomersToExcel(
+                                          screenType: 'GM',
+                                          from: from,
+                                          routeNo: val.routeNoSelected,
+                                          regionId: val.regionIdpassed,
+                                        );
+                                      },
+                                child: Container(
+                                  width: 35,
+                                  height: 35,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Colors.white,
+                                    border: Border.all(
+                                        color: Colors.grey.shade300),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: val.isExportingExcel
+                                      ? const SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : Image.asset(
+                                          "assets/icons/excel.png",
+                                          height: 20,
+                                          width: 20,
+                                        ),
+                                ),
+                              );
+                            },
                           )
                         ],
                       ),
@@ -2589,12 +2595,11 @@ class NewCustomerScreenGMHome extends StatelessWidget {
 
                                         const SizedBox(width: 16.0),
 
-                                        // From Date
+                                        // Date Range
                                         SizedBox(
                                           width: 300,
                                           child: InkWell(
-                                            onTap: () => salesPro
-                                                .selectFromDate(context),
+                                            onTap: () => _showDateRangePickerDialog(context, salesPro),
                                             child: Container(
                                               padding:
                                                   const EdgeInsets.symmetric(
@@ -2616,54 +2621,10 @@ class NewCustomerScreenGMHome extends StatelessWidget {
                                                       size: 24),
                                                   const SizedBox(width: 5),
                                                   Text(
-                                                    salesPro
-                                                        .formattedSelectedFromDate,
-                                                    style: const TextStyle(
-                                                      fontSize: 15,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      color: black5454,
-                                                    ),
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-
-                                        const SizedBox(width: 16.0),
-
-                                        // To Date
-                                        SizedBox(
-                                          width: 300,
-                                          child: InkWell(
-                                            onTap: () =>
-                                                salesPro.selectToDate(context),
-                                            child: Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      vertical: 12),
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                                color: Colors.white,
-                                                border: Border.all(
-                                                    color: Colors.grey),
-                                              ),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                children: [
-                                                  const Icon(
-                                                      Icons.calendar_month,
-                                                      color: black5454,
-                                                      size: 24),
-                                                  const SizedBox(width: 5),
-                                                  Text(
-                                                    salesPro
-                                                        .formattedSelectedToDate,
+                                                    salesPro.selectedFromDate != null &&
+                                                            salesPro.selectedToDate != null
+                                                        ? "${salesPro.formattedSelectedFromDate} - ${salesPro.formattedSelectedToDate}"
+                                                        : "Select Date Range",
                                                     style: const TextStyle(
                                                       fontSize: 15,
                                                       fontWeight:
@@ -2784,6 +2745,46 @@ class NewCustomerScreenGMHome extends StatelessWidget {
                                       color: Colors.white),
                                 ),
                               ),
+                              const SizedBox(width: 10),
+                              Consumer<BranchManagerSalesProvider>(
+                                builder: (context, val, _) {
+                                  return InkWell(
+                                    onTap: val.isExportingExcel
+                                        ? null
+                                        : () {
+                                            val.exportNewCustomersToExcel(
+                                              screenType: 'GM_HOME',
+                                              from: from,
+                                              routeNo: val.routeNoSelected,
+                                            );
+                                          },
+                                    child: Container(
+                                      width: 35,
+                                      height: 35,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: Colors.white,
+                                        border: Border.all(
+                                            color: Colors.grey.shade300),
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: val.isExportingExcel
+                                          ? const SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                              ),
+                                            )
+                                          : Image.asset(
+                                              "assets/icons/excel.png",
+                                              height: 20,
+                                              width: 20,
+                                            ),
+                                    ),
+                                  );
+                                },
+                              ),
                             ],
                           ),
 
@@ -2873,4 +2874,107 @@ String _formatDate(DateTime date) {
   return '${date.day.toString().padLeft(2, '0')}/'
       '${date.month.toString().padLeft(2, '0')}/'
       '${date.year}';
+}
+
+Future<void> _showDateRangePickerDialog(BuildContext context, BranchManagerSalesProvider salesPro) async {
+  PickerDateRange? pickedRange;
+  await showDialog(
+    barrierDismissible: false,
+    context: context,
+    builder: (context) {
+      return StatefulBuilder(
+        builder: (context, setState) {
+          return AlertDialog(
+            title: const Text("Select Date Range"),
+            content: SizedBox(
+              width: 300,
+              height: 350,
+              child: SfDateRangePicker(
+                headerStyle: DateRangePickerHeaderStyle(
+                  textStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                monthCellStyle: DateRangePickerMonthCellStyle(
+                  blackoutDateTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  disabledDatesTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  leadingDatesTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  textStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  weekendTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  todayTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  trailingDatesTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  specialDatesTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                rangeSelectionColor: blue3F9D.withOpacity(0.1),
+                todayHighlightColor: blue3F9D,
+                selectionColor: blue3F9D,
+                startRangeSelectionColor: blue3F9D,
+                endRangeSelectionColor: blue3F9D,
+                rangeTextStyle: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w500,
+                ),
+                selectionMode: DateRangePickerSelectionMode.range,
+                initialSelectedRange: salesPro.selectedFromDate != null &&
+                        salesPro.selectedToDate != null
+                    ? PickerDateRange(
+                        salesPro.selectedFromDate!,
+                        salesPro.selectedToDate!,
+                      )
+                    : null,
+                minDate: DateTime(2020),
+                maxDate: DateTime.now(),
+                onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                  setState(() {
+                    pickedRange = args.value;
+                  });
+                },
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  "Cancel",
+                  style: GoogleFonts.poppins(color: blue3F9D),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: (pickedRange != null &&
+                        pickedRange!.startDate != null &&
+                        pickedRange!.endDate != null)
+                    ? () {
+                        salesPro.setDateRange(
+                          pickedRange!.startDate,
+                          pickedRange!.endDate,
+                        );
+                        Navigator.pop(context);
+                      }
+                    : null,
+                child: Text(
+                  "OK",
+                  style: GoogleFonts.poppins(color: blue3F9D),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
 }

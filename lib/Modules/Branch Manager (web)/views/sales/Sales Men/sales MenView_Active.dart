@@ -130,11 +130,15 @@ class SalesMenviewActive extends StatelessWidget {
                           ),
                         ),
                         sizedBoxWT15,
-                        Text_Widget(
-                          text: "Sales Men",
-                          fontSize: 18,
-                          fontweight: FontWeight.w600,
-                          color: black1111,
+                        Consumer<BranchManagerSalesProvider>(
+                          builder: (context, salesValue, child) {
+                            return Text_Widget(
+                              text: salesValue.salesmanDetails.staffName,
+                              fontSize: 18,
+                              fontweight: FontWeight.w600,
+                              color: black1111,
+                            );
+                          },
                         ),
                       ],
                     ),
