@@ -105,6 +105,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   bool isLocationLoading = false;
+  bool hasFetchedLocations = false;
+  bool hasFetchedBuildings = false;
 
   // Fetch bill details by billId
   Future<void> fetchBillDetails(String billId) async {
@@ -5239,8 +5241,10 @@ class SalesExecutiveProvider with ChangeNotifier {
     isPetBottleCustomer = false;
     isOneTimeCustomer = false;
     isCreditCustomer = false;
-    isLocationLoading = true;
-    isBuildingLoading = true;
+    isLocationLoading = false;
+    isBuildingLoading = false;
+    hasFetchedLocations = false;
+    hasFetchedBuildings = false;
     phoneExistsMap.clear();
     for (var product in petBottleList) {
       product.isSelected = false;
@@ -8013,6 +8017,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       print("route123");
 
       isLocationLoading = true;
+      hasFetchedLocations = false;
       notifyListeners();
       filteredLocationList.clear();
       locationList.clear();
@@ -8146,7 +8151,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       debugPrint("Final Location count: ${locationList.length}");
 
       filteredLocationList = locationList;
+      hasFetchedLocations = true;
     } catch (error) {
+      hasFetchedLocations = false;
       debugPrint("Error fetching locations: $error");
     } finally {
       isLocationLoading = false;
@@ -8174,6 +8181,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
     try {
       isBuildingLoading = true;
+      hasFetchedBuildings = false;
       notifyListeners();
       filteredBuildingsList.clear();
       buildingsList.clear();
@@ -8233,9 +8241,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         filteredBuildingsList = List.from(buildingsList);
       }
 
+      hasFetchedBuildings = true;
       isBuildingLoading = false;
       notifyListeners();
     } catch (e) {
+      hasFetchedBuildings = false;
       isBuildingLoading = false;
       notifyListeners();
       debugPrint("Error fetching buildings: $e");
@@ -8980,6 +8990,20 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   bool get hasSelectedRoute => selectedRoute.trim().isNotEmpty;
+
+  bool isNewLocation() {
+    if (!hasSelectedRoute) return true;
+    if (isLocationLoading || !hasFetchedLocations) return false;
+    if (enquiryCustomerLocationCt.text.trim().isEmpty) return false;
+    return !isLocationExists();
+  }
+
+  bool isNewBuilding() {
+    if (!hasSelectedRoute) return true;
+    if (isBuildingLoading || !hasFetchedBuildings) return false;
+    if (enquiryCustomerBuildingNameCt.text.trim().isEmpty) return false;
+    return !isBuildingExists();
+  }
 
   bool isLocationExists() {
     print(selectedRoute);

@@ -16164,23 +16164,30 @@ print("routeForStockCalculation");
     List<QuerySnapshot<Map<String, dynamic>>> snapshots = [];
     final DateTime effectiveFilterDate = filterDate ?? selectedTaskDate ?? DateTime.now();
     final String todayDate = DateFormat('yyyy-MM-dd').format(effectiveFilterDate);
-    print("Filtering by date: $todayDate");
+    final String currentSystemDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    final bool isToday = todayDate == currentSystemDate;
+    print("Filtering by date: $todayDate (isToday: $isToday)");
 
     try {
       final context = navigatorKey.currentContext;
       if (context != null) {
         final serviceController = Provider.of<Servicerequestcontrollers>(context, listen: false);
         final DateTime targetDate = filterDate ?? selectedTaskDate ?? DateTime.now();
-        final DateTime now = DateTime.now();
-        if (targetDate.year != now.year ||
-            targetDate.month != now.month ||
-            targetDate.day != now.day) {
-          serviceController.clearPendingServiceRequests();
-        } else {
-          if (status == "Pending") {
-            await serviceController.fetchPendingServiceRequests(routeNumber, regionId);
-          } else if (status == "Rescheduled") {
-            await serviceController.fetchRescheduledServiceRequests(routeNumber, regionId);
+        final String targetDateStr = DateFormat('yyyy-MM-dd').format(targetDate);
+        final String currentSystemDateStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
+        final bool isTargetToday = targetDateStr == currentSystemDateStr;
+
+        if (status == "Pending") {
+          if (isTargetToday) {
+            await serviceController.fetchPendingServiceRequests(routeNumber, regionId, filterDate: targetDate);
+          } else {
+            serviceController.clearPendingServiceRequests();
+          }
+        } else if (status == "Rescheduled") {
+          if (isTargetToday) {
+            serviceController.clearPendingServiceRequests();
+          } else {
+            await serviceController.fetchRescheduledServiceRequests(routeNumber, regionId, filterDate: targetDate);
           }
         }
       }
@@ -16264,8 +16271,85 @@ print("routeForStockCalculation");
               .where("CALL_TYPE_STATUS", isEqualTo: "RESCHEDULED")
               .get();
           snapshots = await Future.wait([q1, q2, q3]);
+        } else if (status == "Pending") {
+          if (isToday) {
+            final q3 = db
+                .collection("CUSTOMER_CARE_LOGS")
+                .where("CALL_TYPE", whereIn: [
+                  "TICKET",
+                  "SHIFT_LOCATION",
+                  "OTHERCALL",
+                  "PRODUCT RETURN",
+                  "Replacement",
+                  "LostAdjustment",
+                  "CancelAgreement",
+                  "LostAgreement",
+                  "NEW CUSTOMER",
+                  "NEW_CONNECTION",
+                  "ENQUIRY",
+                  "Quality",
+                  "Other",
+                  "EXISTING CUSTOMER",
+                  "EXISTING_CUSTOMER"
+                ])
+                .where("REGION_ID", isEqualTo: regionId)
+                .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+                .where("CALLED_STATUS", isEqualTo: "Rescheduled")
+                .get();
+            final q4 = db
+                .collection("CUSTOMER_CARE_LOGS")
+                .where("CALL_TYPE", whereIn: [
+                  "TICKET",
+                  "SHIFT_LOCATION",
+                  "OTHERCALL",
+                  "PRODUCT RETURN",
+                  "Replacement",
+                  "LostAdjustment",
+                  "CancelAgreement",
+                  "LostAgreement",
+                  "NEW CUSTOMER",
+                  "NEW_CONNECTION",
+                  "ENQUIRY",
+                  "Quality",
+                  "Other",
+                  "EXISTING CUSTOMER",
+                  "EXISTING_CUSTOMER"
+                ])
+                .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+                .where("CALLED_STATUS", isEqualTo: "Rescheduled")
+                .get();
+            final q5 = db
+                .collection("CUSTOMER_CARE_LOGS")
+                .where("CALL_TYPE", whereIn: [
+                  "TICKET",
+                  "SHIFT_LOCATION",
+                  "OTHERCALL",
+                  "PRODUCT RETURN",
+                  "Replacement",
+                  "LostAdjustment",
+                  "CancelAgreement",
+                  "LostAgreement",
+                  "NEW CUSTOMER",
+                  "NEW_CONNECTION",
+                  "ENQUIRY",
+                  "Quality",
+                  "Other",
+                  "EXISTING CUSTOMER",
+                  "EXISTING_CUSTOMER"
+                ])
+                .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+                .where("CALL_TYPE_STATUS", isEqualTo: "RESCHEDULED")
+                .get();
+            snapshots = await Future.wait([q1, q2, q3, q4, q5]);
+          } else {
+            snapshots = await Future.wait([q1, q2]);
+          }
         } else {
-          snapshots = await Future.wait([q1, q2]);
+          if (status == "Rescheduled" && isToday) {
+            snapshots = [];
+          } else {
+            snapshots = await Future.wait([q1, q2]);
+          }
         }
 
         print("Snapshots retrieved: ${snapshots.length}");
@@ -16320,6 +16404,58 @@ print("routeForStockCalculation");
               .where("CALL_TYPE_STATUS", isEqualTo: "RESCHEDULED")
               .get();
           snapshots = await Future.wait([q1, q2]);
+        } else if (status == "Pending") {
+          if (isToday) {
+            final q2 = db
+                .collection("CUSTOMER_CARE_LOGS")
+                .where("CALL_TYPE", whereIn: [
+                  "TICKET",
+                  "SHIFT_LOCATION",
+                  "OTHERCALL",
+                  "PRODUCT RETURN",
+                  "Replacement",
+                  "LostAdjustment",
+                  "CancelAgreement",
+                  "LostAgreement",
+                  "NEW CUSTOMER",
+                  "NEW_CONNECTION",
+                  "ENQUIRY",
+                  "Quality",
+                  "Other",
+                  "EXISTING CUSTOMER",
+                  "EXISTING_CUSTOMER"
+                ])
+                .where("REGION_ID", isEqualTo: regionId)
+                .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
+                .where("CALLED_STATUS", isEqualTo: "Rescheduled")
+                .get();
+            final q3 = db
+                .collection("CUSTOMER_CARE_LOGS")
+                .where("CALL_TYPE", whereIn: [
+                  "TICKET",
+                  "SHIFT_LOCATION",
+                  "OTHERCALL",
+                  "PRODUCT RETURN",
+                  "Replacement",
+                  "LostAdjustment",
+                  "CancelAgreement",
+                  "LostAgreement",
+                  "NEW CUSTOMER",
+                  "NEW_CONNECTION",
+                  "ENQUIRY",
+                  "Quality",
+                  "Other",
+                  "EXISTING CUSTOMER",
+                  "EXISTING_CUSTOMER"
+                ])
+                .where("REGION_ID", isEqualTo: regionId)
+                .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
+                .where("CALL_TYPE_STATUS", isEqualTo: "RESCHEDULED")
+                .get();
+            snapshots = await Future.wait([q1, q2, q3]);
+          } else {
+            snapshots.add(await q1);
+          }
         } else {
           snapshots.add(await q1);
         }
@@ -16397,116 +16533,102 @@ print("routeForStockCalculation");
         // }
         bool shouldAdd = false;
 
-        // For Pending status, prefer EFFECTIVE_DATE if present; otherwise fall back to dateStr.
-        // For Rescheduled status, prefer RESCHEDULED_DATE or RESCHEDULED_DATE_STR.
-        String? effectiveDateStr;
-        if (status == "Pending" && data['EFFECTIVE_DATE'] != null) {
-          var effRaw = data['EFFECTIVE_DATE'];
-          if (effRaw is Timestamp) {
-            effectiveDateStr = DateFormat('yyyy-MM-dd').format(effRaw.toDate());
-          } else if (effRaw is String && effRaw.trim().isNotEmpty) {
-            effectiveDateStr = effRaw.trim();
+        DateTime? parseDate(String? input) {
+          if (input == null || input.isEmpty || input == 'null') return null;
+          try {
+            if (input.contains('-')) {
+              List<String> parts = input.split('-');
+              if (parts.length == 3) {
+                if (parts[0].length == 4) {
+                  return DateTime(int.parse(parts[0]), int.parse(parts[1]), int.parse(parts[2]));
+                } else if (parts[2].length == 4) {
+                  return DateTime(int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
+                }
+              }
+            } else if (input.contains('/')) {
+              List<String> parts = input.split('/');
+              if (parts.length == 3) {
+                if (parts[0].length == 4) {
+                  return DateTime(int.parse(parts[0]), int.parse(parts[1]), int.parse(parts[2]));
+                } else if (parts[2].length == 4) {
+                  return DateTime(int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
+                }
+              }
+            }
+            return DateTime.tryParse(input);
+          } catch (_) {
+            return null;
           }
         }
 
-        String? rescheduledDateStr;
-        if (status == "Rescheduled") {
+        // Determine if it is rescheduled
+        final bool isRescheduledTask = data['CALLED_STATUS'] == "Rescheduled" || data['CALL_TYPE_STATUS'] == "RESCHEDULED";
+
+        // 1. Get creation date
+        String? addedByDateStr;
+        if (data['ADDED_BY_DATE'] != null) {
+          var abdRaw = data['ADDED_BY_DATE'];
+          if (abdRaw is Timestamp) {
+            addedByDateStr = DateFormat('yyyy-MM-dd').format(abdRaw.toDate());
+          } else if (abdRaw is String && abdRaw.trim().isNotEmpty) {
+            addedByDateStr = abdRaw.trim();
+          }
+        }
+        String? creationDateStr = addedByDateStr ?? dateStr;
+
+        // 2. Get target rescheduled date
+        String? rescheduledTargetDateStr;
+        if (isRescheduledTask) {
           if (data['RESCHEDULED_DATE'] != null) {
             var resRaw = data['RESCHEDULED_DATE'];
             if (resRaw is Timestamp) {
-              rescheduledDateStr = DateFormat('yyyy-MM-dd').format(resRaw.toDate());
+              rescheduledTargetDateStr = DateFormat('yyyy-MM-dd').format(resRaw.toDate());
             } else if (resRaw is String && resRaw.trim().isNotEmpty) {
-              rescheduledDateStr = resRaw.trim();
+              rescheduledTargetDateStr = resRaw.trim();
             }
           } else if (data['RESCHEDULED_DATE_STR'] != null &&
               data['RESCHEDULED_DATE_STR'].toString() != 'null' &&
               data['RESCHEDULED_DATE_STR'].toString().trim().isNotEmpty) {
-            rescheduledDateStr = data['RESCHEDULED_DATE_STR'].toString().trim();
+            rescheduledTargetDateStr = data['RESCHEDULED_DATE_STR'].toString().trim();
           }
         }
 
-        String? compareDateStr = rescheduledDateStr ?? effectiveDateStr ?? dateStr;
+        // Normalize dates to DateTime for comparison
+        DateTime? parsedCreation = parseDate(creationDateStr);
+        DateTime? parsedTarget = parseDate(rescheduledTargetDateStr);
+        DateTime? parsedToday = parseDate(todayDate);
 
-        // Parse compareDateStr, supporting both dd-MM-yyyy and yyyy-MM-dd formats.
-        DateTime? docDate;
-        if (compareDateStr != null &&
-            compareDateStr.isNotEmpty &&
-            compareDateStr != 'null') {
-          try {
-            if (compareDateStr.contains('-')) {
-              List<String> parts = compareDateStr.split('-');
-              if (parts.length == 3) {
-                if (parts[0].length == 4) {
-                  docDate = DateTime(int.parse(parts[0]), int.parse(parts[1]),
-                      int.parse(parts[2]));
-                } else if (parts[2].length == 4) {
-                  docDate = DateTime(int.parse(parts[2]), int.parse(parts[1]),
-                      int.parse(parts[0]));
-                }
-              }
-            } else if (compareDateStr.contains('/')) {
-              List<String> parts = compareDateStr.split('/');
-              if (parts.length == 3) {
-                if (parts[0].length == 4) {
-                  docDate = DateTime(int.parse(parts[0]), int.parse(parts[1]),
-                      int.parse(parts[2]));
-                } else if (parts[2].length == 4) {
-                  docDate = DateTime(int.parse(parts[2]), int.parse(parts[1]),
-                      int.parse(parts[0]));
-                }
-              }
+        if (status == "Pending") {
+          if (isRescheduledTask) {
+            // Rescheduled task shows in Pending on the target rescheduled date
+            if (parsedTarget != null && parsedToday != null) {
+              shouldAdd = parsedTarget.year == parsedToday.year &&
+                  parsedTarget.month == parsedToday.month &&
+                  parsedTarget.day == parsedToday.day;
             }
-            docDate ??= DateTime.tryParse(compareDateStr);
-          } catch (_) {}
-        }
-
-        DateTime? today = DateTime.tryParse(todayDate);
-        if (docDate != null && today != null) {
-          if (docDate.year == today.year &&
-              docDate.month == today.month &&
-              docDate.day == today.day) {
-            shouldAdd = true;
+          } else {
+            // Normal pending task shows in Pending on its creation/regular date
+            if (parsedCreation != null && parsedToday != null) {
+              shouldAdd = parsedCreation.year == parsedToday.year &&
+                  parsedCreation.month == parsedToday.month &&
+                  parsedCreation.day == parsedToday.day;
+            }
           }
-        }
-        else {
-          // For Rescheduled or other statuses, filter by dateStr matching todayDate
-          // Support both dd-MM-yyyy and yyyy-MM-dd formats by parsing them safely
-          DateTime? docDate;
-          if (dateStr != null && dateStr.isNotEmpty && dateStr != 'null') {
-            try {
-              if (dateStr.contains('-')) {
-                List<String> parts = dateStr.split('-');
-                if (parts.length == 3) {
-                  if (parts[0].length == 4) {
-                    docDate = DateTime(int.parse(parts[0]), int.parse(parts[1]),
-                        int.parse(parts[2]));
-                  } else if (parts[2].length == 4) {
-                    docDate = DateTime(int.parse(parts[2]), int.parse(parts[1]),
-                        int.parse(parts[0]));
-                  }
-                }
-              } else if (dateStr.contains('/')) {
-                List<String> parts = dateStr.split('/');
-                if (parts.length == 3) {
-                  if (parts[0].length == 4) {
-                    docDate = DateTime(int.parse(parts[0]), int.parse(parts[1]),
-                        int.parse(parts[2]));
-                  } else if (parts[2].length == 4) {
-                    docDate = DateTime(int.parse(parts[2]), int.parse(parts[1]),
-                        int.parse(parts[0]));
-                  }
-                }
+        } else if (status == "Rescheduled") {
+          if (isRescheduledTask) {
+            // Rescheduled task shows in Rescheduled on the creation/added-by date
+            // IF it is not rescheduled for today (rescheduled target date is not today)
+            if (parsedCreation != null && parsedToday != null) {
+              final bool isCreationToday = parsedCreation.year == parsedToday.year &&
+                  parsedCreation.month == parsedToday.month &&
+                  parsedCreation.day == parsedToday.day;
+              bool isTargetToday = false;
+              if (parsedTarget != null) {
+                isTargetToday = parsedTarget.year == parsedToday.year &&
+                    parsedTarget.month == parsedToday.month &&
+                    parsedTarget.day == parsedToday.day;
               }
-              docDate ??= DateTime.tryParse(dateStr);
-            } catch (_) {}
-          }
-
-          DateTime? today = DateTime.tryParse(todayDate);
-          if (docDate != null && today != null) {
-            if (docDate.year == today.year &&
-                docDate.month == today.month &&
-                docDate.day == today.day) {
-              shouldAdd = true;
+              shouldAdd = isCreationToday && !isTargetToday;
             }
           }
         }
