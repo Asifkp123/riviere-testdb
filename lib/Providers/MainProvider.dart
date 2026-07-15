@@ -2631,11 +2631,14 @@ class MainProvider with ChangeNotifier {
     String? selectedExecutiveId,
   }) async {
     try {
+      final startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+      final endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
+
       var baseQuery = FirebaseFirestore.instance
           .collection("SERVICE_AGREEMENTS")
           .where("REGION_ID", isEqualTo: addedByRegionId)
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate);
+          .where('ADDED_BY_DATE_MILLIS', isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch)
+          .where('ADDED_BY_DATE_MILLIS', isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch);
 
       if (selectedRoute != null && selectedRoute != "All") {
         baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
@@ -2647,7 +2650,7 @@ class MainProvider with ChangeNotifier {
       }
 
       final queryWithOrder =
-          baseQuery.orderBy('ADDED_BY_DATE', descending: true);
+          baseQuery.orderBy('ADDED_BY_DATE_MILLIS', descending: true);
 
       final countNew = await queryWithOrder
           .where("AGREEMENT_TYPE", isEqualTo: "NEW")
@@ -3054,43 +3057,19 @@ class MainProvider with ChangeNotifier {
       final startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
       final endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
 
-      final query1 = await FirebaseFirestore.instance
+      final querySnapshot = await FirebaseFirestore.instance
           .collection('SERVICE_AGREEMENTS')
           .where('REGION_ID', isEqualTo: addedByRegionId)
-      // .where('AGREEMENT_TYPE',
-      //     whereIn: ['NEW', 'EXTRA', 'LOST', 'CANCEL', 'RETURN'])
-          .where('AGREEMENT_TYPE', isEqualTo: agreementType)
-          .where("ADDED_BY_DATE",
-              isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE",
-              isLessThanOrEqualTo: endOfDay)
-          .get();
-
-
-      final query2 = await FirebaseFirestore.instance
-          .collection('SERVICE_AGREEMENTS')
-          .where('REGION_ID', isEqualTo: addedByRegionId)
-      // .where('AGREEMENT_TYPE',
-      //     whereIn: ['NEW', 'EXTRA', 'LOST', 'CANCEL', 'RETURN'])
           .where('AGREEMENT_TYPE', isEqualTo: agreementType)
           .where("ADDED_BY_DATE_MILLIS",
               isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch)
           .where("ADDED_BY_DATE_MILLIS",
               isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch)
+          .orderBy("ADDED_BY_DATE_MILLIS", descending: true)
           .get();
 
-
-      final mergedDocs = <String, QueryDocumentSnapshot>{};
-
-      for (var doc in query1.docs) {
-        mergedDocs[doc.id] = doc;
-      }
-      for (var doc in query2.docs) {
-        mergedDocs[doc.id] = doc;
-      }
-
-      final allDocs = mergedDocs.values.toList();
-      print('Total after merge: ${allDocs.length}');
+      final allDocs = querySnapshot.docs;
+      print('Total docs: ${allDocs.length}');
 
       /// SAFE INT
       int safeInt(dynamic value) {
@@ -3200,7 +3179,7 @@ class MainProvider with ChangeNotifier {
               roomNumber: safeString(map["ROOM_NUMBER"]),
               route: safeString(map["ROUTE_NUMBER"]),
               floor: safeString(map["FLOOR"]),
-              addedDate:  safeTimestamp(map["ADDED_BY_DATE"] ?? map["ADDED_DATE"]),
+              addedDate:  safeTimestamp(map["ADDED_BY_DATE"] ?? map["ADDED_DATE"] ?? map["ADDED_BY_DATE_MILLIS"]),
               fiveGallonBottle: fiveGallonBottle,
               products: products,
               isExpanded: false,
@@ -3489,15 +3468,72 @@ class MainProvider with ChangeNotifier {
       serviceAgreementsBySalesManager.clear();
       filterserviceAgreementsBySalesManager.clear();
 
+      final startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+      final endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
+
       final billQuerySnapshot = await FirebaseFirestore.instance
           .collection("SERVICE_AGREEMENTS")
           .where("REGION_ID", isEqualTo: addedByRegionId)
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .where("AGREEMENT_TYPE", isEqualTo: agreementType)
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-          .orderBy('ADDED_BY_DATE', descending: true)
+          .where("ADDED_BY_DATE_MILLIS",
+              isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch)
+          .where("ADDED_BY_DATE_MILLIS",
+              isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch)
+          .orderBy("ADDED_BY_DATE_MILLIS", descending: true)
           .get();
+
+      /// SAFE INT
+      int safeInt(dynamic value) {
+        if (value == null) return 0;
+        if (value is int) return value;
+        if (value is double) return value.toInt();
+        if (value is String) return int.tryParse(value) ?? 0;
+        return 0;
+      }
+
+      /// SAFE DOUBLE
+      double safeDouble(dynamic value) {
+        if (value == null) return 0.0;
+        if (value is double) return value;
+        if (value is int) return value.toDouble();
+        if (value is String) return double.tryParse(value) ?? 0.0;
+        return 0.0;
+      }
+
+      /// SAFE STRING
+      String safeString(dynamic value) {
+        if (value == null) return '';
+        if (value is String) return value;
+        if (value is List) return value.join(', ');
+        return value.toString();
+      }
+
+      /// SAFE TIMESTAMP
+      DateTime safeTimestamp(dynamic value) {
+        if (value == null) return DateTime.now();
+
+        if (value is Timestamp) {
+          return value.toDate();
+        }
+
+        if (value is DateTime) {
+          return value;
+        }
+
+        if (value is int) {
+          return DateTime.fromMillisecondsSinceEpoch(value);
+        }
+
+        if (value is String && value.trim().isNotEmpty) {
+          try {
+            return DateFormat('yyyy-MM-dd HH:mm:ss')
+                .parse(value);
+          } catch (_) {}
+        }
+
+        return DateTime.now();
+      }
 
       // Process documents if available
       if (billQuerySnapshot.docs.isNotEmpty) {
@@ -3540,36 +3576,36 @@ class MainProvider with ChangeNotifier {
           // Create and add service agreement
           serviceAgreementsBySalesManager
               .add(ServiceAgreementModelForSalesmanager(
-            agreementId: map["AGREEMENT_ID"] ?? '',
-            billId: map["BILL_ID"] ?? '',
-            customerId: map["CUSTOMER_ID"] ?? '',
-            customerName: map["CUSTOMER_NAME"] ?? '',
-            customerPhone: map["CUSTOMER_PHONE"] ?? '',
-            agreementType: map["AGREEMENT_TYPE"] ?? '',
-            buildingName: map["BUILDING_NAME"] ?? '',
-            buildingNumber: map["BUILDING_NUMBER"] ?? '',
-            buildingId: map["BUILDING_ID"] ?? '',
-            region: map["REGION"] ?? '',
-            landMark: map["LANDMARK"] ?? "",
-            roomNumber: map["ROOM_NUMBER"] ?? '',
-            route: map["ROUTE_NUMBER"] ?? '',
-            floor: map["FLOOR"] ?? '',
-            addedDate: (map["ADDED_BY_DATE"] as Timestamp).toDate(),
+            agreementId: safeString(map["AGREEMENT_ID"]),
+            billId: safeString(map["BILL_ID"]),
+            customerId: safeString(map["CUSTOMER_ID"]),
+            customerName: safeString(map["CUSTOMER_NAME"]),
+            customerPhone: safeString(map["CUSTOMER_PHONE"]),
+            agreementType: safeString(map["AGREEMENT_TYPE"]),
+            buildingName: safeString(map["BUILDING_NAME"]),
+            buildingNumber: safeString(map["BUILDING_NUMBER"]),
+            buildingId: safeString(map["BUILDING_ID"]),
+            region: safeString(map["REGION"]),
+            landMark: safeString(map["LANDMARK"]),
+            roomNumber: safeString(map["ROOM_NUMBER"]),
+            route: safeString(map["ROUTE_NUMBER"]),
+            floor: safeString(map["FLOOR"]),
+            addedDate: safeTimestamp(map["ADDED_BY_DATE"] ?? map["ADDED_DATE"] ?? map["ADDED_BY_DATE_MILLIS"]),
             fiveGallonBottle: fiveGallonBottle,
             products: products,
             isExpanded: false,
-            totalPrice: map["TOTAL_PRICE"] ?? 0,
+            totalPrice: safeDouble(map["TOTAL_PRICE"]),
             serviceDay: map["DELIVERY_DAY"] is List
                 ? List<dynamic>.from(map["DELIVERY_DAY"])
                 : (map["DELIVERY_DAY"] != null
                     ? [map["DELIVERY_DAY"].toString()]
                     : []),
-            email: map["EMAIL_ID"] ?? '',
-            addedByName: map['ADDED_BY_NAME'] ?? '',
-            addedBy: map['ADDED_ADMIN_TYPE'] ?? '',
-            regionId: map["REGION_ID"] ?? '',
-            trn: map['TRN_NUMBER'] ?? '',
-            focBottles: map["FOC_BOTTLES"] ?? 0,
+            email: safeString(map["EMAIL_ID"]),
+            addedByName: safeString(map['ADDED_BY_NAME']),
+            addedBy: safeString(map['ADDED_ADMIN_TYPE']),
+            regionId: safeString(map["REGION_ID"]),
+            trn: safeString(map['TRN_NUMBER']),
+            focBottles: safeInt(map["FOC_BOTTLES"]),
             addedById: map['ADDED_BY_ID'] ?? '',
           ));
         }
