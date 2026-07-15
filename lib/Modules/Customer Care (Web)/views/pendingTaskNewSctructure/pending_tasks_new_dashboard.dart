@@ -48,28 +48,28 @@ class PendingTask {
 }
 
 // Main Pending Tasks Dashboard
-class PendingTasksDashboard extends StatelessWidget {
+class PendingTasksDashboard extends StatefulWidget {
   const PendingTasksDashboard({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return  const PendingTasksScreen();
+  State<PendingTasksDashboard> createState() => _PendingTasksDashboardState();
+}
 
-    //   MultiProvider(
-    //   providers: [
-    //     // Use existing PendingTaskProviderNew from parent instead of creating new instance
-    //     ChangeNotifierProvider.value(
-    //         value: Provider.of<PendingTaskProviderNew>(context, listen: false)),
-    //     // Use existing CustomerCareWebMainProvider from parent instead of creating new instance
-    //     ChangeNotifierProvider.value(
-    //         value: Provider.of<CustomerCareWebMainProvider>(context,
-    //             listen: false)),
-    //     // Use existing PendingTasksProvider from parent instead of creating new instance
-    //     ChangeNotifierProvider.value(
-    //         value: Provider.of<PendingTasksProvider>(context, listen: false)),
-    //   ],
-    //   child: const PendingTasksScreen(),
-    // );
+class _PendingTasksDashboardState extends State<PendingTasksDashboard> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Reset date filter to today when opening from home screen
+      final pendPro =
+          Provider.of<PendingTasksProvider>(context, listen: false);
+      pendPro.setActivityAllDateClear();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const PendingTasksScreen();
   }
 }
 
@@ -1607,7 +1607,8 @@ class TopHeader extends StatelessWidget {
                     onPressed: () {
                       try {
                         care2.resetAndFetchPendingTaskProvider(
-                            proNew.selectedCategory, context);
+                            proNew.selectedCategory, context,
+                            resetDate: true);
                       } catch (e, stack) {
                         print('Error in resetPendingFilters: $e\n$stack');
                       }
