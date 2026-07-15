@@ -430,7 +430,7 @@ class ReportsProvider with ChangeNotifier {
         filtersList.add('OTHER_PRODUCTS.productCategory:"$productCategory"');
       }
       if (status != null && status.trim().isNotEmpty) {
-        filtersList.add('APPROVAL_STATUS:"$status"');
+        filtersList.add('APPROVAL_STATUS:"${status.toUpperCase()}"');
       }
       if (quantity != null && quantity.trim().isNotEmpty) {
         filtersList.add('OTHER_PRODUCTS.quantity:"$quantity"');
@@ -533,7 +533,7 @@ class ReportsProvider with ChangeNotifier {
         ref = ref.where('REGION_NAME', isEqualTo: regionQuery);
       }
       if (routeQuery != null && routeQuery != "Route" && routeQuery.trim().isNotEmpty) {
-        ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
+        ref = ref.where('ROUTE_NUMBER', arrayContains: routeQuery);
       }
       if (staff != null && staff != "Staff Name" && staff.trim().isNotEmpty) {
         ref = ref.where('ADDED_BY_NAME', isEqualTo: staff);
@@ -542,7 +542,11 @@ class ReportsProvider with ChangeNotifier {
         ref = ref.where('ADDED_BY_TYPE', isEqualTo: staffType);
       }
       if (status != null && status.trim().isNotEmpty) {
-        ref = ref.where('APPROVAL_STATUS', isEqualTo: status);
+        List<String> reportStatus=[status.toUpperCase()];
+        if(status.toUpperCase()=="REJECTED"){
+           reportStatus=['REJECT',"REJECTED"];
+        }
+        ref = ref.where('APPROVAL_STATUS', whereIn: reportStatus);
       }
       if (fromDate != null && toDate != null) {
         ref = ref
@@ -1107,7 +1111,7 @@ class ReportsProvider with ChangeNotifier {
         serviceDayQuery.isNotEmpty &&
         serviceDayQuery != "Service Day" &&
         serviceDayQuery != "All") {
-      ref = ref.where('DELIVERY_DAY', isEqualTo: serviceDayQuery);
+      ref = ref.where('DELIVERY_DAY', arrayContains: serviceDayQuery);
     }
     if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
       ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
@@ -2308,6 +2312,91 @@ class ReportsProvider with ChangeNotifier {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
+  }
+  Future<void> downloadFilteredMissingAdjustmentAsExcelWebApi({
+    String? regionQuery,
+    String? routeQuery,
+    String? productCategory,
+    String? quantity,
+    String? staff,
+    String? staffType,
+    String? status,
+    String? approvalStatus,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    try {
+      // 🔧 Build query params (only include non-empty / meaningful values)
+      final Map<String, String> queryParams = {};
+
+      if (regionQuery != null && regionQuery.trim().isNotEmpty && regionQuery != 'Region') {
+        queryParams['regionQuery'] = regionQuery;
+      }
+      if (routeQuery != null && routeQuery.trim().isNotEmpty && routeQuery != 'Route') {
+        queryParams['routeQuery'] = routeQuery;
+      }
+      if (productCategory != null && productCategory.trim().isNotEmpty) {
+        queryParams['productCategory'] = productCategory;
+      }
+      if (quantity != null && quantity.trim().isNotEmpty) {
+        queryParams['quantity'] = quantity;
+      }
+      if (staff != null && staff.trim().isNotEmpty && staff != 'Staff Name') {
+        queryParams['staff'] = staff;
+      }
+      if (staffType != null && staffType.trim().isNotEmpty && staffType != 'Staff Type') {
+        queryParams['staffType'] = staffType;
+      }
+      if (status != null && status.trim().isNotEmpty) {
+        queryParams['status'] = status;
+      }
+      if (approvalStatus != null && approvalStatus.trim().isNotEmpty) {
+        queryParams['approvalStatus'] = approvalStatus;
+      }
+      if (fromDate != null) {
+        queryParams['fromDate'] = fromDate.toIso8601String();
+      }
+      if (toDate != null) {
+        queryParams['toDate'] = toDate.toIso8601String();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/company-adjustment/report/shortage-excess-report-excel')
+          .replace(queryParameters: queryParams);
+
+      debugPrint('📡 Requesting report: $uri');
+
+
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        debugPrint('❌ API error: ${response.statusCode} ${response.body}');
+        return;
+      }
+
+      final Uint8List bytes = response.bodyBytes;
+      final fileName =
+          'Company_Adjustment_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx';
+
+      if (kIsWeb) {
+        // 💾 Web: trigger browser download via Blob
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute('download', fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else {
+
+
+        // Optionally open it with the `open_file` package:
+        // await OpenFile.open(file.path);
+      }
+    } catch (e, st) {
+      debugPrint('❌ Error downloading Shortage/Excess report: $e\n$st');
+    }
   }
 
   Future<void> downloadFilteredMissingAdjustmentAsExcelWeb(
@@ -3757,6 +3846,7 @@ class ReportsProvider with ChangeNotifier {
     String? queryText,
     String? regionQuery,
     String? route,
+    required String selectedStaff,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -3786,6 +3876,7 @@ class ReportsProvider with ChangeNotifier {
         dsrClearanceReportCurrentPageIndex = 0;
 
         final results = await searchAllDsrClearance(
+          selectedStaff: selectedStaff,
           queryText: queryText,
           regionQuery: regionQuery,
           statusQuery: route,
@@ -3810,6 +3901,7 @@ class ReportsProvider with ChangeNotifier {
     String? queryText,
     String? regionQuery,
     String? statusQuery,
+    required String selectedStaff,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -3822,6 +3914,7 @@ class ReportsProvider with ChangeNotifier {
 
     try {
       final results = await searchAllDsrClearance(
+        selectedStaff: selectedStaff,
         page: pageIndex,
         queryText: queryText,
         regionQuery: regionQuery,
@@ -3857,12 +3950,14 @@ class ReportsProvider with ChangeNotifier {
   String _buildDsrClearanceReportFilterSignature({
     String? regionQuery,
     String? statusQuery,
+    String? selectStaff,
     DateTime? fromDate,
     DateTime? toDate,
   }) {
     return [
       regionQuery,
       statusQuery,
+      selectStaff,
       fromDate?.toIso8601String(),
       toDate?.toIso8601String(),
     ].join('|');
@@ -3875,6 +3970,7 @@ class ReportsProvider with ChangeNotifier {
     String? queryText,
     String? regionQuery,
     String? statusQuery,
+    required String selectedStaff,
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
@@ -3886,6 +3982,7 @@ class ReportsProvider with ChangeNotifier {
         queryText: queryText,
         regionQuery: regionQuery,
         statusQuery: statusQuery,
+        selectStaff: selectedStaff,
         fromDate: fromDate,
         toDate: toDate,
         page: page,
@@ -3895,6 +3992,7 @@ class ReportsProvider with ChangeNotifier {
     return _searchDsrClearanceFirestoreCursorPaginated(
       regionQuery: regionQuery,
       statusQuery: statusQuery,
+      selectStaff: selectedStaff,
       fromDate: fromDate,
       toDate: toDate,
       page: page,
@@ -3910,6 +4008,7 @@ class ReportsProvider with ChangeNotifier {
     required String queryText,
     String? regionQuery,
     String? statusQuery,
+    String? selectStaff,
     DateTime? fromDate,
     DateTime? toDate,
     required int page,
@@ -3931,12 +4030,14 @@ class ReportsProvider with ChangeNotifier {
         }
       });
 
-      if (regionQuery != null && regionQuery != "region") {
+      if (regionQuery != null && regionQuery != "Region") {
         if (regionQuery == "All") {
           filtersList.add('REGION:*');
         } else {
           filtersList.add('REGION:"$regionQuery"');
         }
+      } if (selectStaff != null && selectStaff != "") {
+          filtersList.add('CUSTOMER_NAME:"$selectStaff"');
       }
 
       // Date Filter
@@ -3999,6 +4100,7 @@ class ReportsProvider with ChangeNotifier {
   Query<Map<String, dynamic>> _buildDsrClearanceBaseQuery({
     String? regionQuery,
     String? statusQuery,
+    String? selectStaff,
     DateTime? fromDate,
     DateTime? toDate,
   }) {
@@ -4013,13 +4115,16 @@ class ReportsProvider with ChangeNotifier {
       ref = ref.where('ROUTE_NUMBER', isEqualTo: statusQuery);
     }
 
+
     // Note: regionQuery == "All" means "no region restriction" (matches
     // the Algolia 'REGION:*' wildcard intent), so no where() clause is
     // added in that case.
-    if (regionQuery != null && regionQuery != "region" && regionQuery != "All") {
+    if (regionQuery != null && regionQuery != "Region" && regionQuery != "All") {
       ref = ref.where('REGION', isEqualTo: regionQuery);
     }
-
+    if (selectStaff != null && selectStaff.trim().isNotEmpty) {
+      ref = ref.where('CUSTOMER_NAME', isEqualTo: selectStaff);
+    }
     if (fromDate != null && toDate != null) {
       final startOfDay = DateTime(
         fromDate.year,
@@ -4035,6 +4140,7 @@ class ReportsProvider with ChangeNotifier {
         59,
         59,
       );
+
 
       ref = ref
           .where(
@@ -4053,6 +4159,7 @@ class ReportsProvider with ChangeNotifier {
   Future<List<DsrClearanceRequestsModelForAdmin>> _searchDsrClearanceFirestoreCursorPaginated({
     String? regionQuery,
     String? statusQuery,
+    String? selectStaff,
     DateTime? fromDate,
     DateTime? toDate,
     required int page,
@@ -4065,6 +4172,7 @@ class ReportsProvider with ChangeNotifier {
       final signature = _buildDsrClearanceReportFilterSignature(
         regionQuery: regionQuery,
         statusQuery: statusQuery,
+        selectStaff: selectStaff,
         fromDate: fromDate,
         toDate: toDate,
       );
@@ -4091,6 +4199,7 @@ class ReportsProvider with ChangeNotifier {
         Query<Map<String, dynamic>> pageQuery = _buildDsrClearanceBaseQuery(
           regionQuery: regionQuery,
           statusQuery: statusQuery,
+          selectStaff: selectStaff,
           fromDate: fromDate,
           toDate: toDate,
         ).limit(finalHitsPerPage);
@@ -4221,6 +4330,7 @@ class ReportsProvider with ChangeNotifier {
     String? queryText,
     String? regionQuery,
     String? statusQuery,
+    required String selectedStaff,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -4230,6 +4340,7 @@ class ReportsProvider with ChangeNotifier {
 
     while (hasMore) {
       final results = await searchAllDsrClearance(
+        selectedStaff: selectedStaff,
         queryText: queryText,
         regionQuery: regionQuery,
         statusQuery: statusQuery,
@@ -4253,6 +4364,7 @@ class ReportsProvider with ChangeNotifier {
   Future<void> exportAllDsrClearanceExcelApi({
     String? queryText,
     String? regionQuery,
+    required String selectedStaff,
     String? statusQuery,
     DateTime? fromDate,
     DateTime? toDate,
@@ -4279,6 +4391,7 @@ class ReportsProvider with ChangeNotifier {
       addIfPresent('queryText', queryText);
       addIfPresent('regionQuery', regionQuery);
       addIfPresent('statusQuery', statusQuery);
+      addIfPresent('customerName', selectedStaff);
 
       if (fromDate != null) {
         queryParams['fromDate'] = fromDate.toIso8601String();
@@ -4288,7 +4401,7 @@ class ReportsProvider with ChangeNotifier {
       }
 
       final uri = baseUri.replace(queryParameters: queryParams);
-
+      print(uri.toString());
       final response = await http.get(uri);
 
       if (response.statusCode != 200) {
@@ -4330,6 +4443,7 @@ class ReportsProvider with ChangeNotifier {
   Future<void> exportAllDsrClearanceExcel({
     String? queryText,
     String? regionQuery,
+    required String selectedStaff,
     String? statusQuery,
     DateTime? fromDate,
     DateTime? toDate,
@@ -4338,6 +4452,7 @@ class ReportsProvider with ChangeNotifier {
     print("Fetching all data for Dsr Clearance Excel...");
     List<DsrClearanceRequestsModelForAdmin> allData =
         await fetchAllDsrClearanceForExcel(
+          selectedStaff:selectedStaff,
       queryText: queryText,
       regionQuery: regionQuery,
       statusQuery: statusQuery,
