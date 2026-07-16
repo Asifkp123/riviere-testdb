@@ -2020,6 +2020,8 @@ class _SubServiceAgreementReturnForTakState extends State<SubServiceAgreementRet
     //   salesmanPro.selectedSaleAgreements,
     // );
     salesmanPro.returnDsrCt.text = (salesmanPro.fiveGallonReturnDeposit + salesmanPro.fiveGallonReturnFacility).toString();
+    salesmanPro.dsrReturnCount =
+        salesmanPro.fiveGallonReturnDeposit + salesmanPro.fiveGallonReturnFacility;
     salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
     agreementPro.isGeneratePdf = false;
 

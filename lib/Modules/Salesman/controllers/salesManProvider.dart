@@ -9093,7 +9093,8 @@ print("routeForStockCalculation");
     String phoneOrderId,
     String? callType,
     TicketModelSm? ticketData,
-  ) async {
+  )
+  async {
     Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
     Map<String, dynamic> returnProductsMap = {};
     if (selectedSaleAgreements.contains(AgreementType.returnAgreement)) {
@@ -16728,12 +16729,15 @@ print("routeForStockCalculation");
       print("Error updating task status: $e");
     }
   }
-
   void removeTaskFromList(String docId) {
-    ticketPendingTasks.removeWhere((task) => task.docId == docId);
+    print("🔍 [DEBUG] removeTaskFromList called with docId: '$docId'");
+    print("🔍 [DEBUG] Current ticketPendingTasks docIds: ${ticketPendingTasks.map((t) => t.docId).toList()}");
+    final beforeCount = ticketPendingTasks.length;
+    ticketPendingTasks.removeWhere((task) => task.docId == docId || task.agreementId == docId);
+    final afterCount = ticketPendingTasks.length;
+    print("🔍 [DEBUG] Task removed from list. Before count: $beforeCount, After count: $afterCount");
     notifyListeners();
   }
-
   List<TicketModelSm> completedAssignedTasksList = [];
   // Future<void> fetchCompletedAssignedTasks(
   //     String regionId,
@@ -19727,14 +19731,52 @@ print("routeForStockCalculation");
     }
   }
 
+  // Future<String?> getUnifiedRouteId(BuildContext context) async {
+  //   final prefs = await SharedPreferences.getInstance();
+  //   final list = prefs.getStringList('routeId');
+  //   if (list != null && list.isNotEmpty) return list.first;
+  //
+  //   final single = prefs.getString('routeId');
+  //   if (single != null && single.isNotEmpty) return single;
+  //
+  //   showWarningSnackBar(context, '⚠️ Route ID not found in preferences');
+  //   return null;
+  // }
+
   Future<String?> getUnifiedRouteId(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
+    final jobRole = prefs.getString('job_role');
+    final userId = prefs.getString('userId');
+
+    print('🔍 getUnifiedRouteId - jobRole: $jobRole, userId: $userId');
+
+    if (jobRole == "Sales Executive") {
+      print('➡️ Branch: Sales Executive check');
+      if (userId != null && userId.isNotEmpty) {
+        print('✅ Using userId as stockId: $userId');
+        return userId;
+      }
+      print('❌ No staff ID found for Sales Executive');
+      showWarningSnackBar(context, '⚠️ No staff ID found');
+      return null;
+    }
+
+    print('➡️ Branch: Non-executive (Salesman/Driver) check');
     final list = prefs.getStringList('routeId');
-    if (list != null && list.isNotEmpty) return list.first;
+    print('🔍 routeId list: $list');
+    if (list != null && list.isNotEmpty) {
+      print('✅ Using routeId list.first as stockId: ${list.first}');
+      return list.first;
+    }
 
     final single = prefs.getString('routeId');
-    if (single != null && single.isNotEmpty) return single;
+    print('🔍 routeId single: $single');
+    if (single != null && single.isNotEmpty) {
+      print('✅ Using routeId single as stockId: $single');
+      return single;
+    }
 
+    print('❌ Route ID not found in preferences');
     showWarningSnackBar(context, '⚠️ Route ID not found in preferences');
     return null;
   }

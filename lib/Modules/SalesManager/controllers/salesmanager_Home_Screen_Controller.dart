@@ -2037,10 +2037,27 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           try {
             final data = e.data() as Map<String, dynamic>?;
             if (data == null) return p;
-            final value = data[field] ?? data['FILLED_FIVE_GALLON_BOTTLE'];
-            if (value is int) return p + value;
-            if (value is double) return p + value.toInt();
-            if (value is String) return p + (int.tryParse(value) ?? 0);
+            int val = 0;
+            if (field == 'FILLED_FIVE_GALLON_BOTTLE') {
+              final mainVal = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+              final focVal = data['FOC_BOTTLES'] ?? 0;
+              final mfocVal = data['M_FOC_BOTTLES'] ?? 0;
+
+              if (mainVal is num) val += mainVal.toInt();
+              else if (mainVal is String) val += int.tryParse(mainVal) ?? 0;
+
+              if (focVal is num) val += focVal.toInt();
+              else if (focVal is String) val += int.tryParse(focVal) ?? 0;
+
+              if (mfocVal is num) val += mfocVal.toInt();
+              else if (mfocVal is String) val += int.tryParse(mfocVal) ?? 0;
+            } else {
+              final value = data[field];
+              if (value is int) val = value;
+              else if (value is double) val = value.toInt();
+              else if (value is String) val = int.tryParse(value) ?? 0;
+            }
+            return p + val;
           } catch (err) {
             print("Error in sum for field $field: $err");
           }
@@ -2073,7 +2090,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       completedCustomersCount =
           custById.keys.where(completedCustIds.contains).length;
       totalCompletedBottlesCount =
-          sum(completedBills, 'DSR_BOTTLES').toDouble();
+          sum(completedBills, 'FILLED_FIVE_GALLON_BOTTLE').toDouble();
 
       cancelledCustomersCount =
           custById.keys.where(cancelledCustIds.contains).length;
@@ -2163,21 +2180,39 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           (completedCustomersCount + cancelledCustomersCount);
       if (pendingCustomers < 0) pendingCustomers = 0;
 
-      int pendingBottles = custById.values
-          .where((e) =>
-              !completedCustIds.contains(e['id']?.toString()) &&
-              !cancelledCustIds.contains(e['id']?.toString()))
-          .fold<int>(0, (p, e) {
-        try {
-          final value = e['DSR_BOTTLES'];
-          if (value is int) return p + value;
-          if (value is double) return p + value.toInt();
-          if (value is String) return p + (int.tryParse(value) ?? 0);
-        } catch (err) {
-          print("Error parsing pending DSR_BOTTLES: $err");
+      final Map<String, double> customerDeliveredBottles = {};
+      for (final doc in completedBills) {
+        final data = doc.data() as Map<String, dynamic>?;
+        if (data == null) continue;
+        final customerId = (data['CUSTOMER_ID'] ?? '').toString();
+        if (customerId.isEmpty) continue;
+        final value = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+        double amt = 0.0;
+        if (value is num) amt = value.toDouble();
+        else if (value is String) amt = double.tryParse(value) ?? 0.0;
+        customerDeliveredBottles[customerId] = (customerDeliveredBottles[customerId] ?? 0.0) + amt;
+      }
+
+      int pendingBottles = 0;
+      for (final e in custById.values) {
+        final custId = (e['CUSTOMER_ID'] ?? e['id'] ?? '').toString();
+        if (custId.isEmpty) continue;
+
+        int dsrBottles = 0;
+        final value = e['DSR_BOTTLES'];
+        if (value is int) dsrBottles = value;
+        else if (value is double) dsrBottles = value.toInt();
+        else if (value is String) dsrBottles = int.tryParse(value) ?? 0;
+
+        if (completedCustIds.contains(custId)) {
+          final delivered = (customerDeliveredBottles[custId] ?? 0.0).toInt();
+          if (dsrBottles > delivered) {
+            pendingBottles += (dsrBottles - delivered);
+          }
+        } else if (!cancelledCustIds.contains(custId)) {
+          pendingBottles += dsrBottles;
         }
-        return p;
-      });
+      }
       totalPendingBottlesCount = pendingBottles.toDouble();
 
       int pendingPhoneOrders =
@@ -2443,10 +2478,27 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         try {
           final data = e.data() as Map<String, dynamic>?;
           if (data == null) return p;
-          final value = data[field] ?? data['FILLED_FIVE_GALLON_BOTTLE'];
-          if (value is int) return p + value;
-          if (value is double) return p + value.toInt();
-          if (value is String) return p + (int.tryParse(value) ?? 0);
+          int val = 0;
+          if (field == 'FILLED_FIVE_GALLON_BOTTLE') {
+            final mainVal = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+            final focVal = data['FOC_BOTTLES'] ?? 0;
+            final mfocVal = data['M_FOC_BOTTLES'] ?? 0;
+
+            if (mainVal is num) val += mainVal.toInt();
+            else if (mainVal is String) val += int.tryParse(mainVal) ?? 0;
+
+            if (focVal is num) val += focVal.toInt();
+            else if (focVal is String) val += int.tryParse(focVal) ?? 0;
+
+            if (mfocVal is num) val += mfocVal.toInt();
+            else if (mfocVal is String) val += int.tryParse(mfocVal) ?? 0;
+          } else {
+            final value = data[field];
+            if (value is int) val = value;
+            else if (value is double) val = value.toInt();
+            else if (value is String) val = int.tryParse(value) ?? 0;
+          }
+          return p + val;
         } catch (err) {
           print("Error in sum for field $field: $err");
         }
@@ -2490,7 +2542,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     completedCustomersCount =
         custById.keys.where(completedCustIds.contains).length;
-    totalCompletedBottlesCount = sum(completedBills, 'DSR_BOTTLES').toDouble();
+    totalCompletedBottlesCount = sum(completedBills, 'FILLED_FIVE_GALLON_BOTTLE').toDouble();
 
     cancelledCustomersCount =
         custById.keys.where(cancelledCustIds.contains).length;
@@ -2715,7 +2767,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       totalCompletedBottlesCount = 0;
       for (var billData in completedBillsData) {
         try {
-          final bottleData = billData["DSR_BOTTLES"] ?? billData["FILLED_FIVE_GALLON_BOTTLE"];
+          final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"] ?? billData["DSR_BOTTLES"];
           int bottleCount = 0;
           if (bottleData is int)
             bottleCount = bottleData;
@@ -2733,7 +2785,16 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           else if (focBottleData is String)
             focBottleCount = int.tryParse(focBottleData) ?? 0;
 
-          totalCompletedBottlesCount += (bottleCount + focBottleCount);
+          final mfocBottleData = billData["M_FOC_BOTTLES"];
+          int mfocBottleCount = 0;
+          if (mfocBottleData is int)
+            mfocBottleCount = mfocBottleData;
+          else if (mfocBottleData is double)
+            mfocBottleCount = mfocBottleData.toInt();
+          else if (mfocBottleData is String)
+            mfocBottleCount = int.tryParse(mfocBottleData) ?? 0;
+
+          totalCompletedBottlesCount += (bottleCount + focBottleCount + mfocBottleCount);
         } catch (e) {
           print("Error calculating completed bottles: $e");
         }
@@ -3038,21 +3099,39 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       0
     ];
     final pendingCustomersVal = totalCustomersCount - (completedCustomersCount + cancelledCustomersCount);
-    final pendingBottlesVal = custById.values
-        .where((e) =>
-            !completedCustomerIds.contains(e['id']?.toString()) &&
-            !cancelledCustomerIds.contains(e['id']?.toString()))
-        .fold<int>(0, (p, e) {
-      try {
-        final value = e['DSR_BOTTLES'];
-        if (value is int) return p + value;
-        if (value is double) return p + value.toInt();
-        if (value is String) return p + (int.tryParse(value) ?? 0);
-      } catch (err) {
-        print("Error parsing pending DSR_BOTTLES: $err");
+    final Map<String, double> customerDeliveredBottles = {};
+    for (final doc in completedDocs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) continue;
+      final customerId = (data['CUSTOMER_ID'] ?? '').toString();
+      if (customerId.isEmpty) continue;
+      final value = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+      double amt = 0.0;
+      if (value is num) amt = value.toDouble();
+      else if (value is String) amt = double.tryParse(value) ?? 0.0;
+      customerDeliveredBottles[customerId] = (customerDeliveredBottles[customerId] ?? 0.0) + amt;
+    }
+
+    int pendingBottlesVal = 0;
+    for (final e in custById.values) {
+      final custId = (e['CUSTOMER_ID'] ?? e['id'] ?? '').toString();
+      if (custId.isEmpty) continue;
+
+      int dsrBottles = 0;
+      final value = e['DSR_BOTTLES'];
+      if (value is int) dsrBottles = value;
+      else if (value is double) dsrBottles = value.toInt();
+      else if (value is String) dsrBottles = int.tryParse(value) ?? 0;
+
+      if (completedCustomerIds.contains(custId)) {
+        final delivered = (customerDeliveredBottles[custId] ?? 0.0).toInt();
+        if (dsrBottles > delivered) {
+          pendingBottlesVal += (dsrBottles - delivered);
+        }
+      } else if (!cancelledCustomerIds.contains(custId)) {
+        pendingBottlesVal += dsrBottles;
       }
-      return p;
-    });
+    }
     totalPendingBottlesCount = pendingBottlesVal.toDouble();
     totalBottlesCount = totalCompletedBottlesCount + totalPendingBottlesCount + totalCancelledBottlesCount;
     totalProgressItems[1] = totalBottlesCount.toInt();
@@ -3174,26 +3253,41 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     ];
 
     final pendingCustomersVal = totalCustomersCount - (completedCustomersCount + cancelledCustomersCount);
-    final pendingBottlesVal = customersDocs.where((doc) {
+    final Map<String, double> customerDeliveredBottles = {};
+    for (final doc in completedDocs) {
+      final customerId = (doc['CUSTOMER_ID'] ?? '').toString();
+      if (customerId.isEmpty) continue;
+      final value = doc['FILLED_FIVE_GALLON_BOTTLE'] ?? doc['DSR_BOTTLES'] ?? 0;
+      double amt = 0.0;
+      if (value is num) amt = value.toDouble();
+      else if (value is String) amt = double.tryParse(value) ?? 0.0;
+      customerDeliveredBottles[customerId] = (customerDeliveredBottles[customerId] ?? 0.0) + amt;
+    }
+
+    int pendingBottlesVal = 0;
+    for (final doc in customersDocs) {
       final data = doc is QueryDocumentSnapshot
           ? doc.data() as Map<String, dynamic>?
           : doc as Map<String, dynamic>?;
-      final customerId = data?['CUSTOMER_ID'] as String? ?? data?['id'] as String? ?? '';
-      return !completedCustomerIds.contains(customerId) && !cancelledCustomerIds.contains(customerId);
-    }).fold<int>(0, (p, doc) {
-      try {
-        final data = doc is QueryDocumentSnapshot
-            ? doc.data() as Map<String, dynamic>?
-            : doc as Map<String, dynamic>?;
-        final value = data?['DSR_BOTTLES'];
-        if (value is int) return p + value;
-        if (value is double) return p + value.toInt();
-        if (value is String) return p + (int.tryParse(value) ?? 0);
-      } catch (err) {
-        print("Error parsing pending DSR_BOTTLES in fetchTodayOverViewGM: $err");
+      if (data == null) continue;
+      final custId = (data['CUSTOMER_ID'] ?? data['id'] ?? '').toString();
+      if (custId.isEmpty) continue;
+
+      int dsrBottles = 0;
+      final value = data['DSR_BOTTLES'];
+      if (value is int) dsrBottles = value;
+      else if (value is double) dsrBottles = value.toInt();
+      else if (value is String) dsrBottles = int.tryParse(value) ?? 0;
+
+      if (completedCustomerIds.contains(custId)) {
+        final delivered = (customerDeliveredBottles[custId] ?? 0.0).toInt();
+        if (dsrBottles > delivered) {
+          pendingBottlesVal += (dsrBottles - delivered);
+        }
+      } else if (!cancelledCustomerIds.contains(custId)) {
+          pendingBottlesVal += dsrBottles;
       }
-      return p;
-    });
+    }
     totalPendingBottlesCount = pendingBottlesVal.toDouble();
     totalBottlesCount = totalCompletedBottlesCount + totalPendingBottlesCount + totalCancelledBottlesCount;
     totalProgressItems[1] = totalBottlesCount.toInt();
@@ -4758,10 +4852,27 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         try {
           final data = e.data() as Map<String, dynamic>?;
           if (data == null) return p;
-          final value = data[field] ?? data['FILLED_FIVE_GALLON_BOTTLE'];
-          if (value is int) return p + value;
-          if (value is double) return p + value.toInt();
-          if (value is String) return p + (int.tryParse(value) ?? 0);
+          int val = 0;
+          if (field == 'FILLED_FIVE_GALLON_BOTTLE') {
+            final mainVal = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+            final focVal = data['FOC_BOTTLES'] ?? 0;
+            final mfocVal = data['M_FOC_BOTTLES'] ?? 0;
+
+            if (mainVal is num) val += mainVal.toInt();
+            else if (mainVal is String) val += int.tryParse(mainVal) ?? 0;
+
+            if (focVal is num) val += focVal.toInt();
+            else if (focVal is String) val += int.tryParse(focVal) ?? 0;
+
+            if (mfocVal is num) val += mfocVal.toInt();
+            else if (mfocVal is String) val += int.tryParse(mfocVal) ?? 0;
+          } else {
+            final value = data[field];
+            if (value is int) val = value;
+            else if (value is double) val = value.toInt();
+            else if (value is String) val = int.tryParse(value) ?? 0;
+          }
+          return p + val;
         } catch (err) {
           print("Error in sum for field $field: $err");
         }
@@ -4805,7 +4916,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     completedCustomersCount =
         custById.keys.where(completedCustIds.contains).length;
-    totalCompletedBottlesCount = sum(completedBills, 'DSR_BOTTLES').toDouble();
+    totalCompletedBottlesCount = sum(completedBills, 'FILLED_FIVE_GALLON_BOTTLE').toDouble();
 
     cancelledCustomersCount =
         custById.keys.where(cancelledCustIds.contains).length;
@@ -5059,21 +5170,39 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       0
     ];
     final pendingCustomersVal = totalCustomersCount - (completedCustomersCount + cancelledCustomersCount);
-    final pendingBottlesVal = custById.values
-        .where((e) =>
-            !completedCustomerIds.contains(e['CUSTOMER_ID'] ?? e['id'] ?? '') &&
-            !cancelledCustomerIds.contains(e['CUSTOMER_ID'] ?? e['id'] ?? ''))
-        .fold<int>(0, (p, e) {
-      try {
-        final value = e['DSR_BOTTLES'];
-        if (value is int) return p + value;
-        if (value is double) return p + value.toInt();
-        if (value is String) return p + (int.tryParse(value) ?? 0);
-      } catch (err) {
-        print("Error parsing pending DSR_BOTTLES: $err");
+    final Map<String, double> customerDeliveredBottles = {};
+    for (final doc in completedDocs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) continue;
+      final customerId = (data['CUSTOMER_ID'] ?? '').toString();
+      if (customerId.isEmpty) continue;
+      final value = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+      double amt = 0.0;
+      if (value is num) amt = value.toDouble();
+      else if (value is String) amt = double.tryParse(value) ?? 0.0;
+      customerDeliveredBottles[customerId] = (customerDeliveredBottles[customerId] ?? 0.0) + amt;
+    }
+
+    int pendingBottlesVal = 0;
+    for (final e in custById.values) {
+      final custId = (e['CUSTOMER_ID'] ?? e['id'] ?? '').toString();
+      if (custId.isEmpty) continue;
+
+      int dsrBottles = 0;
+      final value = e['DSR_BOTTLES'];
+      if (value is int) dsrBottles = value;
+      else if (value is double) dsrBottles = value.toInt();
+      else if (value is String) dsrBottles = int.tryParse(value) ?? 0;
+
+      if (completedCustomerIds.contains(custId)) {
+        final delivered = (customerDeliveredBottles[custId] ?? 0.0).toInt();
+        if (dsrBottles > delivered) {
+          pendingBottlesVal += (dsrBottles - delivered);
+        }
+      } else if (!cancelledCustomerIds.contains(custId)) {
+        pendingBottlesVal += dsrBottles;
       }
-      return p;
-    });
+    }
     totalPendingBottlesCount = pendingBottlesVal.toDouble();
     totalBottlesCount = totalCompletedBottlesCount + totalPendingBottlesCount + totalCancelledBottlesCount;
     totalProgressItems[1] = totalBottlesCount.toInt();

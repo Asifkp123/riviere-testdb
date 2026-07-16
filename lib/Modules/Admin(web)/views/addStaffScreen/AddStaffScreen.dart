@@ -973,9 +973,82 @@ class AddStaffPage extends StatelessWidget {
                                 isRequired: false,
                               );
 
+                              final customerCareTypeField = Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.only(left: 8.0),
+                                      child: RichText(
+                                        text: TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: 'Customer Care Type ',
+                                              style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: Colors.grey[600]),
+                                            ),
+                                            const TextSpan(
+                                              text: '*',
+                                              style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: Colors.red),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 1),
+                                    Container(
+                                      height: 59,
+                                      width: double.infinity,
+                                      margin: const EdgeInsets.symmetric(
+                                          horizontal: 4),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 8),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                      child: DropdownButtonHideUnderline(
+                                        child: DropdownButton<String>(
+                                          value: staffValue.selectedCustomerCareType.isNotEmpty
+                                              ? staffValue.selectedCustomerCareType
+                                              : null,
+                                          hint: const Text("Select Customer Care Type",
+                                              style: TextStyle(color: Colors.black)),
+                                          items: const [
+                                            DropdownMenuItem(
+                                              value: 'wati',
+                                              child: Text('Wati', style: TextStyle(fontSize: 16, color: Colors.black)),
+                                            ),
+                                            DropdownMenuItem(
+                                              value: 'telephone',
+                                              child: Text('Telephone', style: TextStyle(fontSize: 16, color: Colors.black)),
+                                            ),
+                                            DropdownMenuItem(
+                                              value: 'both',
+                                              child: Text('Both', style: TextStyle(fontSize: 16, color: Colors.black)),
+                                            ),
+                                          ],
+                                          onChanged: (val) {
+                                            if (val != null) {
+                                              staffValue.updateCustomerCareType(val);
+                                            }
+                                          },
+                                          icon: const Icon(
+                                              Icons.keyboard_arrow_down_outlined,
+                                              color: Colors.black),
+                                          isExpanded: true,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                );
+
                               // Build ordered list of fields based on role
                               final List<Widget> fields = [
                                 jobRoleField,
+                                if (staffValue.selectedJobRole.toLowerCase() == "customer care") customerCareTypeField,
                                 if (isRegionRequired) regionField,
                                 employeeIdField,
                                 if (isRouteRequired) routeField,
@@ -1319,7 +1392,9 @@ class AddStaffPage extends StatelessWidget {
                                             staffValue.selectedRegion
                                                 .isEmpty) ||
                                         staffValue
-                                            .selectedEmployeeType.isEmpty;
+                                            .selectedEmployeeType.isEmpty ||
+                                        (staffValue.selectedJobRole.toLowerCase() == "customer care" &&
+                                            staffValue.selectedCustomerCareType.isEmpty);
 
                                     if (isAnyFieldEmpty) {
                                       ScaffoldMessenger.of(context)

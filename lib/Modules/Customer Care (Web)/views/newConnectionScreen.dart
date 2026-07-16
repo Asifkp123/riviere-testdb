@@ -4637,13 +4637,14 @@ Map<String, dynamic> validateForm({
   } else {
     String number = whatsappNumbers[0];
 
-    if (number.length > 13) {
+    final String digitsOnlyNumber = number.replaceAll(RegExp(r'\D'), '');
+    if (digitsOnlyNumber.length > 15) {
       // validationResult['isValid'] = false;
       // validationResult['errors']['whatsappNumber'] =
       //     'WhatsApp number must be a valid 10-digit number';
       validationResult['isValid'] = false;
       validationResult['errors']['whatsappNumber'] =
-          'WhatsApp number cannot exceed 13 digits';
+          'WhatsApp number cannot exceed 15 digits';
     }
   }
 

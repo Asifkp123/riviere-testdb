@@ -4,6 +4,8 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:math';
+import 'package:http/http.dart' as http;
+import 'package:riviere/utils/api_urls.dart';
 
 import 'package:algolia_client_search/algolia_client_search.dart';
 import 'package:ant_design_flutter/ant_design_flutter.dart';
@@ -3808,15 +3810,20 @@ class BranchManagerProvider extends ChangeNotifier {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String regionID = prefs.getString('regionId').toString();
+      // QuerySnapshot scrapSnapshot = await db
+      //     .collection('SCRAPPED_BOTTLES')
+      //     .where('REGION_ID', isEqualTo: regionID)
+      //     .get();
       QuerySnapshot scrapSnapshot = await db
-          .collection('SCRAPPED_BOTTLES')
+          .collection('SCRAP_DETAILS')
           .where('REGION_ID', isEqualTo: regionID)
           .get();
 
       int totalScrapped = 0;
       for (var doc in scrapSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        totalScrapped += (data['QUANTITY'] ?? 0) as int;
+        // totalScrapped += (data['QUANTITY'] ?? 0) as int;
+        totalScrapped += (data['SCRAPPED_COUNT'] ?? 0) as int;
       }
       fiveGallonData['scrapped'] = totalScrapped;
       int damaged = fiveGallonData['damaged'] ?? 0;
@@ -3867,7 +3874,8 @@ class BranchManagerProvider extends ChangeNotifier {
 
   Future<void> fetchScrapStockGM() async {
     try {
-      Query scrapQuery = db.collection('SCRAPPED_BOTTLES');
+      // Query scrapQuery = db.collection('SCRAPPED_BOTTLES');
+      Query scrapQuery = db.collection('SCRAP_DETAILS');
 
       if (selectedRegionIdForSalesAndStock.isNotEmpty &&
           selectedRegionIdForSalesAndStock != "all") {
@@ -3880,7 +3888,8 @@ class BranchManagerProvider extends ChangeNotifier {
       int totalScrapped = 0;
       for (var doc in scrapSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        totalScrapped += (data['QUANTITY'] ?? 0) as int;
+        // totalScrapped += (data['QUANTITY'] ?? 0) as int;
+        totalScrapped += (data['SCRAPPED_COUNT'] ?? 0) as int;
       }
       fiveGallonData['scrapped'] = totalScrapped;
       int damaged = fiveGallonData['damaged'] ?? 0;
@@ -8417,7 +8426,9 @@ class BranchManagerProvider extends ChangeNotifier {
   String missingFromDate = "";
   String missingToDate = "";
   DateTime? missingFromDateTime = DateTime.now();
+  DateTime? missingToDateTime = DateTime.now();
   DateTime? excessFromDateTime = DateTime.now();
+  DateTime? excessToDateTime = DateTime.now();
   Future<void> fetchMissingProducts(DateTime? startDate, DateTime? endDate,
       String routeId, String selectedRoute, String status) async {
     print("routeId.........." + routeId);
@@ -8509,8 +8520,10 @@ class BranchManagerProvider extends ChangeNotifier {
             }
           }
         }
+        status = status.toUpperCase();
 
         var model = MissingAndExcessModel(
+          status == 'PENDING'? (data["ADDED_BY_NAME"] ?? ""):status == 'APPROVED'? (data["APPROVAL_REQUEST_ADDED_BY_NAME"] ?? ""):(data["REJECTED_BY_NAME"] ?? ""),
           doc.id,
           routeNumber,
           data["ORDER_STATUS"] ?? "",
@@ -8619,8 +8632,9 @@ class BranchManagerProvider extends ChangeNotifier {
             }
           }
         }
-
+        status = status.toUpperCase();
         var model = MissingAndExcessModel(
+          status == 'PENDING'? (data["ADDED_BY_NAME"] ?? ""):status == 'APPROVED'? (data["APPROVAL_REQUEST_ADDED_BY_NAME"] ?? ""):(data["REJECTED_BY_NAME"] ?? ""),
           doc.id,
           routeNumber,
           data["ORDER_STATUS"] ?? "",
@@ -8736,8 +8750,10 @@ class BranchManagerProvider extends ChangeNotifier {
             }
           }
         }
+        status = status.toUpperCase();
 
         var model = MissingAndExcessModel(
+          status == 'PENDING'? (data["ADDED_BY_NAME"] ?? ""):status == 'APPROVED'? (data["APPROVAL_REQUEST_ADDED_BY_NAME"] ?? ""):(data["REJECTED_BY_NAME"] ?? ""),
           doc.id,
           routeNumber,
           data["ORDER_STATUS"] ?? "",
@@ -8818,6 +8834,7 @@ class BranchManagerProvider extends ChangeNotifier {
 
         excessProductsList.add(
           MissingAndExcessModel(
+            data["ADDED_BY_NAME"] ?? "",
             doc.id,
             docRouteNumber,
             data["ORDER_STATUS"] ?? "",
@@ -8897,6 +8914,7 @@ class BranchManagerProvider extends ChangeNotifier {
 
         excessProductsList.add(
           MissingAndExcessModel(
+            data["ADDED_BY_NAME"] ?? "",
             doc.id,
             docRouteNumber,
             data["ORDER_STATUS"] ?? "",
@@ -8977,6 +8995,7 @@ class BranchManagerProvider extends ChangeNotifier {
 
         excessProductsList.add(
           MissingAndExcessModel(
+            data["ADDED_BY_NAME"] ?? "",
             doc.id,
             docRouteNumber,
             data["ORDER_STATUS"] ?? "",
@@ -9367,15 +9386,45 @@ class BranchManagerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  setMissingDateRange(DateTime start, DateTime end) {
+    missingFromDateTime = start;
+    missingToDateTime = end;
+    missingFromDate = DateFormat('dd-MM-yyyy').format(start);
+    missingToDate = DateFormat('dd-MM-yyyy').format(end);
+    excessFromDateTime = start;
+    excessToDateTime = end;
+    excessFromDate = DateFormat('dd-MM-yyyy').format(start);
+    excessToDate = DateFormat('dd-MM-yyyy').format(end);
+    notifyListeners();
+  }
+
+  setExcessDateRange(DateTime start, DateTime end) {
+    excessFromDateTime = start;
+    excessToDateTime = end;
+    excessFromDate = DateFormat('dd-MM-yyyy').format(start);
+    excessToDate = DateFormat('dd-MM-yyyy').format(end);
+    missingFromDateTime = start;
+    missingToDateTime = end;
+    missingFromDate = DateFormat('dd-MM-yyyy').format(start);
+    missingToDate = DateFormat('dd-MM-yyyy').format(end);
+    notifyListeners();
+  }
+
   void selectRouteNumber(String value) {
     Future.microtask(() {
       selectedRouteForMiss = value;
       print("qqqqqqqqqqqq : ${value}");
-      String today = DateFormat('dd-MM-yy').format(DateTime.now());
-      missingFromDate = today;
-      missingToDate = today;
-      excessFromDate = today;
-      excessToDate = today;
+      if (missingFromDateTime == null) {
+        String today = DateFormat('dd-MM-yy').format(DateTime.now());
+        missingFromDate = today;
+        missingToDate = today;
+        excessFromDate = today;
+        excessToDate = today;
+        missingFromDateTime = DateTime.now();
+        missingToDateTime = DateTime.now();
+        excessFromDateTime = DateTime.now();
+        excessToDateTime = DateTime.now();
+      }
       notifyListeners();
     });
   }
@@ -9384,6 +9433,7 @@ class BranchManagerProvider extends ChangeNotifier {
     excessToDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
     excessFromDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
     excessFromDateTime = null;
+    excessToDateTime = null;
     selectedRouteForMiss = "All";
     notifyListeners();
   }
@@ -9392,6 +9442,7 @@ class BranchManagerProvider extends ChangeNotifier {
     missingToDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
     missingFromDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
     missingFromDateTime = null;
+    missingToDateTime = null;
     selectedRouteForMiss = "All";
     notifyListeners();
   }
@@ -9450,77 +9501,42 @@ class BranchManagerProvider extends ChangeNotifier {
       depositReturnedAmount = 0;
       finalReceivedAmount = 0;
       saleByCouponAmount = 0.0;
+      notifyListeners();
 
-      final startOfDay =
-          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
-      final endOfDay =
-          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+      final String startDateStr = startDate.toIso8601String();
+      final String endDateStr = endDate.toIso8601String();
 
-      final results = await Future.wait([
-        db
-            .collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
-            .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
-            .get(),
+      final Map<String, String> queryParameters = {
+        'regionId': regionId,
+        'startDate': startDateStr,
+        'endDate': endDateStr,
+      };
 
-        // ✅ 2. Cash Sales
-        db
-            .collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
-            .aggregate(sum('CASH'))
-            .get(),
+      final uri = Uri.parse("$backendUrl/api/se-or-route-sales-report-head-cashier").replace(
+        queryParameters: queryParameters,
+      );
+      print("Branch Manager calling sales overview URL: $uri");
+      final response = await http.get(uri);
 
-        db
-            .collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
-            .aggregate(sum('CARD'))
-            .get(),
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final data = jsonResponse['data'];
 
-        db
-            .collection("SERVICE_AGREEMENTS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-            .where("RETURN_AMOUNT", isLessThan: 0)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
-            .aggregate(sum('RETURN_AMOUNT'))
-            .get(),
-      ]);
-      QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
-          .collection("BILLS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("PAYMENT_TYPE", arrayContains: "COUPON")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
-          .get();
-
-      for (var doc in couponSaleBills.docs) {
-        final data = doc.data();
-        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
-        final unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
-
-        if (couponCount > 0 && unitPrice > 0) {
-          final couponSaleAmount = couponCount * unitPrice;
-          saleByCouponAmount += couponSaleAmount;
-          print(
-              "Bill ${doc.id}: $couponCount bottles × $unitPrice = $couponSaleAmount AED");
+          totalSalesAmount = (data['totalSalesAmount'] ?? 0).toDouble();
+          depositReturnedAmount = (data['depositReturnedAmount'] ?? 0).toDouble();
+          totalSalesByCardAmount = (data['totalSalesByCardAmount'] ?? 0).toDouble();
+          totalSalesByCashAmount = (data['totalSalesByCashAmount'] ?? 0).toDouble();
+          double couponReceivedCash = (data['couponReceivedCash'] ?? 0).toDouble();
+          
+          double totalCashPlusCard = totalSalesByCashAmount + totalSalesByCardAmount;
+          finalReceivedAmount = (totalCashPlusCard + couponReceivedCash) - depositReturnedAmount.abs();
+        } else {
+          throw Exception(jsonResponse['message'] ?? "Failed to fetch sales report data");
         }
+      } else {
+        throw Exception("Server returned status code: ${response.statusCode}");
       }
-
-      totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
-      totalSalesByCashAmount = results[1].getSum('CASH') ?? 0;
-      totalSalesByCardAmount = results[2].getSum('CARD') ?? 0;
-      depositReturnedAmount = results[3].getSum('RETURN_AMOUNT') ?? 0;
-      totalSalesAmount += saleByCouponAmount;
-      double totalCashPlusCard =
-          totalSalesByCashAmount + totalSalesByCardAmount;
-      finalReceivedAmount = totalCashPlusCard - depositReturnedAmount.abs();
 
       notifyListeners();
     } catch (e) {
@@ -9551,47 +9567,42 @@ class BranchManagerProvider extends ChangeNotifier {
       totalSalesByCardAmount = 0;
       depositReturnedAmount = 0;
       finalReceivedAmount = 0;
+      notifyListeners();
 
-      final startOfDay =
-          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
-      final endOfDay =
-          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+      final String startDateStr = startDate.toIso8601String();
+      final String endDateStr = endDate.toIso8601String();
 
-      Query billQuery = db
-          .collection("BILLS")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      final Map<String, String> queryParameters = {
+        'regionId': selectedRegionIdForSalesAndStock,
+        'startDate': startDateStr,
+        'endDate': endDateStr,
+      };
 
-      Query agreementQuery = db
-          .collection("SERVICE_AGREEMENTS")
-          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-          .where("RETURN_AMOUNT", isLessThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      final uri = Uri.parse("$backendUrl/api/se-or-route-sales-report-head-cashier").replace(
+        queryParameters: queryParameters,
+      );
+      print("GM calling sales overview URL: $uri");
+      final response = await http.get(uri);
 
-      if (selectedRegionIdForSalesAndStock.isNotEmpty &&
-          selectedRegionIdForSalesAndStock != "all") {
-        billQuery = billQuery.where("REGION_ID",
-            isEqualTo: selectedRegionIdForSalesAndStock);
-        agreementQuery = agreementQuery.where("REGION_ID",
-            isEqualTo: selectedRegionIdForSalesAndStock);
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final data = jsonResponse['data'];
+
+          totalSalesAmount = (data['totalSalesAmount'] ?? 0).toDouble();
+          depositReturnedAmount = (data['depositReturnedAmount'] ?? 0).toDouble();
+          totalSalesByCardAmount = (data['totalSalesByCardAmount'] ?? 0).toDouble();
+          totalSalesByCashAmount = (data['totalSalesByCashAmount'] ?? 0).toDouble();
+          double couponReceivedCash = (data['couponReceivedCash'] ?? 0).toDouble();
+          
+          double totalCashPlusCard = totalSalesByCashAmount + totalSalesByCardAmount;
+          finalReceivedAmount = (totalCashPlusCard + couponReceivedCash) - depositReturnedAmount.abs();
+        } else {
+          throw Exception(jsonResponse['message'] ?? "Failed to fetch sales report data");
+        }
+      } else {
+        throw Exception("Server returned status code: ${response.statusCode}");
       }
-
-      final results = await Future.wait([
-        billQuery.aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(),
-        billQuery.aggregate(sum('CASH')).get(),
-        billQuery.aggregate(sum('CARD')).get(),
-        agreementQuery.aggregate(sum('RETURN_AMOUNT')).get(),
-      ]);
-
-      totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
-      totalSalesByCashAmount = results[1].getSum('CASH') ?? 0;
-      totalSalesByCardAmount = results[2].getSum('CARD') ?? 0;
-      depositReturnedAmount = results[3].getSum('RETURN_AMOUNT') ?? 0;
-
-      double totalCashPlusCard =
-          totalSalesByCashAmount + totalSalesByCardAmount;
-      finalReceivedAmount = totalCashPlusCard - depositReturnedAmount.abs();
 
       notifyListeners();
     } catch (e) {

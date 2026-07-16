@@ -1,4 +1,5 @@
 class MissingAndExcessModel {
+  String addedByName;
   String docId;
   String routeNumber;
   String orderStatus;
@@ -8,6 +9,7 @@ class MissingAndExcessModel {
   DateTime addedDate;
 
   MissingAndExcessModel(
+      this.addedByName,
       this.docId,
       this.routeNumber,
       this.orderStatus,
