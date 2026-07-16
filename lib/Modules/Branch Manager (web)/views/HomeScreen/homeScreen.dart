@@ -394,7 +394,6 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                               dateProvider.initializeServiceAgreementDate(now);
                                               DateTime firstDate = DateTime(now.year, now.month, now.day);
                                               DateTime endDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-                                              dateProvider.initializeServiceAgreementDate(now);
                                               smPro.selectedRoute="All";
                                               smPro.fetchSalesManagerRoutes(regionId??'',);
                                               mainpro.fetchServiceAgreementsForSalesManager(
@@ -539,6 +538,7 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                               child: InkWell(
                                                 onTap: () {
                                                   print("regionname."+regionName!);
+                                                  smMainPro.selectRouteNumber("All");
                                                   smMainPro.fetchSalesManagerRoutes(regionId??'',);
                                                   provider.showProductWiseSalesReportScreen( regionId??'',regionName??'',"",'','');
                                                   DateTime day = DateTime.now();

@@ -3889,6 +3889,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         }
 
         var model = MissingAndExcessModel(
+          data["ADDED_BY_NAME"] ?? "",
           doc.id,
           routeNumber,
           data["ORDER_STATUS"] ?? "",
@@ -4159,6 +4160,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
         excessProductsList.add(
           MissingAndExcessModel(
+            data["ADDED_BY_NAME"] ?? "",
             doc.id,
             routeNumber,
             data["ORDER_STATUS"] ?? "",
