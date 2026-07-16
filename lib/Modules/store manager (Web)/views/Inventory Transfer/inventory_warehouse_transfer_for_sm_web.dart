@@ -389,6 +389,46 @@ class wareHouseTransferScreen extends StatelessWidget {
                                             );
                                           },
                                         ),
+
+                                        sizedBoxHT10,
+                                        Align(
+                                          alignment: Alignment.centerLeft,
+                                          child: Text_Widget(
+                                            text: "Coupons",
+                                            fontSize: font16,
+                                            fontweight: wt400,
+                                            color: black1111,
+                                          ),
+                                        ),
+                                        sizedBoxHT10,
+                                        ListView.builder(
+                                          shrinkWrap: true,
+                                          physics: const NeverScrollableScrollPhysics(),
+                                          itemCount: value1.regionCoupons.length,
+                                          itemBuilder: (context, index) {
+                                            final coupon = value1.regionCoupons[index];
+                                            final focusIndex = petBottlesLoadingList.length + accessoriesLoadingList.length + 2 + index;
+                                            value1.couponQuantityControllers.putIfAbsent(
+                                              coupon.couponId,
+                                                  () => TextEditingController(),
+                                            );
+                                            return Padding(
+                                              padding: const EdgeInsets.only(bottom: 10),
+                                              child: ProductsWidget(
+                                                controller: value1.couponQuantityControllers[coupon.couponId],
+                                                iconData: Icons.arrow_upward_outlined,
+                                                productColor: greenFFBA,
+                                                backgroundColor: Colors.white,
+                                                quantityBoxColor: whiteF7F7,
+                                                bottleText: coupon.name,
+                                                packageImagePath: 'assets/icons/package-received.png',
+                                                focusNode: value1.getFocusNode(focusIndex),
+                                                fieldIndex: focusIndex,
+                                                onSubmitted: (_) => value1.handleEnterKey(fieldIndex: focusIndex),
+                                              ),
+                                            );
+                                          },
+                                        ),
                                       ],
                                     ),
                                   sizedBoxHT10,
@@ -591,6 +631,12 @@ class wareHouseTransferScreen extends StatelessWidget {
                                         break;
                                       }
                                     }
+                                    for (var item in provider.warehouseUnloadedList) {
+                                      if (item.controller.text.isNotEmpty) {
+                                        hasAtLeastOneValue = true;
+                                        break;
+                                      }
+                                    }
 
                                     // Check warehouseUnloadedList controllers
                                     for (var item in provider.warehouseUnloadedList) {
@@ -599,7 +645,15 @@ class wareHouseTransferScreen extends StatelessWidget {
                                         break;
                                       }
                                     }
-
+// Check coupon controllers
+                                    if (!hasAtLeastOneValue) {
+                                      for (var controller in provider.couponQuantityControllers.values) {
+                                        if (controller.text.isNotEmpty) {
+                                          hasAtLeastOneValue = true;
+                                          break;
+                                        }
+                                      }
+                                    }
                                     if (!hasAtLeastOneValue) {
                                       errorMessage = 'Please enter at least one quantity';
                                     }

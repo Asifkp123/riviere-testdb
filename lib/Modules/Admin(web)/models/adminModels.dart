@@ -826,16 +826,9 @@ class DsrClearanceRequestsModelForAdmin {
       map["CUSTOMER_NAME"] ?? "",
       map["CUSTOMER_PHONE"] ?? "",
 
-      DateTime.fromMillisecondsSinceEpoch(
-        map["ADDED_DATE"] ?? DateTime.now().millisecondsSinceEpoch,
-      ),
-      DateTime.fromMillisecondsSinceEpoch(
-        map["REQUEST_ADDED_DATE"] ?? DateTime.now().millisecondsSinceEpoch,
-      ),
-      DateTime.fromMillisecondsSinceEpoch(
-        map["DSR_CLEAREDDATE"] ?? DateTime.now().millisecondsSinceEpoch,
-      ),
-
+      (map["ADDED_DATE"] as Timestamp?)!.toDate(),
+      (map["REQUEST_ADDED_DATE"] as Timestamp?)!.toDate(),
+      (map["DSR_CLEAREDDATE"] as Timestamp?)!.toDate(),
       map["WHATSAPP_NUMBER"] ?? "",
       List<dynamic>.from(map["DELIVERY_DAY"] ?? []),
       map["EMAIL_ID"] ?? "",

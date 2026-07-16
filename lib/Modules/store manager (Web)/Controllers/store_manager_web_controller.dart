@@ -39,7 +39,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       getAllProductsForCurrentReport(),
       getAllProducts(),
       getProductsForInventory(),
-      // getRegion(),
+      getRegion(),
       // // getWarehouseApproved();
       //
       // getStoreManagerApprovalPendingRoute(),
@@ -11735,7 +11735,11 @@ class StoreManagerWebProvider with ChangeNotifier {
                   product.controller.text.isNotEmpty &&
                   int.parse(product.controller.text) > 0)
               .toList();
-
+      List<CouponModel> loadedCouponsWithQuantity = regionCoupons
+          .where((coupon) =>
+      (couponQuantityControllers[coupon.couponId]?.text ?? '').isNotEmpty &&
+          int.parse(couponQuantityControllers[coupon.couponId]!.text) > 0)
+          .toList();
       // Check unloaded products
       List<UnloadedClassStoreManager> unloadedProductsWithQuantity =
           warehouseUnloadedList
@@ -11769,7 +11773,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   0);
 
       bool hasLoadedItems =
-          loadedProductsWithQuantity.isNotEmpty || hasFiveGallonLoaded;
+          loadedProductsWithQuantity.isNotEmpty || hasFiveGallonLoaded || loadedCouponsWithQuantity.isNotEmpty;
       bool hasUnloadedItems =
           unloadedProductsWithQuantity.isNotEmpty || hasFiveGallonUnloaded;
 
@@ -11778,12 +11782,12 @@ class StoreManagerWebProvider with ChangeNotifier {
         return;
       }
 
-      String transferId = (loadedProductsWithQuantity.isNotEmpty &&
-              unloadedProductsWithQuantity.isNotEmpty)
+      String transferId = ((loadedProductsWithQuantity.isNotEmpty || loadedCouponsWithQuantity.isNotEmpty) &&
+          unloadedProductsWithQuantity.isNotEmpty)
           ? commonIdWareHouse
-          : (loadedProductsWithQuantity.isNotEmpty
-              ? loadedTransferIdWareHouse
-              : unloadedTransferIdWareHouse);
+          : ((loadedProductsWithQuantity.isNotEmpty || loadedCouponsWithQuantity.isNotEmpty)
+          ? loadedTransferIdWareHouse
+          : unloadedTransferIdWareHouse);
 
       // Add loaded products
       if (loadedProductsWithQuantity.isNotEmpty) {
@@ -11798,7 +11802,18 @@ class StoreManagerWebProvider with ChangeNotifier {
           });
         }
       }
-
+      if (loadedCouponsWithQuantity.isNotEmpty) {
+        for (var coupon in loadedCouponsWithQuantity) {
+          loadedProductsWareHouse.add({
+            'productName': coupon.name,
+            'productCategory': 'Coupon',
+            'productId': coupon.couponId,
+            'quantity': int.parse(couponQuantityControllers[coupon.couponId]!.text),
+            'transferType': 'LOADED',
+            'transferId': transferId,
+          });
+        }
+      }
       // Add unloaded products
       if (unloadedProductsWithQuantity.isNotEmpty) {
         for (var product in unloadedProductsWithQuantity) {

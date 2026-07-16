@@ -34,10 +34,22 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
   }
 
   DateTime serviceAgreementDate= DateTime.now();
+  DateTime? serviceAgreementStartDate;
+  DateTime? serviceAgreementEndDate;
   String serviceAgreementDateTime='';
   initializeServiceAgreementDate(DateTime selectedDate){
     serviceAgreementDate=selectedDate;
+    serviceAgreementStartDate = selectedDate;
+    serviceAgreementEndDate = selectedDate;
     serviceAgreementDateTime= DateFormat('dd/MM/yyyy').format(selectedDate);
+    notifyListeners();
+  }
+
+  initializeServiceAgreementDateRange(DateTime start, DateTime end) {
+    serviceAgreementDate = start;
+    serviceAgreementStartDate = start;
+    serviceAgreementEndDate = end;
+    serviceAgreementDateTime = "${DateFormat('dd/MM/yyyy').format(start)} - ${DateFormat('dd/MM/yyyy').format(end)}";
     notifyListeners();
   }
 

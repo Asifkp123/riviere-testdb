@@ -316,6 +316,7 @@ class DSRClearanceReportScreen extends StatelessWidget {
           adminProForInit.selectedRegionForCustomerReport = branchRegion!;
           adminProForInit.getRoutesByRegion(context, branchRegion!);
           reportsProForInit.fetchInitialDsrClearance(
+            selectedStaff: adminProForInit.selectedValueforreport,
             queryText: reportsProForInit.dsrClearanceSearchQuery.text,
             toDate: adminProForInit.toCustomerReportDate,
             fromDate: adminProForInit.fromCustomerReportDate,
@@ -552,6 +553,7 @@ class DSRClearanceReportScreen extends StatelessWidget {
                                     children: [
                                       SearchButton(onTap: () {
                                         rp.fetchInitialDsrClearance(
+                                          selectedStaff: adminPro.selectedValueforreport,
                                             queryText:
                                                 rp.dsrClearanceSearchQuery.text,
                                             toDate:
@@ -572,6 +574,7 @@ class DSRClearanceReportScreen extends StatelessWidget {
                                       sizedBoxWT12,
                                       ExcelDownloadButton(onTap: () async {
                                         await rp.exportAllDsrClearanceExcelApi(
+                                          selectedStaff: adminPro.selectedValueforreport,
                                           queryText: rp.dsrClearanceSearchQuery.text,
                                           regionQuery: userRole == 'Branch Manager'
                                               ? branchRegion
@@ -680,6 +683,7 @@ class PaginationDsrWidget extends StatelessWidget {
           callType: '',
           onPageSelected: (pageIndex, callType) {
             rp.fetchDsrClearanceAtPage(
+              selectedStaff: provider.selectedValueforreport,
               pageIndex,
               statusQuery: provider.selectedRouteNoForReport,
               regionQuery: userRole == 'Branch Manager'
@@ -692,6 +696,7 @@ class PaginationDsrWidget extends StatelessWidget {
           },
           onPreviousPage: () {
             rp.fetchDsrClearanceAtPage(
+              selectedStaff: provider.selectedValueforreport,
               rp.dsrClearanceReportCurrentPageIndex - 1,
               statusQuery: provider.selectedRouteNoForReport,
               regionQuery: userRole == 'Branch Manager'
@@ -704,6 +709,7 @@ class PaginationDsrWidget extends StatelessWidget {
           },
           onNextPage: (callType) {
             rp.fetchDsrClearanceAtPage(
+              selectedStaff: provider.selectedValueforreport,
               rp.dsrClearanceReportCurrentPageIndex + 1,
               statusQuery: provider.selectedRouteNoForReport,
               regionQuery: userRole == 'Branch Manager'

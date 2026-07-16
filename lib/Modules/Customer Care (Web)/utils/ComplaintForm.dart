@@ -41,7 +41,8 @@ class _ComplaintFormState extends State<ComplaintForm> {
               spacing: 8,
               runSpacing: 8,
               children: provider.complaintTypes
-                  .map((type) => _buildSelectableComplaintType(context, type.name,type.id)) // Updated field name
+                  .where((type) => type.name != 'Replacement')   // <-- hide Replacement
+                  .map((type) => _buildSelectableComplaintType(context, type.name, type.id))
                   .toList(),
             ),
 
