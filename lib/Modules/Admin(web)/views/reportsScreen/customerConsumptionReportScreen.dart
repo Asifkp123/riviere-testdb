@@ -1095,8 +1095,6 @@ class PaginationConsumptionWidget extends StatelessWidget {
                 provider.customerConsumptionReportCurrentPageIndex - 1,
                 fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
                 fromPetBottleFoc: provider.isPetBottleFocFilterClicked?"All":null,
-
-
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 queryText: provider.customerConsumptionReportSearchQuery.text,
                 regionQuery: provider.selectedRegionForCustomerReport,

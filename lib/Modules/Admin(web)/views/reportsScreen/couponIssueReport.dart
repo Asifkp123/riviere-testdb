@@ -214,9 +214,9 @@ class CouponIssueReport extends StatelessWidget {
                                         child: DropdownServiceAgreement(
                                           options: const [
                                             'Staff Type',
-                                            'SALES MAN',
-                                            'SALES EXECUTIVE',
-                                            'DRIVER',
+                                            'Salesman',
+                                            'Sales Executive',
+                                            'Driver',
                                           ],
                                           value: adminPro
                                               .selectedStaffTypeReport,
