@@ -12546,22 +12546,38 @@ class StoreManagerWebProvider with ChangeNotifier {
         for (var product in otherProducts) {
           String productId = product["productId"];
           int quantity = product["quantity"];
+          String category = product["productCategory"] ?? '';
 
-          productFutures.add(FirebaseFirestore.instance
-              .collection("STOCKS")
-              .doc(warehouseId)
-              .collection("PRODUCTS")
-              .where("PRODUCT_ID", isEqualTo: productId)
-              .get()
-              .then((productQuery) {
-            if (productQuery.docs.isNotEmpty) {
-              batch.update(productQuery.docs.first.reference, {
-                "STOCK": FieldValue.increment(-quantity),
-                "TOTAL_STOCK": FieldValue.increment(-quantity),
-                "LAST_UPDATE": Timestamp.now()
-              });
-            }
-          }));
+          if (category == 'Coupon') {
+            productFutures.add(FirebaseFirestore.instance
+                .collection("COUPONS")
+                .where("COUPON_ID", isEqualTo: productId)
+                .get()
+                .then((couponQuery) {
+              if (couponQuery.docs.isNotEmpty) {
+                batch.update(couponQuery.docs.first.reference, {
+                  "STOCK": FieldValue.increment(-quantity),
+                  "LAST_UPDATE": Timestamp.now()
+                });
+              }
+            }));
+          } else {
+            productFutures.add(FirebaseFirestore.instance
+                .collection("STOCKS")
+                .doc(warehouseId)
+                .collection("PRODUCTS")
+                .where("PRODUCT_ID", isEqualTo: productId)
+                .get()
+                .then((productQuery) {
+              if (productQuery.docs.isNotEmpty) {
+                batch.update(productQuery.docs.first.reference, {
+                  "STOCK": FieldValue.increment(-quantity),
+                  "TOTAL_STOCK": FieldValue.increment(-quantity),
+                  "LAST_UPDATE": Timestamp.now()
+                });
+              }
+            }));
+          }
         }
 
         await Future.wait(productFutures);
@@ -12673,22 +12689,38 @@ class StoreManagerWebProvider with ChangeNotifier {
           for (var product in otherProducts) {
             String productId = product["productId"];
             int quantity = product["quantity"];
+            String category = product["productCategory"] ?? '';
 
-            productFutures.add(FirebaseFirestore.instance
-                .collection("STOCKS")
-                .doc(warehouseId)
-                .collection("PRODUCTS")
-                .where("PRODUCT_ID", isEqualTo: productId)
-                .get()
-                .then((productQuery) {
-              if (productQuery.docs.isNotEmpty) {
-                batch.update(productQuery.docs.first.reference, {
-                  "STOCK": FieldValue.increment(quantity),
-                  "TOTAL_STOCK": FieldValue.increment(quantity),
-                  "LAST_UPDATE": Timestamp.now()
-                });
-              }
-            }));
+            if (category == 'Coupon') {
+              productFutures.add(FirebaseFirestore.instance
+                  .collection("COUPONS")
+                  .where("COUPON_ID", isEqualTo: productId)
+                  .get()
+                  .then((couponQuery) {
+                if (couponQuery.docs.isNotEmpty) {
+                  batch.update(couponQuery.docs.first.reference, {
+                    "STOCK": FieldValue.increment(quantity),
+                    "LAST_UPDATE": Timestamp.now()
+                  });
+                }
+              }));
+            } else {
+              productFutures.add(FirebaseFirestore.instance
+                  .collection("STOCKS")
+                  .doc(warehouseId)
+                  .collection("PRODUCTS")
+                  .where("PRODUCT_ID", isEqualTo: productId)
+                  .get()
+                  .then((productQuery) {
+                if (productQuery.docs.isNotEmpty) {
+                  batch.update(productQuery.docs.first.reference, {
+                    "STOCK": FieldValue.increment(quantity),
+                    "TOTAL_STOCK": FieldValue.increment(quantity),
+                    "LAST_UPDATE": Timestamp.now()
+                  });
+                }
+              }));
+            }
           }
           await Future.wait(productFutures);
           await batch.commit();
