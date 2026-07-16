@@ -10,6 +10,8 @@ import 'package:pdf/widgets.dart' as pw;
 // import 'dart:html' as html;
 import '../model/CorporateRequestModelClass.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Cashier(Web)/Controllers/casher_controller.dart';
+import 'HeadCashierMainProvider.dart';
 
 class HeadCashierDashboardScreenProvider with ChangeNotifier {
   int _selectedIndex = 0;
@@ -17,6 +19,77 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
   DateTime? endHeadSettlementDate;
   int get selectedIndex => _selectedIndex;
   final FirebaseFirestore db = FirebaseFirestore.instance;
+
+  void refreshDashboardData({
+    required CashierProvider cashierPro,
+    required HeadCashierMainProvider mainPro,
+    required String adminRegionId,
+  }) {
+    // 1. Clear Selections and Dates
+    cashierPro.setSelectedSalesExecutiveId('');
+    mainPro.setSelectedRoute(null);
+    clearDate();
+    
+    final today = DateTime.now();
+    cashierPro.setDateFilter(today, today);
+
+    // 2. Fetch fresh data based on cleared filter settings
+    if (selectedIndex == 0) {
+      DateTime firstDate = DateTime(today.year, today.month, today.day);
+      DateTime endDate = DateTime(today.year, today.month, today.day, 23, 59, 59, 999);
+
+      mainPro.fetchSeOrRouteSalesReportForHeadCashier(
+          adminRegionId, firstDate, endDate, null,
+          staffId: "");
+
+      fetchSettlementCountForDateForCash(
+          firstDate,
+          endDate,
+          adminRegionId,
+          "",
+          staffId: "");
+
+      mainPro.fetchCouponSalesForHeadCashierNew(
+          adminRegionId, firstDate, endDate, null,
+          staffId: "");
+
+      mainPro.fetchCouponSalesForHeadCashier(
+          adminRegionId,
+          firstDate,
+          endDate,
+          "",
+          staffId: "");
+
+      mainPro.fetchCouponReportsByRouteHeadCashier(
+          firstDate,
+          endDate,
+          adminRegionId,
+          'CASHIER',
+          staffId: "");
+
+      if (showSalesByCash == true) {
+        mainPro.fetchCustomersByPaymentTypeForHeadCashier('CASH', adminRegionId, firstDate, endDate);
+      } else if (showSalesByCard == true) {
+        mainPro.fetchCustomersByPaymentTypeForHeadCashier('CARD', adminRegionId, firstDate, endDate);
+      } else if (showCorporateCustomersDetailScreen == true) {
+        mainPro.fetchCustomersByPaymentTypeForHeadCashier('CREDIT', adminRegionId, firstDate, endDate);
+      } else if (showPenaltyDetailScreen == true) {
+        mainPro.fetchCustomersByPaymentTypeForHeadCashier('LOST', adminRegionId, firstDate, endDate);
+      }
+    } else if (selectedIndex == 4) {
+      // already cleared and reset to today inside cashierPro
+    } else if (selectedIndex == 5) {
+      if (showCorporateRequestsScreen == true) {
+        mainPro.fetchCorporateCustomersDateWiseRequests(today, today);
+      } else {
+        mainPro.fetchInitialCorporateCustomerHead(startDate: today, endDate: today);
+      }
+
+      if (showPaymentHistoryScreen == true) {
+        mainPro.getPaymentDetailsByDate(today, today, customerId: mainPro.selectedCustomerId);
+      }
+    }
+  }
   void setSelectedIndex(int index) {
     showCorporateCustomer2DetailScreen = false;
     showCreditSheetScreen = false;
@@ -45,16 +118,20 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
   }
 
   DateTime _selectedDate = DateTime.now();
+  DateTime? _selectedEndDate; // for multi-select range display
 
   DateTime get selectedDate => _selectedDate;
+  DateTime? get selectedEndDate => _selectedEndDate;
 
-  void updateDate(DateTime newDate) {
+  void updateDate(DateTime newDate, {DateTime? endDate}) {
     _selectedDate = newDate;
+    _selectedEndDate = endDate;
     notifyListeners();
   }
 
   void clearDate() {
     _selectedDate = DateTime.now();
+    _selectedEndDate = null;
     notifyListeners();
   }
 
