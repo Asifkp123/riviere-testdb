@@ -7176,10 +7176,16 @@ class SalesManagerMainProvider with ChangeNotifier {
       final data = doc.data() as Map<String, dynamic>?;
 
       if (data != null) {
-        final value = data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        final mainVal = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+        final focVal = data['FOC_BOTTLES'] ?? 0;
+        final mfocVal = data['M_FOC_BOTTLES'] ?? 0;
         double amt = 0.0;
-        if (value is num) amt = value.toDouble();
-        else if (value is String) amt = double.tryParse(value) ?? 0.0;
+        if (mainVal is num) amt += mainVal.toDouble();
+        else if (mainVal is String) amt += double.tryParse(mainVal) ?? 0.0;
+        if (focVal is num) amt += focVal.toDouble();
+        else if (focVal is String) amt += double.tryParse(focVal) ?? 0.0;
+        if (mfocVal is num) amt += mfocVal.toDouble();
+        else if (mfocVal is String) amt += double.tryParse(mfocVal) ?? 0.0;
         totalSaleBottlesCount += amt.toInt();
       }
     }
@@ -7232,21 +7238,40 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     final pendingCustomers = totalCustomersCount -
         (completedCustomersCount + cancelledCustomersCount);
-    final pendingBottles = allCustData.values
-        .where((e) =>
-            !completedCustomerIds.contains(e['CUSTOMER_ID'] ?? e['id']) &&
-            !cancelledCustomerIds.contains(e['CUSTOMER_ID'] ?? e['id']))
-        .fold<int>(0, (p, e) {
-      try {
-        final value = e['DSR_BOTTLES'];
-        if (value is int) return p + value;
-        if (value is double) return p + value.toInt();
-        if (value is String) return p + (int.tryParse(value) ?? 0);
-      } catch (err) {
-        print("Error parsing pending DSR_BOTTLES: $err");
+
+    final Map<String, double> customerDeliveredBottles = {};
+    for (final doc in completedBillsQuery.docs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) continue;
+      final customerId = (data['CUSTOMER_ID'] ?? '').toString();
+      if (customerId.isEmpty) continue;
+      final value = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+      double amt = 0.0;
+      if (value is num) amt = value.toDouble();
+      else if (value is String) amt = double.tryParse(value) ?? 0.0;
+      customerDeliveredBottles[customerId] = (customerDeliveredBottles[customerId] ?? 0.0) + amt;
+    }
+
+    int pendingBottles = 0;
+    for (final e in allCustData.values) {
+      final custId = (e['CUSTOMER_ID'] ?? e['id'] ?? '').toString();
+      if (custId.isEmpty) continue;
+
+      int dsrBottles = 0;
+      final value = e['DSR_BOTTLES'];
+      if (value is int) dsrBottles = value;
+      else if (value is double) dsrBottles = value.toInt();
+      else if (value is String) dsrBottles = int.tryParse(value) ?? 0;
+
+      if (completedCustomerIds.contains(custId)) {
+        final delivered = (customerDeliveredBottles[custId] ?? 0.0).toInt();
+        if (dsrBottles > delivered) {
+          pendingBottles += (dsrBottles - delivered);
+        }
+      } else if (!cancelledCustomerIds.contains(custId)) {
+        pendingBottles += dsrBottles;
       }
-      return p;
-    });
+    }
     totalPendingBottlesCount = pendingBottles.toDouble();
     totalBottlesCount = totalCompletedBottlesCount + totalPendingBottlesCount + totalCancelledBottlesCount;
     totalProgressItems[1] = totalBottlesCount.toInt();
@@ -7553,10 +7578,16 @@ class SalesManagerMainProvider with ChangeNotifier {
       final data = doc.data() as Map<String, dynamic>?;
 
       if (data != null) {
-        final value = data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        final mainVal = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+        final focVal = data['FOC_BOTTLES'] ?? 0;
+        final mfocVal = data['M_FOC_BOTTLES'] ?? 0;
         double amt = 0.0;
-        if (value is num) amt = value.toDouble();
-        else if (value is String) amt = double.tryParse(value) ?? 0.0;
+        if (mainVal is num) amt += mainVal.toDouble();
+        else if (mainVal is String) amt += double.tryParse(mainVal) ?? 0.0;
+        if (focVal is num) amt += focVal.toDouble();
+        else if (focVal is String) amt += double.tryParse(focVal) ?? 0.0;
+        if (mfocVal is num) amt += mfocVal.toDouble();
+        else if (mfocVal is String) amt += double.tryParse(mfocVal) ?? 0.0;
         totalSaleBottlesCount += amt.toInt();
       }
     }
@@ -7609,21 +7640,40 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     final pendingCustomers = totalCustomersCount -
         (completedCustomersCount + cancelledCustomersCount);
-    final pendingBottles = allCustData.values
-        .where((e) =>
-            !completedCustomerIds.contains(e['CUSTOMER_ID'] ?? e['id']) &&
-            !cancelledCustomerIds.contains(e['CUSTOMER_ID'] ?? e['id']))
-        .fold<int>(0, (p, e) {
-      try {
-        final value = e['DSR_BOTTLES'];
-        if (value is int) return p + value;
-        if (value is double) return p + value.toInt();
-        if (value is String) return p + (int.tryParse(value) ?? 0);
-      } catch (err) {
-        print("Error parsing pending DSR_BOTTLES: $err");
+
+    final Map<String, double> customerDeliveredBottles = {};
+    for (final doc in completedBillsQuery.docs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) continue;
+      final customerId = (data['CUSTOMER_ID'] ?? '').toString();
+      if (customerId.isEmpty) continue;
+      final value = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+      double amt = 0.0;
+      if (value is num) amt = value.toDouble();
+      else if (value is String) amt = double.tryParse(value) ?? 0.0;
+      customerDeliveredBottles[customerId] = (customerDeliveredBottles[customerId] ?? 0.0) + amt;
+    }
+
+    int pendingBottles = 0;
+    for (final e in allCustData.values) {
+      final custId = (e['CUSTOMER_ID'] ?? e['id'] ?? '').toString();
+      if (custId.isEmpty) continue;
+
+      int dsrBottles = 0;
+      final value = e['DSR_BOTTLES'];
+      if (value is int) dsrBottles = value;
+      else if (value is double) dsrBottles = value.toInt();
+      else if (value is String) dsrBottles = int.tryParse(value) ?? 0;
+
+      if (completedCustomerIds.contains(custId)) {
+        final delivered = (customerDeliveredBottles[custId] ?? 0.0).toInt();
+        if (dsrBottles > delivered) {
+          pendingBottles += (dsrBottles - delivered);
+        }
+      } else if (!cancelledCustomerIds.contains(custId)) {
+        pendingBottles += dsrBottles;
       }
-      return p;
-    });
+    }
     totalPendingBottlesCountSalesMen = pendingBottles.toDouble();
     totalPendingBottlesCount = pendingBottles.toDouble();
     totalBottlesCount = totalCompletedBottlesCount + totalPendingBottlesCount + totalCancelledBottlesCount;
@@ -8028,10 +8078,17 @@ class SalesManagerMainProvider with ChangeNotifier {
     completedCustomersCount = filteredCustomers.length;
     totalCompletedBottlesCount = billQuerySnapshot.docs.fold<double>(0.0, (p, doc) {
       final data = doc.data() as Map<String, dynamic>?;
-      final value = data?['DSR_BOTTLES'] ?? data?['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+      if (data == null) return p;
+      final mainVal = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+      final focVal = data['FOC_BOTTLES'] ?? 0;
+      final mfocVal = data['M_FOC_BOTTLES'] ?? 0;
       double amt = 0.0;
-      if (value is num) amt = value.toDouble();
-      else if (value is String) amt = double.tryParse(value) ?? 0.0;
+      if (mainVal is num) amt += mainVal.toDouble();
+      else if (mainVal is String) amt += double.tryParse(mainVal) ?? 0.0;
+      if (focVal is num) amt += focVal.toDouble();
+      else if (focVal is String) amt += double.tryParse(focVal) ?? 0.0;
+      if (mfocVal is num) amt += mfocVal.toDouble();
+      else if (mfocVal is String) amt += double.tryParse(mfocVal) ?? 0.0;
       return p + amt;
     });
     cancelledCustomersCount = cancelFilteredCustomers.length;
@@ -8330,10 +8387,17 @@ class SalesManagerMainProvider with ChangeNotifier {
     completedCustomersCount = filteredCustomers.length;
     totalCompletedBottlesCount = billQuerySnapshot.docs.fold<double>(0.0, (p, doc) {
       final data = doc.data() as Map<String, dynamic>?;
-      final value = data?['DSR_BOTTLES'] ?? data?['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+      if (data == null) return p;
+      final mainVal = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+      final focVal = data['FOC_BOTTLES'] ?? 0;
+      final mfocVal = data['M_FOC_BOTTLES'] ?? 0;
       double amt = 0.0;
-      if (value is num) amt = value.toDouble();
-      else if (value is String) amt = double.tryParse(value) ?? 0.0;
+      if (mainVal is num) amt += mainVal.toDouble();
+      else if (mainVal is String) amt += double.tryParse(mainVal) ?? 0.0;
+      if (focVal is num) amt += focVal.toDouble();
+      else if (focVal is String) amt += double.tryParse(focVal) ?? 0.0;
+      if (mfocVal is num) amt += mfocVal.toDouble();
+      else if (mfocVal is String) amt += double.tryParse(mfocVal) ?? 0.0;
       return p + amt;
     });
     cancelledCustomersCount = cancelFilteredCustomers.length;
@@ -8630,10 +8694,17 @@ class SalesManagerMainProvider with ChangeNotifier {
     completedCustomersCountSalesMen = filteredCustomers.length;
     totalCompletedBottlesCountSalesMen = billQuerySnapshot.docs.fold<double>(0.0, (p, doc) {
       final data = doc.data() as Map<String, dynamic>?;
-      final value = data?['DSR_BOTTLES'] ?? data?['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+      if (data == null) return p;
+      final mainVal = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+      final focVal = data['FOC_BOTTLES'] ?? 0;
+      final mfocVal = data['M_FOC_BOTTLES'] ?? 0;
       double amt = 0.0;
-      if (value is num) amt = value.toDouble();
-      else if (value is String) amt = double.tryParse(value) ?? 0.0;
+      if (mainVal is num) amt += mainVal.toDouble();
+      else if (mainVal is String) amt += double.tryParse(mainVal) ?? 0.0;
+      if (focVal is num) amt += focVal.toDouble();
+      else if (focVal is String) amt += double.tryParse(focVal) ?? 0.0;
+      if (mfocVal is num) amt += mfocVal.toDouble();
+      else if (mfocVal is String) amt += double.tryParse(mfocVal) ?? 0.0;
       return p + amt;
     });
     cancelledCustomersCountSalesMen = cancelFilteredCustomers.length;
@@ -9146,7 +9217,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         if (customerId != null && completedCustomerIds.contains(customerId)) {
           continue;
         }
-        final value = data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        final value = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
         int cancelledBottles = 0;
         if (value is num) cancelledBottles = value.toInt();
         else if (value is String) cancelledBottles = int.tryParse(value) ?? 0;
@@ -9170,10 +9241,16 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in completedBillsSnapshot.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data != null) {
-        final value = data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        final mainVal = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+        final focVal = data['FOC_BOTTLES'] ?? 0;
+        final mfocVal = data['M_FOC_BOTTLES'] ?? 0;
         double amt = 0.0;
-        if (value is num) amt = value.toDouble();
-        else if (value is String) amt = double.tryParse(value) ?? 0.0;
+        if (mainVal is num) amt += mainVal.toDouble();
+        else if (mainVal is String) amt += double.tryParse(mainVal) ?? 0.0;
+        if (focVal is num) amt += focVal.toDouble();
+        else if (focVal is String) amt += double.tryParse(focVal) ?? 0.0;
+        if (mfocVal is num) amt += mfocVal.toDouble();
+        else if (mfocVal is String) amt += double.tryParse(mfocVal) ?? 0.0;
         totalSaleBottlesCountSalesMen += amt.toInt();
       }
     }
@@ -9224,21 +9301,40 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     final pendingCustomers = totalCustomersCountSalesMen -
         (completedCustomersCountSalesMen + cancelledCustomersCountSalesMen);
-    final pendingBottles = allCustData.values
-        .where((e) =>
-            !completedCustomerIds.contains(e['CUSTOMER_ID'] ?? e['id']) &&
-            !cancelledCustomerIds.contains(e['CUSTOMER_ID'] ?? e['id']))
-        .fold<int>(0, (p, e) {
-      try {
-        final value = e['DSR_BOTTLES'];
-        if (value is int) return p + value;
-        if (value is double) return p + value.toInt();
-        if (value is String) return p + (int.tryParse(value) ?? 0);
-      } catch (err) {
-        print("Error parsing pending DSR_BOTTLES: $err");
+
+    final Map<String, double> customerDeliveredBottles = {};
+    for (final doc in completedBillsQuery.docs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) continue;
+      final customerId = (data['CUSTOMER_ID'] ?? '').toString();
+      if (customerId.isEmpty) continue;
+      final value = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+      double amt = 0.0;
+      if (value is num) amt = value.toDouble();
+      else if (value is String) amt = double.tryParse(value) ?? 0.0;
+      customerDeliveredBottles[customerId] = (customerDeliveredBottles[customerId] ?? 0.0) + amt;
+    }
+
+    int pendingBottles = 0;
+    for (final e in allCustData.values) {
+      final custId = (e['CUSTOMER_ID'] ?? e['id'] ?? '').toString();
+      if (custId.isEmpty) continue;
+
+      int dsrBottles = 0;
+      final value = e['DSR_BOTTLES'];
+      if (value is int) dsrBottles = value;
+      else if (value is double) dsrBottles = value.toInt();
+      else if (value is String) dsrBottles = int.tryParse(value) ?? 0;
+
+      if (completedCustomerIds.contains(custId)) {
+        final delivered = (customerDeliveredBottles[custId] ?? 0.0).toInt();
+        if (dsrBottles > delivered) {
+          pendingBottles += (dsrBottles - delivered);
+        }
+      } else if (!cancelledCustomerIds.contains(custId)) {
+        pendingBottles += dsrBottles;
       }
-      return p;
-    });
+    }
     totalPendingBottlesCountSalesMen = pendingBottles.toDouble();
     totalPendingBottlesCount = pendingBottles.toDouble();
     totalBottlesCountSalesMen = totalCompletedBottlesCountSalesMen + totalPendingBottlesCountSalesMen + totalCancelledBottlesCountSalesMen;
@@ -17142,8 +17238,19 @@ class SalesManagerMainProvider with ChangeNotifier {
       double totalCompletedBottles = 0.0;
       for (final doc in completedBillsFiltered) {
         final data = doc.data() as Map<String, dynamic>?;
-        final filledBottles = data?['FILLED_FIVE_GALLON_BOTTLE'] as int? ?? 0;
-        totalCompletedBottles += filledBottles;
+        if (data == null) continue;
+        final mainVal = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+        final focVal = data['FOC_BOTTLES'] ?? 0;
+        final mfocVal = data['M_FOC_BOTTLES'] ?? 0;
+
+        if (mainVal is num) totalCompletedBottles += mainVal.toDouble();
+        else if (mainVal is String) totalCompletedBottles += double.tryParse(mainVal) ?? 0.0;
+
+        if (focVal is num) totalCompletedBottles += focVal.toDouble();
+        else if (focVal is String) totalCompletedBottles += double.tryParse(focVal) ?? 0.0;
+
+        if (mfocVal is num) totalCompletedBottles += mfocVal.toDouble();
+        else if (mfocVal is String) totalCompletedBottles += double.tryParse(mfocVal) ?? 0.0;
       }
       totalCompletedBottlesCountSalesMen = totalCompletedBottles;
 
@@ -17151,27 +17258,53 @@ class SalesManagerMainProvider with ChangeNotifier {
       double totalCancelledBottles = 0.0;
       for (final doc in cancelledBillsFiltered) {
         final data = doc.data() as Map<String, dynamic>?;
-        final dsrBottles = data?['DSR_BOTTLES'] as int? ?? 0;
+        if (data == null) continue;
+        final customerId = (data['CUSTOMER_ID'] ?? '').toString();
+        if (customerId.isNotEmpty && completedCustomerIds.contains(customerId)) {
+          continue;
+        }
+        final dsrBottles = data['DSR_BOTTLES'] as int? ?? 0;
         totalCancelledBottles += dsrBottles;
       }
       totalCancelledBottlesCountSalesMen = totalCancelledBottles;
 
-      double pendingBottlesCountSalesMen = rawData
-          .where((e) =>
-              !completedCustomerIds.contains(e['CUSTOMER_ID'] ?? e['id']) &&
-              !cancelledCustomerIds.contains(e['CUSTOMER_ID'] ?? e['id']))
-          .fold<double>(0.0, (p, e) {
-        try {
-          final value = e['DSR_BOTTLES'];
-          if (value is num) return p + value.toDouble();
-          if (value is String) return p + (double.tryParse(value) ?? 0.0);
-        } catch (err) {
-          print("Error parsing pending DSR_BOTTLES: $err");
+      final Map<String, double> customerDeliveredBottles = {};
+      for (final doc in completedBillsFiltered) {
+        final data = doc.data() as Map<String, dynamic>?;
+        if (data == null) continue;
+        final customerId = (data['CUSTOMER_ID'] ?? '').toString();
+        if (customerId.isEmpty) continue;
+        final value = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+        double amt = 0.0;
+        if (value is num) amt = value.toDouble();
+        else if (value is String) amt = double.tryParse(value) ?? 0.0;
+        customerDeliveredBottles[customerId] = (customerDeliveredBottles[customerId] ?? 0.0) + amt;
+      }
+
+      double pendingBottlesCountSalesMen = 0.0;
+      for (final e in rawData) {
+        final custId = (e['CUSTOMER_ID'] ?? e['id'] ?? '').toString();
+        if (custId.isEmpty) continue;
+
+        double dsrBottles = 0.0;
+        final value = e['DSR_BOTTLES'];
+        if (value is num) dsrBottles = value.toDouble();
+        else if (value is String) dsrBottles = double.tryParse(value) ?? 0.0;
+
+        if (completedCustomerIds.contains(custId)) {
+          final delivered = customerDeliveredBottles[custId] ?? 0.0;
+          if (dsrBottles > delivered) {
+            pendingBottlesCountSalesMen += (dsrBottles - delivered);
+          }
+        } else if (!cancelledCustomerIds.contains(custId)) {
+          pendingBottlesCountSalesMen += dsrBottles;
         }
-        return p;
-      });
+      }
       totalPendingBottlesCountSalesMen = pendingBottlesCountSalesMen;
       totalPendingBottlesCount = pendingBottlesCountSalesMen;
+      totalBottlesCountSalesMen = totalCompletedBottlesCountSalesMen +
+          totalPendingBottlesCountSalesMen +
+          totalCancelledBottlesCountSalesMen;
 
       buildingOverViewFromRouteSalesMen = [
         ChartData(
