@@ -603,7 +603,7 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
             // home: SplashScreenForCustomerApp(),
-            // home: const SplashScreenForCustomerCareManager(),
+            home: const SplashScreenForCustomerCareManager(),
             // home:SplashScreenForServiceTechnician(),
             // home:PhoneOrderAutoFixPage(),
             // home:StockTransferReportPage(),
