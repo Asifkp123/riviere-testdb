@@ -278,6 +278,7 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
 
                                     // ✅ Get route ID safely (works for both Salesman & Driver)
                                     final stockId = await salesmanPro.getUnifiedRouteId(context);
+                                    print('Stock IDddddddddd: $stockId for product ${item.productName}');
                                     if (stockId == null) return;
       
                                     // ✅ Fetch stock count for this product

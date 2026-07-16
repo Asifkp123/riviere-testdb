@@ -12406,15 +12406,34 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       isApproving = true;
       notifyListeners();
+      print("DEBUG: Starting approval for transferId: $transferId");
+
       QuerySnapshot transferDocs = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
           .where("TRANSFER_ID", isEqualTo: transferId)
           .get();
 
+      print("DEBUG: Found ${transferDocs.docs.length} transfer docs");
+
       for (var doc in transferDocs.docs) {
         var data = doc.data() as Map<String, dynamic>;
+        print("DEBUG: Processing doc ${doc.id}, TRANSFER_TYPE: ${data['TRANSFER_TYPE']}");
 
-        await Future.wait([updateSenderStock(data), updateReceiverStock(data)]);
+        try {
+          await updateSenderStock(data);
+          print("DEBUG: updateSenderStock completed for ${doc.id}");
+        } catch (e, st) {
+          print("DEBUG ERROR in updateSenderStock: $e");
+          print(st);
+        }
+
+        try {
+          await updateReceiverStock(data);
+          print("DEBUG: updateReceiverStock completed for ${doc.id}");
+        } catch (e, st) {
+          print("DEBUG ERROR in updateReceiverStock: $e");
+          print(st);
+        }
 
         await doc.reference.update({
           "TRANSFER_STATUS": "Approved",
@@ -12422,6 +12441,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "APPROVED_DATE": DateTime.now(),
           "APPROVED_USER_TYPE": currentStaffDetails?.staffJobRole,
         });
+        print("DEBUG: TRANSFER_STATUS updated to Approved for ${doc.id}");
       }
 
       await getWarehousePending();
@@ -12429,8 +12449,11 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       isApproving = false;
       notifyListeners();
-    } catch (e) {
+    } catch (e, st) {
       print("Approval error: $e");
+      print(st);
+      isApproving = false;
+      notifyListeners();
     }
   }
 
@@ -12546,14 +12569,19 @@ class StoreManagerWebProvider with ChangeNotifier {
         for (var product in otherProducts) {
           String productId = product["productId"];
           int quantity = product["quantity"];
+          String category = product["productCategory"] ?? '';
+          String productName = product["productName"] ?? '';
+          String fieldName = category == 'Coupon' ? "NAME" : "PRODUCT_ID";
+          String matchValue = category == 'Coupon' ? productName : productId;
 
           productFutures.add(FirebaseFirestore.instance
               .collection("STOCKS")
               .doc(warehouseId)
               .collection("PRODUCTS")
-              .where("PRODUCT_ID", isEqualTo: productId)
+              .where(fieldName, isEqualTo: matchValue)
               .get()
               .then((productQuery) {
+            print("DEBUG: category=$category fieldName=$fieldName matchValue=$matchValue found=${productQuery.docs.length}");
             if (productQuery.docs.isNotEmpty) {
               batch.update(productQuery.docs.first.reference, {
                 "STOCK": FieldValue.increment(-quantity),
@@ -12563,6 +12591,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             }
           }));
         }
+
 
         await Future.wait(productFutures);
         await batch.commit();
@@ -12673,14 +12702,19 @@ class StoreManagerWebProvider with ChangeNotifier {
           for (var product in otherProducts) {
             String productId = product["productId"];
             int quantity = product["quantity"];
+            String category = product["productCategory"] ?? '';
+            String productName = product["productName"] ?? '';
+            String fieldName = category == 'Coupon' ? "NAME" : "PRODUCT_ID";
+            String matchValue = category == 'Coupon' ? productName : productId;
 
             productFutures.add(FirebaseFirestore.instance
                 .collection("STOCKS")
                 .doc(warehouseId)
                 .collection("PRODUCTS")
-                .where("PRODUCT_ID", isEqualTo: productId)
+                .where(fieldName, isEqualTo: matchValue)
                 .get()
                 .then((productQuery) {
+              print("DEBUG: category=$category fieldName=$fieldName matchValue=$matchValue found=${productQuery.docs.length}");
               if (productQuery.docs.isNotEmpty) {
                 batch.update(productQuery.docs.first.reference, {
                   "STOCK": FieldValue.increment(quantity),

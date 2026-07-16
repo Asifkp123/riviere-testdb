@@ -3038,7 +3038,9 @@ class TicketCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Text_Widget(
-                text: outputDateTimeFormat.format(ticket.createdAt.toDate()),
+                text: ticket.calledStatus == "Completed" && ticket.completedDate != null
+                    ? outputDateTimeFormat.format(ticket.completedDate!)
+                    : outputDateTimeFormat.format(ticket.createdAt.toDate()),
                 fontSize: 13,
                 color: grey8585,
                 fontweight: wt500,
