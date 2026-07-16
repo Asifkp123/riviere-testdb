@@ -30,6 +30,7 @@ class TicketModelSm {
   final DateTime? rescheduledDate;
   final String? rescheduledRemark;
   final bool? isCompleted;
+  final DateTime? completedDate;
 
 
   String? addedBy;
@@ -152,6 +153,7 @@ class TicketModelSm {
     this.shiftedDeliveryDay,
     this.damageItems,
     this.isCompleted,
+    this.completedDate,
   });
 
   @override
@@ -277,6 +279,11 @@ class TicketModelSm {
       shiftedDeliveryDay: map['DELIVERY_DAY'] is List ? map['DELIVERY_DAY'] : [],
       damageItems: map['DAMAGE_ITEMS'] is List ? List<dynamic>.from(map['DAMAGE_ITEMS']) : [],
       isCompleted: map['IS__TASK_COMPLETED'] == true,
+      completedDate: map['COMPLETED_DATE'] != null
+          ? (map['COMPLETED_DATE'] is Timestamp
+              ? (map['COMPLETED_DATE'] as Timestamp).toDate()
+              : DateTime.tryParse(map['COMPLETED_DATE'].toString()))
+          : null,
     );
 
   }
@@ -351,6 +358,7 @@ class TicketModelSm {
       'RESCHEDULED_REMARK': rescheduledRemark,
       'DELIVERY_DAY': shiftedDeliveryDay,
       'DAMAGE_ITEMS': damageItems ?? [],
+      'COMPLETED_DATE': completedDate != null ? Timestamp.fromDate(completedDate!) : null,
       if (orderedProducts != null)
         'ORDERED_PRODUCTS': {
           for (var product in orderedProducts!)
