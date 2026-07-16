@@ -1169,7 +1169,7 @@ class CashierProvider with ChangeNotifier {
           // Update total VAT amount
           totalVatAmount = (data['totalVatAmount'] ?? 0.0).toDouble();
 
-          print("✅ Successfully fetched HC total products sales data.");
+            print("✅ Successfully fetched HC total products sales data.");
           print("🔴 totalVatAmount: $totalVatAmount");
         } else {
           throw Exception(responseData['message'] ?? "Unknown server error");

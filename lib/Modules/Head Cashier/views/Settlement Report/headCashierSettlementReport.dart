@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -26,6 +27,12 @@ class HeadCashierSettlementReport extends StatelessWidget {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<CashierSettlementProvider>(context, listen: false);
+
+      // Show today's date by default when the screen first opens
+      if (provider.tempStartSettlementDate == null && provider.tempEndSettlementDate == null) {
+        final today = DateTime.now();
+        provider.setHeadDateFilter(today, today);
+      }
 
       provider.fetchSettlements(isRefresh: true,from: 'head');
       provider.fetchTotalDocCount(from:'head');
@@ -292,8 +299,8 @@ class HeadCashierSettlementReport extends StatelessWidget {
                     SizedBox(width: width / 100),
                     const DatePickersettlement(),
                     SizedBox(width: width / 100),
-                    MonthPicker(),
-                    SizedBox(width: width / 100),
+                    // MonthPicker(),
+                    // SizedBox(width: width / 100),
                     Consumer<CashierSettlementProvider>(
                       builder: (context,provider,child) {
                         return InkWell(
@@ -1905,60 +1912,154 @@ class DatePickersettlement extends StatelessWidget {
   Future<void> _showDatePicker(
       BuildContext context, CashierSettlementProvider provider) async {
     PickerDateRange? pickedRange;
+
+    // Pre-fill manual controllers with existing dates if any
+    final startController = TextEditingController(
+        text: provider.tempStartSettlementDate != null
+            ? "${provider.tempStartSettlementDate!.day.toString().padLeft(2, '0')}/${provider.tempStartSettlementDate!.month.toString().padLeft(2, '0')}/${provider.tempStartSettlementDate!.year}"
+            : "");
+    final endController = TextEditingController(
+        text: provider.tempEndSettlementDate != null
+            ? "${provider.tempEndSettlementDate!.day.toString().padLeft(2, '0')}/${provider.tempEndSettlementDate!.month.toString().padLeft(2, '0')}/${provider.tempEndSettlementDate!.year}"
+            : "");
+
     await showDialog(
       barrierDismissible: false,
       context: context,
       builder: (dialogContext) {
+        bool isManual = false;
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: const Text("Select Date Range"),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20)),
+              title: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    isManual ? "Enter Dates" : "Select Date Range",
+                    style: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  IconButton(
+                    icon: Icon(
+                        isManual ? Icons.calendar_today : Icons.edit,
+                        color: Colors.blue),
+                    onPressed: () =>
+                        setDialogState(() => isManual = !isManual),
+                  ),
+                ],
+              ),
               content: SizedBox(
-                width: 300,
-                height: 350,
-                child: SfDateRangePicker(
-                  selectionMode: DateRangePickerSelectionMode.range,
-                  initialSelectedRange: provider.tempStartSettlementDate != null && provider.tempEndSettlementDate != null
-                      ? PickerDateRange(provider.tempStartSettlementDate!, provider.tempEndSettlementDate!)
-                      : null,
-                  minDate: provider.selectedMonth != null
-                      ? DateTime(
-                    provider.selectedMonthDate!.year,
-                    provider.selectedMonthDate!.month,
-                    1,
-                  )
-                      : DateTime(2020),
-
-                  maxDate: provider.selectedMonth != null
-                      ? DateTime(
-                    provider.selectedMonthDate!.year,
-                    provider.selectedMonthDate!.month + 1,
-                    0, // last day of selected month
-                  )
-                      : DateTime.now(),
-                  onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
-                    setDialogState(() {
-                      pickedRange = args.value;
-                    });
-                  },
-                ),
+                width: 320,
+                height: 300,
+                child: isManual
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SizedBox(height: 20),
+                          TextField(
+                            controller: startController,
+                            keyboardType: TextInputType.datetime,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(10),
+                              SettlementDateInputFormatter(),
+                            ],
+                            decoration: InputDecoration(
+                              labelText: "From Date (DD/MM/YYYY)",
+                              hintText: "DD/MM/YYYY",
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          TextField(
+                            controller: endController,
+                            keyboardType: TextInputType.datetime,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(10),
+                              SettlementDateInputFormatter(),
+                            ],
+                            decoration: InputDecoration(
+                              labelText: "To Date (DD/MM/YYYY)",
+                              hintText: "DD/MM/YYYY",
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : SfDateRangePicker(
+                        selectionMode: DateRangePickerSelectionMode.range,
+                        initialSelectedRange:
+                            provider.tempStartSettlementDate != null &&
+                                    provider.tempEndSettlementDate != null
+                                ? PickerDateRange(
+                                    provider.tempStartSettlementDate!,
+                                    provider.tempEndSettlementDate!)
+                                : null,
+                        minDate: provider.selectedMonth != null
+                            ? DateTime(
+                                provider.selectedMonthDate!.year,
+                                provider.selectedMonthDate!.month,
+                                1,
+                              )
+                            : DateTime(2020),
+                        maxDate: provider.selectedMonth != null
+                            ? DateTime(
+                                provider.selectedMonthDate!.year,
+                                provider.selectedMonthDate!.month + 1,
+                                0, // last day of selected month
+                              )
+                            : DateTime.now(),
+                        onSelectionChanged:
+                            (DateRangePickerSelectionChangedArgs args) {
+                          setDialogState(() {
+                            pickedRange = args.value;
+                          });
+                        },
+                      ),
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text("Cancel"),
+                  child:
+                      const Text("Cancel", style: TextStyle(color: Colors.grey)),
                 ),
                 ElevatedButton(
-                  onPressed: (pickedRange != null && pickedRange!.startDate != null)
-                      ? () {
-                    final selectedStart = pickedRange!.startDate!;
-                    final selectedEnd = pickedRange!.endDate ?? selectedStart;
-
-                    Navigator.pop(dialogContext);
-
-                   provider.setHeadDateFilter(selectedStart,selectedEnd);
-                  }
-                      : null,
+                  onPressed: () {
+                    if (isManual) {
+                      try {
+                        List<String> d1 = startController.text.split('/');
+                        List<String> d2 = endController.text.split('/');
+                        DateTime start = DateTime(
+                            int.parse(d1[2]),
+                            int.parse(d1[1]),
+                            int.parse(d1[0]));
+                        DateTime end = DateTime(
+                            int.parse(d2[2]),
+                            int.parse(d2[1]),
+                            int.parse(d2[0]));
+                        Navigator.pop(dialogContext);
+                        provider.setHeadDateFilter(start, end);
+                      } catch (e) {
+                        debugPrint("Invalid date format entered");
+                      }
+                    } else {
+                      if (pickedRange != null &&
+                          pickedRange!.startDate != null) {
+                        final selectedStart = pickedRange!.startDate!;
+                        final selectedEnd =
+                            pickedRange!.endDate ?? selectedStart;
+                        Navigator.pop(dialogContext);
+                        provider.setHeadDateFilter(selectedStart, selectedEnd);
+                      }
+                    }
+                  },
                   child: const Text("OK"),
                 ),
               ],
@@ -1966,6 +2067,37 @@ class DatePickersettlement extends StatelessWidget {
           },
         );
       },
+    );
+  }
+}
+
+/// Auto-inserts slashes for DD/MM/YYYY date input format.
+class SettlementDateInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    // Strip all slashes to get raw digits only
+    String digits = newValue.text.replaceAll('/', '');
+
+    // Limit to 8 digits (DDMMYYYY)
+    if (digits.length > 8) {
+      digits = digits.substring(0, 8);
+    }
+
+    // Build formatted string with auto slashes at positions 2 and 4
+    final buffer = StringBuffer();
+    for (int i = 0; i < digits.length; i++) {
+      if (i == 2 || i == 4) buffer.write('/');
+      buffer.write(digits[i]);
+    }
+
+    final formatted = buffer.toString();
+
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
     );
   }
 }
