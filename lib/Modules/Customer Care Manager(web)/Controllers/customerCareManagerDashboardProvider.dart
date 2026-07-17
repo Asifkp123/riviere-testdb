@@ -29,16 +29,19 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
   int locationShifted_TotalCount = 0;
   int locationShifted_PendingCount = 0;
   int locationShifted_CompletedCount = 0;
+  int locationShifted_RescheduledCount = 0;
 
   // ==================== NEW CUSTOMERS COUNTS (TODAY ONLY) ====================
   int newCustomers_TotalCount = 0;
   int newCustomers_PendingCount = 0;
   int newCustomers_ActiveCount = 0;
+  int newCustomers_RescheduledCount = 0;
 
   // ==================== OTHER CALL COUNTS (TODAY ONLY) ====================
   int otherCall_TotalCount = 0;
   int otherCall_PendingCount = 0;
   int otherCall_CompletedCount = 0;
+  int otherCall_RescheduledCount = 0;
 
   // ==================== PENDING TASK COUNTS (TODAY ONLY) ====================
   int pendingTask_TotalCount = 0;
@@ -56,6 +59,9 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
 
   // ==================== EXISTING CUSTOMER COUNTS (TODAY ONLY) ====================
   int existingCustomer_TotalCount = 0;
+  int existingCustomer_PendingCount = 0;
+  int existingCustomer_CompletedCount = 0;
+  int existingCustomer_RescheduledCount = 0;
 
   // ==================== HELPER METHODS ====================
 
@@ -185,13 +191,19 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
             .get(),
         baseQuery
             .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
+            .where("SHIFTED_STATUS", isEqualTo: 'Rescheduled')
+            .count()
+            .get(),
+        baseQuery
+            .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
             .count()
             .get(), // Total
       ]);
 
       locationShifted_PendingCount = results[0].count ?? 0;
       locationShifted_CompletedCount = results[1].count ?? 0;
-      locationShifted_TotalCount = results[2].count ?? 0;
+      locationShifted_RescheduledCount = results[2].count ?? 0;
+      locationShifted_TotalCount = results[3].count ?? 0;
 
       notifyListeners();
     } catch (e) {
@@ -209,23 +221,31 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
           .where("EFFECTIVE_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
 
       final results = await Future.wait([
-        // baseQuery
-        //     .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
-        //     // .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING')
-        //     .count()
-        //     .get(),
-        // baseQuery
-        //     .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
-        //     // .where("CALL_TYPE_STATUS", isEqualTo: 'ACTIVE')
-        //     .count()
-        //     .get(),
+        baseQuery
+            .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+            .where("CUSTOMER_STATUS", isEqualTo: 'ACTIVE')
+            .count()
+            .get(),
+        baseQuery
+            .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+            .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
+            .count()
+            .get(),
+        baseQuery
+            .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+            .where("CUSTOMER_STATUS", isEqualTo: 'Rescheduled')
+            .count()
+            .get(),
         baseQuery
             .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
             .count()
             .get(), // Total
       ]);
 
-      newCustomers_TotalCount = results[0].count ?? 0;
+      newCustomers_ActiveCount = results[0].count ?? 0;
+      newCustomers_PendingCount = results[1].count ?? 0;
+      newCustomers_RescheduledCount = results[2].count ?? 0;
+      newCustomers_TotalCount = results[3].count ?? 0;
       // newCustomers_ActiveCount = results[1].count ?? 0;
       // newCustomers_TotalCount = results[2].count ?? 0;
 
@@ -257,13 +277,19 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
             .get(),
         baseQuery
             .where("CALL_TYPE", isEqualTo: 'OTHERCALL')
+            .where("CALL_TYPE_STATUS", isEqualTo: 'Rescheduled')
+            .count()
+            .get(),
+        baseQuery
+            .where("CALL_TYPE", isEqualTo: 'OTHERCALL')
             .count()
             .get(), // Total
       ]);
 
       otherCall_PendingCount = results[0].count ?? 0;
       otherCall_CompletedCount = results[1].count ?? 0;
-      otherCall_TotalCount = results[2].count ?? 0;
+      otherCall_RescheduledCount = results[2].count ?? 0;
+      otherCall_TotalCount = results[3].count ?? 0;
 
       notifyListeners();
     } catch (e) {
@@ -369,11 +395,29 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
       final results = await Future.wait([
         baseQuery
             .where("CALL_TYPE", isEqualTo: 'EXISTING CUSTOMER')
+            .where("CUSTOMER_STATUS", isEqualTo: 'ACTIVE')
+            .count()
+            .get(),
+        baseQuery
+            .where("CALL_TYPE", isEqualTo: 'EXISTING CUSTOMER')
+            .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
+            .count()
+            .get(),
+        baseQuery
+            .where("CALL_TYPE", isEqualTo: 'EXISTING CUSTOMER')
+            .where("CUSTOMER_STATUS", isEqualTo: 'Rescheduled')
+            .count()
+            .get(),
+        baseQuery
+            .where("CALL_TYPE", isEqualTo: 'EXISTING CUSTOMER')
             .count()
             .get(), // Total
       ]);
 
-      existingCustomer_TotalCount = results[0].count ?? 0;
+      existingCustomer_CompletedCount = results[0].count ?? 0;
+      existingCustomer_PendingCount = results[1].count ?? 0;
+      existingCustomer_RescheduledCount = results[2].count ?? 0;
+      existingCustomer_TotalCount = results[3].count ?? 0;
 
       notifyListeners();
     } catch (e) {
@@ -436,14 +480,17 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
     locationShifted_TotalCount = 0;
     locationShifted_PendingCount = 0;
     locationShifted_CompletedCount = 0;
+    locationShifted_RescheduledCount = 0;
 
     newCustomers_TotalCount = 0;
     newCustomers_PendingCount = 0;
     newCustomers_ActiveCount = 0;
+    newCustomers_RescheduledCount = 0;
 
     otherCall_TotalCount = 0;
     otherCall_PendingCount = 0;
     otherCall_CompletedCount = 0;
+    otherCall_RescheduledCount = 0;
 
     pendingTask_TotalCount = 0;
     pendingTask_PendingCount = 0;
@@ -457,6 +504,9 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
     vacation_TotalCount = 0;
 
     existingCustomer_TotalCount = 0;
+    existingCustomer_PendingCount = 0;
+    existingCustomer_CompletedCount = 0;
+    existingCustomer_RescheduledCount = 0;
 
     _lastCountFetchTime = null;
     notifyListeners();
