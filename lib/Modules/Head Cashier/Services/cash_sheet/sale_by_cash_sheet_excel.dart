@@ -1,4 +1,4 @@
-import 'package:excel/excel.dart';
+import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:universal_html/html.dart' as html;
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
@@ -9,277 +9,271 @@ class SaleByCashSheetExcelService {
     required String dateText,
     required List<Map<String, dynamic>> dataRows,
     required Map<String, double> columnTotals,
+    required List<String> executiveStaffNames,
   }) async {
-    var excel = Excel.createExcel();
-    var sheetObject = excel['Sales_By_Cash_Sheet'];
-    excel.setDefaultSheet('Sales_By_Cash_Sheet');
+    try {
+      final xlsio.Workbook workbook = xlsio.Workbook();
+      final xlsio.Worksheet sheet = workbook.worksheets[0];
+      sheet.name = "Sales By Cash Summary";
 
-    // Define Styles
-    CellStyle titleStyle = CellStyle(
-      fontFamily: getFontFamily(FontFamily.Calibri),
-      fontSize: 16,
-      bold: true,
-      horizontalAlign: HorizontalAlign.Center,
-      verticalAlign: VerticalAlign.Center,
-    );
-    CellStyle headerStyle = CellStyle(
-      fontFamily: getFontFamily(FontFamily.Calibri),
-      fontSize: 10,
-      bold: true,
-      horizontalAlign: HorizontalAlign.Center,
-      verticalAlign: VerticalAlign.Center,
-      textWrapping: TextWrapping.WrapText,
-    );
-    CellStyle subHeaderStyle = CellStyle(
-      fontFamily: getFontFamily(FontFamily.Calibri),
-      fontSize: 9,
-      bold: true,
-      horizontalAlign: HorizontalAlign.Center,
-      verticalAlign: VerticalAlign.Center,
-      textWrapping: TextWrapping.WrapText,
-    );
-    CellStyle dataStyle = CellStyle(
-      fontFamily: getFontFamily(FontFamily.Calibri),
-      fontSize: 10,
-      horizontalAlign: HorizontalAlign.Center,
-      verticalAlign: VerticalAlign.Center,
-      textWrapping: TextWrapping.WrapText,
-    );
-    CellStyle boldDataStyle = CellStyle(
-      fontFamily: getFontFamily(FontFamily.Calibri),
-      fontSize: 10,
-      bold: true,
-      horizontalAlign: HorizontalAlign.Center,
-      verticalAlign: VerticalAlign.Center,
-    );
-    CellStyle totalStyle = CellStyle(
-      fontFamily: getFontFamily(FontFamily.Calibri),
-      fontSize: 10,
-      bold: true,
-      horizontalAlign: HorizontalAlign.Center,
-      verticalAlign: VerticalAlign.Center,
-    );
+      // ------------------ STYLES ------------------
+      xlsio.Style titleStyle = workbook.styles.add('titleStyle');
+      titleStyle.bold = true;
+      titleStyle.fontSize = 14;
+      titleStyle.hAlign = xlsio.HAlignType.center;
 
-    // Add Title
-    sheetObject.merge(
-        CellIndex.indexByString("A1"), CellIndex.indexByString("G1"),
-        customValue: "SALE BY CASH SHEET REPORT");
-    sheetObject.cell(CellIndex.indexByString("A1")).cellStyle = titleStyle;
+      xlsio.Style headerStyle = workbook.styles.add('headerStyle');
+      headerStyle.bold = true;
+      headerStyle.backColor = '#D3D3D3';
+      headerStyle.hAlign = xlsio.HAlignType.center;
+      headerStyle.vAlign = xlsio.VAlignType.center;
+      headerStyle.borders.all.lineStyle = xlsio.LineStyle.thin;
 
-    sheetObject.merge(
-        CellIndex.indexByString("A2"), CellIndex.indexByString("G2"),
-        customValue: "Date: $dateText");
+      xlsio.Style dataStyle = workbook.styles.add('dataStyle');
+      dataStyle.hAlign = xlsio.HAlignType.center;
+      dataStyle.vAlign = xlsio.VAlignType.center;
+      dataStyle.borders.all.lineStyle = xlsio.LineStyle.thin;
 
-    sheetObject.appendRow(['']);
+      xlsio.Style totalStyle = workbook.styles.add('totalStyle');
+      totalStyle.bold = true;
+      totalStyle.backColor = '#E0E0E0';
+      totalStyle.borders.all.lineStyle = xlsio.LineStyle.thin;
 
-    // Headers List
-    List<String> topHeaders = [
-      'SL NO',
-      'Route Number',
-      '5 GALLON',
-      '',
-      '',
-      '',
-      '',
-      '',
-      '',
-      '',
-      'Total 5 Gln Cash',
-      'Bottle Deposit',
-      'Loss Charge',
-      'Cooler Sale',
-      'Manual Pump',
-      'Dispenser',
-      'Coupon Book Sale',
-      'Carton Sale / Tissue',
-      'Total Cash Collection Without VAT',
-      'VAT Collected from Customer',
-      'Round off',
-      'Card Sale Qty from Salesman',
-      'Total Cash Collection',
-      'Liquid Cash from Salesman',
-      'Excess and Short'
-    ];
+      int totalCols = 32;
 
-    List<String> subHeaders = [
-      '',
-      '',
-      'CASH SALE Qty',
-      'CARD SALE Qty',
-      'CR. SALE Qty',
-      'Free',
-      'M-FOC',
-      'Coupon FOC',
-      'Coupon Leaf',
-      'TOTAL BOTTLE',
-    ];
+      // ------------------ TITLE & HEADER ------------------
+      sheet.getRangeByIndex(1, 1, 1, totalCols).merge();
+      sheet.getRangeByIndex(1, 1).setText('SALE BY CASH SHEET REPORT');
+      sheet.getRangeByIndex(1, 1).cellStyle = titleStyle;
 
-    // Padding empty strings for remaining columns
-    subHeaders.addAll(List.generate(15, (index) => ''));
+      sheet.getRangeByIndex(2, 1).setText('Date: $dateText');
+      sheet.getRangeByIndex(2, 1).cellStyle.bold = true;
 
-    sheetObject.appendRow(topHeaders);
-    var topHeaderRowIdx = sheetObject.maxRows - 1;
-    sheetObject.appendRow(subHeaders);
-    var subHeaderRowIdx = sheetObject.maxRows - 1;
+      // ------------------ HEADERS ------------------
+      int rowIndex = 4;
 
-    // Merge Cells for Headers
-    sheetObject.merge(
-      CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: topHeaderRowIdx),
-      CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: subHeaderRowIdx),
-    ); // SL NO
-    sheetObject.merge(
-      CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: topHeaderRowIdx),
-      CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: subHeaderRowIdx),
-    ); // Route No & Executive Staff
+      // SL NO
+      sheet.getRangeByIndex(rowIndex, 1, rowIndex + 2, 1).merge();
+      sheet.getRangeByIndex(rowIndex, 1).setText('SL NO');
 
-    // Merge 5 GALLON Group Header
-    sheetObject.merge(
-      CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: topHeaderRowIdx),
-      CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: topHeaderRowIdx),
-    );
+      // Route No
+      sheet.getRangeByIndex(rowIndex, 2, rowIndex + 2, 2).merge();
+      sheet.getRangeByIndex(rowIndex, 2).setText('Route No');
 
-    for (int col = 10; col < topHeaders.length; col++) {
-      sheetObject.merge(
-        CellIndex.indexByColumnRow(columnIndex: col, rowIndex: topHeaderRowIdx),
-        CellIndex.indexByColumnRow(columnIndex: col, rowIndex: subHeaderRowIdx),
-      );
-    }
+      // 5 GALLON Group
+      sheet.getRangeByIndex(rowIndex, 3, rowIndex, 17).merge();
+      sheet.getRangeByIndex(rowIndex, 3).setText('5 GALLON');
 
-    // Apply header styles
-    for (int col = 0; col < topHeaders.length; col++) {
-      sheetObject
-          .cell(CellIndex.indexByColumnRow(
-              columnIndex: col, rowIndex: topHeaderRowIdx))
-          .cellStyle = headerStyle;
-      sheetObject
-          .cell(CellIndex.indexByColumnRow(
-              columnIndex: col, rowIndex: subHeaderRowIdx))
-          .cellStyle = subHeaderStyle;
-    }
+      // CASH SALE
+      sheet.getRangeByIndex(rowIndex + 1, 3, rowIndex + 1, 4).merge();
+      sheet.getRangeByIndex(rowIndex + 1, 3).setText('CASH SALE');
+      sheet.getRangeByIndex(rowIndex + 2, 3).setText('QTY');
+      sheet.getRangeByIndex(rowIndex + 2, 4).setText('AMT');
 
-    // Add Data Rows
-    int globalSlNo = 1;
-    for (var row in dataRows) {
-      List<dynamic> rowData = [
-        globalSlNo++,
-        "${row['route'] ?? ''}",
-        _format(row['CASH_SALE_QTY']),
-        _format(row['CARD_SALE_QTY']),
-        _format(row['CR_SALE_QTY']),
-        _format(row['FREE']),
-        _format(row['M_FOC']),
-        _format(row['COUPON_FOC']),
-        _format(row['COUPON_LEAF']),
-        _format(row['TOTAL_BOTTLE']),
-        _format(row['TOTAL_5GLN_CASH']),
-        _format(row['BOTTLE_DEPOSIT']),
-        _format(row['LOSS_CHARGE']),
-        _format(row['COOLER_SALE']),
-        _format(row['PUMP_AMNT']),
-        _format(row['DISPENSER_AMNT']),
-        _format(row['COUPON_BOOK_SALE']),
-        _format(row['PET_TISSUE_AMNT']),
-        _format(row['TOTAL_CASH_NO_VAT']),
-        _format(row['VAT_COLLECTED']),
-        _format(row['ROUND_OFF']),
-        _format(row['CARD_SALES']),
-        _format(row['TOTAL_CASH']),
-        _format(row['LIQUID_CASH']),
-        _format(row['EXCESS_SHORT']),
+      // CARD SALE
+      sheet.getRangeByIndex(rowIndex + 1, 5, rowIndex + 1, 6).merge();
+      sheet.getRangeByIndex(rowIndex + 1, 5).setText('CARD SALE');
+      sheet.getRangeByIndex(rowIndex + 2, 5).setText('QTY');
+      sheet.getRangeByIndex(rowIndex + 2, 6).setText('AMT');
+
+      // CR. SALE
+      sheet.getRangeByIndex(rowIndex + 1, 7, rowIndex + 1, 8).merge();
+      sheet.getRangeByIndex(rowIndex + 1, 7).setText('CR. SALE');
+      sheet.getRangeByIndex(rowIndex + 2, 7).setText('QTY');
+      sheet.getRangeByIndex(rowIndex + 2, 8).setText('AMT');
+
+      // Free
+      sheet.getRangeByIndex(rowIndex + 1, 9, rowIndex + 1, 10).merge();
+      sheet.getRangeByIndex(rowIndex + 1, 9).setText('Free');
+      sheet.getRangeByIndex(rowIndex + 2, 9).setText('QTY');
+      sheet.getRangeByIndex(rowIndex + 2, 10).setText('AMT');
+
+      // M-FOC
+      sheet.getRangeByIndex(rowIndex + 1, 11, rowIndex + 1, 12).merge();
+      sheet.getRangeByIndex(rowIndex + 1, 11).setText('M-FOC');
+      sheet.getRangeByIndex(rowIndex + 2, 11).setText('QTY');
+      sheet.getRangeByIndex(rowIndex + 2, 12).setText('AMT');
+
+      // Coupon FOC
+      sheet.getRangeByIndex(rowIndex + 1, 13, rowIndex + 1, 14).merge();
+      sheet.getRangeByIndex(rowIndex + 1, 13).setText('Coupon FOC');
+      sheet.getRangeByIndex(rowIndex + 2, 13).setText('QTY');
+      sheet.getRangeByIndex(rowIndex + 2, 14).setText('AMT');
+
+      // Coupon Leaf
+      sheet.getRangeByIndex(rowIndex + 1, 15, rowIndex + 1, 16).merge();
+      sheet.getRangeByIndex(rowIndex + 1, 15).setText('Coupon Leaf');
+      sheet.getRangeByIndex(rowIndex + 2, 15).setText('QTY');
+      sheet.getRangeByIndex(rowIndex + 2, 16).setText('AMT');
+
+      // TOTAL BOTTLE
+      sheet.getRangeByIndex(rowIndex + 1, 17, rowIndex + 2, 17).merge();
+      sheet.getRangeByIndex(rowIndex + 1, 17).setText('TOTAL BOTTLE');
+
+      // Total 5 Gln Cash
+      sheet.getRangeByIndex(rowIndex, 18, rowIndex + 2, 18).merge();
+      sheet.getRangeByIndex(rowIndex, 18).setText('Total 5 Gln Cash');
+
+      // Bottle Deposit
+      sheet.getRangeByIndex(rowIndex, 19, rowIndex + 2, 19).merge();
+      sheet.getRangeByIndex(rowIndex, 19).setText('Bottle Deposit');
+
+      // Loss Charge
+      sheet.getRangeByIndex(rowIndex, 20, rowIndex + 2, 20).merge();
+      sheet.getRangeByIndex(rowIndex, 20).setText('Loss Charge');
+
+      // Cooler Sale
+      sheet.getRangeByIndex(rowIndex, 21, rowIndex + 2, 21).merge();
+      sheet.getRangeByIndex(rowIndex, 21).setText('Cooler Sale');
+
+      // Manual Pump
+      sheet.getRangeByIndex(rowIndex, 22, rowIndex + 2, 22).merge();
+      sheet.getRangeByIndex(rowIndex, 22).setText('Manual Pump');
+
+      // Dispenser
+      sheet.getRangeByIndex(rowIndex, 23, rowIndex + 2, 23).merge();
+      sheet.getRangeByIndex(rowIndex, 23).setText('Dispenser');
+
+      // Coupon Book Sale
+      sheet.getRangeByIndex(rowIndex, 24, rowIndex + 2, 24).merge();
+      sheet.getRangeByIndex(rowIndex, 24).setText('Coupon Book Sale');
+
+      // Carton Sale / Tissue
+      sheet.getRangeByIndex(rowIndex, 25, rowIndex + 2, 25).merge();
+      sheet.getRangeByIndex(rowIndex, 25).setText('Carton Sale / Tissue');
+
+      // Total Cash Collection Without VAT
+      sheet.getRangeByIndex(rowIndex, 26, rowIndex + 2, 26).merge();
+      sheet.getRangeByIndex(rowIndex, 26).setText('Total Cash Collection Without VAT');
+
+      // VAT Collected from Customer
+      sheet.getRangeByIndex(rowIndex, 27, rowIndex + 2, 27).merge();
+      sheet.getRangeByIndex(rowIndex, 27).setText('VAT Collected from Customer');
+
+      // Round off
+      sheet.getRangeByIndex(rowIndex, 28, rowIndex + 2, 28).merge();
+      sheet.getRangeByIndex(rowIndex, 28).setText('Round off');
+
+      // Card Sale Qty from Salesman
+      sheet.getRangeByIndex(rowIndex, 29, rowIndex + 2, 29).merge();
+      sheet.getRangeByIndex(rowIndex, 29).setText('Card Sale Qty from Salesman');
+
+      // Total Cash Collection
+      sheet.getRangeByIndex(rowIndex, 30, rowIndex + 2, 30).merge();
+      sheet.getRangeByIndex(rowIndex, 30).setText('Total Cash Collection');
+
+      // Liquid Cash from Salesman
+      sheet.getRangeByIndex(rowIndex, 31, rowIndex + 2, 31).merge();
+      sheet.getRangeByIndex(rowIndex, 31).setText('Liquid Cash from Salesman');
+
+      // Excess and Short
+      sheet.getRangeByIndex(rowIndex, 32, rowIndex + 2, 32).merge();
+      sheet.getRangeByIndex(rowIndex, 32).setText('Excess and Short');
+
+      // Apply style to all header cells
+      for (int r = rowIndex; r <= rowIndex + 2; r++) {
+        for (int c = 1; c <= totalCols; c++) {
+          sheet.getRangeByIndex(r, c).cellStyle = headerStyle;
+        }
+      }
+
+      rowIndex += 3;
+
+      int globalSlNo = 1;
+
+      // ------------------ DATA ROWS (ROUTES) ------------------
+      for (int i = 0; i < dataRows.length; i++) {
+        final row = dataRows[i];
+        sheet.getRangeByIndex(rowIndex, 1).setText('$globalSlNo');
+        sheet.getRangeByIndex(rowIndex, 2).setText((row['route'] ?? '').toString());
+        _setRowNumber(sheet, rowIndex, row);
+        for (int j = 1; j <= totalCols; j++) {
+          sheet.getRangeByIndex(rowIndex, j).cellStyle = dataStyle;
+        }
+        globalSlNo++;
+        rowIndex++;
+      }
+
+      // ------------------ STAFF ROWS (SEPARATE SECTION AT BOTTOM) ------------------
+      for (var staffRaw in executiveStaffNames) {
+        final parts = staffRaw.split('|||');
+        final staffName = parts.length > 1 ? parts[1] : parts[0];
+
+        sheet.getRangeByIndex(rowIndex, 1).setText('$globalSlNo');
+        sheet.getRangeByIndex(rowIndex, 2).setText(staffName);
+        
+        // Zero/Empty metrics for staff rows
+        for (int j = 3; j <= totalCols; j++) {
+          sheet.getRangeByIndex(rowIndex, j).setNumber(0.0);
+        }
+        
+        for (int j = 1; j <= totalCols; j++) {
+          sheet.getRangeByIndex(rowIndex, j).cellStyle = dataStyle;
+        }
+        globalSlNo++;
+        rowIndex++;
+      }
+
+      // ------------------ TOTAL ROW ------------------
+      sheet.getRangeByIndex(rowIndex, 1, rowIndex, 2).merge();
+      sheet.getRangeByIndex(rowIndex, 1).setText('TOTAL');
+      sheet.getRangeByIndex(rowIndex, 1).cellStyle = totalStyle;
+
+      final totalKeys = [
+        'CASH_SALE_QTY',
+        'CASH_SALE_AMT',
+        'CARD_SALE_QTY',
+        'CARD_SALE_AMT',
+        'CR_SALE_QTY',
+        'CR_SALE_AMT',
+        'FREE_QTY',
+        'FREE_AMT',
+        'M_FOC_QTY',
+        'M_FOC_AMT',
+        'COUPON_FOC_QTY',
+        'COUPON_FOC_AMT',
+        'COUPON_LEAF_QTY',
+        'COUPON_LEAF_AMT',
+        'TOTAL_BOTTLE',
+        'TOTAL_5GLN_CASH',
+        'BOTTLE_DEPOSIT',
+        'LOSS_CHARGE',
+        'COOLER_SALE',
+        'PUMP_AMNT',
+        'DISPENSER_AMNT',
+        'COUPON_BOOK_SALE',
+        'PET_TISSUE_AMNT',
+        'TOTAL_CASH_NO_VAT',
+        'VAT_COLLECTED',
+        'ROUND_OFF',
+        'CARD_SALES',
+        'TOTAL_CASH',
+        'LIQUID_CASH',
+        'EXCESS_SHORT',
       ];
-      sheetObject.appendRow(rowData);
-      var currentRowIdx = sheetObject.maxRows - 1;
 
-      for (int i = 0; i < rowData.length; i++) {
-        var cell = sheetObject.cell(CellIndex.indexByColumnRow(
-            columnIndex: i, rowIndex: currentRowIdx));
-        if (i == 1) {
-          cell.cellStyle =
-              dataStyle.copyWith(textWrappingVal: TextWrapping.WrapText);
-        } else if (i == 23) {
-          // Liquid cash
-          cell.cellStyle = boldDataStyle;
-        } else {
-          cell.cellStyle = dataStyle;
-        }
+      int footerCol = 3;
+      for (var key in totalKeys) {
+        sheet
+            .getRangeByIndex(rowIndex, footerCol)
+            .setNumber(columnTotals[key] ?? 0.0);
+        footerCol++;
       }
 
-      // Add Executive Staff Row conditionally
-      final staffName = row['name']?.toString().trim() ?? '';
-      if (staffName.isNotEmpty) {
-        List<dynamic> nameRowData = List.filled(25, '');
-        nameRowData[0] = globalSlNo++;
-        nameRowData[1] = staffName;
-
-        sheetObject.appendRow(nameRowData);
-        var nameRowIdx = sheetObject.maxRows - 1;
-
-        for (int i = 0; i < nameRowData.length; i++) {
-          var cell = sheetObject.cell(
-              CellIndex.indexByColumnRow(columnIndex: i, rowIndex: nameRowIdx));
-          cell.cellStyle =
-              dataStyle.copyWith(textWrappingVal: TextWrapping.WrapText);
-        }
+      for (int j = 1; j <= totalCols; j++) {
+        sheet.getRangeByIndex(rowIndex, j).cellStyle = totalStyle;
       }
-    }
 
-    // Add Total Row
-    List<dynamic> totalRowData = [
-      '',
-      'TOTAL',
-      _format(columnTotals['CASH_SALE_QTY']),
-      _format(columnTotals['CARD_SALE_QTY']),
-      _format(columnTotals['CR_SALE_QTY']),
-      _format(columnTotals['FREE']),
-      _format(columnTotals['M_FOC']),
-      _format(columnTotals['COUPON_FOC']),
-      _format(columnTotals['COUPON_LEAF']),
-      _format(columnTotals['TOTAL_BOTTLE']),
-      _format(columnTotals['TOTAL_5GLN_CASH']),
-      _format(columnTotals['BOTTLE_DEPOSIT']),
-      _format(columnTotals['LOSS_CHARGE']),
-      _format(columnTotals['COOLER_SALE']),
-      _format(columnTotals['PUMP_AMNT']),
-      _format(columnTotals['DISPENSER_AMNT']),
-      _format(columnTotals['COUPON_BOOK_SALE']),
-      _format(columnTotals['PET_TISSUE_AMNT']),
-      _format(columnTotals['TOTAL_CASH_NO_VAT']),
-      _format(columnTotals['VAT_COLLECTED']),
-      _format(columnTotals['ROUND_OFF']),
-      _format(columnTotals['CARD_SALES']),
-      _format(columnTotals['TOTAL_CASH']),
-      _format(columnTotals['LIQUID_CASH']),
-      _format(columnTotals['EXCESS_SHORT']),
-    ];
+      // ------------------ SAVE FILE ------------------
+      final List<int> bytes = workbook.saveAsStream();
+      workbook.dispose();
 
-    sheetObject.appendRow(totalRowData);
-    var totalRowIdx = sheetObject.maxRows - 1;
-
-    for (int i = 0; i < totalRowData.length; i++) {
-      sheetObject
-          .cell(
-              CellIndex.indexByColumnRow(columnIndex: i, rowIndex: totalRowIdx))
-          .cellStyle = totalStyle;
-    }
-
-    // Set Column Widths
-    sheetObject.setColWidth(0, 8); // SL NO
-    sheetObject.setColWidth(1, 40); // Route Number & Executive Staff
-    for (int i = 2; i <= 9; i++)
-      sheetObject.setColWidth(i, 12); // 5G sub columns
-    for (int i = 10; i < topHeaders.length; i++)
-      sheetObject.setColWidth(i, 18); // Other columns
-
-    var fileBytes = excel.save();
-
-    if (fileBytes != null) {
       if (kIsWeb) {
-        final blob = html.Blob(
-          [fileBytes],
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        );
+        final blob = html.Blob([bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         final url = html.Url.createObjectUrlFromBlob(blob);
-        html.AnchorElement(href: url)
+        html.AnchorElement()
+          ..href = url
           ..setAttribute("download", "Sale_By_Cash_Sheet_$dateText.xlsx")
           ..click();
         html.Url.revokeObjectUrl(url);
@@ -288,19 +282,57 @@ class SaleByCashSheetExcelService {
         final file = File(
           "${directory.path}/Sale_By_Cash_Sheet_$dateText.xlsx",
         );
-        await file.writeAsBytes(fileBytes);
+        await file.writeAsBytes(bytes);
         print("Excel Saved at: ${file.path}");
       }
+    } catch (e) {
+      print("Error generating Sales By Cash Excel: $e");
     }
   }
 
-  dynamic _format(dynamic val) {
-    if (val == null || val == 0) return '';
-    if (val is int) return val;
-    if (val is double) {
-      if (val == val.toInt()) return val.toInt();
-      return double.parse(val.toStringAsFixed(2));
+  void _setRowNumber(xlsio.Worksheet sheet, int rowIndex, Map<String, dynamic> row) {
+    final keys = [
+      'CASH_SALE_QTY',
+      'CASH_SALE_AMT',
+      'CARD_SALE_QTY',
+      'CARD_SALE_AMT',
+      'CR_SALE_QTY',
+      'CR_SALE_AMT',
+      'FREE_QTY',
+      'FREE_AMT',
+      'M_FOC_QTY',
+      'M_FOC_AMT',
+      'COUPON_FOC_QTY',
+      'COUPON_FOC_AMT',
+      'COUPON_LEAF_QTY',
+      'COUPON_LEAF_AMT',
+      'TOTAL_BOTTLE',
+      'TOTAL_5GLN_CASH',
+      'BOTTLE_DEPOSIT',
+      'LOSS_CHARGE',
+      'COOLER_SALE',
+      'PUMP_AMNT',
+      'DISPENSER_AMNT',
+      'COUPON_BOOK_SALE',
+      'PET_TISSUE_AMNT',
+      'TOTAL_CASH_NO_VAT',
+      'VAT_COLLECTED',
+      'ROUND_OFF',
+      'CARD_SALES',
+      'TOTAL_CASH',
+      'LIQUID_CASH',
+      'EXCESS_SHORT',
+    ];
+
+    int col = 3;
+    for (var key in keys) {
+      final val = row[key];
+      if (val != null) {
+        sheet.getRangeByIndex(rowIndex, col).setNumber((val as num).toDouble());
+      } else {
+        sheet.getRangeByIndex(rowIndex, col).setNumber(0.0);
+      }
+      col++;
     }
-    return val;
   }
 }
