@@ -121,17 +121,19 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 //       return 0.0;
 //     }
 // }
-  Future<double> getRegionTotalAmount(String regionName, DateTime selectedDate) async {
+  Future<double> getRegionTotalAmount(String regionName, DateTime selectedDate, {DateTime? endDate}) async {
     try {
 
       DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime lastDate = endDate != null
+          ? DateTime(endDate.year, endDate.month, endDate.day)
+          : firstDate;
 
       final startOfDay =
           "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')} 00:00:00";
 
       final endOfDay =
-          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+          "${lastDate.year}-${lastDate.month.toString().padLeft(2, '0')}-${lastDate.day.toString().padLeft(2, '0')} 23:59:59";
 
       QuerySnapshot snapshot = await db
           .collection('BILLS')
