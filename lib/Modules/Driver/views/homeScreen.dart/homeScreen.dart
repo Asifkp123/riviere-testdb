@@ -64,6 +64,7 @@ class _HomeScreen_DriverState extends State<HomeScreen_Driver> {
 
   Future<void> _loadRegion() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
       cachedRegion = prefs.getString("region") ?? widget.userRegion;
     });
