@@ -2149,11 +2149,20 @@ class ActivityLogsProvider with ChangeNotifier {
       batch.set(db.collection("CUSTOMERS").doc(customerId), {
         "CUSTOMER_STATUS": "ACTIVE",
         'VACATION_STATUS': 'NO',
+        'VACATION_FROM': null,
+        'VACATION_TO': null,
       }, SetOptions(merge: true));
 
       await batch.commit();
 
-      pro.customerDetailsForExistingCustomer!["CUSTOMER_STATUS"] = "ACTIVE";
+      if (pro.customerDetailsForExistingCustomer != null) {
+        pro.customerDetailsForExistingCustomer!["CUSTOMER_STATUS"] = "ACTIVE";
+        pro.customerDetailsForExistingCustomer!["VACATION_STATUS"] = "NO";
+        pro.customerDetailsForExistingCustomer!["VACATION_FROM"] = null;
+        pro.customerDetailsForExistingCustomer!["VACATION_TO"] = null;
+        pro.notifyListeners();
+      }
+      notifyListeners();
     } catch (error) {
       print("Error executing cancelVacationByCustomerCare in background: $error");
     }

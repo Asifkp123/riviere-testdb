@@ -14864,6 +14864,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     vacationToDate = null;
     vacationNextDeliveryDate = null;
     vacationRemarkController.clear();
+    markLoading = false;
     notifyListeners();
   }
 
