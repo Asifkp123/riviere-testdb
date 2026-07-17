@@ -16729,12 +16729,15 @@ print("routeForStockCalculation");
       print("Error updating task status: $e");
     }
   }
-
   void removeTaskFromList(String docId) {
-    ticketPendingTasks.removeWhere((task) => task.docId == docId);
+    print("🔍 [DEBUG] removeTaskFromList called with docId: '$docId'");
+    print("🔍 [DEBUG] Current ticketPendingTasks docIds: ${ticketPendingTasks.map((t) => t.docId).toList()}");
+    final beforeCount = ticketPendingTasks.length;
+    ticketPendingTasks.removeWhere((task) => task.docId == docId || task.agreementId == docId);
+    final afterCount = ticketPendingTasks.length;
+    print("🔍 [DEBUG] Task removed from list. Before count: $beforeCount, After count: $afterCount");
     notifyListeners();
   }
-
   List<TicketModelSm> completedAssignedTasksList = [];
   // Future<void> fetchCompletedAssignedTasks(
   //     String regionId,

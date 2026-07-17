@@ -3810,15 +3810,20 @@ class BranchManagerProvider extends ChangeNotifier {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String regionID = prefs.getString('regionId').toString();
+      // QuerySnapshot scrapSnapshot = await db
+      //     .collection('SCRAPPED_BOTTLES')
+      //     .where('REGION_ID', isEqualTo: regionID)
+      //     .get();
       QuerySnapshot scrapSnapshot = await db
-          .collection('SCRAPPED_BOTTLES')
+          .collection('SCRAP_DETAILS')
           .where('REGION_ID', isEqualTo: regionID)
           .get();
 
       int totalScrapped = 0;
       for (var doc in scrapSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        totalScrapped += (data['QUANTITY'] ?? 0) as int;
+        // totalScrapped += (data['QUANTITY'] ?? 0) as int;
+        totalScrapped += (data['SCRAPPED_COUNT'] ?? 0) as int;
       }
       fiveGallonData['scrapped'] = totalScrapped;
       int damaged = fiveGallonData['damaged'] ?? 0;
@@ -3869,7 +3874,8 @@ class BranchManagerProvider extends ChangeNotifier {
 
   Future<void> fetchScrapStockGM() async {
     try {
-      Query scrapQuery = db.collection('SCRAPPED_BOTTLES');
+      // Query scrapQuery = db.collection('SCRAPPED_BOTTLES');
+      Query scrapQuery = db.collection('SCRAP_DETAILS');
 
       if (selectedRegionIdForSalesAndStock.isNotEmpty &&
           selectedRegionIdForSalesAndStock != "all") {
@@ -3882,7 +3888,8 @@ class BranchManagerProvider extends ChangeNotifier {
       int totalScrapped = 0;
       for (var doc in scrapSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        totalScrapped += (data['QUANTITY'] ?? 0) as int;
+        // totalScrapped += (data['QUANTITY'] ?? 0) as int;
+        totalScrapped += (data['SCRAPPED_COUNT'] ?? 0) as int;
       }
       fiveGallonData['scrapped'] = totalScrapped;
       int damaged = fiveGallonData['damaged'] ?? 0;
@@ -8419,7 +8426,9 @@ class BranchManagerProvider extends ChangeNotifier {
   String missingFromDate = "";
   String missingToDate = "";
   DateTime? missingFromDateTime = DateTime.now();
+  DateTime? missingToDateTime = DateTime.now();
   DateTime? excessFromDateTime = DateTime.now();
+  DateTime? excessToDateTime = DateTime.now();
   Future<void> fetchMissingProducts(DateTime? startDate, DateTime? endDate,
       String routeId, String selectedRoute, String status) async {
     print("routeId.........." + routeId);
@@ -8511,8 +8520,10 @@ class BranchManagerProvider extends ChangeNotifier {
             }
           }
         }
+        status = status.toUpperCase();
 
         var model = MissingAndExcessModel(
+          status == 'PENDING'? (data["ADDED_BY_NAME"] ?? ""):status == 'APPROVED'? (data["APPROVAL_REQUEST_ADDED_BY_NAME"] ?? ""):(data["REJECTED_BY_NAME"] ?? ""),
           doc.id,
           routeNumber,
           data["ORDER_STATUS"] ?? "",
@@ -8621,8 +8632,9 @@ class BranchManagerProvider extends ChangeNotifier {
             }
           }
         }
-
+        status = status.toUpperCase();
         var model = MissingAndExcessModel(
+          status == 'PENDING'? (data["ADDED_BY_NAME"] ?? ""):status == 'APPROVED'? (data["APPROVAL_REQUEST_ADDED_BY_NAME"] ?? ""):(data["REJECTED_BY_NAME"] ?? ""),
           doc.id,
           routeNumber,
           data["ORDER_STATUS"] ?? "",
@@ -8738,8 +8750,10 @@ class BranchManagerProvider extends ChangeNotifier {
             }
           }
         }
+        status = status.toUpperCase();
 
         var model = MissingAndExcessModel(
+          status == 'PENDING'? (data["ADDED_BY_NAME"] ?? ""):status == 'APPROVED'? (data["APPROVAL_REQUEST_ADDED_BY_NAME"] ?? ""):(data["REJECTED_BY_NAME"] ?? ""),
           doc.id,
           routeNumber,
           data["ORDER_STATUS"] ?? "",
@@ -8820,6 +8834,7 @@ class BranchManagerProvider extends ChangeNotifier {
 
         excessProductsList.add(
           MissingAndExcessModel(
+            data["ADDED_BY_NAME"] ?? "",
             doc.id,
             docRouteNumber,
             data["ORDER_STATUS"] ?? "",
@@ -8899,6 +8914,7 @@ class BranchManagerProvider extends ChangeNotifier {
 
         excessProductsList.add(
           MissingAndExcessModel(
+            data["ADDED_BY_NAME"] ?? "",
             doc.id,
             docRouteNumber,
             data["ORDER_STATUS"] ?? "",
@@ -8979,6 +8995,7 @@ class BranchManagerProvider extends ChangeNotifier {
 
         excessProductsList.add(
           MissingAndExcessModel(
+            data["ADDED_BY_NAME"] ?? "",
             doc.id,
             docRouteNumber,
             data["ORDER_STATUS"] ?? "",
@@ -9369,15 +9386,45 @@ class BranchManagerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  setMissingDateRange(DateTime start, DateTime end) {
+    missingFromDateTime = start;
+    missingToDateTime = end;
+    missingFromDate = DateFormat('dd-MM-yyyy').format(start);
+    missingToDate = DateFormat('dd-MM-yyyy').format(end);
+    excessFromDateTime = start;
+    excessToDateTime = end;
+    excessFromDate = DateFormat('dd-MM-yyyy').format(start);
+    excessToDate = DateFormat('dd-MM-yyyy').format(end);
+    notifyListeners();
+  }
+
+  setExcessDateRange(DateTime start, DateTime end) {
+    excessFromDateTime = start;
+    excessToDateTime = end;
+    excessFromDate = DateFormat('dd-MM-yyyy').format(start);
+    excessToDate = DateFormat('dd-MM-yyyy').format(end);
+    missingFromDateTime = start;
+    missingToDateTime = end;
+    missingFromDate = DateFormat('dd-MM-yyyy').format(start);
+    missingToDate = DateFormat('dd-MM-yyyy').format(end);
+    notifyListeners();
+  }
+
   void selectRouteNumber(String value) {
     Future.microtask(() {
       selectedRouteForMiss = value;
       print("qqqqqqqqqqqq : ${value}");
-      String today = DateFormat('dd-MM-yy').format(DateTime.now());
-      missingFromDate = today;
-      missingToDate = today;
-      excessFromDate = today;
-      excessToDate = today;
+      if (missingFromDateTime == null) {
+        String today = DateFormat('dd-MM-yy').format(DateTime.now());
+        missingFromDate = today;
+        missingToDate = today;
+        excessFromDate = today;
+        excessToDate = today;
+        missingFromDateTime = DateTime.now();
+        missingToDateTime = DateTime.now();
+        excessFromDateTime = DateTime.now();
+        excessToDateTime = DateTime.now();
+      }
       notifyListeners();
     });
   }
@@ -9386,6 +9433,7 @@ class BranchManagerProvider extends ChangeNotifier {
     excessToDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
     excessFromDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
     excessFromDateTime = null;
+    excessToDateTime = null;
     selectedRouteForMiss = "All";
     notifyListeners();
   }
@@ -9394,6 +9442,7 @@ class BranchManagerProvider extends ChangeNotifier {
     missingToDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
     missingFromDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
     missingFromDateTime = null;
+    missingToDateTime = null;
     selectedRouteForMiss = "All";
     notifyListeners();
   }

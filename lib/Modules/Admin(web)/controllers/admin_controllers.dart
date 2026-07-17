@@ -20178,9 +20178,13 @@ List<String> locationNamesTo=[];
           }
         }
 
-        _newEnquiryPageCursors[p] = lastRawDoc ?? startAfterDoc!;
-        startAfterDoc = lastRawDoc;
+        if (lastRawDoc != null) {
+          _newEnquiryPageCursors[p] = lastRawDoc;
+        } else if (startAfterDoc != null) {
+          _newEnquiryPageCursors[p] = startAfterDoc;
+        }
 
+        startAfterDoc = lastRawDoc;
         if (p == page) {
           targetPageData = pageAccumulator.take(finalHitsPerPage).toList();
           if (targetPageData.isEmpty && exhausted) ranOutOfData = true;
@@ -28534,6 +28538,7 @@ List<String> locationNamesTo=[];
 
         excessProductsListAdmin.add(
           MissingAndExcessModel(
+            data["ADDED_BY_NAME"] ?? "",
             doc.id,
             routeNumber,
             data["ORDER_STATUS"] ?? "",
@@ -28631,6 +28636,7 @@ List<String> locationNamesTo=[];
 
         missingProductsListAdmin.add(
           MissingAndExcessModel(
+            data["ADDED_BY_NAME"] ?? "",
             doc.id,
             routeNoFromDoc,
             data["ORDER_STATUS"] ?? "",
@@ -33561,7 +33567,78 @@ List<String> locationNamesTo=[];
     filterComplaintReportList.clear();
     notifyListeners();
   }
+  Future<void> downloadFilteredComplaintReportAsExcelApi({ // e.g. "https://your-api.example.com"
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? complaintType,
+    String? staffType,
+    String? customerName,
+    DateTime? fromCustomerReportDate,
+    DateTime? toCustomerReportDate,
+  }) async {
+    final queryParams = <String, String>{};
 
+    if (regionQuery != null && regionQuery.isNotEmpty) {
+      queryParams['regionQuery'] = regionQuery;
+    }
+    if (routeQuery != null && routeQuery.isNotEmpty) {
+      queryParams['routeQuery'] = routeQuery;
+    }
+    if (customerTypeQuery != null && customerTypeQuery.isNotEmpty) {
+      queryParams['customerTypeQuery'] = customerTypeQuery;
+    }
+    if (complaintType != null && complaintType.isNotEmpty) {
+      queryParams['complaintType'] = complaintType;
+    }
+    if (staffType != null && staffType.isNotEmpty) {
+      queryParams['staffType'] = staffType;
+    }
+    if (customerName != null && customerName.isNotEmpty) {
+      queryParams['customerName'] = customerName;
+    }
+    if (fromCustomerReportDate != null) {
+      queryParams['fromDate'] = fromCustomerReportDate.toIso8601String();
+    }
+    if (toCustomerReportDate != null) {
+      queryParams['toDate'] = toCustomerReportDate.toIso8601String();
+    }
+
+    final uri = Uri.parse('$backendUrl/api/customer-complaints/report/complaint-report/excel-direct')
+        .replace(queryParameters: queryParams);
+
+    try {
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        print('Error generating Excel: ${response.statusCode} ${response.body}');
+        return;
+      }
+
+      final bytes = response.bodyBytes;
+      final fileName =
+          "complaint_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else {
+        // TODO: for mobile/desktop, save `bytes` via path_provider + open it
+        // with open_file (or share it via share_plus) instead of html.Blob,
+        // which is web-only. Let me know if you want that branch filled in.
+        print('Non-web download not yet implemented for this platform.');
+      }
+    } catch (e) {
+      print('Error generating Excel: $e');
+    }
+  }
   Future<void> downloadFilteredComplaintReportAsExcel() async {
     final excel = Excel.createExcel();
     final customSheet = excel['Sheet1'];
@@ -33958,7 +34035,10 @@ List<String> locationNamesTo=[];
   }) async {
     isLoadingCustomerConsumptionReport = true;
     notifyListeners();
-
+    print('-------');
+print(foc);
+print(mFoc);
+print('-------');
     try {
       final hasFilters = hasActiveCustomerConsumptionReportFilters(
         queryText: queryText,
@@ -34130,21 +34210,31 @@ List<String> locationNamesTo=[];
         String? fromPetBottleFoc,
         String? productCategory,
       }) {
-    if (foc != null && foc != "All") {
-      if (foc == "FOC") {
+    // Treat null, empty, and known placeholder labels as "no filter" —
+    // mirrors the guards in _buildConsumptionBaseQuery so this function
+    // can't silently reject every doc when the UI passes a default label.
+    final normalizedFoc = (foc == null || foc.trim().isEmpty || foc == "Foc") ? null : foc;
+    final normalizedMFoc = (mFoc == null || mFoc.trim().isEmpty || mFoc == "MFoc") ? null : mFoc;
+    final normalizedProductCategory =
+    (productCategory == null || productCategory.trim().isEmpty || productCategory == "Product")
+        ? null
+        : productCategory;
+
+    if (normalizedFoc != null && normalizedFoc != "All") {
+      if (normalizedFoc == "FOC") {
         final val = (data['FOC_BOTTLES'] as num?) ?? 0;
         if (val <= 0) return false;
       } else {
-        if (data['FOC_BOTTLES']?.toString() != foc) return false;
+        if (data['FOC_BOTTLES']?.toString() != normalizedFoc) return false;
       }
     }
 
-    if (mFoc != null && mFoc != "All") {
-      if (mFoc == "MFOC") {
+    if (normalizedMFoc != null && normalizedMFoc != "All") {
+      if (normalizedMFoc == "MFOC") {
         final val = (data['M_FOC_BOTTLES'] as num?) ?? 0;
         if (val <= 0) return false;
       } else {
-        if (data['M_FOC_BOTTLES']?.toString() != mFoc) return false;
+        if (data['M_FOC_BOTTLES']?.toString() != normalizedMFoc) return false;
       }
     }
 
@@ -34153,16 +34243,14 @@ List<String> locationNamesTo=[];
       if (val <= 0) return false;
     }
 
-    if (productCategory != null && productCategory != "All") {
-      if (productCategory == "Product") {
+    if (normalizedProductCategory != null && normalizedProductCategory != "All") {
+      if (normalizedProductCategory == "Product") {
         final val = (data['PRODUCT_COUNT'] as num?) ?? 0;
         if (val <= 0) return false;
-      } else if (productCategory == "Coupon") {
+      } else if (normalizedProductCategory == "Coupon") {
         final val = (data['COUPON_COUNT'] as num?) ?? 0;
         if (val <= 0) return false;
       }
-      // else: specific category — handled via arrayContains in the base
-      // query, not here.
     }
 
     return true;
@@ -34464,32 +34552,40 @@ List<String> locationNamesTo=[];
     ref = ref.where('STATUS', isEqualTo: 'COMPLETED');
 
     if (routeQuery != null && routeQuery != "Route" && routeQuery.isNotEmpty) {
+
       ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
     }
     if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
+
       ref = ref.where('REGION', isEqualTo: regionQuery);
     }
     if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty) {
+
       ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
     }
     if (serviceDay != null &&
         serviceDay != "Service Day" &&
         serviceDay.isNotEmpty) {
+
       ref = ref.where(
         'DELIVERY_DAY',
         arrayContains: serviceDay,
       );
     }
     if (consumptionStatus == true) {
+
       ref = ref.where('CONSUMPTION_STATUS', isEqualTo: 'LOW');
     }
     if (staffType != null && staffType != "Staff Type" && staffType.trim().isNotEmpty) {
+
       ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
     }
     if (staffName != null && staffName.trim().isNotEmpty) {
+
       ref = ref.where('CUSTOMER_NAME', isEqualTo: staffName);
     }
     if (fromPetBottle == "Yes") {
+
       ref = ref.where('PET_BOTTLE_CUSTOMER', isEqualTo: 'YES');
     }
     // Specific category (not "All"/"Coupon") is pushable as arrayContains.
@@ -34497,6 +34593,7 @@ List<String> locationNamesTo=[];
         productCategory != "Product" &&
         productCategory != "All" &&
         productCategory != "Coupon") {
+
       ref = ref.where('PRODUCT_CATEGORIES', arrayContains: productCategory);
     }
 
@@ -34512,9 +34609,6 @@ List<String> locationNamesTo=[];
         999,
         999,
       );
-
-      print(start.millisecondsSinceEpoch);
-      print(end.millisecondsSinceEpoch);
 
       ref = ref
           .where(
@@ -34570,6 +34664,13 @@ List<String> locationNamesTo=[];
       return [];
     }
 
+    // Safety caps so a filter combo that matches almost nothing (e.g. a
+    // foc/mFoc value that rejects every doc) can't scan the whole collection
+    // on a single page request. Tune these to your data size / read budget.
+    const int maxBatchesPerPage = 12; // hard stop on Firestore round-trips per page
+    const int batchFetchSize = 40;    // pull more per round-trip than finalHitsPerPage
+    // so a low match-rate filter still converges fast
+
     try {
       debugPrint("🔍 No queryText — Firestore BILLS with cursor pagination...");
 
@@ -34599,7 +34700,7 @@ List<String> locationNamesTo=[];
 
       int startPage = 0;
       DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
-      for (int p = page-1; p >= 0; p--) {
+      for (int p = page - 1; p >= 0; p--) {
         if (_consumptionPageCursors.containsKey(p)) {
           startPage = p + 1;
           startAfterDoc = _consumptionPageCursors[p];
@@ -34609,13 +34710,27 @@ List<String> locationNamesTo=[];
 
       List<Map<String, dynamic>> targetPageData = [];
       bool ranOutOfData = false;
+      bool hitSafetyCap = false;
 
       for (int p = startPage; p <= page; p++) {
         List<Map<String, dynamic>> pageAccumulator = [];
         DocumentSnapshot<Map<String, dynamic>>? lastRawDoc = startAfterDoc;
         bool exhausted = false;
+        int batchesTried = 0;
 
         while (pageAccumulator.length < finalHitsPerPage) {
+          if (batchesTried >= maxBatchesPerPage) {
+            // Filter combo is rejecting most/all docs (e.g. foc/mFoc mismatch).
+            // Stop paying for more reads instead of scanning the whole collection.
+            debugPrint(
+              "⚠️ Consumption pagination hit safety cap ($maxBatchesPerPage batches) "
+                  "on page $p — leftover filters may be matching almost nothing.",
+            );
+            hitSafetyCap = true;
+            break;
+          }
+          batchesTried++;
+
           Query<Map<String, dynamic>> batchQuery = _buildConsumptionBaseQuery(
             regionQuery: regionQuery,
             fromPetBottle: fromPetBottle,
@@ -34631,7 +34746,7 @@ List<String> locationNamesTo=[];
             consumptionStatus: consumptionStatus,
             staffType: staffType,
             staffName: staffName,
-          ).limit(finalHitsPerPage);
+          ).limit(batchFetchSize);
 
           if (lastRawDoc != null) {
             batchQuery = batchQuery.startAfterDocument(lastRawDoc);
@@ -34653,6 +34768,7 @@ List<String> locationNamesTo=[];
               productCategory: productCategory,
             )) {
               pageAccumulator.add(doc.data());
+              if (pageAccumulator.length >= finalHitsPerPage) break;
             }
           }
         }
@@ -34667,8 +34783,16 @@ List<String> locationNamesTo=[];
 
         if (p == page) {
           targetPageData = pageAccumulator.take(finalHitsPerPage).toList();
-          if (targetPageData.isEmpty && exhausted) ranOutOfData = true;
-        } else if (pageAccumulator.isEmpty && exhausted) {
+          // Either Firestore truly ran out of docs, or we hit the safety cap
+          // without filling the page — both mean "nothing more to show here."
+          if (targetPageData.isEmpty && (exhausted || hitSafetyCap)) {
+            ranOutOfData = true;
+          }
+        } else if (pageAccumulator.isEmpty && (exhausted || hitSafetyCap)) {
+          // An intermediate page (one we're skipping past to reach `page`)
+          // produced nothing — later pages can't have data either, so stop
+          // the outer loop instead of continuing to iterate pages that will
+          // also come back empty.
           ranOutOfData = true;
           break;
         }
@@ -34695,6 +34819,11 @@ List<String> locationNamesTo=[];
           staffType: staffType,
           staffName: staffName,
         ).count().get();
+        // NOTE: this count is over the base (server-side) filters only. It does
+        // NOT account for foc/mFoc/fromPetBottleFoc/productCategory-Product/Coupon,
+        // since those are applied client-side in _consumptionMatchesLeftoverFilters
+        // and Firestore's count() can't evaluate them. If any of those leftover
+        // filters are active, treat this total as an upper bound, not an exact count.
         customerConsumptionReportDocCount = countSnapshot.count ?? 0;
         customerConsumptionReportTotalPages =
             (customerConsumptionReportDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
@@ -34942,8 +35071,10 @@ List<String> locationNamesTo=[];
     isPetBottleFilterClicked = false;
     isPetBottleFocFilterClicked = false;
     selectedCustomerTypeForReport = "Customer Type";
-    selectedFocForReport = "FOC";
-    selectedMFocForReport = "MFOC";
+    isFocSelected=false;
+    isMFocSelected=false;
+    selectedFocForReport = "All";
+    selectedMFocForReport = "All";
     selectedProductFilter = "Product";
     customerConsumptionReportSearchQuery.clear();
     selectedRegionForCustomerReport = "Region";
@@ -35652,8 +35783,11 @@ List<String> locationNamesTo=[];
       });
 
       if (fromDate != null && toDate != null) {
+        final start = DateTime(fromDate.year, fromDate.month, fromDate.day);
+        final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+
         filtersList.add(
-          'ADDED_BY_DATE_MILLIS >= ${fromDate.millisecondsSinceEpoch} AND ADDED_BY_DATE_MILLIS <= ${toDate.millisecondsSinceEpoch}',
+          '(ADDED_BY_DATE_MILLIS >= ${start.millisecondsSinceEpoch} AND ADDED_BY_DATE_MILLIS <= ${end.millisecondsSinceEpoch})',
         );
       }
 
@@ -35782,7 +35916,7 @@ List<String> locationNamesTo=[];
       ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
     }
     if (serviceDay != null && serviceDay != "Service Day" && serviceDay.isNotEmpty) {
-      ref = ref.where('DELIVERY_DAY', isEqualTo: serviceDay);
+      ref = ref.where('DELIVERY_DAY', arrayContains: serviceDay);
     }
     if (buildingNameQuery != null && buildingNameQuery.trim().isNotEmpty) {
       ref = ref.where('BUILDING_NAME', isEqualTo: buildingNameQuery);
@@ -35797,9 +35931,14 @@ List<String> locationNamesTo=[];
       ref = ref.where('CUSTOMER_NAME', isEqualTo: staffName);
     }
     if (fromDate != null && toDate != null) {
+      final start = DateTime(fromDate.year, fromDate.month, fromDate.day);
+      final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+
+      final fromMillis = start.millisecondsSinceEpoch;
+      final toMillis = end.millisecondsSinceEpoch;
       ref = ref
-          .where('ADDED_BY_DATE_MILLIS', isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
-          .where('ADDED_BY_DATE_MILLIS', isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+          .where('ADDED_BY_DATE_MILLIS', isGreaterThanOrEqualTo: fromMillis)
+          .where('ADDED_BY_DATE_MILLIS', isLessThanOrEqualTo: toMillis);
     }
 
     return ref.orderBy('ADDED_BY_DATE_MILLIS', descending: true);
@@ -36057,9 +36196,11 @@ List<String> locationNamesTo=[];
     selectedRegionForCustomerReport = "Region";
     _selectedRouteNoForReport = 'Route';
     selectedComplaintTypeForReport = null;
+    selectedStaffTypeReport='Staff Type';
     fromCustomerReportDate = null;
     selectedServiceDayForReport = 'Service Day';
     toCustomerReportDate = null;
+    selectedValueforreport = '';
     filterDepositReportList.clear();
     depositReportBuildingNameList.clear();
     depositReportBuildingNumberList.clear();
@@ -37709,9 +37850,9 @@ List<String> locationNamesTo=[];
       // Optional Filters
       final filterableFields = {
         'REGION_NAME': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
-        'TRANSFER_TO_STAFF_ROUTE': (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
-        'TRANSFER_TO_STAFF_NAME': (staffQuery == null || staffQuery == "Staff") ? null : staffQuery,
-        'TRANSFER_TO_STAFF_TYPE': (staffType == null || staffType == "Staff Type") ? null : staffType,
+        'TRANSFER_TO_STAFF_ROUTE': (routeQuery == null || routeQuery == "Route"||routeQuery.trim().isEmpty) ? null : routeQuery,
+        'TRANSFER_TO_STAFF_NAME': (staffQuery == null || staffQuery == "Staff"||staffQuery.trim().isEmpty) ? null : staffQuery,
+        'TRANSFER_TO_STAFF_TYPE': (staffType == null || staffType == "Staff Type"||staffType.trim().isEmpty) ? null : staffType,
       };
 
       filterableFields.forEach((key, value) {
@@ -37804,16 +37945,16 @@ List<String> locationNamesTo=[];
     ref = ref.where('TRANSFER_STATUS', isEqualTo: 'Approved');
     ref = ref.where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER');
 
-    if (regionQuery != null && regionQuery != "Region") {
+    if (regionQuery != null && regionQuery != "Region"&&regionQuery.trim().isNotEmpty) {
       ref = ref.where('REGION_NAME', isEqualTo: regionQuery);
     }
-    if (routeQuery != null && routeQuery != "Route") {
+    if (routeQuery != null && routeQuery != "Route"&&routeQuery.trim().isNotEmpty) {
       ref = ref.where('TRANSFER_TO_STAFF_ROUTE', isEqualTo: routeQuery);
     }
-    if (staffQuery != null && staffQuery != "Staff") {
+    if (staffQuery != null && staffQuery != "Staff"&&staffQuery.trim().isNotEmpty) {
       ref = ref.where('TRANSFER_TO_STAFF_NAME', isEqualTo: staffQuery);
     }
-    if (staffType != null && staffType != "Staff Type") {
+    if (staffType != null && staffType != "Staff Type"&&staffType.trim().isNotEmpty) {
       ref = ref.where('TRANSFER_TO_STAFF_TYPE', isEqualTo: staffType);
     }
     if (fromDate != null && toDate != null) {

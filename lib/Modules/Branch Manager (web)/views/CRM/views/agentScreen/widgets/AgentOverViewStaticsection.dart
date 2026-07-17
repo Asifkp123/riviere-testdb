@@ -833,7 +833,10 @@ TableRow _buildTableRow(
                                                     showDialog(
                                                       context: context,
                                                       builder: (context) =>
-                                                          ChangeRollDialog(),
+                                                           ChangeRollDialog(
+                                                             staffDocId: "mock_doc_id",
+                                                             currentRole: "both",
+                                                           ),
                                                     );
                                                   },
                                                   child: Container(

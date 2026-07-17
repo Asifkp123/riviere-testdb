@@ -3831,19 +3831,39 @@ class SalesExecutiveProvider with ChangeNotifier {
       print("🔍 [DEBUG] logId: $logId");
       print("🔍 [DEBUG] loginJobRole: $loginJobRole");
 
-      if (isFromTask == true && addedType != "Save") {
-        print("🔍 [DEBUG] Triggering addOtherCallCompletedStatus for docId: $docId");
-        addOtherCallCompletedStatus(docId);
-      }
-      if (fromWhere == "EDIT" &&
-          (callType.trim().toUpperCase() == "EXISTING CUSTOMER" ||
-           callType.trim().toUpperCase() == "NEW CUSTOMER") &&
-          logId.isNotEmpty &&
-          logId != "ENQUIRY") {
-        print("🔍 [DEBUG] Triggering addOtherCallCompletedStatus for logId: $logId");
-        await addOtherCallCompletedStatus(logId);
+      final userData = await getUserData();
+      final String cleanRole = (userData["job_role"] ?? "").trim().toUpperCase();
+      final bool isSalesManager = cleanRole == "SALES MANAGER" || cleanRole == "SALES_MANAGER";
+
+      if (!isSalesManager) {
+        if (isFromTask == true && addedType != "Save") {
+          print("🔍 [DEBUG] Triggering addOtherCallCompletedStatus for docId: $docId");
+          addOtherCallCompletedStatus(docId);
+          try {
+            final salesManProvider = Provider.of<SalesManProvider>(context, listen: false);
+            salesManProvider.removeTaskFromList(docId);
+          } catch (e) {
+            print("Error removing task from SalesManProvider list: $e");
+          }
+        }
+        if (fromWhere == "EDIT" &&
+            (callType.trim().toUpperCase() == "EXISTING CUSTOMER" ||
+             callType.trim().toUpperCase() == "NEW CUSTOMER") &&
+            logId.isNotEmpty &&
+            logId != "ENQUIRY") {
+          print("🔍 [DEBUG] Triggering addOtherCallCompletedStatus for logId: $logId");
+          await addOtherCallCompletedStatus(logId);
+          try {
+            final salesManProvider = Provider.of<SalesManProvider>(context, listen: false);
+            salesManProvider.removeTaskFromList(logId);
+          } catch (e) {
+            print("Error removing task from SalesManProvider list: $e");
+          }
+        } else {
+          print("🔍 [DEBUG] Condition for completing task logId NOT met");
+        }
       } else {
-        print("🔍 [DEBUG] Condition for completing task logId NOT met");
+        print("🔍 [DEBUG] User is Sales Manager. Skipping task completion.");
       }
       if (addedType == "Save") {
         String content = (fromWhere == "NEW") ? "added" : "edited";
@@ -4452,11 +4472,21 @@ class SalesExecutiveProvider with ChangeNotifier {
     print("  - logId: $logId");
     print("  - docId: $docId");
 
-    if (isFromTask == true) {
-      print("🔍 [DEBUG] Conditions met! Calling addOtherCallCompletedStatus with: ${logId.isNotEmpty ? logId : docId}");
-      addOtherCallCompletedStatus(logId.isNotEmpty ? logId : docId);
+    final String cleanRole = (userData["job_role"] ?? "").trim().toUpperCase();
+    final bool isSalesManager = cleanRole == "SALES MANAGER" || cleanRole == "SALES_MANAGER";
+
+    if (isFromTask == true && !isSalesManager) {
+      final taskCompletedId = logId.isNotEmpty ? logId : docId;
+      print("🔍 [DEBUG] Conditions met! Calling addOtherCallCompletedStatus with: $taskCompletedId");
+      addOtherCallCompletedStatus(taskCompletedId);
+      try {
+        final salesManProvider = Provider.of<SalesManProvider>(context, listen: false);
+        salesManProvider.removeTaskFromList(taskCompletedId);
+      } catch (e) {
+        print("Error removing task from SalesManProvider list: $e");
+      }
     } else {
-      print("🔍 [DEBUG] Conditions NOT met for addOtherCallCompletedStatus!");
+      print("🔍 [DEBUG] Conditions NOT met or user is Sales Manager. Skipping task completion.");
     }
 
     if (addedType == "Save") {
@@ -6501,7 +6531,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       });
     }
     if (taskId.isNotEmpty) {
+      print("🔍 [DEBUG] enquiryToBillsFromContinue: completing taskId: '$taskId'");
       addOtherCallCompletedStatus(taskId);
+      salesManProvider.removeTaskFromList(taskId);
+    } else {
+      print("🔍 [DEBUG] enquiryToBillsFromContinue: taskId is empty!");
     }
     if (loginJobRole == "Salesman" || loginJobRole == "Driver") {
       await db
@@ -6550,6 +6584,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         "COMPLETED_BY_NAME": userName ?? "",
         "COMPLETED_BY_PHONE": phoneNumber ?? "",
         "IS__TASK_COMPLETED": true,
+        "CALLED_STATUS": "Completed",
+        "CALL_TYPE_STATUS": "COMPLETED",
       };
 
       if (existingData == null || existingData["TASK_COMPLETED_BY"] == null || existingData["TASK_COMPLETED_BY"].toString().isEmpty) {
