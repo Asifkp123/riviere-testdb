@@ -210,13 +210,101 @@ class HomeScreenProvider with ChangeNotifier {
     }
   }
 
-  String _selectedRole = "Both";
+  String _selectedRole = "";
 
   String get selectedRole => _selectedRole;
 
   void selectRole(String role) {
     _selectedRole = role;
     notifyListeners();
+  }
+
+  Future<void> updateCustomerCareType(String docId, String role) async {
+    try {
+      String dbValue = role.toLowerCase(); // "wati", "telephone", "both"
+      await db
+          .collection("STAFF_DETAILS")
+          .doc(docId)
+          .update({"CUSTOMER_CARE_TYPE": dbValue});
+
+      // Update in local lists
+      int index = staffList.indexWhere((s) => s.docId == docId);
+      if (index != -1) {
+        staffList[index] = StaffData(
+          staffId: staffList[index].staffId,
+          name: staffList[index].name,
+          employeeId: staffList[index].employeeId,
+          username: staffList[index].username,
+          password: staffList[index].password,
+          mobileNumber: staffList[index].mobileNumber,
+          whatsappNumber: staffList[index].whatsappNumber,
+          emiratesId: staffList[index].emiratesId,
+          location: staffList[index].location,
+          status: staffList[index].status,
+          supportType: staffList[index].supportType,
+          customerCareType: dbValue,
+          imageBytes: staffList[index].imageBytes,
+          ticketHandled: staffList[index].ticketHandled,
+          resolved: staffList[index].resolved,
+          pending: staffList[index].pending,
+          hoursLogged: staffList[index].hoursLogged,
+          docId: docId,
+        );
+        filterStaffList();
+      }
+    } catch (e) {
+      print("Error updating customer care type: $e");
+    }
+  }
+
+  Future<void> updateStaffProfile({
+    required String docId,
+    required String name,
+    required String phoneNumber,
+    required String username,
+    required String whatsappNumber,
+    required String emiratesId,
+    required String employeeId,
+    required String customerCareType,
+  }) async {
+    try {
+      await db.collection("STAFF_DETAILS").doc(docId).update({
+        "STAFF_NAME": name,
+        "STAFF_PHONE_NUMBER": phoneNumber,
+        "STAFF_WHATSAPP_NUMBER": whatsappNumber,
+        "STAFF_EMIRATES_ID": emiratesId,
+        "STAFF_EMPLOYEE_ID": employeeId,
+        "CUSTOMER_CARE_TYPE": customerCareType.toLowerCase(),
+      });
+
+      // Update locally
+      int index = staffList.indexWhere((s) => s.docId == docId);
+      if (index != -1) {
+        staffList[index] = StaffData(
+          staffId: staffList[index].staffId,
+          name: name,
+          employeeId: employeeId,
+          username: username,
+          password: staffList[index].password,
+          mobileNumber: phoneNumber,
+          whatsappNumber: whatsappNumber,
+          emiratesId: emiratesId,
+          location: staffList[index].location,
+          status: staffList[index].status,
+          supportType: staffList[index].supportType,
+          customerCareType: customerCareType.toLowerCase(),
+          imageBytes: staffList[index].imageBytes,
+          ticketHandled: staffList[index].ticketHandled,
+          resolved: staffList[index].resolved,
+          pending: staffList[index].pending,
+          hoursLogged: staffList[index].hoursLogged,
+          docId: docId,
+        );
+        filterStaffList();
+      }
+    } catch (e) {
+      print("Error updating staff profile: $e");
+    }
   }
 
   String _selectedCategory = "New";
@@ -302,18 +390,112 @@ class HomeScreenProvider with ChangeNotifier {
   String? selectedLocationFilter;
   String? selectedStatusFilter;
 
-  Future<void> fetchCustomerCareStaff() async {
-    isLoadingStaff = true;
-    notifyListeners();
+  DocumentSnapshot? lastDocument;
+  bool hasMore = true;
+  bool isLoadingMore = false;
+  static const int limitValue = 20;
+
+  int totalCallsCount = 0;
+  int ticketHandledCount = 0;
+  int totalStaffsCount = 0;
+  int activeStaffsCount = 0;
+  int vacationStaffsCount = 0;
+  int leaveStaffsCount = 0;
+
+  Future<void> fetchDashboardStats() async {
+    try {
+      final results = await Future.wait([
+        // Index 0: Total Customer Care staff
+        db.collection("STAFF_DETAILS")
+            .where("STAFF_JOB_ROLE", isEqualTo: "Customer Care")
+            .count()
+            .get(),
+        // Index 1: Resigned Customer Care staff
+        db.collection("STAFF_DETAILS")
+            .where("STAFF_JOB_ROLE", isEqualTo: "Customer Care")
+            .where("ACTIVE_CUSTOMER", isEqualTo: "NO")
+            .count()
+            .get(),
+        // Index 2: Vacation Customer Care staff
+        db.collection("STAFF_DETAILS")
+            .where("STAFF_JOB_ROLE", isEqualTo: "Customer Care")
+            .where("VACATION_STATUS", isEqualTo: "On Vacation")
+            .count()
+            .get(),
+        // Index 3: Leave Customer Care staff
+        db.collection("STAFF_DETAILS")
+            .where("STAFF_JOB_ROLE", isEqualTo: "Customer Care")
+            .where("VACATION_STATUS", isEqualTo: "Leave")
+            .count()
+            .get(),
+        // Index 4: Total Calls in logs
+        db.collection("CUSTOMER_LOGS").count().get(),
+        // Index 5: Resolved Calls in logs
+        db.collection("CUSTOMER_LOGS")
+            .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
+            .count()
+            .get(),
+      ]);
+
+      int totalRaw = results[0].count ?? 0;
+      int resigned = results[1].count ?? 0;
+      int vacation = results[2].count ?? 0;
+      int leave = results[3].count ?? 0;
+
+      totalStaffsCount = totalRaw - resigned;
+      vacationStaffsCount = vacation;
+      leaveStaffsCount = leave;
+      activeStaffsCount = totalStaffsCount - vacation - leave;
+
+      totalCallsCount = results[4].count ?? 0;
+      ticketHandledCount = results[5].count ?? 0;
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching dashboard stats: $e");
+    }
+  }
+
+  Future<void> fetchCustomerCareStaff({bool isLoadMore = false}) async {
+    print("fetchCustomerCareStaff called: isLoadMore = $isLoadMore, isLoadingMore = $isLoadingMore, hasMore = $hasMore");
+    if (isLoadMore) {
+      if (isLoadingMore || !hasMore) {
+        print("Bailing out: isLoadingMore=$isLoadingMore, hasMore=$hasMore");
+        return;
+      }
+      isLoadingMore = true;
+      notifyListeners();
+    } else {
+      isLoadingStaff = true;
+      lastDocument = null;
+      hasMore = true;
+      staffList.clear();
+      filteredStaffList.clear();
+      notifyListeners();
+    }
 
     try {
-      final snapshot = await db
+      var query = db
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: "Customer Care")
-          .get();
+          .orderBy("STAFF_NAME")
+          .limit(limitValue);
 
-      staffList.clear();
+      if (isLoadMore && lastDocument != null) {
+        query = query.startAfterDocument(lastDocument!);
+      }
 
+      final snapshot = await query.get();
+
+      if (snapshot.docs.length < limitValue) {
+        hasMore = false;
+      }
+
+      if (snapshot.docs.isNotEmpty) {
+        lastDocument = snapshot.docs.last;
+      }
+
+      final List<StaffData> fetchedItems = [];
       for (var doc in snapshot.docs) {
         final data = doc.data();
 
@@ -359,7 +541,7 @@ class HomeScreenProvider with ChangeNotifier {
           data["STAFF_NAME"]?.toString() ?? "",
         );
 
-        staffList.add(StaffData(
+        fetchedItems.add(StaffData(
           staffId: data["STAFF_ID"]?.toString() ?? doc.id,
           name: data["STAFF_NAME"]?.toString() ?? "",
           employeeId: data["STAFF_EMPLOYEE_ID"]?.toString() ?? "",
@@ -381,15 +563,14 @@ class HomeScreenProvider with ChangeNotifier {
         ));
       }
 
-      // Sort by name
+      staffList.addAll(fetchedItems);
       staffList.sort((a, b) => a.name.compareTo(b.name));
-      filteredStaffList = List.from(staffList);
-
-      isLoadingStaff = false;
-      notifyListeners();
+      filterStaffList();
     } catch (e) {
       print("Error fetching customer care staff: $e");
+    } finally {
       isLoadingStaff = false;
+      isLoadingMore = false;
       notifyListeners();
     }
   }

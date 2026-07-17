@@ -1408,10 +1408,12 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                         //                 element[
                                                         //                     'amount'])));
                                                         final taxCat = widget.customerData.customerTaxCategory ?? '';
-                                                        double totalAmount = items
+                                                        final List<Map<String, dynamic>> filteredItems = items
                                                             .where((item) =>
                                                         !((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
                                                             (item['type'] ?? '').toString().toLowerCase() == 'deposit'))
+                                                            .toList();
+                                                        double totalAmount = filteredItems
                                                             .fold(0.0, (price, item) {
                                                           double qty = (item['quantity'] is num)
                                                               ? item['quantity'].toDouble()
@@ -1464,7 +1466,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                               .customerData
                                                               .paymentType
                                                               .join(','),
-                                                          items: items,
+                                                          items: filteredItems,
                                                           totalAmount:
                                                               totalAmount,
                                                           route: widget
@@ -1743,10 +1745,12 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                     //           'amount']),
                                                     // );
                                                     final taxCat = widget.customerData.customerTaxCategory ?? '';
-                                                    double totalAmount = items
+                                                    final List<Map<String, dynamic>> filteredItems = items
                                                         .where((item) =>
                                                     !((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
                                                         (item['type'] ?? '').toString().toLowerCase() == 'deposit'))
+                                                        .toList();
+                                                    double totalAmount = filteredItems
                                                         .fold(0.0, (price, item) {
                                                       double qty = (item['quantity'] is num)
                                                           ? item['quantity'].toDouble()
@@ -1796,7 +1800,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                           .customerData
                                                           .paymentType
                                                           .join(','),
-                                                      items: items,
+                                                      items: filteredItems,
                                                       totalAmount: totalAmount,
                                                       route: widget
                                                           .customerData.route,

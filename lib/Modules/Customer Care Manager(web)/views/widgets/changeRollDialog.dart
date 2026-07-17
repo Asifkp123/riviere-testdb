@@ -10,7 +10,38 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class ChangeRollDialog extends StatelessWidget {
+class ChangeRollDialog extends StatefulWidget {
+  final String staffDocId;
+  final String currentRole;
+
+  const ChangeRollDialog({
+    super.key,
+    required this.staffDocId,
+    required this.currentRole,
+  });
+
+  @override
+  State<ChangeRollDialog> createState() => _ChangeRollDialogState();
+}
+
+class _ChangeRollDialogState extends State<ChangeRollDialog> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<HomeScreenProvider>(context, listen: false);
+      String initialSelection = "";
+      if (widget.currentRole.toLowerCase() == "wati") {
+        initialSelection = "Wati";
+      } else if (widget.currentRole.toLowerCase() == "telephone") {
+        initialSelection = "Telephone";
+      } else if (widget.currentRole.toLowerCase() == "both") {
+        initialSelection = "Both";
+      }
+      provider.selectRole(initialSelection);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Dialog(
@@ -25,17 +56,17 @@ class ChangeRollDialog extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text_Widget(
-                text: "Change Roll",
-                fontSize: 14,
-                fontweight: wt600,
-              ),
-              sizedBoxHT20,
-              _buildTextField(
-                  showAddButton: false,
-                  label: "Current Role",
-                  initialValue: "Telephone Support"),
-              sizedBoxHT40,
+              // Text_Widget(
+              //   text: "Change Roll",
+              //   fontSize: 14,
+              //   fontweight: wt600,
+              // ),
+              // sizedBoxHT20,
+              // _buildTextField(
+              //     showAddButton: false,
+              //     label: "Current Role",
+              //     initialValue: "Telephone Support"),
+              // sizedBoxHT40,
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
@@ -87,8 +118,31 @@ class ChangeRollDialog extends StatelessWidget {
                   Expanded(
                       child: PrimaryButton_Widget(
                           text: "Save",
-                          onPressed: () {
-                            back(context);
+                          onPressed: () async {
+                            final provider = Provider.of<HomeScreenProvider>(context, listen: false);
+                            if (provider.selectedRole.isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Please select a role"),
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                              return;
+                            }
+                            await provider.updateCustomerCareType(
+                              widget.staffDocId,
+                              provider.selectedRole,
+                            );
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Role updated successfully!"),
+                                  backgroundColor: Colors.green,
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                              back(context);
+                            }
                           }))
                 ],
               ),

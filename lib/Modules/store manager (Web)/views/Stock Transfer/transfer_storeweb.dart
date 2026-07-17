@@ -1178,7 +1178,8 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 'assets/icons/package-received.png',
                                 // bottleType: "FILLED",
                                 focusNode: value1.getFocusNodeUnloading(0),
-                                fieldIndex: 0, readOnly: true,
+                                fieldIndex: 0,
+                                // readOnly: true,
                                 onSubmitted: (_) {
                                   print('onSubmitted called for unloading index: 0');
                                   value1.handleEnterKeyUnloading(fieldIndex: 0);
@@ -1201,7 +1202,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 // bottleType: "EMPTY",
                                 focusNode: value1.getFocusNodeUnloading(1),
                                 fieldIndex: 1,
-                                readOnly: true,
+                                // readOnly: true,
                                 onSubmitted: (_) => value1.handleEnterKeyUnloading(fieldIndex: 1),
                                 // productId: '',
                               ),

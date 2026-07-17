@@ -307,10 +307,22 @@ class ComplaintsReportScreen extends StatelessWidget {
                         ),
                       ),
                       sizedBoxWT10,
-                      Consumer<AdminProvider>(builder: (context, adPro, _) {
+                      Consumer2<AdminProvider,CustomerCareWebMainProvider>(builder: (context, adPro,custWebPro, _) {
                         return InkWell(
                           onTap: () {
-                            adPro.downloadFilteredComplaintReportAsExcel();
+                            adPro.downloadFilteredComplaintReportAsExcelApi(
+                              fromCustomerReportDate: adPro.fromCustomerReportDate,
+                              toCustomerReportDate: adPro.toCustomerReportDate,
+                              regionQuery:
+                              adPro.selectedRegionForCustomerReport,
+                              routeQuery: adPro.selectedRouteNoForReport,
+                              customerTypeQuery:
+                              adPro.selectedCustomerTypeForReport,
+                              complaintType:
+                              custWebPro.selectedComplaintType.value?.name,
+                              staffType: adPro.selectedStaffTypeReport,
+                              customerName: adPro.selectedCustomerNameForReport,
+                            );
                           },
                           child: Container(
                             padding: const EdgeInsets.symmetric(
