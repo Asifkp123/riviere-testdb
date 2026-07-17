@@ -244,7 +244,7 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                               child: AnimatedRotation(
                                 turns: provider.isCollapsed ? 0.5 : 0,
                                 duration: const Duration(milliseconds: 300),
-                                child: Image.asset('assets/menucollapse.png'),
+                                child: Image.asset('assets/web/menucollapse.png'),
                               ),
                             ),
                           ),
@@ -272,7 +272,7 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       },
                     ),
                     _buildMenuItem(
-                      icon: "assets/icons/ticketRaisedWhite.png",
+                      icon: "assets/web/icons/ticketRaisedWhite.png",
                       title: 'Tickets',
                       count: provider.ticketRaised_PendingCount + provider.ticketRaised_ResolvedCount,
                       isSelected: provider.selectedCategory == 'Tickets Raised',
@@ -285,7 +285,7 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       },
                     ),
                     _buildMenuItem(
-                      icon: "assets/icons/phoneoRDERbLACKcOLOR.png",
+                      icon: "assets/web/icons/phoneoRDERbLACKcOLOR.png",
                       title: 'Phoneorder',
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'Phoneorder',
@@ -299,7 +299,7 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       },
                     ),
                     _buildMenuItem(
-                      icon: "assets/icons/locationShiftedBlbColor.jpg",
+                      icon: "assets/web/icons/locationShiftedBlbColor.jpg",
                       title: 'Location shifted',
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'Location shifted',
@@ -313,7 +313,7 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       },
                     ),
                     _buildMenuItem(
-                      icon: "assets/icons/newCusBlkColor.jpg",
+                      icon: "assets/web/icons/newCusBlkColor.jpg",
                       title: 'New customers',
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'New customers',
@@ -327,7 +327,7 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       },
                     ),
                     _buildMenuItem(
-                      icon: "assets/icons/otherIconBlkColor.png",
+                      icon: "assets/web/icons/otherIconBlkColor.png",
                       title: 'Other call',
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'Other call',
@@ -341,7 +341,7 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       },
                     ),
                     _buildMenuItem(
-                      icon: "assets/icons/onVactionBlkColor.jpg",
+                      icon: "assets/web/icons/onVactionBlkColor.jpg",
                       title: 'Customer on vacation',
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'Customer on vacation',
@@ -355,7 +355,7 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       },
                     ),
                     _buildMenuItem(
-                      icon: "assets/icons/personBlkColor.jpg",
+                      icon: "assets/web/icons/personBlkColor.jpg",
                       title: 'Existing customer',
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'Existing customer',
@@ -1052,7 +1052,7 @@ class TicketsStatusSummaryBar extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Image.asset(
-                            "assets/images/excel icon.png",
+                            "assets/web/images/excel icon.png",
                             scale: 4.5,
                             color: const Color(0xff238D3E),
                           ),
@@ -1283,7 +1283,7 @@ class TicketsDescription extends StatelessWidget {
                                       ),
                                       Row(
                                         children: [
-                                          SvgPicture.asset('assets/icons/calendarIcon.svg', width: 15),
+                                          SvgPicture.asset('assets/web/icons/calendarIcon.svg', width: 15),
                                           const SizedBox(width: 4),
                                           Text(
                                             task.date,
@@ -1325,7 +1325,7 @@ class TicketsDescription extends StatelessWidget {
                                       ),
                                       Row(
                                         children: [
-                                          SvgPicture.asset('assets/icons/timeHalfPassIcon.svg', width: 15),
+                                          SvgPicture.asset('assets/web/icons/timeHalfPassIcon.svg', width: 15),
                                           const SizedBox(width: 4),
                                           Text(
                                             task.time,
@@ -1412,17 +1412,17 @@ class TicketsDescription extends StatelessWidget {
   String _getChannelIcon(String channel) {
     switch (channel.toLowerCase()) {
       case 'call':
-        return 'assets/icons/callingIcon.png';
+        return 'assets/web/icons/callingIcon.png';
       case 'whatsapp':
-        return 'assets/icons/wati.png';
+        return 'assets/web/icons/wati.png';
       case 'mail':
-        return 'assets/icons/mail.png';
+        return 'assets/web/icons/mail.png';
       case 'app':
-        return 'assets/icons/laptop-phone-sync.png';
+        return 'assets/web/icons/laptop-phone-sync.png';
       case 'other':
-        return 'assets/icons/basil_other.png';
+        return 'assets/web/icons/basil_other.png';
       default:
-        return 'assets/icons/laptop-phone-sync.png';
+        return 'assets/web/icons/laptop-phone-sync.png';
     }
   }
 
@@ -1444,7 +1444,7 @@ class TicketsDescription extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Image.asset(
-              'assets/icons/ticketRaisedWhite.png',
+              'assets/web/icons/ticketRaisedWhite.png',
               width: 20,
               height: 20,
               color: Colors.orange[700],
@@ -1519,7 +1519,7 @@ class TicketsDescription extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          SvgPicture.asset('assets/icons/blueImageIcon.svg', width: 18),
+                          SvgPicture.asset('assets/web/icons/blueImageIcon.svg', width: 18),
                           const SizedBox(width: 5),
                           Text(
                             'View Image',
@@ -1666,7 +1666,7 @@ print("statusasweeeeeee");
         backgroundColor = const Color(0xffFFF5CC);
         textColor = const Color(0xffE5B800);
         image = const Image(
-          image: AssetImage("assets/pending_icon.png"),
+          image: AssetImage("assets/web/pending_icon.png"),
           height: 15,
           width: 15,
         );

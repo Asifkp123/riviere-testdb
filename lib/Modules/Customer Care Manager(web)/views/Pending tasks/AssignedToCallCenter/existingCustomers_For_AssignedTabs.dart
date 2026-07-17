@@ -503,7 +503,7 @@ TableRow _buildTableRow(
               ),
               const SizedBox(width: 8),
               Image.asset(
-                'assets/icons/filtericon.png',
+                'assets/web/icons/filtericon.png',
                 color: black1111,
                 width: 16,height: 16,
               ),
@@ -607,7 +607,7 @@ TableRow _buildTableRow(
               ),
               const SizedBox(width: 8),
               Image.asset(
-                'assets/icons/filtericon.png',
+                'assets/web/icons/filtericon.png',
                 color: black1111,
                 width: 16,
                 height: 16,

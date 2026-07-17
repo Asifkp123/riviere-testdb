@@ -47,7 +47,7 @@ class CustomerDetalsServiceStatusCRM_GM extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      Image.asset("assets/icons/navigate.png"),
+                      Image.asset("assets/web/icons/navigate.png"),
                       Text_Widget(
                         text: "Customer Details",
                         fontSize: 21,
@@ -107,7 +107,7 @@ class CustomerDetalsServiceStatusCRM_GM extends StatelessWidget {
                                           child: Row(
                                             mainAxisAlignment: MainAxisAlignment.center,
                                             children: [
-                                              Image.asset("assets/settings.png",scale: 5,),
+                                              Image.asset("assets/web/settings.png",scale: 5,),
                                                SizedBox(width: 5),
                                               Text_Widget(
                                                 text: "Serviced", // Corrected text

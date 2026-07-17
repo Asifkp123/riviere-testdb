@@ -72,7 +72,7 @@ class NavigationRowWidget extends StatelessWidget {
         // if (from == 'home') {
         //   bgColor = const Color(0xFF122CB1);
         //   // bgImage = const DecorationImage(
-        //   //   image: AssetImage("assets/waterImageAppBar.png"),
+        //   //   image: AssetImage("assets/web/waterImageAppBar.png"),
         //   //   fit: BoxFit.fill,
         //   // );
         // } else if (from == 'Table') {
@@ -114,7 +114,7 @@ class NavigationRowWidget extends StatelessWidget {
                       context: context,
                       label: "Activities",
 
-                      icon:"assets/customer_care/activites_icon.png" ,
+                      icon:"assets/web/customer_care/activites_icon.png" ,
                       isSelected: selectedPage == "Activities",
                       from: from ?? 'home',
                       onTap: ()  {
@@ -145,7 +145,7 @@ class NavigationRowWidget extends StatelessWidget {
                           from: from ?? 'home',
 
                           label: "Pending Task",
-                          icon: "assets/customer_care/pending_tasks_icon.png",
+                          icon: "assets/web/customer_care/pending_tasks_icon.png",
                           isSelected: selectedPage == "Pending Task",
                           onTap: () async {
                             showDialog(
@@ -206,7 +206,7 @@ class NavigationRowWidget extends StatelessWidget {
 
                           context: context,
                           label: "Customers",
-                          icon:"assets/customer_care/customers_icon.png",
+                          icon:"assets/web/customer_care/customers_icon.png",
                           isSelected: selectedPage == "Customers",
                           onTap: () {
                             val.resetFilters();
@@ -228,7 +228,7 @@ class NavigationRowWidget extends StatelessWidget {
 
                           context: context,
                           label: "Add Customer",
-                          icon: "assets/customer_care/add_customer_icon.png",
+                          icon: "assets/web/customer_care/add_customer_icon.png",
                           isSelected: selectedPage == "Add Customer",
                           onTap: () async {
                             callNext(const AddNewCustomerScreen(), context);
@@ -245,7 +245,7 @@ class NavigationRowWidget extends StatelessWidget {
 
                           context: context,
                           label: "Agreements",
-                          icon: "assets/customer_care/agreements_icon.png",
+                          icon: "assets/web/customer_care/agreements_icon.png",
                           isSelected: selectedPage == "Agreements",
                           onTap: () async {
                             servicePro.resetPendingFilters();
@@ -265,7 +265,7 @@ class NavigationRowWidget extends StatelessWidget {
                     //   from: from ?? 'home',
                     //   context: context,
                     //   label: "Call Logs",
-                    //   icon: "assets/customer_care/call_logs_icon.png",
+                    //   icon: "assets/web/customer_care/call_logs_icon.png",
                     //   isSelected: selectedPage == "Call Logs",
                     //   onTap: () {
                     //     callNext(CallLoggs(fromWhere: 'home'), context);
@@ -278,7 +278,7 @@ class NavigationRowWidget extends StatelessWidget {
                           from: from ?? 'home',
                           context: context,
                           label: "Compositions",
-                          icon: "assets/customer_care/watercombination_image.png",
+                          icon: "assets/web/customer_care/watercombination_image.png",
                           isSelected: selectedPage == "Water Combinations",
                           onTap: () async{
                             context
@@ -318,7 +318,7 @@ class NavigationRowWidget extends StatelessWidget {
                       from: from ?? 'home',
                       context: context,
                       label: "Offers",
-                      icon: "assets/icons/offers.png",
+                      icon: "assets/web/icons/offers.png",
                       isSelected: selectedPage == "Offers",
                       onTap: () {
                         context
@@ -362,7 +362,7 @@ class NavigationRowWidget extends StatelessWidget {
                       from: from ?? 'home',
                       context: context,
                       label: "Notification",
-                      icon: "assets/storeManager/notification-01.png",
+                      icon: "assets/web/storeManager/notification-01.png",
                       isSelected: selectedPage == "Notification",
                       onTap: () async {
                         await context
@@ -424,7 +424,7 @@ class NavigationRowWidget extends StatelessWidget {
                             child: Row(
                               children: [
                                 Image.asset(
-                                  "assets/icons/AdvancedSearch.png",
+                                  "assets/web/icons/AdvancedSearch.png",
                                   scale: 5.5,
                                 ),
                                 sizedBoxWT8,

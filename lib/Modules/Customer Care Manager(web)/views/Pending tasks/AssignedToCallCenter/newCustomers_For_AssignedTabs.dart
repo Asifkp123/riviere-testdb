@@ -493,7 +493,7 @@ TableRow _buildTableRow(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Image.asset(
-              'assets/icons/filtericon.png',
+              'assets/web/icons/filtericon.png',
               color: Colors.red,
             ),
             const SizedBox(width: 8),

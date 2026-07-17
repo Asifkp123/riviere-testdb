@@ -53,12 +53,12 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
     "assets/images/credit red.png",
     "assets/images/company-enterprise-icon 1.png",
 
-    // "assets/images/mobile_off_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    // "assets/images/smartphone_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    // "assets/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    // "assets/web/images/mobile_off_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    // "assets/web/images/smartphone_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    // "assets/web/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
     // "assets/images/credit green.png",
     // "assets/finantialManager/maintenancecharge.png",
-    // "assets/images/lsicon_coupon-outline.png",
+    // "assets/web/images/lsicon_coupon-outline.png",
   ];
 
   List<String> headname = [

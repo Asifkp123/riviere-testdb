@@ -283,7 +283,7 @@ class LeftSidebar extends StatelessWidget {
                               child: AnimatedRotation(
                                 turns: provider.isCollapsed ? 0.5 : 0,
                                 duration: const Duration(milliseconds: 300),
-                                child: Image.asset('assets/menucollapse.png'),
+                                child: Image.asset('assets/web/menucollapse.png'),
                               ),
                             ),
                           ),
@@ -326,7 +326,7 @@ class LeftSidebar extends StatelessWidget {
                       },
                     ),
                     _buildMenuItem(
-                      icon: "assets/icons/phoneoRDERbLACKcOLOR.png",
+                      icon: "assets/web/icons/phoneoRDERbLACKcOLOR.png",
                       title: 'Phone Orders',
                       count: 10,
                       isSelected: provider.selectedCategory == 'Phone Orders',
@@ -340,7 +340,7 @@ class LeftSidebar extends StatelessWidget {
                       },
                     ),
                     _buildMenuItem(
-                      icon: "assets/icons/ticketRaisedWhite.png",
+                      icon: "assets/web/icons/ticketRaisedWhite.png",
                       title: 'Tickets Raised',
                       count: 10,
                       isSelected: provider.selectedCategory == 'Tickets Raised',
@@ -354,7 +354,7 @@ class LeftSidebar extends StatelessWidget {
                       },
                     ),
                     _buildMenuItem(
-                      icon: "assets/icons/locationShiftedBlbColor.jpg",
+                      icon: "assets/web/icons/locationShiftedBlbColor.jpg",
                       title: 'Shift Location',
                       count: 10,
                       isSelected:
@@ -369,7 +369,7 @@ class LeftSidebar extends StatelessWidget {
                       },
                     ),
                     _buildMenuItem(
-                      icon: "assets/icons/return_product_white.png",
+                      icon: "assets/web/icons/return_product_white.png",
                       title: 'Return Product',
                       count: 10,
                       isSelected: provider.selectedCategory == 'Return Product',
@@ -383,7 +383,7 @@ class LeftSidebar extends StatelessWidget {
                       },
                     ),
                     _buildMenuItem(
-                      icon: "assets/icons/serviceBlKcOLORIcons.jpg",
+                      icon: "assets/web/icons/serviceBlKcOLORIcons.jpg",
                       title: 'Service Request',
                       count: 10,
                       isSelected:
@@ -398,7 +398,7 @@ class LeftSidebar extends StatelessWidget {
                       },
                     ),
                     _buildMenuItem(
-                      icon: "assets/icons/newCusBlkColor.jpg",
+                      icon: "assets/web/icons/newCusBlkColor.jpg",
                       title: 'New Customer',
                       count: 10,
                       isSelected: provider.selectedCategory == 'New Customer',
@@ -426,7 +426,7 @@ class LeftSidebar extends StatelessWidget {
                       },
                     ),
                     _buildMenuItem(
-                      icon: "assets/icons/otherIconBlkColor.png",
+                      icon: "assets/web/icons/otherIconBlkColor.png",
                       title: 'Other',
                       count: 10,
                       isSelected: provider.selectedCategory == 'Other',
@@ -447,7 +447,7 @@ class LeftSidebar extends StatelessWidget {
                     //   onTap: () => provider.selectCategory('Split Account'),
                     // ),
                     _buildMenuItem(
-                      icon: "assets/icons/vacation_white.png",
+                      icon: "assets/web/icons/vacation_white.png",
                       title: 'On Vacation',
                       count: 10,
                       isSelected: provider.selectedCategory == 'On Vacation',
@@ -461,7 +461,7 @@ class LeftSidebar extends StatelessWidget {
                       },
                     ),
                     _buildMenuItem(
-                      icon: "assets/icons/personBlkColor.jpg",
+                      icon: "assets/web/icons/personBlkColor.jpg",
                       title: 'Existing Customer',
                       count: 10,
                       isSelected:
@@ -1561,7 +1561,7 @@ class StatusSummaryBar extends StatelessWidget {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8.0),
                           child: Image.asset(
-                            "assets/images/excel icon.png",
+                            "assets/web/images/excel icon.png",
                             scale: 4.5,
                             color: const Color(0xff238D3E),
                           ),
@@ -1843,7 +1843,7 @@ class StatusSummaryBar extends StatelessWidget {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8.0),
                           child: Image.asset(
-                            "assets/images/excel icon.png",
+                            "assets/web/images/excel icon.png",
                             scale: 4.5,
                             color: const Color(0xff238D3E),
                           ),
@@ -2179,35 +2179,35 @@ class TaskListItem extends StatelessWidget {
       case 'PHONEORDER':
       case 'PHONE ORDER':
       case 'PHONE ORDERS':
-        return 'assets/icons/phoneoRDERbLACKcOLOR.png';
+        return 'assets/web/icons/phoneoRDERbLACKcOLOR.png';
       case 'TICKET':
       case 'TICKETS RAISED':
-        return 'assets/icons/ticketRaisedWhite.png';
+        return 'assets/web/icons/ticketRaisedWhite.png';
       case 'SERVICE_REQUEST':
       case 'SERVICE REQUEST':
-        return 'assets/icons/serviceBlKcOLORIcons.jpg';
+        return 'assets/web/icons/serviceBlKcOLORIcons.jpg';
       case 'NEW CUSTOMER':
       case 'EXISTING CUSTOMER':
       case 'EXISTING_CUSTOMER':
-        return 'assets/icons/newCusBlkColor.jpg';
+        return 'assets/web/icons/newCusBlkColor.jpg';
       case 'SHIFT_LOCATION':
       case 'SHIFT LOCATION':
       case 'LOCATION SHIFTED':
-        return 'assets/icons/locationShiftedBlbColor.jpg';
+        return 'assets/web/icons/locationShiftedBlbColor.jpg';
       case 'PRODUCT RETURN':
       case 'RETURN PRODUCT':
-        return 'assets/icons/return_product_white.png';
+        return 'assets/web/icons/return_product_white.png';
       case 'NEW_CONNECTION':
       case 'NEW CONNECTION':
         return 'assets/icons/newCustomerBlkColor.png';
       case 'OTHERCALL':
       case 'OTHER':
       case 'OTHER CALL':
-        return 'assets/icons/otherIconBlkColor.png';
+        return 'assets/web/icons/otherIconBlkColor.png';
       case 'MARK VACATION':
       case 'ON VACATION':
       case 'VACATION':
-        return 'assets/icons/vacation_white.png';
+        return 'assets/web/icons/vacation_white.png';
       case 'CANCELLED_ORDER':
       case 'CANCELLED ORDER':
       case 'CANCEL ORDER':
@@ -2220,17 +2220,17 @@ class TaskListItem extends StatelessWidget {
   String _getChannelIcon(String channel) {
     switch (channel.toLowerCase()) {
       case 'call':
-        return 'assets/icons/callingIcon.png';
+        return 'assets/web/icons/callingIcon.png';
       case 'whatsapp':
-        return 'assets/icons/wati.png';
+        return 'assets/web/icons/wati.png';
       case 'mail':
-        return 'assets/icons/mail.png';
+        return 'assets/web/icons/mail.png';
       case 'app':
-        return 'assets/icons/laptop-phone-sync.png';
+        return 'assets/web/icons/laptop-phone-sync.png';
       case 'other':
-        return 'assets/icons/basil_other.png';
+        return 'assets/web/icons/basil_other.png';
       default:
-        return 'assets/icons/laptop-phone-sync.png';
+        return 'assets/web/icons/laptop-phone-sync.png';
     }
   }
 
@@ -2450,7 +2450,7 @@ class TaskListItem extends StatelessWidget {
               children: [
                 // Date
                 SvgPicture.asset(
-                  'assets/icons/calendarIcon.svg',
+                  'assets/web/icons/calendarIcon.svg',
                   width: 16,
                 ),
                 const SizedBox(width: 4),
@@ -2516,7 +2516,7 @@ class TaskListItem extends StatelessWidget {
 
                 // Time
                 // SvgPicture.asset(
-                //   'assets/icons/timeHalfPassIcon.svg',
+                //   'assets/web/icons/timeHalfPassIcon.svg',
                 //   width: 16,
                 // ),
                 // const SizedBox(width: 4),
@@ -2775,7 +2775,7 @@ Widget _buildStatusDisplay(ActivityModel task) {
       backgroundColor = const Color(0xFFFFCC80);
       textColor = Colors.white;
       image = const Image(
-        image: AssetImage("assets/pending_icon.png"),
+        image: AssetImage("assets/web/pending_icon.png"),
         height: 15,
         width: 15,
       );
@@ -2937,17 +2937,17 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
   String _getChannelIcon(String channel) {
     switch (channel.toLowerCase()) {
       case 'call':
-        return 'assets/icons/callingIcon.png';
+        return 'assets/web/icons/callingIcon.png';
       case 'whatsapp':
-        return 'assets/icons/wati.png';
+        return 'assets/web/icons/wati.png';
       case 'mail':
-        return 'assets/icons/mail.png';
+        return 'assets/web/icons/mail.png';
       case 'app':
-        return 'assets/icons/laptop-phone-sync.png';
+        return 'assets/web/icons/laptop-phone-sync.png';
       case 'other':
-        return 'assets/icons/basil_other.png';
+        return 'assets/web/icons/basil_other.png';
       default:
-        return 'assets/icons/laptop-phone-sync.png';
+        return 'assets/web/icons/laptop-phone-sync.png';
     }
   }
 
@@ -3045,7 +3045,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                       children: [
                                         // const Icon(Icons.calendar_month, color: black5454,size: 14,),
                                         SvgPicture.asset(
-                                          'assets/icons/calendarIcon.svg',
+                                          'assets/web/icons/calendarIcon.svg',
                                           width: 15,
                                         ),
                                         SizedBox(
@@ -3102,7 +3102,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                       children: [
                                         // const Icon(Icons.access_time_rounded,color: black5454,size: 14,),
                                         SvgPicture.asset(
-                                          'assets/icons/timeHalfPassIcon.svg',
+                                          'assets/web/icons/timeHalfPassIcon.svg',
                                           width: 15,
                                         ),
                                         SizedBox(
@@ -3254,33 +3254,33 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
 
     switch (getActivityType(activity.callType)) {
       case 'Phone Orders':
-        assetIcon = 'assets/icons/phoneoRDERbLACKcOLOR.png';
+        assetIcon = 'assets/web/icons/phoneoRDERbLACKcOLOR.png';
         icon = Icons.shopping_cart;
         iconColor = Colors.blue[600]!;
         break;
       case 'Tickets Raised':
-        assetIcon = 'assets/icons/ticketRaisedWhite.png';
+        assetIcon = 'assets/web/icons/ticketRaisedWhite.png';
         icon = Icons.shield_outlined;
         iconColor = const Color(0xffED5802);
         break;
       case 'Service Request':
-        assetIcon = 'assets/icons/serviceBlKcOLORIcons.jpg';
+        assetIcon = 'assets/web/icons/serviceBlKcOLORIcons.jpg';
         icon = Icons.settings_outlined;
         iconColor = const Color(0xffF7770A);
         break;
       case 'Location Shifted':
-        assetIcon = "assets/icons/locationShiftedBlbColor.jpg";
+        assetIcon = "assets/web/icons/locationShiftedBlbColor.jpg";
         icon = Icons.swap_horiz;
         iconColor = const Color(0xff00C6E1);
         break;
       case 'Return Product':
-        assetIcon = 'assets/icons/return_product_white.png';
+        assetIcon = 'assets/web/icons/return_product_white.png';
         icon = Icons.inventory_2_outlined;
         iconColor = const Color(0xff00DA30);
         break;
       case 'On Vacation':
         icon = Icons.beach_access;
-        assetIcon = 'assets/icons/vacation_white.png';
+        assetIcon = 'assets/web/icons/vacation_white.png';
         iconColor = Color(0xffDBD300);
         break;
 
@@ -3292,12 +3292,12 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
       case 'New Customer':
       case 'Existing Customer':
         icon = Icons.person;
-        assetIcon = 'assets/icons/newCusBlkColor.jpg';
+        assetIcon = 'assets/web/icons/newCusBlkColor.jpg';
         iconColor = Colors.blue[600]!;
         break;
       case 'Other':
         icon = Icons.person;
-        assetIcon = 'assets/icons/otherIconBlkColor.png';
+        assetIcon = 'assets/web/icons/otherIconBlkColor.png';
         iconColor = cl000000;
         break;
       default:
@@ -3434,7 +3434,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.only(top: 2.0),
                             child: Image.asset(
-                              'assets/icons/1Person.png',
+                              'assets/web/icons/1Person.png',
                               width: 14,
                               height: 14,
                               color: const Color(0xff008ED0),
@@ -3730,7 +3730,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               SvgPicture.asset(
-                                'assets/icons/blueImageIcon.svg',
+                                'assets/web/icons/blueImageIcon.svg',
                                 width: 18,
                               ),
                               const SizedBox(width: 5),
@@ -4429,7 +4429,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           SvgPicture.asset(
-                            'assets/icons/blueImageIcon.svg',
+                            'assets/web/icons/blueImageIcon.svg',
                             width: 18,
                           ),
                           const SizedBox(width: 5),
@@ -4704,7 +4704,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 SvgPicture.asset(
-                                  'assets/icons/blueImageIcon.svg',
+                                  'assets/web/icons/blueImageIcon.svg',
                                   width: 18,
                                 ),
                                 const SizedBox(width: 5),
@@ -5000,7 +5000,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           SvgPicture.asset(
-                            'assets/icons/blueImageIcon.svg',
+                            'assets/web/icons/blueImageIcon.svg',
                             width: 18,
                           ),
                           const SizedBox(width: 5),
@@ -5118,7 +5118,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           SvgPicture.asset(
-                            'assets/icons/blueImageIcon.svg',
+                            'assets/web/icons/blueImageIcon.svg',
                             width: 18,
                           ),
                           const SizedBox(width: 5),

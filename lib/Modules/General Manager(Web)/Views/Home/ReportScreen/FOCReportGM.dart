@@ -118,7 +118,7 @@
 //                 child: InkWell(
 //                   onTap: sidebarProvider.toggleReportSidebarVisibility,
 //                   child: Image.asset(
-//                     'assets/arrow-right-double.png',
+//                     'assets/web/arrow-right-double.png',
 //                     scale: 4,
 //                   ),
 //                 ),
@@ -925,7 +925,7 @@ class _FOCReportGMState extends State<FOCReportGM> {
               child: Center(
                 child: InkWell(
                   onTap: sidebarProvider.toggleReportSidebarVisibility,
-                  child: Image.asset('assets/arrow-right-double.png', scale: 4),
+                  child: Image.asset('assets/web/arrow-right-double.png', scale: 4),
                 ),
               ),
             ),

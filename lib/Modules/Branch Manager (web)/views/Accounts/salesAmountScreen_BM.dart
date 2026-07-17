@@ -100,7 +100,7 @@ class SalesAmountScreenBm extends StatelessWidget {
                                 margin: EdgeInsets.symmetric(vertical: 16),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(10),),
-                                child: Image.asset('assets/images/headCashier2.png',fit: BoxFit.fill,),
+                                child: Image.asset('assets/web/images/headCashier2.png',fit: BoxFit.fill,),
                               ),
                               sizedBoxWT10,
                               Column(

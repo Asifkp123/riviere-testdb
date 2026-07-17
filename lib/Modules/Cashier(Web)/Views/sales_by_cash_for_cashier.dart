@@ -375,7 +375,7 @@ class SalesByCashForCashier extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Image.asset('assets/images/salesByCash.png', scale: 4),
+                  Image.asset('assets/web/images/salesByCash.png', scale: 4),
                   const SizedBox(width: 8),
                   Text(
                     'Sales By Cash',
@@ -960,7 +960,7 @@ class DepositReturn extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Image.asset('assets/images/salesByCash.png', scale: 4),
+                  Image.asset('assets/web/images/salesByCash.png', scale: 4),
                   const SizedBox(width: 8),
                   Text(
                     'Deposit Return',

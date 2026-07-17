@@ -119,7 +119,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
                                       .toggleReportSidebarVisibility();
                                 },
                                 child: Image.asset(
-                                  'assets/arrow-right-double.png',
+                                  'assets/web/arrow-right-double.png',
                                   scale: 4,
                                 )),
                           ),

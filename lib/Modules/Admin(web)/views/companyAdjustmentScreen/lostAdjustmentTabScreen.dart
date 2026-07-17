@@ -234,7 +234,7 @@ class RejectedLostAdjustmentScreen extends StatelessWidget {
   List<Widget> _buildDetailsRowSmall() {
     final List<Map<String, dynamic>> details = [
       {
-        'icon': 'assets/icons/personWithCircle.png',
+        'icon': 'assets/web/icons/personWithCircle.png',
         'text': 'Muhammed Ali',
         'isBlue': false
       },
@@ -274,7 +274,7 @@ class RejectedLostAdjustmentScreen extends StatelessWidget {
         'isBlue': false
       },
       {
-        'icon': 'assets/icons/emptyGallonBottleNew.png',
+        'icon': 'assets/web/icons/emptyGallonBottleNew.png',
         'text': '2',
         'isBlue': false
       },
@@ -531,7 +531,7 @@ class PendingLostAdjustmentScreen extends StatelessWidget {
   List<Widget> _buildDetailsRowSmall() {
     final List<Map<String, dynamic>> details = [
       {
-        'icon': 'assets/icons/personWithCircle.png',
+        'icon': 'assets/web/icons/personWithCircle.png',
         'text': 'Muhammed Ali',
         'isBlue': false
       },
@@ -571,7 +571,7 @@ class PendingLostAdjustmentScreen extends StatelessWidget {
         'isBlue': false
       },
       {
-        'icon': 'assets/icons/emptyGallonBottleNew.png',
+        'icon': 'assets/web/icons/emptyGallonBottleNew.png',
         'text': '2',
         'isBlue': false
       },
@@ -782,7 +782,7 @@ class ApprovedLostAdjustmentScreen extends StatelessWidget {
   List<Widget> _buildDetailsRowSmall() {
     final List<Map<String, dynamic>> details = [
       {
-        'icon': 'assets/icons/personWithCircle.png',
+        'icon': 'assets/web/icons/personWithCircle.png',
         'text': 'Muhammed Ali',
         'isBlue': false
       },
@@ -822,7 +822,7 @@ class ApprovedLostAdjustmentScreen extends StatelessWidget {
         'isBlue': false
       },
       {
-        'icon': 'assets/icons/emptyGallonBottleNew.png',
+        'icon': 'assets/web/icons/emptyGallonBottleNew.png',
         'text': '2',
         'isBlue': false
       },

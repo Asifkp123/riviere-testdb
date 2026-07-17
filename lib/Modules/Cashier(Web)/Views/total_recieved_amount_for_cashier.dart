@@ -106,7 +106,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Image.asset(
-                                  "assets/images/excel icon.png",
+                                  "assets/web/images/excel icon.png",
                                   height: 20,
                                   width: 20,
                                   color: const Color(0xff238D3E),

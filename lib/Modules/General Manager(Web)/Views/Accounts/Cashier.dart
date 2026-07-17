@@ -61,7 +61,7 @@ class Cashier extends StatelessWidget {
                       Row(
                         children: [
                           Image.asset(
-                            "assets/images/ariffkhanimage.png",
+                            "assets/web/images/ariffkhanimage.png",
                             scale: 16,
                           ),
                           sizedBoxWT8,
@@ -244,7 +244,7 @@ class Cashier extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: Image.asset("assets/pdficon.png",scale: 5,),
+                        child: Image.asset("assets/web/pdficon.png",scale: 5,),
                       ),
                       SizedBox(
                         width: width / 98,
@@ -263,7 +263,7 @@ class Cashier extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: Image.asset("assets/excelicon.png",scale: 5,),
+                        child: Image.asset("assets/web/excelicon.png",scale: 5,),
                       )
                     ],
                   ),

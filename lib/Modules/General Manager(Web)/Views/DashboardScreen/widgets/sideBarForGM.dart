@@ -176,7 +176,7 @@ class SidebarForGM extends StatelessWidget {
               child: Row(
                 children: [
                   Image.asset(
-                    'assets/BranchManager/SalesIcon.png',
+                    'assets/web/BranchManager/SalesIcon.png',
                     scale: 4,
                     color: sidebarProvider.isSalesToggleExpanded
                         ? whiteFFFF
@@ -265,7 +265,7 @@ class SidebarForGM extends StatelessWidget {
               child: Row(
                 children: [
                   Image.asset(
-                    'assets/BranchManager/AccountsIcon.png',
+                    'assets/web/BranchManager/AccountsIcon.png',
                     scale: 4,
                     color: provider.isAccountsToggleExpanded
                         ? whiteFFFF
@@ -340,7 +340,7 @@ class SidebarForGM extends StatelessWidget {
               child: Row(
                 children: [
                   Image.asset(
-                    'assets/BranchManager/StoreIcon.png',
+                    'assets/web/BranchManager/StoreIcon.png',
                     scale: 4,
                     color:
                         provider.isStoreToggleExpanded ? whiteFFFF : grey5454,
@@ -413,7 +413,7 @@ class SidebarForGM extends StatelessWidget {
           //     child: Row(
           //       children: [
           //         Image.asset(
-          //           'assets/adminImages/region.png',
+          //           'assets/web/adminImages/region.png',
           //           scale: 4,
           //           color: provider.isAddRigionToggleExpanded
           //               ? whiteFFFF

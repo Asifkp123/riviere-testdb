@@ -183,7 +183,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
               child: Row(
                 children: [
                   Image.asset(
-                    'assets/BranchManager/SalesIcon.png',
+                    'assets/web/BranchManager/SalesIcon.png',
                     scale: 4,
                     color: sidebarProvider.isSalesToggleExpanded
                         ? whiteFFFF
@@ -275,7 +275,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
           //     child: Row(
           //       children: [
           //         Image.asset(
-          //           'assets/BranchManager/CRMIcon.png',
+          //           'assets/web/BranchManager/CRMIcon.png',
           //           scale: 4,
           //           color: sidebarProvider.isCRMToggleExpanded
           //               ? whiteFFFF
@@ -413,7 +413,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
               child: Row(
                 children: [
                   Image.asset(
-                    'assets/BranchManager/AccountsIcon.png',
+                    'assets/web/BranchManager/AccountsIcon.png',
                     scale: 4,
                     color: sidebarProvider.isAccountsToggleExpanded
                         ? whiteFFFF
@@ -498,7 +498,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
               child: Row(
                 children: [
                   Image.asset(
-                    'assets/BranchManager/StoreIcon.png',
+                    'assets/web/BranchManager/StoreIcon.png',
                     scale: 4,
                     color: sidebarProvider.isStoreToggleExpanded
                         ? whiteFFFF

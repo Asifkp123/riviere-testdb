@@ -165,13 +165,13 @@ class HeadCashierScreenBM extends StatelessWidget {
                                     fit: BoxFit.fill,
                                     errorBuilder: (context, error, stackTrace) {
                                       return Image.asset(
-                                        'assets/images/headCashier2.png',
+                                        'assets/web/images/headCashier2.png',
                                         fit: BoxFit.fill,
                                       );
                                     },
                                   )
                                       : Image.asset(
-                                    'assets/images/headCashier2.png',
+                                    'assets/web/images/headCashier2.png',
                                     fit: BoxFit.fill,
                                   ),
                 

@@ -627,7 +627,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     },
     {
       'label': 'Tickets Raised',
-      'Image': 'assets/icons/ticketRaiseBlackColor.png',
+      'Image': 'assets/web/icons/ticketRaiseBlackColor.png',
       'tab': 'TICKET',
       'action': (CustomerCareWebMainProvider carePro) {
         // carePro.fetchActivityRegions();
@@ -638,7 +638,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     },
     {
       'label': 'Phone Orders',
-      'Image': 'assets/icons/phoneoRDERbLACKcOLOR.png',
+      'Image': 'assets/web/icons/phoneoRDERbLACKcOLOR.png',
       'tab': 'PHONEORDER',
       'action': (CustomerCareWebMainProvider carePro) {
         // carePro.fetchActivityRegions();
@@ -648,7 +648,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     },
     {
       'label': 'Location Shifted',
-      'Image': 'assets/icons/locationShiftedBlbColor.jpg',
+      'Image': 'assets/web/icons/locationShiftedBlbColor.jpg',
       'tab': 'SHIFT_LOCATION',
       'action': (CustomerCareWebMainProvider carePro) {
         // carePro.fetchActivityRegions();
@@ -658,7 +658,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     },
     {
       'label': 'On vacation',
-      'Image': 'assets/icons/onVactionBlkColor.jpg',
+      'Image': 'assets/web/icons/onVactionBlkColor.jpg',
       'tab': 'MARK VACATION',
       'action': (CustomerCareWebMainProvider carePro) {
         print("ithabeeeeee");
@@ -668,7 +668,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     },
     // {
     //   'label': 'Split Account',
-    //   'Image': 'assets/icons/splitAcountBlkColor.png',
+    //   'Image': 'assets/web/icons/splitAcountBlkColor.png',
     //   'tab': 'SPLIT_ACCOUNT',
     //   'action': (CustomerCareWebMainProvider carePro) {
     //     carePro.fetchActivityRegions();
@@ -688,7 +688,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     },
     {
       'label': 'Other',
-      'Image': 'assets/icons/otherIconBlkColor.png',
+      'Image': 'assets/web/icons/otherIconBlkColor.png',
       'tab': 'OTHERCALL',
       'action': (CustomerCareWebMainProvider carePro) {
         // carePro.fetchActivityRegions();
@@ -709,7 +709,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     },
     {
       'label': 'Service Request',
-      'Image': 'assets/icons/serviceBlKcOLORIcons.jpg',
+      'Image': 'assets/web/icons/serviceBlKcOLORIcons.jpg',
       'tab': 'SERVICE_REQUEST',
       'action': (CustomerCareWebMainProvider carePro) {
         // carePro.fetchActivityRegions();
@@ -719,7 +719,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     },
     {
       'label': 'New Customer',
-      'Image': 'assets/icons/newCusBlkColor.jpg',
+      'Image': 'assets/web/icons/newCusBlkColor.jpg',
       'tab': 'NEW CUSTOMER',
       'action': (CustomerCareWebMainProvider carePro) {
         // carePro.fetchActivityRegions();
@@ -729,7 +729,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     },
     {
       'label': 'Existing Customer',
-      'Image': 'assets/icons/personBlkColor.jpg',
+      'Image': 'assets/web/icons/personBlkColor.jpg',
       'tab': 'EXISTING CUSTOMER',
       'action': (CustomerCareWebMainProvider carePro) {
         // carePro.fetchActivityRegions();

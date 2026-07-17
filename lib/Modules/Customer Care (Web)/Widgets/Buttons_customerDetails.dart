@@ -54,7 +54,7 @@ class Buttons_customerDetails extends StatelessWidget {
                               backgroundColor: blue66FF.withAlpha(10),
                               child: Center(
                                   child: Image.asset(
-                                "assets/phonorder.png",
+                                "assets/web/phonorder.png",
                                 scale: 5.5,
                               )),
 
@@ -286,7 +286,7 @@ class Buttons_customerDetails extends StatelessWidget {
           //                     backgroundColor: orange8000.withAlpha(10),
           //                     child: Center(
           //                       child: Image.asset(
-          //                         "assets/icons/raise_a_ticket.png",
+          //                         "assets/web/icons/raise_a_ticket.png",
           //                         scale: 5,
           //                       ),
           //                     ),

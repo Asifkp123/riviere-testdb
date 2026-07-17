@@ -140,7 +140,7 @@ class SidebarForAdmin extends StatelessWidget {
             ),
             sizedBoxHT25,
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/newEnquiry.png",
+              unselectedicon: "assets/web/adminImages/newEnquiry.png",
               label: 'New Enquiry',
               selected: sidebarProvider.selectedIndex == 0,
               onTap: () {
@@ -153,7 +153,7 @@ class SidebarForAdmin extends StatelessWidget {
               },
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/phoneOrder.png",
+              unselectedicon: "assets/web/adminImages/phoneOrder.png",
               label: 'Phone Order',
               selected: sidebarProvider.selectedIndex == 1,
               onTap: () {
@@ -165,7 +165,7 @@ class SidebarForAdmin extends StatelessWidget {
               },
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/same_customer.png",
+              unselectedicon: "assets/web/adminImages/same_customer.png",
               label: 'Same Customer',
               selected: sidebarProvider.selectedIndex == 2,
               onTap: () async {
@@ -194,7 +194,7 @@ class SidebarForAdmin extends StatelessWidget {
               },
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/same_customer.png",
+              unselectedicon: "assets/web/adminImages/same_customer.png",
               label: 'Service Request',
               selected: sidebarProvider.selectedIndex == 3,
               onTap: () {
@@ -208,7 +208,7 @@ class SidebarForAdmin extends StatelessWidget {
               },
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/route.png",
+              unselectedicon: "assets/web/adminImages/route.png",
               label: 'Routes',
               selected: sidebarProvider.selectedIndex == 4,
               onTap: () {
@@ -219,7 +219,7 @@ class SidebarForAdmin extends StatelessWidget {
               },
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/staff.png",
+              unselectedicon: "assets/web/adminImages/staff.png",
               label: 'Staffs',
               selected: sidebarProvider.selectedIndex == 5,
               onTap: () {
@@ -241,7 +241,7 @@ class SidebarForAdmin extends StatelessWidget {
               },
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/products.png",
+              unselectedicon: "assets/web/adminImages/products.png",
               label: 'Products',
               selected: sidebarProvider.selectedIndex == 7,
               onTap: () {
@@ -250,7 +250,7 @@ class SidebarForAdmin extends StatelessWidget {
               },
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/Manage.png",
+              unselectedicon: "assets/web/adminImages/Manage.png",
               label: 'Manage Notifications',
               selected: sidebarProvider.selectedIndex == 8,
               onTap: () {
@@ -259,7 +259,7 @@ class SidebarForAdmin extends StatelessWidget {
               },
             ),
             SidebarItemForAdmin(
-                unselectedicon: "assets/adminImages/f7_person-2.png",
+                unselectedicon: "assets/web/adminImages/f7_person-2.png",
                 label: 'Customers',
                 selected: sidebarProvider.selectedIndex == 9,
                 onTap: () {
@@ -319,7 +319,7 @@ class SidebarForAdmin extends StatelessWidget {
               },
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/category.png",
+              unselectedicon: "assets/web/adminImages/category.png",
               label: 'Complaints Category',
               selected: sidebarProvider.selectedIndex == 11,
               onTap: () {
@@ -329,13 +329,13 @@ class SidebarForAdmin extends StatelessWidget {
               },
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/addroute.png",
+              unselectedicon: "assets/web/adminImages/addroute.png",
               label: 'Add Route',
               selected: sidebarProvider.selectedIndex == 12,
               onTap: () => sidebarProvider.setSelectedIndex(12),
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/addregion.png",
+              unselectedicon: "assets/web/adminImages/addregion.png",
               label: 'Regions',
               selected: sidebarProvider.selectedIndex == 13,
               onTap: () {
@@ -355,7 +355,7 @@ class SidebarForAdmin extends StatelessWidget {
               },
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/building (3).png",
+              unselectedicon: "assets/web/adminImages/building (3).png",
               label: 'Buildings',
               selected: sidebarProvider.selectedIndex == 15,
               onTap: () {
@@ -374,7 +374,7 @@ class SidebarForAdmin extends StatelessWidget {
               },
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/staff.png",
+              unselectedicon: "assets/web/adminImages/staff.png",
               label: 'Add Job Role',
               selected: sidebarProvider.selectedIndex == 17,
               onTap: () {
@@ -383,7 +383,7 @@ class SidebarForAdmin extends StatelessWidget {
               },
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/currentsupplier.png",
+              unselectedicon: "assets/web/adminImages/currentsupplier.png",
               label: 'Current Suppliers ',
               selected: sidebarProvider.selectedIndex == 18,
               onTap: () {
@@ -433,7 +433,7 @@ class SidebarForAdmin extends StatelessWidget {
               },
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/bulkChangeImage.png",
+              unselectedicon: "assets/web/adminImages/bulkChangeImage.png",
               label: 'Bulk Change',
               selected: sidebarProvider.selectedIndex == 21,
               onTap: () {
@@ -443,7 +443,7 @@ class SidebarForAdmin extends StatelessWidget {
               },
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/currentsupplier.png",
+              unselectedicon: "assets/web/adminImages/currentsupplier.png",
               label: 'Compositions',
               selected: sidebarProvider.selectedIndex == 23,
               onTap: () {
@@ -461,7 +461,7 @@ class SidebarForAdmin extends StatelessWidget {
             ),
             SidebarItemForAdmin(
               unselectedicon:
-                  "assets/adminImages/log-out (1).png", // Add a logout icon to your assets
+                  "assets/web/adminImages/log-out (1).png", // Add a logout icon to your assets
               label: 'Logout',
               selected: false, // Adjust index as needed
               onTap: () {
@@ -526,7 +526,7 @@ class IconSidebarForAdmin extends StatelessWidget {
             ),
             sizedBoxHT25,
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/newEnquiry.png",
+              unselectedicon: "assets/web/adminImages/newEnquiry.png",
               selected: sidebarProvider.selectedIndex == 0,
               onTap: () {
                 sidebarProvider.setSelectedIndex(0);
@@ -538,7 +538,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               },
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/phoneOrder.png",
+              unselectedicon: "assets/web/adminImages/phoneOrder.png",
               selected: sidebarProvider.selectedIndex == 1,
               onTap: () {
                 sidebarProvider.setSelectedIndex(1);
@@ -546,7 +546,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               },
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/same_customer.png",
+              unselectedicon: "assets/web/adminImages/same_customer.png",
               selected: sidebarProvider.selectedIndex == 2,
               onTap: () {
                 sidebarProvider.setSelectedIndex(2);
@@ -555,7 +555,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               },
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/same_customer.png",
+              unselectedicon: "assets/web/adminImages/same_customer.png",
               selected: sidebarProvider.selectedIndex == 3,
               onTap: () {
                 sidebarProvider.setSelectedIndex(3);
@@ -565,7 +565,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               },
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/route.png",
+              unselectedicon: "assets/web/adminImages/route.png",
               selected: sidebarProvider.selectedIndex == 4,
               onTap: () {
                 sidebarProvider.setSelectedIndex(4);
@@ -574,7 +574,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               },
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/staff.png",
+              unselectedicon: "assets/web/adminImages/staff.png",
               selected: sidebarProvider.selectedIndex == 5,
               onTap: () {
                 sidebarProvider.setSelectedIndex(5);
@@ -591,17 +591,17 @@ class IconSidebarForAdmin extends StatelessWidget {
                   sidebarProvider.setSelectedIndex(_adminCouponTabIndex),
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/products.png",
+              unselectedicon: "assets/web/adminImages/products.png",
               selected: sidebarProvider.selectedIndex == 7,
               onTap: () => sidebarProvider.setSelectedIndex(7),
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/Manage.png",
+              unselectedicon: "assets/web/adminImages/Manage.png",
               selected: sidebarProvider.selectedIndex == 8,
               onTap: () => sidebarProvider.setSelectedIndex(8),
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/f7_person-2.png",
+              unselectedicon: "assets/web/adminImages/f7_person-2.png",
               selected: sidebarProvider.selectedIndex == 9,
               onTap: () => sidebarProvider.setSelectedIndex(9),
             ),
@@ -611,7 +611,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               onTap: () => sidebarProvider.setSelectedIndex(10),
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/category.png",
+              unselectedicon: "assets/web/adminImages/category.png",
               selected: sidebarProvider.selectedIndex == 11,
               onTap: () {
                 sidebarProvider.setSelectedIndex(11);
@@ -619,12 +619,12 @@ class IconSidebarForAdmin extends StatelessWidget {
               },
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/addroute.png",
+              unselectedicon: "assets/web/adminImages/addroute.png",
               selected: sidebarProvider.selectedIndex == 12,
               onTap: () => sidebarProvider.setSelectedIndex(12),
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/addregion.png",
+              unselectedicon: "assets/web/adminImages/addregion.png",
               selected: sidebarProvider.selectedIndex == 13,
               onTap: () {
                 sidebarProvider.setSelectedIndex(13);
@@ -641,7 +641,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               },
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/building (3).png",
+              unselectedicon: "assets/web/adminImages/building (3).png",
               selected: sidebarProvider.selectedIndex == 15,
               onTap: () {
                 sidebarProvider.setSelectedIndex(15);
@@ -658,7 +658,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               },
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/staff.png",
+              unselectedicon: "assets/web/adminImages/staff.png",
               selected: sidebarProvider.selectedIndex == 17,
               onTap: () {
                 sidebarProvider.setSelectedIndex(17);
@@ -666,7 +666,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               },
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/currentsupplier.png",
+              unselectedicon: "assets/web/adminImages/currentsupplier.png",
               selected: sidebarProvider.selectedIndex == 18,
               onTap: () {
                 sidebarProvider.setSelectedIndex(18);
@@ -689,7 +689,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               },
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/bulkChangeImage.png",
+              unselectedicon: "assets/web/adminImages/bulkChangeImage.png",
               selected: sidebarProvider.selectedIndex == 21,
               onTap: () {
                 sidebarProvider.setSelectedIndex(21);
@@ -697,7 +697,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               },
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/currentsupplier.png",
+              unselectedicon: "assets/web/adminImages/currentsupplier.png",
               selected: sidebarProvider.selectedIndex == 23,
               onTap: () {
                 sidebarProvider.setSelectedIndex(23);
@@ -712,7 +712,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               },
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/log-out (1).png",
+              unselectedicon: "assets/web/adminImages/log-out (1).png",
               selected: false,
               onTap: () {
                 final authProvider =
@@ -797,7 +797,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
                                 sidebarProvider.toggleReportSidebarVisibility();
                               },
                               child: Image.asset(
-                                'assets/arrow-left-double.png',
+                                'assets/web/arrow-left-double.png',
                                 scale: 4,
                               )),
                         ),

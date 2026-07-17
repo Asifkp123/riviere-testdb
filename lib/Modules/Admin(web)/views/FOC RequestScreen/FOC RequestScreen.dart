@@ -329,17 +329,17 @@ class FOCRequestScreen extends StatelessWidget {
 
   List<Widget> _buildHeaderItems(double width) {
     final List<Map<String, String>> items = [
-      {'icon': 'assets/icons/personWithCircle.png', 'text': 'Customer'},
+      {'icon': 'assets/web/icons/personWithCircle.png', 'text': 'Customer'},
       {'icon': 'assets/icons/buildingblackicon.png', 'text': 'Building Name'},
       {'icon': 'assets/icons/call.png', 'text': 'Phone'},
-      {'icon': 'assets/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
+      {'icon': 'assets/web/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
       {'icon': 'assets/icons/floor.png', 'text': 'Floor'},
       {'icon': 'assets/images/bed.png', 'text': 'Room'},
       {'icon': 'assets/images/location.png', 'text': 'Region'},
       {'icon': 'assets/icons/routeIcon.png', 'text': 'Route'},
-      {'icon': 'assets/icons/mage_building-b.png', 'text': 'Building No'},
-      {'icon': 'assets/icons/customer id.png', 'text': 'Customer ID'},
-      {'icon': 'assets/icons/price.png', 'text': 'Price'},
+      {'icon': 'assets/web/icons/mage_building-b.png', 'text': 'Building No'},
+      {'icon': 'assets/web/icons/customer id.png', 'text': 'Customer ID'},
+      {'icon': 'assets/web/icons/price.png', 'text': 'Price'},
     ];
 
     return items

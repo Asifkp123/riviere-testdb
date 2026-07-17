@@ -59,7 +59,7 @@ class CashierMainHomeScreen extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
           image: DecorationImage(
-              image: AssetImage("assets/images/webbg.png"), fit: BoxFit.cover)),
+              image: AssetImage("assets/web/images/webbg.png"), fit: BoxFit.cover)),
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
@@ -196,7 +196,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(right: 5),
                         child: Image.asset(
-                          "assets/icons/prof.png",
+                          "assets/web/icons/prof.png",
                           scale: 5,
                         ),
                       )
@@ -221,7 +221,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                           bottomLeft: Radius.circular(30),
                         ),
                         image: DecorationImage(
-                            image: AssetImage("assets/images/bluebg.png"),
+                            image: AssetImage("assets/web/images/bluebg.png"),
                             fit: BoxFit.cover)),
                     child: Center(
                       child: Text(
@@ -271,7 +271,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(9),
                                   image: const DecorationImage(
                                       image: AssetImage(
-                                          "assets/images/settlebg.png"),
+                                          "assets/web/images/settlebg.png"),
                                       fit: BoxFit.cover)),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -327,7 +327,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(9),
                               image: const DecorationImage(
-                                image: AssetImage("assets/images/settlebg.png"),
+                                image: AssetImage("assets/web/images/settlebg.png"),
                                 fit: BoxFit.cover,
                               ),
                             ),
@@ -441,7 +441,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(9),
                                         image: const DecorationImage(
                                             image: AssetImage(
-                                                "assets/images/settlebg.png"),
+                                                "assets/web/images/settlebg.png"),
                                             fit: BoxFit.cover)),
                                     child: Row(
                                       mainAxisAlignment:
@@ -497,7 +497,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(9),
                                     image: const DecorationImage(
                                       image: AssetImage(
-                                          "assets/images/settlebg.png"),
+                                          "assets/web/images/settlebg.png"),
                                       fit: BoxFit.cover,
                                     ),
                                   ),
@@ -505,7 +505,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Image.asset(
-                                        'assets/couponcolorimage.png',
+                                        'assets/web/couponcolorimage.png',
                                         height: 20,
                                         width: 20,
                                         fit: BoxFit.contain,
@@ -586,7 +586,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(9),
                                     image: const DecorationImage(
                                       image: AssetImage(
-                                          "assets/images/settlebg.png"),
+                                          "assets/web/images/settlebg.png"),
                                       fit: BoxFit.cover,
                                     ),
                                   ),
@@ -967,7 +967,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                             //                 decoration: BoxDecoration(
                             //                   image: DecorationImage(
                             //                       image: AssetImage(
-                            //                           "assets/images/waterbg.png"),
+                            //                           "assets/web/images/waterbg.png"),
                             //                       fit: BoxFit.fill),
                             //                   borderRadius: BorderRadius.circular(8),
                             //                 ),

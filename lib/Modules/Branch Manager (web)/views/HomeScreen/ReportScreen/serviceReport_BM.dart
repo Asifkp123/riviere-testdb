@@ -269,7 +269,7 @@ class ServiceReportBm extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Image.asset(
-                              'assets/icons/downloadicon.png',
+                              'assets/web/icons/downloadicon.png',
                               width: 24.0,
                               height: 24.0,
                             ),

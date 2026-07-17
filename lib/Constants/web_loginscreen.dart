@@ -147,7 +147,7 @@ class WebLoginscreen extends StatelessWidget {
                             fontSize: width / 125,
                           ),
                           suffixIcon: Image.asset(
-                            "assets/icons/hidepass.png",
+                            "assets/web/icons/hidepass.png",
                             scale: 5,
                           ),
                         ),

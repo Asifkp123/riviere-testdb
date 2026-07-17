@@ -92,19 +92,19 @@ class DriverActiveView_GM extends StatelessWidget {
   ];
 
   List<String> listImages = [
-    "assets/icons/personBlack.png",
-    "assets/icons/callList.png",
+    "assets/web/icons/personBlack.png",
+    "assets/web/icons/callList.png",
     "assets/icons/buildingblackicon.png",
     "assets/icons/floor.png",
-    "assets/icons/bedList.png",
+    "assets/web/icons/bedList.png",
     "assets/icons/bottleOutlined.png",
     "assets/icons/location.png",
     "assets/icons/routeIcon.png",
-    "assets/icons/customer id.png",
-    "assets/icons/price.png",
-    "assets/icons/newgreenList.png",
-    "assets/icons/dnd list.png",
-    "assets/icons/vacation list.png",
+    "assets/web/icons/customer id.png",
+    "assets/web/icons/price.png",
+    "assets/web/icons/newgreenList.png",
+    "assets/web/icons/dnd list.png",
+    "assets/web/icons/vacation list.png",
   ];
   List<String> listNames = [
     "Customer Name",
@@ -467,7 +467,7 @@ class DriverActiveView_GM extends StatelessWidget {
                                                 () {}),
                                             buildColumn(
                                                 "Phone Orders",
-                                                "assets/icons/phoneorder.png",
+                                                "assets/web/icons/phoneorder.png",
                                                 double.infinity,
                                                 context,
                                                 () {}),

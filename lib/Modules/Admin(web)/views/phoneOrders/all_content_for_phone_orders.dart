@@ -206,7 +206,7 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Image.asset(
-                              'assets/icons/personWithCircle.png',
+                              'assets/web/icons/personWithCircle.png',
                               width: width / 67.36,
                             ),
                             sizedBoxWT10,
@@ -286,7 +286,7 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                             Row(
                               children: [
                                 Image.asset(
-                                  'assets/icons/mage_building-b.png',
+                                  'assets/web/icons/mage_building-b.png',
                                   width: width / 67.36,
                                   color: blue8ED0,
                                 ),
@@ -317,7 +317,7 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                             //       'Building No',
                             //       'Building No',
                             //       order['buildingNo'],
-                            //       'assets/icons/mage_building-b.png',
+                            //       'assets/web/icons/mage_building-b.png',
                             //       width,
                             //     ),
                             //   ],
@@ -365,7 +365,7 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                             Row(
                               children: [
                                 Image.asset(
-                                  'assets/icons/customer id.png',
+                                  'assets/web/icons/customer id.png',
                                   width: width / 67.36,
                                   color:  blue8ED0,
                                 ),
@@ -393,14 +393,14 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                             //   'Customer ID',
                             //   'Customer ID',
                             //   order['customerId'],
-                            //   'assets/icons/customer id.png',
+                            //   'assets/web/icons/customer id.png',
                             //   width,
                             // ),
                             sizedBoxWT10,
                             Row(
                               children: [
                                 Image.asset(
-                                  'assets/icons/price.png',
+                                  'assets/web/icons/price.png',
                                   width: width / 67.36,
                                   color:  blue8ED0,
                                 ),
@@ -428,7 +428,7 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                             //   'Price',
                             //   'Price',
                             //   order['price'],
-                            //   'assets/icons/price.png',
+                            //   'assets/web/icons/price.png',
                             //   width,
                             // ),
                           ],
@@ -439,7 +439,7 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                             Row(
                               children: [
                                 Image.asset(
-                                  'assets/icons/emptyGallonBottleNew.png',
+                                  'assets/web/icons/emptyGallonBottleNew.png',
                                   width: width / 67.36,
                                   color:  blue8ED0,
                                 ),
@@ -468,7 +468,7 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                             //   'DSR',
                             //   'DSR',
                             //   order['dsr'],
-                            //   'assets/icons/emptyGallonBottleNew.png',
+                            //   'assets/web/icons/emptyGallonBottleNew.png',
                             //   width,
                             // ),
 
@@ -915,7 +915,7 @@ Widget allDeliveredForPhoneOrders(BuildContext context) {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Image.asset(
-                              'assets/icons/personWithCircle.png',
+                              'assets/web/icons/personWithCircle.png',
                               width: width / 67.36,
                             ),
                             sizedBoxWT10,
@@ -969,7 +969,7 @@ Widget allDeliveredForPhoneOrders(BuildContext context) {
                                   'Building No',
                                   'Building No',
                                   order['buildingNo'],
-                                  'assets/icons/mage_building-b.png',
+                                  'assets/web/icons/mage_building-b.png',
                                   width,
                                 ),
                               ],
@@ -991,7 +991,7 @@ Widget allDeliveredForPhoneOrders(BuildContext context) {
                               'Customer ID',
                               'Customer ID',
                               order['customerId'],
-                              'assets/icons/customer id.png',
+                              'assets/web/icons/customer id.png',
                               width,
                             ),
                             sizedBoxWT10,
@@ -999,7 +999,7 @@ Widget allDeliveredForPhoneOrders(BuildContext context) {
                               'Price',
                               'Price',
                               order['price'],
-                              'assets/icons/price.png',
+                              'assets/web/icons/price.png',
                               width,
                             ),
                           ],
@@ -1011,7 +1011,7 @@ Widget allDeliveredForPhoneOrders(BuildContext context) {
                               'DSR',
                               'DSR',
                               order['dsr'],
-                              'assets/icons/emptyGallonBottleNew.png',
+                              'assets/web/icons/emptyGallonBottleNew.png',
                               width,
                             ),
                             sizedBoxWT10,
@@ -1356,7 +1356,7 @@ Widget allCancelledForPhoneOrders(BuildContext context) {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Image.asset(
-                              'assets/icons/personWithCircle.png',
+                              'assets/web/icons/personWithCircle.png',
                               width: width / 67.36,
                             ),
                             sizedBoxWT10,
@@ -1410,7 +1410,7 @@ Widget allCancelledForPhoneOrders(BuildContext context) {
                                   'Building No',
                                   'Building No',
                                   order['buildingNo'],
-                                  'assets/icons/mage_building-b.png',
+                                  'assets/web/icons/mage_building-b.png',
                                   width,
                                 ),
                               ],
@@ -1432,7 +1432,7 @@ Widget allCancelledForPhoneOrders(BuildContext context) {
                               'Customer ID',
                               'Customer ID',
                               order['customerId'],
-                              'assets/icons/customer id.png',
+                              'assets/web/icons/customer id.png',
                               width,
                             ),
                             sizedBoxWT10,
@@ -1440,7 +1440,7 @@ Widget allCancelledForPhoneOrders(BuildContext context) {
                               'Price',
                               'Price',
                               order['price'],
-                              'assets/icons/price.png',
+                              'assets/web/icons/price.png',
                               width,
                             ),
                           ],
@@ -1452,7 +1452,7 @@ Widget allCancelledForPhoneOrders(BuildContext context) {
                               'DSR',
                               'DSR',
                               order['dsr'],
-                              'assets/icons/emptyGallonBottleNew.png',
+                              'assets/web/icons/emptyGallonBottleNew.png',
                               width,
                             ),
                             sizedBoxWT10,
@@ -1797,7 +1797,7 @@ Widget allRescheduledForPhoneOrders(BuildContext context) {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Image.asset(
-                              'assets/icons/personWithCircle.png',
+                              'assets/web/icons/personWithCircle.png',
                               width: width / 67.36,
                             ),
                             sizedBoxWT10,
@@ -1851,7 +1851,7 @@ Widget allRescheduledForPhoneOrders(BuildContext context) {
                                   'Building No',
                                   'Building No',
                                   order['buildingNo'],
-                                  'assets/icons/mage_building-b.png',
+                                  'assets/web/icons/mage_building-b.png',
                                   width,
                                 ),
                               ],
@@ -1873,7 +1873,7 @@ Widget allRescheduledForPhoneOrders(BuildContext context) {
                               'Customer ID',
                               'Customer ID',
                               order['customerId'],
-                              'assets/icons/customer id.png',
+                              'assets/web/icons/customer id.png',
                               width,
                             ),
                             sizedBoxWT10,
@@ -1881,7 +1881,7 @@ Widget allRescheduledForPhoneOrders(BuildContext context) {
                               'Price',
                               'Price',
                               order['price'],
-                              'assets/icons/price.png',
+                              'assets/web/icons/price.png',
                               width,
                             ),
                           ],
@@ -1893,7 +1893,7 @@ Widget allRescheduledForPhoneOrders(BuildContext context) {
                               'DSR',
                               'DSR',
                               order['dsr'],
-                              'assets/icons/emptyGallonBottleNew.png',
+                              'assets/web/icons/emptyGallonBottleNew.png',
                               width,
                             ),
                             sizedBoxWT10,
@@ -2056,17 +2056,17 @@ Widget _buildInfoRow(String label, String value, String labelValue,
 
 List<Row> _buildHeaderItems(double width) {
   final headerItems = [
-    {'icon': 'assets/icons/personWithCircle.png', 'text': 'Customer'},
+    {'icon': 'assets/web/icons/personWithCircle.png', 'text': 'Customer'},
     {'icon': 'assets/icons/buildingblackicon.png', 'text': 'Building Name'},
     {'icon': 'assets/icons/call.png', 'text': 'Phone'},
-    {'icon': 'assets/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
+    {'icon': 'assets/web/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
     {'icon': 'assets/icons/floor.png', 'text': 'Floor'},
     {'icon': 'assets/images/bed.png', 'text': 'Room'},
     {'icon': 'assets/images/location.png', 'text': 'Region'},
     {'icon': 'assets/icons/routeIcon.png', 'text': 'Route'},
-    {'icon': 'assets/icons/mage_building-b.png', 'text': 'Building No'},
-    {'icon': 'assets/icons/customer id.png', 'text': 'Customer ID'},
-    {'icon': 'assets/icons/price.png', 'text': 'Price'},
+    {'icon': 'assets/web/icons/mage_building-b.png', 'text': 'Building No'},
+    {'icon': 'assets/web/icons/customer id.png', 'text': 'Customer ID'},
+    {'icon': 'assets/web/icons/price.png', 'text': 'Price'},
   ];
 
   return headerItems

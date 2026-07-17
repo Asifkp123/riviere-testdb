@@ -177,7 +177,7 @@ class _HomePageForCustomerCareManagerState
                     // color: blue3F9D,
                     color: Color(0xFF122CB1),
                     image: DecorationImage(
-                      image: AssetImage("assets/waterImageAppBar.png"),
+                      image: AssetImage("assets/web/waterImageAppBar.png"),
                       fit: BoxFit.fill,
                     )),
                 child: Center(
@@ -245,7 +245,7 @@ class _HomePageForCustomerCareManagerState
                           );
                         },
                         child: const Buttoncontainer1(
-                            image: "assets/icons/offer.png",
+                            image: "assets/web/icons/offer.png",
                             buttonName: "Offers"),
                       ),
                     ),
@@ -279,7 +279,7 @@ class _HomePageForCustomerCareManagerState
                           );
                         },
                         child: const Buttoncontainer1(
-                            image: "assets/icons/info.png",
+                            image: "assets/web/icons/info.png",
                             buttonName: "informations"),
                       ),
                     ),
@@ -357,7 +357,7 @@ class _HomePageForCustomerCareManagerState
       //               );
       //             },
       //             child: const Buttoncontainer1(
-      //                 image: "assets/icons/offer.png", buttonName: "Offers"),
+      //                 image: "assets/web/icons/offer.png", buttonName: "Offers"),
       //           ),
       //         ),
       //         const SizedBox(width: 35),
@@ -388,7 +388,7 @@ class _HomePageForCustomerCareManagerState
       //               );
       //             },
       //             child: const Buttoncontainer1(
-      //                 image: "assets/icons/info.png",
+      //                 image: "assets/web/icons/info.png",
       //                 buttonName: "informations"),
       //           ),
       //         ),

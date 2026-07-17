@@ -202,7 +202,7 @@ class CustomerScreen extends StatelessWidget {
                             Row(
                               children: [
                                 Image.asset(
-                                  'assets/icons/personWithCircle.png',
+                                  'assets/web/icons/personWithCircle.png',
                                   width: 25,
                                 ),
                                 const SizedBox(width: 10),
@@ -240,7 +240,7 @@ class CustomerScreen extends StatelessWidget {
                                 Row(
                                   children: [
                                     Image.asset(
-                                      'assets/icons/mage_building-b.png',
+                                      'assets/web/icons/mage_building-b.png',
                                       width: 25,
                                     ),
                                     const SizedBox(width: 3),
@@ -330,7 +330,7 @@ class CustomerScreen extends StatelessWidget {
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Image.asset('assets/icons/editbutton.png',
+                                      Image.asset('assets/web/icons/editbutton.png',
                                           width: 16, height: 16, color: clFFFFFF),
                                       // Icon(Icons.edit, size: 14, color: textColor),
                                       const SizedBox(width: 4),
@@ -1491,17 +1491,17 @@ Widget buildCustomerFiltersRow(BuildContext context) {
 
 Widget buildTableHeader() {
   final headers = [
-    {'icon': 'assets/icons/personWithCircle.png', 'text': 'Customer'},
+    {'icon': 'assets/web/icons/personWithCircle.png', 'text': 'Customer'},
     {'icon': 'assets/icons/buildingblackicon.png', 'text': 'Building Name'},
     {'icon': 'assets/icons/call.png', 'text': 'Phone'},
-    {'icon': 'assets/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
+    {'icon': 'assets/web/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
     {'icon': 'assets/icons/floor.png', 'text': 'Floor'},
     {'icon': 'assets/images/bed.png', 'text': 'Room'},
     {'icon': 'assets/images/location.png', 'text': 'Region'},
     {'icon': 'assets/icons/routeIcon.png', 'text': 'Route'},
-    {'icon': 'assets/icons/mage_building-b.png', 'text': 'Building No'},
-    {'icon': 'assets/icons/customer id.png', 'text': 'Customer ID'},
-    {'icon': 'assets/icons/price.png', 'text': 'Price'},
+    {'icon': 'assets/web/icons/mage_building-b.png', 'text': 'Building No'},
+    {'icon': 'assets/web/icons/customer id.png', 'text': 'Customer ID'},
+    {'icon': 'assets/web/icons/price.png', 'text': 'Price'},
   ];
 
   return Container(
@@ -1917,7 +1917,7 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
 //                                       Row(
 //                                         children: [
 //                                           Image.asset(
-//                                               'assets/icons/personWithCircle.png',
+//                                               'assets/web/icons/personWithCircle.png',
 //                                               width: 25),
 //                                           sizedBoxWT10,
 //                                           Text(customer.customerName,
@@ -1950,7 +1950,7 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
 //                                           Row(
 //                                             children: [
 //                                               Image.asset(
-//                                                   'assets/icons/mage_building-b.png',
+//                                                   'assets/web/icons/mage_building-b.png',
 //                                                   width: 25),
 //                                               sizedBoxWT3,
 //                                               Text(customer.buildingNumber,
@@ -2169,12 +2169,12 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
 //         Row(
 //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
 //           children: [
-//             _buildDetailItem('assets/icons/emptyGallonBottleNew.png',
+//             _buildDetailItem('assets/web/icons/emptyGallonBottleNew.png',
 //                 'Weekly: ${customer.weeklyConsumption}'),
 //             _buildDetailItem(
-//                 'assets/icons/price.png', '${customer.bottlePrice} AED'),
+//                 'assets/web/icons/price.png', '${customer.bottlePrice} AED'),
 //             _buildDetailItem(
-//                 'assets/icons/customer id.png', customer.customerId),
+//                 'assets/web/icons/customer id.png', customer.customerId),
 //           ],
 //         ),
 //         if (customer.landMark.isNotEmpty)
@@ -2188,7 +2188,7 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
 //           Row(
 //             children: [
 //               _buildDetailItem(
-//                   'assets/icons/note.png', 'Note: ${customer.remark}'),
+//                   'assets/web/icons/note.png', 'Note: ${customer.remark}'),
 //             ],
 //           ),
 //       ],
@@ -2203,7 +2203,7 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
 //         'isBlue': false
 //       },
 //       {
-//         'icon': 'assets/icons/emptyGallonBottleNew.png',
+//         'icon': 'assets/web/icons/emptyGallonBottleNew.png',
 //         'text': "${customer.weeklyConsumption}",
 //         'isBlue': false
 //       },
@@ -2228,12 +2228,12 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
 //         'isBlue': false
 //       },
 //       {
-//         'icon': 'assets/icons/customer id.png',
+//         'icon': 'assets/web/icons/customer id.png',
 //         'text': "${customer.customerId}",
 //         'isBlue': false
 //       },
 //       {
-//         'icon': 'assets/icons/price.png',
+//         'icon': 'assets/web/icons/price.png',
 //         'text': '${customer.bottlePrice} AED',
 //         'isBlue': false
 //       },
@@ -2262,17 +2262,17 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
 //
 //   List<Widget> _buildHeaderItems(double width) {
 //     final List<Map<String, String>> items = [
-//       {'icon': 'assets/icons/personWithCircle.png', 'text': 'Customer'},
+//       {'icon': 'assets/web/icons/personWithCircle.png', 'text': 'Customer'},
 //       {'icon': 'assets/icons/buildingblackicon.png', 'text': 'Building Name'},
 //       {'icon': 'assets/icons/call.png', 'text': 'Phone'},
-//       {'icon': 'assets/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
+//       {'icon': 'assets/web/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
 //       {'icon': 'assets/icons/floor.png', 'text': 'Floor'},
 //       {'icon': 'assets/images/bed.png', 'text': 'Room'},
 //       {'icon': 'assets/images/location.png', 'text': 'Region'},
 //       {'icon': 'assets/icons/routeIcon.png', 'text': 'Route'},
-//       {'icon': 'assets/icons/mage_building-b.png', 'text': 'Building No'},
-//       {'icon': 'assets/icons/customer id.png', 'text': 'Customer ID'},
-//       {'icon': 'assets/icons/price.png', 'text': 'Price'},
+//       {'icon': 'assets/web/icons/mage_building-b.png', 'text': 'Building No'},
+//       {'icon': 'assets/web/icons/customer id.png', 'text': 'Customer ID'},
+//       {'icon': 'assets/web/icons/price.png', 'text': 'Price'},
 //     ];
 //
 //     return items
