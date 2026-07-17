@@ -29,11 +29,13 @@ class StatsGrid extends StatefulWidget {
   String fromWhere;
   DateTime selectedDate;
   String selectedRegionId;
+  DateTime? endDate;
   StatsGrid({
     super.key,
     required this.fromWhere,
     required this.selectedDate,
     required this.selectedRegionId,
+    this.endDate,
   });
 
   @override
@@ -248,8 +250,10 @@ class _StatsGridState extends State<StatsGrid> {
                         print('${widget.fromWhere} KMRFKLRMFERLKFMER ');
                         DateTime firstDate = DateTime(widget.selectedDate.year,
                             widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = firstDate.add(
-                            const Duration(hours: 23, minutes: 59, seconds: 59));
+                        DateTime endDate = widget.endDate != null
+                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
+                            : firstDate.add(
+                                const Duration(hours: 23, minutes: 59, seconds: 59));
 
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
@@ -275,6 +279,7 @@ class _StatsGridState extends State<StatsGrid> {
                               TotalSalesAmountForCashier(fromWhere: 'GM'),
                               context);
                         } else {
+                          print("adfjvnjwrhb ");
                           await _showLoadingAndExecute(context, () async {
                             if (widget.selectedRegionId == "All") {
                               await provider
@@ -300,8 +305,10 @@ class _StatsGridState extends State<StatsGrid> {
                       onTap: () async {
                         DateTime firstDate = DateTime(widget.selectedDate.year,
                             widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = firstDate.add(
-                            const Duration(hours: 23, minutes: 59, seconds: 59));
+                        DateTime endDate = widget.endDate != null
+                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
+                            : firstDate.add(
+                                const Duration(hours: 23, minutes: 59, seconds: 59));
 
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
@@ -348,8 +355,10 @@ class _StatsGridState extends State<StatsGrid> {
                       onTap: () async {
                         DateTime firstDate = DateTime(widget.selectedDate.year,
                             widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = firstDate.add(
-                            const Duration(hours: 23, minutes: 59, seconds: 59));
+                        DateTime endDate = widget.endDate != null
+                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
+                            : firstDate.add(
+                                const Duration(hours: 23, minutes: 59, seconds: 59));
 
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
@@ -402,8 +411,10 @@ class _StatsGridState extends State<StatsGrid> {
                       onTap: () async {
                         DateTime firstDate = DateTime(widget.selectedDate.year,
                             widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = firstDate.add(
-                            const Duration(hours: 23, minutes: 59, seconds: 59));
+                        DateTime endDate = widget.endDate != null
+                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
+                            : firstDate.add(
+                                const Duration(hours: 23, minutes: 59, seconds: 59));
 
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
@@ -455,8 +466,10 @@ class _StatsGridState extends State<StatsGrid> {
                       onTap: () async {
                         DateTime firstDate = DateTime(widget.selectedDate.year,
                             widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = firstDate.add(
-                            const Duration(hours: 23, minutes: 59, seconds: 59));
+                        DateTime endDate = widget.endDate != null
+                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
+                            : firstDate.add(
+                                const Duration(hours: 23, minutes: 59, seconds: 59));
 
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
@@ -512,8 +525,10 @@ class _StatsGridState extends State<StatsGrid> {
                       onTap: () async {
                         DateTime firstDate = DateTime(widget.selectedDate.year,
                             widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = firstDate.add(
-                            const Duration(hours: 23, minutes: 59, seconds: 59));
+                        DateTime endDate = widget.endDate != null
+                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
+                            : firstDate.add(
+                                const Duration(hours: 23, minutes: 59, seconds: 59));
 
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
@@ -564,8 +579,10 @@ class _StatsGridState extends State<StatsGrid> {
                       onTap: () async {
                         DateTime firstDate = DateTime(widget.selectedDate.year,
                             widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = firstDate.add(
-                            const Duration(hours: 23, minutes: 59, seconds: 59));
+                        DateTime endDate = widget.endDate != null
+                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
+                            : firstDate.add(
+                                const Duration(hours: 23, minutes: 59, seconds: 59));
 
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
@@ -623,8 +640,10 @@ class _StatsGridState extends State<StatsGrid> {
                         print(' FIJRIFRFRFR ');
                         DateTime firstDate = DateTime(widget.selectedDate.year,
                             widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = firstDate.add(
-                            const Duration(hours: 23, minutes: 59, seconds: 59));
+                        DateTime endDate = widget.endDate != null
+                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
+                            : firstDate.add(
+                                const Duration(hours: 23, minutes: 59, seconds: 59));
 
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
@@ -647,11 +666,12 @@ class _StatsGridState extends State<StatsGrid> {
                               await provider.fetchCouponSalesForBM(
                                   firstDate, endDate, widget.selectedRegionId);
                             }
-                            DateTime now = headProvider.selectedDate;
-                            DateTime startOfDay =
-                                DateTime(now.year, now.month, now.day, 0, 0, 0);
-                            DateTime endOfDay =
-                                DateTime(now.year, now.month, now.day, 23, 59, 59);
+                            DateTime startOfDay = headProvider.startCreditHeadDate != null
+                                ? DateTime(headProvider.startCreditHeadDate!.year, headProvider.startCreditHeadDate!.month, headProvider.startCreditHeadDate!.day, 0, 0, 0)
+                                : DateTime(headProvider.selectedDate.year, headProvider.selectedDate.month, headProvider.selectedDate.day, 0, 0, 0);
+                            DateTime endOfDay = headProvider.endCreditHeadDate != null
+                                ? DateTime(headProvider.endCreditHeadDate!.year, headProvider.endCreditHeadDate!.month, headProvider.endCreditHeadDate!.day, 23, 59, 59)
+                                : startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                             await cashierProvider
                                 .fetchCouponReportsByRouteHeadCashier(
                                     startOfDay, endOfDay, '', 'FM');
@@ -661,11 +681,12 @@ class _StatsGridState extends State<StatsGrid> {
                               CouponSaleForCashier(fromWhere: 'GM'), context);
                         } else {
                           await _showLoadingAndExecute(context, () async {
-                            DateTime now = headProvider.selectedDate;
-                            DateTime startOfDay =
-                                DateTime(now.year, now.month, now.day, 0, 0, 0);
-                            DateTime endOfDay =
-                                DateTime(now.year, now.month, now.day, 23, 59, 59);
+                            DateTime startOfDay = headProvider.startCreditHeadDate != null
+                                ? DateTime(headProvider.startCreditHeadDate!.year, headProvider.startCreditHeadDate!.month, headProvider.startCreditHeadDate!.day, 0, 0, 0)
+                                : DateTime(headProvider.selectedDate.year, headProvider.selectedDate.month, headProvider.selectedDate.day, 0, 0, 0);
+                            DateTime endOfDay = headProvider.endCreditHeadDate != null
+                                ? DateTime(headProvider.endCreditHeadDate!.year, headProvider.endCreditHeadDate!.month, headProvider.endCreditHeadDate!.day, 23, 59, 59)
+                                : startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                             if (widget.selectedRegionId == "All") {
                               await cashierProvider
                                   .fetchCouponReportsByRouteHeadCashier(
@@ -698,8 +719,10 @@ class _StatsGridState extends State<StatsGrid> {
                       onTap: () async {
                         DateTime firstDate = DateTime(widget.selectedDate.year,
                             widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = firstDate.add(
-                            const Duration(hours: 23, minutes: 59, seconds: 59));
+                        DateTime endDate = widget.endDate != null
+                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
+                            : firstDate.add(
+                                const Duration(hours: 23, minutes: 59, seconds: 59));
 
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
@@ -753,8 +776,10 @@ class _StatsGridState extends State<StatsGrid> {
                       onTap: () async {
                         DateTime firstDate = DateTime(widget.selectedDate.year,
                             widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = firstDate.add(
-                            const Duration(hours: 23, minutes: 59, seconds: 59));
+                        DateTime endDate = widget.endDate != null
+                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
+                            : firstDate.add(
+                                const Duration(hours: 23, minutes: 59, seconds: 59));
 
                         if (widget.fromWhere == "BM") {
                           print(widget.fromWhere);
@@ -806,8 +831,10 @@ class _StatsGridState extends State<StatsGrid> {
                       onTap: () async {
                         DateTime firstDate = DateTime(widget.selectedDate.year,
                             widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = firstDate.add(
-                            const Duration(hours: 23, minutes: 59, seconds: 59));
+                        DateTime endDate = widget.endDate != null
+                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
+                            : firstDate.add(
+                                const Duration(hours: 23, minutes: 59, seconds: 59));
                         final cashierProvider =
                             Provider.of<CashierProvider>(context, listen: false);
 
