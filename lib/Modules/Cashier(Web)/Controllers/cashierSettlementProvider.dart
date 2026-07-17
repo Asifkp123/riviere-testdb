@@ -444,12 +444,12 @@ class CashierSettlementProvider with ChangeNotifier {
   // ---------------------------------------------------------------------------
   // Excel export
   // ---------------------------------------------------------------------------
-  Future<void> generateExcel() async {
+  Future<void> generateExcel({required String from}) async {
     if (_settlements.isEmpty) {
       print("No settlements data to export");
       return;
     }
-    await _fetchAllSettlementsForExport();
+    await _fetchAllSettlementsForExport(from: from);
     final excel = Excel.createExcel();
     final sheet = excel['Settlements'];
 
@@ -593,12 +593,17 @@ class CashierSettlementProvider with ChangeNotifier {
     }
   }
 
-  Future<void> _fetchAllSettlementsForExport() async {
+  Future<void> _fetchAllSettlementsForExport({required String from}) async {
     print("Fetching all settlements for export...");
     try {
       Query query = _settlementReports;
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? userRegionId = prefs.getString('regionId');
+      String? userRegionId;
+      if (from == "head") {
+        userRegionId = prefs.getString('staffRegionId');
+      } else {
+        userRegionId = prefs.getString('regionId');
+      }
       print("Export - Region ID: $userRegionId");
 
       if (userRegionId != null && userRegionId.isNotEmpty) {

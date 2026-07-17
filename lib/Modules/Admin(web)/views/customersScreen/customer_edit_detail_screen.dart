@@ -29,6 +29,14 @@ class CustomerEditDetailScreen extends StatelessWidget {
         child: Consumer<AdminProvider>(
           builder: (ctx, provider, _) {
             final editData = provider.editData;
+            if (editData.containsKey("CUSTOMER_CATEGORY")) {
+              final cat = editData["CUSTOMER_CATEGORY"]?.toString() ?? "";
+              if (cat.toUpperCase() == "CORPORATE" || cat == "Co CORPORATE") {
+                editData["CUSTOMER_CATEGORY"] = "Corporate Customer";
+              } else if (cat.toUpperCase() == "RESIDENCE") {
+                editData["CUSTOMER_CATEGORY"] = "Residence Customer";
+              }
+            }
             return SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -628,37 +636,125 @@ class CustomerEditDetailScreen extends StatelessWidget {
                       /// CATEGORY
                       SizedBox(
                         width: 350,
-                        child: _buildField(
-                          label: "Category",
-                          fieldKey: "CUSTOMER_CATEGORY",
-                          provider: provider,
-                          currentValue:
-                              editData["CUSTOMER_CATEGORY"]?.toString() ?? "",
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              initialValue:
-                                  editData["CUSTOMER_CATEGORY"]?.toString(),
-                              onChanged: (val) =>
-                                  editData["CUSTOMER_CATEGORY"] = val,
-                              decoration: InputDecoration(
-                                contentPadding:
-                                    const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check,
-                                      color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("CUSTOMER_CATEGORY");
-                                  },
+                        child: Builder(
+                          builder: (context) {
+                            final categoryOptions = [
+                              "Residence Customer",
+                              "Watchman",
+                              "Corporate Customer",
+                              "Shop",
+                            ];
+                            final currentVal =
+                                editData["CUSTOMER_CATEGORY"]?.toString() ?? "";
+                            if (currentVal.isNotEmpty &&
+                                !categoryOptions.contains(currentVal)) {
+                              categoryOptions.add(currentVal);
+                            }
+                            return _buildField(
+                              label: "Category",
+                              fieldKey: "CUSTOMER_CATEGORY",
+                              provider: provider,
+                              currentValue: currentVal,
+                              editWidget: SizedBox(
+                                height: 45,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: DropdownButtonFormField<String>(
+                                        value: categoryOptions.contains(currentVal)
+                                            ? currentVal
+                                            : null,
+                                        items: categoryOptions
+                                            .map((e) => DropdownMenuItem(
+                                                value: e, child: Text(e)))
+                                            .toList(),
+                                        onChanged: (val) {
+                                          editData["CUSTOMER_CATEGORY"] = val;
+                                          if (val != "Corporate Customer") {
+                                            editData["CREDIT_CUSTOMER"] = "NO";
+                                          }
+                                          provider.refresh(context);
+                                        },
+                                        decoration: InputDecoration(
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  horizontal: 12),
+                                          border: OutlineInputBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.check,
+                                          color: Colors.green, size: 18),
+                                      onPressed: () {
+                                        provider.stopEditing("CUSTOMER_CATEGORY");
+                                      },
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ),
-                          ),
+                            );
+                          },
                         ),
                       ),
+
+                      /// CREDIT CUSTOMER (Only visible if Corporate Customer is selected)
+                      if (editData["CUSTOMER_CATEGORY"]?.toString() == "Corporate Customer")
+                        SizedBox(
+                          width: 350,
+                          child: Builder(
+                            builder: (context) {
+                              final currentVal = editData["CREDIT_CUSTOMER"]?.toString() ?? "NO";
+                              return _buildField(
+                                label: "Credit Customer",
+                                fieldKey: "CREDIT_CUSTOMER",
+                                provider: provider,
+                                currentValue: currentVal,
+                                editWidget: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Row(
+                                        children: [
+                                          Radio<String>(
+                                            value: "YES",
+                                            groupValue: currentVal,
+                                            activeColor: Colors.blue,
+                                            onChanged: (value) {
+                                              editData["CREDIT_CUSTOMER"] = value!;
+                                              provider.refresh(context);
+                                            },
+                                          ),
+                                          const Text("Yes"),
+                                          const SizedBox(width: 10),
+                                          Radio<String>(
+                                            value: "NO",
+                                            groupValue: currentVal,
+                                            activeColor: Colors.blue,
+                                            onChanged: (value) {
+                                              editData["CREDIT_CUSTOMER"] = value!;
+                                              provider.refresh(context);
+                                            },
+                                          ),
+                                          const Text("No"),
+                                        ],
+                                      ),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.check,
+                                          color: Colors.green, size: 18),
+                                      onPressed: () {
+                                        provider.stopEditing("CREDIT_CUSTOMER");
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ),
 
                       /// REGION
                       SizedBox(
@@ -1523,6 +1619,8 @@ class CustomerEditDetailScreen extends StatelessWidget {
       location: editData["LOCATION"]?.toString().trim() ?? "",
       serviceDay: serviceDays,
       buildingLocation: editData["BUILDING_LOCATION"]?.toString().trim() ?? "",
+      creditCustomer: editData["CREDIT_CUSTOMER"]?.toString().trim() ?? "NO",
+      oldCreditCustomer: customer.creditCustomer,
     );
     provider.updateCustomerLocally(
       oldCustomer: customer,
