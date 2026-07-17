@@ -26,16 +26,17 @@ import '../inventory/inventoryScreen_ForDriver.dart';
 import '../salesmanAssigned/views/salesmanAssigned_Home/salesmanAssigned_Homescreen.dart';
 import '../stockTransferScreen/StockTransferScreen_ForDriver.dart';
 
-class NavBarScreen_Driver extends StatelessWidget {
-  String userName;
-  String userId;
-  String userPhone;
-  String userRouteNumber;
-  String userRegionId;
-  String userRegion;
-  String userDesignation;
-  String userRouteId;
-  NavBarScreen_Driver({
+class NavBarScreen_Driver extends StatefulWidget {
+  final String userName;
+  final String userId;
+  final String userPhone;
+  final String userRouteNumber;
+  final String userRegionId;
+  final String userRegion;
+  final String userDesignation;
+  final String userRouteId;
+
+  const NavBarScreen_Driver({
     super.key,
     required this.userName,
     required this.userId,
@@ -48,46 +49,59 @@ class NavBarScreen_Driver extends StatelessWidget {
   });
 
   @override
+  State<NavBarScreen_Driver> createState() => _NavBarScreen_DriverState();
+}
+
+class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<DriverProvider>(context, listen: false).getStockTransferPending();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    print("userid $userId $userDesignation");
+    print("userid ${widget.userId} ${widget.userDesignation}");
 
     final List<Widget> _pages = [
       HomeScreen_Driver(
-        userName: userName,
-        userId: userId,
-        userPhone: userPhone,
-        userRoute: userRouteNumber,
-        userRegionId: userRegionId,
-        userRegion: userRegion,
-        userDesignation: userDesignation,
-        userRouteId: userRouteId,
+        userName: widget.userName,
+        userId: widget.userId,
+        userPhone: widget.userPhone,
+        userRoute: widget.userRouteNumber,
+        userRegionId: widget.userRegionId,
+        userRegion: widget.userRegion,
+        userDesignation: widget.userDesignation,
+        userRouteId: widget.userRouteId,
       ),
       stockTransferScreenForDriver(
-        addedByPhone: userPhone,
-        addedById: userId,
-        addedByName: userName,
-        userRoute: userRouteNumber,
-        userRegionId: userRegionId,
-        userRegion: userRegion,
-        userRouteId: userRouteId,
-        userDesignation: userDesignation,
+        addedByPhone: widget.userPhone,
+        addedById: widget.userId,
+        addedByName: widget.userName,
+        userRoute: widget.userRouteNumber,
+        userRegionId: widget.userRegionId,
+        userRegion: widget.userRegion,
+        userRouteId: widget.userRouteId,
+        userDesignation: widget.userDesignation,
       ),
       SalesmanAssignedHomeScreen(
-        userId: userId,
-        userPhone: userPhone,
-        userName: userName,
-        userRouteNumber: userRouteNumber,
-        userRegionId: userRegionId,
+        userId: widget.userId,
+        userPhone: widget.userPhone,
+        userName: widget.userName,
+        userRouteNumber: widget.userRouteNumber,
+        userRegionId: widget.userRegionId,
       ),
       ServiceAgreementScreenForSalesManDriver(
-        userName: userName,
-        route: userRouteNumber,
-        userPhone: userPhone,
-        userId: userId,
+        userName: widget.userName,
+        route: widget.userRouteNumber,
+        userPhone: widget.userPhone,
+        userId: widget.userId,
       ),
       InventoryReport_driver(
-        staffId: userId,
-        routeId: userRouteId,
+        staffId: widget.userId,
+        routeId: widget.userRouteId,
       ),
     ];
     final driverProvider = Provider.of<DriverProvider>(context, listen: false);
@@ -116,9 +130,9 @@ class NavBarScreen_Driver extends StatelessWidget {
               onTap: () {
                 callNext(
                   ProfileScreenForDriver(
-                    userId: userId,
-                    userName: userName,
-                    userPhone: userPhone,
+                    userId: widget.userId,
+                    userName: widget.userName,
+                    userPhone: widget.userPhone,
                   ),
                   context,
                 );
@@ -168,7 +182,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                         builder: (context, authPro, child) {
                           String nameToShow = authPro.driverFirstName.isNotEmpty
                               ? authPro.driverFirstName
-                              : userName;
+                              : widget.userName;
                           return ConstrainedBox(
                             constraints:
                                 BoxConstraints(maxWidth: context.width * 0.32),
@@ -201,12 +215,12 @@ class NavBarScreen_Driver extends StatelessWidget {
                 onTap: () {
                   callNext(
                       CustomersScreen(
-                          regionId: userRegionId,
-                          region: userRegion,
-                          userName: userName,
-                          route: userRouteNumber,
-                          userId: userId,
-                          userPhone: userPhone,
+                          regionId: widget.userRegionId,
+                          region: widget.userRegion,
+                          userName: widget.userName,
+                          route: widget.userRouteNumber,
+                          userId: widget.userId,
+                          userPhone: widget.userPhone,
                           fromWhere: 'DRIVER'),
                       context);
                 },
@@ -356,19 +370,19 @@ class NavBarScreen_Driver extends StatelessWidget {
                     switch (index) {
                       case 0:
                         value.fetchDailyClosingStatus();
-                        value.getStaffCouponsHome(userId);
+                        value.getStaffCouponsHome(widget.userId);
                         value.getExcessShortageDataForSalesReport();
                         value.checkTodayClosingData();
                         // value.checkTodayDamageData();
                         value.getDamageDataHome();
                         // value. startNotificationListener();
-                        value.fetchDriverStatus(userRouteId);
+                        value.fetchDriverStatus(widget.userRouteId);
                         value.setSelectedIndex(index);
                         break;
                       case 1:
                         value.setTabIndex(0);
                         value.getStockTransferPending();
-                        value.getDriverPendingCoupons(userId);
+                        value.getDriverPendingCoupons(widget.userId);
                         break;
                       case 2:
                         final mainPro =
@@ -380,7 +394,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                             hours: 23, seconds: 59, minutes: 59));
                         value.selectCategoryAssigned("Pending");
                         value.fetchSharedToDriverPendingBuilding(
-                            firstDate, endDate, userRouteNumber, userRegionId);
+                            firstDate, endDate, widget.userRouteNumber, widget.userRegionId);
                         value.clearSharedDataCt();
                         break;
                       case 3:
@@ -390,7 +404,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                         DateTime endDate = DateTime(
                             day.year, day.month, day.day, 23, 59, 59, 999);
                         serviceProvider.fetchServiceAgreementsForSalesMan(
-                            userId, "NEW", firstDate, endDate);
+                            widget.userId, "NEW", firstDate, endDate);
                         serviceProvider.updateSelectDateExtra(day);
                         break;
                       case 4:
