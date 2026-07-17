@@ -30,10 +30,10 @@ class HeadCashierSettlementReport extends StatelessWidget {
 
       // Show today's date by default when the screen first opens
       if (provider.tempStartSettlementDate == null && provider.tempEndSettlementDate == null) {
+        provider.setDefaultTodayDate();
         final today = DateTime.now();
         provider.setHeadDateFilter(today, today);
       }
-
       provider.fetchSettlements(isRefresh: true,from: 'head');
       provider.fetchTotalDocCount(from:'head');
     });
@@ -335,7 +335,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                       builder: (context, value10200, child) {
                         return InkWell(
                           onTap: () {
-                            value10200.generateExcel();
+                            value10200.generateExcel(from: 'head');
                           },
                           child: Container(
                             height: 40,
