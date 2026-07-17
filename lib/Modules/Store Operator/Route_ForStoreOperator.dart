@@ -992,7 +992,7 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                             ? value.filledFiveGallonList.first.productName
                             : 'loading.....',
                         packageImagePath: 'assets/icons/package-received.png',
-                        readOnly: true,
+                        // readOnly: true,
                         // bottleType: "FILLED",
                         // productId: value.fiveGallonList.first.productId,
                       ),
@@ -1006,7 +1006,7 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                             ? value.emptyFiveGallonList.first.productName
                             : 'Loading...',
                         packageImagePath: 'assets/icons/package-received.png',
-                        readOnly: true,
+                        // readOnly: true,
 
                         // bottleType: "EMPTY",
                         // productId: '',
@@ -3320,7 +3320,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                                     ? value.filledFiveGallonList.first.productName
                                     : 'loading.....',
                                 packageImagePath: 'assets/icons/package-received.png',
-                                readOnly: true,
+                                // readOnly: true,
                                 // bottleType: "FILLED",
                                 // productId:value.fiveGallonList.first.productId  ,
                               ),
@@ -3334,7 +3334,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                                     ? value.emptyFiveGallonList.first.productName
                                     : 'Loading...',
                                 packageImagePath: 'assets/icons/package-received.png',
-                                readOnly: true,
+                                // readOnly: true,
                                 // bottleType: "EMPTY",
                                 // productId: '',
                               ),
