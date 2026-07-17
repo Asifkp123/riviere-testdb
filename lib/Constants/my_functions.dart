@@ -624,6 +624,7 @@ Widget buildHorizontalCalendar({
   required Function(DateTime) onDateSelected,
   required void Function(DateTime newMonth) onMonthChanged,
   required ScrollController scrollController,
+  bool allowFutureDates = false,
 }) {
   // Generates a list of all dates in the given month
   List<DateTime> generateDateList(DateTime month) {
@@ -706,9 +707,10 @@ Widget buildHorizontalCalendar({
             bool isSelected = isSameDate(date, selectedDate);
             bool isFuture = date.isAfter(DateTime.now());
             bool isPastOrToday = !isFuture;
+            bool isSelectable = allowFutureDates ? true : isPastOrToday;
 
             return GestureDetector(
-              onTap: isPastOrToday ? () => onDateSelected(date) : null,
+              onTap: isSelectable ? () => onDateSelected(date) : null,
               child: Container(
                 width: 60,
                 margin: const EdgeInsets.symmetric(horizontal: 5),
@@ -735,7 +737,7 @@ Widget buildHorizontalCalendar({
                         fontSize: 16,
                         color: isSelected
                             ? Colors.blue.shade700
-                            : isFuture
+                            : (isFuture && !allowFutureDates)
                                 ? Colors.grey.withOpacity(0.5)
                                 : Colors.black,
                         fontWeight:
@@ -748,7 +750,7 @@ Widget buildHorizontalCalendar({
                         fontSize: 16,
                         color: isSelected
                             ? Colors.blue.shade700
-                            : isFuture
+                            : (isFuture && !allowFutureDates)
                                 ? Colors.grey.withOpacity(0.5)
                                 : Colors.black,
                       ),

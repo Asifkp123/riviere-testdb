@@ -214,6 +214,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                       selectedDate: managerPro.routeSelectedDate,
                       currentMonth: managerPro.routeCurrentMonth,
                       scrollController: scrollController,
+                      allowFutureDates: true,
                       onMonthChanged: (DateTime newMonth) {
                         managerPro.setRouteCurrentMonth(newMonth);
                         managerPro.setRouteCurrentDate(
@@ -2668,6 +2669,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
                       selectedDate: managerPro.routeSelectedDate,
                       currentMonth: managerPro.routeCurrentMonth,
                       scrollController: scrollController,
+                      allowFutureDates: true,
                       onMonthChanged: (DateTime newMonth) {
                         managerPro.setRouteCurrentMonth(newMonth);
                         managerPro.setRouteCurrentDate(

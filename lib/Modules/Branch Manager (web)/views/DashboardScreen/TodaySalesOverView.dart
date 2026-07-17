@@ -134,6 +134,7 @@ class SalesOverviewBM extends StatelessWidget {
                           selectedDate: managerPro.homeSelectedDate,
                           currentMonth: managerPro.homeCurrentMonth,
                           scrollController: calendarScrollController,
+                          allowFutureDates: true,
                           onMonthChanged: (DateTime newMonth) {
                             managerPro.setCurrentMonth(newMonth);
                             managerPro.setCurrentDate(
