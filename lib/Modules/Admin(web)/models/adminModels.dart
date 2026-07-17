@@ -1035,6 +1035,7 @@ class CustomerReportModel {
     DateTime? inactiveDate,
     DateTime? joinedDate,
     String? buildingLocation,
+    String? creditCustomer,
   }) {
     return CustomerReportModel(
       enquiryId,
@@ -1090,7 +1091,7 @@ class CustomerReportModel {
       customerPhoneNumbers ?? this.customerPhoneNumbers,
       petBottleCustomer,
       oneTimeCustomer,
-      creditCustomer,
+      creditCustomer ?? this.creditCustomer,
       foc,
       mFoc,
       inactiveDate: inactiveDate ?? this.inactiveDate,

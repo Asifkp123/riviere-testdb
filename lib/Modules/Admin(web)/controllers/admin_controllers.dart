@@ -18147,6 +18147,7 @@ List<String> locationNamesTo=[];
     editData["CUSTOMER_CODE"] = customer.customerCode;
     editData["EMAIL_ID"] = customer.email;
     editData["CUSTOMER_CATEGORY"] = customer.customerCategory;
+    editData["CREDIT_CUSTOMER"] = customer.creditCustomer.isEmpty ? "NO" : customer.creditCustomer;
     editData["DND_STATUS"] =
         customer.dndStatus.isEmpty ? "INACTIVE" : customer.dndStatus;
     editData["VACATION_STATUS"] =
@@ -18246,6 +18247,7 @@ List<String> locationNamesTo=[];
       remark: editData["REMARKS"]?.toString() ?? "",
       location: editData["LOCATION"]?.toString() ?? "",
       buildingLocation: editData["BUILDING_LOCATION"]?.toString() ?? "",
+      creditCustomer: editData["CREDIT_CUSTOMER"]?.toString() ?? "",
       inactiveDate: effectiveCustomerStatus == "INACTIVE"
           ? (oldCustomer.inactiveDate ?? DateTime.now())
           : null,
@@ -18398,6 +18400,8 @@ List<String> locationNamesTo=[];
     required List<String> serviceDay,
     required String buildingLocation,
     required DateTime? inactiveDate,
+    required String creditCustomer,
+    required String oldCreditCustomer,
   }) async {
     try {
       isUpdatingCustomer = true;
@@ -18414,6 +18418,7 @@ List<String> locationNamesTo=[];
         "CUSTOMER_CODE": customerCode,
         "EMAIL_ID": email,
         "CUSTOMER_CATEGORY": customerCategory,
+        "CREDIT_CUSTOMER": creditCustomer,
         "DND_STATUS": dndStatus,
         "VACATION_STATUS": vacationStatus,
         "ROUTE_NUMBER": route,
@@ -18455,6 +18460,11 @@ List<String> locationNamesTo=[];
         ),
         "UPDATED_AT": FieldValue.serverTimestamp(),
       };
+
+      if (creditCustomer == "YES" && oldCreditCustomer != "YES") {
+        updateMap["CREDIT_CUSTOMER_STATUS"] = "PENDING";
+        updateMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
+      }
 
       if (customerStatus == "INACTIVE") {
         updateMap["INACTIVE_DATE"] = inactiveDate ?? DateTime.now();
