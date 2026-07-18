@@ -247,7 +247,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                 //     onTap: () {
                                 //       headMainPro.downloadSaleByCashSheetPDF(
                                 //           context,
-                                //           regionId: adminRegionId);
+                                //           regionId: adminRegionId,
+                                //           selectedRoute: headMainPro.selectedSalesReportRoute);
                                 //     },
                                 //     child: Container(
                                 //       width: 44,
@@ -292,7 +293,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                     onTap: () {
                                       headMainPro.downloadSaleByCashSheetExcel(
                                           context,
-                                          regionId: adminRegionId);
+                                          regionId: adminRegionId,
+                                          selectedRoute: headMainPro.selectedSalesReportRoute);
                                     },
                                     child: Container(
                                       width: 44,
