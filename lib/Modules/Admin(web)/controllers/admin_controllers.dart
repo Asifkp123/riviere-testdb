@@ -22735,7 +22735,8 @@ List<String> locationNamesTo=[];
     int? hitsPerPageLimit,
     bool isForExcel = false,
     String? serviceDay,
-  }) async {
+  })
+  async {
     final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
 
     if (hasQueryText) {
@@ -22853,7 +22854,8 @@ List<String> locationNamesTo=[];
     required int page,
     int? hitsPerPageLimit,
     bool isForExcel = false,
-  }) async {
+  })
+  async {
     debugPrint('Search algolia');
     String? mappedStatusQuery = statusQuery;
     if (statusQuery != null) {
@@ -23615,7 +23617,8 @@ List<String> locationNamesTo=[];
     required int page,
     int? hitsPerPage,
     bool isForExcel = false,
-  }) async {
+  })
+  async {
     try {
       debugPrint("🔍 No queryText — Firestore CUSTOMERS with cursor pagination...");
 
@@ -23817,7 +23820,8 @@ List<String> locationNamesTo=[];
     String? customerBuildingNumber,
     String? customerLocation,
     required String serviceDay,
-  }) async {
+  })
+  async {
     // if (!isUsingAlgolia) return;
 
     // Allow page 0 on first load
