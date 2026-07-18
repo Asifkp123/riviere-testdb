@@ -3912,21 +3912,51 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         final data = doc.data();
 
         bool shouldAdd = true;
-        DateTime effDate;
+        DateTime? resolvedDate;
+
         if (data['EFFECTIVE_DATE'] != null) {
           if (data['EFFECTIVE_DATE'] is Timestamp) {
-            effDate = (data['EFFECTIVE_DATE'] as Timestamp).toDate();
+            resolvedDate = (data['EFFECTIVE_DATE'] as Timestamp).toDate();
           } else if (data['EFFECTIVE_DATE'] is String) {
-            effDate =
-                DateTime.tryParse(data['EFFECTIVE_DATE']) ?? DateTime.now();
-          } else {
-            effDate = DateTime.now();
+            resolvedDate = DateTime.tryParse(data['EFFECTIVE_DATE']);
           }
-        } else {
-          effDate = DateTime.now();
         }
 
-        if (effDate.isBefore(firstDate) || effDate.isAfter(endDate)) {
+        if (resolvedDate == null) {
+          if (data['CREATED_AT'] != null) {
+            var createdAt = data['CREATED_AT'];
+            if (createdAt is Timestamp) {
+              resolvedDate = createdAt.toDate();
+            } else if (createdAt is String) {
+              resolvedDate = DateTime.tryParse(createdAt);
+            }
+          }
+          if (resolvedDate == null && data['DATE'] != null) {
+            String dateStr = data['DATE'].toString();
+            List<String> dateFormats = [
+              'yyyy-MM-dd',
+              'dd-MM-yyyy',
+              'MM/dd/yyyy',
+              'dd/MM/yyyy',
+              'yyyy/MM/dd',
+              'dd-MM-yy',
+              'MM-dd-yyyy',
+            ];
+            for (String format in dateFormats) {
+              try {
+                resolvedDate = DateFormat(format).parse(dateStr);
+                break;
+              } catch (_) {}
+            }
+            resolvedDate ??= DateTime.tryParse(dateStr);
+          }
+        }
+
+        if (resolvedDate != null) {
+          if (resolvedDate.isBefore(firstDate) || resolvedDate.isAfter(endDate)) {
+            shouldAdd = false;
+          }
+        } else {
           shouldAdd = false;
         }
 

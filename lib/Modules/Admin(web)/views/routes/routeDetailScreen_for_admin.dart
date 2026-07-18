@@ -3246,7 +3246,6 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                               managerPro.routeSelectedFromDate,
                                               managerPro.routeSelectedToDate,
                                             ),
-                                            maxDate: DateTime.now(),
                                           ),
                                   ),
                                   actions: [
