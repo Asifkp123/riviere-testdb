@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -758,18 +759,61 @@ Widget _buildPageButton({
   );
 }
 
-void showVacationDialog(BuildContext context, String staffId,isEditing) {
+class DateInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    var text = newValue.text;
+    if (newValue.selection.baseOffset < oldValue.selection.baseOffset) {
+      return newValue;
+    }
+    text = text.replaceAll(RegExp(r'[^0-9]'), '');
+    if (text.length > 8) {
+      text = text.substring(0, 8);
+    }
+    final StringBuffer newText = StringBuffer();
+    for (int i = 0; i < text.length; i++) {
+      newText.write(text[i]);
+      if ((i == 1 || i == 3) && i != text.length - 1) {
+        newText.write('/');
+      }
+    }
+    return TextEditingValue(
+      text: newText.toString(),
+      selection: TextSelection.collapsed(offset: newText.length),
+    );
+  }
+}
+
+DateTime? _parseDateString(String text) {
+  try {
+    final parts = text.split('/');
+    if (parts.length == 3) {
+      final day = int.parse(parts[0]);
+      final month = int.parse(parts[1]);
+      final year = int.parse(parts[2]);
+      if (year >= 2000 && year <= 2100 && month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+        final date = DateTime(year, month, day);
+        if (date.day == day && date.month == month && date.year == year) {
+          return date;
+        }
+      }
+    }
+  } catch (_) {}
+  return null;
+}
+
+void showVacationDialog(BuildContext context, String staffId, isEditing) {
   TextEditingController fromDateController = TextEditingController();
   TextEditingController toDateController = TextEditingController();
 
-  final provider = Provider.of<AdminProvider>(context, listen: false); // Replace with your provider name
+  final provider = Provider.of<AdminProvider>(context, listen: false);
   DateTime? fromDate = provider.vacationFromDate;
   DateTime? toDate = provider.vacationToDate;
 
   // 🟦 Pre-fill controllers if editing
   if (isEditing && fromDate != null && toDate != null) {
-    fromDateController.text = DateFormat('dd-MM-yyyy').format(fromDate);
-    toDateController.text = DateFormat('dd-MM-yyyy').format(toDate);
+    fromDateController.text = DateFormat('dd/MM/yyyy').format(fromDate);
+    toDateController.text = DateFormat('dd/MM/yyyy').format(toDate);
   }
 
   showDialog(
@@ -779,89 +823,131 @@ void showVacationDialog(BuildContext context, String staffId,isEditing) {
       return AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         contentPadding: const EdgeInsets.all(16),
-
-        content: StatefulBuilder( // So we can update UI inside the dialog
+        content: StatefulBuilder(
           builder: (context, setState) {
+            int totalDays = 0;
+            if (fromDate != null && toDate != null) {
+              totalDays = toDate!.difference(fromDate!).inDays + 1;
+            }
+
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                 Text(
-                   isEditing ? "Edit Vacation" :"Mark Vacation",
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                Text(
+                  isEditing ? "Edit Vacation" : "Mark Vacation",
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
 
                 // From Date
                 TextField(
                   controller: fromDateController,
-                  readOnly: true,
+                  keyboardType: TextInputType.datetime,
+                  inputFormatters: [
+                    DateInputFormatter(),
+                  ],
                   decoration: InputDecoration(
-                    labelText: 'From Date',
-                    hintText: 'Select From Date',
-                    suffixIcon: const Icon(Icons.calendar_today),
+                    labelText: 'From Date (DD/MM/YYYY)',
+                    hintText: 'Enter From Date',
+                    suffixIcon: IconButton(
+                      icon: const Icon(Icons.calendar_today),
+                      onPressed: () async {
+                        DateTime? picked = await showDatePicker(
+                          context: context,
+                          initialDate: fromDate ?? DateTime.now(),
+                          firstDate: DateTime(2000),
+                          lastDate: DateTime(2100),
+                        );
+                        if (picked != null) {
+                          setState(() {
+                            fromDate = picked;
+                            fromDateController.text =
+                                "${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}";
+                          });
+                        }
+                      },
+                    ),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  onTap: () async {
-                    DateTime? picked = await showDatePicker(
-                      context: context,
-                      initialDate: DateTime.now(),
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime(2100),
-                    );
-                    if (picked != null) {
+                  onChanged: (val) {
+                    final parsed = _parseDateString(val);
+                    if (parsed != null) {
                       setState(() {
-                        fromDate = picked;
-                        fromDateController.text = "${picked.day.toString().padLeft(2, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.year}";
+                        fromDate = parsed;
                       });
                     }
                   },
                 ),
                 const SizedBox(height: 12),
 
-
+                // To Date
                 TextField(
                   controller: toDateController,
-                  readOnly: true,
+                  keyboardType: TextInputType.datetime,
+                  inputFormatters: [
+                    DateInputFormatter(),
+                  ],
                   decoration: InputDecoration(
-                    labelText: 'To Date',
-                    hintText: 'Select To Date',
-                    suffixIcon: const Icon(Icons.calendar_today),
+                    labelText: 'To Date (DD/MM/YYYY)',
+                    hintText: 'Enter To Date',
+                    suffixIcon: IconButton(
+                      icon: const Icon(Icons.calendar_today),
+                      onPressed: () async {
+                        if (fromDate == null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("Please select 'From Date' first"),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                          return;
+                        }
+
+                        DateTime firstSelectableToDate = fromDate!;
+                        DateTime? picked = await showDatePicker(
+                          context: context,
+                          initialDate: toDate ?? firstSelectableToDate,
+                          firstDate: firstSelectableToDate,
+                          lastDate: DateTime(2100),
+                        );
+
+                        if (picked != null) {
+                          setState(() {
+                            toDate = picked;
+                            toDateController.text =
+                                "${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}";
+                          });
+                        }
+                      },
+                    ),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  onTap: () async {
-                    if (fromDate == null) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text("Please select 'From Date' first"),
-                          backgroundColor: Colors.red,
-                        ),
-                      );
-                      return;
-                    }
-
-                    // Only allow picking a date strictly after the From Date
-                    DateTime firstSelectableToDate = fromDate!.add(const Duration(days: 1));
-
-                    DateTime? picked = await showDatePicker(
-                      context: context,
-                      initialDate: firstSelectableToDate,
-                      firstDate: firstSelectableToDate, // restrict to only dates after fromDate
-                      lastDate: DateTime(2100),
-                    );
-
-                    if (picked != null) {
+                  onChanged: (val) {
+                    final parsed = _parseDateString(val);
+                    if (parsed != null) {
                       setState(() {
-                        toDate = picked;
-                        toDateController.text =
-                        "${picked.day.toString().padLeft(2, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.year}";
+                        toDate = parsed;
                       });
                     }
                   },
                 ),
 
+                if (fromDate != null && toDate != null) ...[
+                  const SizedBox(height: 12),
+                  TextField(
+                    key: ValueKey(totalDays),
+                    controller: TextEditingController(text: "$totalDays Days"),
+                    readOnly: true,
+                    decoration: InputDecoration(
+                      labelText: 'Total Days',
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                ],
+
                 const SizedBox(height: 24),
                 Consumer<AdminProvider>(
-                  builder: (context35,provider,child) {
+                  builder: (context35, provider, child) {
                     return Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
@@ -894,8 +980,7 @@ void showVacationDialog(BuildContext context, String staffId,isEditing) {
                                   regionId: provider.selectedRegionId,
                                   staffRole: provider.selectedStaffRole,
                                   status: provider.selectedStatuss,
-                                    staffRoute:provider.selectedRouteNoForReport
-
+                                  staffRoute: provider.selectedRouteNoForReport,
                                 );
                               }
                             },
@@ -910,62 +995,73 @@ void showVacationDialog(BuildContext context, String staffId,isEditing) {
                           onPressed: isLoading
                               ? null
                               : () async {
-                            if (fromDate != null && toDate != null) {
-                              setState(() => isLoading = true);
+                                  // Re-parse controllers in case user was typing and hit submit
+                                  fromDate = _parseDateString(fromDateController.text);
+                                  toDate = _parseDateString(toDateController.text);
 
-                              provider.setVacationFromDate(fromDate!);
-                              provider.setVacationToDate(toDate!);
+                                  if (fromDate != null && toDate != null) {
+                                    if (toDate!.isBefore(fromDate!)) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text("To Date cannot be before From Date"),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                      return;
+                                    }
 
-                              bool success = await provider.markStaffVacation(
-                                staffId,
-                                context: context,
-                              );
+                                    setState(() => isLoading = true);
 
-                              setState(() => isLoading = false);
+                                    provider.setVacationFromDate(fromDate!);
+                                    provider.setVacationToDate(toDate!);
 
-                              if (success) {
-                                 provider.fetchStaffDetails(
-                                   regionId: provider.selectedRegionId,
-                                   staffRole: provider.selectedStaffRole,
-                                   status: provider.selectedStatuss,
-                                     staffRoute:provider.selectedRouteNoForReport
+                                    bool success = await provider.markStaffVacation(
+                                      staffId,
+                                      context: context,
+                                    );
 
-                                 );
-                                Navigator.pop(context);
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text("Vacation saved successfully"),
-                                    backgroundColor: Colors.green,
-                                  ),
-                                );
-                              }
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text("Please select both dates"),
-                                  backgroundColor: Colors.red,
-                                ),
-                              );
-                            }
-                          },
+                                    setState(() => isLoading = false);
+
+                                    if (success) {
+                                      provider.fetchStaffDetails(
+                                        regionId: provider.selectedRegionId,
+                                        staffRole: provider.selectedStaffRole,
+                                        status: provider.selectedStatuss,
+                                        staffRoute: provider.selectedRouteNoForReport,
+                                      );
+                                      Navigator.pop(context);
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text("Vacation saved successfully"),
+                                          backgroundColor: Colors.green,
+                                        ),
+                                      );
+                                    }
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text("Please select or enter both valid dates (DD/MM/YYYY)"),
+                                        backgroundColor: Colors.red,
+                                      ),
+                                    );
+                                  }
+                                },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF2C3F91),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                           ),
                           child: isLoading
                               ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                          )
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                )
                               : const Text("Submit", style: TextStyle(color: Colors.white)),
                         ),
                       ],
                     );
-                  }
+                  },
                 ),
-
-
               ],
             );
           },

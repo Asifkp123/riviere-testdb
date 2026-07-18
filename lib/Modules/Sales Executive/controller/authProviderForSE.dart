@@ -608,9 +608,9 @@ userAuthorizedForSE(phoneNumber, context);
                      salesExecutiveProvider.setHomeFromDate(day);
                      salesExecutiveProvider.setHomeToDate(day);
                      salesExecutiveProvider.fetchSalesExecutives();
-                     salesExecutiveProvider.fetchStockTransfer();
+                     // salesExecutiveProvider.fetchStockTransfer();
                      salesExecutiveProvider.couponPlusCoolerInDb();
-                     salesExecutiveProvider.freshCoolerIdInDb();
+                     // salesExecutiveProvider.freshCoolerIdInDb();
       if (staffId != null && staffId.isNotEmpty) {
         salesManProvider.fetchCouponsStaff(staffId);
       }
@@ -635,7 +635,7 @@ userAuthorizedForSE(phoneNumber, context);
 notifyListeners();
 
     }else{
-ScaffoldMessenger.of(context).showSnackBar(
+       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("Mobile number not found or not a Sales Executive"),
           backgroundColor: Colors.red,

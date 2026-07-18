@@ -1,6 +1,7 @@
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/corporateCustomerRequestsListScreen.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -22,7 +23,6 @@ import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/widgets/salesByCre
 import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/widgets/salesByOfflineCuponDetailScreenHC.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/widgets/salesByOnlineDetailScreenHC.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/corporateCustomerRequestsDetailScreen.dart';
-import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/corporateCustomerRequestsLIstScreen.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/corporate_customer_detail_screen.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/corporate_customers_screen.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/payment_history.dart';
@@ -247,7 +247,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                 //     onTap: () {
                                 //       headMainPro.downloadSaleByCashSheetPDF(
                                 //           context,
-                                //           regionId: adminRegionId);
+                                //           regionId: adminRegionId,
+                                //           selectedRoute: headMainPro.selectedSalesReportRoute);
                                 //     },
                                 //     child: Container(
                                 //       width: 44,
@@ -292,7 +293,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                     onTap: () {
                                       headMainPro.downloadSaleByCashSheetExcel(
                                           context,
-                                          regionId: adminRegionId);
+                                          regionId: adminRegionId,
+                                          selectedRoute: headMainPro.selectedSalesReportRoute);
                                     },
                                     child: Container(
                                       width: 44,
@@ -485,91 +487,102 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                         )
                       : SizedBox.shrink(),
                   sidebarProvider.selectedIndex == 0
-                      ? Row(
+                      ? Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                            // Consumer2<CashierProvider, HeadCashierMainProvider>(
-                            //     builder:
-                            //         (context, cashierPro, headMainPro, child) {
-                            //   return GestureDetector(
-                            //     onTap: () {
-                            //       headMainPro.downloadHeadCashierHomeDetailsPDF(
-                            //           context);
-                            //     },
-                            //     child: Container(
-                            //       width: 44,
-                            //       height: 44,
-                            //       decoration: BoxDecoration(
-                            //         color: Colors.white,
-                            //         borderRadius: BorderRadius.circular(8),
-                            //         boxShadow: [
-                            //           BoxShadow(
-                            //             color: Colors.black.withOpacity(0.2),
-                            //             offset: Offset(0, 4),
-                            //             blurRadius: 8,
-                            //             spreadRadius: 0,
-                            //           ),
-                            //         ],
-                            //       ),
-                            //       child: Center(
-                            //           child: (cashierPro.isLoading ||
-                            //                   headMainPro.isPdfLoadingHC)
-                            //               ? const Padding(
-                            //                   padding: EdgeInsets.all(8.0),
-                            //                   child: CircularProgressIndicator(
-                            //                     strokeWidth: 2,
-                            //                   ),
-                            //                 )
-                            //               : Image.asset(
-                            //                   "assets/images/vscode-icons_file-type-pdf2.png",
-                            //                   scale: 4,
-                            //                 )),
-                            //     ),
-                            //   );
-                            // }),
-                            SizedBox(
-                              width: 15,
-                            ),
-                            Consumer2<CashierProvider, HeadCashierMainProvider>(
-                                builder:
-                                    (context, cashierPro, headMainPro, child) {
-                              return GestureDetector(
-                                onTap: () {
-                                  headMainPro
-                                      .downloadHeadCashierHomeDetailsExcel(
-                                          context);
-                                },
-                                child: Container(
-                                  width: 44,
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(8),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.2),
-                                        offset: Offset(0, 4),
-                                        blurRadius: 8,
-                                        spreadRadius: 0,
-                                      ),
-                                    ],
-                                  ),
-                                  child: Center(
-                                      child: (cashierPro.isExcelLoading ||
-                                              headMainPro.isExcelLoadingHC)
-                                          ? const Padding(
-                                              padding: EdgeInsets.all(8.0),
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                              ),
-                                            )
-                                          : Image.asset(
-                                              "assets/images/vscode-icons_file-type-excel.png",
-                                              scale: 4,
-                                            )),
+                            Row(
+                              children: [
+                                // Consumer2<CashierProvider, HeadCashierMainProvider>(
+                                //     builder:
+                                //         (context, cashierPro, headMainPro, child) {
+                                //   return GestureDetector(
+                                //     onTap: () {
+                                //       headMainPro.downloadHeadCashierHomeDetailsPDF(
+                                //           context);
+                                //     },
+                                //     child: Container(
+                                //       width: 44,
+                                //       height: 44,
+                                //       decoration: BoxDecoration(
+                                //         color: Colors.white,
+                                //         borderRadius: BorderRadius.circular(8),
+                                //         boxShadow: [
+                                //           BoxShadow(
+                                //             color: Colors.black.withOpacity(0.2),
+                                //             offset: Offset(0, 4),
+                                //             blurRadius: 8,
+                                //             spreadRadius: 0,
+                                //           ),
+                                //         ],
+                                //       ),
+                                //       child: Center(
+                                //           child: (cashierPro.isLoading ||
+                                //                   headMainPro.isPdfLoadingHC)
+                                //               ? const Padding(
+                                //                   padding: EdgeInsets.all(8.0),
+                                //                   child: CircularProgressIndicator(
+                                //                     strokeWidth: 2,
+                                //                   ),
+                                //                 )
+                                //               : Image.asset(
+                                //                   "assets/images/vscode-icons_file-type-pdf2.png",
+                                //                   scale: 4,
+                                //                 )),
+                                //     ),
+                                //   );
+                                // }),
+                                SizedBox(
+                                  width: 15,
                                 ),
-                              );
-                            }),
+                                Consumer2<CashierProvider, HeadCashierMainProvider>(
+                                    builder:
+                                        (context, cashierPro, headMainPro, child) {
+                                  return GestureDetector(
+                                    onTap: () {
+                                      headMainPro
+                                          .downloadHeadCashierHomeDetailsExcel(
+                                              context);
+                                    },
+                                    child: Container(
+                                      width: 44,
+                                      height: 44,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withOpacity(0.2),
+                                            offset: Offset(0, 4),
+                                            blurRadius: 8,
+                                            spreadRadius: 0,
+                                          ),
+                                        ],
+                                      ),
+                                      child: Center(
+                                          child: (cashierPro.isExcelLoading ||
+                                                  headMainPro.isExcelLoadingHC)
+                                              ? const Padding(
+                                                  padding: EdgeInsets.all(8.0),
+                                                  child: CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                  ),
+                                                )
+                                              : Image.asset(
+                                                  "assets/images/vscode-icons_file-type-excel.png",
+                                                  scale: 4,
+                                                )),
+                                    ),
+                                  );
+                                }),
+                              ],
+                            ),
+                            SizedBox(
+                              height: 10,
+                            ),
+                            const Text('total sales')
                           ],
+
+
                         )
                       : SizedBox.shrink(),
                   sidebarProvider.selectedIndex == 0
@@ -616,358 +629,138 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                               onTap: () async {
                                  if (sidebarProvider.selectedIndex == 4) {
                                   // ── DATE RANGE picker: Calendar / Multi-select / Manual ──
-                                  final startCtrl = TextEditingController(
-                                      text: provider.filterStartDate != null
-                                          ? "${provider.filterStartDate!.day.toString().padLeft(2, '0')}/${provider.filterStartDate!.month.toString().padLeft(2, '0')}/${provider.filterStartDate!.year}"
-                                          : "");
-                                  final endCtrl = TextEditingController(
-                                      text: provider.filterEndDate != null
-                                          ? "${provider.filterEndDate!.day.toString().padLeft(2, '0')}/${provider.filterEndDate!.month.toString().padLeft(2, '0')}/${provider.filterEndDate!.year}"
-                                          : "");
-                                  PickerDateRange? pickedRange;
-                                  List<DateTime> multiDates = [];
+                                  PickerDateRange? pickedRange = provider.filterStartDate != null &&
+                                          provider.filterEndDate != null
+                                      ? PickerDateRange(provider.filterStartDate!, provider.filterEndDate!)
+                                      : null;
 
                                   await showDialog(
                                     context: context,
                                     builder: (dialogCtx) {
-                                      // mode: 'calendar' | 'multi' | 'manual'
-                                      String mode = 'calendar';
-                                      return StatefulBuilder(
-                                        builder: (ctx, setDlgState) {
-                                          String titleText = mode == 'manual'
-                                              ? "Enter Dates"
-                                              : mode == 'multi'
-                                                  ? "Select Multiple Dates"
-                                                  : "Select Date Range";
-                                          return AlertDialog(
-                                            shape: RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(20)),
-                                            title: Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text(titleText,
-                                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                                                Row(
-                                                  mainAxisSize: MainAxisSize.min,
-                                                  children: [
-                                                    // Multi-select toggle
-                                                    IconButton(
-                                                      tooltip: "Multi-select",
-                                                      icon: Icon(
-                                                        Icons.date_range,
-                                                        color: mode == 'multi' ? Colors.blue : Colors.grey,
-                                                      ),
-                                                      onPressed: () => setDlgState(() =>
-                                                          mode = mode == 'multi' ? 'calendar' : 'multi'),
-                                                    ),
-                                                    // Manual edit toggle
-                                                    IconButton(
-                                                      tooltip: mode == 'manual' ? "Calendar" : "Type date",
-                                                      icon: Icon(
-                                                        mode == 'manual' ? Icons.calendar_today : Icons.edit,
-                                                        color: mode == 'manual' ? Colors.blue : Colors.grey,
-                                                      ),
-                                                      onPressed: () => setDlgState(() =>
-                                                          mode = mode == 'manual' ? 'calendar' : 'manual'),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
-                                            ),
-                                            content: SizedBox(
-                                              width: 320,
-                                              height: 300,
-                                              child: mode == 'manual'
-                                                  ? Column(
-                                                      mainAxisSize: MainAxisSize.min,
-                                                      children: [
-                                                        const SizedBox(height: 20),
-                                                        TextField(
-                                                          controller: startCtrl,
-                                                          keyboardType: TextInputType.datetime,
-                                                          inputFormatters: [
-                                                            FilteringTextInputFormatter.digitsOnly,
-                                                            LengthLimitingTextInputFormatter(10),
-                                                            HomeScreenDateInputFormatter(),
-                                                          ],
-                                                          decoration: InputDecoration(
-                                                            labelText: "From Date (DD/MM/YYYY)",
-                                                            hintText: "DD/MM/YYYY",
-                                                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                                                          ),
-                                                        ),
-                                                        const SizedBox(height: 20),
-                                                        TextField(
-                                                          controller: endCtrl,
-                                                          keyboardType: TextInputType.datetime,
-                                                          inputFormatters: [
-                                                            FilteringTextInputFormatter.digitsOnly,
-                                                            LengthLimitingTextInputFormatter(10),
-                                                            HomeScreenDateInputFormatter(),
-                                                          ],
-                                                          decoration: InputDecoration(
-                                                            labelText: "To Date (DD/MM/YYYY)",
-                                                            hintText: "DD/MM/YYYY",
-                                                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    )
-                                                  : SfDateRangePicker(
-                                                      selectionMode: mode == 'multi'
-                                                          ? DateRangePickerSelectionMode.multiple
-                                                          : DateRangePickerSelectionMode.range,
-                                                      initialSelectedRange: mode != 'multi' &&
-                                                              provider.filterStartDate != null &&
-                                                              provider.filterEndDate != null
-                                                          ? PickerDateRange(provider.filterStartDate!, provider.filterEndDate!)
-                                                          : null,
-                                                      minDate: DateTime(2020),
-                                                      maxDate: DateTime.now(),
-                                                      onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
-                                                        setDlgState(() {
-                                                          if (mode == 'multi') {
-                                                            multiDates = List<DateTime>.from(args.value ?? []);
-                                                          } else {
-                                                            pickedRange = args.value;
-                                                          }
-                                                        });
-                                                      },
-                                                    ),
-                                            ),
-                                            actions: [
-                                              TextButton(
-                                                onPressed: () => Navigator.pop(dialogCtx),
-                                                child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
-                                              ),
-                                              ElevatedButton(
-                                                onPressed: () {
-                                                  if (mode == 'manual') {
-                                                    try {
-                                                      List<String> d1 = startCtrl.text.split('/');
-                                                      List<String> d2 = endCtrl.text.split('/');
-                                                      DateTime start = DateTime(int.parse(d1[2]), int.parse(d1[1]), int.parse(d1[0]));
-                                                      DateTime end = DateTime(int.parse(d2[2]), int.parse(d2[1]), int.parse(d2[0]));
-                                                      Navigator.pop(dialogCtx);
-                                                      provider.setDateFilter(start, end);
-                                                    } catch (e) { debugPrint("Invalid date format"); }
-                                                  } else if (mode == 'multi') {
-                                                    if (multiDates.isNotEmpty) {
-                                                      multiDates.sort();
-                                                      Navigator.pop(dialogCtx);
-                                                      provider.setDateFilter(multiDates.first, multiDates.last);
-                                                    }
-                                                  } else {
-                                                    if (pickedRange != null && pickedRange!.startDate != null) {
-                                                      Navigator.pop(dialogCtx);
-                                                      provider.setDateFilter(pickedRange!.startDate!, pickedRange!.endDate ?? pickedRange!.startDate!);
-                                                    }
-                                                  }
-                                                },
-                                                child: const Text("OK"),
-                                              ),
-                                            ],
-                                          );
-                                        },
+                                      return AlertDialog(
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(20)),
+                                        title: Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            const Text("Select Date Range",
+                                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                                          ],
+                                        ),
+                                        content: SizedBox(
+                                          width: 320,
+                                          height: 300,
+                                          child: SfDateRangePicker(
+                                            showNavigationArrow: true,
+                                            selectionMode: DateRangePickerSelectionMode.range,
+                                            initialSelectedRange: pickedRange,
+                                            minDate: DateTime(2020),
+                                            maxDate: DateTime.now(),
+                                            onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                                              pickedRange = args.value;
+                                            },
+                                          ),
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () => Navigator.pop(dialogCtx),
+                                            child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
+                                          ),
+                                          ElevatedButton(
+                                            onPressed: () {
+                                              if (pickedRange != null && pickedRange!.startDate != null) {
+                                                Navigator.pop(dialogCtx);
+                                                provider.setDateFilter(pickedRange!.startDate!, pickedRange!.endDate ?? pickedRange!.startDate!);
+                                              }
+                                            },
+                                            child: const Text("OK"),
+                                          ),
+                                        ],
                                       );
                                     },
                                   );
                                 }
                                 if (sidebarProvider.selectedIndex != 4) {
                                   // ── SINGLE DATE picker: Calendar / Multi-select / Manual ──
-                                  final dateCtrl = TextEditingController(
-                                      text: "${dateProvider.selectedDate.day.toString().padLeft(2, '0')}/${dateProvider.selectedDate.month.toString().padLeft(2, '0')}/${dateProvider.selectedDate.year}");
-                                  DateTime? pickedDate;
-                                  List<DateTime> multiDates2 = [];
+                                  List<DateTime> multiDates2 = [dateProvider.selectedDate];
 
                                   await showDialog(
                                     context: context,
                                     builder: (dialogCtx) {
-                                      // mode: 'calendar' | 'multi' | 'manual'
-                                      String mode = 'calendar';
-                                      return StatefulBuilder(
-                                        builder: (ctx, setDlgState) {
-                                          String titleText = mode == 'manual'
-                                              ? "Enter Date"
-                                              : mode == 'multi'
-                                                  ? "Select Multiple Dates"
-                                                  : "Select Date";
-                                          return AlertDialog(
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                                            title: Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text(titleText,
-                                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                                                Row(
-                                                  mainAxisSize: MainAxisSize.min,
-                                                  children: [
-                                                    // Multi-select toggle
-                                                    IconButton(
-                                                      tooltip: "Multi-select",
-                                                      icon: Icon(
-                                                        Icons.date_range,
-                                                        color: mode == 'multi' ? Colors.blue : Colors.grey,
-                                                      ),
-                                                      onPressed: () => setDlgState(() =>
-                                                          mode = mode == 'multi' ? 'calendar' : 'multi'),
-                                                    ),
-                                                    // Manual edit toggle
-                                                    IconButton(
-                                                      tooltip: mode == 'manual' ? "Calendar" : "Type date",
-                                                      icon: Icon(
-                                                        mode == 'manual' ? Icons.calendar_today : Icons.edit,
-                                                        color: mode == 'manual' ? Colors.blue : Colors.grey,
-                                                      ),
-                                                      onPressed: () => setDlgState(() =>
-                                                          mode = mode == 'manual' ? 'calendar' : 'manual'),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
-                                            ),
-                                            content: SizedBox(
-                                              width: 320,
-                                              height: mode == 'manual' ? 140 : 300,
-                                              child: mode == 'manual'
-                                                  ? Column(
-                                                      mainAxisSize: MainAxisSize.min,
-                                                      children: [
-                                                        const SizedBox(height: 20),
-                                                        TextField(
-                                                          controller: dateCtrl,
-                                                          keyboardType: TextInputType.datetime,
-                                                          inputFormatters: [
-                                                            FilteringTextInputFormatter.digitsOnly,
-                                                            LengthLimitingTextInputFormatter(10),
-                                                            HomeScreenDateInputFormatter(),
-                                                          ],
-                                                          decoration: InputDecoration(
-                                                            labelText: "Date (DD/MM/YYYY)",
-                                                            hintText: "DD/MM/YYYY",
-                                                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    )
-                                                  : SfDateRangePicker(
-                                                      selectionMode: mode == 'multi'
-                                                          ? DateRangePickerSelectionMode.multiple
-                                                          : DateRangePickerSelectionMode.single,
-                                                      initialSelectedDate:
-                                                          mode != 'multi' ? dateProvider.selectedDate : null,
-                                                      minDate: DateTime(2000),
-                                                      maxDate: DateTime.now(),
-                                                      onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
-                                                        setDlgState(() {
-                                                          if (mode == 'multi') {
-                                                            multiDates2 = List<DateTime>.from(args.value ?? []);
-                                                          } else {
-                                                            pickedDate = args.value;
-                                                          }
-                                                        });
-                                                      },
-                                                    ),
-                                            ),
-                                            actions: [
-                                              TextButton(
-                                                onPressed: () => Navigator.pop(dialogCtx),
-                                                child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
-                                              ),
-                                              ElevatedButton(
-                                                onPressed: () {
-                                                  if (mode == 'manual') {
-                                                    try {
-                                                      List<String> parts = dateCtrl.text.split('/');
-                                                      pickedDate = DateTime(int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
-                                                    } catch (e) {
-                                                      debugPrint("Invalid date format");
-                                                      return;
+                                      return AlertDialog(
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                        title: Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            const Text("Select Dates",
+                                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                                          ],
+                                        ),
+                                        content: SizedBox(
+                                          width: 320,
+                                          height: 300,
+                                          child: SfDateRangePicker(
+                                            showNavigationArrow: true,
+                                            selectionMode: DateRangePickerSelectionMode.multiple,
+                                            initialSelectedDates: multiDates2,
+                                            minDate: DateTime(2000),
+                                            maxDate: DateTime.now(),
+                                            onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                                              multiDates2 = List<DateTime>.from(args.value ?? []);
+                                            },
+                                          ),
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () => Navigator.pop(dialogCtx),
+                                            child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
+                                          ),
+                                          ElevatedButton(
+                                            onPressed: () {
+                                              if (multiDates2.isNotEmpty) {
+                                                multiDates2.sort();
+                                                final pd2 = multiDates2.first;
+                                                Navigator.pop(dialogCtx);
+                                                dateProvider.updateDate(pd2, endDate: multiDates2.last);
+                                                final firstDate2 = DateTime(pd2.year, pd2.month, pd2.day);
+                                                final endDate2 = DateTime(multiDates2.last.year, multiDates2.last.month, multiDates2.last.day, 23, 59, 59, 999);
+                                                switch (sidebarProvider.selectedIndex) {
+                                                  case 5:
+                                                    if (sidebarProvider.showCorporateRequestsScreen == true) {
+                                                      value22.fetchCorporateCustomersDateWiseRequests(firstDate2, endDate2);
+                                                    } else {
+                                                      value22.fetchInitialCorporateCustomerHead(endDate: endDate2, startDate: firstDate2);
                                                     }
-                                                  } else if (mode == 'multi' && multiDates2.isNotEmpty) {
-                                                    multiDates2.sort();
-                                                    pickedDate = multiDates2.first;
-                                                    // Use first→last as range
-                                                    final pd2 = multiDates2.first;
-                                                    Navigator.pop(dialogCtx);
-                                                    dateProvider.updateDate(pd2, endDate: multiDates2.last);
-                                                    final firstDate2 = DateTime(pd2.year, pd2.month, pd2.day);
-                                                    final endDate2 = DateTime(multiDates2.last.year, multiDates2.last.month, multiDates2.last.day, 23, 59, 59, 999);
-                                                    switch (sidebarProvider.selectedIndex) {
-                                                      case 5:
-                                                        if (sidebarProvider.showCorporateRequestsScreen == true) {
-                                                          value22.fetchCorporateCustomersDateWiseRequests(firstDate2, endDate2);
-                                                        } else {
-                                                          value22.fetchInitialCorporateCustomerHead(endDate: endDate2, startDate: firstDate2);
-                                                        }
-                                                        if (sidebarProvider.showPaymentHistoryScreen == true) {
-                                                          value22.getPaymentDetailsByDate(firstDate2, endDate2, customerId: value22.selectedCustomerId);
-                                                        }
-                                                        break;
-                                                      case 2:
-                                                        sidebarProvider.fetchRouteDateWiseRequests(firstDate2, endDate2);
-                                                        break;
-                                                      case 0:
-                                                        value22.fetchSeOrRouteSalesReportForHeadCashier(adminRegionId, firstDate2, endDate2, value.selectedSalesReportRoute);
-                                                        sidebarProvider.fetchSettlementCountForDate(firstDate2, endDate2);
-                                                        if (sidebarProvider.showSalesByCash == true) {
-                                                          value22.fetchCustomersByPaymentTypeForHeadCashier('CASH', adminRegionId, firstDate2, endDate2);
-                                                        } else if (sidebarProvider.showSalesByCard == true) {
-                                                          value22.fetchCustomersByPaymentTypeForHeadCashier('CARD', adminRegionId, firstDate2, endDate2);
-                                                        } else if (sidebarProvider.showCorporateCustomersDetailScreen == true) {
-                                                          value22.fetchCustomersByPaymentTypeForHeadCashier('CREDIT', adminRegionId, firstDate2, endDate2);
-                                                        } else if (sidebarProvider.showPenaltyDetailScreen == true) {
-                                                          value22.fetchCustomersByPaymentTypeForHeadCashier('LOST', adminRegionId, firstDate2, endDate2);
-                                                        }
-                                                        break;
-                                                      default:
-                                                        break;
+                                                    if (sidebarProvider.showPaymentHistoryScreen == true) {
+                                                      value22.getPaymentDetailsByDate(firstDate2, endDate2, customerId: value22.selectedCustomerId);
                                                     }
-                                                    return;
-                                                  }
-                                                  if (pickedDate != null) {
-                                                    Navigator.pop(dialogCtx);
-                                                    final pd = pickedDate!;
-                                                    DateTime firstDate = DateTime(pd.year, pd.month, pd.day);
-                                                    DateTime endDate = DateTime(pd.year, pd.month, pd.day, 23, 59, 59, 999);
-                                                    dateProvider.updateDate(pd);
-                                                    switch (sidebarProvider.selectedIndex) {
-                                                      case 5:
-                                                        if (sidebarProvider.showCorporateRequestsScreen == true) {
-                                                          value22.fetchCorporateCustomersDateWiseRequests(pd, pd);
-                                                        } else {
-                                                          value22.fetchInitialCorporateCustomerHead(endDate: pd, startDate: pd);
-                                                        }
-                                                        if (sidebarProvider.showPaymentHistoryScreen == true) {
-                                                          value22.getPaymentDetailsByDate(pd, pd, customerId: value22.selectedCustomerId);
-                                                        }
-                                                        break;
-                                                      case 2:
-                                                        sidebarProvider.fetchRouteDateWiseRequests(pd, pd);
-                                                        break;
-                                                      case 0:
-                                                        value22.fetchSeOrRouteSalesReportForHeadCashier(adminRegionId, firstDate, endDate, value.selectedSalesReportRoute);
-                                                        sidebarProvider.fetchSettlementCountForDate(firstDate, endDate);
-                                                        if (sidebarProvider.showSalesByCash == true) {
-                                                          value22.fetchCustomersByPaymentTypeForHeadCashier('CASH', adminRegionId, firstDate, endDate);
-                                                        } else if (sidebarProvider.showSalesByCard == true) {
-                                                          value22.fetchCustomersByPaymentTypeForHeadCashier('CARD', adminRegionId, firstDate, endDate);
-                                                        } else if (sidebarProvider.showCorporateCustomersDetailScreen == true) {
-                                                          value22.fetchCustomersByPaymentTypeForHeadCashier('CREDIT', adminRegionId, firstDate, endDate);
-                                                        } else if (sidebarProvider.showPenaltyDetailScreen == true) {
-                                                          value22.fetchCustomersByPaymentTypeForHeadCashier('LOST', adminRegionId, firstDate, endDate);
-                                                        }
-                                                        break;
-                                                      default:
-                                                        break;
+                                                    break;
+                                                  case 2:
+                                                    sidebarProvider.fetchRouteDateWiseRequests(firstDate2, endDate2);
+                                                    break;
+                                                  case 0:
+                                                    value22.fetchSeOrRouteSalesReportForHeadCashier(adminRegionId, firstDate2, endDate2, value.selectedSalesReportRoute);
+                                                    sidebarProvider.fetchSettlementCountForDate(firstDate2, endDate2);
+                                                    if (sidebarProvider.showSalesByCash == true) {
+                                                      value22.fetchCustomersByPaymentTypeForHeadCashier('CASH', adminRegionId, firstDate2, endDate2);
+                                                    } else if (sidebarProvider.showSalesByCard == true) {
+                                                      value22.fetchCustomersByPaymentTypeForHeadCashier('CARD', adminRegionId, firstDate2, endDate2);
+                                                    } else if (sidebarProvider.showCorporateCustomersDetailScreen == true) {
+                                                      value22.fetchCustomersByPaymentTypeForHeadCashier('CREDIT', adminRegionId, firstDate2, endDate2);
+                                                    } else if (sidebarProvider.showPenaltyDetailScreen == true) {
+                                                      value22.fetchCustomersByPaymentTypeForHeadCashier('LOST', adminRegionId, firstDate2, endDate2);
                                                     }
-                                                  }
-                                                },
-                                                child: const Text("OK"),
-                                              ),
-                                            ],
-                                          );
-                                        },
+                                                    break;
+                                                  default:
+                                                    break;
+                                                }
+                                              } else {
+                                                Navigator.pop(dialogCtx);
+                                              }
+                                            },
+                                            child: const Text("OK"),
+                                          ),
+                                        ],
                                       );
                                     },
                                   );
@@ -998,13 +791,15 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                     children: [
                                       Text(
                                         sidebarProvider.selectedIndex == 4
-                                            ? provider.filterStartDate != null
-                                                ? "${DateFormat('dd/MM/yyyy').format(provider.filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(provider.filterEndDate!)}"
-                                                : DateFormat('dd/MM/yyyy').format(DateTime.now())
+                                            ? provider.filterStartDate == null
+                                                ? 'Date Filter'
+                                                : provider.filterEndDate == null
+                                                    ? "${DateFormat('dd MMM yyyy').format(provider.filterStartDate!)} - End Date"
+                                                    : "${DateFormat('dd MMM yyyy').format(provider.filterStartDate!)} - ${DateFormat('dd MMM yyyy').format(provider.filterEndDate!)}"
                                             : dateProvider.selectedEndDate != null &&
                                                     dateProvider.selectedEndDate != dateProvider.selectedDate
-                                                ? "${DateFormat('dd/MM/yyyy').format(dateProvider.selectedDate)} - ${DateFormat('dd/MM/yyyy').format(dateProvider.selectedEndDate!)}"
-                                                : DateFormat('dd/MM/yyyy').format(dateProvider.selectedDate),
+                                                ? "${DateFormat('dd MMM yyyy').format(dateProvider.selectedDate)} - ${DateFormat('dd MMM yyyy').format(dateProvider.selectedEndDate!)}"
+                                                : DateFormat('dd MMM yyyy').format(dateProvider.selectedDate),
                                         style: TextStyle(fontSize: 16),
                                       ),
                                       SizedBox(width: 4),

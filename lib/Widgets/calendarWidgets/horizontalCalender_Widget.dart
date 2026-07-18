@@ -12,8 +12,14 @@ import '../../Modules/SalesManager/controllers/salesManager/salesManagerMainProv
 import '../../Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 
 class HorizontalCalendar extends StatefulWidget {
-  String staffRegionId;
-   HorizontalCalendar({super.key,required this.staffRegionId});
+  final String staffRegionId;
+  final bool allowFutureDates;
+
+  HorizontalCalendar({
+    super.key,
+    required this.staffRegionId,
+    this.allowFutureDates = true,
+  });
 
   @override
   _HorizontalCalendarState createState() => _HorizontalCalendarState();
@@ -120,11 +126,12 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
               bool isSelected = isSameDate(date, selectedDate);
               bool isFuture = date.isAfter(DateTime.now());
               bool isPastOrToday = !isFuture;
+              bool isSelectable = widget.allowFutureDates ? true : isPastOrToday;
 
               return Consumer<SalesManagerHomeScreenProvider>(
                 builder: (context2, sale, child) {
                   return GestureDetector(
-                    onTap: isPastOrToday
+                    onTap: isSelectable
                         ? () {
                       setState(() {
                         selectedDate = date;
@@ -159,7 +166,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                               fontSize: font16,
                               color: isSelected
                                   ? blue3F9D
-                                  : isFuture
+                                  : (isFuture && !widget.allowFutureDates)
                                   ? Colors.grey.withOpacity(0.5)
                                   : Colors.black,
                               fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
@@ -171,7 +178,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                               fontSize: font16,
                               color: isSelected
                                   ? blue3F9D
-                                  : isFuture
+                                  : (isFuture && !widget.allowFutureDates)
                                   ? Colors.grey.withOpacity(0.5)
                                   : Colors.black,
                             ),

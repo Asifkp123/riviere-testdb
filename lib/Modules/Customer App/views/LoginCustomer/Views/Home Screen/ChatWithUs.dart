@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:riviere/constants/my_functions.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';

@@ -304,6 +304,9 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/wid
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/statsGrids.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/tabFilterButton.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../../Constants/fontSize.dart';
 import '../../../../Branch Manager (web)/views/Accounts/DashboardScreen/widgets/amountCard.dart';
@@ -315,6 +318,9 @@ class Dashboardsection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dateProvider = Provider.of<DashboardScreenProvider>(context);
+    final value = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+
     Future<void> _showLoadingAndExecute(
         BuildContext context, Future<void> Function() action) async {
       showDialog(
@@ -337,8 +343,219 @@ class Dashboardsection extends StatelessWidget {
       }
     }
 
-    final dateProvider = Provider.of<DashboardScreenProvider>(context);
-    final value = Provider.of<FinanaceManagerMainProvider>(context);
+    Future<void> _showDatePicker() async {
+      PickerDateRange? pickedRange;
+
+
+      final startController = TextEditingController(
+          text: dateProvider.startCreditHeadDate != null
+              ? "${dateProvider.startCreditHeadDate!.day.toString().padLeft(2, '0')}/${dateProvider.startCreditHeadDate!.month.toString().padLeft(2, '0')}/${dateProvider.startCreditHeadDate!.year}"
+              : "");
+      final endController = TextEditingController(
+          text: dateProvider.endCreditHeadDate != null
+              ? "${dateProvider.endCreditHeadDate!.day.toString().padLeft(2, '0')}/${dateProvider.endCreditHeadDate!.month.toString().padLeft(2, '0')}/${dateProvider.endCreditHeadDate!.year}"
+              : "");
+
+      await showDialog(
+        barrierDismissible: false,
+        context: context,
+        builder: (dialogContext) {
+          bool isManual = false;
+          return StatefulBuilder(
+            builder: (dialogCtx, setDialogState) {
+              return AlertDialog(
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20)),
+                title: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      isManual ? "Enter Dates" : "Select Date Range",
+                      style: const TextStyle(
+                          fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
+                    IconButton(
+                      icon: Icon(
+                          isManual ? Icons.calendar_today : Icons.edit,
+                          color: Colors.blue),
+                      onPressed: () =>
+                          setDialogState(() => isManual = !isManual),
+                    ),
+                  ],
+                ),
+                content: SizedBox(
+                  width: 320,
+                  height: 300,
+                  child: isManual
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const SizedBox(height: 20),
+                            TextField(
+                              controller: startController,
+                              keyboardType: TextInputType.datetime,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(10),
+                                SettlementDateInputFormatter(),
+                              ],
+                              decoration: InputDecoration(
+                                labelText: "From Date (DD/MM/YYYY)",
+                                hintText: "DD/MM/YYYY",
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            TextField(
+                              controller: endController,
+                              keyboardType: TextInputType.datetime,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(10),
+                                SettlementDateInputFormatter(),
+                              ],
+                              decoration: InputDecoration(
+                                labelText: "To Date (DD/MM/YYYY)",
+                                hintText: "DD/MM/YYYY",
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      : SfDateRangePicker(
+                          selectionMode: DateRangePickerSelectionMode.range,
+                          initialSelectedRange: dateProvider.selectedMonthDate != null
+                              ? PickerDateRange(
+                            DateTime(dateProvider.selectedMonthDate!.year, dateProvider.selectedMonthDate!.month, 1),
+                            DateTime(dateProvider.selectedMonthDate!.year, dateProvider.selectedMonthDate!.month + 1, 0),
+                          )
+                              : (dateProvider.startCreditHeadDate != null && dateProvider.endCreditHeadDate != null
+                              ? PickerDateRange(
+                            dateProvider.startCreditHeadDate!,
+                            dateProvider.endCreditHeadDate!,
+                          )
+                              : null),
+                          minDate: dateProvider.selectedMonthDate != null?DateTime(dateProvider.selectedMonthDate!.year, dateProvider.selectedMonthDate!.month, 1):DateTime(2020),
+                          maxDate:dateProvider.selectedMonthDate != null?  DateTime(dateProvider.selectedMonthDate!.year, dateProvider.selectedMonthDate!.month + 1, 0): DateTime.now(),
+                          onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                            setDialogState(() {
+                              pickedRange = args.value;
+                            });
+                          },
+                        ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogContext),
+                    child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
+                  ),
+                  Consumer<FinanaceManagerMainProvider>(
+                      builder: (consumerCtx, value, child) {
+                      return ElevatedButton(
+                        onPressed: () async {
+                          if (isManual) {
+                            try {
+                              List<String> d1 = startController.text.split('/');
+                              List<String> d2 = endController.text.split('/');
+                              DateTime start = DateTime(
+                                  int.parse(d1[2]),
+                                  int.parse(d1[1]),
+                                  int.parse(d1[0]));
+                              DateTime end = DateTime(
+                                  int.parse(d2[2]),
+                                  int.parse(d2[1]),
+                                  int.parse(d2[0]));
+                              Navigator.pop(dialogContext);
+
+                              dateProvider.startCreditHeadDate = start;
+                              dateProvider.endCreditHeadDate = end;
+                              dateProvider.filterStartDate = start;
+                              dateProvider.filterEndDate = end;
+
+                              DateTime endOfDay = end.add(const Duration(days: 1)).subtract(const Duration(seconds: 1));
+
+                              await _showLoadingAndExecute(context, () async {
+                                if (value.selectedRegionId == null ||
+                                    value.selectedRegionId == "All") {
+                                  await value.fetchAllSalesCountAndAmounts(
+                                    start,
+                                    endOfDay,
+                                  );
+                                } else {
+                                  await value.fetchAllSalesCountAndAmountsRegionWise(
+                                    start,
+                                    endOfDay,
+                                    value.selectedRegionId!,
+                                  );
+
+                                  double selectedRegionAmount = await value.getRegionTotalAmount(
+                                    value.selectedRegionName!,
+                                    start,
+                                    endDate: end,
+                                  );
+                                  value.totalSaleAmount = selectedRegionAmount;
+                                  value.notifyListeners();
+                                }
+                              });
+                            } catch (e) {
+                              debugPrint("Invalid date format entered");
+                            }
+                          } else {
+                            if (pickedRange != null && pickedRange!.startDate != null) {
+                              final selectedStart = pickedRange!.startDate!;
+                              final selectedEnd = pickedRange!.endDate ?? selectedStart;
+
+                              Navigator.pop(dialogContext);
+
+                              dateProvider.startCreditHeadDate = selectedStart;
+                              dateProvider.endCreditHeadDate = selectedEnd;
+                              dateProvider.filterStartDate = selectedStart;
+                              dateProvider.filterEndDate = selectedEnd;
+
+                              DateTime endOfDay = selectedEnd.add(const Duration(days: 1)).subtract(const Duration(seconds: 1));
+
+                              await _showLoadingAndExecute(context, () async {
+                                if (value.selectedRegionId == null ||
+                                    value.selectedRegionId == "All") {
+                                  await value.fetchAllSalesCountAndAmounts(
+                                    selectedStart,
+                                    endOfDay,
+                                  );
+                                } else {
+                                  await value.fetchAllSalesCountAndAmountsRegionWise(
+                                    selectedStart,
+                                    endOfDay,
+                                    value.selectedRegionId!,
+                                  );
+
+                                  double selectedRegionAmount = await value.getRegionTotalAmount(
+                                    value.selectedRegionName!,
+                                    selectedStart,
+                                    endDate: selectedEnd,
+                                  );
+                                  value.totalSaleAmount = selectedRegionAmount;
+                                  value.notifyListeners();
+                                }
+                              });
+                            }
+                          }
+                        },
+                        child: const Text("OK"),
+                      );
+                    }
+                  ),
+                ],
+              );
+            },
+          );
+        },
+      );
+    }
+
     return Container(
       height: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -362,41 +579,10 @@ class Dashboardsection extends StatelessWidget {
               children: [
                 InkWell(
                   onTap: () async {
-                    DateTime? pickedDate = await showDatePicker(
-                      context: context,
-                      initialDate: dateProvider.selectedDate,
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime.now(),
-                    );
-
-                    if (pickedDate != null) {
-                      dateProvider.updateDate(pickedDate);
-
-                      final financeProvider =
-                      Provider.of<FinanaceManagerMainProvider>(context, listen: false);
-
-                      DateTime endOfDay =
-                      pickedDate.add(const Duration(days: 1)).subtract(const Duration(seconds: 1));
-
-                      await _showLoadingAndExecute(context, () async {
-                        if (financeProvider.selectedRegionId == null ||
-                            financeProvider.selectedRegionId == "All") {
-                          await financeProvider.fetchAllSalesCountAndAmounts(
-                            pickedDate,
-                            endOfDay,
-                          );
-                        } else {
-                          await financeProvider.fetchAllSalesCountAndAmountsRegionWise(
-                            pickedDate,
-                            endOfDay,
-                            financeProvider.selectedRegionId!,
-                          );
-                        }
-                      });
-                    }
+                    await _showDatePicker();
                   },
                   child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(30),
                       border: Border.all(color: Colors.grey, width: 1),
@@ -407,26 +593,70 @@ class Dashboardsection extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            dateProvider.selectedDate == DateTime.now()
+                            dateProvider.startCreditHeadDate == null
                                 ? "Today"
-                                : "${dateProvider.selectedDate.toLocal()}"
-                                .split(' ')[0],
-                            style: TextStyle(fontSize: 16),
+                                : dateProvider.endCreditHeadDate == null
+                                ? "${DateFormat('dd MMM yyyy').format(dateProvider.startCreditHeadDate!)} - End Date"
+                                : "${DateFormat('dd MMM yyyy').format(dateProvider.startCreditHeadDate!)} - ${DateFormat('dd MMM yyyy').format(dateProvider.endCreditHeadDate!)}",
+                            style: const TextStyle(fontSize: 16),
                           ),
-                          SizedBox(width: 4),
+                          const SizedBox(width: 4),
                           Container(
                             height: 20,
                             width: 2,
                             color: grey,
                           ),
-                          SizedBox(width: 4),
-                          Icon(
+                          const SizedBox(width: 4),
+                          const Icon(
                             Icons.calendar_month,
                             size: 18,
                             color: Colors.black,
                           ),
                         ],
                       ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                InkWell(
+                  onTap: () async {
+                    dateProvider.startCreditHeadDate = null;
+                    dateProvider.endCreditHeadDate = null;
+                    dateProvider.filterStartDate = null;
+                    dateProvider.filterEndDate = null;
+                    dateProvider.selectedMonthDate = null;
+                    dateProvider.updateDate(DateTime.now());
+
+                    await value.setSelectedRegion("All", "All");
+                    Provider.of<FinanceManagerProvider>(context, listen: false).resetTabToAll();
+
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+                    await _showLoadingAndExecute(context, () async {
+                      await value.fetchAllSalesCountAndAmounts(firstDate, endDate);
+                    });
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.grey),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          offset: const Offset(0, 4),
+                          blurRadius: 8,
+                          spreadRadius: -2,
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.refresh,
+                      color: Colors.black,
+                      size: 20,
                     ),
                   ),
                 ),
@@ -444,57 +674,152 @@ class Dashboardsection extends StatelessWidget {
                   );
                 }
 
-                return buildCustomTabBarWithVacationFilter(
-                  tabs: value1.regionsListForFM.isEmpty
-                      ? ['All']
-                      : ['All', ...value1.regionsListForFM.map((region) => region.regionName).toList()],
-                  onTabChanged: (String selectedRegion) async {
-                    String regionId = "All";
+                return Row(
+                  children: [
+                    Expanded(
+                      child: buildCustomTabBarWithVacationFilter(
+                        tabs: value1.regionsListForFM.isEmpty
+                            ? ['All']
+                            : ['All', ...value1.regionsListForFM.map((region) => region.regionName).toList()],
+                        onTabChanged: (String selectedRegion) async {
+                          Future.delayed(Duration.zero, () async {
+                            String regionId = "All";
 
-                    if (selectedRegion != "All") {
-                      final selectedRegionModel = value1.regionsListForFM.firstWhere(
-                            (region) => region.regionName == selectedRegion,
-                        orElse: () => RegionModelForFc("", "", false),
-                      );
-                      regionId = selectedRegionModel.regionId;
-                    }
+                            if (selectedRegion != "All") {
+                              final selectedRegionModel = value1.regionsListForFM.firstWhere(
+                                    (region) => region.regionName == selectedRegion,
+                                orElse: () => RegionModelForFc("", "", false),
+                              );
+                              regionId = selectedRegionModel.regionId;
+                            }
 
-                    value.setSelectedRegion(regionId, selectedRegion);
+                            value1.setSelectedRegion(regionId, selectedRegion);
 
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(
-                      const Duration(hours: 23, minutes: 59, seconds: 59),
-                    );
+                            DateTime start = dateProvider.startCreditHeadDate ?? DateTime.now();
+                            DateTime end = dateProvider.endCreditHeadDate ?? start;
 
-                    await _showLoadingAndExecute(context, () async {
-                      if (regionId == "All") {
-                        await value1.fetchAllSalesCountAndAmounts(
-                          firstDate,
-                          endDate,
-                        );
-                      } else {
-                        await value1.fetchAllSalesCountAndAmountsRegionWise(
-                          firstDate,
-                          endDate,
-                          regionId,
-                        );
+                            DateTime firstDate = DateTime(start.year, start.month, start.day, 0, 0, 0);
+                            DateTime endDate = DateTime(end.year, end.month, end.day, 23, 59, 59);
 
-                        double selectedRegionAmount =
-                        await value1.getRegionTotalAmount(
-                          selectedRegion,
-                          firstDate,
-                        );
+                            await _showLoadingAndExecute(context, () async {
+                              if (regionId == "All") {
+                                await value1.fetchAllSalesCountAndAmounts(
+                                  firstDate,
+                                  endDate,
+                                );
+                              } else {
+                                await value1.fetchAllSalesCountAndAmountsRegionWise(
+                                  firstDate,
+                                  endDate,
+                                  regionId,
+                                );
 
-                        value1.totalSaleAmount = selectedRegionAmount;
-                        value1.notifyListeners();
-                      }
-                    });
+                                double selectedRegionAmount =
+                                await value1.getRegionTotalAmount(
+                                  selectedRegion,
+                                  firstDate,
+                                  endDate: endDate,
+                                );
 
-                    print("Selected Region: $selectedRegion, ID: $regionId");
-                  },
-                  isVacationActive: false,
-                  onVacationToggle: () {},
+                                value1.totalSaleAmount = selectedRegionAmount;
+                                value1.safeNotifyListeners();
+                              }
+                            });
+
+                            print("Selected Region: $selectedRegion, ID: $regionId");
+                          });
+                        },
+                        isVacationActive: false,
+                        onVacationToggle: () {},
+                      ),
+                    ),
+                    if (value1.selectedRegionId != null && value1.selectedRegionId != "All") ...[
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              value1.downloadFinanceManagerHomeDetailsExcel(context);
+                            },
+                            child: Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(8),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.2),
+                                    offset: Offset(0, 4),
+                                    blurRadius: 8,
+                                    spreadRadius: 0,
+                                  ),
+                                ],
+                              ),
+                              child: Center(
+                                  child: value1.isExcelLoadingFM
+                                      ? const Padding(
+                                          padding: EdgeInsets.all(8.0),
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : Image.asset(
+                                          "assets/images/vscode-icons_file-type-excel.png",
+                                          scale: 4,
+                                        )),
+                            ),
+                          ),
+                          SizedBox(
+                            height: 10,
+                          ),
+                          const Text('total sales')
+                        ],
+                      ),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              value1.downloadFinanceManagerSaleByCashSheetExcel(context);
+                            },
+                            child: Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(8),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.2),
+                                    offset: Offset(0, 4),
+                                    blurRadius: 8,
+                                    spreadRadius: 0,
+                                  ),
+                                ],
+                              ),
+                              child: Center(
+                                  child: value1.isCashSheetExcelLoadingFM
+                                      ? const Padding(
+                                          padding: EdgeInsets.all(8.0),
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : Image.asset(
+                                          "assets/images/vscode-icons_file-type-excel.png",
+                                          scale: 4,
+                                        )),
+                            ),
+                          ),
+                          SizedBox(
+                            height: 10,
+                          ),
+                          const Text('cash sheet')
+                        ],
+                      ),
+                    ],
+                  ],
                 );
               },
             ),
@@ -519,7 +844,11 @@ class Dashboardsection extends StatelessWidget {
                           final region = provider.regionsListForFM[index];
 
                           return FutureBuilder<double>(
-                            future: provider.getRegionTotalAmount(region.regionName, value23.selectedDate),
+                            future: provider.getRegionTotalAmount(
+                              region.regionName,
+                              value23.startCreditHeadDate ?? DateTime.now(),
+                              endDate: value23.endCreditHeadDate,
+                            ),
                             builder: (context, snapshot) {
                               double amount = snapshot.data ?? 0.0;
                               return AmountCard(
@@ -542,7 +871,12 @@ class Dashboardsection extends StatelessWidget {
                 }
             ),
             const SizedBox(height: 16),
-            StatsGrid(fromWhere: 'FM',selectedDate: dateProvider.selectedDate,selectedRegionId: value.selectedRegionId ?? "All",),
+            StatsGrid(
+              fromWhere: 'FM',
+              selectedDate: dateProvider.startCreditHeadDate ?? DateTime.now(),
+              endDate: dateProvider.endCreditHeadDate,
+              selectedRegionId: value.selectedRegionId ?? "All",
+            ),
             const SizedBox(height: 16),
           ],
         ),
@@ -909,6 +1243,37 @@ class AmountCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Auto-inserts slashes for DD/MM/YYYY date input format.
+class SettlementDateInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    // Strip all slashes to get raw digits only
+    String digits = newValue.text.replaceAll('/', '');
+
+    // Limit to 8 digits (DDMMYYYY)
+    if (digits.length > 8) {
+      digits = digits.substring(0, 8);
+    }
+
+    // Build formatted string with auto slashes at positions 2 and 4
+    final buffer = StringBuffer();
+    for (int i = 0; i < digits.length; i++) {
+      if (i == 2 || i == 4) buffer.write('/');
+      buffer.write(digits[i]);
+    }
+
+    final formatted = buffer.toString();
+
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
     );
   }
 }

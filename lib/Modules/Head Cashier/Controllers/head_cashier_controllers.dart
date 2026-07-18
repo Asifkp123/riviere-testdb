@@ -409,11 +409,7 @@ class HeadCashierProvider with ChangeNotifier {
           region: data['REGION'] ?? '',
           regionId: data['REGION_ID'] ?? '',
           salesmanName: data['STAFF_NAME'] ?? '',
-          salesmanRoute: data['ROUTE_NUMBER'] is List
-              ? (data['ROUTE_NUMBER'].isNotEmpty
-                  ? data['ROUTE_NUMBER'][0].toString()
-                  : '')
-              : data['ROUTE_NUMBER']?.toString() ?? '',
+          salesmanRoute: data['STAFF_ROUTE'] ?? '',
           staffType: data['STAFF_JOB_ROLE'] ?? '',
           excessAmount: (data['EXCESS_AMOUNT'] as num?)?.toDouble() ?? 0.0,
         );

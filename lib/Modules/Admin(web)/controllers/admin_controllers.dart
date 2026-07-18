@@ -6538,7 +6538,7 @@ List<String> locationNamesTo=[];
       print('🔍 Applying status filter: $selectedStatuss');
       query = query.where(
         "STATUS",
-        isEqualTo: selectedStatuss == 'Active' ? 'ACTIVE' : 'VACATION',
+        whereIn: const ["ACTIVE", "VACATION"],
       );
     }
 
@@ -6738,9 +6738,15 @@ List<String> locationNamesTo=[];
       return StaffDetailsClass.fromMap(map);
     }).toList();
 
-    filteredStaffList = List.from(staffList);
-    addStaffDetailsList =
-        List.from(staffList); // Also populate addStaffDetailsList
+    if (selectedStatuss == 'Vacation') {
+      filteredStaffList = staffList.where((staff) => staff.vacationCustomer == 'On Vacation').toList();
+    } else if (selectedStatuss == 'Active') {
+      filteredStaffList = staffList.where((staff) => staff.vacationCustomer != 'On Vacation').toList();
+    } else {
+      filteredStaffList = List.from(staffList);
+    }
+    
+    addStaffDetailsList = List.from(filteredStaffList); // Also populate addStaffDetailsList
 
     // Debug: Print first 5 staff roles
     print('👤 Staff roles fetched:');
@@ -6797,9 +6803,16 @@ List<String> locationNamesTo=[];
           page: pageIndex,
         );
 
-        filteredStaffList = List<StaffDetailsClass>.from(results);
-        addStaffDetailsList = List<StaffDetailsClass>.from(results);
-        staffList = List<StaffDetailsClass>.from(results);
+        final rawResults = List<StaffDetailsClass>.from(results);
+        if (selectedStatuss == 'Vacation') {
+          filteredStaffList = rawResults.where((staff) => staff.vacationCustomer == 'On Vacation').toList();
+        } else if (selectedStatuss == 'Active') {
+          filteredStaffList = rawResults.where((staff) => staff.vacationCustomer != 'On Vacation').toList();
+        } else {
+          filteredStaffList = rawResults;
+        }
+        addStaffDetailsList = List<StaffDetailsClass>.from(filteredStaffList);
+        staffList = List<StaffDetailsClass>.from(filteredStaffList);
         staffCurrentPageIndex = pageIndex;
       } catch (e) {
         print("Error fetching Algolia staff page $pageIndex: $e");
@@ -14437,9 +14450,24 @@ List<String> locationNamesTo=[];
       final doc = await db.collection('STAFF_DETAILS').doc(staffId).get();
       if (doc.exists) {
         final data = doc.data() as Map<String, dynamic>;
-        vacationStatus = data['VACATION_STATUS'] ?? '';
+        // vacationStatus = data['VACATION_STATUS'] ?? '';
         vacationFromDate = (data['VACATION_FROM'] as Timestamp?)?.toDate();
         vacationToDate = (data['VACATION_TO'] as Timestamp?)?.toDate();
+        
+        if (vacationFromDate != null && vacationToDate != null) {
+          final now = DateTime.now();
+          final today = DateTime(now.year, now.month, now.day);
+          final fromDate = DateTime(vacationFromDate!.year, vacationFromDate!.month, vacationFromDate!.day);
+          final toDate = DateTime(vacationToDate!.year, vacationToDate!.month, vacationToDate!.day);
+          if ((today.isAfter(fromDate) || today.isAtSameMomentAs(fromDate)) &&
+              (today.isBefore(toDate) || today.isAtSameMomentAs(toDate))) {
+            vacationStatus = 'On Vacation';
+          } else {
+            vacationStatus = 'Available';
+          }
+        } else {
+          vacationStatus = 'Available';
+        }
         notifyListeners();
       }
     } catch (e) {
@@ -17072,8 +17100,10 @@ List<String> locationNamesTo=[];
             'TRANSFER_TO_ROUTE_NUMBER': data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
             'TRANSFER_TO_ROUTE_ID': data['TRANSFER_TO_ROUTE_ID'] ?? '',
             'ACTIVE_CUSTOMER': data['ACTIVE_CUSTOMER'] ?? 'NO',
-            'VACATION_STATUS': data['VACATION_STATUS'] ?? '',
+            // 'VACATION_STATUS': data['VACATION_STATUS'] ?? '',
             'ADDED_TIME': data['ADDED_TIME'],
+            'VACATION_FROM': data['VACATION_FROM'],
+            'VACATION_TO': data['VACATION_TO'],
             'STAFF_LATITUDE': data['STAFF_LATITUDE']?.toString() ?? '',
             'STAFF_LONGITUDE': data['STAFF_LONGITUDE']?.toString() ?? '',
             'STAFF_IMAGE_BASE64': base64String ?? '',
@@ -18234,6 +18264,7 @@ List<String> locationNamesTo=[];
     editData["CUSTOMER_CODE"] = customer.customerCode;
     editData["EMAIL_ID"] = customer.email;
     editData["CUSTOMER_CATEGORY"] = customer.customerCategory;
+    editData["CREDIT_CUSTOMER"] = customer.creditCustomer.isEmpty ? "NO" : customer.creditCustomer;
     editData["DND_STATUS"] =
         customer.dndStatus.isEmpty ? "INACTIVE" : customer.dndStatus;
     editData["VACATION_STATUS"] =
@@ -18333,6 +18364,7 @@ List<String> locationNamesTo=[];
       remark: editData["REMARKS"]?.toString() ?? "",
       location: editData["LOCATION"]?.toString() ?? "",
       buildingLocation: editData["BUILDING_LOCATION"]?.toString() ?? "",
+      creditCustomer: editData["CREDIT_CUSTOMER"]?.toString() ?? "",
       inactiveDate: effectiveCustomerStatus == "INACTIVE"
           ? (oldCustomer.inactiveDate ?? DateTime.now())
           : null,
@@ -18485,6 +18517,8 @@ List<String> locationNamesTo=[];
     required List<String> serviceDay,
     required String buildingLocation,
     required DateTime? inactiveDate,
+    required String creditCustomer,
+    required String oldCreditCustomer,
   }) async {
     try {
       isUpdatingCustomer = true;
@@ -18501,6 +18535,7 @@ List<String> locationNamesTo=[];
         "CUSTOMER_CODE": customerCode,
         "EMAIL_ID": email,
         "CUSTOMER_CATEGORY": customerCategory,
+        "CREDIT_CUSTOMER": creditCustomer,
         "DND_STATUS": dndStatus,
         "VACATION_STATUS": vacationStatus,
         "ROUTE_NUMBER": route,
@@ -18542,6 +18577,11 @@ List<String> locationNamesTo=[];
         ),
         "UPDATED_AT": FieldValue.serverTimestamp(),
       };
+
+      if (creditCustomer == "YES" && oldCreditCustomer != "YES") {
+        updateMap["CREDIT_CUSTOMER_STATUS"] = "PENDING";
+        updateMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
+      }
 
       if (customerStatus == "INACTIVE") {
         updateMap["INACTIVE_DATE"] = inactiveDate ?? DateTime.now();
@@ -18868,9 +18908,16 @@ List<String> locationNamesTo=[];
           page: 0,
         );
 
-        filteredStaffList = List<StaffDetailsClass>.from(results);
-        addStaffDetailsList = List<StaffDetailsClass>.from(results);
-        staffList = List<StaffDetailsClass>.from(results);
+        final rawResults = List<StaffDetailsClass>.from(results);
+        if (selectedStatuss == 'Vacation') {
+          filteredStaffList = rawResults.where((staff) => staff.vacationCustomer == 'On Vacation').toList();
+        } else if (selectedStatuss == 'Active') {
+          filteredStaffList = rawResults.where((staff) => staff.vacationCustomer != 'On Vacation').toList();
+        } else {
+          filteredStaffList = rawResults;
+        }
+        addStaffDetailsList = List<StaffDetailsClass>.from(filteredStaffList);
+        staffList = List<StaffDetailsClass>.from(filteredStaffList);
       }
     } catch (e, st) {
       print("Error in fetchInitialStaffReport: $e\n$st");
@@ -22865,7 +22912,8 @@ print(uri);
     int? hitsPerPageLimit,
     bool isForExcel = false,
     String? serviceDay,
-  }) async {
+  })
+  async {
     final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
 
     if (hasQueryText) {
@@ -22983,7 +23031,8 @@ print(uri);
     required int page,
     int? hitsPerPageLimit,
     bool isForExcel = false,
-  }) async {
+  })
+  async {
     debugPrint('Search algolia');
     String? mappedStatusQuery = statusQuery;
     if (statusQuery != null) {
@@ -23745,7 +23794,8 @@ print(uri);
     required int page,
     int? hitsPerPage,
     bool isForExcel = false,
-  }) async {
+  })
+  async {
     try {
       debugPrint("🔍 No queryText — Firestore CUSTOMERS with cursor pagination...");
 
@@ -23947,7 +23997,8 @@ print(uri);
     String? customerBuildingNumber,
     String? customerLocation,
     required String serviceDay,
-  }) async {
+  })
+  async {
     // if (!isUsingAlgolia) return;
 
     // Allow page 0 on first load

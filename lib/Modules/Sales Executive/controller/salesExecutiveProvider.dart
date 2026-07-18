@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'dart:convert';
 import 'dart:core';
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:collection/collection.dart';
@@ -2813,8 +2814,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     double currentPrice = regionWaterPrice;
 
     if (currentPrice <= 0) {
-      print(
-          "CHECK_PRICE: No valid baseline price found (region price is 0).");
+      print("CHECK_PRICE: No valid baseline price found (region price is 0).");
       return false;
     }
 
@@ -2885,11 +2885,14 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryId = docId;
       DocumentSnapshot<Map<String, dynamic>>? existingEnquiryDoc;
       try {
-        existingEnquiryDoc = await db.collection("ENQUIRIES").doc(enquiryId).get();
+        existingEnquiryDoc =
+            await db.collection("ENQUIRIES").doc(enquiryId).get();
       } catch (e) {
         print("Error fetching existing enquiry: $e");
       }
-      final existingEnquiryData = existingEnquiryDoc?.exists == true ? existingEnquiryDoc?.data() : null;
+      final existingEnquiryData = existingEnquiryDoc?.exists == true
+          ? existingEnquiryDoc?.data()
+          : null;
 
       print(
           "Adding enquiry - custId: $custId, docId: $docId, logId: $logId, fromWhere: $fromWhere, isFromTask: $isFromTask");
@@ -3208,20 +3211,28 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (addedType != "Continue") {
           if (loginJobRole?.trim().toLowerCase() != "salesmanager" &&
               loginJobRole?.trim().toLowerCase() != "sales manager") {
-            if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_ID"] == null || existingEnquiryData["ADDED_BY_ID"].toString().isEmpty) {
+            if (existingEnquiryData == null ||
+                existingEnquiryData["ADDED_BY_ID"] == null ||
+                existingEnquiryData["ADDED_BY_ID"].toString().isEmpty) {
               enquiryMap["ADDED_BY_ID"] = loginUserId;
             } else {
               enquiryMap["ADDED_BY_ID"] = existingEnquiryData["ADDED_BY_ID"];
             }
-            if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_NAME"] == null || existingEnquiryData["ADDED_BY_NAME"].toString().isEmpty) {
+            if (existingEnquiryData == null ||
+                existingEnquiryData["ADDED_BY_NAME"] == null ||
+                existingEnquiryData["ADDED_BY_NAME"].toString().isEmpty) {
               enquiryMap["ADDED_BY_NAME"] = loginUserName;
             } else {
-              enquiryMap["ADDED_BY_NAME"] = existingEnquiryData["ADDED_BY_NAME"];
+              enquiryMap["ADDED_BY_NAME"] =
+                  existingEnquiryData["ADDED_BY_NAME"];
             }
-            if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_PHONE"] == null || existingEnquiryData["ADDED_BY_PHONE"].toString().isEmpty) {
+            if (existingEnquiryData == null ||
+                existingEnquiryData["ADDED_BY_PHONE"] == null ||
+                existingEnquiryData["ADDED_BY_PHONE"].toString().isEmpty) {
               enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber;
             } else {
-              enquiryMap["ADDED_BY_PHONE"] = existingEnquiryData["ADDED_BY_PHONE"];
+              enquiryMap["ADDED_BY_PHONE"] =
+                  existingEnquiryData["ADDED_BY_PHONE"];
             }
           } else {
             if (existingEnquiryData != null) {
@@ -3229,45 +3240,60 @@ class SalesExecutiveProvider with ChangeNotifier {
                 enquiryMap["ADDED_BY_ID"] = existingEnquiryData["ADDED_BY_ID"];
               }
               if (existingEnquiryData["ADDED_BY_NAME"] != null) {
-                enquiryMap["ADDED_BY_NAME"] = existingEnquiryData["ADDED_BY_NAME"];
+                enquiryMap["ADDED_BY_NAME"] =
+                    existingEnquiryData["ADDED_BY_NAME"];
               }
               if (existingEnquiryData["ADDED_BY_PHONE"] != null) {
-                enquiryMap["ADDED_BY_PHONE"] = existingEnquiryData["ADDED_BY_PHONE"];
+                enquiryMap["ADDED_BY_PHONE"] =
+                    existingEnquiryData["ADDED_BY_PHONE"];
               }
             }
           }
-          if (existingEnquiryData == null || existingEnquiryData["ADDED_ADMIN_TYPE"] == null || existingEnquiryData["ADDED_ADMIN_TYPE"].toString().isEmpty) {
+          if (existingEnquiryData == null ||
+              existingEnquiryData["ADDED_ADMIN_TYPE"] == null ||
+              existingEnquiryData["ADDED_ADMIN_TYPE"].toString().isEmpty) {
             enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole.toLowerCase();
           } else {
-            enquiryMap["ADDED_ADMIN_TYPE"] = existingEnquiryData["ADDED_ADMIN_TYPE"];
+            enquiryMap["ADDED_ADMIN_TYPE"] =
+                existingEnquiryData["ADDED_ADMIN_TYPE"];
           }
-          if (existingEnquiryData == null || existingEnquiryData["ADDED_DATE"] == null) {
+          if (existingEnquiryData == null ||
+              existingEnquiryData["ADDED_DATE"] == null) {
             enquiryMap["ADDED_DATE"] = now;
           } else {
             enquiryMap["ADDED_DATE"] = existingEnquiryData["ADDED_DATE"];
           }
         } else if (isFromTask && fromWhere != "NEW_CONNECTION") {
-          if (existingEnquiryData == null || existingEnquiryData["ADDED_DATE"] == null) {
+          if (existingEnquiryData == null ||
+              existingEnquiryData["ADDED_DATE"] == null) {
             enquiryMap["ADDED_DATE"] = now;
           } else {
             enquiryMap["ADDED_DATE"] = existingEnquiryData["ADDED_DATE"];
           }
           if (loginJobRole?.trim().toLowerCase() != "salesmanager" &&
               loginJobRole?.trim().toLowerCase() != "sales manager") {
-            if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_ID"] == null || existingEnquiryData["ADDED_BY_ID"].toString().isEmpty) {
+            if (existingEnquiryData == null ||
+                existingEnquiryData["ADDED_BY_ID"] == null ||
+                existingEnquiryData["ADDED_BY_ID"].toString().isEmpty) {
               enquiryMap["ADDED_BY_ID"] = loginUserId;
             } else {
               enquiryMap["ADDED_BY_ID"] = existingEnquiryData["ADDED_BY_ID"];
             }
-            if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_NAME"] == null || existingEnquiryData["ADDED_BY_NAME"].toString().isEmpty) {
+            if (existingEnquiryData == null ||
+                existingEnquiryData["ADDED_BY_NAME"] == null ||
+                existingEnquiryData["ADDED_BY_NAME"].toString().isEmpty) {
               enquiryMap["ADDED_BY_NAME"] = loginUserName;
             } else {
-              enquiryMap["ADDED_BY_NAME"] = existingEnquiryData["ADDED_BY_NAME"];
+              enquiryMap["ADDED_BY_NAME"] =
+                  existingEnquiryData["ADDED_BY_NAME"];
             }
-            if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_PHONE"] == null || existingEnquiryData["ADDED_BY_PHONE"].toString().isEmpty) {
+            if (existingEnquiryData == null ||
+                existingEnquiryData["ADDED_BY_PHONE"] == null ||
+                existingEnquiryData["ADDED_BY_PHONE"].toString().isEmpty) {
               enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber;
             } else {
-              enquiryMap["ADDED_BY_PHONE"] = existingEnquiryData["ADDED_BY_PHONE"];
+              enquiryMap["ADDED_BY_PHONE"] =
+                  existingEnquiryData["ADDED_BY_PHONE"];
             }
           } else {
             if (existingEnquiryData != null) {
@@ -3275,17 +3301,22 @@ class SalesExecutiveProvider with ChangeNotifier {
                 enquiryMap["ADDED_BY_ID"] = existingEnquiryData["ADDED_BY_ID"];
               }
               if (existingEnquiryData["ADDED_BY_NAME"] != null) {
-                enquiryMap["ADDED_BY_NAME"] = existingEnquiryData["ADDED_BY_NAME"];
+                enquiryMap["ADDED_BY_NAME"] =
+                    existingEnquiryData["ADDED_BY_NAME"];
               }
               if (existingEnquiryData["ADDED_BY_PHONE"] != null) {
-                enquiryMap["ADDED_BY_PHONE"] = existingEnquiryData["ADDED_BY_PHONE"];
+                enquiryMap["ADDED_BY_PHONE"] =
+                    existingEnquiryData["ADDED_BY_PHONE"];
               }
             }
           }
-          if (existingEnquiryData == null || existingEnquiryData["ADDED_ADMIN_TYPE"] == null || existingEnquiryData["ADDED_ADMIN_TYPE"].toString().isEmpty) {
+          if (existingEnquiryData == null ||
+              existingEnquiryData["ADDED_ADMIN_TYPE"] == null ||
+              existingEnquiryData["ADDED_ADMIN_TYPE"].toString().isEmpty) {
             enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole.toLowerCase();
           } else {
-            enquiryMap["ADDED_ADMIN_TYPE"] = existingEnquiryData["ADDED_ADMIN_TYPE"];
+            enquiryMap["ADDED_ADMIN_TYPE"] =
+                existingEnquiryData["ADDED_ADMIN_TYPE"];
           }
         }
 
@@ -3832,15 +3863,19 @@ class SalesExecutiveProvider with ChangeNotifier {
       print("🔍 [DEBUG] loginJobRole: $loginJobRole");
 
       final userData = await getUserData();
-      final String cleanRole = (userData["job_role"] ?? "").trim().toUpperCase();
-      final bool isSalesManager = cleanRole == "SALES MANAGER" || cleanRole == "SALES_MANAGER";
+      final String cleanRole =
+          (userData["job_role"] ?? "").trim().toUpperCase();
+      final bool isSalesManager =
+          cleanRole == "SALES MANAGER" || cleanRole == "SALES_MANAGER";
 
       if (!isSalesManager) {
         if (isFromTask == true && addedType != "Save") {
-          print("🔍 [DEBUG] Triggering addOtherCallCompletedStatus for docId: $docId");
+          print(
+              "🔍 [DEBUG] Triggering addOtherCallCompletedStatus for docId: $docId");
           addOtherCallCompletedStatus(docId);
           try {
-            final salesManProvider = Provider.of<SalesManProvider>(context, listen: false);
+            final salesManProvider =
+                Provider.of<SalesManProvider>(context, listen: false);
             salesManProvider.removeTaskFromList(docId);
           } catch (e) {
             print("Error removing task from SalesManProvider list: $e");
@@ -3848,13 +3883,15 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
         if (fromWhere == "EDIT" &&
             (callType.trim().toUpperCase() == "EXISTING CUSTOMER" ||
-             callType.trim().toUpperCase() == "NEW CUSTOMER") &&
+                callType.trim().toUpperCase() == "NEW CUSTOMER") &&
             logId.isNotEmpty &&
             logId != "ENQUIRY") {
-          print("🔍 [DEBUG] Triggering addOtherCallCompletedStatus for logId: $logId");
+          print(
+              "🔍 [DEBUG] Triggering addOtherCallCompletedStatus for logId: $logId");
           await addOtherCallCompletedStatus(logId);
           try {
-            final salesManProvider = Provider.of<SalesManProvider>(context, listen: false);
+            final salesManProvider =
+                Provider.of<SalesManProvider>(context, listen: false);
             salesManProvider.removeTaskFromList(logId);
           } catch (e) {
             print("Error removing task from SalesManProvider list: $e");
@@ -4175,7 +4212,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     return keywords;
   }
 
-   addEnquiryForExistingCustomer(
+  addEnquiryForExistingCustomer(
       BuildContext context,
       String route,
       String region,
@@ -4473,20 +4510,24 @@ class SalesExecutiveProvider with ChangeNotifier {
     print("  - docId: $docId");
 
     final String cleanRole = (userData["job_role"] ?? "").trim().toUpperCase();
-    final bool isSalesManager = cleanRole == "SALES MANAGER" || cleanRole == "SALES_MANAGER";
+    final bool isSalesManager =
+        cleanRole == "SALES MANAGER" || cleanRole == "SALES_MANAGER";
 
     if (isFromTask == true && !isSalesManager) {
       final taskCompletedId = logId.isNotEmpty ? logId : docId;
-      print("🔍 [DEBUG] Conditions met! Calling addOtherCallCompletedStatus with: $taskCompletedId");
+      print(
+          "🔍 [DEBUG] Conditions met! Calling addOtherCallCompletedStatus with: $taskCompletedId");
       addOtherCallCompletedStatus(taskCompletedId);
       try {
-        final salesManProvider = Provider.of<SalesManProvider>(context, listen: false);
+        final salesManProvider =
+            Provider.of<SalesManProvider>(context, listen: false);
         salesManProvider.removeTaskFromList(taskCompletedId);
       } catch (e) {
         print("Error removing task from SalesManProvider list: $e");
       }
     } else {
-      print("🔍 [DEBUG] Conditions NOT met or user is Sales Manager. Skipping task completion.");
+      print(
+          "🔍 [DEBUG] Conditions NOT met or user is Sales Manager. Skipping task completion.");
     }
 
     if (addedType == "Save") {
@@ -6531,7 +6572,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       });
     }
     if (taskId.isNotEmpty) {
-      print("🔍 [DEBUG] enquiryToBillsFromContinue: completing taskId: '$taskId'");
+      print(
+          "🔍 [DEBUG] enquiryToBillsFromContinue: completing taskId: '$taskId'");
       addOtherCallCompletedStatus(taskId);
       salesManProvider.removeTaskFromList(taskId);
     } else {
@@ -6561,7 +6603,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<void> addOtherCallCompletedStatus(String taskId) async {
-    print("🔍 [DEBUG] Entering addOtherCallCompletedStatus for taskId: $taskId");
+    print(
+        "🔍 [DEBUG] Entering addOtherCallCompletedStatus for taskId: $taskId");
     try {
       final prefs = await SharedPreferences.getInstance();
       final String? userId = prefs.getString('userId');
@@ -6569,7 +6612,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       final String? phoneNumber = prefs.getString('phoneNumber');
 
       print("🔍 [DEBUG] Fetching doc from CUSTOMER_LOGS for taskId: $taskId");
-      final docSnapshot = await db.collection("CUSTOMER_LOGS").doc(taskId).get();
+      final docSnapshot =
+          await db.collection("CUSTOMER_LOGS").doc(taskId).get();
       final existingData = docSnapshot.exists ? docSnapshot.data() : null;
       print("🔍 [DEBUG] CUSTOMER_LOGS doc exists: ${docSnapshot.exists}");
 
@@ -6588,28 +6632,37 @@ class SalesExecutiveProvider with ChangeNotifier {
         "CALL_TYPE_STATUS": "COMPLETED",
       };
 
-      if (existingData == null || existingData["TASK_COMPLETED_BY"] == null || existingData["TASK_COMPLETED_BY"].toString().isEmpty) {
+      if (existingData == null ||
+          existingData["TASK_COMPLETED_BY"] == null ||
+          existingData["TASK_COMPLETED_BY"].toString().isEmpty) {
         taskMap["TASK_COMPLETED_BY"] = userName ?? "";
       } else {
         taskMap["TASK_COMPLETED_BY"] = existingData["TASK_COMPLETED_BY"];
       }
 
-      if (existingData == null || existingData["TASK_COMPLETED_BY_ID"] == null || existingData["TASK_COMPLETED_BY_ID"].toString().isEmpty) {
+      if (existingData == null ||
+          existingData["TASK_COMPLETED_BY_ID"] == null ||
+          existingData["TASK_COMPLETED_BY_ID"].toString().isEmpty) {
         taskMap["TASK_COMPLETED_BY_ID"] = userId ?? "";
       } else {
         taskMap["TASK_COMPLETED_BY_ID"] = existingData["TASK_COMPLETED_BY_ID"];
       }
 
-      if (existingData == null || existingData["TASK_COMPLETED_BY_PHONE"] == null || existingData["TASK_COMPLETED_BY_PHONE"].toString().isEmpty) {
+      if (existingData == null ||
+          existingData["TASK_COMPLETED_BY_PHONE"] == null ||
+          existingData["TASK_COMPLETED_BY_PHONE"].toString().isEmpty) {
         taskMap["TASK_COMPLETED_BY_PHONE"] = phoneNumber ?? "";
       } else {
-        taskMap["TASK_COMPLETED_BY_PHONE"] = existingData["TASK_COMPLETED_BY_PHONE"];
+        taskMap["TASK_COMPLETED_BY_PHONE"] =
+            existingData["TASK_COMPLETED_BY_PHONE"];
       }
 
-      if (existingData == null || existingData["TASK_COMPLETED_BY_DATE"] == null) {
+      if (existingData == null ||
+          existingData["TASK_COMPLETED_BY_DATE"] == null) {
         taskMap["TASK_COMPLETED_BY_DATE"] = DateTime.now();
       } else {
-        taskMap["TASK_COMPLETED_BY_DATE"] = existingData["TASK_COMPLETED_BY_DATE"];
+        taskMap["TASK_COMPLETED_BY_DATE"] =
+            existingData["TASK_COMPLETED_BY_DATE"];
       }
 
       if (existingData == null || existingData["COMPLETED_DATE"] == null) {
@@ -6618,25 +6671,32 @@ class SalesExecutiveProvider with ChangeNotifier {
         taskMap["COMPLETED_DATE"] = existingData["COMPLETED_DATE"];
       }
 
-      if (existingData == null || existingData["COMPLETED_DATE_MILLI"] == null) {
+      if (existingData == null ||
+          existingData["COMPLETED_DATE_MILLI"] == null) {
         taskMap["COMPLETED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
       } else {
         taskMap["COMPLETED_DATE_MILLI"] = existingData["COMPLETED_DATE_MILLI"];
       }
 
-      if (existingData == null || existingData["COMPLETED_BY_ID"] == null || existingData["COMPLETED_BY_ID"].toString().isEmpty) {
+      if (existingData == null ||
+          existingData["COMPLETED_BY_ID"] == null ||
+          existingData["COMPLETED_BY_ID"].toString().isEmpty) {
         taskMap["COMPLETED_BY_ID"] = userId ?? "";
       } else {
         taskMap["COMPLETED_BY_ID"] = existingData["COMPLETED_BY_ID"];
       }
 
-      if (existingData == null || existingData["COMPLETED_BY_NAME"] == null || existingData["COMPLETED_BY_NAME"].toString().isEmpty) {
+      if (existingData == null ||
+          existingData["COMPLETED_BY_NAME"] == null ||
+          existingData["COMPLETED_BY_NAME"].toString().isEmpty) {
         taskMap["COMPLETED_BY_NAME"] = userName ?? "";
       } else {
         taskMap["COMPLETED_BY_NAME"] = existingData["COMPLETED_BY_NAME"];
       }
 
-      if (existingData == null || existingData["COMPLETED_BY_PHONE"] == null || existingData["COMPLETED_BY_PHONE"].toString().isEmpty) {
+      if (existingData == null ||
+          existingData["COMPLETED_BY_PHONE"] == null ||
+          existingData["COMPLETED_BY_PHONE"].toString().isEmpty) {
         taskMap["COMPLETED_BY_PHONE"] = phoneNumber ?? "";
       } else {
         taskMap["COMPLETED_BY_PHONE"] = existingData["COMPLETED_BY_PHONE"];
@@ -6649,7 +6709,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           .set(taskMap, SetOptions(merge: true));
       print("🔍 [DEBUG] Wrote to CUSTOMER_LOGS successfully.");
 
-      final queryCc = await db.collection("CUSTOMER_CARE_LOGS").doc(taskId).get();
+      final queryCc =
+          await db.collection("CUSTOMER_CARE_LOGS").doc(taskId).get();
       print("🔍 [DEBUG] CUSTOMER_CARE_LOGS doc exists: ${queryCc.exists}");
       if (queryCc.exists) {
         await db
@@ -6661,7 +6722,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       final queryCcpt =
           await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(taskId).get();
-      print("🔍 [DEBUG] CUSTOMER_CARE_PENDING_TASKS doc exists: ${queryCcpt.exists}");
+      print(
+          "🔍 [DEBUG] CUSTOMER_CARE_PENDING_TASKS doc exists: ${queryCcpt.exists}");
       if (queryCcpt.exists) {
         await db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
@@ -22148,7 +22210,22 @@ class SalesExecutiveProvider with ChangeNotifier {
       cancelledDeliveriesCount = 0;
       notifyListeners();
 
-      final now = DateTime.now();
+      print("DEBUG: fetchDeliveriesCount start. status=$status, regionId=$regionId, routeNumber=$routeNumber");
+      DateTime now = DateTime.now();
+      final context = navigatorKey.currentContext;
+      if (context != null) {
+        try {
+          final salesManPro = Provider.of<SalesManProvider>(context, listen: false);
+          print("DEBUG: fetchDeliveriesCount salesManPro found. selectedTaskDate=${salesManPro.selectedTaskDate}");
+          if (salesManPro.selectedTaskDate != null) {
+            now = salesManPro.selectedTaskDate!;
+          }
+        } catch (e) {
+          print("DEBUG: fetchDeliveriesCount error fetching SalesManProvider: $e");
+        }
+      } else {
+        print("DEBUG: fetchDeliveriesCount context is null!");
+      }
       final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0, 0);
       final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
@@ -22166,9 +22243,18 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       final cancelQueryCount = await query.aggregate(count()).get();
       cancelledDeliveriesCount = cancelQueryCount.count ?? 0;
-      // print("cancelledDeliveriesCount $cancelledDeliveriesCount");
+      print("DEBUG: fetchDeliveriesCount SUCCESS. startOfDay=$startOfDay, endOfDay=$endOfDay, count=$cancelledDeliveriesCount");
+      try {
+        final file = File("C:/Users/Lenovo/.gemini/antigravity-ide/brain/e55f899e-5254-489e-be70-63b20eb30c78/debug_log.txt");
+        await file.writeAsString("SUCCESS fetchDeliveriesCount: status=$status, regionId=$regionId, routeNumber=$routeNumber, startOfDay=$startOfDay, endOfDay=$endOfDay, count=$cancelledDeliveriesCount\n", mode: FileMode.append);
+      } catch (_) {}
     } catch (e) {
+      print("DEBUG: fetchDeliveriesCount ERROR: $e");
       debugPrint("Error in fetchDeliveriesCount: $e");
+      try {
+        final file = File("C:/Users/Lenovo/.gemini/antigravity-ide/brain/e55f899e-5254-489e-be70-63b20eb30c78/debug_log.txt");
+        await file.writeAsString("ERROR fetchDeliveriesCount: status=$status, error=$e\n", mode: FileMode.append);
+      } catch (_) {}
     } finally {
       notifyListeners();
     }
@@ -22268,6 +22354,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   Future<void> fetchCancelledDeliveries(
       String regionId, List<String> routeNumber, String status) async {
+    print("DEBUG: fetchCancelledDeliveries start. status=$status, regionId=$regionId, routeNumber=$routeNumber, cancelledFromDate=$cancelledFromDate, cancelledToDate=$cancelledToDate");
     currentCancelledDeliveryStatus = status;
     cancelledDeliveriesList.clear();
     notifyListeners();
@@ -22287,6 +22374,10 @@ class SalesExecutiveProvider with ChangeNotifier {
           selectedRouteForCancelledFilter != 'All') {
         query = query.where("ROUTE_NUMBER",
             isEqualTo: selectedRouteForCancelledFilter);
+      } else {
+        if (routeNumber.isNotEmpty) {
+          query = query.where("ROUTE_NUMBER", whereIn: routeNumber);
+        }
       }
 
       if (selectedSalesmanForCancelledFilter != null &&
@@ -22297,6 +22388,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
 
       final cancelQuery = await query.get();
+      print("DEBUG: fetchCancelledDeliveries query finished. docs length=${cancelQuery.docs.length}");
 
       if (cancelQuery.docs.isNotEmpty) {
         cancelledDeliveriesList.clear();
@@ -22311,13 +22403,28 @@ class SalesExecutiveProvider with ChangeNotifier {
           }
         }
         print("cancelledDeliveriesList ${cancelledDeliveriesList.length}");
+        print("DEBUG: fetchCancelledDeliveries SUCCESS. list length=${cancelledDeliveriesList.length}");
+        try {
+          final file = File("C:/Users/Lenovo/.gemini/antigravity-ide/brain/e55f899e-5254-489e-be70-63b20eb30c78/debug_log.txt");
+          await file.writeAsString("SUCCESS fetchCancelledDeliveries: status=$status, regionId=$regionId, routeNumber=$routeNumber, cancelledFromDate=$cancelledFromDate, cancelledToDate=$cancelledToDate, listLength=${cancelledDeliveriesList.length}\n", mode: FileMode.append);
+        } catch (_) {}
         notifyListeners();
       } else {
         debugPrint("No cancelled deliveries found");
+        print("DEBUG: fetchCancelledDeliveries EMPTY (0 docs)");
+        try {
+          final file = File("C:/Users/Lenovo/.gemini/antigravity-ide/brain/e55f899e-5254-489e-be70-63b20eb30c78/debug_log.txt");
+          await file.writeAsString("EMPTY fetchCancelledDeliveries: status=$status, regionId=$regionId, routeNumber=$routeNumber, cancelledFromDate=$cancelledFromDate, cancelledToDate=$cancelledToDate\n", mode: FileMode.append);
+        } catch (_) {}
         notifyListeners();
       }
     } catch (e) {
+      print("DEBUG: fetchCancelledDeliveries ERROR: $e");
       debugPrint("Error fetching cancelled deliveries: $e");
+      try {
+        final file = File("C:/Users/Lenovo/.gemini/antigravity-ide/brain/e55f899e-5254-489e-be70-63b20eb30c78/debug_log.txt");
+        await file.writeAsString("ERROR fetchCancelledDeliveries: status=$status, error=$e\n", mode: FileMode.append);
+      } catch (_) {}
       notifyListeners();
     }
   }
@@ -22331,7 +22438,16 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     currentCancelledDeliveryStatus = status;
 
-    final now = DateTime.now();
+    DateTime now = DateTime.now();
+    final context = navigatorKey.currentContext;
+    if (context != null) {
+      try {
+        final salesManPro = Provider.of<SalesManProvider>(context, listen: false);
+        if (salesManPro.selectedTaskDate != null) {
+          now = salesManPro.selectedTaskDate!;
+        }
+      } catch (_) {}
+    }
     cancelledFromDate = DateTime(now.year, now.month, now.day, 0, 0, 0, 1);
     cancelledDeliveryFromDate = DateFormat('dd-MM-yyyy').format(now);
 
@@ -24236,12 +24352,12 @@ class SalesExecutiveProvider with ChangeNotifier {
   // }
 
   Future<void> approveExecutiveCouponTransfer(
-      BuildContext context,
-      TransferModel transfer,
-      String currentExecutiveId,
-      )
-  async {
-    print("[approveExecutiveCouponTransfer] STEP 1 - dialog shown transferId=${transfer.id} currentExecutiveId=$currentExecutiveId");
+    BuildContext context,
+    TransferModel transfer,
+    String currentExecutiveId,
+  ) async {
+    print(
+        "[approveExecutiveCouponTransfer] STEP 1 - dialog shown transferId=${transfer.id} currentExecutiveId=$currentExecutiveId");
 
     bool? confirm = await showDialog<bool>(
       context: context,
@@ -24264,10 +24380,12 @@ class SalesExecutiveProvider with ChangeNotifier {
       },
     );
 
-    print("[approveExecutiveCouponTransfer] STEP 2 - user confirm=$confirm transferId=${transfer.id}");
+    print(
+        "[approveExecutiveCouponTransfer] STEP 2 - user confirm=$confirm transferId=${transfer.id}");
 
     if (confirm != true) {
-      print("[approveExecutiveCouponTransfer] STEP 2 - user cancelled transferId=${transfer.id}");
+      print(
+          "[approveExecutiveCouponTransfer] STEP 2 - user cancelled transferId=${transfer.id}");
       return;
     }
 
@@ -24282,7 +24400,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         },
       );
 
-      print("[approveExecutiveCouponTransfer] STEP 3 - calling backend API transferId=${transfer.id} currentExecutiveId=$currentExecutiveId url=$backendUrl/api/approve-executive-coupon-transfer");
+      print(
+          "[approveExecutiveCouponTransfer] STEP 3 - calling backend API transferId=${transfer.id} currentExecutiveId=$currentExecutiveId url=$backendUrl/api/approve-executive-coupon-transfer");
 
       final response = await http.post(
         Uri.parse('$backendUrl/api/approve-executive-coupon-transfer'),
@@ -24293,12 +24412,14 @@ class SalesExecutiveProvider with ChangeNotifier {
         }),
       );
 
-      print("[approveExecutiveCouponTransfer] STEP 4 - API response statusCode=${response.statusCode} body=${response.body}");
+      print(
+          "[approveExecutiveCouponTransfer] STEP 4 - API response statusCode=${response.statusCode} body=${response.body}");
 
       final responseData = jsonDecode(response.body);
 
       if (response.statusCode == 200 && responseData['success'] == true) {
-        print("[approveExecutiveCouponTransfer] STEP 5 - SUCCESS transferId=${transfer.id} currentExecutiveId=$currentExecutiveId");
+        print(
+            "[approveExecutiveCouponTransfer] STEP 5 - SUCCESS transferId=${transfer.id} currentExecutiveId=$currentExecutiveId");
 
         Navigator.of(context).pop();
         executiveCouponPendingList.removeWhere((t) => t.id == transfer.id);
@@ -24315,15 +24436,19 @@ class SalesExecutiveProvider with ChangeNotifier {
           ),
         );
       } else {
-        print("[approveExecutiveCouponTransfer] STEP 5 - BACKEND RETURNED FAILURE transferId=${transfer.id} message=${responseData['message']} error=${responseData['error']}");
+        print(
+            "[approveExecutiveCouponTransfer] STEP 5 - BACKEND RETURNED FAILURE transferId=${transfer.id} message=${responseData['message']} error=${responseData['error']}");
 
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: ${responseData['message'] ?? 'Approval failed'}')),
+          SnackBar(
+              content: Text(
+                  'Error: ${responseData['message'] ?? 'Approval failed'}')),
         );
       }
     } catch (e) {
-      print("[approveExecutiveCouponTransfer] STEP X - EXCEPTION transferId=${transfer.id} currentExecutiveId=$currentExecutiveId error=$e");
+      print(
+          "[approveExecutiveCouponTransfer] STEP X - EXCEPTION transferId=${transfer.id} currentExecutiveId=$currentExecutiveId error=$e");
 
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
@@ -24336,8 +24461,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     BuildContext context,
     TransferModel transfer,
     String currentExecutiveId,
-  )
-  async {
+  ) async {
     bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -24623,12 +24747,12 @@ class SalesExecutiveProvider with ChangeNotifier {
   // }
 
   Future<void> updateCashierStockForExecutive(
-      String cashierId,
-      String regionId,
-      List coupons,
-      )
-  async {
-    print("[updateCashierStockForExecutive] STEP 1 - calling backend cashierId=$cashierId regionId=$regionId couponsCount=${coupons.length}");
+    String cashierId,
+    String regionId,
+    List coupons,
+  ) async {
+    print(
+        "[updateCashierStockForExecutive] STEP 1 - calling backend cashierId=$cashierId regionId=$regionId couponsCount=${coupons.length}");
 
     try {
       final response = await http.post(
@@ -24641,27 +24765,31 @@ class SalesExecutiveProvider with ChangeNotifier {
         }),
       );
 
-      print("[updateCashierStockForExecutive] STEP 2 - API response statusCode=${response.statusCode} body=${response.body}");
+      print(
+          "[updateCashierStockForExecutive] STEP 2 - API response statusCode=${response.statusCode} body=${response.body}");
 
       final responseData = jsonDecode(response.body);
       if (response.statusCode == 200 && responseData['success'] == true) {
-        print("[updateCashierStockForExecutive] STEP 3 - SUCCESS cashierId=$cashierId");
+        print(
+            "[updateCashierStockForExecutive] STEP 3 - SUCCESS cashierId=$cashierId");
       } else {
-        print("[updateCashierStockForExecutive] STEP 3 - FAILED cashierId=$cashierId error=${responseData['error']}");
+        print(
+            "[updateCashierStockForExecutive] STEP 3 - FAILED cashierId=$cashierId error=${responseData['error']}");
       }
     } catch (e) {
-      print("[updateCashierStockForExecutive] STEP X - EXCEPTION cashierId=$cashierId error=$e");
+      print(
+          "[updateCashierStockForExecutive] STEP X - EXCEPTION cashierId=$cashierId error=$e");
     }
   }
 
   // ================= updateExecutiveStock =================
   Future<void> updateExecutiveStock(
-      String executiveId,
-      String regionId,
-      List coupons,
-      )
-  async {
-    print("[updateExecutiveStock] STEP 1 - calling backend executiveId=$executiveId regionId=$regionId couponsCount=${coupons.length}");
+    String executiveId,
+    String regionId,
+    List coupons,
+  ) async {
+    print(
+        "[updateExecutiveStock] STEP 1 - calling backend executiveId=$executiveId regionId=$regionId couponsCount=${coupons.length}");
 
     try {
       final response = await http.post(
@@ -24674,20 +24802,22 @@ class SalesExecutiveProvider with ChangeNotifier {
         }),
       );
 
-      print("[updateExecutiveStock] STEP 2 - API response statusCode=${response.statusCode} body=${response.body}");
+      print(
+          "[updateExecutiveStock] STEP 2 - API response statusCode=${response.statusCode} body=${response.body}");
 
       final responseData = jsonDecode(response.body);
       if (response.statusCode == 200 && responseData['success'] == true) {
-        print("[updateExecutiveStock] STEP 3 - SUCCESS executiveId=$executiveId");
+        print(
+            "[updateExecutiveStock] STEP 3 - SUCCESS executiveId=$executiveId");
       } else {
-        print("[updateExecutiveStock] STEP 3 - FAILED executiveId=$executiveId error=${responseData['error']}");
+        print(
+            "[updateExecutiveStock] STEP 3 - FAILED executiveId=$executiveId error=${responseData['error']}");
       }
     } catch (e) {
-      print("[updateExecutiveStock] STEP X - EXCEPTION executiveId=$executiveId error=$e");
+      print(
+          "[updateExecutiveStock] STEP X - EXCEPTION executiveId=$executiveId error=$e");
     }
   }
-
-
 
   /// EXECUTIVE COUPON REPORT ..................
 

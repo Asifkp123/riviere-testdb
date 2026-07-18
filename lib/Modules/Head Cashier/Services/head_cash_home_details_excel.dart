@@ -8,13 +8,13 @@ class HeadCashierHomeDetailsExcelService {
     required List<String> couponHeaders,
     required List<String> couponBookHeaders,
     required List<String> focHeaders,
+    required List<String> productHeaders,
     required List<Map<String, dynamic>> dataRows,
     required Map<String, double> columnTotals,
   }) async {
     try {
       var excel = Excel.createExcel();
 
-      // ✅ Use default sheet (DO NOT RENAME)
       final String sheetName = excel.getDefaultSheet()!;
       Sheet sheet = excel[sheetName];
 
@@ -31,9 +31,11 @@ class HeadCashierHomeDetailsExcelService {
         verticalAlign: VerticalAlign.Center,
       );
 
+      CellStyle boldStyle = CellStyle(bold: true);
+
       int colIndex = 0;
 
-      // ================= HEADER ROW 1 & 2 (Merged for some) =================
+      // ================= HEADER ROW 1 & 2 =================
 
       // SL NO
       sheet.merge(
@@ -45,20 +47,20 @@ class HeadCashierHomeDetailsExcelService {
       slCell.cellStyle = headerStyle;
       colIndex++;
 
-      // ROUTE / STAFF
+      // ROUTE / STAFF (single column)
       sheet.merge(
           CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0),
           CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
-      var routeCell = sheet
+      var routeStaffCell = sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0));
-      routeCell.value = 'Route / Staff';
-      routeCell.cellStyle = headerStyle;
+      routeStaffCell.value = 'Route / Staff';
+      routeStaffCell.cellStyle = headerStyle;
       colIndex++;
 
       // ----------- 5 GALLON SALES -----------
       if (priceHeaders.isNotEmpty) {
         int start = colIndex;
-        int end = colIndex + priceHeaders.length - 1;
+        int end = colIndex + (priceHeaders.length * 2) - 1;
         sheet.merge(CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0),
             CellIndex.indexByColumnRow(columnIndex: end, rowIndex: 0));
         var fiveGalCell = sheet
@@ -67,10 +69,17 @@ class HeadCashierHomeDetailsExcelService {
         fiveGalCell.cellStyle = headerStyle;
 
         for (var h in priceHeaders) {
-          var cell = sheet.cell(
+          // QTY sub-header
+          var qtyCell = sheet.cell(
               CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
-          cell.value = h;
-          cell.cellStyle = subHeaderStyle;
+          qtyCell.value = '$h QTY';
+          qtyCell.cellStyle = subHeaderStyle;
+          colIndex++;
+          // AMT sub-header
+          var amtCell = sheet.cell(
+              CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
+          amtCell.value = '$h AMT';
+          amtCell.cellStyle = subHeaderStyle;
           colIndex++;
         }
       }
@@ -78,7 +87,7 @@ class HeadCashierHomeDetailsExcelService {
       // ----------- SALES BY COUPON LEAVES -----------
       if (couponHeaders.isNotEmpty) {
         int start = colIndex;
-        int end = colIndex + couponHeaders.length - 1;
+        int end = colIndex + (couponHeaders.length * 2) - 1;
         sheet.merge(CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0),
             CellIndex.indexByColumnRow(columnIndex: end, rowIndex: 0));
         var couponCell = sheet
@@ -87,10 +96,41 @@ class HeadCashierHomeDetailsExcelService {
         couponCell.cellStyle = headerStyle;
 
         for (var h in couponHeaders) {
-          var cell = sheet.cell(
+          String label = h.isNotEmpty ? h[0].toUpperCase() : h;
+          var qtyCell = sheet.cell(
               CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
-          cell.value = h.isNotEmpty ? h[0].toUpperCase() : '';
-          cell.cellStyle = subHeaderStyle;
+          qtyCell.value = '$label QTY';
+          qtyCell.cellStyle = subHeaderStyle;
+          colIndex++;
+          var amtCell = sheet.cell(
+              CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
+          amtCell.value = '$label AMT';
+          amtCell.cellStyle = subHeaderStyle;
+          colIndex++;
+        }
+      }
+
+      // ----------- SALES BY COUPON BOOK -----------
+      if (couponBookHeaders.isNotEmpty) {
+        int start = colIndex;
+        int end = colIndex + (couponBookHeaders.length * 2) - 1;
+        sheet.merge(CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0),
+            CellIndex.indexByColumnRow(columnIndex: end, rowIndex: 0));
+        var cbCell = sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0));
+        cbCell.value = 'COUPON BOOKS';
+        cbCell.cellStyle = headerStyle;
+
+        for (var h in couponBookHeaders) {
+          var qtyCell = sheet.cell(
+              CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
+          qtyCell.value = '$h QTY';
+          qtyCell.cellStyle = subHeaderStyle;
+          colIndex++;
+          var amtCell = sheet.cell(
+              CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
+          amtCell.value = '$h AMT';
+          amtCell.cellStyle = subHeaderStyle;
           colIndex++;
         }
       }
@@ -115,22 +155,27 @@ class HeadCashierHomeDetailsExcelService {
         }
       }
 
-      // ----------- SALES BY COUPON BOOK -----------
-      if (couponBookHeaders.isNotEmpty) {
+      // ----------- OTHER PRODUCTS -----------
+      if (productHeaders.isNotEmpty) {
         int start = colIndex;
-        int end = colIndex + couponBookHeaders.length - 1;
+        int end = colIndex + (productHeaders.length * 2) - 1;
         sheet.merge(CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0),
             CellIndex.indexByColumnRow(columnIndex: end, rowIndex: 0));
-        var cbCell = sheet
+        var prodCell = sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0));
-        cbCell.value = 'COUPON BOOKS';
-        cbCell.cellStyle = headerStyle;
+        prodCell.value = 'OTHER PRODUCTS';
+        prodCell.cellStyle = headerStyle;
 
-        for (var h in couponBookHeaders) {
-          var cell = sheet.cell(
+        for (var h in productHeaders) {
+          var qtyCell = sheet.cell(
               CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
-          cell.value = h;
-          cell.cellStyle = subHeaderStyle;
+          qtyCell.value = '$h QTY';
+          qtyCell.cellStyle = subHeaderStyle;
+          colIndex++;
+          var amtCell = sheet.cell(
+              CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
+          amtCell.value = '$h AMT';
+          amtCell.cellStyle = subHeaderStyle;
           colIndex++;
         }
       }
@@ -138,7 +183,7 @@ class HeadCashierHomeDetailsExcelService {
       // ----------- BOTTLE DEPOSIT -----------
       {
         int start = colIndex;
-        int end = colIndex + 1; // QTY + AMNT
+        int end = colIndex + 1;
         sheet.merge(CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0),
             CellIndex.indexByColumnRow(columnIndex: end, rowIndex: 0));
         var depCell = sheet
@@ -162,7 +207,7 @@ class HeadCashierHomeDetailsExcelService {
       // ----------- LOSS CHARGES -----------
       {
         int start = colIndex;
-        int end = colIndex + 1; // QTY + AMNT
+        int end = colIndex + 1;
         sheet.merge(CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0),
             CellIndex.indexByColumnRow(columnIndex: end, rowIndex: 0));
         var lossCell = sheet
@@ -183,62 +228,7 @@ class HeadCashierHomeDetailsExcelService {
         colIndex++;
       }
 
-      // ----------- COOLER SALE -----------
-      {
-        int start = colIndex;
-        int end = colIndex + 1; // QTY + AMNT
-        sheet.merge(CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0),
-            CellIndex.indexByColumnRow(columnIndex: end, rowIndex: 0));
-        var coolerCell = sheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: start, rowIndex: 0));
-        coolerCell.value = 'COOLER SALE';
-        coolerCell.cellStyle = headerStyle;
-
-        var qtyCell = sheet.cell(
-            CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
-        qtyCell.value = 'QTY';
-        qtyCell.cellStyle = subHeaderStyle;
-        colIndex++;
-
-        var amntCell = sheet.cell(
-            CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
-        amntCell.value = 'AMNT';
-        amntCell.cellStyle = subHeaderStyle;
-        colIndex++;
-      }
-
-      // ----------- OTHER COLUMNS (Single) -----------
-      // PUMP
-      sheet.merge(
-          CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0),
-          CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
-      var pumpCell = sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0));
-      pumpCell.value = 'PUMP';
-      pumpCell.cellStyle = headerStyle;
-      colIndex++;
-
-      // DISPENSER
-      sheet.merge(
-          CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0),
-          CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
-      var dispCell = sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0));
-      dispCell.value = 'DISPENSER';
-      dispCell.cellStyle = headerStyle;
-      colIndex++;
-
-      // PET & TISSUE
-      sheet.merge(
-          CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0),
-          CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
-      var petCell = sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0));
-      petCell.value = 'PET & TISSUE';
-      petCell.cellStyle = headerStyle;
-      colIndex++;
-
-      // TOTAL SALES
+      // ----------- TOTAL SALES -----------
       sheet.merge(
           CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0),
           CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
@@ -255,35 +245,61 @@ class HeadCashierHomeDetailsExcelService {
         var row = dataRows[i];
         int currentCol = 0;
 
-        // --- ROW 1: SL NO, Route, and Sales Data ---
         // SL NO
         sheet
             .cell(CellIndex.indexByColumnRow(
                 columnIndex: currentCol++, rowIndex: rowIndex))
             .value = i + 1;
 
-        // ROUTE / STAFF
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: currentCol++, rowIndex: rowIndex))
-            .value = row['name'] ?? '';
-
-        // 5 GALLON
-        for (var h in priceHeaders) {
-          var val = row[h] ?? 0;
-          sheet
-              .cell(CellIndex.indexByColumnRow(
-                  columnIndex: currentCol++, rowIndex: rowIndex))
-              .value = val == 0 ? '' : val;
+        // Route / Staff (single column)
+        var nameCell = sheet.cell(CellIndex.indexByColumnRow(
+            columnIndex: currentCol++, rowIndex: rowIndex));
+        nameCell.value = row['name'] ?? '';
+        if (row['isBold'] == true) {
+          nameCell.cellStyle = boldStyle;
         }
 
-        // COUPON LEAVES
-        for (var h in couponHeaders) {
-          var val = row[h] ?? 0;
+
+        // 5 GALLON prices (QTY + AMT)
+        for (var h in priceHeaders) {
+          var qty = row['${h}_QTY'] ?? 0;
+          var amt = row['${h}_AMT'] ?? 0;
           sheet
               .cell(CellIndex.indexByColumnRow(
                   columnIndex: currentCol++, rowIndex: rowIndex))
-              .value = val == 0 ? '' : val;
+              .value = qty == 0 ? '' : qty;
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: currentCol++, rowIndex: rowIndex))
+              .value = amt == 0 ? '' : amt;
+        }
+
+        // COUPON LEAVES (QTY + AMT)
+        for (var h in couponHeaders) {
+          var qty = row['${h}_QTY'] ?? 0;
+          var amt = row['${h}_AMT'] ?? 0;
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: currentCol++, rowIndex: rowIndex))
+              .value = qty == 0 ? '' : qty;
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: currentCol++, rowIndex: rowIndex))
+              .value = amt == 0 ? '' : amt;
+        }
+
+        // COUPON BOOKS (QTY + AMT)
+        for (var h in couponBookHeaders) {
+          var qty = row['${h}_QTY'] ?? 0;
+          var amt = row['${h}_AMT'] ?? 0;
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: currentCol++, rowIndex: rowIndex))
+              .value = qty == 0 ? '' : qty;
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: currentCol++, rowIndex: rowIndex))
+              .value = amt == 0 ? '' : amt;
         }
 
         // FOC
@@ -295,13 +311,18 @@ class HeadCashierHomeDetailsExcelService {
               .value = val == 0 ? '' : val;
         }
 
-        // COUPON BOOKS
-        for (var h in couponBookHeaders) {
-          var val = row[h] ?? 0;
+        // OTHER PRODUCTS (QTY + AMT)
+        for (var h in productHeaders) {
+          var qty = row['${h}_QTY'] ?? 0;
+          var amt = row['${h}_AMT'] ?? 0;
           sheet
               .cell(CellIndex.indexByColumnRow(
                   columnIndex: currentCol++, rowIndex: rowIndex))
-              .value = val == 0 ? '' : val;
+              .value = qty == 0 ? '' : qty;
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: currentCol++, rowIndex: rowIndex))
+              .value = amt == 0 ? '' : amt;
         }
 
         // DEPOSIT
@@ -312,7 +333,8 @@ class HeadCashierHomeDetailsExcelService {
         sheet
             .cell(CellIndex.indexByColumnRow(
                 columnIndex: currentCol++, rowIndex: rowIndex))
-            .value = (row['DEPOSIT_AMNT'] ?? 0) == 0 ? '' : row['DEPOSIT_AMNT'];
+            .value =
+            (row['DEPOSIT_AMNT'] ?? 0) == 0 ? '' : row['DEPOSIT_AMNT'];
 
         // LOSS CHARGES
         sheet
@@ -324,35 +346,11 @@ class HeadCashierHomeDetailsExcelService {
                 columnIndex: currentCol++, rowIndex: rowIndex))
             .value = (row['LOSS_AMNT'] ?? 0) == 0 ? '' : row['LOSS_AMNT'];
 
-        // COOLER
+        // TOTAL SALES
         sheet
             .cell(CellIndex.indexByColumnRow(
                 columnIndex: currentCol++, rowIndex: rowIndex))
-            .value = (row['COOLER_QTY'] ?? 0) == 0 ? '' : row['COOLER_QTY'];
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: currentCol++, rowIndex: rowIndex))
-            .value = (row['COOLER_AMNT'] ?? 0) == 0 ? '' : row['COOLER_AMNT'];
-
-        // PUMP
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: currentCol++, rowIndex: rowIndex))
-            .value = (row['PUMP_AMNT'] ?? 0) == 0 ? '' : row['PUMP_AMNT'];
-
-        // DISPENSER
-        sheet
-                .cell(CellIndex.indexByColumnRow(
-                    columnIndex: currentCol++, rowIndex: rowIndex))
-                .value =
-            (row['DISPENSER_AMNT'] ?? 0) == 0 ? '' : row['DISPENSER_AMNT'];
-
-        // PET & TISSUE
-        sheet
-                .cell(CellIndex.indexByColumnRow(
-                    columnIndex: currentCol++, rowIndex: rowIndex))
-                .value =
-            (row['PET_TISSUE_AMNT'] ?? 0) == 0 ? '' : row['PET_TISSUE_AMNT'];
+            .value = (row['TOTAL_SALES'] ?? 0) == 0 ? '' : row['TOTAL_SALES'];
 
         rowIndex++;
       }
@@ -360,35 +358,55 @@ class HeadCashierHomeDetailsExcelService {
       // ================= FOOTER =================
       int footerCol = 1;
 
-      sheet
-          .cell(CellIndex.indexByColumnRow(
-              columnIndex: footerCol, rowIndex: rowIndex))
-          .value = 'TOTAL';
-      sheet
-          .cell(CellIndex.indexByColumnRow(
-              columnIndex: footerCol, rowIndex: rowIndex))
-          .cellStyle = CellStyle(bold: true);
-      footerCol++;
+      var totalLabelCell = sheet.cell(CellIndex.indexByColumnRow(
+          columnIndex: footerCol, rowIndex: rowIndex));
+      totalLabelCell.value = 'TOTAL';
+      totalLabelCell.cellStyle = boldStyle;
+      footerCol += 1; // skip Route / Staff
 
-      // 5 GALLON
+      // 5 GALLON totals
       for (var h in priceHeaders) {
-        var val = columnTotals[h] ?? 0;
+        var qty = columnTotals['${h}_QTY'] ?? 0;
+        var amt = columnTotals['${h}_AMT'] ?? 0;
         sheet
             .cell(CellIndex.indexByColumnRow(
                 columnIndex: footerCol++, rowIndex: rowIndex))
-            .value = val == 0 ? '' : val;
+            .value = qty == 0 ? '' : qty;
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: footerCol++, rowIndex: rowIndex))
+            .value = amt == 0 ? '' : amt;
       }
 
-      // COUPON LEAVES
+      // COUPON LEAVES totals
       for (var h in couponHeaders) {
-        var val = columnTotals[h] ?? 0;
+        var qty = columnTotals['${h}_QTY'] ?? 0;
+        var amt = columnTotals['${h}_AMT'] ?? 0;
         sheet
             .cell(CellIndex.indexByColumnRow(
                 columnIndex: footerCol++, rowIndex: rowIndex))
-            .value = val == 0 ? '' : val;
+            .value = qty == 0 ? '' : qty;
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: footerCol++, rowIndex: rowIndex))
+            .value = amt == 0 ? '' : amt;
       }
 
-      // FOC
+      // COUPON BOOKS totals
+      for (var h in couponBookHeaders) {
+        var qty = columnTotals['${h}_QTY'] ?? 0;
+        var amt = columnTotals['${h}_AMT'] ?? 0;
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: footerCol++, rowIndex: rowIndex))
+            .value = qty == 0 ? '' : qty;
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: footerCol++, rowIndex: rowIndex))
+            .value = amt == 0 ? '' : amt;
+      }
+
+      // FOC totals
       for (var h in focHeaders) {
         var val = columnTotals[h] ?? 0;
         sheet
@@ -397,16 +415,21 @@ class HeadCashierHomeDetailsExcelService {
             .value = val == 0 ? '' : val;
       }
 
-      // COUPON BOOKS
-      for (var h in couponBookHeaders) {
-        var val = columnTotals[h] ?? 0;
+      // OTHER PRODUCTS totals
+      for (var h in productHeaders) {
+        var qty = columnTotals['${h}_QTY'] ?? 0;
+        var amt = columnTotals['${h}_AMT'] ?? 0;
         sheet
             .cell(CellIndex.indexByColumnRow(
                 columnIndex: footerCol++, rowIndex: rowIndex))
-            .value = val == 0 ? '' : val;
+            .value = qty == 0 ? '' : qty;
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: footerCol++, rowIndex: rowIndex))
+            .value = amt == 0 ? '' : amt;
       }
 
-      // DEPOSIT
+      // DEPOSIT totals
       sheet
               .cell(CellIndex.indexByColumnRow(
                   columnIndex: footerCol++, rowIndex: rowIndex))
@@ -422,7 +445,7 @@ class HeadCashierHomeDetailsExcelService {
               ? ''
               : columnTotals['DEPOSIT_AMNT'];
 
-      // LOSS CHARGES
+      // LOSS CHARGES totals
       sheet
               .cell(CellIndex.indexByColumnRow(
                   columnIndex: footerCol++, rowIndex: rowIndex))
@@ -436,50 +459,7 @@ class HeadCashierHomeDetailsExcelService {
               ? ''
               : columnTotals['LOSS_AMNT'];
 
-      // COOLER
-      sheet
-              .cell(CellIndex.indexByColumnRow(
-                  columnIndex: footerCol++, rowIndex: rowIndex))
-              .value =
-          (columnTotals['COOLER_QTY'] ?? 0) == 0
-              ? ''
-              : columnTotals['COOLER_QTY'];
-      sheet
-              .cell(CellIndex.indexByColumnRow(
-                  columnIndex: footerCol++, rowIndex: rowIndex))
-              .value =
-          (columnTotals['COOLER_AMNT'] ?? 0) == 0
-              ? ''
-              : columnTotals['COOLER_AMNT'];
-
-      // PUMP
-      sheet
-              .cell(CellIndex.indexByColumnRow(
-                  columnIndex: footerCol++, rowIndex: rowIndex))
-              .value =
-          (columnTotals['PUMP_AMNT'] ?? 0) == 0
-              ? ''
-              : columnTotals['PUMP_AMNT'];
-
-      // DISPENSER
-      sheet
-              .cell(CellIndex.indexByColumnRow(
-                  columnIndex: footerCol++, rowIndex: rowIndex))
-              .value =
-          (columnTotals['DISPENSER_AMNT'] ?? 0) == 0
-              ? ''
-              : columnTotals['DISPENSER_AMNT'];
-
-      // PET & TISSUE
-      sheet
-              .cell(CellIndex.indexByColumnRow(
-                  columnIndex: footerCol++, rowIndex: rowIndex))
-              .value =
-          (columnTotals['PET_TISSUE_AMNT'] ?? 0) == 0
-              ? ''
-              : columnTotals['PET_TISSUE_AMNT'];
-
-      // TOTAL SALES
+      // TOTAL SALES total
       sheet
               .cell(CellIndex.indexByColumnRow(
                   columnIndex: footerCol++, rowIndex: rowIndex))
@@ -489,17 +469,7 @@ class HeadCashierHomeDetailsExcelService {
               : columnTotals['TOTAL_SALES'];
 
       // ================= SAVE FILE =================
-      final fileBytes = excel.save();
-      if (fileBytes == null) return;
-
-      final blob = html.Blob([fileBytes],
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      final url = html.Url.createObjectUrlFromBlob(blob);
-      html.AnchorElement(href: url)
-        ..setAttribute("download",
-            "Head_Cashier_Home_Details_${dateText.replaceAll('/', '-')}.xlsx")
-        ..click();
-      html.Url.revokeObjectUrl(url);
+      excel.save(fileName: "Head_Cashier_Total_Sales_${dateText.replaceAll('/', '-')}.xlsx");
     } catch (e) {
       print("Error generating Head Cashier Excel: $e");
     }

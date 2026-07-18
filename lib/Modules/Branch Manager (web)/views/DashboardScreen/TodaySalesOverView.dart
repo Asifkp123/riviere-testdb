@@ -134,6 +134,7 @@ class SalesOverviewBM extends StatelessWidget {
                           selectedDate: managerPro.homeSelectedDate,
                           currentMonth: managerPro.homeCurrentMonth,
                           scrollController: calendarScrollController,
+                          allowFutureDates: true,
                           onMonthChanged: (DateTime newMonth) {
                             managerPro.setCurrentMonth(newMonth);
                             managerPro.setCurrentDate(
@@ -1203,7 +1204,7 @@ class SalesOverviewGM extends StatelessWidget {
                                                   managerPro.routeFromDate,
                                                   managerPro.routeToDate,
                                                 ),
-                                                maxDate: DateTime.now(),
+                                                maxDate: DateTime(2050),
                                               ),
                                       ),
                                       actions: [

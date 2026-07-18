@@ -142,12 +142,9 @@ class _BMHorizontalCalendarState extends State<BMHorizontalCalendar> {
                     itemBuilder: (context, index) {
                       DateTime date = dateList[index];
                       bool isSelected = isSameDate(date, salesManPro.selectedDate);
-                      bool isFuture = date.isAfter(DateTime.now());
-                      bool isPastOrToday = !isFuture;
 
                       return GestureDetector(
-                        onTap: isPastOrToday
-                            ? () async {
+                        onTap: () async {
                           SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
                           salesManProvider.clearFilterDates();
                           salesManPro.setDateBmSalesFilter(date);
@@ -183,8 +180,7 @@ class _BMHorizontalCalendarState extends State<BMHorizontalCalendar> {
                               }
                               break;
                           }
-                        }
-                            : null,
+                        },
                         child: Container(
                           width: 60,
                           margin: const EdgeInsets.symmetric(horizontal: 5),
@@ -207,8 +203,6 @@ class _BMHorizontalCalendarState extends State<BMHorizontalCalendar> {
                                   fontSize: font16,
                                   color: isSelected
                                       ? blue3F9D
-                                      : isFuture
-                                      ? Colors.grey.withOpacity(0.5)
                                       : Colors.black,
                                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                                 ),
@@ -219,8 +213,6 @@ class _BMHorizontalCalendarState extends State<BMHorizontalCalendar> {
                                   fontSize: font16,
                                   color: isSelected
                                       ? blue3F9D
-                                      : isFuture
-                                      ? Colors.grey.withOpacity(0.5)
                                       : Colors.black,
                                 ),
                               ),

@@ -151,7 +151,7 @@ class _SearchCustomerWidgetState extends State<Searchcustomerforcustomercaremana
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           backgroundColor: Colors.red,
-          content: Text('Please enter a valid phone number or customer ID.'),
+          content: Text('Please enter a valid phone number, customer ID, or customer code.'),
           duration: Duration(seconds: 3),
         ),
       );
@@ -200,7 +200,7 @@ class _SearchCustomerWidgetState extends State<Searchcustomerforcustomercaremana
                     style: TextStyle(fontSize: font16, fontWeight: wt800, color: Colors.black),
                     decoration: InputDecoration(
                       contentPadding: const EdgeInsets.symmetric(horizontal: 5),
-                      hintText: carePro.isTyping ? "" : "Mobile Number or CustomerID",
+                      hintText: carePro.isTyping ? "" : "Search by Phone, ID or Code",
                       hintStyle: TextStyle(
                         fontSize: font14,
                         fontWeight: wt500,

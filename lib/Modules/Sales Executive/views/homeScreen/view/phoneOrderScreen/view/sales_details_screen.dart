@@ -6891,7 +6891,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     salesmanPro.setSaleInProgress(true);
 
     try {
-      await salesmanPro.addDailySales(
+       salesmanPro.addDailySales(
         context,
         widget.customerData,
         key,

@@ -34,6 +34,43 @@ class DashboardScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  DateTime? _startCreditHeadDate;
+  DateTime? _endCreditHeadDate;
+  DateTime? _filterStartDate;
+  DateTime? _filterEndDate;
+  DateTime? _selectedMonthDate;
+
+  DateTime? get startCreditHeadDate => _startCreditHeadDate;
+  DateTime? get endCreditHeadDate => _endCreditHeadDate;
+  DateTime? get filterStartDate => _filterStartDate;
+  DateTime? get filterEndDate => _filterEndDate;
+  DateTime? get selectedMonthDate => _selectedMonthDate;
+
+  set startCreditHeadDate(DateTime? val) {
+    _startCreditHeadDate = val;
+    notifyListeners();
+  }
+
+  set endCreditHeadDate(DateTime? val) {
+    _endCreditHeadDate = val;
+    notifyListeners();
+  }
+
+  set filterStartDate(DateTime? val) {
+    _filterStartDate = val;
+    notifyListeners();
+  }
+
+  set filterEndDate(DateTime? val) {
+    _filterEndDate = val;
+    notifyListeners();
+  }
+
+  set selectedMonthDate(DateTime? val) {
+    _selectedMonthDate = val;
+    notifyListeners();
+  }
+
   bool? showSalesByCardHC;
   bool? showSalesByCashHC;
   bool? showPenaltyDetailScreenHC;

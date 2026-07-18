@@ -235,7 +235,7 @@ class CashierSettlementReport extends StatelessWidget {
                       builder: (context83, value10200, child) {
                         return InkWell(
                           onTap: () {
-                            value10200.generateExcel();
+                            value10200.generateExcel(from: 'cashier');
                           },
                           child: Container(
                             height: 40,
