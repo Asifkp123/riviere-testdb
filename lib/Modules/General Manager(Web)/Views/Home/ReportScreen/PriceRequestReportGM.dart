@@ -647,6 +647,8 @@
 
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Models/WaterPriceRequestModel.dart';
@@ -862,24 +864,232 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
           ),
           const SizedBox(width: 12),
 
-          // From date
+          // Date Range
           Expanded(
-            child: _buildDateButton(
-              label: provider.gmPriceReqFromDate != null
-                  ? DateFormat('dd-MM-yyyy').format(provider.gmPriceReqFromDate!)
-                  : 'From Date',
-              onTap: () => provider.selectGMPriceReqFromDate(context),
-            ),
-          ),
-          const SizedBox(width: 10),
+            child: GestureDetector(
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    bool isManual = false;
 
-          // To date
-          Expanded(
-            child: _buildDateButton(
-              label: provider.gmPriceReqToDate != null
-                  ? DateFormat('dd-MM-yyyy').format(provider.gmPriceReqToDate!)
-                  : 'To Date',
-              onTap: () => provider.selectGMPriceReqToDate(context),
+                    final startController = TextEditingController(
+                      text: provider.gmPriceReqFromDate != null
+                          ? "${provider.gmPriceReqFromDate!.day.toString().padLeft(2, '0')}/${provider.gmPriceReqFromDate!.month.toString().padLeft(2, '0')}/${provider.gmPriceReqFromDate!.year}"
+                          : "",
+                    );
+                    final endController = TextEditingController(
+                      text: provider.gmPriceReqToDate != null
+                          ? "${provider.gmPriceReqToDate!.day.toString().padLeft(2, '0')}/${provider.gmPriceReqToDate!.month.toString().padLeft(2, '0')}/${provider.gmPriceReqToDate!.year}"
+                          : "",
+                    );
+
+                    String? startError;
+                    String? endError;
+
+                    return StatefulBuilder(
+                      builder: (context, setState) {
+                        // ✅ Validate date string DD/MM/YYYY
+                        DateTime? parseDate(String text) {
+                          try {
+                            final parts = text.trim().split('/');
+                            if (parts.length != 3) return null;
+                            final day = int.parse(parts[0]);
+                            final month = int.parse(parts[1]);
+                            final year = int.parse(parts[2]);
+                            if (month < 1 || month > 12) return null;
+                            if (day < 1 || day > 31) return null;
+                            if (year < 2000 || year > 2100) return null;
+                            return DateTime(year, month, day);
+                          } catch (_) {
+                            return null;
+                          }
+                        }
+
+                        return AlertDialog(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          title: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                isManual ? "Enter Dates" : "Select Date",
+                                style: const TextStyle(fontSize: 16),
+                              ),
+                              IconButton(
+                                icon: Icon(
+                                  isManual ? Icons.calendar_month : Icons.edit,
+                                  color: Colors.blue,
+                                ),
+                                onPressed: () {
+                                  setState(() {
+                                    isManual = !isManual;
+                                    startError = null;
+                                    endError = null;
+                                  });
+                                },
+                              ),
+                            ],
+                          ),
+                          content: SizedBox(
+                            height: 300,
+                            width: 320,
+                            child: isManual
+                                ? Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const SizedBox(height: 20),
+
+                                      // ✅ From Date field
+                                      TextField(
+                                        controller: startController,
+                                        keyboardType: TextInputType.number,
+                                        inputFormatters: [
+                                          FilteringTextInputFormatter.digitsOnly,
+                                          LengthLimitingTextInputFormatter(8),
+                                          DateInputFormatter(),
+                                        ],
+                                        decoration: InputDecoration(
+                                          labelText: "From Date (DD/MM/YYYY)",
+                                          hintText: "01/01/2025",
+                                          errorText: startError,
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                        ),
+                                        onChanged: (value) {
+                                          setState(() => startError = null);
+                                        },
+                                      ),
+
+                                      const SizedBox(height: 20),
+
+                                      // ✅ To Date field
+                                      TextField(
+                                        controller: endController,
+                                        keyboardType: TextInputType.number,
+                                        inputFormatters: [
+                                          FilteringTextInputFormatter.digitsOnly,
+                                          LengthLimitingTextInputFormatter(8),
+                                          DateInputFormatter(),
+                                        ],
+                                        decoration: InputDecoration(
+                                          labelText: "To Date (DD/MM/YYYY)",
+                                          hintText: "30/01/2025",
+                                          errorText: endError,
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                        ),
+                                        onChanged: (value) {
+                                          setState(() => endError = null);
+                                        },
+                                      ),
+                                    ],
+                                  )
+                                : SfDateRangePicker(
+                                    selectionMode: DateRangePickerSelectionMode.range,
+                                    onSelectionChanged: (args) {
+                                      if (args.value is PickerDateRange) {
+                                        provider.setGMPriceReqDateRange(args);
+                                      }
+                                    },
+                                    initialSelectedRange: PickerDateRange(
+                                      provider.gmPriceReqFromDate,
+                                      provider.gmPriceReqToDate,
+                                    ),
+                                    maxDate: DateTime.now(),
+                                  ),
+                          ),
+                          actions: [
+                            // Clear button
+                            TextButton(
+                              onPressed: () {
+                                provider.clearGMPriceReqDateRange();
+                                Navigator.pop(context);
+                              },
+                              child: const Text(
+                                "Clear",
+                                style: TextStyle(color: Colors.red),
+                              ),
+                            ),
+
+                            // OK button
+                            TextButton(
+                              onPressed: () {
+                                if (isManual) {
+                                  final start = parseDate(startController.text);
+                                  final end = parseDate(endController.text);
+
+                                  bool hasError = false;
+
+                                  if (start == null) {
+                                    setState(() => startError = "Invalid date (DD/MM/YYYY)");
+                                    hasError = true;
+                                  }
+                                  if (end == null) {
+                                    setState(() => endError = "Invalid date (DD/MM/YYYY)");
+                                    hasError = true;
+                                  }
+                                  if (!hasError && end!.isBefore(start!)) {
+                                    setState(() => endError = "End date must be after start date");
+                                    hasError = true;
+                                  }
+                                  if (!hasError && start!.isAfter(DateTime.now())) {
+                                    setState(() => startError = "Start date cannot be future date");
+                                    hasError = true;
+                                  }
+
+                                  if (hasError) return;
+
+                                  provider.setGMPriceReqDateRange(
+                                    DateRangePickerSelectionChangedArgs(
+                                      PickerDateRange(start!, end!),
+                                    ),
+                                  );
+                                }
+                                Navigator.pop(context);
+                              },
+                              child: const Text(
+                                "OK",
+                                style: TextStyle(color: Colors.blue),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: Colors.grey),
+                  boxShadow: [
+                    BoxShadow(color: Colors.grey.withOpacity(0.4), spreadRadius: 1, blurRadius: 2),
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.calendar_month, color: grey5454, size: 20),
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Text(
+                        provider.gmPriceReqFromDate != null && provider.gmPriceReqToDate != null
+                            ? "${provider.gmPriceReqFromDate!.day.toString().padLeft(2, '0')}/${provider.gmPriceReqFromDate!.month.toString().padLeft(2, '0')}/${provider.gmPriceReqFromDate!.year} - ${provider.gmPriceReqToDate!.day.toString().padLeft(2, '0')}/${provider.gmPriceReqToDate!.month.toString().padLeft(2, '0')}/${provider.gmPriceReqToDate!.year}"
+                            : "Date",
+                        style: const TextStyle(fontSize: 13),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -1284,5 +1494,36 @@ class _DataText extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(text,
         style: const TextStyle(color: Color(0xFF545454), fontSize: 14, fontWeight: FontWeight.w600));
+  }
+}
+
+class DateInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    // Strip all slashes to get raw digits only
+    String digits = newValue.text.replaceAll('/', '');
+
+    // Limit to 8 digits (DDMMYYYY)
+    if (digits.length > 8) {
+      digits = digits.substring(0, 8);
+    }
+
+    // Build formatted string
+    final buffer = StringBuffer();
+    for (int i = 0; i < digits.length; i++) {
+      if (i == 2 || i == 4) buffer.write('/');
+      buffer.write(digits[i]);
+    }
+
+    final formatted = buffer.toString();
+
+    // Keep cursor at the end
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
   }
 }
