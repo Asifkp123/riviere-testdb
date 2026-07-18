@@ -14437,9 +14437,24 @@ List<String> locationNamesTo=[];
       final doc = await db.collection('STAFF_DETAILS').doc(staffId).get();
       if (doc.exists) {
         final data = doc.data() as Map<String, dynamic>;
-        vacationStatus = data['VACATION_STATUS'] ?? '';
+        // vacationStatus = data['VACATION_STATUS'] ?? '';
         vacationFromDate = (data['VACATION_FROM'] as Timestamp?)?.toDate();
         vacationToDate = (data['VACATION_TO'] as Timestamp?)?.toDate();
+        
+        if (vacationFromDate != null && vacationToDate != null) {
+          final now = DateTime.now();
+          final today = DateTime(now.year, now.month, now.day);
+          final fromDate = DateTime(vacationFromDate!.year, vacationFromDate!.month, vacationFromDate!.day);
+          final toDate = DateTime(vacationToDate!.year, vacationToDate!.month, vacationToDate!.day);
+          if ((today.isAfter(fromDate) || today.isAtSameMomentAs(fromDate)) &&
+              (today.isBefore(toDate) || today.isAtSameMomentAs(toDate))) {
+            vacationStatus = 'On Vacation';
+          } else {
+            vacationStatus = 'Available';
+          }
+        } else {
+          vacationStatus = 'Available';
+        }
         notifyListeners();
       }
     } catch (e) {
@@ -16985,8 +17000,10 @@ List<String> locationNamesTo=[];
             'TRANSFER_TO_ROUTE_NUMBER': data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
             'TRANSFER_TO_ROUTE_ID': data['TRANSFER_TO_ROUTE_ID'] ?? '',
             'ACTIVE_CUSTOMER': data['ACTIVE_CUSTOMER'] ?? 'NO',
-            'VACATION_STATUS': data['VACATION_STATUS'] ?? '',
+            // 'VACATION_STATUS': data['VACATION_STATUS'] ?? '',
             'ADDED_TIME': data['ADDED_TIME'],
+            'VACATION_FROM': data['VACATION_FROM'],
+            'VACATION_TO': data['VACATION_TO'],
             'STAFF_LATITUDE': data['STAFF_LATITUDE']?.toString() ?? '',
             'STAFF_LONGITUDE': data['STAFF_LONGITUDE']?.toString() ?? '',
             'STAFF_IMAGE_BASE64': base64String ?? '',

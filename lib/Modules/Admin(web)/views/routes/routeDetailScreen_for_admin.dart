@@ -4548,15 +4548,22 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                               []), // ✅ Changed from 'STAFF_ROUTE_ID'
                           person['ACTIVE_CUSTOMER'] ??
                               '', // This exists only for drivers
-                          person['VACATION_STATUS'] ??
-                              '', // This exists only for drivers
+                          '', // vacationCustomer status is computed locally
                           person['ADDED_TIME'] != null &&
                                   person['ADDED_TIME'] is Timestamp
                               ? DateFormat('dd-MM-yyyy').format(
                                   (person['ADDED_TIME'] as Timestamp).toDate())
                               : '',
-                          '', // vacationFrom
-                          '', // vacationTo
+                          person['VACATION_FROM'] != null &&
+                                  person['VACATION_FROM'] is Timestamp
+                              ? DateFormat('dd-MM-yyyy').format(
+                                  (person['VACATION_FROM'] as Timestamp).toDate())
+                              : '', // vacationFrom
+                          person['VACATION_TO'] != null &&
+                                  person['VACATION_TO'] is Timestamp
+                              ? DateFormat('dd-MM-yyyy').format(
+                                  (person['VACATION_TO'] as Timestamp).toDate())
+                              : '', // vacationTo
                           person['creditLimit'] ??
                               0.0, // ✅ Changed from 'CREDIT_LIMIT'
                           isDeactivated: person['ACTIVE_CUSTOMER']

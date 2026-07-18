@@ -118,6 +118,28 @@ class StaffDetailsClass {
     this.isDeactivated = false,
   }) {
     // _generateMemoryImage();
+    if (vacationFrom.isNotEmpty && vacationTo.isNotEmpty) {
+      try {
+        final now = DateTime.now();
+        final today = DateTime(now.year, now.month, now.day);
+        final fromParts = vacationFrom.split('-');
+        final toParts = vacationTo.split('-');
+        if (fromParts.length == 3 && toParts.length == 3) {
+          final fromDate = DateTime(int.parse(fromParts[2]), int.parse(fromParts[1]), int.parse(fromParts[0]));
+          final toDate = DateTime(int.parse(toParts[2]), int.parse(toParts[1]), int.parse(toParts[0]));
+          if ((today.isAfter(fromDate) || today.isAtSameMomentAs(fromDate)) &&
+              (today.isBefore(toDate) || today.isAtSameMomentAs(toDate))) {
+            this.vacationCustomer = 'On Vacation';
+          } else {
+            this.vacationCustomer = 'Available';
+          }
+        }
+      } catch (e) {
+        // ignore
+      }
+    } else {
+      this.vacationCustomer = 'Available';
+    }
   }
 
   // void _generateMemoryImage() {
@@ -212,7 +234,8 @@ class StaffDetailsClass {
       routes,
       routeIds,
       map["ACTIVE_CUSTOMER"] ?? '',
-      map['VACATION_STATUS'] ?? '',
+      // map['VACATION_STATUS'] ?? '', // Commented out, kept in DB but calculated locally
+      '',
       addedDate,
       vacationFrom,
       vacationTo,
