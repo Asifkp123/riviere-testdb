@@ -33,7 +33,7 @@ class DriverProvider with ChangeNotifier {
       _isLoading = false;
       // notifyListeners();
     });
-    getAllProducts();
+    // getAllProducts();
     // getStockTransferPending();
     // getStockTransferApproved();
     getAllProductsNameForReport();
@@ -1182,9 +1182,6 @@ class DriverProvider with ChangeNotifier {
       regionSalesExecutives[regionId] = executives;
       // print("Filtered executives for route ID $routeId: ${executives.length} executives");
 
-      for (var exec in executives) {
-        // print("Executive: ${exec.staffName}, Routes: ${exec.staffRoute}");
-      }
 
       notifyListeners();
     } catch (e) {

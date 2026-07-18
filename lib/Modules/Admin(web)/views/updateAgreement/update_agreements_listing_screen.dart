@@ -863,61 +863,61 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
           isLoading: provider.isLoadingCustomers,
           callType: '',
           onPageSelected: (pageIndex, callType) {
-            provider.fetchCustomersDetailsAtPage(
-              pageIndex,
-              routeNumber: provider.selectedRouteNoForReport != "Route" && provider.selectedRouteNoForReport.isNotEmpty
-                  ? provider.selectedRouteNoForReport
-                  : null,
-              regionQuery: provider.selectedCity != "All" && provider.selectedCity.isNotEmpty
-                  ? provider.selectedCity
-                  : null,
-              customerTypeQuery: provider.selectedCustomerTypeForReport != "Customer Type" && provider.selectedCustomerTypeForReport.isNotEmpty
-                  ? provider.selectedCustomerTypeForReport
-                  : null,
-              queryText: provider.searchCustomerController.text,
-              customerLocation: provider.selectedCustomerLocation,
-              customerBuildingName: provider.selectedBuilding,
-              customerBuildingNumber: provider.selectedBuildingNumber,
-                serviceDay: provider.selectedServiceDayForReport
-            );
+            // provider.fetchCustomersDetailsAtPage(
+            //   pageIndex,
+            //   routeNumber: provider.selectedRouteNoForReport != "Route" && provider.selectedRouteNoForReport.isNotEmpty
+            //       ? provider.selectedRouteNoForReport
+            //       : null,
+            //   regionQuery: provider.selectedCity != "All" && provider.selectedCity.isNotEmpty
+            //       ? provider.selectedCity
+            //       : null,
+            //   customerTypeQuery: provider.selectedCustomerTypeForReport != "Customer Type" && provider.selectedCustomerTypeForReport.isNotEmpty
+            //       ? provider.selectedCustomerTypeForReport
+            //       : null,
+            //   queryText: provider.searchCustomerController.text,
+            //   customerLocation: provider.selectedCustomerLocation,
+            //   customerBuildingName: provider.selectedBuilding,
+            //   customerBuildingNumber: provider.selectedBuildingNumber,
+            //     serviceDay: provider.selectedServiceDayForReport
+            // );
           },
           onPreviousPage: () {
-            provider.fetchCustomersDetailsAtPage(
-              provider.customersCurrentPageIndex - 1,
-              routeNumber: provider.selectedRouteNoForReport != "Route" && provider.selectedRouteNoForReport.isNotEmpty
-                  ? provider.selectedRouteNoForReport
-                  : null,
-              regionQuery: provider.selectedCity != "All" && provider.selectedCity.isNotEmpty
-                  ? provider.selectedCity
-                  : null,
-              customerTypeQuery: provider.selectedCustomerTypeForReport != "Customer Type" && provider.selectedCustomerTypeForReport.isNotEmpty
-                  ? provider.selectedCustomerTypeForReport
-                  : null,
-              queryText: provider.searchCustomerController.text,
-              customerLocation: provider.selectedCustomerLocation,
-              customerBuildingName: provider.selectedBuilding,
-              customerBuildingNumber: provider.selectedBuildingNumber,
-                serviceDay: provider.selectedServiceDayForReport
-            );
+            // provider.fetchCustomersDetailsAtPage(
+            //   provider.customersCurrentPageIndex - 1,
+            //   routeNumber: provider.selectedRouteNoForReport != "Route" && provider.selectedRouteNoForReport.isNotEmpty
+            //       ? provider.selectedRouteNoForReport
+            //       : null,
+            //   regionQuery: provider.selectedCity != "All" && provider.selectedCity.isNotEmpty
+            //       ? provider.selectedCity
+            //       : null,
+            //   customerTypeQuery: provider.selectedCustomerTypeForReport != "Customer Type" && provider.selectedCustomerTypeForReport.isNotEmpty
+            //       ? provider.selectedCustomerTypeForReport
+            //       : null,
+            //   queryText: provider.searchCustomerController.text,
+            //   customerLocation: provider.selectedCustomerLocation,
+            //   customerBuildingName: provider.selectedBuilding,
+            //   customerBuildingNumber: provider.selectedBuildingNumber,
+            //     serviceDay: provider.selectedServiceDayForReport
+            // );
           },
           onNextPage: (callType) {
-            provider.fetchCustomersDetailsAtPage(
-              provider.customersCurrentPageIndex + 1,
-              routeNumber: provider.selectedRouteNoForReport != "Route" && provider.selectedRouteNoForReport.isNotEmpty
-                  ? provider.selectedRouteNoForReport
-                  : null,
-              regionQuery: provider.selectedCity != "All" && provider.selectedCity.isNotEmpty
-                  ? provider.selectedCity
-                  : null,
-              customerTypeQuery: provider.selectedCustomerTypeForReport != "Customer Type" && provider.selectedCustomerTypeForReport.isNotEmpty
-                  ? provider.selectedCustomerTypeForReport
-                  : null,
-              queryText: provider.searchCustomerController.text,
-              customerLocation: provider.selectedCustomerLocation,
-              customerBuildingName: provider.selectedBuilding,
-              customerBuildingNumber: provider.selectedBuildingNumber,
-                serviceDay: provider.selectedServiceDayForReport
-            );
+            // provider.fetchCustomersDetailsAtPage(
+            //   provider.customersCurrentPageIndex + 1,
+            //   routeNumber: provider.selectedRouteNoForReport != "Route" && provider.selectedRouteNoForReport.isNotEmpty
+            //       ? provider.selectedRouteNoForReport
+            //       : null,
+            //   regionQuery: provider.selectedCity != "All" && provider.selectedCity.isNotEmpty
+            //       ? provider.selectedCity
+            //       : null,
+            //   customerTypeQuery: provider.selectedCustomerTypeForReport != "Customer Type" && provider.selectedCustomerTypeForReport.isNotEmpty
+            //       ? provider.selectedCustomerTypeForReport
+            //       : null,
+            //   queryText: provider.searchCustomerController.text,
+            //   customerLocation: provider.selectedCustomerLocation,
+            //   customerBuildingName: provider.selectedBuilding,
+            //   customerBuildingNumber: provider.selectedBuildingNumber,
+            //     serviceDay: provider.selectedServiceDayForReport
+            // );
           },
           selectedColor: const Color(0xFF3F9DFF),
           unselectedColor: Colors.white,

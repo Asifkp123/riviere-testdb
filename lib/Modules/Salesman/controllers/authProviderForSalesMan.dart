@@ -519,7 +519,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     salesManProvider.fetchCouponsStaff(staffId);
 // Call void-returning methods separately
     salesExecutiveProvider.couponPlusCoolerInDb();
-    salesExecutiveProvider.freshCoolerIdInDb();
+    // salesExecutiveProvider.freshCoolerIdInDb();
     ///16-03 commented
 
     // salesManProvider.getAllProducts();
