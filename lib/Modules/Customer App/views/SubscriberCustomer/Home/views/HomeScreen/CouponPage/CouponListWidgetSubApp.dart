@@ -5,7 +5,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/PaymentPage/PaymentPageSubApp.dart';
-import 'package:riviere/constants/my_functions.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import '../../../../../../../../../Constants/myColors.dart';
 
 
