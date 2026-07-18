@@ -58,7 +58,8 @@ class SalesManProvider extends ChangeNotifier {
   TextEditingController facilityTextController = TextEditingController();
   TextEditingController lostTextController = TextEditingController();
   TextEditingController otherCancelReasonController = TextEditingController();
-  TextEditingController otherUnavailableReasonController = TextEditingController();
+  TextEditingController otherUnavailableReasonController =
+      TextEditingController();
   List<String> generateSearchKeywords(
     String name,
     String phone,
@@ -1686,7 +1687,6 @@ class SalesManProvider extends ChangeNotifier {
             .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
             .where("ADDED_DATE", isLessThan: Timestamp.fromDate(todayStart))
             .get(),
-
         db
             .collection("STOCKS")
             .doc(routeId)
@@ -1696,7 +1696,7 @@ class SalesManProvider extends ChangeNotifier {
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             // where("ADDED_BY_DESIGNATION", isEqualTo: "SALESMAN")
-        .get(),
+            .get(),
         db
             .collection("DRIVER_SALES")
             .where("REGION_ID", isEqualTo: regionId)
@@ -2418,8 +2418,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<List<CustomerDetailsModel>> searchPhoneOrCustomerIdForDetails(
-      String fromWhere, String route, String regionId, String query)
-  async {
+      String fromWhere, String route, String regionId, String query) async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> routes = prefs.getStringList('routeString') ?? [];
 
@@ -3435,7 +3434,8 @@ class SalesManProvider extends ChangeNotifier {
         if (productData is Map) {
           final String prodId = (productData['PRODUCT_ID'] ?? '').toString();
           final String prodName = (productData['NAME'] ?? 'product').toString();
-          final int prodQtyInCoupon = (productData['QUANTITY'] as num?)?.toInt() ?? 1;
+          final int prodQtyInCoupon =
+              (productData['QUANTITY'] as num?)?.toInt() ?? 1;
 
           if (prodId.isNotEmpty) {
             final int stockCount = await getStockCount(generalStockId, prodId);
@@ -6858,6 +6858,7 @@ class SalesManProvider extends ChangeNotifier {
 
     notifyListeners();
   }
+
   Future<void> fetchAndApplyApprovedPetBottlePrices(String customerId) async {
     try {
       print("🔍 Fetching approved prices for: $customerId"); // ← ADD
@@ -6886,7 +6887,8 @@ class SalesManProvider extends ChangeNotifier {
         final String approvalStatus = product["APPROVAL_STATUS"] ?? "";
         final double approvedPrice = (product["PRODUCT_PRICE"] ?? 0).toDouble();
 
-        print("Product: $productId | Status: $approvalStatus | Price: $approvedPrice"); // ← ADD
+        print(
+            "Product: $productId | Status: $approvalStatus | Price: $approvedPrice"); // ← ADD
 
         if (approvalStatus == "APPROVED" && approvedPrice > 0) {
           int idx = petBottlesWithTissueList
@@ -6895,7 +6897,8 @@ class SalesManProvider extends ChangeNotifier {
           print("Index found: $idx"); // ← ADD
 
           if (idx != -1) {
-            print("✅ Setting price: ${petBottlesWithTissueList[idx].productName} → $approvedPrice");
+            print(
+                "✅ Setting price: ${petBottlesWithTissueList[idx].productName} → $approvedPrice");
             petBottlesWithTissueList[idx].price = approvedPrice;
             petBottlesWithTissueList[idx].editedPrice = approvedPrice;
             petBottlesWithTissueList[idx].priceController.text =
@@ -6909,6 +6912,7 @@ class SalesManProvider extends ChangeNotifier {
       debugPrint("fetchAndApplyApprovedPetBottlePrices error: $e");
     }
   }
+
   showOtherProducts(CustomerDetailsModel customerData) {
     var productsList = customerData.products.values.toList();
     DateTime now = DateTime.now();
@@ -7359,10 +7363,10 @@ class SalesManProvider extends ChangeNotifier {
         .where("CUSTOMER_ID", isEqualTo: customerId)
         // .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
         // .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .where("AGREEMENT_TYPE", whereIn: ["RETURN", "LOST", "CANCEL"])
-        .get();
+        .where("AGREEMENT_TYPE", whereIn: ["RETURN", "LOST", "CANCEL"]).get();
 
-    print('🔍 DEBUG — SERVICE_AGREEMENTS docs found: ${agreementSnapshot.docs.length}');
+    print(
+        '🔍 DEBUG — SERVICE_AGREEMENTS docs found: ${agreementSnapshot.docs.length}');
 
     int depositTotal = 0;
     int facilityTotal = 0;
@@ -7376,17 +7380,23 @@ class SalesManProvider extends ChangeNotifier {
         final depositValue = fiveGallonMap["DEPOSIT"] ?? 0;
         final facilityValue = fiveGallonMap["FACILITY"] ?? 0;
 
-        int deposit = (depositValue is int) ? depositValue : int.tryParse(depositValue.toString()) ?? 0;
-        int facility = (facilityValue is int) ? facilityValue : int.tryParse(facilityValue.toString()) ?? 0;
+        int deposit = (depositValue is int)
+            ? depositValue
+            : int.tryParse(depositValue.toString()) ?? 0;
+        int facility = (facilityValue is int)
+            ? facilityValue
+            : int.tryParse(facilityValue.toString()) ?? 0;
 
-        print('🔍 DEBUG DOC [${doc.id}] — TYPE: ${map["AGREEMENT_TYPE"]}, DEPOSIT: $deposit, FACILITY: $facility');
+        print(
+            '🔍 DEBUG DOC [${doc.id}] — TYPE: ${map["AGREEMENT_TYPE"]}, DEPOSIT: $deposit, FACILITY: $facility');
 
         depositTotal += deposit;
         facilityTotal += facility;
       }
     }
 
-    print('✅ FINAL — depositTotal: $depositTotal, facilityTotal: $facilityTotal');
+    print(
+        '✅ FINAL — depositTotal: $depositTotal, facilityTotal: $facilityTotal');
 
     return {'deposit': depositTotal, 'facility': facilityTotal};
   }
@@ -7644,8 +7654,7 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  })
-  async {
+  }) async {
     try {
       print(ticketData);
       print("DEBUG: context is $context");
@@ -8040,7 +8049,9 @@ class SalesManProvider extends ChangeNotifier {
 
       // Check if couponsDataList has any selected coupon with a cooler product
       bool hasCoolerCoupon = couponsDataList.any(
-        (coupon) => coupon.isSelected && hasCoolerProductInCoupon(coupon.couponProducts),
+        (coupon) =>
+            coupon.isSelected &&
+            hasCoolerProductInCoupon(coupon.couponProducts),
       );
 
       if (hasCoolerCoupon) {
@@ -8321,7 +8332,8 @@ class SalesManProvider extends ChangeNotifier {
       String newCustomerStatus = customerData.customerStatus ?? "INACTIVE";
       if (newCustomerStatus != "ACTIVE") {
         newCustomerStatus = "ACTIVE";
-        print("✅ Customer status changed to ACTIVE for customer: ${customerData.customerId}");
+        print(
+            "✅ Customer status changed to ACTIVE for customer: ${customerData.customerId}");
       }
       salesMap["CUSTOMER_STATUS"] = newCustomerStatus;
       // Ensure M_FOC_BOTTLES is set before saving (final check)
@@ -8532,7 +8544,6 @@ class SalesManProvider extends ChangeNotifier {
           "dsr bottles count ${customerData.dsrBottles}  $extraFiveGallonDepositQty $extraFiveGallonFacilityQty $totalReturnBottles $totalLostBottles");
       print("totalDsrBottles $totalDsrBottles");
 
-
       Map<String, dynamic> customerUpdateMap = {
         'LAST_SERVICE_DATE': DateTime.now(),
         "LAST_SERVICE_QUANTITY": totalDsrBottles,
@@ -8628,8 +8639,8 @@ class SalesManProvider extends ChangeNotifier {
       removeCustomerFromFilter(customerData.customerId);
 
       String routeForStockCalculation = customerData.route;
-print(routeForStockCalculation);
-print("routeForStockCalculation");
+      print(routeForStockCalculation);
+      print("routeForStockCalculation");
       if (callType == "PRODUCT RETURN" && ticketData != null) {
         routeForStockCalculation = ticketData.assignedRoute;
       }
@@ -8952,8 +8963,7 @@ print("routeForStockCalculation");
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId)
-  async {
+      String phoneOrderId) async {
     print("DEBUG: processExtraAgreement called for Bill $key");
     Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
     Map<String, dynamic> extraProductsMap = {};
@@ -9093,8 +9103,7 @@ print("routeForStockCalculation");
     String phoneOrderId,
     String? callType,
     TicketModelSm? ticketData,
-  )
-  async {
+  ) async {
     Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
     Map<String, dynamic> returnProductsMap = {};
     if (selectedSaleAgreements.contains(AgreementType.returnAgreement)) {
@@ -10155,8 +10164,7 @@ print("routeForStockCalculation");
       double totalPrice,
       {Map<String, dynamic>? extraFields,
       String? callType,
-      TicketModelSm? ticketData})
-  async {
+      TicketModelSm? ticketData}) async {
     for (var paymentType in selectedPaymentTypes) {
       agreementMap[paymentType] = paymentControllers[paymentType]?.text ?? '0';
     }
@@ -10300,17 +10308,20 @@ print("routeForStockCalculation");
     String couponText = paymentControllers['Coupon']?.text ?? '';
     double parsedCoupon = double.tryParse(couponText.trim()) ?? 0.0;
 
-    double fiveGallonVatForSalesMap = customerData.customerTaxCategory == "INCLUDING"
+    double fiveGallonVatForSalesMap = customerData.customerTaxCategory ==
+            "INCLUDING"
         ? (customerData.customerPrice) * (dsrSaleCount - parsedCoupon)
         : (customerData.customerPrice) * (dsrSaleCount - parsedCoupon) * 1.05;
 
     print("🐞 [createAgreement -> salesMap] agreementType: $agreementType");
-    print("🐞 [createAgreement -> salesMap] customerData.customerTaxCategory: ${customerData.customerTaxCategory}");
-    print("🐞 [createAgreement -> salesMap] customerData.customerPrice: ${customerData.customerPrice}");
+    print(
+        "🐞 [createAgreement -> salesMap] customerData.customerTaxCategory: ${customerData.customerTaxCategory}");
+    print(
+        "🐞 [createAgreement -> salesMap] customerData.customerPrice: ${customerData.customerPrice}");
     print("🐞 [createAgreement -> salesMap] dsrSaleCount: $dsrSaleCount");
     print("🐞 [createAgreement -> salesMap] parsedCoupon: $parsedCoupon");
-    print("🐞 [createAgreement -> salesMap] FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL (NEW FIXED VALUE): $fiveGallonVatForSalesMap");
-
+    print(
+        "🐞 [createAgreement -> salesMap] FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL (NEW FIXED VALUE): $fiveGallonVatForSalesMap");
 
     salesMap.addAll({
       // "PRODUCTS": productsMap,
@@ -12709,8 +12720,7 @@ print("routeForStockCalculation");
   Future<void> fetchBuildingsFloorsWise(
     String regionId,
     String routeNumber,
-  )
-  async {
+  ) async {
     try {
       filterRouteFloorNumbersList.clear();
       routeFloorNumbersList.clear();
@@ -12748,8 +12758,7 @@ print("routeForStockCalculation");
   Future<void> fetchBuildingsRoomsWise(
     String regionId,
     String routeNumber,
-  )
-  async {
+  ) async {
     try {
       routeRoomNumbersList.clear();
 
@@ -15178,14 +15187,17 @@ print("routeForStockCalculation");
         final Map<String, dynamic> couponProductsMap =
             Map<String, dynamic>.from(map['COUPON_PRODUCTS'] ?? {});
 
-        if ((couponName.toLowerCase().contains("cooler") || hasCoolerProductInCoupon(couponProductsMap)) && couponPrice == 0) {
+        if ((couponName.toLowerCase().contains("cooler") ||
+                hasCoolerProductInCoupon(couponProductsMap)) &&
+            couponPrice == 0) {
           print(
               "DEBUG: Cooler coupon detected with 0 price, fetching correct price for $currentRegionName...");
           couponPrice = await fetchCoolerPrice(currentRegionName);
         }
 
         final String couponId = map["COUPON_ID"] ?? "";
-        if (hasCoolerProductInCoupon(couponProductsMap) && couponId.isNotEmpty) {
+        if (hasCoolerProductInCoupon(couponProductsMap) &&
+            couponId.isNotEmpty) {
           coolerCouponIds.add(couponId);
         }
 
@@ -15315,7 +15327,8 @@ print("routeForStockCalculation");
             print("couponPrice");
 
             final String couponId = map["COUPON_ID"] ?? "";
-            if (hasCoolerProductInCoupon(couponProductsMap) && couponId.isNotEmpty) {
+            if (hasCoolerProductInCoupon(couponProductsMap) &&
+                couponId.isNotEmpty) {
               coolerCouponIds.add(couponId);
             }
 
@@ -16139,6 +16152,18 @@ print("routeForStockCalculation");
           filterDate: pickedDate,
         );
       }
+
+      if (fromWhere == "SE") {
+        try {
+          final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+          String responseStatus = status == "Pending"
+              ? "PENDING"
+              : (status == "Rescheduled" ? "RESCHEDULED" : "COMPLETED");
+          await salesExPro.fetchDeliveriesCount(regionId, responseStatus);
+        } catch (e) {
+          debugPrint("Error fetching deliveries count in selectTaskFilterDate: $e");
+        }
+      }
     }
   }
 
@@ -16146,11 +16171,10 @@ print("routeForStockCalculation");
     String regionId,
     String routeNumber,
     String fromWhere,
-    String userId,
-      {
+    String userId, {
     String status = "Pending",
     DateTime? filterDate,
-      }) async {
+  }) async {
     print("--- fetchAssignedPendingTasks DEBUG ---");
     print("Status requested: '$status'");
     print("RegionId: '$regionId'");
@@ -16163,24 +16187,33 @@ print("routeForStockCalculation");
 
     ticketPendingTasks.clear();
     List<QuerySnapshot<Map<String, dynamic>>> snapshots = [];
-    final DateTime effectiveFilterDate = filterDate ?? selectedTaskDate ?? DateTime.now();
-    final String todayDate = DateFormat('yyyy-MM-dd').format(effectiveFilterDate);
-    final String currentSystemDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    final DateTime effectiveFilterDate =
+        filterDate ?? selectedTaskDate ?? DateTime.now();
+    final String todayDate =
+        DateFormat('yyyy-MM-dd').format(effectiveFilterDate);
+    final String currentSystemDate =
+        DateFormat('yyyy-MM-dd').format(DateTime.now());
     final bool isToday = todayDate == currentSystemDate;
     print("Filtering by date: $todayDate (isToday: $isToday)");
 
     try {
       final context = navigatorKey.currentContext;
       if (context != null) {
-        final serviceController = Provider.of<Servicerequestcontrollers>(context, listen: false);
-        final DateTime targetDate = filterDate ?? selectedTaskDate ?? DateTime.now();
-        final String targetDateStr = DateFormat('yyyy-MM-dd').format(targetDate);
-        final String currentSystemDateStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
+        final serviceController =
+            Provider.of<Servicerequestcontrollers>(context, listen: false);
+        final DateTime targetDate =
+            filterDate ?? selectedTaskDate ?? DateTime.now();
+        final String targetDateStr =
+            DateFormat('yyyy-MM-dd').format(targetDate);
+        final String currentSystemDateStr =
+            DateFormat('yyyy-MM-dd').format(DateTime.now());
         final bool isTargetToday = targetDateStr == currentSystemDateStr;
 
         if (status == "Pending") {
           if (isTargetToday) {
-            await serviceController.fetchPendingServiceRequests(routeNumber, regionId, filterDate: targetDate);
+            await serviceController.fetchPendingServiceRequests(
+                routeNumber, regionId,
+                filterDate: targetDate);
           } else {
             serviceController.clearPendingServiceRequests();
           }
@@ -16188,7 +16221,9 @@ print("routeForStockCalculation");
           if (isTargetToday) {
             serviceController.clearPendingServiceRequests();
           } else {
-            await serviceController.fetchRescheduledServiceRequests(routeNumber, regionId, filterDate: targetDate);
+            await serviceController.fetchRescheduledServiceRequests(
+                routeNumber, regionId,
+                filterDate: targetDate);
           }
         }
       }
@@ -16541,18 +16576,22 @@ print("routeForStockCalculation");
               List<String> parts = input.split('-');
               if (parts.length == 3) {
                 if (parts[0].length == 4) {
-                  return DateTime(int.parse(parts[0]), int.parse(parts[1]), int.parse(parts[2]));
+                  return DateTime(int.parse(parts[0]), int.parse(parts[1]),
+                      int.parse(parts[2]));
                 } else if (parts[2].length == 4) {
-                  return DateTime(int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
+                  return DateTime(int.parse(parts[2]), int.parse(parts[1]),
+                      int.parse(parts[0]));
                 }
               }
             } else if (input.contains('/')) {
               List<String> parts = input.split('/');
               if (parts.length == 3) {
                 if (parts[0].length == 4) {
-                  return DateTime(int.parse(parts[0]), int.parse(parts[1]), int.parse(parts[2]));
+                  return DateTime(int.parse(parts[0]), int.parse(parts[1]),
+                      int.parse(parts[2]));
                 } else if (parts[2].length == 4) {
-                  return DateTime(int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
+                  return DateTime(int.parse(parts[2]), int.parse(parts[1]),
+                      int.parse(parts[0]));
                 }
               }
             }
@@ -16563,7 +16602,8 @@ print("routeForStockCalculation");
         }
 
         // Determine if it is rescheduled
-        final bool isRescheduledTask = data['CALLED_STATUS'] == "Rescheduled" || data['CALL_TYPE_STATUS'] == "RESCHEDULED";
+        final bool isRescheduledTask = data['CALLED_STATUS'] == "Rescheduled" ||
+            data['CALL_TYPE_STATUS'] == "RESCHEDULED";
 
         // 1. Get creation date
         String? addedByDateStr;
@@ -16583,14 +16623,16 @@ print("routeForStockCalculation");
           if (data['RESCHEDULED_DATE'] != null) {
             var resRaw = data['RESCHEDULED_DATE'];
             if (resRaw is Timestamp) {
-              rescheduledTargetDateStr = DateFormat('yyyy-MM-dd').format(resRaw.toDate());
+              rescheduledTargetDateStr =
+                  DateFormat('yyyy-MM-dd').format(resRaw.toDate());
             } else if (resRaw is String && resRaw.trim().isNotEmpty) {
               rescheduledTargetDateStr = resRaw.trim();
             }
           } else if (data['RESCHEDULED_DATE_STR'] != null &&
               data['RESCHEDULED_DATE_STR'].toString() != 'null' &&
               data['RESCHEDULED_DATE_STR'].toString().trim().isNotEmpty) {
-            rescheduledTargetDateStr = data['RESCHEDULED_DATE_STR'].toString().trim();
+            rescheduledTargetDateStr =
+                data['RESCHEDULED_DATE_STR'].toString().trim();
           }
         }
 
@@ -16620,9 +16662,10 @@ print("routeForStockCalculation");
             // Rescheduled task shows in Rescheduled on the creation/added-by date
             // IF it is not rescheduled for today (rescheduled target date is not today)
             if (parsedCreation != null && parsedToday != null) {
-              final bool isCreationToday = parsedCreation.year == parsedToday.year &&
-                  parsedCreation.month == parsedToday.month &&
-                  parsedCreation.day == parsedToday.day;
+              final bool isCreationToday =
+                  parsedCreation.year == parsedToday.year &&
+                      parsedCreation.month == parsedToday.month &&
+                      parsedCreation.day == parsedToday.day;
               bool isTargetToday = false;
               if (parsedTarget != null) {
                 isTargetToday = parsedTarget.year == parsedToday.year &&
@@ -16645,9 +16688,8 @@ print("routeForStockCalculation");
       }
     }
 
-    ticketPendingTasks = tempMap.values
-        .where((task) => task.isCompleted != true)
-        .toList();
+    ticketPendingTasks =
+        tempMap.values.where((task) => task.isCompleted != true).toList();
     ticketPendingTasks.sort((a, b) => a.createdAt.compareTo(b.createdAt));
     notifyListeners();
   }
@@ -16729,15 +16771,20 @@ print("routeForStockCalculation");
       print("Error updating task status: $e");
     }
   }
+
   void removeTaskFromList(String docId) {
     print("🔍 [DEBUG] removeTaskFromList called with docId: '$docId'");
-    print("🔍 [DEBUG] Current ticketPendingTasks docIds: ${ticketPendingTasks.map((t) => t.docId).toList()}");
+    print(
+        "🔍 [DEBUG] Current ticketPendingTasks docIds: ${ticketPendingTasks.map((t) => t.docId).toList()}");
     final beforeCount = ticketPendingTasks.length;
-    ticketPendingTasks.removeWhere((task) => task.docId == docId || task.agreementId == docId);
+    ticketPendingTasks.removeWhere(
+        (task) => task.docId == docId || task.agreementId == docId);
     final afterCount = ticketPendingTasks.length;
-    print("🔍 [DEBUG] Task removed from list. Before count: $beforeCount, After count: $afterCount");
+    print(
+        "🔍 [DEBUG] Task removed from list. Before count: $beforeCount, After count: $afterCount");
     notifyListeners();
   }
+
   List<TicketModelSm> completedAssignedTasksList = [];
   // Future<void> fetchCompletedAssignedTasks(
   //     String regionId,
@@ -16792,24 +16839,28 @@ print("routeForStockCalculation");
   //   }
   // }
 
-  Future<void> fetchCompletedAssignedTasks(String regionId, String routeNumber,
-      String fromWhere, String userId, {DateTime? filterDate}) async {
+  Future<void> fetchCompletedAssignedTasks(
+      String regionId, String routeNumber, String fromWhere, String userId,
+      {DateTime? filterDate}) async {
     completedAssignedTasksList.clear();
     final targetDate = filterDate ?? selectedTaskDate ?? DateTime.now();
-    final startOfDay = DateTime(targetDate.year, targetDate.month, targetDate.day);
+    final startOfDay =
+        DateTime(targetDate.year, targetDate.month, targetDate.day);
     final endOfDay = startOfDay.add(const Duration(days: 1));
 
     try {
       final context = navigatorKey.currentContext;
       if (context != null) {
-        final serviceController = Provider.of<Servicerequestcontrollers>(context, listen: false);
+        final serviceController =
+            Provider.of<Servicerequestcontrollers>(context, listen: false);
         final DateTime now = DateTime.now();
         if (targetDate.year != now.year ||
             targetDate.month != now.month ||
             targetDate.day != now.day) {
           serviceController.clearApprovedServiceRequests();
         } else {
-          await serviceController.fetchApprovedServiceRequests(routeNumber, regionId);
+          await serviceController.fetchApprovedServiceRequests(
+              routeNumber, regionId);
         }
       }
     } catch (e) {
@@ -16836,7 +16887,8 @@ print("routeForStockCalculation");
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
           .where("CALLED_STATUS", isEqualTo: "Completed")
-          .where("COMPLETED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("COMPLETED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
           .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
           .get();
 
@@ -16857,8 +16909,10 @@ print("routeForStockCalculation");
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
           .where("CALLED_STATUS", isEqualTo: "Completed")
-          .where("TASK_COMPLETED_BY_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("TASK_COMPLETED_BY_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+          .where("TASK_COMPLETED_BY_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("TASK_COMPLETED_BY_DATE",
+              isLessThan: Timestamp.fromDate(endOfDay))
           .get();
 
       final q1Completed = await db
@@ -16878,7 +16932,8 @@ print("routeForStockCalculation");
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
           .where("IS__TASK_COMPLETED", isEqualTo: true)
-          .where("COMPLETED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("COMPLETED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
           .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
           .get();
 
@@ -16899,8 +16954,10 @@ print("routeForStockCalculation");
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
           .where("IS__TASK_COMPLETED", isEqualTo: true)
-          .where("TASK_COMPLETED_BY_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("TASK_COMPLETED_BY_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+          .where("TASK_COMPLETED_BY_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("TASK_COMPLETED_BY_DATE",
+              isLessThan: Timestamp.fromDate(endOfDay))
           .get();
 
       fetchedDocs.addAll(q1.docs);
@@ -16942,7 +16999,8 @@ print("routeForStockCalculation");
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
           .where("CALLED_STATUS", isEqualTo: "Completed")
-          .where("COMPLETED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("COMPLETED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
           .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
           .get();
 
@@ -16968,8 +17026,10 @@ print("routeForStockCalculation");
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
           .where("CALLED_STATUS", isEqualTo: "Completed")
-          .where("TASK_COMPLETED_BY_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("TASK_COMPLETED_BY_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+          .where("TASK_COMPLETED_BY_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("TASK_COMPLETED_BY_DATE",
+              isLessThan: Timestamp.fromDate(endOfDay))
           .get();
 
       final q1Completed = await db
@@ -16994,7 +17054,8 @@ print("routeForStockCalculation");
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
           .where("IS__TASK_COMPLETED", isEqualTo: true)
-          .where("COMPLETED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("COMPLETED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
           .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
           .get();
 
@@ -17020,8 +17081,10 @@ print("routeForStockCalculation");
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
           .where("IS__TASK_COMPLETED", isEqualTo: true)
-          .where("TASK_COMPLETED_BY_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("TASK_COMPLETED_BY_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+          .where("TASK_COMPLETED_BY_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("TASK_COMPLETED_BY_DATE",
+              isLessThan: Timestamp.fromDate(endOfDay))
           .get();
 
       fetchedDocs.addAll(q1.docs);
@@ -17067,7 +17130,8 @@ print("routeForStockCalculation");
         .where("REGION_ID", isEqualTo: regionId)
         .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
         .where("CALLED_STATUS", isEqualTo: "Completed")
-        .where("COMPLETED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where("COMPLETED_DATE",
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
         .get();
 
@@ -20659,7 +20723,8 @@ print("routeForStockCalculation");
       });
 
       if (routes.isNotEmpty) {
-        final routeFilters = routes.map((r) => 'ROUTE_NUMBER:"$r"').join(' OR ');
+        final routeFilters =
+            routes.map((r) => 'ROUTE_NUMBER:"$r"').join(' OR ');
         filtersList.add('($routeFilters)');
       }
 
@@ -21403,12 +21468,12 @@ print("routeForStockCalculation");
   //   }
   // }
   Future<void> approveSalesmanCouponTransfer(
-      BuildContext context,
-      TransferModel transfer,
-      String currentSalesmanId,
-      )
-  async {
-    print("[approveSalesmanCouponTransfer] STEP 1 - dialog shown transferId=${transfer.id} currentSalesmanId=$currentSalesmanId");
+    BuildContext context,
+    TransferModel transfer,
+    String currentSalesmanId,
+  ) async {
+    print(
+        "[approveSalesmanCouponTransfer] STEP 1 - dialog shown transferId=${transfer.id} currentSalesmanId=$currentSalesmanId");
 
     bool? confirm = await showDialog<bool>(
       context: context,
@@ -21431,10 +21496,12 @@ print("routeForStockCalculation");
       },
     );
 
-    print("[approveSalesmanCouponTransfer] STEP 2 - user confirm=$confirm transferId=${transfer.id}");
+    print(
+        "[approveSalesmanCouponTransfer] STEP 2 - user confirm=$confirm transferId=${transfer.id}");
 
     if (confirm != true) {
-      print("[approveSalesmanCouponTransfer] STEP 2 - user cancelled transferId=${transfer.id}");
+      print(
+          "[approveSalesmanCouponTransfer] STEP 2 - user cancelled transferId=${transfer.id}");
       return;
     }
 
@@ -21449,7 +21516,8 @@ print("routeForStockCalculation");
         },
       );
 
-      print("[approveSalesmanCouponTransfer] STEP 3 - calling backend API transferId=${transfer.id} currentSalesmanId=$currentSalesmanId url=$backendUrl/api/approve-salesman-coupon-transfer");
+      print(
+          "[approveSalesmanCouponTransfer] STEP 3 - calling backend API transferId=${transfer.id} currentSalesmanId=$currentSalesmanId url=$backendUrl/api/approve-salesman-coupon-transfer");
 
       final response = await http.post(
         Uri.parse('$backendUrl/api/approve-salesman-coupon-transfer'),
@@ -21460,12 +21528,14 @@ print("routeForStockCalculation");
         }),
       );
 
-      print("[approveSalesmanCouponTransfer] STEP 4 - API response statusCode=${response.statusCode} body=${response.body}");
+      print(
+          "[approveSalesmanCouponTransfer] STEP 4 - API response statusCode=${response.statusCode} body=${response.body}");
 
       final responseData = jsonDecode(response.body);
 
       if (response.statusCode == 200 && responseData['success'] == true) {
-        print("[approveSalesmanCouponTransfer] STEP 5 - SUCCESS transferId=${transfer.id} currentSalesmanId=$currentSalesmanId");
+        print(
+            "[approveSalesmanCouponTransfer] STEP 5 - SUCCESS transferId=${transfer.id} currentSalesmanId=$currentSalesmanId");
 
         Navigator.of(context).pop();
 
@@ -21483,15 +21553,19 @@ print("routeForStockCalculation");
           ),
         );
       } else {
-        print("[approveSalesmanCouponTransfer] STEP 5 - BACKEND RETURNED FAILURE transferId=${transfer.id} message=${responseData['message']} error=${responseData['error']}");
+        print(
+            "[approveSalesmanCouponTransfer] STEP 5 - BACKEND RETURNED FAILURE transferId=${transfer.id} message=${responseData['message']} error=${responseData['error']}");
 
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: ${responseData['message'] ?? 'Approval failed'}')),
+          SnackBar(
+              content: Text(
+                  'Error: ${responseData['message'] ?? 'Approval failed'}')),
         );
       }
     } catch (e) {
-      print("[approveSalesmanCouponTransfer] STEP X - EXCEPTION transferId=${transfer.id} currentSalesmanId=$currentSalesmanId error=$e");
+      print(
+          "[approveSalesmanCouponTransfer] STEP X - EXCEPTION transferId=${transfer.id} currentSalesmanId=$currentSalesmanId error=$e");
 
       Navigator.of(context).pop();
       print("Error approving transfer: $e");
@@ -21500,12 +21574,12 @@ print("routeForStockCalculation");
       );
     }
   }
+
   Future<void> rejectSalesmanCouponTransfer(
     BuildContext context,
     TransferModel transfer,
     String currentSalesmanId,
-  )
-  async {
+  ) async {
     bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -21597,12 +21671,13 @@ print("routeForStockCalculation");
 
   // ================= updateCashierStockForSalesman =================
   Future<void> updateCashierStockForSalesman(
-      String cashierId,
-      String regionId,
-      String salesmanId,
-      List coupons,
-      ) async {
-    print("[updateCashierStockForSalesman] STEP 1 - calling backend cashierId=$cashierId regionId=$regionId salesmanId=$salesmanId couponsCount=${coupons.length}");
+    String cashierId,
+    String regionId,
+    String salesmanId,
+    List coupons,
+  ) async {
+    print(
+        "[updateCashierStockForSalesman] STEP 1 - calling backend cashierId=$cashierId regionId=$regionId salesmanId=$salesmanId couponsCount=${coupons.length}");
 
     try {
       final response = await http.post(
@@ -21616,26 +21691,31 @@ print("routeForStockCalculation");
         }),
       );
 
-      print("[updateCashierStockForSalesman] STEP 2 - API response statusCode=${response.statusCode} body=${response.body}");
+      print(
+          "[updateCashierStockForSalesman] STEP 2 - API response statusCode=${response.statusCode} body=${response.body}");
 
       final responseData = jsonDecode(response.body);
       if (response.statusCode == 200 && responseData['success'] == true) {
-        print("[updateCashierStockForSalesman] STEP 3 - SUCCESS cashierId=$cashierId");
+        print(
+            "[updateCashierStockForSalesman] STEP 3 - SUCCESS cashierId=$cashierId");
       } else {
-        print("[updateCashierStockForSalesman] STEP 3 - FAILED cashierId=$cashierId error=${responseData['error']}");
+        print(
+            "[updateCashierStockForSalesman] STEP 3 - FAILED cashierId=$cashierId error=${responseData['error']}");
       }
     } catch (e) {
-      print("[updateCashierStockForSalesman] STEP X - EXCEPTION cashierId=$cashierId error=$e");
+      print(
+          "[updateCashierStockForSalesman] STEP X - EXCEPTION cashierId=$cashierId error=$e");
     }
   }
 
 // ================= updateSalesmanStock =================
   Future<void> updateSalesmanStock(
-      String salesmanId,
-      String regionId,
-      List coupons,
-      ) async {
-    print("[updateSalesmanStock] STEP 1 - calling backend salesmanId=$salesmanId regionId=$regionId couponsCount=${coupons.length}");
+    String salesmanId,
+    String regionId,
+    List coupons,
+  ) async {
+    print(
+        "[updateSalesmanStock] STEP 1 - calling backend salesmanId=$salesmanId regionId=$regionId couponsCount=${coupons.length}");
 
     try {
       final response = await http.post(
@@ -21648,16 +21728,19 @@ print("routeForStockCalculation");
         }),
       );
 
-      print("[updateSalesmanStock] STEP 2 - API response statusCode=${response.statusCode} body=${response.body}");
+      print(
+          "[updateSalesmanStock] STEP 2 - API response statusCode=${response.statusCode} body=${response.body}");
 
       final responseData = jsonDecode(response.body);
       if (response.statusCode == 200 && responseData['success'] == true) {
         print("[updateSalesmanStock] STEP 3 - SUCCESS salesmanId=$salesmanId");
       } else {
-        print("[updateSalesmanStock] STEP 3 - FAILED salesmanId=$salesmanId error=${responseData['error']}");
+        print(
+            "[updateSalesmanStock] STEP 3 - FAILED salesmanId=$salesmanId error=${responseData['error']}");
       }
     } catch (e) {
-      print("[updateSalesmanStock] STEP X - EXCEPTION salesmanId=$salesmanId error=$e");
+      print(
+          "[updateSalesmanStock] STEP X - EXCEPTION salesmanId=$salesmanId error=$e");
     }
   }
   // Future<void> updateCashierStockForSalesman(
@@ -21857,8 +21940,6 @@ print("routeForStockCalculation");
   //   }
   // }
 
-
-
   String formatTime(dynamic timestamp) {
     if (timestamp is Timestamp) {
       DateTime date = timestamp.toDate();
@@ -21866,6 +21947,7 @@ print("routeForStockCalculation");
     }
     return 'No Time';
   }
+
   bool isPhoneOrdersLoading = false;
 
   void setPhoneOrdersLoading(bool value) {

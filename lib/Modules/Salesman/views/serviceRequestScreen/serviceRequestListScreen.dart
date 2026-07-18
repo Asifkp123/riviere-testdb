@@ -19,13 +19,13 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 import '../../../Sales Executive/views/homeScreen/view/TaskScreenForSe/cancelledDeliveries_screen.dart';
 import '../../../Sales Executive/views/homeScreen/view/TaskScreenForSe/locationShiftCustomers.dart';
 import '../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import '../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/subserviceagreement_return.dart';
 import '../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
-import '../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../../SalesManager/modalClass/modalClass.dart';
 import '../../../SalesManager/views/homeScreen.dart/editShiftLocationScreen.dart';
@@ -102,93 +102,143 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                               controller.setCategory(selectedCategory);
 
                               if (selectedCategory == "Pending") {
-                                final DateTime targetDate = salesManProvider.selectedTaskDate ?? DateTime.now();
-                                final String targetDateStr = DateFormat('yyyy-MM-dd').format(targetDate);
-                                final String currentSystemDateStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
-                                final bool isTargetToday = targetDateStr == currentSystemDateStr;
+                                final DateTime targetDate =
+                                    salesManProvider.selectedTaskDate ??
+                                        DateTime.now();
+                                final String targetDateStr =
+                                    DateFormat('yyyy-MM-dd').format(targetDate);
+                                final String currentSystemDateStr =
+                                    DateFormat('yyyy-MM-dd')
+                                        .format(DateTime.now());
+                                final bool isTargetToday =
+                                    targetDateStr == currentSystemDateStr;
                                 if (isTargetToday) {
-                                  await serviceController.fetchPendingServiceRequests(
-                                    addedRoute,
-                                    regionId,
-                                    filterDate: targetDate,
-                                  );
+                                  try {
+                                    await serviceController
+                                        .fetchPendingServiceRequests(
+                                      addedRoute,
+                                      regionId,
+                                      filterDate: targetDate,
+                                    );
+                                  } catch (e) {
+                                    debugPrint("Error fetching pending service requests: $e");
+                                  }
                                 } else {
-                                  serviceController.clearPendingServiceRequests();
+                                  serviceController
+                                      .clearPendingServiceRequests();
                                 }
-                                await salesManProvider
-                                    .fetchAssignedPendingTasks(
-                                  regionId,
-                                  addedRoute,
-                                  fromWhere,
-                                  addedById,
-                                  status: "Pending",
-                                );
+                                try {
+                                  await salesManProvider
+                                      .fetchAssignedPendingTasks(
+                                    regionId,
+                                    addedRoute,
+                                    fromWhere,
+                                    addedById,
+                                    status: "Pending",
+                                  );
+                                } catch (e) {
+                                  debugPrint("Error fetching assigned pending tasks: $e");
+                                }
 
                                 if (fromWhere == "SE") {
                                   print("reevvvvvvvvvvvvvvvvvvvvvvvvvvvv");
-
-                                  await salesExecutiveProvider
-                                      .fetchDeliveriesCount(
-                                    regionId,
-                                    'PENDING',
-                                  );
+                                  try {
+                                    await salesExecutiveProvider
+                                        .fetchDeliveriesCount(
+                                      regionId,
+                                      'PENDING',
+                                    );
+                                  } catch (e) {
+                                    debugPrint("Error fetching pending deliveries count: $e");
+                                  }
                                 }
                               } else if (selectedCategory == "Rescheduled") {
                                 print("called rescheduled fetch");
-                                final DateTime targetDate = salesManProvider.selectedTaskDate ?? DateTime.now();
-                                final String targetDateStr = DateFormat('yyyy-MM-dd').format(targetDate);
-                                final String currentSystemDateStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
-                                final bool isTargetToday = targetDateStr == currentSystemDateStr;
+                                final DateTime targetDate =
+                                    salesManProvider.selectedTaskDate ??
+                                        DateTime.now();
+                                final String targetDateStr =
+                                    DateFormat('yyyy-MM-dd').format(targetDate);
+                                final String currentSystemDateStr =
+                                    DateFormat('yyyy-MM-dd')
+                                        .format(DateTime.now());
+                                final bool isTargetToday =
+                                    targetDateStr == currentSystemDateStr;
                                 if (isTargetToday) {
-                                  serviceController.clearPendingServiceRequests();
+                                  serviceController
+                                      .clearPendingServiceRequests();
                                 } else {
-                                  await serviceController.fetchRescheduledServiceRequests(
-                                    addedRoute,
-                                    regionId,
-                                    filterDate: targetDate,
-                                  );
+                                  try {
+                                    await serviceController
+                                        .fetchRescheduledServiceRequests(
+                                      addedRoute,
+                                      regionId,
+                                      filterDate: targetDate,
+                                    );
+                                  } catch (e) {
+                                    debugPrint("Error fetching rescheduled service requests: $e");
+                                  }
                                 }
-                                await salesManProvider
-                                    .fetchAssignedPendingTasks(
-                                  regionId,
-                                  addedRoute,
-                                  fromWhere,
-                                  addedById,
-                                  status: "Rescheduled",
-                                );
+                                try {
+                                  await salesManProvider
+                                      .fetchAssignedPendingTasks(
+                                    regionId,
+                                    addedRoute,
+                                    fromWhere,
+                                    addedById,
+                                    status: "Rescheduled",
+                                  );
+                                } catch (e) {
+                                  debugPrint("Error fetching assigned rescheduled tasks: $e");
+                                }
                                 if (fromWhere == "SE") {
                                   print("reevvvvvvvvvvvvvvvvvvvvvvvvvvvv");
-
-                                  await salesExecutiveProvider
-                                      .fetchDeliveriesCount(
-                                    regionId,
-                                    'RESCHEDULED',
-                                  );
+                                  try {
+                                    await salesExecutiveProvider
+                                        .fetchDeliveriesCount(
+                                      regionId,
+                                      'RESCHEDULED',
+                                    );
+                                  } catch (e) {
+                                    debugPrint("Error fetching rescheduled deliveries count: $e");
+                                  }
                                 }
                               } else if (selectedCategory == "Completed") {
                                 print("sdfffffffffffffffffffffffff");
                                 print(selectedCategory);
 
-                                await serviceController
-                                    .fetchApprovedServiceRequests(
-                                  addedRoute,
-                                  regionId,
-                                );
+                                try {
+                                  await serviceController
+                                      .fetchApprovedServiceRequests(
+                                    addedRoute,
+                                    regionId,
+                                  );
+                                } catch (e) {
+                                  debugPrint("Error fetching approved service requests: $e");
+                                }
 
-                                await salesManProvider
-                                    .fetchCompletedAssignedTasks(
-                                  regionId,
-                                  addedRoute,
-                                  fromWhere,
-                                  addedById,
-                                );
+                                try {
+                                  await salesManProvider
+                                      .fetchCompletedAssignedTasks(
+                                    regionId,
+                                    addedRoute,
+                                    fromWhere,
+                                    addedById,
+                                  );
+                                } catch (e) {
+                                  debugPrint("Error fetching completed assigned tasks: $e");
+                                }
 
                                 if (fromWhere == "SE") {
-                                  await salesExecutiveProvider
-                                      .fetchDeliveriesCount(
-                                    regionId,
-                                    'COMPLETED',
-                                  );
+                                  try {
+                                    await salesExecutiveProvider
+                                        .fetchDeliveriesCount(
+                                      regionId,
+                                      'COMPLETED',
+                                    );
+                                  } catch (e) {
+                                    debugPrint("Error fetching completed deliveries count: $e");
+                                  }
                                 }
                               }
                             } catch (e) {}
@@ -504,9 +554,10 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
 
                                         Navigator.pop(context);
                                         if (customerDetailsModel != null) {
-                                          final updatedCustomerData = _updateCustomerDetailsWithTicket(
-                                               customerDetailsModel,
-                                               myTicketModelSm);
+                                          final updatedCustomerData =
+                                              _updateCustomerDetailsWithTicket(
+                                                  customerDetailsModel,
+                                                  myTicketModelSm);
 
                                           provider
                                               .setFollowupNotRequired(false);
@@ -558,9 +609,10 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                         Navigator.pop(context);
                                         if (customerDetailsModel != null) {
                                           print("this one calledddddd");
-                                          final updatedCustomerData = _updateCustomerDetailsWithTicket(
-                                              customerDetailsModel,
-                                              myTicketModelSm);
+                                          final updatedCustomerData =
+                                              _updateCustomerDetailsWithTicket(
+                                                  customerDetailsModel,
+                                                  myTicketModelSm);
                                           provider
                                               .setFollowupNotRequired(false);
                                           // if(myTicketModelSm.customerCategory=="Watchman"){
@@ -633,9 +685,10 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           .then((customerDetailsModel) {
                                         Navigator.pop(context);
                                         if (customerDetailsModel != null) {
-                                          final updatedCustomerData = _updateCustomerDetailsWithTicket(
-                                              customerDetailsModel,
-                                              myTicketModelSm);
+                                          final updatedCustomerData =
+                                              _updateCustomerDetailsWithTicket(
+                                                  customerDetailsModel,
+                                                  myTicketModelSm);
                                           provider.setCustomerWaterPrice(
                                               updatedCustomerData
                                                   .customerPrice);
@@ -649,14 +702,13 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               userId: addedById,
                                               userName: addedbyName,
                                               userPhone: addedbyPhone,
-                                              customerPhone:
-                                                  updatedCustomerData
-                                                      .customerPhone,
+                                              customerPhone: updatedCustomerData
+                                                  .customerPhone,
                                               region: region,
                                               regionId: regionId,
                                               fromWhere: 'EDIT',
-                                              enquiryId: updatedCustomerData
-                                                  .enquiryId,
+                                              enquiryId:
+                                                  updatedCustomerData.enquiryId,
                                               userJobRole: jobRole,
                                               taskId: myTicketModelSm.docId,
                                               isFromTask: true,
@@ -716,9 +768,10 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           .then((customerDetailsModel) {
                                         Navigator.pop(context);
                                         if (customerDetailsModel != null) {
-                                           final updatedCustomerData = _updateCustomerDetailsWithTicket(
-                                               customerDetailsModel,
-                                               myTicketModelSm);
+                                          final updatedCustomerData =
+                                              _updateCustomerDetailsWithTicket(
+                                                  customerDetailsModel,
+                                                  myTicketModelSm);
                                           provider.initializeControllers(
                                               updatedCustomerData);
 
@@ -729,9 +782,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               userId: userId,
                                               userName: userName,
                                               userPhone: userPhone,
-                                              customerPhone:
-                                                  updatedCustomerData
-                                                      .customerPhone,
+                                              customerPhone: updatedCustomerData
+                                                  .customerPhone,
                                               region: region,
                                               regionId: regionId,
                                               fromWhere: 'NEW_CONNECTION',
@@ -3038,7 +3090,8 @@ class TicketCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Text_Widget(
-                text: ticket.calledStatus == "Completed" && ticket.completedDate != null
+                text: ticket.calledStatus == "Completed" &&
+                        ticket.completedDate != null
                     ? outputDateTimeFormat.format(ticket.completedDate!)
                     : outputDateTimeFormat.format(ticket.createdAt.toDate()),
                 fontSize: 13,
