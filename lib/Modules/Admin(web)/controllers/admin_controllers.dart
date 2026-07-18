@@ -6538,7 +6538,7 @@ List<String> locationNamesTo=[];
       print('🔍 Applying status filter: $selectedStatuss');
       query = query.where(
         "STATUS",
-        isEqualTo: selectedStatuss == 'Active' ? 'ACTIVE' : 'VACATION',
+        whereIn: const ["ACTIVE", "VACATION"],
       );
     }
 
@@ -6738,9 +6738,15 @@ List<String> locationNamesTo=[];
       return StaffDetailsClass.fromMap(map);
     }).toList();
 
-    filteredStaffList = List.from(staffList);
-    addStaffDetailsList =
-        List.from(staffList); // Also populate addStaffDetailsList
+    if (selectedStatuss == 'Vacation') {
+      filteredStaffList = staffList.where((staff) => staff.vacationCustomer == 'On Vacation').toList();
+    } else if (selectedStatuss == 'Active') {
+      filteredStaffList = staffList.where((staff) => staff.vacationCustomer != 'On Vacation').toList();
+    } else {
+      filteredStaffList = List.from(staffList);
+    }
+    
+    addStaffDetailsList = List.from(filteredStaffList); // Also populate addStaffDetailsList
 
     // Debug: Print first 5 staff roles
     print('👤 Staff roles fetched:');
@@ -6797,9 +6803,16 @@ List<String> locationNamesTo=[];
           page: pageIndex,
         );
 
-        filteredStaffList = List<StaffDetailsClass>.from(results);
-        addStaffDetailsList = List<StaffDetailsClass>.from(results);
-        staffList = List<StaffDetailsClass>.from(results);
+        final rawResults = List<StaffDetailsClass>.from(results);
+        if (selectedStatuss == 'Vacation') {
+          filteredStaffList = rawResults.where((staff) => staff.vacationCustomer == 'On Vacation').toList();
+        } else if (selectedStatuss == 'Active') {
+          filteredStaffList = rawResults.where((staff) => staff.vacationCustomer != 'On Vacation').toList();
+        } else {
+          filteredStaffList = rawResults;
+        }
+        addStaffDetailsList = List<StaffDetailsClass>.from(filteredStaffList);
+        staffList = List<StaffDetailsClass>.from(filteredStaffList);
         staffCurrentPageIndex = pageIndex;
       } catch (e) {
         print("Error fetching Algolia staff page $pageIndex: $e");
@@ -18808,9 +18821,16 @@ List<String> locationNamesTo=[];
           page: 0,
         );
 
-        filteredStaffList = List<StaffDetailsClass>.from(results);
-        addStaffDetailsList = List<StaffDetailsClass>.from(results);
-        staffList = List<StaffDetailsClass>.from(results);
+        final rawResults = List<StaffDetailsClass>.from(results);
+        if (selectedStatuss == 'Vacation') {
+          filteredStaffList = rawResults.where((staff) => staff.vacationCustomer == 'On Vacation').toList();
+        } else if (selectedStatuss == 'Active') {
+          filteredStaffList = rawResults.where((staff) => staff.vacationCustomer != 'On Vacation').toList();
+        } else {
+          filteredStaffList = rawResults;
+        }
+        addStaffDetailsList = List<StaffDetailsClass>.from(filteredStaffList);
+        staffList = List<StaffDetailsClass>.from(filteredStaffList);
       }
     } catch (e, st) {
       print("Error in fetchInitialStaffReport: $e\n$st");
