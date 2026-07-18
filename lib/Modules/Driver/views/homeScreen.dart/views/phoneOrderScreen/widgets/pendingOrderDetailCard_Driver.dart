@@ -4,7 +4,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/widgets/updateDeliveryTimeButton_DRiver.dart';
+import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/widgets/updateDeliveryTimeButton_Driver.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/updateDeliveryTimeButton.dart';
 
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';

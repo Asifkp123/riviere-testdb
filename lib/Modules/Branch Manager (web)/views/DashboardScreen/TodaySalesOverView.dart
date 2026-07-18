@@ -1204,7 +1204,7 @@ class SalesOverviewGM extends StatelessWidget {
                                                   managerPro.routeFromDate,
                                                   managerPro.routeToDate,
                                                 ),
-                                                maxDate: DateTime.now(),
+                                                maxDate: DateTime(2050),
                                               ),
                                       ),
                                       actions: [

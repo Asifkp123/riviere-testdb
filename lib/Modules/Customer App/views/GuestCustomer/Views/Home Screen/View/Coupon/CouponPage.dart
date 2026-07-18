@@ -8,7 +8,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Constants/my_functions.dart' as CupertinoIcons;
-import '../../../../../../../../constants/my_functions.dart';
+import '../../../../../../../../Constants/my_functions.dart';
 import '../../../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../../../Login Screen/registrationScreen.dart';
 import '../../../BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';

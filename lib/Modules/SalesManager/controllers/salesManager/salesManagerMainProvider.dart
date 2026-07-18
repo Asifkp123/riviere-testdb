@@ -16058,14 +16058,13 @@ class SalesManagerMainProvider with ChangeNotifier {
       final driverSalesSnapshot = results[2] as QuerySnapshot;
       final cancelledQuerySnapshot = results[3] as QuerySnapshot;
 
-      // Process customers data efficiently (exclude those added by Sales Executive)
+      // Process customers data efficiently
       List<Map<String, dynamic>> rawData = customersSnapshot.docs
           .map((doc) {
             Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
             data['id'] = doc.id;
             return data;
           })
-          .where((data) => (data["ADDED_ADMIN_TYPE"] ?? "").toString().toUpperCase() != "SALES EXECUTIVE")
           .toList();
 
       final Map<String, Map<String, dynamic>> customerMap = {
@@ -16086,8 +16085,6 @@ class SalesManagerMainProvider with ChangeNotifier {
             if (data == null) return false;
 
             // Exclude bills added by Sales Executive
-            final addedAdminType = (data["ADDED_ADMIN_TYPE"] ?? "").toString().toUpperCase();
-            if (addedAdminType == "SALES EXECUTIVE") return false;
 
             final sectionVal = data["SECTION"];
             final customerId = (data["CUSTOMER_ID"] ?? "").toString();
@@ -16112,8 +16109,6 @@ class SalesManagerMainProvider with ChangeNotifier {
             if (data == null) return false;
 
             // Exclude bills added by Sales Executive
-            final addedAdminType = (data["ADDED_ADMIN_TYPE"] ?? "").toString().toUpperCase();
-            if (addedAdminType == "SALES EXECUTIVE") return false;
 
             final sectionVal = data["SECTION"];
             final customerId = (data["CUSTOMER_ID"] ?? "").toString();
@@ -16371,8 +16366,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (var doc in customersSnapshot.docs) {
       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
       data['id'] = doc.id;
-      final addedAdminType = (data["ADDED_ADMIN_TYPE"] ?? "").toString().toUpperCase();
-      if (addedAdminType == "SALES EXECUTIVE") continue;
+
 
       String customerId = (data["CUSTOMER_ID"] ?? "").toString();
       if (customerId.isNotEmpty) {
@@ -16400,8 +16394,6 @@ class SalesManagerMainProvider with ChangeNotifier {
       if (data == null) continue;
 
       // Exclude bills added by Sales Executive
-      final addedAdminType = (data["ADDED_ADMIN_TYPE"] ?? "").toString().toUpperCase();
-      if (addedAdminType == "SALES EXECUTIVE") continue;
 
       final sectionVal = data["SECTION"];
       final customerId = (data["CUSTOMER_ID"] ?? "").toString();
@@ -16583,8 +16575,6 @@ class SalesManagerMainProvider with ChangeNotifier {
       data['id'] = doc.id;
 
       // Exclude bills added by Sales Executive
-      final addedAdminType = (data["ADDED_ADMIN_TYPE"] ?? "").toString().toUpperCase();
-      if (addedAdminType == "SALES EXECUTIVE") continue;
 
       cancelledData.add(data);
 
@@ -16605,8 +16595,6 @@ class SalesManagerMainProvider with ChangeNotifier {
           if (data == null) return false;
 
           // Exclude bills added by Sales Executive
-          final addedAdminType = (data["ADDED_ADMIN_TYPE"] ?? "").toString().toUpperCase();
-          if (addedAdminType == "SALES EXECUTIVE") return false;
 
           final sectionVal = data["SECTION"];
           final customerId = (data["CUSTOMER_ID"] ?? "").toString();
@@ -17052,14 +17040,13 @@ class SalesManagerMainProvider with ChangeNotifier {
       final cancelledBillsSnapshot = results[2] as QuerySnapshot;
       final totalBottlesAggSnapshot = results[3] as AggregateQuerySnapshot;
 
-      // Process customers data efficiently, converting totalCustomersSnapshot docs to maps (exclude Sales Executive added)
+      // Process customers data efficiently, converting totalCustomersSnapshot docs to maps
       List<Map<String, dynamic>> rawData = totalCustomersSnapshot.docs
           .map((doc) {
             Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
             data['id'] = doc.id;
             return data;
           })
-          .where((data) => (data["ADDED_ADMIN_TYPE"] ?? "").toString().toUpperCase() != "SALES EXECUTIVE")
           .toList();
 
       final Map<String, Map<String, dynamic>> rawDataMap = {
@@ -17080,8 +17067,6 @@ class SalesManagerMainProvider with ChangeNotifier {
         if (data == null) return false;
 
         // Exclude bills added by Sales Executive
-        final addedAdminType = (data["ADDED_ADMIN_TYPE"] ?? "").toString().toUpperCase();
-        if (addedAdminType == "SALES EXECUTIVE") return false;
 
         final sectionVal = data["SECTION"];
         final customerId = (data["CUSTOMER_ID"] ?? "").toString();
@@ -17098,8 +17083,6 @@ class SalesManagerMainProvider with ChangeNotifier {
         if (data == null) return false;
 
         // Exclude bills added by Sales Executive
-        final addedAdminType = (data["ADDED_ADMIN_TYPE"] ?? "").toString().toUpperCase();
-        if (addedAdminType == "SALES EXECUTIVE") return false;
 
         final sectionVal = data["SECTION"];
         final customerId = (data["CUSTOMER_ID"] ?? "").toString();

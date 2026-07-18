@@ -16,11 +16,12 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCus
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_onvacations.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_other_calls.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_return_prouct.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Providers/MainProvider.dart';
-import '../../../../Widgets/textWidget/texts_widget.dart';
+
 import '../../../Customer Care Manager(web)/views/Pending tasks/AssignedToCallCenter/phoneOrders_For_AssignedTabs.dart';
 import '../../../Customer Care Manager(web)/views/Pending tasks/AssignedToCallCenter/ticketsRaised_For_AssignedTabs.dart';
 

@@ -7,7 +7,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../../../../../constants/my_functions.dart';
+import '../../../../../Constants/my_functions.dart';
 import '../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../models/SalesManPhoneOrderModel.dart';
 

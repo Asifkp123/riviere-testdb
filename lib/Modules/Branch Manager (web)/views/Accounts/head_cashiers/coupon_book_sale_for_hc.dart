@@ -6,7 +6,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/widgets/custom_tabs_for_BM.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:riviere/constants/my_functions.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import 'coupan_book_sale_for_all.dart';
 

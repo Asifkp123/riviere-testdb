@@ -1986,40 +1986,33 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                   date.month == DateTime.now().month &&
                   date.year == DateTime.now().year;
 
-              final today = DateTime(DateTime.now().year, DateTime.now().month,
-                  DateTime.now().day);
-              bool isPastOrToday = date.compareTo(today) <= 0;
-              bool isFuture = date.compareTo(today) > 0;
-
               return GestureDetector(
-                onTap: isPastOrToday
-                    ? () async {
-                        setState(() {
-                          selectedDate = date;
-                        });
-                        managerProvider.setSelectedDate(date);
+                onTap: () async {
+                  setState(() {
+                    selectedDate = date;
+                  });
+                  managerProvider.setSelectedDate(date);
 
-                        String? routeNumber = _getEffectiveRouteNumber();
+                  String? routeNumber = _getEffectiveRouteNumber();
 
-                        if (routeNumber != null) {
-                          print(
-                              'Loading data for route: $routeNumber, date: $selectedDate');
+                  if (routeNumber != null) {
+                    print(
+                        'Loading data for route: $routeNumber, date: $selectedDate');
 
-                          DateTime startDate =
-                              DateTime(date.year, date.month, date.day);
-                          DateTime endDate = DateTime(
-                              date.year, date.month, date.day, 23, 59, 59);
+                    DateTime startDate =
+                        DateTime(date.year, date.month, date.day);
+                    DateTime endDate = DateTime(
+                        date.year, date.month, date.day, 23, 59, 59);
 
-                          await managerProvider.fetchTodayDeliveriesCount(
-                              '', routeNumber, startDate, endDate);
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('route not fetch ..')),
-                          );
-                          print('No route selected or invalid route');
-                        }
-                      }
-                    : null,
+                    await managerProvider.fetchTodayDeliveriesCount(
+                        '', routeNumber, startDate, endDate);
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('route not fetch ..')),
+                    );
+                    print('No route selected or invalid route');
+                  }
+                },
                 child: Container(
                   width: 60,
                   margin: const EdgeInsets.symmetric(horizontal: 5),
@@ -2050,10 +2043,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                               ? blue3F9D
                               : isToday
                                   ? blue3F9D.withOpacity(0.7)
-                                  : isFuture
-                                      ? Colors.grey.withOpacity(
-                                          0.5) // Future dates are grayed out
-                                      : Colors.black,
+                                  : Colors.black,
                           fontWeight:
                               isSelected ? FontWeight.bold : FontWeight.normal,
                         ),
@@ -2066,10 +2056,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                               ? blue3F9D
                               : isToday
                                   ? blue3F9D.withOpacity(0.7)
-                                  : isFuture
-                                      ? Colors.grey.withOpacity(
-                                          0.5) // Future dates are grayed out
-                                      : Colors.black,
+                                  : Colors.black,
                         ),
                       ),
                       if (isSelected)

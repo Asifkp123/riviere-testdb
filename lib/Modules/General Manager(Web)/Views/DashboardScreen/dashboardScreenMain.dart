@@ -7,6 +7,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/dri
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/New%20Customers/newCustomerScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Route/normalAndStaticToggle.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/sales%20Executive%20Toggle.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/dashboardSection.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/statsGrids.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/finance_routes.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/finance_settlement_report.dart';
@@ -108,7 +109,6 @@ import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dar
 import '../../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../../Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import '../../../Finance Manager(Web)/views/Corporate Customers/views/corporate_customers_screen.dart';
-import '../../../Finance Manager(Web)/views/DashboardScreen/Views/dashboardSection.dart';
 import '../../../Finance Manager(Web)/views/credit_settlement.dart';
 import '../../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 
