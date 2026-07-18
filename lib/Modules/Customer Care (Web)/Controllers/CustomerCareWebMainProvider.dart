@@ -15762,8 +15762,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         "ADDED_BY": staffRole,
         "ADDED_BY_NAME": staffName,
         "REGION_ID": customerRegionId, // THIS IS SAVED HERE
-        "CALL_TYPE":
-            selectedComplaints == "Other" ? "OTHERCALL" : selectedComplaints,
+        "CALL_TYPE": "TICKET",
         "BOTTLE_TYPE": isBottleRelated ? bottleType : '',
         "BOTTLE_COUNT": isBottleRelated ? bottleCount : 0,
         "MAIN_ISSUE": !isBottleRelated ? bottleType : '',
@@ -15819,9 +15818,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 : '',
         'CREATED_AT': getUAETimestamp(),
         'EFFECTIVE_DATE': getUAETimestamp(),
-        'CALL_TYPE': isBottleRelated
-            ? (selectedComplaints == "Other" ? "OTHERCALL" : selectedComplaints)
-            : "TICKET",
+        'CALL_TYPE': "TICKET",
         'CUSTOMER_STATUS': "PENDING",
         'ADDED_ADMIN_TYPE': staffRole,
       };

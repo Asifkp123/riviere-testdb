@@ -851,47 +851,56 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                   constraints:
                                                       const BoxConstraints(
                                                           maxHeight: 250),
-                                                  child: ListView(
-                                                    padding: EdgeInsets.zero,
-                                                    shrinkWrap: true,
-                                                    children: [
-                                                      // ✅ Existing Building List
-                                                      ...options.map(
-                                                          (BuildingNewModel
-                                                              option) {
-                                                        return ListTile(
-                                                          title: Text(option
-                                                              .buildingName),
-                                                          onTap: () =>
-                                                              onSelected(
-                                                                  option),
-                                                        );
-                                                      }),
-                                                      const Divider(height: 1),
-                                                      ListTile(
-                                                        leading: const Icon(Icons.add, color: blue3F9D),
-                                                        title: Text(
-                                                          "Add New Building",
-                                                          style: TextStyle(
-                                                            color: blue3F9D,
-                                                            fontWeight: FontWeight.w600,
+                                                  child: Builder(
+                                                    builder: (context) {
+                                                      final int highlightedIndex = AutocompleteHighlightedOption.of(context);
+                                                      final optionsList = options.toList();
+                                                      return ListView(
+                                                        padding: EdgeInsets.zero,
+                                                        shrinkWrap: true,
+                                                        children: [
+                                                          // ✅ Existing Building List
+                                                          ...optionsList.asMap().entries.map(
+                                                              (entry) {
+                                                            final index = entry.key;
+                                                            final option = entry.value;
+                                                            final isHighlighted = highlightedIndex == index;
+                                                            return ListTile(
+                                                              tileColor: isHighlighted ? Colors.grey.shade200 : null,
+                                                              title: Text(option
+                                                                  .buildingName),
+                                                              onTap: () =>
+                                                                  onSelected(
+                                                                      option),
+                                                            );
+                                                          }),
+                                                          const Divider(height: 1),
+                                                          ListTile(
+                                                            leading: const Icon(Icons.add, color: blue3F9D),
+                                                            title: Text(
+                                                              "Add New Building",
+                                                              style: TextStyle(
+                                                                color: blue3F9D,
+                                                                fontWeight: FontWeight.w600,
+                                                              ),
+                                                            ),
+                                                            onTap: () {
+                                                              FocusScope.of(context).unfocus();
+                                                              final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                                                              addNewBuildingBottomSheet(
+                                                                context,
+                                                                selectedRoute,
+                                                                selectedRegion,
+                                                                GlobalKey<FormState>(),
+                                                                salesExPro.enquiryCustomerLocationCt.text.trim(),
+                                                                initialName: provider.buildingNameShiftCustomerController.text,
+                                                                initialNumber: provider.buildingNumberShiftCustomerController.text,
+                                                              );
+                                                            },
                                                           ),
-                                                        ),
-                                                        onTap: () {
-                                                          FocusScope.of(context).unfocus();
-                                                          final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
-                                                          addNewBuildingBottomSheet(
-                                                            context,
-                                                            selectedRoute,
-                                                            selectedRegion,
-                                                            GlobalKey<FormState>(),
-                                                            salesExPro.enquiryCustomerLocationCt.text.trim(),
-                                                            initialName: provider.buildingNameShiftCustomerController.text,
-                                                            initialNumber: provider.buildingNumberShiftCustomerController.text,
-                                                          );
-                                                        },
-                                                      ),
-                                                    ],
+                                                        ],
+                                                      );
+                                                    }
                                                   ),
                                                 ),
                                               ),
@@ -920,7 +929,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                 selected.routeNumber;
                                           },
                                           fieldViewBuilder: (context,
-                                              textController, focusNode, _) {
+                                              textController, focusNode, onFieldSubmitted) {
                                             provider.buildingNameAutoController =
                                                 textController;
 
@@ -928,6 +937,9 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                               controller: textController,
                                               focusNode: focusNode,
                                               decoration: textFieldDecoration,
+                                              onFieldSubmitted: (value) {
+                                                onFieldSubmitted();
+                                              },
                                               onChanged: (value) {
                                                 provider
                                                     .buildingNameShiftCustomerController
@@ -1041,48 +1053,57 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                         constraints:
                                                             const BoxConstraints(
                                                                 maxHeight: 250),
-                                                        child: ListView(
-                                                          padding: EdgeInsets.zero,
-                                                          shrinkWrap: true,
-                                                          children: [
-                                                            ...options.map(
-                                                                (BuildingNewModel
-                                                                    option) {
-                                                              return ListTile(
-                                                                title: Text(option
-                                                                    .buildingNumber),
-                                                                subtitle: Text(option
-                                                                    .buildingName),
-                                                                onTap: () =>
-                                                                    onSelected(
-                                                                        option),
-                                                              );
-                                                            }),
-                                                            const Divider(height: 1),
-                                                            ListTile(
-                                                              leading: const Icon(Icons.add, color: blue3F9D),
-                                                              title: Text(
-                                                                "Add New Building",
-                                                                style: TextStyle(
-                                                                  color: blue3F9D,
-                                                                  fontWeight: FontWeight.w600,
+                                                        child: Builder(
+                                                          builder: (context) {
+                                                            final int highlightedIndex = AutocompleteHighlightedOption.of(context);
+                                                            final optionsList = options.toList();
+                                                            return ListView(
+                                                              padding: EdgeInsets.zero,
+                                                              shrinkWrap: true,
+                                                              children: [
+                                                                ...optionsList.asMap().entries.map(
+                                                                    (entry) {
+                                                                  final index = entry.key;
+                                                                  final option = entry.value;
+                                                                  final isHighlighted = highlightedIndex == index;
+                                                                  return ListTile(
+                                                                    tileColor: isHighlighted ? Colors.grey.shade200 : null,
+                                                                    title: Text(option
+                                                                        .buildingNumber),
+                                                                    subtitle: Text(option
+                                                                        .buildingName),
+                                                                    onTap: () =>
+                                                                        onSelected(
+                                                                            option),
+                                                                  );
+                                                                }),
+                                                                const Divider(height: 1),
+                                                                ListTile(
+                                                                  leading: const Icon(Icons.add, color: blue3F9D),
+                                                                  title: Text(
+                                                                    "Add New Building",
+                                                                    style: TextStyle(
+                                                                      color: blue3F9D,
+                                                                      fontWeight: FontWeight.w600,
+                                                                    ),
+                                                                  ),
+                                                                  onTap: () {
+                                                                    FocusScope.of(context).unfocus();
+                                                                    final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                                                                    addNewBuildingBottomSheet(
+                                                                      context,
+                                                                      selectedRoute,
+                                                                      selectedRegion,
+                                                                      GlobalKey<FormState>(),
+                                                                      salesExPro.enquiryCustomerLocationCt.text.trim(),
+                                                                      initialName: provider.buildingNameShiftCustomerController.text,
+                                                                      initialNumber: provider.buildingNumberShiftCustomerController.text,
+                                                                    );
+                                                                  },
                                                                 ),
-                                                              ),
-                                                              onTap: () {
-                                                                FocusScope.of(context).unfocus();
-                                                                final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
-                                                                addNewBuildingBottomSheet(
-                                                                  context,
-                                                                  selectedRoute,
-                                                                  selectedRegion,
-                                                                  GlobalKey<FormState>(),
-                                                                  salesExPro.enquiryCustomerLocationCt.text.trim(),
-                                                                  initialName: provider.buildingNameShiftCustomerController.text,
-                                                                  initialNumber: provider.buildingNumberShiftCustomerController.text,
-                                                                );
-                                                              },
-                                                            ),
-                                                          ],
+                                                              ],
+                                                            );
+                                                          }
                                                         ),
                                                       ),
                                                     ),
@@ -1115,7 +1136,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                 fieldViewBuilder: (context,
                                                     textController,
                                                     focusNode,
-                                                    _) {
+                                                    onFieldSubmitted) {
                                                   // 🔥 LINK controllers
                                                   provider.buildingNumberAutoController =
                                                       textController;
@@ -1125,6 +1146,9 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                     focusNode: focusNode,
                                                     decoration:
                                                         textFieldDecoration,
+                                                    onFieldSubmitted: (value) {
+                                                      onFieldSubmitted();
+                                                    },
                                                     onChanged: (value) {
                                                       provider
                                                           .buildingNumberShiftCustomerController

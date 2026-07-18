@@ -71,6 +71,21 @@ Future<void> showLocationBottomSheet(BuildContext context, String locationContro
                               .toList();
                         });
                       },
+                      onFieldSubmitted: (value) {
+                        if (provider.filteredLocationList.isNotEmpty) {
+                          final item = provider.filteredLocationList[0];
+                          setState(() {
+                            selectedIndex = 0;
+                            provider.setLocation(item.locationName);
+                            provider.enquiryCustomerBuildingNameCt.clear();
+                            provider.enquiryCustomerBuildingSectionCt.clear();
+                            provider.enquiryCustomerBuildingNumberCt.clear();
+                            provider.enquiryCustomerBuildingIdCt.clear();
+                            provider.fetchBuildings(region, route, item.locationName);
+                          });
+                          finish(context);
+                        }
+                      },
                       decoration: InputDecoration(
                         contentPadding: const EdgeInsets.symmetric(vertical: 5),
                         hintText: "Select Location",
