@@ -469,17 +469,7 @@ class HeadCashierHomeDetailsExcelService {
               : columnTotals['TOTAL_SALES'];
 
       // ================= SAVE FILE =================
-      final fileBytes = excel.save();
-      if (fileBytes == null) return;
-
-      final blob = html.Blob([fileBytes],
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      final url = html.Url.createObjectUrlFromBlob(blob);
-      html.AnchorElement(href: url)
-        ..setAttribute("download",
-            "Head_Cashier_Total_Sales_${dateText.replaceAll('/', '-')}.xlsx")
-        ..click();
-      html.Url.revokeObjectUrl(url);
+      excel.save(fileName: "Head_Cashier_Total_Sales_${dateText.replaceAll('/', '-')}.xlsx");
     } catch (e) {
       print("Error generating Head Cashier Excel: $e");
     }

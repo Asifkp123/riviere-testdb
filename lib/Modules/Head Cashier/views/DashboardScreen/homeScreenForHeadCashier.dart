@@ -579,6 +579,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                             ),
                             const Text('total sales')
                           ],
+
+
                         )
                       : SizedBox.shrink(),
                   sidebarProvider.selectedIndex == 0
