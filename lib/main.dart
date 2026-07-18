@@ -580,7 +580,7 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForHeadCashier(),
             // home: SplashScreenForFinanceManager(),
             // home: SplashScreenForGM(),
-            // home: LoginScreen( ),
+            // home: LoginScreen( ),.
             home: SplashScreenForRiviere(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
