@@ -122,14 +122,11 @@ class _CalenderSalesExcBmViewState extends State<CalenderSalesExcBmView> {
             itemBuilder: (context, index) {
               DateTime date = dateList[index];
               bool isSelected = isSameDate(date, salesExPro.selectedDate);
-              bool isFuture = date.isAfter(DateTime.now());
-              bool isPastOrToday = !isFuture;
 
               return Consumer2<BranchManagerSalesProvider,BranchProvider>(
                 builder: (context2, sale,branch, child) {
                   return GestureDetector(
-                    onTap: isPastOrToday
-                        ? () {
+                    onTap: () {
                       setState(() {
                         salesExPro.selectedDate = date;
                         DateTime firstDate = DateTime(salesExPro.selectedDate.year, salesExPro.selectedDate.month, salesExPro.selectedDate.day);
@@ -139,8 +136,7 @@ class _CalenderSalesExcBmViewState extends State<CalenderSalesExcBmView> {
                             sale.bmSalesExcecutiveData.regionID,sale.bmSalesExcecutiveData.routeNo,firstDate,endDate);
 
                       });
-                    }
-                        : null,
+                    },
                     child: Container(
                       width: 60,
                       margin: const EdgeInsets.symmetric(horizontal: 5),
@@ -163,8 +159,6 @@ class _CalenderSalesExcBmViewState extends State<CalenderSalesExcBmView> {
                               fontSize: font16,
                               color: isSelected
                                   ? blue3F9D
-                                  : isFuture
-                                  ? Colors.grey.withOpacity(0.5)
                                   : Colors.black,
                               fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                             ),
@@ -175,8 +169,6 @@ class _CalenderSalesExcBmViewState extends State<CalenderSalesExcBmView> {
                               fontSize: font16,
                               color: isSelected
                                   ? blue3F9D
-                                  : isFuture
-                                  ? Colors.grey.withOpacity(0.5)
                                   : Colors.black,
                             ),
                           ),

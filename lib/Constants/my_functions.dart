@@ -624,7 +624,7 @@ Widget buildHorizontalCalendar({
   required Function(DateTime) onDateSelected,
   required void Function(DateTime newMonth) onMonthChanged,
   required ScrollController scrollController,
-  bool allowFutureDates = false,
+  bool allowFutureDates = true,
 }) {
   // Generates a list of all dates in the given month
   List<DateTime> generateDateList(DateTime month) {
