@@ -319,7 +319,7 @@ class Dashboardsection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dateProvider = Provider.of<DashboardScreenProvider>(context);
-    final value = Provider.of<FinanaceManagerMainProvider>(context);
+    final value = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
 
     Future<void> _showLoadingAndExecute(
         BuildContext context, Future<void> Function() action) async {
@@ -674,58 +674,152 @@ class Dashboardsection extends StatelessWidget {
                   );
                 }
 
-                return buildCustomTabBarWithVacationFilter(
-                  tabs: value1.regionsListForFM.isEmpty
-                      ? ['All']
-                      : ['All', ...value1.regionsListForFM.map((region) => region.regionName).toList()],
-                  onTabChanged: (String selectedRegion) async {
-                    String regionId = "All";
+                return Row(
+                  children: [
+                    Expanded(
+                      child: buildCustomTabBarWithVacationFilter(
+                        tabs: value1.regionsListForFM.isEmpty
+                            ? ['All']
+                            : ['All', ...value1.regionsListForFM.map((region) => region.regionName).toList()],
+                        onTabChanged: (String selectedRegion) async {
+                          Future.delayed(Duration.zero, () async {
+                            String regionId = "All";
 
-                    if (selectedRegion != "All") {
-                      final selectedRegionModel = value1.regionsListForFM.firstWhere(
-                            (region) => region.regionName == selectedRegion,
-                        orElse: () => RegionModelForFc("", "", false),
-                      );
-                      regionId = selectedRegionModel.regionId;
-                    }
+                            if (selectedRegion != "All") {
+                              final selectedRegionModel = value1.regionsListForFM.firstWhere(
+                                    (region) => region.regionName == selectedRegion,
+                                orElse: () => RegionModelForFc("", "", false),
+                              );
+                              regionId = selectedRegionModel.regionId;
+                            }
 
-                    value.setSelectedRegion(regionId, selectedRegion);
+                            value1.setSelectedRegion(regionId, selectedRegion);
 
-                    DateTime start = dateProvider.startCreditHeadDate ?? DateTime.now();
-                    DateTime end = dateProvider.endCreditHeadDate ?? start;
+                            DateTime start = dateProvider.startCreditHeadDate ?? DateTime.now();
+                            DateTime end = dateProvider.endCreditHeadDate ?? start;
 
-                    DateTime firstDate = DateTime(start.year, start.month, start.day, 0, 0, 0);
-                    DateTime endDate = DateTime(end.year, end.month, end.day, 23, 59, 59);
+                            DateTime firstDate = DateTime(start.year, start.month, start.day, 0, 0, 0);
+                            DateTime endDate = DateTime(end.year, end.month, end.day, 23, 59, 59);
 
-                    await _showLoadingAndExecute(context, () async {
-                      if (regionId == "All") {
-                        await value1.fetchAllSalesCountAndAmounts(
-                          firstDate,
-                          endDate,
-                        );
-                      } else {
-                        await value1.fetchAllSalesCountAndAmountsRegionWise(
-                          firstDate,
-                          endDate,
-                          regionId,
-                        );
+                            await _showLoadingAndExecute(context, () async {
+                              if (regionId == "All") {
+                                await value1.fetchAllSalesCountAndAmounts(
+                                  firstDate,
+                                  endDate,
+                                );
+                              } else {
+                                await value1.fetchAllSalesCountAndAmountsRegionWise(
+                                  firstDate,
+                                  endDate,
+                                  regionId,
+                                );
 
-                        double selectedRegionAmount =
-                        await value1.getRegionTotalAmount(
-                          selectedRegion,
-                          firstDate,
-                          endDate: endDate,
-                        );
+                                double selectedRegionAmount =
+                                await value1.getRegionTotalAmount(
+                                  selectedRegion,
+                                  firstDate,
+                                  endDate: endDate,
+                                );
 
-                        value1.totalSaleAmount = selectedRegionAmount;
-                        value1.notifyListeners();
-                      }
-                    });
+                                value1.totalSaleAmount = selectedRegionAmount;
+                                value1.safeNotifyListeners();
+                              }
+                            });
 
-                    print("Selected Region: $selectedRegion, ID: $regionId");
-                  },
-                  isVacationActive: false,
-                  onVacationToggle: () {},
+                            print("Selected Region: $selectedRegion, ID: $regionId");
+                          });
+                        },
+                        isVacationActive: false,
+                        onVacationToggle: () {},
+                      ),
+                    ),
+                    if (value1.selectedRegionId != null && value1.selectedRegionId != "All") ...[
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              value1.downloadFinanceManagerHomeDetailsExcel(context);
+                            },
+                            child: Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(8),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.2),
+                                    offset: Offset(0, 4),
+                                    blurRadius: 8,
+                                    spreadRadius: 0,
+                                  ),
+                                ],
+                              ),
+                              child: Center(
+                                  child: value1.isExcelLoadingFM
+                                      ? const Padding(
+                                          padding: EdgeInsets.all(8.0),
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : Image.asset(
+                                          "assets/images/vscode-icons_file-type-excel.png",
+                                          scale: 4,
+                                        )),
+                            ),
+                          ),
+                          SizedBox(
+                            height: 10,
+                          ),
+                          const Text('total sales')
+                        ],
+                      ),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              value1.downloadFinanceManagerSaleByCashSheetExcel(context);
+                            },
+                            child: Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(8),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.2),
+                                    offset: Offset(0, 4),
+                                    blurRadius: 8,
+                                    spreadRadius: 0,
+                                  ),
+                                ],
+                              ),
+                              child: Center(
+                                  child: value1.isCashSheetExcelLoadingFM
+                                      ? const Padding(
+                                          padding: EdgeInsets.all(8.0),
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : Image.asset(
+                                          "assets/images/vscode-icons_file-type-excel.png",
+                                          scale: 4,
+                                        )),
+                            ),
+                          ),
+                          SizedBox(
+                            height: 10,
+                          ),
+                          const Text('cash sheet')
+                        ],
+                      ),
+                    ],
+                  ],
                 );
               },
             ),
