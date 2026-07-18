@@ -186,8 +186,8 @@ class CouponCustomersReport extends StatelessWidget {
                         CustomDropdownButton(
                           width: 120,
                           initialValue: reportsPro.selectedRouteNoForReport,
-                          onChanged: (v) =>
-                              reportsPro.setSelectedRouteForMissingReport(v),
+                          // onChanged: (v) =>
+                          //     reportsPro.setSelectedRouteForMissingReport(v),
                           hintText: "Route",
                           options: adminPro.getRoutesByRegion(context,
                               adminPro.selectedRegionForCustomerReport),

@@ -386,7 +386,7 @@ class SameCustomersScreen extends StatelessWidget {
             ExcelDownloadButton(
               onTap: () async {
                 // if(adminPro.filterEnquiryList.isNotEmpty)
-                await adminPro.createExcelSameCustomersReport(
+                await adminPro.createExcelSameCustomersReportApi(
                   enquiryByQuery: adminController.selectedEnquiryBy,
                   executiveQuery: adminController.selectedExecutive,
                   statusQuery: adminPro.selectedSameCustomerStatus,

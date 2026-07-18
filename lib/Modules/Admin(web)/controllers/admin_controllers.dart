@@ -15098,7 +15098,94 @@ List<String> locationNamesTo=[];
       // Optionally notify user of the error (e.g., via a snackbar or dialog)
     }
   }
+  Future<void> downloadFilteredPhoneordersAsExcelApi({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? statusQuery,
+    String? locationQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (_isDownloading) {
+      print('Download already in progress');
+      return;
+    }
 
+    _isDownloading = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{};
+
+      void addIfPresent(String key, String? value, {String? placeholder}) {
+        if (value != null &&
+            value.trim().isNotEmpty &&
+            (placeholder == null || value != placeholder)) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      // Mirrors the params passed into fetchInitialPhoneOrders() in the Dart source.
+      addIfPresent('queryText', queryText);
+      addIfPresent('regionQuery', regionQuery, placeholder: 'All');
+      addIfPresent('routeQuery', routeQuery, placeholder: 'Route');
+      addIfPresent('statusQuery', statusQuery, placeholder: 'All');
+      addIfPresent('locationQuery', locationQuery, placeholder: 'All');
+      addIfPresent('staffQuery', staffQuery, placeholder: 'All');
+
+      if (fromDate != null) {
+        queryParams['fromDate'] = fromDate.toIso8601String();
+      }
+      if (toDate != null) {
+        queryParams['toDate'] = toDate.toIso8601String();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/phone-orders/report/phone-order-report/excel-direct')
+          .replace(queryParameters: queryParams);
+      print(uri);
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        String errorDetails = 'HTTP ${response.statusCode}';
+        try {
+          errorDetails = response.body;
+        } catch (_) {}
+        throw Exception('Failed to fetch phone order report: $errorDetails');
+      }
+
+      final Uint8List bytes = response.bodyBytes;
+      final fileName =
+          'phone_order_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx';
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        html.AnchorElement(href: url)
+          ..setAttribute('download', fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else {
+        // Mobile/desktop fallback — save to disk then open it.
+        // Requires: path_provider, open_file (or open_filex)
+        // final dir = await getTemporaryDirectory();
+        // final filePath = '${dir.path}/$fileName';
+        // final file = File(filePath);
+        // await file.writeAsBytes(bytes);
+        // await OpenFile.open(filePath);
+        print('Non-web download not yet wired up — add path_provider/open_file if needed.');
+      }
+    } catch (e, st) {
+      print('Error downloading phone order report excel: $e\n$st');
+    } finally {
+      _isDownloading = false;
+      notifyListeners();
+    }
+  }
   Future<void> downloadFilteredPhoneordersAsExcel() async {
     // Prevent multiple rapid calls
     if (_isDownloading) {
@@ -19545,21 +19632,21 @@ List<String> locationNamesTo=[];
       NewEnquiryReportLocationFilterCT.text = val;
     }
     notifyListeners();
-    fetchInitialNewEnquiryReport(
-      fromPetBottle: isPetBottleFilterClicked ? "Yes" : null,
-      fromPetBottleFoc: isPetBottleFocFilterClicked ? "All" : null,
-      foc: selectedFocForReport,
-      mFoc: selectedMFocForReport,
-      staffType: selectedStaffTypeReport,
-      salesExecutiveQuery: selectedExecutive,
-      fromDate: fromCustomerReportDate,
-      toDate: toCustomerReportDate,
-      queryText: enquirySearchController.text,
-      regionQuery: selectedRegionForCustomerReport,
-      routeNumber: selectedRouteNoForReport,
-      customerTypeQuery: selectedCustomerTypeForReport,
-      locationQuery: selectedNewEnquiryLocation,
-    );
+    // fetchInitialNewEnquiryReport(
+    //   fromPetBottle: isPetBottleFilterClicked ? "Yes" : null,
+    //   fromPetBottleFoc: isPetBottleFocFilterClicked ? "All" : null,
+    //   foc: selectedFocForReport,
+    //   mFoc: selectedMFocForReport,
+    //   staffType: selectedStaffTypeReport,
+    //   salesExecutiveQuery: selectedExecutive,
+    //   fromDate: fromCustomerReportDate,
+    //   toDate: toCustomerReportDate,
+    //   queryText: enquirySearchController.text,
+    //   regionQuery: selectedRegionForCustomerReport,
+    //   routeNumber: selectedRouteNoForReport,
+    //   customerTypeQuery: selectedCustomerTypeForReport,
+    //   locationQuery: selectedNewEnquiryLocation,
+    // );
   }
 
   void assignNewEnquirySerialNumbers(List<NewEnquiryReportModel> list,
@@ -19763,27 +19850,21 @@ List<String> locationNamesTo=[];
         String? foc,
         String? mFoc,
       }) {
+    // Only the ">0" cases remain here — exact-value foc/mFoc now filter
+    // server-side in _buildNewEnquiryBaseQuery.
     if (fromPetBottleFoc != null && fromPetBottleFoc == "All") {
       final val = (data['PET_BOTTLE_FOC_COUNT'] as num?) ?? 0;
       if (val <= 0) return false;
     }
 
-    if (foc != null && foc != "FOC") {
-      if (foc == "All") {
-        final val = (data['EXTRA_APPROVED_FOC_COUNT'] as num?) ?? 0;
-        if (val <= 0) return false;
-      } else {
-        if (data['EXTRA_APPROVED_FOC_COUNT']?.toString() != foc) return false;
-      }
+    if (foc == "FOC") {
+      final val = (data['EXTRA_APPROVED_FOC_COUNT'] as num?) ?? 0;
+      if (val <= 0) return false;
     }
 
-    if (mFoc != null && mFoc != "MFOC") {
-      if (mFoc == "All") {
-        final val = (data['NUMBER_OF_MARKETING_FOC_BOTTLES'] as num?) ?? 0;
-        if (val <= 0) return false;
-      } else {
-        if (data['NUMBER_OF_MARKETING_FOC_BOTTLES']?.toString() != mFoc) return false;
-      }
+    if (mFoc == "MFOC") {
+      final val = (data['NUMBER_OF_MARKETING_FOC_BOTTLES'] as num?) ?? 0;
+      if (val <= 0) return false;
     }
 
     return true;
@@ -20005,7 +20086,27 @@ List<String> locationNamesTo=[];
       customerNameQuery: customerNameQuery,
     );
   }
-
+  List<String> _staffTypeVariants(String staffType) {
+    switch (staffType) {
+      case 'Salesman':
+        return ['Salesman', 'SALESMAN', 'salesman'];
+      case 'Sales Executive':
+        return [
+          'Sales Executive',
+          'SALES EXECUTIVE',
+          'sales executive',
+          'SALES_EXECUTIVE',
+        ];
+      case 'Driver':
+        return ['Driver', 'DRIVER', 'driver'];
+      case 'Customer Care':
+        return ['Customer Care', 'CUSTOMER CARE', 'customer care'];
+      default:
+      // Unknown/unmapped staffType — fall back to exact match only,
+      // so anything not explicitly listed above still behaves as before.
+        return [staffType];
+    }
+  }
 // ==================================================================
 // PATH B: queryText IS EMPTY (or Algolia fallback) — cursor-based
 // Firestore pagination against ENQUIRIES. Non-indexable FOC/MFOC/
@@ -20026,19 +20127,25 @@ List<String> locationNamesTo=[];
   }) {
     Query<Map<String, dynamic>> ref = db.collection("ENQUIRIES");
 
-    if (routeNumber != null && routeNumber != "Route") {
+    if (routeNumber != null && routeNumber != "Route"&&routeNumber.trim().isNotEmpty) {
       ref = ref.where('ROUTE_NUMBER', isEqualTo: routeNumber);
     }
-    if (regionQuery != null && regionQuery != "Region") {
+    if (regionQuery != null && regionQuery != "Region"&&regionQuery.trim().isNotEmpty) {
       ref = ref.where('REGION', isEqualTo: regionQuery);
     }
-    if (salesExecutiveQuery != null && salesExecutiveQuery != 'Staff Name') {
+    if (salesExecutiveQuery != null && salesExecutiveQuery != 'Staff Name'&&salesExecutiveQuery.trim().isNotEmpty) {
       ref = ref.where('ADDED_BY_NAME', isEqualTo: salesExecutiveQuery);
     }
-    if (staffType != null && staffType != 'Staff Type') {
-      ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
+    if (staffType != null && staffType != 'Staff Type' && staffType.trim().isNotEmpty) {
+      final variants = _staffTypeVariants(staffType);
+      if (variants.length == 1) {
+        // Single known value — plain equality, no whereIn overhead needed.
+        ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: variants.first);
+      } else {
+        ref = ref.where('ADDED_ADMIN_TYPE', whereIn: variants);
+      }
     }
-    if (customerTypeQuery != null && customerTypeQuery != "Customer Type") {
+    if (customerTypeQuery != null && customerTypeQuery != "Customer Type"&&customerTypeQuery.trim().isNotEmpty) {
       ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
     }
     if (locationQuery != null && locationQuery.isNotEmpty) {
@@ -20075,8 +20182,6 @@ List<String> locationNamesTo=[];
     String? locationQuery,
     String? customerNameQuery,
   }) async {
-    // Preserve original behavior: no active filter -> skip entirely
-    // (mirrors "filtersList.isEmpty && queryText.isEmpty -> return []").
     final hasFilters = _hasAnyNewEnquiryFilter(
       fromPetBottle: fromPetBottle,
       fromPetBottleFoc: fromPetBottleFoc,
@@ -20096,6 +20201,9 @@ List<String> locationNamesTo=[];
       debugPrint("⚠️ No filters and no queryText — skipping Enquiry Firestore request.");
       return [];
     }
+
+    const int maxBatchesPerPage = 12;
+    const int batchFetchSize = 40;
 
     try {
       debugPrint("🔍 Firestore ENQUIRIES with cursor pagination...");
@@ -20125,7 +20233,7 @@ List<String> locationNamesTo=[];
 
       int startPage = 0;
       DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
-      for (int p = page-1; p >= 0; p--) {
+      for (int p = page - 1; p >= 0; p--) {
         if (_newEnquiryPageCursors.containsKey(p)) {
           startPage = p + 1;
           startAfterDoc = _newEnquiryPageCursors[p];
@@ -20135,13 +20243,25 @@ List<String> locationNamesTo=[];
 
       List<Map<String, dynamic>> targetPageData = [];
       bool ranOutOfData = false;
+      bool hitSafetyCap = false;
 
       for (int p = startPage; p <= page; p++) {
         List<Map<String, dynamic>> pageAccumulator = [];
         DocumentSnapshot<Map<String, dynamic>>? lastRawDoc = startAfterDoc;
         bool exhausted = false;
+        int batchesTried = 0;
 
         while (pageAccumulator.length < finalHitsPerPage) {
+          if (batchesTried >= maxBatchesPerPage) {
+            debugPrint(
+              "⚠️ New Enquiry pagination hit safety cap ($maxBatchesPerPage batches) "
+                  "on page $p — leftover filters may be matching almost nothing.",
+            );
+            hitSafetyCap = true;
+            break;
+          }
+          batchesTried++;
+
           Query<Map<String, dynamic>> batchQuery = _buildNewEnquiryBaseQuery(
             fromPetBottle: fromPetBottle,
             regionQuery: regionQuery,
@@ -20153,7 +20273,7 @@ List<String> locationNamesTo=[];
             toDate: toDate,
             locationQuery: locationQuery,
             customerNameQuery: customerNameQuery,
-          ).limit(finalHitsPerPage);
+          ).limit(batchFetchSize);
 
           if (lastRawDoc != null) {
             batchQuery = batchQuery.startAfterDocument(lastRawDoc);
@@ -20164,9 +20284,14 @@ List<String> locationNamesTo=[];
             exhausted = true;
             break;
           }
-          lastRawDoc = snapshot.docs.last;
 
+          // FIX: advance lastRawDoc to the exact document we're currently
+          // examining, on every iteration — not to snapshot.docs.last before
+          // filtering. Otherwise, breaking early (once the page fills up)
+          // leaves lastRawDoc pointing past unexamined trailing docs in this
+          // batch, permanently skipping them on every later page.
           for (final doc in snapshot.docs) {
+            lastRawDoc = doc;
             if (_newEnquiryMatchesLeftoverFilters(
               doc.data(),
               fromPetBottleFoc: fromPetBottleFoc,
@@ -20174,7 +20299,16 @@ List<String> locationNamesTo=[];
               mFoc: mFoc,
             )) {
               pageAccumulator.add(doc.data());
+              if (pageAccumulator.length >= finalHitsPerPage) break;
             }
+          }
+
+          // If the raw batch came back shorter than requested, Firestore has
+          // no more docs left for the base query — stop instead of looping
+          // again with the same exhausted cursor.
+          if (snapshot.docs.length < batchFetchSize) {
+            exhausted = true;
+            break;
           }
         }
 
@@ -20185,10 +20319,13 @@ List<String> locationNamesTo=[];
         }
 
         startAfterDoc = lastRawDoc;
+
         if (p == page) {
           targetPageData = pageAccumulator.take(finalHitsPerPage).toList();
-          if (targetPageData.isEmpty && exhausted) ranOutOfData = true;
-        } else if (pageAccumulator.isEmpty && exhausted) {
+          if (targetPageData.isEmpty && (exhausted || hitSafetyCap)) {
+            ranOutOfData = true;
+          }
+        } else if (pageAccumulator.isEmpty && (exhausted || hitSafetyCap)) {
           ranOutOfData = true;
           break;
         }
@@ -20357,8 +20494,11 @@ List<String> locationNamesTo=[];
     isPetBottleFilterClicked = false;
     selectedStaffTypeReport = "";
     selectedRegionForCustomerReport = '';
-    selectedMFocForReport = 'MFOC';
-    selectedFocForReport = 'FOC';
+    selectedMFocForReport = 'All';
+    selectedFocForReport = 'All';
+    isFocSelected=false;
+    isMFocSelected=false;
+    isPetBottleFocFilterClicked=false;
     _selectedRouteNoForReport = '';
     selectedValueforreport = '';
     selectedExecutive = '';
@@ -20431,7 +20571,7 @@ List<String> locationNamesTo=[];
 
       final uri = Uri.parse('$backendUrl/api/new-enquiries/report/new-enquiry-report/excel-direct')
           .replace(queryParameters: queryParams);
-
+print(uri);
       final response = await http.get(uri);
 
       if (response.statusCode != 200) {
@@ -37384,7 +37524,93 @@ print('-------');
     filterEnquiryList = List.from(enquiryList);
     notifyListeners();
   }
+  Future<void> createExcelSameCustomersReportApi({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? statusQuery,
+    String? enquiryByQuery,
+    String? executiveQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    isLoadingEnquiry = true;
+    notifyListeners();
 
+    try {
+      final queryParams = <String, String>{};
+
+      void addIfPresent(String key, String? value, {String? placeholder}) {
+        if (value != null &&
+            value.trim().isNotEmpty &&
+            (placeholder == null || value != placeholder)) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      // Mirrors the params passed into createExcelSameCustomersReport() in the Dart source.
+      addIfPresent('queryText', queryText);
+      addIfPresent('regionQuery', regionQuery);
+      addIfPresent('routeQuery', routeQuery, placeholder: 'Route');
+      addIfPresent('statusQuery', statusQuery, placeholder: 'ALL');
+      addIfPresent('enquiryByQuery', enquiryByQuery);
+      addIfPresent('executiveQuery', executiveQuery);
+
+      if (fromDate != null) {
+        queryParams['fromDate'] = fromDate.toIso8601String();
+      }
+      if (toDate != null) {
+        queryParams['toDate'] = toDate.toIso8601String();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/same-customers/report/same-customer-report/excel-direct')
+          .replace(queryParameters: queryParams);
+      print(uri);
+      final response = await http.get(uri);
+
+      if (response.statusCode == 404) {
+        debugPrint('❌ No data to export');
+        return;
+      }
+
+      if (response.statusCode != 200) {
+        String errorDetails = 'HTTP ${response.statusCode}';
+        try {
+          errorDetails = response.body;
+        } catch (_) {}
+        throw Exception('Failed to fetch same customer report: $errorDetails');
+      }
+
+      final Uint8List bytes = response.bodyBytes;
+      const fileName = 'Same_Customers_Report.xlsx';
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        html.AnchorElement(href: url)
+          ..setAttribute('download', fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else {
+        // Mobile/desktop fallback — save to disk then open it.
+        // Requires: path_provider, open_file (or open_filex)
+        // final dir = await getTemporaryDirectory();
+        // final filePath = '${dir.path}/$fileName';
+        // final file = File(filePath);
+        // await file.writeAsBytes(bytes);
+        // await OpenFile.open(filePath);
+        print('Non-web download not yet wired up — add path_provider/open_file if needed.');
+      }
+    } catch (e, st) {
+      print('Error downloading same customer report excel: $e\n$st');
+    } finally {
+      isLoadingEnquiry = false;
+      notifyListeners();
+    }
+  }
   Future<void> createExcelSameCustomersReport({
     String? queryText,
     String? regionQuery,
