@@ -573,12 +573,12 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               // Image(
-                              //   image: AssetImage('assets/icons/locationNew.png'),
+                              //   image: AssetImage('assets/web/icons/locationNew.png'),
                               //   width: 16,
                               //   color:isSelected? whiteFFFF:grey5454,
                               // ),
 
-                              // Image.asset('assets/icons/locationNew.png',scale: 1, ),
+                              // Image.asset('assets/web/icons/locationNew.png',scale: 1, ),
                               Icon(Icons.search_outlined,
                                   color: whiteFFFF), // Location icon
                               SizedBox(width: 8),
@@ -737,7 +737,7 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Image.asset(
-                              'assets/icons/downloadicon.png',
+                              'assets/web/icons/downloadicon.png',
                               width: 24.0,
                               height: 24.0,
                             ),

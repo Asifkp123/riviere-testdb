@@ -31,40 +31,40 @@ class ActivityLogs_Widget extends StatelessWidget {
       case 'PHONEORDER':
       case 'PHONE ORDER':
       case 'PHONE ORDERS':
-        return 'assets/icons/phoneoRDERbLACKcOLOR.png';
+        return 'assets/web/icons/phoneoRDERbLACKcOLOR.png';
       case 'TICKET':
       case 'TICKETS RAISED':
-        return 'assets/icons/ticketRaisedWhite.png';
+        return 'assets/web/icons/ticketRaisedWhite.png';
       case 'SERVICE_REQUEST':
       case 'SERVICE REQUEST':
-        return 'assets/icons/serviceBlKcOLORIcons.jpg';
+        return 'assets/web/icons/serviceBlKcOLORIcons.jpg';
       case 'NEW_CONNECTION':
       case 'NEW CONNECTION':
         return 'assets/icons/newCustomerBlkColor.png';
       case 'SHIFT_LOCATION':
       case 'SHIFT LOCATION':
       case 'LOCATION SHIFTED':
-        return 'assets/icons/locationShiftedBlbColor.jpg';
+        return 'assets/web/icons/locationShiftedBlbColor.jpg';
       case 'PRODUCT RETURN':
       case 'RETURN PRODUCT':
-        return 'assets/icons/return_product_white.png';
+        return 'assets/web/icons/return_product_white.png';
       case 'OTHERCALL':
       case 'OTHER':
       case 'OTHER CALL':
-        return 'assets/icons/otherIconBlkColor.png';
+        return 'assets/web/icons/otherIconBlkColor.png';
       case 'MARK VACATION':
       case 'ON VACATION':
       case 'VACATION':
-        return 'assets/icons/vacation_white.png';
+        return 'assets/web/icons/vacation_white.png';
       case 'CANCELLED_ORDER':
       case 'CANCELLED ORDER':
       case 'CANCEL ORDER':
         return 'assets/icons/canceldsricon.png';
       case 'CALL_BACK':
       case 'CALL BACK':
-        return 'assets/icons/callingIcon.png';
+        return 'assets/web/icons/callingIcon.png';
       default:
-        return 'assets/icons/otherIconBlkColor.png';
+        return 'assets/web/icons/otherIconBlkColor.png';
     }
   }
 
@@ -1793,7 +1793,7 @@ class ActivityLogs_Widget extends StatelessWidget {
         icon = null;
         image = const Image(
           image: AssetImage(
-            "assets/pending_icon.png",
+            "assets/web/pending_icon.png",
           ),
           height: 15,
           width: 15,

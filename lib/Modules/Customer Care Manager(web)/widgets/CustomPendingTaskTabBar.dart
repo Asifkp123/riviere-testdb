@@ -33,7 +33,7 @@ class CustomPendingTaskTabs extends StatelessWidget {
           children: [
             _buildTab(
               "Call Back",
-              "assets/icons/pendingTaskCall.png",
+              "assets/web/icons/pendingTaskCall.png",
               selectedCategory,
               tabWidth,
               onCategorySelected,
@@ -42,7 +42,7 @@ class CustomPendingTaskTabs extends StatelessWidget {
             const SizedBox(width: 10),
             _buildTab(
               "Assigned to Call Center",
-              "assets/icons/pendingTaskSupport.png",
+              "assets/web/icons/pendingTaskSupport.png",
               selectedCategory,
               tabWidth,
               onCategorySelected,
@@ -51,7 +51,7 @@ class CustomPendingTaskTabs extends StatelessWidget {
             const SizedBox(width: 10),
             _buildTab(
               "Cancelled Orders",
-              "assets/icons/pendingTaskCancel.png",
+              "assets/web/icons/pendingTaskCancel.png",
               selectedCategory,
               tabWidth,
               onCategorySelected,

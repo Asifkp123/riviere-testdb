@@ -185,7 +185,7 @@ class _PendingTaskLocationTaskWidgetState
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Image.asset(
-                            "assets/images/excel icon.png",
+                            "assets/web/images/excel icon.png",
                             scale: 4.5,
                           ),
                           sizedBoxWT5,

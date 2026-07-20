@@ -149,12 +149,12 @@ class LocationButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               // Image(
-              //   image: AssetImage('assets/icons/locationNew.png'),
+              //   image: AssetImage('assets/web/icons/locationNew.png'),
               //   width: 16,
               //   color:isSelected? whiteFFFF:grey5454,
               // ),
 
-              // Image.asset('assets/icons/locationNew.png',scale: 1, ),
+              // Image.asset('assets/web/icons/locationNew.png',scale: 1, ),
               Icon(Icons.location_on_outlined,
                   color: isSelected ? whiteFFFF : grey5454), // Location icon
               SizedBox(width: 8),

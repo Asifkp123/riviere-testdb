@@ -409,7 +409,7 @@ class ActivitiesTicketraisedTabScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Image.asset("assets/images/excel icon.png",scale:4.5,),
+                    Image.asset("assets/web/images/excel icon.png",scale:4.5,),
                     sizedBoxWT5,
                     Text_Widget(
                       text: "Download",
@@ -691,7 +691,7 @@ class ActivitiesTicketraisedTabScreen extends StatelessWidget {
                                             SizedBox(
                                               width:8,
                                             ),
-                                            Image.asset("assets/images/sort icon.png",scale: height/125,)
+                                            Image.asset("assets/web/images/sort icon.png",scale: height/125,)
                                           ],
                                         ),
                                       ),

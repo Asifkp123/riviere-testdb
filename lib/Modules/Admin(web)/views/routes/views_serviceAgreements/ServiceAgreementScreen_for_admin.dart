@@ -177,7 +177,7 @@ class FilterButtons extends StatelessWidget {
                   child: Row(
                     children: [
                       Image(
-                        image: const AssetImage('assets/icons/documentSign.png'),
+                        image: const AssetImage('assets/web/icons/documentSign.png'),
                         width: width / 180,
                         color: dashboardProvider.currentServiceTab == category
                             ? Colors.white

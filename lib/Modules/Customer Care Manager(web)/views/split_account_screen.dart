@@ -503,7 +503,7 @@ class SplitAccountScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Image.asset(
-                        "assets/images/excel icon.png",
+                        "assets/web/images/excel icon.png",
                         scale: 4.5,
                       ),
                       sizedBoxWT5,
@@ -831,7 +831,7 @@ class SplitAccountScreen extends StatelessWidget {
                                             width: 8,
                                           ),
                                           Image.asset(
-                                            "assets/images/sort icon.png",
+                                            "assets/web/images/sort icon.png",
                                             scale: height / 125,
                                           )
                                         ],

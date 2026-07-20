@@ -994,7 +994,7 @@ class HomeScreen_GM extends StatelessWidget {
                                               CrossAxisAlignment.center,
                                           children: [
                                             Image.asset(
-                                              "assets/icons/activeCustomers.png",
+                                              "assets/web/icons/activeCustomers.png",
                                               scale: 4,
                                             ),
                                             const SizedBox(
@@ -1050,7 +1050,7 @@ class HomeScreen_GM extends StatelessWidget {
                                               CrossAxisAlignment.center,
                                           children: [
                                             Image.asset(
-                                              "assets/icons/person3.png",
+                                              "assets/web/icons/person3.png",
                                               scale: 4,
                                             ),
                                             const SizedBox(
@@ -1218,7 +1218,7 @@ class HomeScreen_GM extends StatelessWidget {
                                               CrossAxisAlignment.center,
                                           children: [
                                             Image.asset(
-                                              "assets/icons/Product Sale.png",
+                                              "assets/web/icons/Product Sale.png",
                                               scale: 4,
                                             ),
                                             const SizedBox(
@@ -1356,7 +1356,7 @@ class HomeScreen_GM extends StatelessWidget {
                                         categoryTitle: 'Total Raised Tickets',
                                         iconBgColor:
                                             Color.fromARGB(26, 219, 128, 0),
-                                        iconImg: 'assets/icons/ticket.png',
+                                        iconImg: 'assets/web/icons/ticket.png',
                                         totalCount: 800,
                                       ),
                                     ),
@@ -1519,7 +1519,7 @@ class HomeScreen_GM extends StatelessWidget {
                                                     width: 1),
                                                 image: DecorationImage(
                                                   image: AssetImage(
-                                                      "assets/images/dispossibleBottle.png"),
+                                                      "assets/web/images/dispossibleBottle.png"),
                                                   scale: 2,
                                                 )),
                                           ),
@@ -1556,7 +1556,7 @@ class HomeScreen_GM extends StatelessWidget {
                                                     width: 1),
                                                 image: DecorationImage(
                                                   image: AssetImage(
-                                                      "assets/images/dispossibleBottle.png"),
+                                                      "assets/web/images/dispossibleBottle.png"),
                                                   scale: 2,
                                                 )),
                                           ),
@@ -1593,7 +1593,7 @@ class HomeScreen_GM extends StatelessWidget {
                                                     width: 1),
                                                 image: DecorationImage(
                                                   image: AssetImage(
-                                                      "assets/images/dispossibleBottle.png"),
+                                                      "assets/web/images/dispossibleBottle.png"),
                                                   scale: 2,
                                                 )),
                                           ),
@@ -1630,7 +1630,7 @@ class HomeScreen_GM extends StatelessWidget {
                                                     width: 1),
                                                 image: DecorationImage(
                                                   image: AssetImage(
-                                                      "assets/images/dispossibleBottle.png"),
+                                                      "assets/web/images/dispossibleBottle.png"),
                                                   scale: 2,
                                                 )),
                                           ),

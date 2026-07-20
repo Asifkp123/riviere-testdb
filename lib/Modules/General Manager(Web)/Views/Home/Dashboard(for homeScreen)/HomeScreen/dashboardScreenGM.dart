@@ -278,7 +278,7 @@ class DashboardScreen_GM extends StatelessWidget {
                                                     CrossAxisAlignment.center,
                                                 children: [
                                                   Image.asset(
-                                                    "assets/icons/activeCustomers.png",
+                                                    "assets/web/icons/activeCustomers.png",
                                                     scale: 4,
                                                   ),
                                                   const SizedBox(
@@ -357,7 +357,7 @@ class DashboardScreen_GM extends StatelessWidget {
                                                       CrossAxisAlignment.center,
                                                   children: [
                                                     Image.asset(
-                                                      "assets/icons/person3.png",
+                                                      "assets/web/icons/person3.png",
                                                       scale: 4,
                                                     ),
                                                     const SizedBox(
@@ -620,7 +620,7 @@ class DashboardScreen_GM extends StatelessWidget {
                                                       CrossAxisAlignment.center,
                                                       children: [
                                                         Image.asset(
-                                                          "assets/icons/Product Sale.png",
+                                                          "assets/web/icons/Product Sale.png",
                                                           scale: 4,
                                                         ),
                                                         const SizedBox(
@@ -1129,13 +1129,13 @@ class DashboardScreen_GM extends StatelessWidget {
           _buildGridItem(
             "118",
             "New Customer",
-            "assets/icons/activeCustomers.png",
+            "assets/web/icons/activeCustomers.png",
             () => provider.showNewCustomerScreen(),
           ),
           _buildGridItem(
             "280",
             "Enquiries",
-            "assets/icons/person3.png",
+            "assets/web/icons/person3.png",
             () {},
           ),
           _buildGridItem(
@@ -1153,7 +1153,7 @@ class DashboardScreen_GM extends StatelessWidget {
           _buildGridItem(
             "1,200 AED",
             "Product Sales Report",
-            "assets/icons/Product Sale.png",
+            "assets/web/icons/Product Sale.png",
             () => provider.showProductWiseSalesReportScreen(),
           ),
         ],
@@ -1328,7 +1328,7 @@ class DashboardScreen_GM extends StatelessWidget {
                     pendingCount: 200,
                     categoryTitle: 'Total Raised Tickets',
                     iconBgColor: Color.fromARGB(26, 219, 128, 0),
-                    iconImg: 'assets/icons/ticket.png',
+                    iconImg: 'assets/web/icons/ticket.png',
                     totalCount: 800,
                   ),
                 ),

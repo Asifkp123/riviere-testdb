@@ -105,7 +105,7 @@ class FloorDetailsListGM extends StatelessWidget {
                     child: Row(
                       children: [
                         Image(
-                          image: AssetImage('assets/icons/idIcon.png'),
+                          image: AssetImage('assets/web/icons/idIcon.png'),
                           width: width / 100,
                         ),
                         SizedBox(width: width / 192),
@@ -323,7 +323,7 @@ class FloorDetailsListGM extends StatelessWidget {
 //                       // mainAxisAlignment: MainAxisAlignment.spaceBetween,
 //                       children: [
 //                         Image(image: AssetImage(
-//                             'assets/icons/idIcon.png'),
+//                             'assets/web/icons/idIcon.png'),
 //                           width: width / 200,),
 //                         SizedBox(width: width / 192,),
 //                         Text_Widget(text: 'ID987654',

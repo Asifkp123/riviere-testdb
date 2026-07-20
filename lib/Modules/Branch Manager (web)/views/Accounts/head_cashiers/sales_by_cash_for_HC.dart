@@ -247,7 +247,7 @@ class SalesByCashForHc extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Image.asset('assets/images/salesByCash.png', scale: 2.5),
+                  Image.asset('assets/web/images/salesByCash.png', scale: 2.5),
                   const SizedBox(width: 8),
                   Text(
                     'Sales By Cash',

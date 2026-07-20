@@ -40,7 +40,7 @@ class CustomTabsContent extends StatelessWidget {
 
       TabInfo(
         label: "Tickets Raised",
-        icon: "assets/images/ticketraisedicon.png",
+        icon: "assets/web/images/ticketraisedicon.png",
         index: 0, count:pendingProv.ticketRaisedCount ,
       ),
        TabInfo(
@@ -50,12 +50,12 @@ class CustomTabsContent extends StatelessWidget {
       ),
        TabInfo(
         label: "Location Shifted",
-        icon: "assets/images/location icon.png",
+        icon: "assets/web/images/location icon.png",
         index: 2, count: pendingProv.locationShiftedCount,
       ),
        TabInfo(
         label: "On vacation",
-        icon: "assets/images/on vacationicon.png",
+        icon: "assets/web/images/on vacationicon.png",
         index: 3, count: pendingProv.onVacationCount,
       ),
     ];
@@ -69,17 +69,17 @@ class CustomTabsContent extends StatelessWidget {
       ),
        TabInfo(
         label: "Split Account",
-        icon: "assets/images/spliticon.png",
+        icon: "assets/web/images/spliticon.png",
         index: 5,count: 0,
       ),
        TabInfo(
         label: "Other",
-        icon: "assets/images/otherr.png",
+        icon: "assets/web/images/otherr.png",
         index: 6,count: pendingProv.otherCallCount
       ),
        TabInfo(
         label: "Service Request",
-        icon: "assets/images/group_add.png",
+        icon: "assets/web/images/group_add.png",
         index: 7,count: pendingProv.serviceRequestCount
       ),
     ];

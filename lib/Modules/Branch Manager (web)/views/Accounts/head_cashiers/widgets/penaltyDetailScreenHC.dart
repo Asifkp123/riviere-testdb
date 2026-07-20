@@ -98,7 +98,7 @@ class PenaltyDetailScreenHC extends StatelessWidget {
                                                 borderRadius:
                                                     BorderRadius.circular(10)),
                                             child: Image.asset(
-                                              "assets/images/ariffkhanimage.png",
+                                              "assets/web/images/ariffkhanimage.png",
                                               scale: 16,
                                             ),
                                           ),

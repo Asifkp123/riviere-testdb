@@ -61,7 +61,7 @@ class _ActivityLogsCustomTabWebScreenState extends State<ActivityLogsCustomTabWe
               children: [
                 _buildTab(
                   iconsize: 3.5,
-                  image: "assets/images/ticketraisedicon.png",
+                  image: "assets/web/images/ticketraisedicon.png",
                   label: "Ticket Raised",
                   index: 0,
                 ),
@@ -73,26 +73,26 @@ class _ActivityLogsCustomTabWebScreenState extends State<ActivityLogsCustomTabWe
                 ),
                 _buildTab(
                   iconsize: 4,
-                  image: "assets/images/location icon.png",
+                  image: "assets/web/images/location icon.png",
                   label: "Location Shifted",
                   index: 2,
                 ),
 
                 _buildTab(
                   iconsize: 4,
-                  image: "assets/images/on vacationicon.png",
+                  image: "assets/web/images/on vacationicon.png",
                   label: "Customers on Vacation",
                   index: 3,
                 ),
                 _buildTab(
                   iconsize: 4,
-                  image: "assets/images/deactivatedicon.png",
+                  image: "assets/web/images/deactivatedicon.png",
                   label: "Deactivated Customers",
                   index: 4,
                 ),
                 _buildTab(
                   iconsize: 4,
-                  image: "assets/images/otherr.png",
+                  image: "assets/web/images/otherr.png",
                   label: "Other",
                   index: 5,
                 ),

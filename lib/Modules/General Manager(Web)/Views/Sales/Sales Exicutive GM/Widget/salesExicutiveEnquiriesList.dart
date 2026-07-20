@@ -118,7 +118,7 @@ class SalesExecutiveEnquiriesListGM extends StatelessWidget {
                           child: Row(
                             children: [
                               Image(image: AssetImage(
-                                  'assets/icons/idIcon.png'),
+                                  'assets/web/icons/idIcon.png'),
                                 width:width/85,),
                               SizedBox(width: width / 192,),
                               Text_Widget(text: 'ID987654',
