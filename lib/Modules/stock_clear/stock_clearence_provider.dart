@@ -17,6 +17,8 @@ class StockClearProvider with ChangeNotifier {
   List<Map<String, dynamic>> _executivesList = [];
 
   bool _isLoading = false;
+  double _clearanceProgress = 0.0;
+  String _clearanceStatus = "";
 
   StockClearProvider() {
     fetchRegions();
@@ -33,6 +35,8 @@ class StockClearProvider with ChangeNotifier {
   List<Map<String, dynamic>> get routesList => _routesList;
   List<Map<String, dynamic>> get executivesList => _executivesList;
   bool get isLoading => _isLoading;
+  double get clearanceProgress => _clearanceProgress;
+  String get clearanceStatus => _clearanceStatus;
 
 
   Future<void> fetchRegions() async {
@@ -139,42 +143,114 @@ class StockClearProvider with ChangeNotifier {
       }
 
       _isLoading = true;
+      _clearanceProgress = 0.0;
+      _clearanceStatus = "Preparing clearance...";
       notifyListeners();
 
       try {
-        /// 🔥 CALL YOUR DELETE FUNCTION
-        await deleteByRoute(
-          collectionName: "CUSTOMERS",
-          regionId: _selectedRegionId??'',
-          routeNumber: _selectedRouteName??'',
-        );
+        final routeName = _selectedRouteName ?? '';
+        final regionId = _selectedRegionId ?? '';
 
-        await deleteByRoute(
-          collectionName: "SERVICE_AGREEMENTS",
-          routeNumber: _selectedRouteName??'',
-          regionId:_selectedRegionId??'',
-        );
+        _clearanceStatus = "Querying Customers list...";
+        notifyListeners();
+        final customersQuery = _db
+            .collection("CUSTOMERS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeName);
 
-        await deleteByRoute(
-          collectionName: "BUILDINGS",
-          routeNumber: _selectedRouteName??'',
-          regionId: _selectedRegionId??'',
-        );
+        _clearanceStatus = "Querying Service Agreements list...";
+        notifyListeners();
+        final saQuery = _db
+            .collection("SERVICE_AGREEMENTS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeName);
 
-        await deleteByRoute(
-          collectionName: "LOCATIONS",
-          routeNumber: _selectedRouteName??'',
-          regionId: _selectedRegionId??'',
-        );
+        _clearanceStatus = "Querying Buildings list...";
+        notifyListeners();
+        final buildingsQuery = _db
+            .collection("BUILDINGS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeName);
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Customer Clearance Successful")),
-        );
+        _clearanceStatus = "Querying Locations list...";
+        notifyListeners();
+        final locationsQuery = _db
+            .collection("LOCATIONS")
+            .where("LOCATION_ROUTE", isEqualTo: routeName);
+
+        final customersSnap = await customersQuery.get();
+        final saSnap = await saQuery.get();
+        final buildingsSnap = await buildingsQuery.get();
+        final locationsSnap = await locationsQuery.get();
+
+        int totalDocs = customersSnap.docs.length +
+            saSnap.docs.length +
+            buildingsSnap.docs.length +
+            locationsSnap.docs.length;
+
+        if (totalDocs == 0) {
+          _clearanceProgress = 1.0;
+          _clearanceStatus = "No records found to delete.";
+          notifyListeners();
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text("No records found to clear")),
+            );
+          }
+          return;
+        }
+
+        int totalDeleted = 0;
+
+        Future<void> deleteSnap(String collectionLabel, QuerySnapshot snap) async {
+          if (snap.docs.isEmpty) return;
+
+          WriteBatch batch = _db.batch();
+          int count = 0;
+
+          for (var doc in snap.docs) {
+            batch.delete(doc.reference);
+            count++;
+            totalDeleted++;
+
+            _clearanceProgress = totalDeleted / totalDocs;
+            _clearanceStatus = "Deleting $collectionLabel...\n($totalDeleted / $totalDocs)";
+            notifyListeners();
+
+            if (count == 250) {
+              await batch.commit();
+              await Future.delayed(const Duration(milliseconds: 300));
+              batch = _db.batch();
+              count = 0;
+            }
+          }
+
+          if (count > 0) {
+            await batch.commit();
+          }
+        }
+
+        await deleteSnap("Customers", customersSnap);
+        await deleteSnap("Service Agreements", saSnap);
+        await deleteSnap("Buildings", buildingsSnap);
+        await deleteSnap("Locations", locationsSnap);
+
+        _clearanceProgress = 1.0;
+        _clearanceStatus = "Customer Clearance Completed Successfully!";
+        notifyListeners();
+
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("Customer Clearance Successful")),
+          );
+        }
 
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Error: $e")),
-        );
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Error: $e")),
+          );
+        }
       } finally {
         _isLoading = false;
         notifyListeners();
@@ -193,6 +269,8 @@ class StockClearProvider with ChangeNotifier {
     }
 
     _isLoading = true;
+    _clearanceProgress = 0.0;
+    _clearanceStatus = "Initializing clearance...";
     notifyListeners();
 
     try {
@@ -203,16 +281,25 @@ class StockClearProvider with ChangeNotifier {
         regionId: _selectedRegionId!,
         selectedDate: _selectedDate,
         routeNumber: _selectedRouteId ?? '',
+        onProgress: (status, progress) {
+          _clearanceStatus = status;
+          _clearanceProgress = progress;
+          notifyListeners();
+        },
       );
 
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text("Clearance Successful")));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text("Clearance Successful")));
+      }
 
       setRegion(_selectedRegionId);
 
     } catch (e) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text("Error: $e")));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text("Error: $e")));
+      }
     } finally {
       _isLoading = false;
       notifyListeners();

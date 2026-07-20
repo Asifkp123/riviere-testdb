@@ -170,7 +170,7 @@ class TotalRaisedTickets extends StatelessWidget {
                             ),
                           ),
                           SizedBox(width: 8),
-                          Image.asset("assets/images/sort icon.png", scale: height / 125),
+                          Image.asset("assets/web/images/sort icon.png", scale: height / 125),
                         ],
                       ),
                     ),
@@ -187,7 +187,7 @@ class TotalRaisedTickets extends StatelessWidget {
                             ),
                           ),
                           SizedBox(width: 8),
-                          Image.asset("assets/images/sort icon.png", scale: height / 125),
+                          Image.asset("assets/web/images/sort icon.png", scale: height / 125),
                         ],
                       ),
                     ),
@@ -478,7 +478,7 @@ class TotalRaisedTickets extends StatelessWidget {
                                   provider.backToPreviousScreen();
                                 },
                                 child: Image.asset(
-                                  "assets/icons/navigate.png",
+                                  "assets/web/icons/navigate.png",
                                 )),
                             Text_Widget(
                               text: "Tickets Raised",

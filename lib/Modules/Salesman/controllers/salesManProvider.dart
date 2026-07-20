@@ -53,8 +53,15 @@ import '../widgets/completedSalesDetails.dart';
 enum AgreementType { extra, returnAgreement, lost }
 
 class SalesManProvider extends ChangeNotifier {
+  String? searchCountryCode = '+971';
+
+  void setSearchCountryCode(String code) {
+    searchCountryCode = code;
+    notifyListeners();
+  }
   static Set<String> coolerCouponIds = {};
   TextEditingController depositTextController = TextEditingController();
+
   TextEditingController facilityTextController = TextEditingController();
   TextEditingController lostTextController = TextEditingController();
   TextEditingController otherCancelReasonController = TextEditingController();
@@ -2418,7 +2425,8 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<List<CustomerDetailsModel>> searchPhoneOrCustomerIdForDetails(
-      String fromWhere, String route, String regionId, String query) async {
+      String fromWhere, String route, String regionId, String query)
+  async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> routes = prefs.getStringList('routeString') ?? [];
 
@@ -3561,7 +3569,8 @@ class SalesManProvider extends ChangeNotifier {
     String productID,
     CustomerDetailsModel customerData,
     BuildContext context,
-  ) async {
+  )
+  async {
     // 🔒 Prevent multiple calls while loading
     if (isDecrementSaleLoading) return;
 
@@ -3581,13 +3590,19 @@ class SalesManProvider extends ChangeNotifier {
           ? [agreementInput]
           : List<AgreementType>.from(agreementInput);
 
-      // 🔹 Check if there's anything to decrement
-      if (dsrSaleCount == 0 && soldFocBottles == 0) {
-        showWarningSnackBar(context, '⚠️ Nothing to decrement!');
-        print('⚠️ Nothing to decrement!');
+      if (dsrSaleCount <= extraQty) {
+        showWarningSnackBar(context, '⚠️ Extra bottle cannot be returned from here!');
+        print('⚠️ Only Extra remains — decrement blocked. dsrSaleCount=$dsrSaleCount, extraQty=$extraQty');
+        isDecrementSaleLoading = false;
         return;
       }
-
+      // 🆕 NEW LOGIC: Block decrement if only Extra count remains
+      if (dsrSaleCount == 0 && extraQty > 0) {
+        showWarningSnackBar(context, '⚠️ Extra bottle cannot be returned from here!');
+        print('⚠️ Only Extra remains — decrement blocked. extraQty=$extraQty');
+        isDecrementSaleLoading = false;
+        return;
+      }
       // 🔹 Decrement logic: Return decrement button ONLY affects DSR, never FOC
       // When clicking Return decrement, only decrement dsrSaleCount and dsrReturnCount
       // NEVER decrement soldFocBottles from Return decrement button

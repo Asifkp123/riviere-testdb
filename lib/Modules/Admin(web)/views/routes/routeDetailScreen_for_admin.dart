@@ -1254,7 +1254,7 @@
 //                         //         crossAxisAlignment: CrossAxisAlignment.center,
 //                         //         children: [
 //                         //           Image.asset(
-//                         //             "assets/icons/2Persons.png",
+//                         //             "assets/web/icons/2Persons.png",
 //                         //             scale: 2,
 //                         //           ),
 //                         //           const SizedBox(
@@ -1308,7 +1308,7 @@
 //                                 crossAxisAlignment: CrossAxisAlignment.center,
 //                                 children: [
 //                                   Image.asset(
-//                                     "assets/icons/1Person.png",
+//                                     "assets/web/icons/1Person.png",
 //                                     scale: 2,
 //                                   ),
 //                                   const SizedBox(
@@ -1358,7 +1358,7 @@
 //                                     crossAxisAlignment: CrossAxisAlignment.center,
 //                                     children: [
 //                                       Image.asset(
-//                                         "assets/icons/documentSign.png",
+//                                         "assets/web/icons/documentSign.png",
 //                                         color: blue3F9D,
 //                                         scale: 1.5,
 //                                       ),
@@ -1413,7 +1413,7 @@
 //                                 crossAxisAlignment: CrossAxisAlignment.center,
 //                                 children: [
 //                                   Image.asset(
-//                                     "assets/icons/tickedList.png",
+//                                     "assets/web/icons/tickedList.png",
 //                                     scale: 2,
 //                                   ),
 //                                   const SizedBox(
@@ -1465,7 +1465,7 @@
 //                                 crossAxisAlignment: CrossAxisAlignment.center,
 //                                 children: [
 //                                   Image.asset(
-//                                     "assets/icons/lists.png",
+//                                     "assets/web/icons/lists.png",
 //                                     scale: 2,
 //                                   ),
 //                                   const SizedBox(
@@ -1595,10 +1595,10 @@
 //                                             imageUrl,
 //                                             fit: BoxFit.cover,
 //                                             errorBuilder: (context, error, stackTrace) {
-//                                               return Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover);
+//                                               return Image.asset("assets/web/icons/2Persons.png", fit: BoxFit.cover);
 //                                             },
 //                                           )
-//                                               : Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover)),
+//                                               : Image.asset("assets/web/icons/2Persons.png", fit: BoxFit.cover)),
 //                                         ),
 //
 //                                         SizedBox(
@@ -1896,10 +1896,10 @@
 //                                             imageUrl,
 //                                             fit: BoxFit.cover,
 //                                             errorBuilder: (context, error, stackTrace) {
-//                                               return Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover);
+//                                               return Image.asset("assets/web/icons/2Persons.png", fit: BoxFit.cover);
 //                                             },
 //                                           )
-//                                               : Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover)),
+//                                               : Image.asset("assets/web/icons/2Persons.png", fit: BoxFit.cover)),
 //                                         ),
 //                                         SizedBox(
 //                                           width: width / 100,
@@ -2257,10 +2257,10 @@
 //                                             imageUrl,
 //                                             fit: BoxFit.cover,
 //                                             errorBuilder: (context, error, stackTrace) {
-//                                               return Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover);
+//                                               return Image.asset("assets/web/icons/2Persons.png", fit: BoxFit.cover);
 //                                             },
 //                                           )
-//                                               : Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover)),
+//                                               : Image.asset("assets/web/icons/2Persons.png", fit: BoxFit.cover)),
 //                                         ),SizedBox(
 //                                           width: width / 100,
 //                                         ),
@@ -2766,7 +2766,7 @@
 //                         children: [
 //                           Row(
 //                             children: [
-//                               Image.asset('assets/icons/personWithCircle.png',
+//                               Image.asset('assets/web/icons/personWithCircle.png',
 //                                   width: MediaQuery.of(context).size.width / 67.36),
 //                               sizedBoxWT10,
 //                               Text(enquiry.customerName,
@@ -2798,7 +2798,7 @@
 //                               Row(
 //                                 children: [
 //                                   Image.asset(
-//                                       'assets/icons/mage_building-b.png',
+//                                       'assets/web/icons/mage_building-b.png',
 //                                       width: MediaQuery.of(context).size.width / 67.36),
 //                                   sizedBoxWT3,
 //                                   Text(enquiry.buildingNumber,
@@ -3910,12 +3910,12 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                                 errorBuilder: (context, error,
                                                     stackTrace) {
                                                   return Image.asset(
-                                                      "assets/icons/2Persons.png",
+                                                      "assets/web/icons/2Persons.png",
                                                       fit: BoxFit.cover);
                                                 },
                                               )
                                             : Image.asset(
-                                                "assets/icons/2Persons.png",
+                                                "assets/web/icons/2Persons.png",
                                                 fit: BoxFit.cover)),
                                   ),
                                   SizedBox(
@@ -4232,12 +4232,12 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                                 errorBuilder: (context, error,
                                                     stackTrace) {
                                                   return Image.asset(
-                                                      "assets/icons/2Persons.png",
+                                                      "assets/web/icons/2Persons.png",
                                                       fit: BoxFit.cover);
                                                 },
                                               )
                                             : Image.asset(
-                                                "assets/icons/2Persons.png",
+                                                "assets/web/icons/2Persons.png",
                                                 fit: BoxFit.cover)),
                                   ),
                                   SizedBox(
@@ -4628,12 +4628,12 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                                 errorBuilder: (context, error,
                                                     stackTrace) {
                                                   return Image.asset(
-                                                      "assets/icons/2Persons.png",
+                                                      "assets/web/icons/2Persons.png",
                                                       fit: BoxFit.cover);
                                                 },
                                               )
                                             : Image.asset(
-                                                "assets/icons/2Persons.png",
+                                                "assets/web/icons/2Persons.png",
                                                 fit: BoxFit.cover)),
                                   ),
                                   SizedBox(
@@ -5012,7 +5012,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
             // _buildGridButton(
             //   bmSalesPro.branchRouteHomeDashBordMap['NEW CUSTOMER'].toString()??"",
             //   "New Customer",
-            //   "assets/icons/activeCustomers.png",
+            //   "assets/web/icons/activeCustomers.png",
             //       () {
             //     bmSalesProvider.getDashBoardCount(bmSalesPro.routeNoSelected);
             //     bmSalesProvider.clearFilterNewCustomers('ROUTE');
@@ -5031,7 +5031,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                     ),
                   )
                 : _buildGridButton(dashAdminProvider.NewEnquiryCount.toString(),
-                    "Enquiries", "assets/icons/person3.png", () async {
+                    "Enquiries", "assets/web/icons/person3.png", () async {
                     print(
                         'UI displaying dashAdminProvider.NewEnquiryCount: ${dashAdminProvider.NewEnquiryCount}');
                     print(
@@ -5131,7 +5131,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
             _buildGridButton(
               '${dashAdminProvider.totalProductSales.toStringAsFixed(0)} AED',
               "Product Sales Report",
-              "assets/icons/Product Sale.png",
+              "assets/web/icons/Product Sale.png",
               () async {
                 DateTime day = DateTime.now();
                 DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -5315,11 +5315,11 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                               imageUrl,
                               fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) {
-                                return Image.asset("assets/icons/2Persons.png",
+                                return Image.asset("assets/web/icons/2Persons.png",
                                     fit: BoxFit.cover);
                               },
                             )
-                          : Image.asset("assets/icons/2Persons.png",
+                          : Image.asset("assets/web/icons/2Persons.png",
                               fit: BoxFit.cover)),
                 ),
                 SizedBox(width: width / 100),

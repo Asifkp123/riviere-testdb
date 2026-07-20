@@ -422,7 +422,7 @@ class OrderCard extends StatelessWidget {
                 Row(
                   children: [
                     Image.asset(
-                      'assets/icons/personWithCircle.png',
+                      'assets/web/icons/personWithCircle.png',
                       width: 24,
                       height: 24,
                     ),
@@ -450,7 +450,7 @@ class OrderCard extends StatelessWidget {
                       'Building Name:',
                       order.buildingName,
                     ),
-                    _infoRow('assets/icons/mage_building-b.png', 'Building No:',
+                    _infoRow('assets/web/icons/mage_building-b.png', 'Building No:',
                         order.buildingNumber),
                   ],
                 ),
@@ -461,23 +461,23 @@ class OrderCard extends StatelessWidget {
                     _infoRow(
                         'assets/icons/call.png', 'Phone:', order.customerPhone),
                     sizedBoxWT10,
-                    _infoRow('assets/icons/customer id.png', 'Customer ID',
+                    _infoRow('assets/web/icons/customer id.png', 'Customer ID',
                         order.customerId),
                     sizedBoxWT10,
-                    // _infoRow('assets/icons/price.png', 'Price:',
+                    // _infoRow('assets/web/icons/price.png', 'Price:',
                     //     order.price.toString()),
-                    _infoRow('assets/icons/price.png', 'Price:',
+                    _infoRow('assets/web/icons/price.png', 'Price:',
                         order.customerPrice.toString()),
                     sizedBoxWT10,
 
-                    _infoRow('assets/icons/customer id.png', 'Code:',
+                    _infoRow('assets/web/icons/customer id.png', 'Code:',
                         order.customerCode),
                   ],
                 ),
                 sizedBoxHT12,
                 Row(
                   children: [
-                    _infoRow('assets/icons/emptyGallonBottleNew.png', 'DSR',
+                    _infoRow('assets/web/icons/emptyGallonBottleNew.png', 'DSR',
                         order.dsr.toString()),
                     sizedBoxWT16,
                     _infoRow('assets/icons/floor.png', 'Floor:', order.floor),
@@ -1769,7 +1769,7 @@ class PaginationBar extends StatelessWidget {
 //                                       )
 //                                     else
 //                                       Image.asset(
-//                                         "assets/images/excel icon.png",
+//                                         "assets/web/images/excel icon.png",
 //                                         width: width / 53.33,
 //                                         height: width / 53.33,
 //                                       ),
@@ -1894,7 +1894,7 @@ class PaginationBar extends StatelessWidget {
 //                                                 crossAxisAlignment: CrossAxisAlignment.start,
 //                                                 children: [
 //                                                   Image.asset(
-//                                                     'assets/icons/personWithCircle.png',
+//                                                     'assets/web/icons/personWithCircle.png',
 //                                                     width: width / 67.36,
 //                                                   ),
 //                                                   sizedBoxWT10,
@@ -1974,7 +1974,7 @@ class PaginationBar extends StatelessWidget {
 //                                                   Row(
 //                                                     children: [
 //                                                       Image.asset(
-//                                                         'assets/icons/mage_building-b.png',
+//                                                         'assets/web/icons/mage_building-b.png',
 //                                                         width: width / 67.36,
 //                                                         color: blue8ED0,
 //                                                       ),
@@ -2005,7 +2005,7 @@ class PaginationBar extends StatelessWidget {
 //                                                   //       'Building No',
 //                                                   //       'Building No',
 //                                                   //       order['buildingNo'],
-//                                                   //       'assets/icons/mage_building-b.png',
+//                                                   //       'assets/web/icons/mage_building-b.png',
 //                                                   //       width,
 //                                                   //     ),
 //                                                   //   ],
@@ -2053,7 +2053,7 @@ class PaginationBar extends StatelessWidget {
 //                                                   Row(
 //                                                     children: [
 //                                                       Image.asset(
-//                                                         'assets/icons/customer id.png',
+//                                                         'assets/web/icons/customer id.png',
 //                                                         width: width / 67.36,
 //                                                         color:  blue8ED0,
 //                                                       ),
@@ -2081,14 +2081,14 @@ class PaginationBar extends StatelessWidget {
 //                                                   //   'Customer ID',
 //                                                   //   'Customer ID',
 //                                                   //   order['customerId'],
-//                                                   //   'assets/icons/customer id.png',
+//                                                   //   'assets/web/icons/customer id.png',
 //                                                   //   width,
 //                                                   // ),
 //                                                   sizedBoxWT10,
 //                                                   Row(
 //                                                     children: [
 //                                                       Image.asset(
-//                                                         'assets/icons/price.png',
+//                                                         'assets/web/icons/price.png',
 //                                                         width: width / 67.36,
 //                                                         color:  blue8ED0,
 //                                                       ),
@@ -2116,7 +2116,7 @@ class PaginationBar extends StatelessWidget {
 //                                                   //   'Price',
 //                                                   //   'Price',
 //                                                   //   order['price'],
-//                                                   //   'assets/icons/price.png',
+//                                                   //   'assets/web/icons/price.png',
 //                                                   //   width,
 //                                                   // ),
 //                                                 ],
@@ -2127,7 +2127,7 @@ class PaginationBar extends StatelessWidget {
 //                                                   Row(
 //                                                     children: [
 //                                                       Image.asset(
-//                                                         'assets/icons/emptyGallonBottleNew.png',
+//                                                         'assets/web/icons/emptyGallonBottleNew.png',
 //                                                         width: width / 67.36,
 //                                                         color:  blue8ED0,
 //                                                       ),
@@ -2156,7 +2156,7 @@ class PaginationBar extends StatelessWidget {
 //                                                   //   'DSR',
 //                                                   //   'DSR',
 //                                                   //   order['dsr'],
-//                                                   //   'assets/icons/emptyGallonBottleNew.png',
+//                                                   //   'assets/web/icons/emptyGallonBottleNew.png',
 //                                                   //   width,
 //                                                   // ),
 //
@@ -2584,17 +2584,17 @@ class PaginationBar extends StatelessWidget {
 // }
 // List<Row> _buildHeaderItems(double width) {
 //   final headerItems = [
-//     {'icon': 'assets/icons/personWithCircle.png', 'text': 'Customer'},
+//     {'icon': 'assets/web/icons/personWithCircle.png', 'text': 'Customer'},
 //     {'icon': 'assets/icons/buildingblackicon.png', 'text': 'Building Name'},
 //     {'icon': 'assets/icons/call.png', 'text': 'Phone'},
-//     {'icon': 'assets/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
+//     {'icon': 'assets/web/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
 //     {'icon': 'assets/icons/floor.png', 'text': 'Floor'},
 //     {'icon': 'assets/images/bed.png', 'text': 'Room'},
 //     {'icon': 'assets/images/location.png', 'text': 'Region'},
 //     {'icon': 'assets/icons/routeIcon.png', 'text': 'Route'},
-//     {'icon': 'assets/icons/mage_building-b.png', 'text': 'Building No'},
-//     {'icon': 'assets/icons/customer id.png', 'text': 'Customer ID'},
-//     {'icon': 'assets/icons/price.png', 'text': 'Price'},
+//     {'icon': 'assets/web/icons/mage_building-b.png', 'text': 'Building No'},
+//     {'icon': 'assets/web/icons/customer id.png', 'text': 'Customer ID'},
+//     {'icon': 'assets/web/icons/price.png', 'text': 'Price'},
 //   ];
 //
 //   return headerItems

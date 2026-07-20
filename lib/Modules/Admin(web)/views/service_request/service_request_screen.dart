@@ -409,7 +409,7 @@
 //                       Row(
 //                         children: [
 //                           Image.asset(
-//                             'assets/icons/personWithCircle.png',
+//                             'assets/web/icons/personWithCircle.png',
 //                             width: 25,
 //                           ),
 //                           const SizedBox(width: 10),
@@ -447,7 +447,7 @@
 //                           Row(
 //                             children: [
 //                               Image.asset(
-//                                 'assets/icons/mage_building-b.png',
+//                                 'assets/web/icons/mage_building-b.png',
 //                                 width: 25,
 //                               ),
 //                               const SizedBox(width: 3),
@@ -1559,7 +1559,7 @@ class ServiceRequestScreen extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Image.asset('assets/icons/personWithCircle.png',
+                          Image.asset('assets/web/icons/personWithCircle.png',
                               width: 25),
                           const SizedBox(width: 10),
                           Text(
@@ -1593,7 +1593,7 @@ class ServiceRequestScreen extends StatelessWidget {
                           ),
                           Row(
                             children: [
-                              Image.asset('assets/icons/mage_building-b.png',
+                              Image.asset('assets/web/icons/mage_building-b.png',
                                   width: 25),
                               const SizedBox(width: 3),
                               Text(

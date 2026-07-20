@@ -110,7 +110,7 @@ class SalesByCardDetailScreenBranch extends StatelessWidget {
                                     decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(7)),
                                     child: Image.asset(
-                                      "assets/images/ariffkhanimage.png",
+                                      "assets/web/images/ariffkhanimage.png",
                                       fit: BoxFit.fill,
                                     ),
                                   ),

@@ -13,19 +13,19 @@ class SalesphoneordesGeneral extends StatelessWidget {
   SalesphoneordesGeneral({super.key});
 
   List<String> listImages = [
-    "assets/icons/personBlack.png",
-    "assets/icons/callList.png",
+    "assets/web/icons/personBlack.png",
+    "assets/web/icons/callList.png",
     "assets/icons/buildingblackicon.png",
     "assets/icons/floor.png",
-    "assets/icons/bedList.png",
+    "assets/web/icons/bedList.png",
     "assets/icons/bottleOutlined.png",
     "assets/icons/location.png",
     "assets/icons/routeIcon.png",
-    "assets/icons/customer id.png",
-    "assets/icons/price.png",
-    "assets/icons/newgreenList.png",
-    "assets/icons/dnd list.png",
-    "assets/icons/vacation list.png",
+    "assets/web/icons/customer id.png",
+    "assets/web/icons/price.png",
+    "assets/web/icons/newgreenList.png",
+    "assets/web/icons/dnd list.png",
+    "assets/web/icons/vacation list.png",
   ];
   List<String> listNames = [
     "Customer Name",
@@ -368,7 +368,7 @@ Widget PendingOrders(BuildContext context) {
                   child: Row(
                     children: [
                       Image.asset(
-                        "assets/icons/acute.png",
+                        "assets/web/icons/acute.png",
                         scale: 4,
                       ),
                       SizedBox(
@@ -456,7 +456,7 @@ Widget PendingOrders(BuildContext context) {
                         child: Row(
                           children: [
                             Image(
-                              image: AssetImage('assets/icons/idIcon.png'),
+                              image: AssetImage('assets/web/icons/idIcon.png'),
                               width: 12,
                             ),
                             SizedBox(
@@ -703,7 +703,7 @@ Widget cancelledOrders(BuildContext context) {
                   child: Row(
                     children: [
                       Image.asset(
-                        "assets/icons/acute.png",
+                        "assets/web/icons/acute.png",
                         scale: 4,
                       ),
                       SizedBox(
@@ -806,7 +806,7 @@ Widget cancelledOrders(BuildContext context) {
                         child: Row(
                           children: [
                             Image(
-                              image: AssetImage('assets/icons/idIcon.png'),
+                              image: AssetImage('assets/web/icons/idIcon.png'),
                               width: 12,
                             ),
                             SizedBox(

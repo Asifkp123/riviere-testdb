@@ -120,7 +120,7 @@ Widget _buildEnquiryCard(BuildContext context, AdminEnquiryModel enquiry,
                 children: [
                   Row(
                     children: [
-                      Image.asset('assets/icons/personWithCircle.png',
+                      Image.asset('assets/web/icons/personWithCircle.png',
                           width: MediaQuery.of(context).size.width / 67.36),
                       sizedBoxWT10,
                       Text(
@@ -153,7 +153,7 @@ Widget _buildEnquiryCard(BuildContext context, AdminEnquiryModel enquiry,
                       ),
                       Row(
                         children: [
-                          Image.asset('assets/icons/mage_building-b.png',
+                          Image.asset('assets/web/icons/mage_building-b.png',
                               width: MediaQuery.of(context).size.width / 67.36),
                           sizedBoxWT3,
                           Text(enquiry.buildingNumber,
@@ -218,17 +218,17 @@ Widget _buildEnquiryCard(BuildContext context, AdminEnquiryModel enquiry,
 
 List<Widget> _buildHeaderItems(double width) {
   final List<Map<String, String>> items = [
-    {'icon': 'assets/icons/personWithCircle.png', 'text': 'Customer'},
+    {'icon': 'assets/web/icons/personWithCircle.png', 'text': 'Customer'},
     {'icon': 'assets/icons/buildingblackicon.png', 'text': 'Building Name'},
     {'icon': 'assets/icons/call.png', 'text': 'Phone'},
-    {'icon': 'assets/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
+    {'icon': 'assets/web/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
     {'icon': 'assets/icons/floor.png', 'text': 'Floor'},
     {'icon': 'assets/images/bed.png', 'text': 'Room'},
     {'icon': 'assets/images/location.png', 'text': 'Region'},
     {'icon': 'assets/icons/routeIcon.png', 'text': 'Route'},
-    {'icon': 'assets/icons/mage_building-b.png', 'text': 'Building No'},
-    {'icon': 'assets/icons/customer id.png', 'text': 'Customer ID'},
-    {'icon': 'assets/icons/price.png', 'text': 'Price'},
+    {'icon': 'assets/web/icons/mage_building-b.png', 'text': 'Building No'},
+    {'icon': 'assets/web/icons/customer id.png', 'text': 'Customer ID'},
+    {'icon': 'assets/web/icons/price.png', 'text': 'Price'},
   ];
 
   return items
@@ -259,7 +259,7 @@ List<Widget> _buildDetailsRow(double width, AdminEnquiryModel enquiry) {
       'isBlue': false,
     },
     {
-      'icon': 'assets/icons/emptyGallonBottleNew.png',
+      'icon': 'assets/web/icons/emptyGallonBottleNew.png',
       'text': enquiry.requiredBottles.toString(),
       'isBlue': false,
     },

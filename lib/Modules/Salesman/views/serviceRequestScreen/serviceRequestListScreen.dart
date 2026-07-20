@@ -826,10 +826,27 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                         );
                                         break;
                                       }
-
+                                      showDialog(
+                                        context: context,
+                                        barrierDismissible: false,
+                                        builder: (context) {
+                                          return Center(
+                                            child: Image.asset('assets/loading.gif', scale: 4.5),
+                                          );
+                                        },
+                                      );
                                       var customerDetailsModel =
                                           await salesmanPro.getCustomerDetails(
                                               myTicketModelSm.customerId);
+
+
+                                      // if (region != null && region.isNotEmpty) {
+                                      //   salesmanPro.fetchCoupons(region);
+                                      // }
+
+
+                                        salesmanPro.fetchCouponsStaff(addedById??'');
+
                                       if (customerDetailsModel != null) {
                                         SalesExecutiveProvider salesExPro =
                                             Provider.of<SalesExecutiveProvider>(
@@ -854,7 +871,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                         salesmanPro.notifySalesShowCount(
                                             customerDetailsModel);
                                         salesmanPro.getFiveGallonProductId();
-
+                                        Navigator.of(context, rootNavigator: true).pop();
                                         callNext(
                                           SalesDetailsScreen(
                                             customerData: customerDetailsModel,
@@ -3501,7 +3518,9 @@ class TicketCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text_Widget(
-                    text: ticket.mainIssue,
+                    text: ticket.mainIssue.isNotEmpty
+                        ? ticket.mainIssue
+                        : "Ticket Raise",
                     fontSize: font14,
                     color: Colors.red,
                     fontweight: wt500,
@@ -3515,7 +3534,15 @@ class TicketCard extends StatelessWidget {
                 SizedBox(width: width * .085),
                 Expanded(
                   child: Text_Widget(
-                    text: ticket.subIssue,
+                    text: (ticket.subIssue.isNotEmpty && ticket.subIssue != '-')
+                        ? ticket.subIssue
+                        : (ticket.complaintDetails != null &&
+                                ticket.complaintDetails != '-' &&
+                                ticket.complaintDetails!.isNotEmpty
+                            ? ticket.complaintDetails!
+                            : (ticket.complaintBrief.isNotEmpty
+                                ? ticket.complaintBrief
+                                : ticket.customerMessage)),
                     fontSize: font12,
                     color: Colors.black87,
                     fontweight: wt400,

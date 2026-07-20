@@ -273,13 +273,16 @@ class RegionSalesReportPdfService {
 
                   // 1. Route Rows
                   for (var row in dataRows) {
+                    final routeVal = row['routeNumber']?.toString().trim() ?? '';
+                    if (routeVal.isEmpty || routeVal.toLowerCase() == 'null') {
+                      continue;
+                    }
                     rows.add(
                       pw.TableRow(
                         children: [
                           _cell(globalSlNo.toString(), font,
                               align: pw.TextAlign.center),
-                          _cell(row['routeNumber']?.toString() ?? '', font,
-                              align: pw.TextAlign.center),
+                          _cell(routeVal, font, align: pw.TextAlign.center),
                           ...priceHeaders
                               .map((h) => _cell(_formatVal(row[h]), font)),
                           ...couponHeaders

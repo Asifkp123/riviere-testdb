@@ -77,7 +77,7 @@ Widget allPendingContentForDSRRequest(BuildContext context) {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Image.asset(
-                                    'assets/icons/personWithCircle.png',
+                                    'assets/web/icons/personWithCircle.png',
                                     width: width /80,
                                   ),
                                   sizedBoxWT10,
@@ -112,7 +112,7 @@ Widget allPendingContentForDSRRequest(BuildContext context) {
                                         '',
                                         '',
                                        order.buildingNumber,
-                                        'assets/icons/mage_building-b.png',
+                                        'assets/web/icons/mage_building-b.png',
                                         width,
                                       ),
                                     ],
@@ -136,7 +136,7 @@ Widget allPendingContentForDSRRequest(BuildContext context) {
                                   '',
                                   '',
                                  order.dsrBottle.toString(),
-                                  'assets/icons/emptyGallonBottleNew.png',
+                                  'assets/web/icons/emptyGallonBottleNew.png',
                                   width,
                                 ),
                                 sizedBoxWT10,
@@ -374,7 +374,7 @@ Widget allClearedForDSRRequest(BuildContext context) {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Image.asset(
-                                    'assets/icons/personWithCircle.png',
+                                    'assets/web/icons/personWithCircle.png',
                                     width: width / 80,
                                   ),
                                   sizedBoxWT10,
@@ -409,7 +409,7 @@ Widget allClearedForDSRRequest(BuildContext context) {
                                         '',
                                         '',
                                         order.buildingNumber,
-                                        'assets/icons/mage_building-b.png',
+                                        'assets/web/icons/mage_building-b.png',
                                         width,
                                       ),
                                     ],
@@ -433,7 +433,7 @@ Widget allClearedForDSRRequest(BuildContext context) {
                                       '',
                                       '',
                                       order.dsrBottle.toString(),
-                                      'assets/icons/emptyGallonBottleNew.png',
+                                      'assets/web/icons/emptyGallonBottleNew.png',
                                       width,
                                     ),
                                     sizedBoxWT10,
@@ -579,17 +579,17 @@ Widget _buildInfoRow(String label, String value, String labelValue,
 }
 List<Row> _buildHeaderItems(double width) {
   final headerItems = [
-    {'icon': 'assets/icons/personWithCircle.png', 'text': 'Customer'},
+    {'icon': 'assets/web/icons/personWithCircle.png', 'text': 'Customer'},
     {'icon': 'assets/icons/buildingblackicon.png', 'text': 'Building Name'},
     {'icon': 'assets/icons/call.png', 'text': 'Phone'},
-    {'icon': 'assets/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
+    {'icon': 'assets/web/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
     {'icon': 'assets/icons/floor.png', 'text': 'Floor'},
     {'icon': 'assets/images/bed.png', 'text': 'Room'},
     {'icon': 'assets/images/location.png', 'text': 'Region'},
     {'icon': 'assets/icons/routeIcon.png', 'text': 'Route'},
-    {'icon': 'assets/icons/mage_building-b.png', 'text': 'Building No'},
-    {'icon': 'assets/icons/customer id.png', 'text': 'Customer ID'},
-    {'icon': 'assets/icons/price.png', 'text': 'Price'},
+    {'icon': 'assets/web/icons/mage_building-b.png', 'text': 'Building No'},
+    {'icon': 'assets/web/icons/customer id.png', 'text': 'Customer ID'},
+    {'icon': 'assets/web/icons/price.png', 'text': 'Price'},
   ];
 
   return headerItems

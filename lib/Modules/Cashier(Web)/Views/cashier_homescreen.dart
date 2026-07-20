@@ -133,7 +133,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
     "",
     "",
     "assets/images/cash Icon.png",
-    "assets/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    "assets/web/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
     "assets/images/credit red.png",
     "assets/images/credit green.png",
     "assets/images/company-enterprise-icon 1.png",
@@ -559,7 +559,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                       color: blue008E,
                                                     ),
                                                     child: Image.asset(
-                                                      "assets/icons/route.png",
+                                                      "assets/web/icons/route.png",
                                                       scale: 4,
                                                     ),
                                                   ),
@@ -3534,7 +3534,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                               }
                                                             },
                                                             child: Image.asset(
-                                                              "assets/icons/streamline_credit-card-2.png",
+                                                              "assets/web/icons/streamline_credit-card-2.png",
                                                               scale: 2,
                                                             ));
                                                       })
@@ -3697,7 +3697,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                               9),
                                                       image: const DecorationImage(
                                                           image: AssetImage(
-                                                              "assets/images/settlebg.png"),
+                                                              "assets/web/images/settlebg.png"),
                                                           fit: BoxFit.cover)),
                                                   child: Row(
                                                     mainAxisAlignment:
