@@ -22917,6 +22917,7 @@ print(uri);
     final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
 
     if (hasQueryText) {
+      print('working Algolia...........');
       return _searchAllCustomersWithAlgolia(
         fromWhere: fromWhere,
         fromPetBottle: fromPetBottle,
@@ -23230,7 +23231,8 @@ print(uri);
         page: page,
         filters: filters,
       );
-
+print("------------------------filters--------------------------");
+print(filters);
       final response = await _client.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
