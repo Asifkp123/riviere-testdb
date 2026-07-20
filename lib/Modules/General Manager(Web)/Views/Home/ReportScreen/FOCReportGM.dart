@@ -949,7 +949,6 @@ class _FOCReportGMState extends State<FOCReportGM> {
             selected: provider.gmFocRequestType,
             onChanged: (val) {
               provider.setGMFocRequestType(val);
-              provider.fetchGMFOCReport();
             },
           ),
           const SizedBox(width: 12),
@@ -1042,7 +1041,6 @@ class _FOCReportGMState extends State<FOCReportGM> {
             onTap: () {
               provider.clearGMFocFilters();
               provider.fetchGMFocRoutes();
-              provider.fetchGMFOCReport();
             },
             child: Container(
               height: 46,
@@ -1142,7 +1140,6 @@ class _FOCReportGMState extends State<FOCReportGM> {
             child: InkWell(
               onTap: () {
                 provider.setGMFocRequestStatus(tab);
-                provider.fetchGMFOCReport();
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),

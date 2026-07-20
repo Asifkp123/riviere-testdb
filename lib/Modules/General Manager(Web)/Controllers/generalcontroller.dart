@@ -1273,15 +1273,15 @@ class GeneralProvider extends ChangeNotifier {
 
   // Setters
   void setGMPriceRequestType(String type) {
+    if (_gmPriceRequestType == type) return;
     _gmPriceRequestType = type;
     fetchGMPriceRequestReport();
-    notifyListeners();
   }
 
   void setGMPriceRequestStatus(String status) {
+    if (_gmPriceRequestStatus == status) return;
     _gmPriceRequestStatus = status;
     fetchGMPriceRequestReport();
-    notifyListeners();
   }
 
   void setGMPriceReqSearchText(String text) {
@@ -1379,15 +1379,15 @@ class GeneralProvider extends ChangeNotifier {
 
   // Setters
   void setGMFocRequestType(String type) {
+    if (_gmFocRequestType == type) return;
     _gmFocRequestType = type;
     fetchGMFOCReport();
-    notifyListeners();
   }
 
   void setGMFocRequestStatus(String status) {
+    if (_gmFocRequestStatus == status) return;
     _gmFocRequestStatus = status;
     fetchGMFOCReport();
-    notifyListeners();
   }
 
   void setGMFocReqRegion(String region) {
@@ -1544,16 +1544,20 @@ class GeneralProvider extends ChangeNotifier {
       query = query.startAfterDocument(_gmFocReqLastDoc!);
 
     final snapshot = await query.get();
+    if (!isLoadMore) gmFocRequestList.clear();
     if (snapshot.docs.isNotEmpty) _gmFocReqLastDoc = snapshot.docs.last;
     if (snapshot.docs.length < _pageSize) _hasMoreGMFOCReport = false;
 
     for (var doc in snapshot.docs) {
-      gmFocRequestList.add(FOCCombinedModel.fromData(
+      final model = FOCCombinedModel.fromData(
         id: doc.id,
         focData: doc.data() as Map<String, dynamic>,
         filterByApprovalStatus:
             _gmFocRequestStatus != 'ALL' ? _gmFocRequestStatus : null,
-      ));
+      );
+      if (!gmFocRequestList.any((e) => e.id == model.id)) {
+        gmFocRequestList.add(model);
+      }
     }
   }
 
@@ -1565,16 +1569,20 @@ class GeneralProvider extends ChangeNotifier {
       query = query.startAfterDocument(_gmFocReqLastDoc!);
 
     final snapshot = await query.get();
+    if (!isLoadMore) gmMarketingFOCList.clear();
     if (snapshot.docs.isNotEmpty) _gmFocReqLastDoc = snapshot.docs.last;
     if (snapshot.docs.length < _pageSize) _hasMoreGMFOCReport = false;
 
     for (var doc in snapshot.docs) {
-      gmMarketingFOCList.add(FOCCombinedModel.fromData(
+      final model = FOCCombinedModel.fromData(
         id: doc.id,
         focData: doc.data() as Map<String, dynamic>,
         filterByApprovalStatus:
             _gmFocRequestStatus != 'ALL' ? _gmFocRequestStatus : null,
-      ));
+      );
+      if (!gmMarketingFOCList.any((e) => e.id == model.id)) {
+        gmMarketingFOCList.add(model);
+      }
     }
   }
 
@@ -1586,15 +1594,19 @@ class GeneralProvider extends ChangeNotifier {
       query = query.startAfterDocument(_gmFocReqLastDoc!);
 
     final snapshot = await query.get();
+    if (!isLoadMore) gmPetBottleFOCList.clear();
     if (snapshot.docs.isNotEmpty) _gmFocReqLastDoc = snapshot.docs.last;
     if (snapshot.docs.length < _pageSize) _hasMoreGMFOCReport = false;
 
     for (var doc in snapshot.docs) {
-      gmPetBottleFOCList.add(FOCCombinedModel.fromData(
+      final model = FOCCombinedModel.fromData(
         id: doc.id,
         focData: doc.data() as Map<String, dynamic>,
         filterByApprovalStatus: null,
-      ));
+      );
+      if (!gmPetBottleFOCList.any((e) => e.id == model.id)) {
+        gmPetBottleFOCList.add(model);
+      }
     }
   }
 
@@ -1674,6 +1686,10 @@ class GeneralProvider extends ChangeNotifier {
 
       final snapshot = await query.get();
 
+      if (!isLoadMore) {
+        gmWaterPriceRequestList.clear();
+      }
+
       if (snapshot.docs.isEmpty) {
         if (!isLoadMore) debugPrint("No data found for: $_gmPriceReqRegion");
         _hasMoreGMPriceRequests = false;
@@ -1689,7 +1705,9 @@ class GeneralProvider extends ChangeNotifier {
               model.customerName
                   .toLowerCase()
                   .contains(_gmPriceRequestSearchText.toLowerCase())) {
-            gmWaterPriceRequestList.add(model);
+            if (!gmWaterPriceRequestList.any((e) => e.docId == model.docId)) {
+              gmWaterPriceRequestList.add(model);
+            }
           }
         }
       }
@@ -1726,6 +1744,10 @@ class GeneralProvider extends ChangeNotifier {
       query = query.limit(_pageSize);
       final snapshot = await query.get();
 
+      if (!isLoadMore) {
+        gmPetBottleRequestList.clear();
+      }
+
       if (snapshot.docs.isNotEmpty) {
         _gmPriceReqLastDoc = snapshot.docs.last;
         if (snapshot.docs.length < _pageSize) _hasMoreGMPriceRequests = false;
@@ -1746,7 +1768,9 @@ class GeneralProvider extends ChangeNotifier {
                 model.customerName
                     .toLowerCase()
                     .contains(_gmPriceRequestSearchText.toLowerCase())) {
-              gmPetBottleRequestList.add(model);
+              if (!gmPetBottleRequestList.any((e) => e.docId == model.docId && e.productName == model.productName)) {
+                gmPetBottleRequestList.add(model);
+              }
             }
           }
         }

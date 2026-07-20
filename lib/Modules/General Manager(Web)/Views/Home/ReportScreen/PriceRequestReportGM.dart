@@ -846,7 +846,6 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
             selected: provider.gmPriceRequestType,
             onChanged: (val) {
               provider.setGMPriceRequestType(val);
-              provider.fetchGMPriceRequestReport();
             },
           ),
           const SizedBox(width: 12),
@@ -1130,7 +1129,6 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
             onTap: () {
               provider.clearGMPriceRequestFilters();
               provider.fetchGMRoutes();
-              provider.fetchGMPriceRequestReport();
             },
             child: Container(
               height: 46,
@@ -1218,7 +1216,6 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
             child: InkWell(
               onTap: () {
                 provider.setGMPriceRequestStatus(tab);
-                provider.fetchGMPriceRequestReport();
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
