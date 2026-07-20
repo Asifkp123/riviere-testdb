@@ -574,7 +574,7 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                 onTap: () async {
                                   print("excel list "+adminController.filteradminEnquiriesList.length.toString());
                                   await adminController
-                                      .downloadFilteredEnquiriesAsExcel();
+                                      .downloadFilteredEnquiriesAsExcelApi();
                                 },
                                 child: Container(
                                   height: 50,

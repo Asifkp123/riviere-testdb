@@ -53,3 +53,4 @@ build/
 .packages
 .pub-cache/
 .pub/
+.DS_Store

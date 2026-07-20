@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/routes_home_screen.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/home_screen.dart';
 import 'package:riviere/Modules/SalesManager/views/menuScreen/menuScreen.dart';
@@ -20,7 +21,6 @@ import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../controllers/authProviderForSalesManager.dart';
 import '../../profileScreenForSalesManager.dart';
-import '../Routes/homeScreen/routes_home_Screen.dart';
 
 class SalesManagerNavBarScreen extends StatelessWidget {
   String addedById;

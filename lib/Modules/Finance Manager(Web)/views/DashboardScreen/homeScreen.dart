@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/maintananceChargeDetailScreen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/financeManagerMainProvider.dart';
@@ -10,7 +11,7 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Custome
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/corporate_customers_screen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/payment_history.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/dashboardSection.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/maintananceChargeDetailScreen.dart';
+
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/sideBar.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/head_cashiers_info.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/widgets/corporateCustomerDetailScreenHC.dart';
@@ -244,70 +245,61 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                   if (sidebarProvider.selectedIndex == 2) ...[
                     Consumer<FinanaceManagerMainProvider>(
                         builder: (context, financePro, _) {
-                      return Container(
-                        width: 165,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.all(
-                            Radius.circular(30.0),
+                      final hasFilter = financePro.startSettlementDate != null ||
+                          financePro.endSettlementDate != null;
+                      return InkWell(
+                        onTap: () {
+                          print("hererere2");
+                          /// settlement report
+                          financePro.selectToDate(context);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(30),
+                            border: Border.all(color: Colors.grey, width: 1),
+                            color: Colors.white,
                           ),
-                          color: whiteFFFF,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withOpacity(0.5),
-                              spreadRadius: 1,
-                              blurRadius: 2,
-                              offset: Offset(0, 1),
-                            ),
-                          ],
-                        ),
-                        child: TextField(
-                          controller: financePro.toDateController,
-                          readOnly: true,
-                          onTap: () {
-                            financePro.selectToDate(context);
-                          },
-                          style: GoogleFonts.poppins(
-                            fontWeight: FontWeight.w500,
-                            fontSize: 13,
-                            color: Colors.grey[700],
-                          ),
-                          decoration: InputDecoration(
-                            hintText: 'Select Date',
-                            hintStyle: GoogleFonts.poppins(
-                              fontWeight: FontWeight.w400,
-                              fontSize: 15,
-                              color: Colors.grey[700],
-                            ),
-                            prefixIcon: Icon(
-                              Icons.calendar_today,
-                              color: Colors.grey[600],
-                              size: 16,
-                            ),
-                            suffixIcon:
-                                financePro.startSettlementDate != null ||
-                                        financePro.endSettlementDate != null
-                                    ? IconButton(
-                                        icon: Icon(Icons.clear, size: 16),
-                                        onPressed: () {
-                                          financePro.clearDateFilter();
-                                        },
-                                      )
-                                    : null,
-                            border: OutlineInputBorder(
-                              borderSide: BorderSide(color: grey9B9B),
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(30.0),
-                              ),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderSide: BorderSide(color: grey9B9B),
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(30.0),
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.all(Radius.circular(30.0)),
+                          child: Center(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (hasFilter) ...[
+                                  GestureDetector(
+                                    onTap: () {
+                                      financePro.clearDateFilter();
+                                    },
+                                    child: const Icon(
+                                      Icons.clear,
+                                      size: 16,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                ],
+                                Text(
+                                  financePro.toDateController.text.isEmpty
+                                      ? "Filter by Date"
+                                      : financePro.toDateController.text,
+                                  style: GoogleFonts.poppins(
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 13,
+                                    color: Colors.grey[700],
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Container(
+                                  height: 20,
+                                  width: 2,
+                                  color: grey,
+                                ),
+                                const SizedBox(width: 4),
+                                const Icon(
+                                  Icons.calendar_month,
+                                  size: 18,
+                                  color: Colors.black,
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -441,17 +433,17 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                       );
                     }),
 
-                    sizedBoxWT15,
-                    Consumer<FinanaceManagerMainProvider>(
-                      builder: (context, financePro, _) {
-                        return MonthDropdown(
-                          selectedMonth: financePro.selectedMonth,
-                          onChanged: (DateTime? month) {
-                            financePro.setSelectedMonth(month);
-                          },
-                        );
-                      },
-                    ),
+                    // sizedBoxWT15,
+                    // Consumer<FinanaceManagerMainProvider>(
+                    //   builder: (context, financePro, _) {
+                    //     return MonthDropdown(
+                    //       selectedMonth: financePro.selectedMonth,
+                    //       onChanged: (DateTime? month) {
+                    //         financePro.setSelectedMonth(month);
+                    //       },
+                    //     );
+                    //   },
+                    // ),
 
                     sizedBoxWT15,
                     Consumer<FinanaceManagerMainProvider>(
@@ -649,68 +641,60 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                   if (sidebarProvider.selectedIndex == 3) ...[
                     Consumer<FinanaceManagerMainProvider>(
                         builder: (context, financePro, _) {
-                      return Container(
-                        width: 165,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.all(
-                            Radius.circular(30.0),
+                      final hasFilter = financePro.startSettlementDate != null ||
+                          financePro.endSettlementDate != null;
+                      return InkWell(
+                        onTap: () {
+                          print("hererere3 ");
+                          financePro.selectToDate(context);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(30),
+                            border: Border.all(color: Colors.grey, width: 1),
+                            color: Colors.white,
                           ),
-                          color: whiteFFFF,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withOpacity(0.5),
-                              spreadRadius: 1,
-                              blurRadius: 2,
-                              offset: Offset(0, 1),
-                            ),
-                          ],
-                        ),
-                        child: TextField(
-                          controller: financePro.toDateController,
-                          readOnly: true,
-                          onTap: () {
-                            financePro.selectToDate(context);
-                          },
-                          style: GoogleFonts.poppins(
-                            fontWeight: FontWeight.w500,
-                            fontSize: 13,
-                            color: Colors.grey[700],
-                          ),
-                          decoration: InputDecoration(
-                            hintText: 'Select Date',
-                            hintStyle: GoogleFonts.poppins(
-                              fontWeight: FontWeight.w400,
-                              fontSize: 15,
-                              color: Colors.grey[700],
-                            ),
-                            prefixIcon: Icon(
-                              Icons.calendar_today,
-                              color: Colors.grey[600],
-                              size: 16,
-                            ),
-                            suffixIcon: financePro.selectedToDate != null
-                                ? IconButton(
-                                    icon: Icon(Icons.clear, size: 16),
-                                    onPressed: () {
+                          child: Center(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (hasFilter) ...[
+                                  GestureDetector(
+                                    onTap: () {
                                       financePro.clearDateFilter();
                                     },
-                                  )
-                                : null,
-                            border: OutlineInputBorder(
-                              borderSide: BorderSide(color: grey9B9B),
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(30.0),
-                              ),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderSide: BorderSide(color: grey9B9B),
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(30.0),
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.all(Radius.circular(30.0)),
+                                    child: const Icon(
+                                      Icons.clear,
+                                      size: 16,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                ],
+                                Text(
+                                  financePro.toDateController.text.isEmpty
+                                      ? "Filter by Date"
+                                      : financePro.toDateController.text,
+                                  style: GoogleFonts.poppins(
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 13,
+                                    color: Colors.grey[700],
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Container(
+                                  height: 20,
+                                  width: 2,
+                                  color: grey,
+                                ),
+                                const SizedBox(width: 4),
+                                const Icon(
+                                  Icons.calendar_month,
+                                  size: 18,
+                                  color: Colors.black,
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -844,17 +828,17 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                       );
                     }),
 
-                    sizedBoxWT15,
-                    Consumer<FinanaceManagerMainProvider>(
-                      builder: (context, financePro, _) {
-                        return MonthDropdown(
-                          selectedMonth: financePro.selectedMonth,
-                          onChanged: (DateTime? month) {
-                            financePro.setSelectedMonth(month);
-                          },
-                        );
-                      },
-                    ),
+                    // sizedBoxWT15,
+                    // Consumer<FinanaceManagerMainProvider>(
+                    //   builder: (context, financePro, _) {
+                    //     return MonthDropdown(
+                    //       selectedMonth: financePro.selectedMonth,
+                    //       onChanged: (DateTime? month) {
+                    //         financePro.setSelectedMonth(month);
+                    //       },
+                    //     );
+                    //   },
+                    // ),
 
                     sizedBoxWT15,
                     Consumer<FinanaceManagerMainProvider>(
@@ -1010,6 +994,8 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                             controller: value.creditCustomerDateController,
                             readOnly: true,
                             onTap: () {
+                              print("fegetrherht ");
+
                               value.selectCreditCustomerDate(context);
                               value.clearCreditSettlementSearch();
                             },

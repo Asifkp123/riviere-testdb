@@ -1316,6 +1316,24 @@ class GeneralProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setGMPriceReqDateRange(dynamic args) {
+    _gmPriceReqFromDate = args.value.startDate;
+    if (args.value.endDate == null) {
+      _gmPriceReqToDate = args.value.startDate;
+    } else {
+      _gmPriceReqToDate = args.value.endDate;
+    }
+    fetchGMPriceRequestReport();
+    notifyListeners();
+  }
+
+  void clearGMPriceReqDateRange() {
+    _gmPriceReqFromDate = null;
+    _gmPriceReqToDate = null;
+    fetchGMPriceRequestReport();
+    notifyListeners();
+  }
+
   void clearGMPriceRequestFilters() {
     _gmPriceRequestSearchText = '';
     _gmPriceReqFromDate = null;

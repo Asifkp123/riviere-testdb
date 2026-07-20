@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'dart:async';
 
 import 'package:excel/excel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:universal_html/html.dart' as html;
 import 'package:algolia_client_search/algolia_client_search.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -21,6 +24,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart'
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Models/allStoreDetailsModel.dart';
+import '../../../utils/api_urls.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
 import '../../Store Operator/modals/staffDetails.dart';
 import '../../store manager (Web)/modal/modalClass.dart';
@@ -798,7 +802,77 @@ class AdminWebProvider with ChangeNotifier {
     filteradminEnquiriesList = filteredList;
     notifyListeners();
   }
+  Future<void> downloadFilteredEnquiriesAsExcelApi() async {
+    isLoadingEnquiries = true; // or whatever loading flag your UI checks
+    notifyListeners();
 
+    try {
+      final queryParams = <String, String>{};
+
+      // Reuses the same filter state you already pass into fetchInitialEnquiriesAlgolia.
+      void addIfNotEmpty(String key, String? value) {
+        if (value != null && value.trim().isNotEmpty) {
+          queryParams[key] = value.trim();
+        }
+      }
+      addIfNotEmpty('queryText', searchController.text,); // replace with your actual field names
+      addIfNotEmpty('regionQuery', selectedCityRegion);
+      addIfNotEmpty('routeQuery', selectedRoute);
+      addIfNotEmpty('addedByType', selectedEnquiryBy);
+      addIfNotEmpty('salesExecutive', selectedExecutive);
+      addIfNotEmpty('statusQuery', 'All');
+      addIfNotEmpty('buildingNameQuery', selectedEnquiryBuildingName);
+      addIfNotEmpty('buildingNumberQuery', selectedEnquiryBuildingNumber);
+      addIfNotEmpty('locationQuery', selectedEnquiryLocation);
+
+      if (fromEnquiryDate != null && toEnquiryDate != null) {
+        queryParams['fromDate'] = fromEnquiryDate!.toIso8601String();
+        queryParams['toDate'] = toEnquiryDate!.toIso8601String();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/enquiries/report/enquiry-report/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      debugPrint('📥 Requesting Excel export: $uri');
+
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        // Server returns JSON { error, details } on failure — surface it.
+        String message = 'Failed to generate report (${response.statusCode})';
+        try {
+          final body = jsonDecode(response.body);
+          if (body is Map && body['details'] != null) {
+            message = body['details'].toString();
+          }
+        } catch (_) {
+          // response wasn't JSON (e.g. a raw 502/timeout page) — keep default message.
+        }
+        throw Exception(message);
+      }
+
+      final bytes = response.bodyBytes;
+      final fileName =
+          'enquiry_report_${DateTime.now().millisecondsSinceEpoch}.xlsx';
+
+      if (kIsWeb) {
+        final blob = html.Blob([bytes]);
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute('download', fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else {
+
+      }
+    } catch (e, st) {
+      debugPrint('❌ Error downloading enquiry Excel report: $e\n$st');
+      // TODO: surface a snackbar/toast to the user here.
+    } finally {
+      isLoadingEnquiries = false;
+      notifyListeners();
+    }
+  }
   Future<void> downloadFilteredEnquiriesAsExcel() async {
     final excel = Excel.createExcel();
     final customSheet = excel['Sheet1'];
@@ -1872,7 +1946,6 @@ class AdminWebProvider with ChangeNotifier {
       locationQuery,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
-
   Future<void> fetchInitialEnquiriesAlgolia({
     String? queryText,
     String? regionQuery,
@@ -1889,9 +1962,7 @@ class AdminWebProvider with ChangeNotifier {
   }) async {
     final effectiveFromDate = fromDate ?? fromEnquiryDate;
     final effectiveToDate = toDate ?? toEnquiryDate;
-    
-    print("📢 fetchInitialEnquiriesAlgolia called with statusQuery: '$statusQuery'");
-    print("📢 StackTrace:\n${StackTrace.current.toString().split('\n').take(5).join('\n')}");
+    final bool hasQueryText = queryText != null && queryText.trim().isNotEmpty;
 
     if (isLazy) {
       if (isFetchingNextPage || !hasMoreEnquiries) return;
@@ -1930,15 +2001,15 @@ class AdminWebProvider with ChangeNotifier {
         return;
       }
 
-      isUsingAlgoliaForEnquiries = true;
+      isUsingAlgoliaForEnquiries = hasQueryText;
       int pageToFetch = isLazy ? enquiryCurrentPageIndex + 1 : 0;
 
-      if (isLazy && pageToFetch >= enquiryTotalPages) {
+      if (isLazy && hasQueryText && pageToFetch >= enquiryTotalPages) {
         hasMoreEnquiries = false;
         return;
       }
 
-      final results = await searchAllEnquiriesAlgolia(
+      final results = await searchAllEnquiries(
         page: pageToFetch,
         queryText: queryText,
         routeQuery: routeQuery,
@@ -1962,12 +2033,19 @@ class AdminWebProvider with ChangeNotifier {
           adminenquiriesList.addAll(results);
           filteradminEnquiriesList.addAll(results);
           enquiryCurrentPageIndex++;
-          hasMoreEnquiries = enquiryCurrentPageIndex < (enquiryTotalPages - 1);
+          // Algolia sets its own hasMoreEnquiries via enquiryTotalPages;
+          // Firestore sets hasMoreEnquiries itself inside the search fn.
+          if (hasQueryText) {
+            hasMoreEnquiries = enquiryCurrentPageIndex < (enquiryTotalPages - 1);
+          }
         }
       } else {
         assignSerialNumbersToEnquiries(results, start: 1);
         _processFetchedDataForEnquiries(results);
-        hasMoreEnquiries = enquiryCurrentPageIndex < (enquiryTotalPages - 1);
+        if (hasQueryText) {
+          hasMoreEnquiries = enquiryCurrentPageIndex < (enquiryTotalPages - 1);
+        }
+        // Firestore path already set hasMoreEnquiries inside the search fn.
       }
     } catch (e, st) {
       print("Error in fetchInitialEnquiriesAlgolia: $e\n$st");
@@ -1977,6 +2055,365 @@ class AdminWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  Future<List<AdminEnquiryModel>> searchAllEnquiries({
+    String? queryText,
+    String? routeQuery,
+    String? regionQuery,
+    String? addedByType,
+    String? salesExecutive,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? buildingNameQuery,
+    String? buildingNumberQuery,
+    String? locationQuery,
+    int page = 0,
+    int? hitsPerPageOverride,
+    bool isForExport = false,
+  }) async {
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      return searchAllEnquiriesAlgolia(
+        queryText: queryText,
+        routeQuery: routeQuery,
+        regionQuery: regionQuery,
+        addedByType: addedByType,
+        salesExecutive: salesExecutive,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        buildingNameQuery: buildingNameQuery,
+        buildingNumberQuery: buildingNumberQuery,
+        locationQuery: locationQuery,
+        page: page,
+        hitsPerPageOverride: hitsPerPageOverride,
+        isForExport: isForExport,
+      );
+    }
+
+    return _searchEnquiriesFirestoreCursorPaginated(
+      routeQuery: routeQuery,
+      regionQuery: regionQuery,
+      addedByType: addedByType,
+      salesExecutive: salesExecutive,
+      statusQuery: statusQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      buildingNameQuery: buildingNameQuery,
+      buildingNumberQuery: buildingNumberQuery,
+      locationQuery: locationQuery,
+      page: page,
+      hitsPerPageOverride: hitsPerPageOverride,
+      isForExport: isForExport,
+    );
+  }
+  // State fields — add these alongside your other enquiry state.
+  DocumentSnapshot<Map<String, dynamic>>? _lastEnquiryFirestoreDoc;
+  String? _lastEnquiryFirestoreSignature;
+
+  Future<List<AdminEnquiryModel>> _searchEnquiriesFirestoreCursorPaginated({
+    String? routeQuery,
+    String? regionQuery,
+    String? addedByType,
+    String? salesExecutive,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? buildingNameQuery,
+    String? buildingNumberQuery,
+    String? locationQuery,
+    required int page,
+    int? hitsPerPageOverride,
+    bool isForExport = false,
+  }) async {
+    try {
+      final pageSize = hitsPerPageOverride ?? enquiryPageSize;
+
+      final signature = [
+        routeQuery, regionQuery, addedByType, salesExecutive, statusQuery,
+        fromDate?.millisecondsSinceEpoch, toDate?.millisecondsSinceEpoch,
+        buildingNameQuery, buildingNumberQuery, locationQuery,
+      ].join('|');
+
+      // page 0 = fresh start; also reset the cursor if filters changed
+      // under us (e.g. user picked a new region mid-scroll).
+      if (page == 0 || signature != _lastEnquiryFirestoreSignature) {
+        _lastEnquiryFirestoreDoc = null;
+        _lastEnquiryFirestoreSignature = signature;
+      }
+
+      Query<Map<String, dynamic>> query = _buildEnquiryBaseQuery(
+        routeQuery: routeQuery,
+        regionQuery: regionQuery,
+        addedByType: addedByType,
+        salesExecutive: salesExecutive,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        buildingNameQuery: buildingNameQuery,
+        buildingNumberQuery: buildingNumberQuery,
+        locationQuery: locationQuery,
+      ).limit(pageSize);
+
+      if (_lastEnquiryFirestoreDoc != null) {
+        query = query.startAfterDocument(_lastEnquiryFirestoreDoc!);
+      }
+
+      final snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _lastEnquiryFirestoreDoc = snapshot.docs.last;
+      }
+
+      if (!isForExport) {
+        enquiryCurrentPageIndex = page;
+        // No cheap total-count for infinite scroll — a full page means
+        // "there might be more", a short page means "this is the end".
+        hasMoreEnquiries = snapshot.docs.length == pageSize;
+      }
+
+      List<AdminEnquiryModel> tempList = [];
+
+      for (final doc in snapshot.docs) {
+        final map = doc.data();
+
+        DateTime? enquiryDate =
+        (map['ENQUIRY_DATE'] != null && map['ENQUIRY_DATE'] is int)
+            ? DateTime.fromMillisecondsSinceEpoch(map['ENQUIRY_DATE'])
+            : null;
+
+        DateTime followUpDate =
+        (map['FOLLOW_UP_DATE'] != null && map['FOLLOW_UP_DATE'] is int)
+            ? DateTime.fromMillisecondsSinceEpoch(map['FOLLOW_UP_DATE'])
+            : DateTime.now();
+
+        final int bottleCount = _parseInt(map["REQUIRED_BOTTLES"]);
+        final double customerPrice = _parseDouble(map["CUSTOMER_PRICE"]);
+        final double latitude = _parseDouble(map["LATITUDE"]);
+        final double longitude = _parseDouble(map["LONGITUDE"]);
+        final int currentWeeklyConsumption = _parseInt(map["CURRENT_WEEKLY_CONSUMPTION"]);
+        final int currentPrice = _parseInt(map["CURRENT_PRICE"]);
+
+        final dynamic phoneData = map["CUSTOMER_PHONE"];
+        final List<String> customerPhone = _parseStringList(phoneData) ?? [];
+
+        tempList.add(AdminEnquiryModel(
+          1,
+          map["ENQUIRY_ID"] ?? "",
+          map["CUSTOMER_CATEGORY"] ?? "",
+          map["BUILDING_NAME"] ?? "",
+          map["BUILDING_ID"] ?? "",
+          map["CUSTOMER_NAME"] ?? "",
+          customerPhone,
+          map["CUSTOMER_ID"] ?? "",
+          map["ROUTE_NUMBER"] ?? "",
+          map["BUILDING_NUMBER"] ?? "",
+          map["BUILDING_LOCATION"] ?? "",
+          map["DND_STATUS"] ?? "",
+          map["RECENTLY_ADDED"] ?? "",
+          map["VACATION_STATUS"] ?? "",
+          map["ENQUIRY_STATUS"] ?? '',
+          map["FOLLOWUP_STATUS"] ?? '',
+          map["ROOM_NUMBER"] ?? '',
+          map["FLOOR"] ?? '',
+          bottleCount,
+          bottleCount,
+          customerPrice,
+          enquiryDate,
+          followUpDate,
+          map["WHATSAPP_NUMBER"] ?? "",
+          map["DELIVERY_DAY"] is List
+              ? map["DELIVERY_DAY"]
+              : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"].toString()] : []),
+          map["EMAIL_ID"] ?? "",
+          map["LOCATION"] ?? "",
+          map["STREET_NAME"] ?? "",
+          map["MAIN_ROAD"] ?? "",
+          map["ADDED_BY_NAME"] ?? "",
+          map["ADDED_BY_NAME"] ?? "",
+          latitude,
+          longitude,
+          map["ADDED_ADMIN_TYPE"] ?? "",
+          map["REGION"] ?? "",
+          map["LAND_MARK"] ?? "",
+          map["ADDED_BY_NAME"] ?? "",
+          map["REMARKS"] ?? "",
+          map["CUSTOMER_STATUS"] ?? "",
+          currentWeeklyConsumption,
+          map['CURRENT_SUPPLIER'] ?? "",
+          currentPrice,
+          map['CREDIT_CUSTOMER'] ?? "",
+          map['PAYMENT_MODE'] ?? "",
+          map['PAYMENT_TERM'] ?? "",
+          map['CREDIT_LIMIT'] ?? "",
+          map['ORDER_STATUS'] ?? "",
+          map['CUSTOMER_CODE'] ?? "",
+        ));
+      }
+
+      tempList.sort((a, b) {
+        if (a.enquiryDate == null && b.enquiryDate == null) return 0;
+        if (a.enquiryDate == null) return 1;
+        if (b.enquiryDate == null) return -1;
+        return b.enquiryDate!.compareTo(a.enquiryDate!);
+      });
+
+      return tempList;
+    } catch (e, st) {
+      debugPrint("❌ Firestore cursor pagination error (Enquiries): $e\n$st");
+      return [];
+    }
+  }
+  Query<Map<String, dynamic>> _buildEnquiryBaseQuery({
+    String? routeQuery,
+    String? regionQuery,
+    String? addedByType,
+    String? salesExecutive,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? buildingNameQuery,
+    String? buildingNumberQuery,
+    String? locationQuery,
+  }) {
+    Query<Map<String, dynamic>> ref = db.collection("ENQUIRIES");
+
+    if (statusQuery != null && statusQuery.isNotEmpty && statusQuery != "All") {
+      ref = ref.where('ENQUIRY_STATUS', isEqualTo: statusQuery);
+    }
+    if (regionQuery != null && regionQuery.isNotEmpty && regionQuery != "All") {
+      ref = ref.where('REGION', isEqualTo: regionQuery);
+    }
+    if (routeQuery != null && routeQuery.isNotEmpty && routeQuery != "All") {
+      ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
+    }
+    if (addedByType != null && addedByType.isNotEmpty && addedByType != "All") {
+      ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: addedByType);
+    }
+    if (salesExecutive != null && salesExecutive.isNotEmpty) {
+      ref = ref.where('ADDED_BY_NAME', isEqualTo: salesExecutive);
+    }
+    if (buildingNameQuery != null && buildingNameQuery.isNotEmpty) {
+      ref = ref.where('BUILDING_NAME', isEqualTo: buildingNameQuery);
+    }
+    if (buildingNumberQuery != null && buildingNumberQuery.isNotEmpty) {
+      ref = ref.where('BUILDING_NUMBER', isEqualTo: buildingNumberQuery);
+    }
+    if (locationQuery != null && locationQuery.isNotEmpty) {
+      ref = ref.where('LOCATION', isEqualTo: locationQuery);
+    }
+    if (fromDate != null && toDate != null) {
+      ref = ref
+          .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
+          .where('ENQUIRY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+    }
+
+    return ref.orderBy('ENQUIRY_DATE', descending: true);
+  }
+  // Future<void> fetchInitialEnquiriesAlgolia({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? routeQuery,
+  //   String? addedByType,
+  //   String? statusQuery,
+  //   String? salesExecutive,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   String? buildingNameQuery,
+  //   String? buildingNumberQuery,
+  //   String? locationQuery,
+  //   bool isLazy = false,
+  // }) async {
+  //   final effectiveFromDate = fromDate ?? fromEnquiryDate;
+  //   final effectiveToDate = toDate ?? toEnquiryDate;
+  //
+  //   print("📢 fetchInitialEnquiriesAlgolia called with statusQuery: '$statusQuery'");
+  //
+  //   if (isLazy) {
+  //     if (isFetchingNextPage || !hasMoreEnquiries) return;
+  //     isFetchingNextPage = true;
+  //   } else {
+  //     isLoadingEnquiries = true;
+  //     hasMoreEnquiries = true;
+  //     enquiryCurrentPageIndex = 0;
+  //   }
+  //   notifyListeners();
+  //
+  //   try {
+  //     final hasFilters = hasActiveEnquiryFilters(
+  //       queryText: queryText,
+  //       routeQuery: routeQuery,
+  //       regionQuery: regionQuery,
+  //       addedByType: addedByType,
+  //       statusQuery: statusQuery,
+  //       salesExecutive: salesExecutive,
+  //       fromDate: effectiveFromDate,
+  //       toDate: effectiveToDate,
+  //       buildingNameQuery: buildingNameQuery,
+  //       buildingNumberQuery: buildingNumberQuery,
+  //       locationQuery: locationQuery,
+  //     );
+  //
+  //     if (!hasFilters) {
+  //       isUsingAlgoliaForEnquiries = false;
+  //       adminenquiriesList.clear();
+  //       filteradminEnquiriesList.clear();
+  //       enquiryCurrentPageIndex = 0;
+  //       enquiryTotalPages = 0;
+  //       enquiryDocCount = 0;
+  //       hasMoreEnquiries = false;
+  //       notifyListeners();
+  //       return;
+  //     }
+  //
+  //     isUsingAlgoliaForEnquiries = true;
+  //     int pageToFetch = isLazy ? enquiryCurrentPageIndex + 1 : 0;
+  //
+  //     if (isLazy && pageToFetch >= enquiryTotalPages) {
+  //       hasMoreEnquiries = false;
+  //       return;
+  //     }
+  //
+  //     final results = await searchAllEnquiriesAlgolia(
+  //       page: pageToFetch,
+  //       queryText: queryText,
+  //       routeQuery: routeQuery,
+  //       regionQuery: regionQuery,
+  //       addedByType: addedByType,
+  //       statusQuery: statusQuery,
+  //       salesExecutive: salesExecutive,
+  //       fromDate: effectiveFromDate,
+  //       toDate: effectiveToDate,
+  //       buildingNameQuery: buildingNameQuery,
+  //       buildingNumberQuery: buildingNumberQuery,
+  //       locationQuery: locationQuery,
+  //     );
+  //
+  //     if (isLazy) {
+  //       if (results.isEmpty) {
+  //         hasMoreEnquiries = false;
+  //       } else {
+  //         assignSerialNumbersToEnquiries(results,
+  //             start: (enquiryCurrentPageIndex + 1) * enquiryPageSize + 1);
+  //         adminenquiriesList.addAll(results);
+  //         filteradminEnquiriesList.addAll(results);
+  //         enquiryCurrentPageIndex++;
+  //         hasMoreEnquiries = enquiryCurrentPageIndex < (enquiryTotalPages - 1);
+  //       }
+  //     } else {
+  //       assignSerialNumbersToEnquiries(results, start: 1);
+  //       _processFetchedDataForEnquiries(results);
+  //       hasMoreEnquiries = enquiryCurrentPageIndex < (enquiryTotalPages - 1);
+  //     }
+  //   } catch (e, st) {
+  //     print("Error in fetchInitialEnquiriesAlgolia: $e\n$st");
+  //   } finally {
+  //     isLoadingEnquiries = false;
+  //     isFetchingNextPage = false;
+  //     notifyListeners();
+  //   }
+  // }
 
   Future<void> fetchInitialEnquiriesAlgoliaGM({
     String? queryText,
@@ -2102,7 +2539,7 @@ class AdminWebProvider with ChangeNotifier {
   }
 
   Future<void> fetchNextPageEnquiries() async {
-    if (isUsingAlgoliaForEnquiries) {
+    // if (isUsingAlgoliaForEnquiries) {
       await fetchInitialEnquiriesAlgolia(
         isLazy: true,
         queryText: searchController.text,
@@ -2117,15 +2554,15 @@ class AdminWebProvider with ChangeNotifier {
         buildingNumberQuery: selectedEnquiryBuildingNumber,
         locationQuery: selectedEnquiryLocation,
       );
-    } else if (currentRegionId != null && currentRouteNo != null) {
-      await fetchSavedEnquiriesForRegionAndRoute(
-        currentRegionId!,
-        currentRouteNo!,
-        currentStartDate,
-        currentEndDate,
-        isLazy: true,
-      );
-    }
+    // } else if (currentRegionId != null && currentRouteNo != null) {
+    //   await fetchSavedEnquiriesForRegionAndRoute(
+    //     currentRegionId!,
+    //     currentRouteNo!,
+    //     currentStartDate,
+    //     currentEndDate,
+    //     isLazy: true,
+    //   );
+    // }
   }
 
   Future<List<AdminEnquiryModel>> searchAllEnquiriesAlgolia({

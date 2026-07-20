@@ -2366,7 +2366,7 @@ class HeadCashierMainProvider with ChangeNotifier {
           context,
           listen: false);
       final data = await _prepareHeadCashierHomeDetailsData(
-          context, regionId, headDashPro.selectedActivityRoute.value);
+          context, regionId, selectedSalesReportRoute);
 
       if (data != null) {
         await HeadCashierHomeDetailsPdfService()
@@ -2400,11 +2400,8 @@ class HeadCashierMainProvider with ChangeNotifier {
         return;
       }
 
-      final headDashPro = Provider.of<HeadCashierDashboardScreenProvider>(
-          context,
-          listen: false);
       final data = await _prepareHeadCashierHomeDetailsData(
-          context, regionId, headDashPro.selectedActivityRoute.value);
+          context, regionId, selectedSalesReportRoute);
 
       if (data != null) {
         await HeadCashierHomeDetailsExcelService()
@@ -2830,7 +2827,18 @@ class HeadCashierMainProvider with ChangeNotifier {
 
       for (var route in routeData.keys) {
         var rEntry = routeData[route]!;
-        String staffName = rEntry['executiveName'] ?? '';
+        String staffName = '';
+        if (filterByStaff) {
+          staffName = staffIdToName[selectedStaffId] ?? '';
+          if (staffName.isEmpty) {
+            staffName = cashierPro.RegionsalesExecutiveList
+                .where((s) => s.staffId == selectedStaffId)
+                .map((s) => s.staffName)
+                .firstOrNull ?? '';
+          }
+        } else {
+          staffName = rEntry['executiveName'] ?? '';
+        }
         if (staffName.isEmpty) continue;
 
         ensureStaff(staffName);
@@ -2925,7 +2933,6 @@ class HeadCashierMainProvider with ChangeNotifier {
 
       for (var route in sortedRoutes) {
         var entry = routeData[route]!;
-        if (entry['executiveName'].toString().isEmpty) continue;
 
         Map<String, dynamic> row = {
           'name': route,
@@ -8849,6 +8856,16 @@ class HeadCashierMainProvider with ChangeNotifier {
         lostQueryTime = lostQueryTime.where("ROUTE_NUMBER", isEqualTo: selectedRoute.trim());
       }
 
+      final cashierPro = Provider.of<CashierProvider>(context, listen: false);
+      final selectedStaffId = cashierPro.selectedSalesExecutiveId.trim();
+      final filterByStaff = selectedStaffId.isNotEmpty && selectedStaffId != 'All';
+      if (filterByStaff) {
+        billsQueryStr = billsQueryStr.where("ADDED_BY_ID", isEqualTo: selectedStaffId);
+        lostQueryStr = lostQueryStr.where("ADDED_BY_ID", isEqualTo: selectedStaffId);
+        billsQueryTime = billsQueryTime.where("ADDED_BY_ID", isEqualTo: selectedStaffId);
+        lostQueryTime = lostQueryTime.where("ADDED_BY_ID", isEqualTo: selectedStaffId);
+      }
+
       final results = await Future.wait([
         billsQueryStr.get(),
         billsQueryTime.get(),
@@ -9162,6 +9179,9 @@ class HeadCashierMainProvider with ChangeNotifier {
       // Post-populate missing staff-route pairs from STAFF_DETAILS
       for (var staff in allExecutiveStaff) {
         String sid = staff['id'];
+        if (filterByStaff && sid != selectedStaffId) {
+          continue;
+        }
         String sname = staff['name'];
         List<String> sroutes = staff['routes'];
 
@@ -9181,19 +9201,21 @@ class HeadCashierMainProvider with ChangeNotifier {
         }
       }
 
-      // Finally, ensure all routes from the ROUTES collection are represented
-      for (var r in allRegionRoutes) {
-        String trimmedR = r.trim();
-        if (selectedRoute != null &&
-            selectedRoute.isNotEmpty &&
-            trimmedR != selectedRoute.trim()) {
-          continue;
-        }
+      // Finally, ensure all routes from the ROUTES collection are represented if not filtering by staff
+      if (!filterByStaff) {
+        for (var r in allRegionRoutes) {
+          String trimmedR = r.trim();
+          if (selectedRoute != null &&
+              selectedRoute.isNotEmpty &&
+              trimmedR != selectedRoute.trim()) {
+            continue;
+          }
 
-        bool hasRoute = salesmanGroups.keys.any((key) => key.startsWith("$trimmedR-"));
-        if (!hasRoute) {
-          // Add route with empty staff info if not present
-          updateSalesmanData('', '', trimmedR, 'CASH_SALE_QTY', 0);
+          bool hasRoute = salesmanGroups.keys.any((key) => key.startsWith("$trimmedR-"));
+          if (!hasRoute) {
+            // Add route with empty staff info if not present
+            updateSalesmanData('', '', trimmedR, 'CASH_SALE_QTY', 0);
+          }
         }
       }
 

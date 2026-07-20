@@ -7,7 +7,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/views/offersScreen/offersScreen.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
-import 'package:riviere/constants/my_functions.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 class AddOfferScreen extends StatelessWidget {

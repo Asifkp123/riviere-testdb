@@ -1,6 +1,7 @@
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/corporateCustomerRequestsListScreen.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -22,7 +23,6 @@ import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/widgets/salesByCre
 import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/widgets/salesByOfflineCuponDetailScreenHC.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/widgets/salesByOnlineDetailScreenHC.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/corporateCustomerRequestsDetailScreen.dart';
-import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/corporateCustomerRequestsLIstScreen.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/corporate_customer_detail_screen.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/corporate_customers_screen.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/payment_history.dart';
@@ -247,7 +247,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                 //     onTap: () {
                                 //       headMainPro.downloadSaleByCashSheetPDF(
                                 //           context,
-                                //           regionId: adminRegionId);
+                                //           regionId: adminRegionId,
+                                //           selectedRoute: headMainPro.selectedSalesReportRoute);
                                 //     },
                                 //     child: Container(
                                 //       width: 44,
@@ -292,7 +293,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                     onTap: () {
                                       headMainPro.downloadSaleByCashSheetExcel(
                                           context,
-                                          regionId: adminRegionId);
+                                          regionId: adminRegionId,
+                                          selectedRoute: headMainPro.selectedSalesReportRoute);
                                     },
                                     child: Container(
                                       width: 44,
@@ -579,6 +581,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                             ),
                             const Text('total sales')
                           ],
+
+
                         )
                       : SizedBox.shrink(),
                   sidebarProvider.selectedIndex == 0

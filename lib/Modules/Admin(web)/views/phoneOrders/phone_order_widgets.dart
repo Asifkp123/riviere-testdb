@@ -509,7 +509,16 @@ class ActionButtonsRow extends StatelessWidget {
                 ? null
                 : () async {
                     try {
-                      await ctrl.downloadFilteredPhoneordersAsExcel();
+                      await ctrl.downloadFilteredPhoneordersAsExcelApi(
+                        toDate: ctrl.toDate,
+                        fromDate: ctrl.fromDate,
+                        regionQuery: ctrl.selectedRegionForDSR,
+                        routeQuery: ctrl.selectedRouteNoForReport,
+                        locationQuery: ctrl.selectedLocationForPhoneOrder,
+                        staffQuery: ctrl.selectedStaffForPhoneOrder,
+                        queryText: ctrl.searchPhoneOrderController.text,
+                        statusQuery: ctrl.selectedStatus,
+                      );
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text('Excel file downloaded successfully!'),

@@ -120,6 +120,8 @@ class FinanceSettlementTab extends StatelessWidget {
       });
     });
   }
+
+
   Widget getContentForSelectedCategory(String category, BuildContext context,
       List<RegionModelForFc> regionsList, FinanaceManagerMainProvider provider) {
 
@@ -195,6 +197,7 @@ class FinanceSettlementTabGM extends StatelessWidget {
                             controller: financePro.toDateController,
                             readOnly: true,
                             onTap: () {
+                              print("dfvhjbwjrbfvh ");
                               financePro.selectToDate(context);
                             },
                             style: GoogleFonts.poppins(
@@ -722,7 +725,7 @@ Widget FinanceSettlementReport(BuildContext context) {
   return Expanded(
     child: Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 15),
+        padding: const EdgeInsets.symmetric(vertical: 5),
         child: Column(
           children: [
             Consumer<FinanaceManagerMainProvider>(

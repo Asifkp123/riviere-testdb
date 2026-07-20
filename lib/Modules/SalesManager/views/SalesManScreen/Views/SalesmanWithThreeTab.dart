@@ -624,6 +624,7 @@ class _SalesmanDetailsWithThreeTabState
                         selectedDate: selectedDate,
                         currentMonth: currentMonth,
                         scrollController: scrollController,
+                        allowFutureDates: true,
                         onMonthChanged: (DateTime newMonth) {
                           setState(() {
                             currentMonth = newMonth;

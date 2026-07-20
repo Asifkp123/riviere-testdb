@@ -146,6 +146,9 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                           width: 250,
                                         ),
                                         CustomDropdownButton(
+                                          onChanged: (v) => adminPro
+                                              .onRegionNewEnquiryChanged(
+                                              v),
                                           options: adminPro.regionListForRepost,
                                           initialValue: adminPro
                                               .selectedRegionForCustomerReport,
@@ -305,7 +308,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                             adminPro.toggleFoc();
 
                                             adminPro.fetchInitialNewEnquiryReport(
-                                              fromPetBottle: "Yes",
+                                              fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
                                               fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
                                               foc: adminPro.selectedFocForReport,
                                               mFoc: adminPro.selectedMFocForReport,
@@ -318,7 +321,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                               routeNumber: adminPro.selectedRouteNoForReport,
                                               customerTypeQuery:adminPro.selectedCustomerTypeForReport,
                                               locationQuery: adminPro.selectedNewEnquiryLocation,
-
+                                              customerNameQuery: adminPro.selectedNewEnquiryCustomerName,
 
                                             );
                                           },
@@ -359,7 +362,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                             adminPro.toggleMFoc();
 
                                             adminPro.fetchInitialNewEnquiryReport(
-                                              fromPetBottle: "Yes",
+                                              fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
                                               fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
                                               foc: adminPro.selectedFocForReport,
                                               mFoc: adminPro.selectedMFocForReport,
@@ -372,7 +375,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                               routeNumber: adminPro.selectedRouteNoForReport,
                                               customerTypeQuery:adminPro.selectedCustomerTypeForReport,
                                               locationQuery: adminPro.selectedNewEnquiryLocation,
-
+                                              customerNameQuery: adminPro.selectedNewEnquiryCustomerName,
 
                                             );
                                           },
@@ -414,7 +417,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                                 onTap: () {
                                                   adminPro.setPetBottle();
                                                   adminPro.fetchInitialNewEnquiryReport(
-                                                    fromPetBottle: "Yes",
+                                                    fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
                                                     fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
                                                     foc: adminPro.selectedFocForReport,
                                                     mFoc: adminPro.selectedMFocForReport,
@@ -427,7 +430,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                                     routeNumber: adminPro.selectedRouteNoForReport,
                                                     customerTypeQuery:adminPro.selectedCustomerTypeForReport,
                                                     locationQuery: adminPro.selectedNewEnquiryLocation,
-
+                                                    customerNameQuery: adminPro.selectedNewEnquiryCustomerName,
 
                                                   );
                                                   },
@@ -468,10 +471,10 @@ class NewEnquiriesReportScreen extends StatelessWidget {
 
                                               return GestureDetector(
                                                 onTap: () {
-                                                  adminPro.setPetBottle();
+                                                  adminPro.setPetBottleFoc();
                                                   adminPro.fetchInitialNewEnquiryReport(
                                                     fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
-                                                    fromPetBottleFoc: 'All',
+                                                    fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
                                                     foc: adminPro.selectedFocForReport,
                                                     mFoc: adminPro.selectedMFocForReport,
                                                     staffType: adminPro.selectedStaffTypeReport,
@@ -483,7 +486,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                                     routeNumber: adminPro.selectedRouteNoForReport,
                                                     customerTypeQuery:adminPro.selectedCustomerTypeForReport,
                                                     locationQuery: adminPro.selectedNewEnquiryLocation,
-
+                                                    customerNameQuery: adminPro.selectedNewEnquiryCustomerName,
 
                                                   );
                                                 },
@@ -779,8 +782,6 @@ class PaginationEnquiryWidget extends StatelessWidget {
               provider.newEnquiryCurrentPageIndex + 1,
               fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
               fromPetBottleFoc: provider.isPetBottleFocFilterClicked?"All":null,
-
-
               staffType: provider.selectedStaffTypeReport,
               foc: provider.selectedFocForReport,
               mFoc: provider.selectedMFocForReport,

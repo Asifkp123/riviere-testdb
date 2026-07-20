@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/store/inventoryReport/inventoryScreen_warehouse.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/inventoryReport/inventoryScreen_warehouse.dart';
 
 import '../../../../../Constants/myColors.dart';
 import 'inventall_gen.dart';
