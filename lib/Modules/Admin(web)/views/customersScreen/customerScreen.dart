@@ -455,21 +455,21 @@ class CustomerScreen extends StatelessWidget {
             //   customerBuildingName: adminPro.selectedBuilding,
             //   customerBuildingNumber: adminPro.selectedBuildingNumber,
             // );
-            //  adminPro.fetchCustomersDetailsAtPage(
-            //   0,
-            //   fromPetBottle:adminPro.isPetBottleFilterClicked?"Yes":null,
-            //   status: adminPro.selectedCustomerStatus!=''?adminPro.selectedCustomerStatus:null,
-            //   queryText: adminPro.searchCustomerController.text,
-            //   foc: adminPro.selectedFocForReport,
-            //   mFoc: adminPro.selectedMFocForReport,
-            //   routeNumber: adminPro.selectedRouteNoForReport,
-            //   regionQuery: adminPro.selectedCity,
-            //   customerTypeQuery: adminPro.selectedCustomerTypeForReport,
-            //   customerLocation: adminPro.selectedCustomerLocation,
-            //   customerBuildingName: adminPro.selectedBuilding,
-            //   customerBuildingNumber: adminPro.selectedBuildingNumber,
-            //    serviceDay: adminPro.selectedServiceDayForReport
-            // );
+             adminPro.fetchCustomersDetailsAtPage(
+              0,
+              fromPetBottle:adminPro.isPetBottleFilterClicked?"Yes":null,
+              status: adminPro.selectedCustomerStatus!=''?adminPro.selectedCustomerStatus:null,
+              queryText: adminPro.searchCustomerController.text,
+              foc: adminPro.selectedFocForReport,
+              mFoc: adminPro.selectedMFocForReport,
+              routeNumber: adminPro.selectedRouteNoForReport,
+              regionQuery: adminPro.selectedCity,
+              customerTypeQuery: adminPro.selectedCustomerTypeForReport,
+              customerLocation: adminPro.selectedCustomerLocation,
+              customerBuildingName: adminPro.selectedBuilding,
+              customerBuildingNumber: adminPro.selectedBuildingNumber,
+               serviceDay: adminPro.selectedServiceDayForReport
+            );
           }),
 
           // Consumer2<CustomerCareWebMainProvider,AdminProvider>(
@@ -645,21 +645,21 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                         //           : null,
                         // );
 
-                        // await dbProvider.fetchCustomersDetailsAtPage(
-                        //  0,
-                        //   fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
-                        //   status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
-                        //   queryText: dbProvider.searchCustomerController.text,
-                        //   foc: dbProvider.selectedFocForReport,
-                        //   mFoc: dbProvider.selectedMFocForReport,
-                        //   routeNumber: dbProvider.selectedRouteNoForReport,
-                        //   regionQuery: dbProvider.selectedCity,
-                        //   customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
-                        //   customerLocation: dbProvider.selectedCustomerLocation,
-                        //   customerBuildingName: dbProvider.selectedBuilding,
-                        //   customerBuildingNumber: dbProvider.selectedBuildingNumber,
-                        //     serviceDay: dbProvider.selectedServiceDayForReport
-                        // );
+                        await dbProvider.fetchCustomersDetailsAtPage(
+                         0,
+                          fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
+                          status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                          queryText: dbProvider.searchCustomerController.text,
+                          foc: dbProvider.selectedFocForReport,
+                          mFoc: dbProvider.selectedMFocForReport,
+                          routeNumber: dbProvider.selectedRouteNoForReport,
+                          regionQuery: dbProvider.selectedCity,
+                          customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                          customerLocation: dbProvider.selectedCustomerLocation,
+                          customerBuildingName: dbProvider.selectedBuilding,
+                          customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                            serviceDay: dbProvider.selectedServiceDayForReport
+                        );
                 },
                 items:regions
                     .map((e) => e.regionName ?? '')
@@ -704,21 +704,21 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                   //           ? dbProvider.selectedCustomerTypeForReport
                   //           : null,
                   // );
-                  // await dbProvider.fetchCustomersDetailsAtPage(
-                  //   0,
-                  //   fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
-                  //   status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
-                  //   queryText: dbProvider.searchCustomerController.text,
-                  //   foc: dbProvider.selectedFocForReport,
-                  //   mFoc: dbProvider.selectedMFocForReport,
-                  //   routeNumber: dbProvider.selectedRouteNoForReport,
-                  //   regionQuery: dbProvider.selectedCity,
-                  //   customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
-                  //   customerLocation: dbProvider.selectedCustomerLocation,
-                  //   customerBuildingName: dbProvider.selectedBuilding,
-                  //   customerBuildingNumber: dbProvider.selectedBuildingNumber,
-                  //     serviceDay: dbProvider.selectedServiceDayForReport
-                  // );
+                  await dbProvider.fetchCustomersDetailsAtPage(
+                    0,
+                    fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
+                    status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                    queryText: dbProvider.searchCustomerController.text,
+                    foc: dbProvider.selectedFocForReport,
+                    mFoc: dbProvider.selectedMFocForReport,
+                    routeNumber: dbProvider.selectedRouteNoForReport,
+                    regionQuery: dbProvider.selectedCity,
+                    customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                    customerLocation: dbProvider.selectedCustomerLocation,
+                    customerBuildingName: dbProvider.selectedBuilding,
+                    customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                      serviceDay: dbProvider.selectedServiceDayForReport
+                  );
                 }
               },
             ),
@@ -753,22 +753,22 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                   //           ? dbProvider.selectedCustomerTypeForReport
                   //           : null,
                   // );
-                  // await dbProvider.fetchCustomersDetailsAtPage(
-                  //   0,
-                  //   fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
-                  //   status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
-                  //   queryText: dbProvider.searchCustomerController.text,
-                  //   foc: dbProvider.selectedFocForReport,
-                  //   mFoc: dbProvider.selectedMFocForReport,
-                  //   routeNumber: dbProvider.selectedRouteNoForReport,
-                  //   regionQuery: dbProvider.selectedCity,
-                  //   customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
-                  //   customerBuildingName: dbProvider.selectedBuilding,
-                  //   customerBuildingNumber: dbProvider.selectedBuildingNumber,
-                  //   customerLocation: dbProvider.selectedCustomerLocation,
-                  //     serviceDay: dbProvider.selectedServiceDayForReport
-                  //
-                  // );
+                  await dbProvider.fetchCustomersDetailsAtPage(
+                    0,
+                    fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
+                    status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                    queryText: dbProvider.searchCustomerController.text,
+                    foc: dbProvider.selectedFocForReport,
+                    mFoc: dbProvider.selectedMFocForReport,
+                    routeNumber: dbProvider.selectedRouteNoForReport,
+                    regionQuery: dbProvider.selectedCity,
+                    customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                    customerBuildingName: dbProvider.selectedBuilding,
+                    customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                    customerLocation: dbProvider.selectedCustomerLocation,
+                      serviceDay: dbProvider.selectedServiceDayForReport
+
+                  );
                 }
               },
             ),
@@ -854,21 +854,21 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                   //           ? dbProvider.selectedCustomerTypeForReport
                   //           : null,
                   // );
-                  // await dbProvider.fetchCustomersDetailsAtPage(
-                  //   0,
-                  //   fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
-                  //   status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
-                  //   queryText: dbProvider.searchCustomerController.text,
-                  //   foc: dbProvider.selectedFocForReport,
-                  //   mFoc: dbProvider.selectedMFocForReport,
-                  //   routeNumber: dbProvider.selectedRouteNoForReport,
-                  //   regionQuery: dbProvider.selectedCity,
-                  //   customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
-                  //   customerBuildingName: dbProvider.selectedBuilding,
-                  //   customerBuildingNumber: dbProvider.selectedBuildingNumber,
-                  //   customerLocation: dbProvider.selectedCustomerLocation,
-                  //     serviceDay: dbProvider.selectedServiceDayForReport
-                  // );
+                  await dbProvider.fetchCustomersDetailsAtPage(
+                    0,
+                    fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
+                    status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                    queryText: dbProvider.searchCustomerController.text,
+                    foc: dbProvider.selectedFocForReport,
+                    mFoc: dbProvider.selectedMFocForReport,
+                    routeNumber: dbProvider.selectedRouteNoForReport,
+                    regionQuery: dbProvider.selectedCity,
+                    customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                    customerBuildingName: dbProvider.selectedBuilding,
+                    customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                    customerLocation: dbProvider.selectedCustomerLocation,
+                      serviceDay: dbProvider.selectedServiceDayForReport
+                  );
                 }
               },
             ),
@@ -904,21 +904,21 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                   //   customerTypeQuery:
                   //       selection != "Customer Type" ? selection : null,
                   // );
-                  // await dbProvider.fetchCustomersDetailsAtPage(
-                  //   0,
-                  //   fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
-                  //   status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
-                  //   queryText: dbProvider.searchCustomerController.text,
-                  //   foc: dbProvider.selectedFocForReport,
-                  //   mFoc: dbProvider.selectedMFocForReport,
-                  //   routeNumber: dbProvider.selectedRouteNoForReport,
-                  //   regionQuery: dbProvider.selectedCity,
-                  //   customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
-                  //   customerLocation: dbProvider.selectedCustomerLocation,
-                  //   customerBuildingName: dbProvider.selectedBuilding,
-                  //   customerBuildingNumber: dbProvider.selectedBuildingNumber,
-                  //     serviceDay: dbProvider.selectedServiceDayForReport
-                  // );
+                  await dbProvider.fetchCustomersDetailsAtPage(
+                    0,
+                    fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
+                    status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                    queryText: dbProvider.searchCustomerController.text,
+                    foc: dbProvider.selectedFocForReport,
+                    mFoc: dbProvider.selectedMFocForReport,
+                    routeNumber: dbProvider.selectedRouteNoForReport,
+                    regionQuery: dbProvider.selectedCity,
+                    customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                    customerLocation: dbProvider.selectedCustomerLocation,
+                    customerBuildingName: dbProvider.selectedBuilding,
+                    customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                      serviceDay: dbProvider.selectedServiceDayForReport
+                  );
                 }
               },
             ),
@@ -956,21 +956,21 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                   //       : null,
                   //
                   // );
-                  // await dbProvider.fetchCustomersDetailsAtPage(
-                  //   0,
-                  //   fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
-                  //   status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
-                  //   queryText: dbProvider.searchCustomerController.text,
-                  //   foc: dbProvider.selectedFocForReport,
-                  //   mFoc: dbProvider.selectedMFocForReport,
-                  //   routeNumber: dbProvider.selectedRouteNoForReport,
-                  //   regionQuery: dbProvider.selectedCity,
-                  //   customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
-                  //   customerLocation: dbProvider.selectedCustomerLocation,
-                  //   customerBuildingName: dbProvider.selectedBuilding,
-                  //   customerBuildingNumber: dbProvider.selectedBuildingNumber,
-                  //     serviceDay: dbProvider.selectedServiceDayForReport
-                  // );
+                  await dbProvider.fetchCustomersDetailsAtPage(
+                    0,
+                    fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
+                    status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                    queryText: dbProvider.searchCustomerController.text,
+                    foc: dbProvider.selectedFocForReport,
+                    mFoc: dbProvider.selectedMFocForReport,
+                    routeNumber: dbProvider.selectedRouteNoForReport,
+                    regionQuery: dbProvider.selectedCity,
+                    customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                    customerLocation: dbProvider.selectedCustomerLocation,
+                    customerBuildingName: dbProvider.selectedBuilding,
+                    customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                      serviceDay: dbProvider.selectedServiceDayForReport
+                  );
                 }
               },
               initialValue: dbProvider.selectedCustomerStatus,
@@ -992,21 +992,21 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                 if (selection != null) {
                   dbProvider.setSelectedServiceDayForCustomerReport(
                       selection);
-                  // await dbProvider.fetchCustomersDetailsAtPage(
-                  //   0,
-                  //   fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
-                  //   status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
-                  //   queryText: dbProvider.searchCustomerController.text,
-                  //   foc: dbProvider.selectedFocForReport,
-                  //   mFoc: dbProvider.selectedMFocForReport,
-                  //   routeNumber: dbProvider.selectedRouteNoForReport,
-                  //   regionQuery: dbProvider.selectedCity,
-                  //   customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
-                  //   customerLocation: dbProvider.selectedCustomerLocation,
-                  //   customerBuildingName: dbProvider.selectedBuilding,
-                  //   customerBuildingNumber: dbProvider.selectedBuildingNumber,
-                  //     serviceDay: dbProvider.selectedServiceDayForReport
-                  // );
+                  await dbProvider.fetchCustomersDetailsAtPage(
+                    0,
+                    fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
+                    status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                    queryText: dbProvider.searchCustomerController.text,
+                    foc: dbProvider.selectedFocForReport,
+                    mFoc: dbProvider.selectedMFocForReport,
+                    routeNumber: dbProvider.selectedRouteNoForReport,
+                    regionQuery: dbProvider.selectedCity,
+                    customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                    customerLocation: dbProvider.selectedCustomerLocation,
+                    customerBuildingName: dbProvider.selectedBuilding,
+                    customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                      serviceDay: dbProvider.selectedServiceDayForReport
+                  );
                 }
               },
               initialValue: dbProvider.selectedServiceDayForReport,
@@ -1141,21 +1141,21 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                         //       ? dbProvider.selectedCustomerTypeForReport
                         //       : null,
                         // );
-                // await dbProvider.fetchCustomersDetailsAtPage(
-                //   0,
-                //   fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
-                //   status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
-                //   queryText: dbProvider.searchCustomerController.text,
-                //   foc: dbProvider.selectedFocForReport,
-                //   mFoc: dbProvider.selectedMFocForReport,
-                //   routeNumber: dbProvider.selectedRouteNoForReport,
-                //   regionQuery: dbProvider.selectedCity,
-                //   customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
-                //   customerLocation: dbProvider.selectedCustomerLocation,
-                //   customerBuildingName: dbProvider.selectedBuilding,
-                //   customerBuildingNumber: dbProvider.selectedBuildingNumber,
-                //     serviceDay: dbProvider.selectedServiceDayForReport
-                // );
+                await dbProvider.fetchCustomersDetailsAtPage(
+                  0,
+                  fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
+                  status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                  queryText: dbProvider.searchCustomerController.text,
+                  foc: dbProvider.selectedFocForReport,
+                  mFoc: dbProvider.selectedMFocForReport,
+                  routeNumber: dbProvider.selectedRouteNoForReport,
+                  regionQuery: dbProvider.selectedCity,
+                  customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                  customerLocation: dbProvider.selectedCustomerLocation,
+                  customerBuildingName: dbProvider.selectedBuilding,
+                  customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                    serviceDay: dbProvider.selectedServiceDayForReport
+                );
               },
               child: Container(
                 width: 100,
@@ -1241,21 +1241,21 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                   //       ? adminPro.selectedCustomerTypeForReport
                   //       : null,
                   // );
-                  // await dbProvider.fetchCustomersDetailsAtPage(
-                  //   0,
-                  //   fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
-                  //   status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
-                  //   queryText: dbProvider.searchCustomerController.text,
-                  //   foc: dbProvider.selectedFocForReport,
-                  //   mFoc: dbProvider.selectedMFocForReport,
-                  //   routeNumber: dbProvider.selectedRouteNoForReport,
-                  //   regionQuery: dbProvider.selectedCity,
-                  //   customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
-                  //   customerLocation: dbProvider.selectedCustomerLocation,
-                  //   customerBuildingName: dbProvider.selectedBuilding,
-                  //   customerBuildingNumber: dbProvider.selectedBuildingNumber,
-                  //     serviceDay: dbProvider.selectedServiceDayForReport
-                  // );
+                  await dbProvider.fetchCustomersDetailsAtPage(
+                    0,
+                    fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
+                    status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                    queryText: dbProvider.searchCustomerController.text,
+                    foc: dbProvider.selectedFocForReport,
+                    mFoc: dbProvider.selectedMFocForReport,
+                    routeNumber: dbProvider.selectedRouteNoForReport,
+                    regionQuery: dbProvider.selectedCity,
+                    customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                    customerLocation: dbProvider.selectedCustomerLocation,
+                    customerBuildingName: dbProvider.selectedBuilding,
+                    customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                      serviceDay: dbProvider.selectedServiceDayForReport
+                  );
 
                 },
                 child: Container(
@@ -1356,21 +1356,21 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                   //   routeNumber: dbProvider.selectedRouteNoForReport != "Route" ? dbProvider.selectedRouteNoForReport : null,
                   //   customerTypeQuery: dbProvider.selectedCustomerTypeForReport != "Customer Type" ? dbProvider.selectedCustomerTypeForReport : null,
                   // );
-                  // await dbProvider.fetchCustomersDetailsAtPage(
-                  //   0,
-                  //   fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
-                  //   status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
-                  //   queryText: dbProvider.searchCustomerController.text,
-                  //   foc: dbProvider.selectedFocForReport,
-                  //   mFoc: dbProvider.selectedMFocForReport,
-                  //   routeNumber: dbProvider.selectedRouteNoForReport,
-                  //   regionQuery: dbProvider.selectedCity,
-                  //   customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
-                  //   customerLocation: dbProvider.selectedCustomerLocation,
-                  //   customerBuildingName: dbProvider.selectedBuilding,
-                  //   customerBuildingNumber: dbProvider.selectedBuildingNumber,
-                  //     serviceDay: dbProvider.selectedServiceDayForReport
-                  // );
+                  await dbProvider.fetchCustomersDetailsAtPage(
+                    0,
+                    fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
+                    status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                    queryText: dbProvider.searchCustomerController.text,
+                    foc: dbProvider.selectedFocForReport,
+                    mFoc: dbProvider.selectedMFocForReport,
+                    routeNumber: dbProvider.selectedRouteNoForReport,
+                    regionQuery: dbProvider.selectedCity,
+                    customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                    customerLocation: dbProvider.selectedCustomerLocation,
+                    customerBuildingName: dbProvider.selectedBuilding,
+                    customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                      serviceDay: dbProvider.selectedServiceDayForReport
+                  );
                 },
               ),
             ),
@@ -1441,21 +1441,21 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                   //   routeNumber: dbProvider.selectedRouteNoForReport != "Route" ? dbProvider.selectedRouteNoForReport : null,
                   //   customerTypeQuery: dbProvider.selectedCustomerTypeForReport != "Customer Type" ? dbProvider.selectedCustomerTypeForReport : null,
                   // );
-                  // await dbProvider.fetchCustomersDetailsAtPage(
-                  //   0,
-                  //   fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
-                  //   status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
-                  //   queryText: dbProvider.searchCustomerController.text,
-                  //   foc: dbProvider.selectedFocForReport,
-                  //   mFoc: dbProvider.selectedMFocForReport,
-                  //   routeNumber: dbProvider.selectedRouteNoForReport,
-                  //   regionQuery: dbProvider.selectedCity,
-                  //   customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
-                  //   customerLocation: dbProvider.selectedCustomerLocation,
-                  //   customerBuildingName: dbProvider.selectedBuilding,
-                  //   customerBuildingNumber: dbProvider.selectedBuildingNumber,
-                  //     serviceDay: dbProvider.selectedServiceDayForReport
-                  // );
+                  await dbProvider.fetchCustomersDetailsAtPage(
+                    0,
+                    fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
+                    status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                    queryText: dbProvider.searchCustomerController.text,
+                    foc: dbProvider.selectedFocForReport,
+                    mFoc: dbProvider.selectedMFocForReport,
+                    routeNumber: dbProvider.selectedRouteNoForReport,
+                    regionQuery: dbProvider.selectedCity,
+                    customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                    customerLocation: dbProvider.selectedCustomerLocation,
+                    customerBuildingName: dbProvider.selectedBuilding,
+                    customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                      serviceDay: dbProvider.selectedServiceDayForReport
+                  );
                 },
               ),
             ),
@@ -1554,59 +1554,59 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
           isLoading: provider.isLoadingCustomers,
           callType: '',
           onPageSelected: (pageIndex, callType) {
-            // provider.fetchCustomersDetailsAtPage(
-            //   pageIndex,
-            //   fromPetBottle:provider.isPetBottleFilterClicked?"Yes":null,
-            //   status: provider.selectedCustomerStatus!=''?provider.selectedCustomerStatus:null,
-            //   queryText: provider.searchCustomerController.text,
-            //
-            //   foc: provider.selectedFocForReport,
-            //   mFoc: provider.selectedMFocForReport,
-            //   routeNumber: provider.selectedRouteNoForReport,
-            //   regionQuery: provider.selectedCity,
-            //   customerTypeQuery: provider.selectedCustomerTypeForReport,
-            //   customerLocation: provider.selectedCustomerLocation,
-            //   customerBuildingName: provider.selectedBuilding,
-            //   customerBuildingNumber: provider.selectedBuildingNumber,
-            //     serviceDay: provider.selectedServiceDayForReport
-            // );
+            provider.fetchCustomersDetailsAtPage(
+              pageIndex,
+              fromPetBottle:provider.isPetBottleFilterClicked?"Yes":null,
+              status: provider.selectedCustomerStatus!=''?provider.selectedCustomerStatus:null,
+              queryText: provider.searchCustomerController.text,
+
+              foc: provider.selectedFocForReport,
+              mFoc: provider.selectedMFocForReport,
+              routeNumber: provider.selectedRouteNoForReport,
+              regionQuery: provider.selectedCity,
+              customerTypeQuery: provider.selectedCustomerTypeForReport,
+              customerLocation: provider.selectedCustomerLocation,
+              customerBuildingName: provider.selectedBuilding,
+              customerBuildingNumber: provider.selectedBuildingNumber,
+                serviceDay: provider.selectedServiceDayForReport
+            );
           },
           onPreviousPage: () {
-            // provider.fetchCustomersDetailsAtPage(
-            //   provider.customersCurrentPageIndex - 1,
-            //   fromPetBottle:provider.isPetBottleFilterClicked?"Yes":null,
-            //   status: provider.selectedCustomerStatus!=''?provider.selectedCustomerStatus:null,
-            //
-            //   foc: provider.selectedFocForReport,
-            //   mFoc: provider.selectedMFocForReport,
-            //   routeNumber: provider.selectedRouteNoForReport,
-            //   regionQuery: provider.selectedCity,
-            //   customerTypeQuery: provider.selectedCustomerTypeForReport,
-            //
-            //   queryText: provider.searchCustomerController.text,
-            //   customerLocation: provider.selectedCustomerLocation,
-            //   customerBuildingName: provider.selectedBuilding,
-            //   customerBuildingNumber: provider.selectedBuildingNumber,
-            //     serviceDay: provider.selectedServiceDayForReport
-            // );
+            provider.fetchCustomersDetailsAtPage(
+              provider.customersCurrentPageIndex - 1,
+              fromPetBottle:provider.isPetBottleFilterClicked?"Yes":null,
+              status: provider.selectedCustomerStatus!=''?provider.selectedCustomerStatus:null,
+
+              foc: provider.selectedFocForReport,
+              mFoc: provider.selectedMFocForReport,
+              routeNumber: provider.selectedRouteNoForReport,
+              regionQuery: provider.selectedCity,
+              customerTypeQuery: provider.selectedCustomerTypeForReport,
+
+              queryText: provider.searchCustomerController.text,
+              customerLocation: provider.selectedCustomerLocation,
+              customerBuildingName: provider.selectedBuilding,
+              customerBuildingNumber: provider.selectedBuildingNumber,
+                serviceDay: provider.selectedServiceDayForReport
+            );
           },
           onNextPage: (callType) {
-            // provider.fetchCustomersDetailsAtPage(
-            //   provider.customersCurrentPageIndex + 1,
-            //   fromPetBottle:provider.isPetBottleFilterClicked?"Yes":null,
-            //   status: provider.selectedCustomerStatus!=''?provider.selectedCustomerStatus:null,
-            //   queryText: provider.searchCustomerController.text,
-            //
-            //   foc: provider.selectedFocForReport,
-            //   mFoc: provider.selectedMFocForReport,
-            //   routeNumber: provider.selectedRouteNoForReport,
-            //   regionQuery: provider.selectedCity,
-            //   customerTypeQuery: provider.selectedCustomerTypeForReport,
-            //   customerLocation: provider.selectedCustomerLocation,
-            //   customerBuildingName: provider.selectedBuilding,
-            //   customerBuildingNumber: provider.selectedBuildingNumber,
-            //     serviceDay: provider.selectedServiceDayForReport
-            // );
+              provider.fetchCustomersDetailsAtPage(
+                provider.customersCurrentPageIndex + 1,
+                fromPetBottle:provider.isPetBottleFilterClicked?"Yes":null,
+                status: provider.selectedCustomerStatus!=''?provider.selectedCustomerStatus:null,
+                queryText: provider.searchCustomerController.text,
+
+                foc: provider.selectedFocForReport,
+                mFoc: provider.selectedMFocForReport,
+                routeNumber: provider.selectedRouteNoForReport,
+                regionQuery: provider.selectedCity,
+                customerTypeQuery: provider.selectedCustomerTypeForReport,
+                customerLocation: provider.selectedCustomerLocation,
+                customerBuildingName: provider.selectedBuilding,
+                customerBuildingNumber: provider.selectedBuildingNumber,
+                  serviceDay: provider.selectedServiceDayForReport
+              );
           },
           selectedColor: const Color(0xFF3F9DFF),
           unselectedColor: Colors.white,

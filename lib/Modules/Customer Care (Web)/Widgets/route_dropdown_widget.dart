@@ -11,9 +11,14 @@ import '../views/AdvancedSearch.dart';
 import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 
 class RouteSelector extends StatelessWidget {
-  // final CustomerFormData customerFormData; // Pass focus nodes via this object
+  final FocusNode? routeFocusNode;
+  final FocusNode? locationFocusNode;
 
-  const RouteSelector({ super.key});
+  const RouteSelector({
+    super.key,
+    this.routeFocusNode,
+    this.locationFocusNode,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -44,8 +49,8 @@ class RouteSelector extends StatelessWidget {
               ),
 
               dropdownHeight: 250,
-              // focusNode: customerFormData.routeFocus,
-              // nextFocusNode: customerFormData.locationFocus,
+              focusNode: routeFocusNode,
+              nextFocusNode: locationFocusNode,
               autofocus: false,
 
               titleStyle: TextStyle(fontSize: font10,

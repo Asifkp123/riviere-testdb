@@ -34,14 +34,13 @@ import '../route_dropdown_widget.dart';
 import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Widgets/DeliveryDaySelection_Widget.dart';
 
-class ShiftCustomer_showDialogue extends StatelessWidget {
-  String cusID;
-  String? docId;
-  bool isEditing;
-  String region;
-  String routeId;
-  Map<String, dynamic>? customerDetailsForExistingCustomer;
-  final _formKey = GlobalKey<FormState>();
+class ShiftCustomer_showDialogue extends StatefulWidget {
+  final String cusID;
+  final String? docId;
+  final bool isEditing;
+  final String region;
+  final String routeId;
+  final Map<String, dynamic>? customerDetailsForExistingCustomer;
 
   ShiftCustomer_showDialogue(
       {super.key,
@@ -51,6 +50,84 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
       required this.region,
       required this.routeId,
       this.customerDetailsForExistingCustomer});
+
+  @override
+  State<ShiftCustomer_showDialogue> createState() => _ShiftCustomer_showDialogueState();
+}
+
+class _ShiftCustomer_showDialogueState extends State<ShiftCustomer_showDialogue> {
+  final _formKey = GlobalKey<FormState>();
+  late FocusNode routeFocusNode;
+  late FocusNode locationFocusNode;
+  late FocusNode locationDropdownFocusNode;
+  late FocusNode buildingNameFocusNode;
+  late FocusNode buildingNumberFocusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    routeFocusNode = FocusNode();
+    locationFocusNode = FocusNode();
+    locationDropdownFocusNode = FocusNode();
+    buildingNameFocusNode = FocusNode();
+    buildingNumberFocusNode = FocusNode();
+
+    locationFocusNode.onKey = (FocusNode node, RawKeyEvent event) {
+      if (event is RawKeyDownEvent && event.logicalKey == LogicalKeyboardKey.tab) {
+        if (event.isShiftPressed) {
+          routeFocusNode.requestFocus();
+        } else {
+          locationDropdownFocusNode.requestFocus();
+        }
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    };
+
+    locationDropdownFocusNode.onKey = (FocusNode node, RawKeyEvent event) {
+      if (event is RawKeyDownEvent && event.logicalKey == LogicalKeyboardKey.tab) {
+        if (event.isShiftPressed) {
+          locationFocusNode.requestFocus();
+        } else {
+          buildingNameFocusNode.requestFocus();
+        }
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    };
+
+    buildingNameFocusNode.onKey = (FocusNode node, RawKeyEvent event) {
+      if (event is RawKeyDownEvent && event.logicalKey == LogicalKeyboardKey.tab) {
+        if (event.isShiftPressed) {
+          locationDropdownFocusNode.requestFocus();
+        } else {
+          buildingNumberFocusNode.requestFocus();
+        }
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    };
+
+    buildingNumberFocusNode.onKey = (FocusNode node, RawKeyEvent event) {
+      if (event is RawKeyDownEvent && event.logicalKey == LogicalKeyboardKey.tab) {
+        if (event.isShiftPressed) {
+          buildingNameFocusNode.requestFocus();
+          return KeyEventResult.handled;
+        }
+      }
+      return KeyEventResult.ignored;
+    };
+  }
+
+  @override
+  void dispose() {
+    routeFocusNode.dispose();
+    locationFocusNode.dispose();
+    locationDropdownFocusNode.dispose();
+    buildingNameFocusNode.dispose();
+    buildingNumberFocusNode.dispose();
+    super.dispose();
+  }
 
   Future<void> _selectDate(BuildContext context) async {
     final provider =
@@ -68,6 +145,13 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cusID = widget.cusID;
+    final docId = widget.docId;
+    final isEditing = widget.isEditing;
+    final region = widget.region;
+    final routeId = widget.routeId;
+    final customerDetailsForExistingCustomer = widget.customerDetailsForExistingCustomer;
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -117,6 +201,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(right: 20.0),
                         child: InkWell(
+                          canRequestFocus: false,
                           onTap: () {
                             try {
                               final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
@@ -140,11 +225,19 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                 ),
                 Expanded(
                   child: SingleChildScrollView(
-                    child: SizedBox(
-                      width: width / 1.4,
-                      child: Form(
-                        key: _formKey,
-                        child: Column(
+                    child: Theme(
+                      data: Theme.of(context).copyWith(
+                        textSelectionTheme: TextSelectionThemeData(
+                          selectionColor: blue8ED0.withOpacity(0.3),
+                          selectionHandleColor: blue8ED0,
+                          cursorColor: blue8ED0,
+                        ),
+                      ),
+                      child: SizedBox(
+                        width: width / 1.4,
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Column(
@@ -442,7 +535,10 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.center,
                                         children: [
-                                          const RouteSelector(),
+                                          RouteSelector(
+                                            routeFocusNode: routeFocusNode,
+                                            locationFocusNode: locationFocusNode,
+                                           ),
                                           sizedBoxWT20,
                                           Text_Widget(
                                             text: "Previous Route : ",
@@ -486,6 +582,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                               borderRadius: BorderRadius.circular(12),
                                             ),
                                             child: TextFormField(
+                                              focusNode: locationFocusNode,
                                               controller: salesExPro.enquiryCustomerLocationCt,
                                               onChanged: (val) {
                                                 final selectedRegion = provider.regionName.isNotEmpty ? provider.regionName : region;
@@ -504,6 +601,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                   color: Colors.grey,
                                                 ),
                                                 suffixIcon: InkWell(
+                                                  focusNode: locationDropdownFocusNode,
                                                   onTap: () async {
                                                     final selectedRegion = provider.regionName.isNotEmpty ? provider.regionName : region;
                                                     final selectedRoute = provider.routeNo != null && provider.routeNo!.isNotEmpty ? provider.routeNo! : "";
@@ -822,11 +920,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                               BorderRadius.circular(12),
                                         ),
                                         child: Autocomplete<BuildingNewModel>(
-                                          initialValue: TextEditingValue(
-                                            text: provider
-                                                .buildingNameShiftCustomerController
-                                                .text,
-                                          ),
+                                          focusNode: buildingNameFocusNode,
+                                          textEditingController: provider.buildingNameShiftCustomerController,
                                           displayStringForOption: (option) =>
                                               option.buildingName,
                                           optionsBuilder:
@@ -866,7 +961,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                             final option = entry.value;
                                                             final isHighlighted = highlightedIndex == index;
                                                             return ListTile(
-                                                              tileColor: isHighlighted ? Colors.grey.shade200 : null,
+                                                              tileColor: isHighlighted ? blue8ED0.withOpacity(0.15) : null,
                                                               title: Text(option
                                                                   .buildingName),
                                                               onTap: () =>
@@ -1018,13 +1113,9 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                 borderRadius:
                                                     BorderRadius.circular(12),
                                               ),
-                                              child: Autocomplete<
-                                                  BuildingNewModel>(
-                                                initialValue: TextEditingValue(
-                                                  text: provider
-                                                      .buildingNumberShiftCustomerController
-                                                      .text,
-                                                ),
+                                              child: Autocomplete<BuildingNewModel>(
+                                                focusNode: buildingNumberFocusNode,
+                                                textEditingController: provider.buildingNumberShiftCustomerController,
                                                 displayStringForOption:
                                                     (option) =>
                                                         option.buildingNumber,
@@ -1067,7 +1158,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                                   final option = entry.value;
                                                                   final isHighlighted = highlightedIndex == index;
                                                                   return ListTile(
-                                                                    tileColor: isHighlighted ? Colors.grey.shade200 : null,
+                                                                    tileColor: isHighlighted ? blue8ED0.withOpacity(0.15) : null,
                                                                     title: Text(option
                                                                         .buildingNumber),
                                                                     subtitle: Text(option
@@ -2367,6 +2458,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                     ),
                   ),
                 ),
+                ),
               ],
             ),
           );
@@ -3543,6 +3635,7 @@ void selectStaffListShiftLocationSalesExecutive(
 //           },
 //         ),
 }
+
 
 Widget _buildCategory(
   String region,

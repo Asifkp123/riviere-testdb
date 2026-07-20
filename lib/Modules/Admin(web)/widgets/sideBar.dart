@@ -21,7 +21,7 @@ import '../controllers/admin_controllers.dart';
 import '../controllers/admin_web_controller.dart';
 import '../views/LoginScreen/loginScreen.dart';
 
-const localAdminVersion = "3";
+const localAdminVersion = "4";
 const int _adminCouponTabIndex = 6;
 
 class SidebarForAdmin extends StatelessWidget {
@@ -263,29 +263,29 @@ class SidebarForAdmin extends StatelessWidget {
                 label: 'Customers',
                 selected: sidebarProvider.selectedIndex == 9,
                 onTap: () {
-                  // sidebarProvider.setSelectedIndex(9);
-                  // adminProvider.showAddCustomer = false;
-                  // adminProvider.refreshCustomerReport();
-                  // adminProvider.fetchCustomersDetailsAtPage(
-                  //   0,
-                  //   fromPetBottle:
-                  //       adminProvider.isPetBottleFilterClicked ? "Yes" : null,
-                  //   status: adminProvider.selectedCustomerStatus != ''
-                  //       ? adminProvider.selectedCustomerStatus
-                  //       : null,
-                  //   queryText: adminProvider.searchCustomerController.text,
-                  //   foc: adminProvider.selectedFocForReport,
-                  //   mFoc: adminProvider.selectedMFocForReport,
-                  //   routeNumber: adminProvider.selectedRouteNoForReport,
-                  //   regionQuery: adminProvider.selectedCity,
-                  //   customerTypeQuery:
-                  //       adminProvider.selectedCustomerTypeForReport,
-                  //   customerLocation: adminProvider.selectedCustomerLocation,
-                  //   customerBuildingName: adminProvider.selectedBuilding,
-                  //   customerBuildingNumber:
-                  //       adminProvider.selectedBuildingNumber,
-                  //     serviceDay: adminProvider.selectedServiceDayForReport
-                  // );
+                  sidebarProvider.setSelectedIndex(9);
+                  adminProvider.showAddCustomer = false;
+                  adminProvider.refreshCustomerReport();
+                  adminProvider.fetchCustomersDetailsAtPage(
+                    0,
+                    fromPetBottle:
+                        adminProvider.isPetBottleFilterClicked ? "Yes" : null,
+                    status: adminProvider.selectedCustomerStatus != ''
+                        ? adminProvider.selectedCustomerStatus
+                        : null,
+                    queryText: adminProvider.searchCustomerController.text,
+                    foc: adminProvider.selectedFocForReport,
+                    mFoc: adminProvider.selectedMFocForReport,
+                    routeNumber: adminProvider.selectedRouteNoForReport,
+                    regionQuery: adminProvider.selectedCity,
+                    customerTypeQuery:
+                        adminProvider.selectedCustomerTypeForReport,
+                    customerLocation: adminProvider.selectedCustomerLocation,
+                    customerBuildingName: adminProvider.selectedBuilding,
+                    customerBuildingNumber:
+                        adminProvider.selectedBuildingNumber,
+                      serviceDay: adminProvider.selectedServiceDayForReport
+                  );
                   // adminProvider.fetchInitialCustomersDetailsReport(
                   //   status: adminProvider.selectedCustomerStatus!=''?adminProvider.selectedCustomerStatus:null,
                   //
