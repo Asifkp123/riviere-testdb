@@ -73,14 +73,25 @@ class NavBar_storeOparator extends StatelessWidget {
             elevation: 0,
             titleSpacing: 0,
             leading: InkWell(
-              onTap: () => callNext(
-                  ProfileScreenForStoreOperator(
-                    userId: addedById,
-                    userName: addedByName,
-                    userPhone: addedByPhone,
-                    userImage: value.currentStaffDetails!.staffImage,
-                  ),
-                  context),
+              onTap: () {
+                if (value.currentStaffDetails == null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Please wait, loading..."),
+                      duration: Duration(seconds: 1),
+                    ),
+                  );
+                  return;
+                }
+                callNext(
+                    ProfileScreenForStoreOperator(
+                      userId: addedById,
+                      userName: addedByName,
+                      userPhone: addedByPhone,
+                      userImage: value.currentStaffDetails!.staffImage,
+                    ),
+                    context);
+              },
               child: CircleAvatar(
                 radius: 0.5,
                 backgroundColor: Colors.white,

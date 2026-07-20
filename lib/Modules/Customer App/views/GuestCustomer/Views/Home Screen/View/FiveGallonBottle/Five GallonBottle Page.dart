@@ -336,7 +336,18 @@ class FiveGallonBottlePageGuestApp extends StatelessWidget {
                                                 child: Container(
                                                     width: width / 1.50,
                                                     height: height/4.5,
-                                                    child: Image.network(item.productImage,fit: BoxFit.fitHeight,)),
+                                                    child: Image.network(item.productImage,fit: BoxFit.fitHeight,
+                                                      errorBuilder: (context, error, stackTrace) {
+                                                        return Container(
+                                                          color: Colors.grey[200],
+                                                          child: const Icon(
+                                                            Icons.broken_image_outlined,
+                                                            color: Colors.grey,
+                                                            size: 32,
+                                                          ),
+                                                        );
+                                                      },
+                                                    )),
                                               ),
                                               // Positioned Price Text
                                               // Positioned(

@@ -35,6 +35,7 @@ class _SplashScreenForRiviereState extends State<SplashScreenForRiviere> {
     AuthProviderForRiviere authProviderForRiviere=Provider.of<AuthProviderForRiviere>(context,listen: false);
     authProviderForRiviere.fixedOtpChecking();
     Timer(const Duration(seconds: 2), ()  {
+      if (!mounted) return;
       // String? user = prefs.getString('SM_phoneNumber') ?? prefs.getString('phoneNumber');
       authProviderForRiviere.clearPrefsExcept('commonPhoneNumber');
       String? user = prefs.getString('commonPhoneNumber') ?? prefs.getString('phoneNumber');

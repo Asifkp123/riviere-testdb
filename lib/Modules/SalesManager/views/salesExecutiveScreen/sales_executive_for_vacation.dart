@@ -136,6 +136,7 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                                               ? DecorationImage(
                                             image: NetworkImage(widget.staffImage),
                                             fit: BoxFit.cover,
+                                            onError: (exception, stackTrace) {},
                                           )
                                               : null,
                                         ),

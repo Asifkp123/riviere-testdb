@@ -393,7 +393,18 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
                                           // top: 45,
                                           child: Container(
                                               width: width / 1.50,
-                                              child: Image.network(item.couponImage,fit: BoxFit.fitWidth,)),
+                                              child: Image.network(item.couponImage,fit: BoxFit.fitWidth,
+                                                errorBuilder: (context, error, stackTrace) {
+                                                  return Container(
+                                                    color: Colors.grey[200],
+                                                    child: const Icon(
+                                                      Icons.broken_image_outlined,
+                                                      color: Colors.grey,
+                                                      size: 32,
+                                                    ),
+                                                  );
+                                                },
+                                              )),
                                         ),
                                         // Positioned Price Text
                                         Positioned(

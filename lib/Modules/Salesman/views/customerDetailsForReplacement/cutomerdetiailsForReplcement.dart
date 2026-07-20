@@ -772,15 +772,13 @@ class _SalesDetailsContainer_Widget_forReplacementState extends State<SalesDetai
                                                   'routeId from prefs: $routeId');
                                               print(
                                                   'bottleType check (Five Gallon Bottle?): ${widget.customerData.bottleType == "Five Gallon Bottle"}');
-
+                                              final hasDamageItems = widget.customerData.damageItems != null &&
+                                                  widget.customerData.damageItems!.isNotEmpty;
                                               sale.updateReplacementStatus(
                                                   widget.customerData.docId);
                                               print(
                                                   '✅ updateReplacementStatus called');
-                                              if (widget.customerData.bottleType ==
-                                                      "Five Gallon Bottle" ||
-                                                  widget.customerData.bottleType ==
-                                                      "5 Gallon Bottle") {
+                                              if (hasDamageItems) {
                                                 print(
                                                     '✅ addReplacementDamageAdd calling...');
                                                 print(

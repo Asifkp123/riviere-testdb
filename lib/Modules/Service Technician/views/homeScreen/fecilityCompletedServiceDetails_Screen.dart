@@ -645,6 +645,7 @@ class FacilityCompletedServiceDetailsScreen extends StatelessWidget {
                                     : const AssetImage('assets/images/water.png')
                                 as ImageProvider,
                                 fit: BoxFit.cover,
+                                onError: (exception, stackTrace) {},
                               ),
                             ),
                           ),

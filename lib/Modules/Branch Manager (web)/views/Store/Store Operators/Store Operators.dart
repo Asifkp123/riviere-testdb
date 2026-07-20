@@ -138,10 +138,13 @@ class StoreOperatorsScreenBranch extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(12),
                                     image: DecorationImage(
                                       image: operator.staffImage.isNotEmpty
-                                          ? NetworkImage("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${operator.staffImage}",)
+                                          ? NetworkImage(
+                                        "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${operator.staffImage}",
+                                      )
                                           : const AssetImage("assets/images/personimg.png")
                                       as ImageProvider,
                                       fit: BoxFit.cover,
+                                      onError: (exception, stackTrace) {},
                                     ),
                                   ),
                                 ),

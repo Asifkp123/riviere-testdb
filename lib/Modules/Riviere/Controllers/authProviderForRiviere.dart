@@ -215,7 +215,8 @@ class AuthProviderForRiviere with ChangeNotifier {
   Future<void> authorizeStaffByRole(
       String phoneNumber,
       BuildContext context,
-      ) async {
+      )
+  async {
     print("hellow");
     AuthProviderForDriver driverAuthPro = Provider.of<AuthProviderForDriver>(context, listen: false);
     AuthProviderForSE seAuthPro = Provider.of<AuthProviderForSE>(context, listen: false);
@@ -238,7 +239,7 @@ class AuthProviderForRiviere with ChangeNotifier {
       return;
     }
     print("hhajsdasodaod");
-
+    if (!context.mounted) return;
     final staffData = staffSnapshot.docs.first.data();
     final jobRole = staffData["STAFF_JOB_ROLE"] ?? "";
 

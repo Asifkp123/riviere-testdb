@@ -1,5 +1,5 @@
 // ignore_for_file: override_on_non_overriding_member
-
+import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -195,17 +195,50 @@ void main() async {
     await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
     bool weWantFatalErrorRecording = true;
 
+    // FlutterError.onError = (errorDetails) {
+    //   if (weWantFatalErrorRecording) {
+    //     FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+    //   }
+    // };
     FlutterError.onError = (errorDetails) {
-      if (weWantFatalErrorRecording) {
+      final exception = errorDetails.exception;
+      final isNetworkError = exception is SocketException ||
+          exception is HttpException ||
+          exception.toString().contains('Connection reset') ||
+          exception.toString().contains('Connection closed') ||
+          exception.toString().contains('statusCode: 404') ||
+          exception.toString().contains('HTTP request failed') ||
+          exception.toString().contains('ClientException') ||
+          exception.toString().contains('Failed to load font');
+
+      if (isNetworkError) {
+        // network glitch — log only, don't crash
+        FirebaseCrashlytics.instance.recordError(
+          exception,
+          errorDetails.stack,
+          fatal: false,
+        );
+      } else if (weWantFatalErrorRecording) {
         FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
       }
     };
-
+    // PlatformDispatcher.instance.onError = (error, stack) {
+    //   FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    //   return true;
+    // };
     PlatformDispatcher.instance.onError = (error, stack) {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-      return true;
-    };
+      final isNetworkError = error is SocketException ||
+          error is HttpException ||
+          error.toString().contains('Connection reset') ||
+          error.toString().contains('Connection closed');
 
+      FirebaseCrashlytics.instance.recordError(
+        error,
+        stack,
+        fatal: !isNetworkError,
+      );
+      return true; // handled, app won't crash either way
+    };
     FirebaseDatabase database = FirebaseDatabase.instance;
     database.setPersistenceEnabled(true);
     database.setPersistenceCacheSizeBytes(10000000);
@@ -581,7 +614,7 @@ class _MyAppState extends State<MyApp> {
             home: SplashScreenForFinanceManager(),
             //  home: SplashScreenForGM(),
             // home: LoginScreen(),.
-            //home: SplashScreenForRiviere(),
+            home: SplashScreenForRiviere(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
