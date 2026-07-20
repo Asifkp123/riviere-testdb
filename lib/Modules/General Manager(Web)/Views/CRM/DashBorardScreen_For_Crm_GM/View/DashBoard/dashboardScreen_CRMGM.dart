@@ -82,7 +82,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                 pendingCount: 200,
                 categoryTitle: 'Total Raised Tickets',
                 iconBgColor: Color.fromARGB(26, 219, 128, 0),
-                iconImg: 'assets/icons/ticket.png',
+                iconImg: 'assets/web/icons/ticket.png',
                 totalCount: 800,
               ),
             ),
@@ -110,7 +110,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                       pendingCount: 2,
                       categoryTitle: 'Telephone Support Agents',
                       iconBgColor: Color.fromARGB(31, 0, 142, 208),
-                      iconImg: 'assets/callBotton.png',
+                      iconImg: 'assets/web/callBotton.png',
                       totalCount: 50,
                     ),
                   ),
@@ -137,7 +137,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                       pendingCount: 2,
                       categoryTitle: 'Watti Support Agents',
                       iconBgColor: Color.fromARGB(31, 0, 142, 208),
-                      iconImg: 'assets/mess.png',
+                      iconImg: 'assets/web/mess.png',
                       totalCount: 50,
                     ),
                   ),
@@ -233,7 +233,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                         pendingCount: 22,
                         categoryTitle: 'Pending Task',
                         iconBgColor: Color.fromARGB(51, 219, 211, 0),
-                        iconImg: 'assets/icons/pendingTask.png',
+                        iconImg: 'assets/web/icons/pendingTask.png',
                         totalCount: 102,
                       ),
                     ),
@@ -251,7 +251,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                         pendingCount: 100,
                         categoryTitle: 'New Customers',
                         iconBgColor: Color.fromARGB(22, 44, 63, 157),
-                        iconImg: 'assets/icons/group_add.png',
+                        iconImg: 'assets/web/icons/group_add.png',
                         totalCount: 50,
                       ),
                     ),
@@ -269,7 +269,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                         pendingCount: 100,
                         categoryTitle: 'Other Call',
                         iconBgColor: Color.fromARGB(20, 112, 112, 112),
-                        iconImg: 'assets/icons/more.png',
+                        iconImg: 'assets/web/icons/more.png',
                         totalCount: 50,
                       ),
                     ),
@@ -325,7 +325,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                         pendingCount: 100,
                         categoryTitle: 'Split Account',
                         iconBgColor: Color(0xFFEEECFE),
-                        iconImg: 'assets/icons/doubleArrow.png',
+                        iconImg: 'assets/web/icons/doubleArrow.png',
                         totalCount: 2,
                       ),
                     ),
@@ -371,7 +371,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                           );
                         },
                         child: const Buttoncontainer1_GM(
-                            image: "assets/icons/offer.png",
+                            image: "assets/web/icons/offer.png",
                             buttonName: "Offers"),
                       ),
                     ),
@@ -405,7 +405,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                           );
                         },
                         child: const Buttoncontainer1_GM(
-                            image: "assets/icons/info.png",
+                            image: "assets/web/icons/info.png",
                             buttonName: "informations"),
                       ),
                     ),
@@ -463,12 +463,12 @@ class Offers_TransparentContainerCCManager extends StatelessWidget {
   Widget build(BuildContext context) {
     // list of images
     List<String> imgList = [
-      'assets/offers_10Gallon.png',
-      'assets/offers_8Gallon.png',
-      'assets/offers_8Gallon.png',
-      'assets/offers_5Gallon.png',
-      'assets/offers_1Gallon.png',
-      'assets/offers_1Gallon.png',
+      'assets/web/offers_10Gallon.png',
+      'assets/web/offers_8Gallon.png',
+      'assets/web/offers_8Gallon.png',
+      'assets/web/offers_5Gallon.png',
+      'assets/web/offers_1Gallon.png',
+      'assets/web/offers_1Gallon.png',
     ];
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -486,7 +486,7 @@ class Offers_TransparentContainerCCManager extends StatelessWidget {
               Row(
                 children: [
                   Image.asset(
-                    "assets/icons/offer.png",
+                    "assets/web/icons/offer.png",
                     color: whiteFFFF,
                   ),
                   sizedBoxWT5,
@@ -661,7 +661,7 @@ class Offers_TransparentContainerCCManager extends StatelessWidget {
               Expanded(
                 child: Container(
                   child: Image.asset(
-                    'assets/offers_10Gallon.png',
+                    'assets/web/offers_10Gallon.png',
                     scale: 4,
                   ),
                 ),
@@ -669,7 +669,7 @@ class Offers_TransparentContainerCCManager extends StatelessWidget {
               Expanded(
                 child: Container(
                   child: Image.asset(
-                    'assets/offers_8Gallon.png',
+                    'assets/web/offers_8Gallon.png',
                     scale: 4,
                   ),
                 ),
@@ -677,7 +677,7 @@ class Offers_TransparentContainerCCManager extends StatelessWidget {
               Expanded(
                 child: Container(
                   child: Image.asset(
-                    'assets/offers_8Gallon.png',
+                    'assets/web/offers_8Gallon.png',
                     scale: 4,
                   ),
                 ),
@@ -689,7 +689,7 @@ class Offers_TransparentContainerCCManager extends StatelessWidget {
               Expanded(
                 child: Container(
                   child: Image.asset(
-                    'assets/offers_5Gallon.png',
+                    'assets/web/offers_5Gallon.png',
                     scale: 4,
                   ),
                 ),
@@ -697,7 +697,7 @@ class Offers_TransparentContainerCCManager extends StatelessWidget {
               Expanded(
                 child: Container(
                   child: Image.asset(
-                    'assets/offers_1Gallon.png',
+                    'assets/web/offers_1Gallon.png',
                     scale: 4,
                   ),
                 ),
@@ -705,7 +705,7 @@ class Offers_TransparentContainerCCManager extends StatelessWidget {
               Expanded(
                 child: Container(
                   child: Image.asset(
-                    'assets/offers_1Gallon.png',
+                    'assets/web/offers_1Gallon.png',
                     scale: 4,
                   ),
                 ),

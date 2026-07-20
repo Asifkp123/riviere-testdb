@@ -88,9 +88,9 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(28),
                     image: DecorationImage(
-                        image: AssetImage("assets/images/image 36.png"),
+                        image: AssetImage("assets/web/images/image 36.png"),
                         fit: BoxFit.cover)),
-                //  child: Image.asset("assets/images/image 36.png"),
+                //  child: Image.asset("assets/web/images/image 36.png"),
               ),
               SizedBox(height: 8),
               Container(

@@ -50,9 +50,9 @@ class CashierscreenBm extends StatelessWidget {
     "",
     "assets/images/cash Icon.png",
     "assets/images/credit-card-svgrepo-com (1) 1.png",
-    "assets/images/mobile_off_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    "assets/images/smartphone_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    "assets/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    "assets/web/images/mobile_off_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    "assets/web/images/smartphone_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    "assets/web/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
     "assets/images/credit red.png",
     "assets/images/credit green.png",
     "assets/images/company-enterprise-icon 1.png",
@@ -130,7 +130,7 @@ class CashierscreenBm extends StatelessWidget {
                                decoration:
                                BoxDecoration(borderRadius: BorderRadius.circular(10)),
                                child: Image.asset(
-                                 "assets/images/ariffkhanimage.png",
+                                 "assets/web/images/ariffkhanimage.png",
                                  scale: 16,
                                ),
                              ),
@@ -294,7 +294,7 @@ class CashierscreenBm extends StatelessWidget {
                             ),
                             child: Center(
                                 child: SvgPicture.asset(
-                                  "assets/icons/pdf2.svg",
+                                  "assets/web/icons/pdf2.svg",
                                 )),
                           ),
                         ),
@@ -320,7 +320,7 @@ class CashierscreenBm extends StatelessWidget {
                             ),
                             child: Center(
                                 child: SvgPicture.asset(
-                                  "assets/icons/excel.svg",
+                                  "assets/web/icons/excel.svg",
                                 )),
                           ),
                         ),

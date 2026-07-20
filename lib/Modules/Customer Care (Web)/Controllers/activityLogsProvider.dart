@@ -48,7 +48,7 @@ class ActivityLogsProvider with ChangeNotifier {
         icon = null;
         image = const Image(
           image: AssetImage(
-            "assets/pending_icon.png",
+            "assets/web/pending_icon.png",
           ),
           height: 14,
           width: 14,
@@ -179,7 +179,7 @@ class ActivityLogsProvider with ChangeNotifier {
                 child: Row(
                   children: [
                     const Image(
-                      image: AssetImage("assets/pending_icon.png"),
+                      image: AssetImage("assets/web/pending_icon.png"),
                       height: 14,
                       width: 14,
                     ),
@@ -229,7 +229,7 @@ class ActivityLogsProvider with ChangeNotifier {
                 child: Row(
                   children: [
                     const Image(
-                      image: AssetImage("assets/pending_icon.png"),
+                      image: AssetImage("assets/web/pending_icon.png"),
                       height: 14,
                       width: 14,
                     ),
@@ -3507,7 +3507,7 @@ class ActivityLogsProvider with ChangeNotifier {
   final List<Map<String, dynamic>> tabOptions = [
     {
       'label': 'All',
-      'Image': 'assets/icons/otherIconBlkColor.png',
+      'Image': 'assets/web/icons/otherIconBlkColor.png',
       'tab': 'ALL',
       'action': (ActivityLogsProvider carePro) {
         carePro.fetchActivityRegions();
@@ -3516,7 +3516,7 @@ class ActivityLogsProvider with ChangeNotifier {
     },
     {
       'label': 'Call Back',
-      'Image': 'assets/icons/otherIconBlkColor.png',
+      'Image': 'assets/web/icons/otherIconBlkColor.png',
       'tab': 'CALL_BACK',
       'action': (ActivityLogsProvider carePro) {
         carePro.fetchActivityRegions();
@@ -3525,7 +3525,7 @@ class ActivityLogsProvider with ChangeNotifier {
     },
     {
       'label': 'Tickets Raised',
-      'Image': 'assets/icons/ticketRaiseBlackColor.png',
+      'Image': 'assets/web/icons/ticketRaiseBlackColor.png',
       'tab': 'TICKET',
       'action': (ActivityLogsProvider carePro) {
         carePro.fetchActivityRegions();
@@ -3534,7 +3534,7 @@ class ActivityLogsProvider with ChangeNotifier {
     },
     {
       'label': 'Phone Orders',
-      'Image': 'assets/icons/phoneoRDERbLACKcOLOR.png',
+      'Image': 'assets/web/icons/phoneoRDERbLACKcOLOR.png',
       'tab': 'PHONEORDER',
       'action': (ActivityLogsProvider carePro) {
         carePro.fetchActivityRegions();
@@ -3543,7 +3543,7 @@ class ActivityLogsProvider with ChangeNotifier {
     },
     {
       'label': 'Location Shifted',
-      'Image': 'assets/icons/locationShiftedBlbColor.jpg',
+      'Image': 'assets/web/icons/locationShiftedBlbColor.jpg',
       'tab': 'SHIFT_LOCATION',
       'action': (ActivityLogsProvider carePro) {
         carePro.fetchActivityRegions();
@@ -3552,7 +3552,7 @@ class ActivityLogsProvider with ChangeNotifier {
     },
     {
       'label': 'On vacation',
-      'Image': 'assets/icons/onVactionBlkColor.jpg',
+      'Image': 'assets/web/icons/onVactionBlkColor.jpg',
       'tab': 'MARK VACATION',
       'action': (ActivityLogsProvider carePro) {
         carePro.fetchActivityRegions();
@@ -3570,7 +3570,7 @@ class ActivityLogsProvider with ChangeNotifier {
     },
     {
       'label': 'Other',
-      'Image': 'assets/icons/otherIconBlkColor.png',
+      'Image': 'assets/web/icons/otherIconBlkColor.png',
       'tab': 'OTHERCALL',
       'action': (ActivityLogsProvider carePro) {
         carePro.fetchActivityRegions();
@@ -3589,7 +3589,7 @@ class ActivityLogsProvider with ChangeNotifier {
 
     {
       'label': 'Service Request',
-      'Image': 'assets/icons/serviceBlKcOLORIcons.jpg',
+      'Image': 'assets/web/icons/serviceBlKcOLORIcons.jpg',
       'tab': 'SERVICE_REQUEST',
       'action': (ActivityLogsProvider carePro) {
         carePro.fetchActivityRegions();

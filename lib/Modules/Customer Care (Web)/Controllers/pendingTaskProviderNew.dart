@@ -59,7 +59,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
   final List<Map<String, dynamic>> tabOptions = [
     {
       'label': 'Tickets Raised',
-      'Image': 'assets/icons/ticketRaiseBlackColor.png',
+      'Image': 'assets/web/icons/ticketRaiseBlackColor.png',
       'tab': 'TICKET',
       'action': (CustomerCareWebMainProvider carePro,
           PendingTasksProvider pendingPro, BuildContext context) async {
@@ -73,7 +73,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
     },
     {
       'label': 'Phone Orders',
-      'Image': 'assets/icons/phoneoRDERbLACKcOLOR.png',
+      'Image': 'assets/web/icons/phoneoRDERbLACKcOLOR.png',
       'tab': 'PHONEORDER',
       'action': (CustomerCareWebMainProvider carePro,
           PendingTasksProvider pendingPro, BuildContext context) async {
@@ -86,7 +86,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
     },
     {
       'label': 'Location Shifted',
-      'Image': 'assets/icons/locationShiftedBlbColor.jpg',
+      'Image': 'assets/web/icons/locationShiftedBlbColor.jpg',
       'tab': 'SHIFT_LOCATION',
       'action': (CustomerCareWebMainProvider carePro,
           PendingTasksProvider pendingPro, BuildContext context) async {
@@ -99,7 +99,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
     },
     {
       'label': 'Other',
-      'Image': 'assets/icons/otherIconBlkColor.png',
+      'Image': 'assets/web/icons/otherIconBlkColor.png',
       'tab': 'OTHERCALL',
       'action': (CustomerCareWebMainProvider carePro,
           PendingTasksProvider pendingPro, BuildContext context) async {
@@ -112,7 +112,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
     },
     {
       'label': 'New Customer',
-      'Image': 'assets/icons/newCusBlkColor.jpg',
+      'Image': 'assets/web/icons/newCusBlkColor.jpg',
       'tab': 'NEW CUSTOMER',
       'action': (CustomerCareWebMainProvider carePro,
           PendingTasksProvider pendingPro, BuildContext context) async {
@@ -139,7 +139,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
     },
     {
       'label': 'Return Product',
-      'Image': 'assets/icons/newCusBlkColor.jpg',
+      'Image': 'assets/web/icons/newCusBlkColor.jpg',
       'tab': 'PRODUCT RETURN',
       'action': (CustomerCareWebMainProvider carePro,
           PendingTasksProvider pendingPro, BuildContext context) async {
@@ -152,7 +152,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
     },
     {
       'label': 'Service Request',
-      'Image': 'assets/icons/serviceBlKcOLORIcons.jpg',
+      'Image': 'assets/web/icons/serviceBlKcOLORIcons.jpg',
       'tab': 'SERVICE_REQUEST',
       'action': (CustomerCareWebMainProvider carePro,
           PendingTasksProvider pendingPro, BuildContext context) async {
@@ -337,25 +337,25 @@ class PendingTaskProviderNew extends ChangeNotifier {
   String getIconForCallType(String callType, ActivityModel item) {
     switch (callType.toUpperCase()) {
       case 'TICKET':
-        return 'assets/icons/ticketRaiseBlackColor.png';
+        return 'assets/web/icons/ticketRaiseBlackColor.png';
       case 'PHONEORDER':
         return item.phoneOrderDeliveryStatus == "Rescheduled"
-            ? "assets/icons/reschedule.png"
+            ? "assets/web/icons/reschedule.png"
             : item.phoneOrderDeliveryStatus == "CANCELLED"
-                ? 'assets/cancelled_icon.png'
-                : 'assets/icons/phoneoRDERbLACKcOLOR.png';
+                ? 'assets/web/cancelled_icon.png'
+                : 'assets/web/icons/phoneoRDERbLACKcOLOR.png';
       case 'SHIFT_LOCATION':
-        return 'assets/icons/locationShiftedBlbColor.jpg';
+        return 'assets/web/icons/locationShiftedBlbColor.jpg';
       case 'OTHERCALL':
-        return 'assets/icons/otherIconBlkColor.png';
+        return 'assets/web/icons/otherIconBlkColor.png';
       case 'NEW CUSTOMER':
-        return 'assets/icons/newCusBlkColor.jpg';
+        return 'assets/web/icons/newCusBlkColor.jpg';
       case 'EXISTING CUSTOMER':
         return 'assets/icons/newCustomerBlkColor.png';
       case 'PRODUCT RETURN':
         return 'assets/icons/return_product_img.png';
       case 'SERVICE_REQUEST':
-        return 'assets/icons/serviceBlKcOLORIcons.jpg';
+        return 'assets/web/icons/serviceBlKcOLORIcons.jpg';
       case 'NEW_CONNECTION':
         return 'assets/icons/newCustomerBlkColor.png';
       case 'CALL_BACK':
@@ -363,9 +363,9 @@ class PendingTaskProviderNew extends ChangeNotifier {
       case 'CANCELLED':
         return 'assets/icons/canceldsricon.png';
       case 'RESCHEDULED':
-        return 'assets/icons/reschedule.png';
+        return 'assets/web/icons/reschedule.png';
       default:
-        return 'assets/icons/otherIconBlkColor.png';
+        return 'assets/web/icons/otherIconBlkColor.png';
     }
   }
 
@@ -437,13 +437,13 @@ class PendingTaskProviderNew extends ChangeNotifier {
   String getDisplayCallTypeIcons(String callType) {
     switch (callType.toUpperCase()) {
       case 'TICKET':
-        return 'assets/icons/ticket.png';
+        return 'assets/web/icons/ticket.png';
       case 'PHONEORDER':
-        return 'assets/icons/phoneoRDERbLACKcOLOR.png';
+        return 'assets/web/icons/phoneoRDERbLACKcOLOR.png';
       case 'SHIFT_LOCATION':
-        return 'assets/icons/locationShiftedBlbColor.jpg';
+        return 'assets/web/icons/locationShiftedBlbColor.jpg';
       case 'OTHERCALL':
-        return 'assets/customer_care/otherIcon.png';
+        return 'assets/web/customer_care/otherIcon.png';
       case 'NEW CUSTOMER':
         return 'assets/icons/newCustomerBlkColor.png';
       case 'EXISTING CUSTOMER':
@@ -451,9 +451,9 @@ class PendingTaskProviderNew extends ChangeNotifier {
       case 'PRODUCT RETURN':
         return 'assets/icons/return_product_img.png';
       case 'SERVICE_REQUEST':
-        return 'assets/icons/serviceBlKcOLORIcons.jpg';
+        return 'assets/web/icons/serviceBlKcOLORIcons.jpg';
       case 'NEW_CONNECTION':
-        return 'assets/icons/newCusBlkColor.jpg';
+        return 'assets/web/icons/newCusBlkColor.jpg';
       case 'CALL_BACK':
         return 'assets/icons/call.png';
       case 'CANCELLED':
@@ -461,7 +461,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
         case 'CANCELLED_ORDER':
         return 'assets/icons/canceldsricon.png';
       case 'RESCHEDULED':
-        return 'assets/icons/reschedule.pngs';
+        return 'assets/web/icons/reschedule.pngs';
       default:
         return callType;
     }
@@ -512,7 +512,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
         icon = null;
         image = const Image(
           image: AssetImage(
-            "assets/pending_icon.png",
+            "assets/web/pending_icon.png",
           ),
           height: 15,
           width: 15,
@@ -1201,7 +1201,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
                   children: [
                     Image(
                       image: AssetImage(
-                        "assets/pending_icon.png",
+                        "assets/web/pending_icon.png",
                       ),
                       height: 15,
                       width: 15,
@@ -1239,7 +1239,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
                   children: [
                     Image(
                       image: AssetImage(
-                        "assets/pending_icon.png",
+                        "assets/web/pending_icon.png",
                       ),
                       height: 15,
                       width: 15,
@@ -1330,7 +1330,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Image.asset('assets/icons/editbutton.png',
+                    Image.asset('assets/web/icons/editbutton.png',
                         width: 16, height: 16, color: textColor),
                     // Icon(Icons.edit, size: 14, color: textColor),
                     const SizedBox(width: 4),

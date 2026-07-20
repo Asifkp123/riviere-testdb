@@ -232,7 +232,7 @@ class CustomButton extends StatelessWidget {
                   ? Row(
                       children: [
                         Image(
-                          image: AssetImage('assets/icons/documentSign.png'),
+                          image: AssetImage('assets/web/icons/documentSign.png'),
                           width: width / 180,
                           color: whiteFFFF,
                         ),

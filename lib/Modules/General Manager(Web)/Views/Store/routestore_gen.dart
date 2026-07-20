@@ -319,9 +319,9 @@ class RoutestoreGen extends StatelessWidget {
                                         SizedBox(
                                           child: Row(
                                             children: [
-                                              // SvgPicture.asset('assets/images/man2.svg'),
+                                              // SvgPicture.asset('assets/web/images/man2.svg'),
                                               Image.asset(
-                                                'assets/images/man2.png',
+                                                'assets/web/images/man2.png',
                                                 width: 24,
                                               ),
                                               sizedBoxWT5,
@@ -339,7 +339,7 @@ class RoutestoreGen extends StatelessWidget {
                                           child: Row(
                                             children: [
                                               Image.asset(
-                                                'assets/images/man2.png',
+                                                'assets/web/images/man2.png',
                                                 width: 24,
                                               ),
                                               sizedBoxWT5,
@@ -361,10 +361,10 @@ class RoutestoreGen extends StatelessWidget {
                                     child: Row(
                                       children: [
                                         Image.asset(
-                                          'assets/images/man3.png',
+                                          'assets/web/images/man3.png',
                                           width: 20,
                                         ),
-                                        // SvgPicture.asset('assets/images/man3.svg',height: 10,),
+                                        // SvgPicture.asset('assets/web/images/man3.svg',height: 10,),
                                         Text_Widget(
                                           text: 'Zain Malik',
                                           fontSize: font14,

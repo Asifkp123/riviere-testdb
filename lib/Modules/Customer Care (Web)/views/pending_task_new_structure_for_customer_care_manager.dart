@@ -230,7 +230,7 @@ class LeftSidebar extends StatelessWidget {
                                         duration:
                                             const Duration(milliseconds: 300),
                                         child: Image.asset(
-                                            'assets/menucollapse.png'),
+                                            'assets/web/menucollapse.png'),
                                       ),
                                     ),
                                   ),
@@ -262,7 +262,7 @@ class LeftSidebar extends StatelessWidget {
                     // Consumer<PendingTasksProvider>(
                     //     builder: (context, pendingTasksProvider, child) {
                     //   return _buildMenuItem(
-                    //     icon: "assets/icons/pendingTaskSupport.png",
+                    //     icon: "assets/web/icons/pendingTaskSupport.png",
                     //     title: 'Assigned to Call Centre',
                     //     count: 0,
                     //     // pendingTasksProvider.totalAssignToCallCenterCount,
@@ -287,7 +287,7 @@ class LeftSidebar extends StatelessWidget {
                         );
 
                         return _buildMenuItem(
-                          icon: "assets/icons/phoneoRDERbLACKcOLOR.png",
+                          icon: "assets/web/icons/phoneoRDERbLACKcOLOR.png",
                           title: 'Phone Orders',
                           count: data["count"],
                           isSelected: data["selected"] == 'Phone Orders',
@@ -308,7 +308,7 @@ class LeftSidebar extends StatelessWidget {
                     Consumer<PendingTasksProvider>(
                         builder: (context, pendingTasksProvider, child) {
                       return _buildMenuItem(
-                        icon: "assets/icons/ticket.png",
+                        icon: "assets/web/icons/ticket.png",
                         title: 'Tickets Raised',
                         count:
                             pendingTasksProvider.getCountForCallType('TICKET'),
@@ -328,7 +328,7 @@ class LeftSidebar extends StatelessWidget {
                     Consumer<PendingTasksProvider>(
                         builder: (context, pendingTasksProvider, child) {
                       return _buildMenuItem(
-                        icon: "assets/icons/locationShiftedBlbColor.jpg",
+                        icon: "assets/web/icons/locationShiftedBlbColor.jpg",
                         title: 'Shift Location',
                         count: pendingTasksProvider
                             .getCountForCallType('SHIFT_LOCATION'),
@@ -368,7 +368,7 @@ class LeftSidebar extends StatelessWidget {
                     Consumer<PendingTasksProvider>(
                         builder: (context, pendingTasksProvider, child) {
                       return _buildMenuItem(
-                        icon: "assets/icons/serviceBlKcOLORIcons.jpg",
+                        icon: "assets/web/icons/serviceBlKcOLORIcons.jpg",
                         title: 'Service Request',
                         count: pendingTasksProvider
                             .getCountForCallType('SERVICE_REQUEST'),
@@ -426,7 +426,7 @@ class LeftSidebar extends StatelessWidget {
                     Consumer<PendingTasksProvider>(
                         builder: (context, pendingTasksProvider, child) {
                       return _buildMenuItem(
-                        icon: "assets/icons/newCusBlkColor.jpg",
+                        icon: "assets/web/icons/newCusBlkColor.jpg",
                         title: 'New Connection',
                         count: pendingTasksProvider
                             .getCountForCallType('NEW_CONNECTION'),
@@ -446,7 +446,7 @@ class LeftSidebar extends StatelessWidget {
                     Consumer<PendingTasksProvider>(
                         builder: (context, pendingTasksProvider, child) {
                       return _buildMenuItem(
-                        icon: "assets/icons/otherIconBlkColor.png",
+                        icon: "assets/web/icons/otherIconBlkColor.png",
                         title: 'Other',
                         count: pendingTasksProvider
                             .getCountForCallType('OTHERCALL'),
@@ -511,7 +511,7 @@ class LeftSidebar extends StatelessWidget {
                     Consumer<PendingTasksProvider>(
                         builder: (context, pendingTasksProvider, child) {
                       return _buildMenuItem(
-                        icon: "assets/icons/reschedule.png",
+                        icon: "assets/web/icons/reschedule.png",
                         title: 'Rescheduled Orders',
                         count: pendingTasksProvider
                             .getCountForCallType('Rescheduled'),
@@ -1855,7 +1855,7 @@ class StatusSummaryBar extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Image.asset("assets/images/excel icon.png",
+                      Image.asset("assets/web/images/excel icon.png",
                           scale: 4.5, color: const Color(0xff238D3E)),
                       sizedBoxWT5,
                       Text_Widget(
@@ -2409,7 +2409,7 @@ class TasksListPanel extends StatelessWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     SvgPicture.asset(
-                                      'assets/icons/calendarIcon.svg',
+                                      'assets/web/icons/calendarIcon.svg',
                                       width: 16,
                                     ),
                                     const SizedBox(width: 4),
@@ -2423,7 +2423,7 @@ class TasksListPanel extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 16),
                                     SvgPicture.asset(
-                                      'assets/icons/timeHalfPassIcon.svg',
+                                      'assets/web/icons/timeHalfPassIcon.svg',
                                       width: 16,
                                     ),
                                     const SizedBox(width: 4),
@@ -2485,17 +2485,17 @@ class TasksListPanel extends StatelessWidget {
 String _getChannelIcon(String channel) {
   switch (channel.toLowerCase()) {
     case 'call':
-      return 'assets/call_icon_customer_care.png';
+      return 'assets/web/call_icon_customer_care.png';
     case 'whatsapp':
-      return 'assets/icons/wati.png';
+      return 'assets/web/icons/wati.png';
     case 'mail':
-      return 'assets/icons/mail.png';
+      return 'assets/web/icons/mail.png';
     case 'app':
-      return 'assets/icons/laptop-phone-sync.png';
+      return 'assets/web/icons/laptop-phone-sync.png';
     case 'other':
-      return 'assets/icons/basil_other.png';
+      return 'assets/web/icons/basil_other.png';
     default:
-      return 'assets/icons/laptop-phone-sync.png';
+      return 'assets/web/icons/laptop-phone-sync.png';
   }
 }
 

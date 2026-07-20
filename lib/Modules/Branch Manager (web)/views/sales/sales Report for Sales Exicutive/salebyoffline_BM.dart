@@ -178,7 +178,7 @@ class SalebyofflineBm extends StatelessWidget {
                                               child: Row(
                                                 children: [
                                                   Image(image: AssetImage(
-                                                      'assets/icons/idIcon.png'),
+                                                      'assets/web/icons/idIcon.png'),
                                                     width:12,),
                                                   SizedBox(width: width / 192,),
                                                   Text_Widget(text: 'ID987654',

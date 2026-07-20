@@ -39,7 +39,7 @@ import '../modalClass/customerSearch.dart';
 import 'activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 
 // Current local app version (increment this to e.g. "2" before building and deploying)
-const String localCCVersion = "20";
+const String localCCVersion = "21";
 ///cc_version asif lock
 
 class HomeScreen_CustomerCare extends StatefulWidget {
@@ -87,9 +87,9 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_isPrecached) {
-      precacheImage(const AssetImage("assets/WaterDrop.gif"), context);
-      precacheImage(const AssetImage("assets/homescreen_asset.png"), context);
-      precacheImage(const AssetImage("assets/icons/offers.png"), context);
+      precacheImage(const AssetImage("assets/web/waterDrop.gif"), context);
+      precacheImage(const AssetImage("assets/web/homescreen_asset.png"), context);
+      precacheImage(const AssetImage("assets/web/icons/offers.png"), context);
       _isPrecached = true;
     }
   }
@@ -120,7 +120,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
             width: width / 1,
             decoration: BoxDecoration(
               image: const DecorationImage(
-                  image: AssetImage("assets/WaterDrop.gif"),
+                  image: AssetImage("assets/web/waterDrop.gif"),
                   fit: BoxFit.cover,
                   opacity: 0.2),
               color: Colors.white.withAlpha(5),
@@ -276,7 +276,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Image.asset(
-                                  "assets/icons/offers.png",
+                                  "assets/web/icons/offers.png",
                                   scale: 5.5,
                                 ),
                                 sizedBoxWT5,
@@ -497,7 +497,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                     child: Stack(
                       children: [
                         Image.asset(
-                          "assets/homescreen_asset.png",
+                          "assets/web/homescreen_asset.png",
                           width: width / 1,
                           height: height / 10,
                           fit: BoxFit.fill,
@@ -592,7 +592,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                               MainAxisAlignment.center,
                                           children: [
                                             Image.asset(
-                                              "assets/icons/AdvancedSearch.png",
+                                              "assets/web/icons/AdvancedSearch.png",
                                               scale: 5.5,
                                             ),
                                             sizedBoxWT8,
@@ -675,7 +675,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                             MainAxisAlignment.center,
                                         children: [
                                           Image.asset(
-                                            "assets/icons/activities.png",
+                                            "assets/web/icons/activities.png",
                                             scale: 5.5,
                                           ),
                                           sizedBoxWT5,
@@ -728,7 +728,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                   //                   mainAxisAlignment: MainAxisAlignment.center,
                                   //                   children: [
                                   //                     Image.asset(
-                                  //                       "assets/icons/pendingTaskBlue.png",
+                                  //                       "assets/web/icons/pendingTaskBlue.png",
                                   //                       scale: 5.5,
                                   //                     ),
                                   //                     sizedBoxWT5,
@@ -852,7 +852,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                     MainAxisAlignment.center,
                                                 children: [
                                                   Image.asset(
-                                                    "assets/icons/pendingTaskBlue.png",
+                                                    "assets/web/icons/pendingTaskBlue.png",
                                                     scale: 5.5,
                                                   ),
                                                   sizedBoxWT5,
@@ -981,7 +981,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                               MainAxisAlignment.center,
                                           children: [
                                             Image.asset(
-                                              "assets/icons/activeCustomers.png",
+                                              "assets/web/icons/activeCustomers.png",
                                               scale: 5.5,
                                             ),
                                             sizedBoxWT5,
@@ -1084,7 +1084,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                   MainAxisAlignment.center,
                                               children: [
                                                 Image.asset(
-                                                  "assets/icons/NewCustomer.png",
+                                                  "assets/web/icons/NewCustomer.png",
                                                   scale: 5.5,
                                                 ),
                                                 sizedBoxWT5,
@@ -1209,7 +1209,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                             MainAxisAlignment.center,
                                         children: [
                                           Image.asset(
-                                            "assets/icons/call_log.png",
+                                            "assets/web/icons/call_log.png",
                                             scale: 5.5,
                                           ),
                                           sizedBoxWT5,

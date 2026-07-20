@@ -121,7 +121,7 @@ class AddJobRollScreen extends StatelessWidget {
                                                 value.editJobRollForAdmin(context, jobRoll.jobRollId);
                                               },
                                               icon: Image.asset(
-                                                "assets/icons/editbutton.png",
+                                                "assets/web/icons/editbutton.png",
                                                 scale: 4,
                                               ),
                                             ),
@@ -176,7 +176,7 @@ class AddJobRollScreen extends StatelessWidget {
                                                 );
                                               },
                                               icon: Image.asset(
-                                                "assets/icons/deletebutton.png",
+                                                "assets/web/icons/deletebutton.png",
                                                 scale: 4,
                                               ),
                                             ),

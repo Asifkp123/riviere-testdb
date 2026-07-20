@@ -401,7 +401,7 @@ class NewCustomers extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Image.asset("assets/icons/downloadicon.png", scale: 4),
+                        Image.asset("assets/web/icons/downloadicon.png", scale: 4),
                         sizedBoxWT5,
                         Text_Widget(
                           text: 'Download',
@@ -1104,7 +1104,7 @@ class NewCustomers extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Image.asset(
-                'assets/icons/filtericon.png',
+                'assets/web/icons/filtericon.png',
                 color: Colors.red,
               ),
               const SizedBox(width: 8),

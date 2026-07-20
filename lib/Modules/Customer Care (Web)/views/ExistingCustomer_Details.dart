@@ -637,7 +637,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                               .withAlpha(10),
                                                                       child: Center(
                                                                           child: Image.asset(
-                                                                        "assets/phonorder.png",
+                                                                        "assets/web/phonorder.png",
                                                                         scale:
                                                                             5.5,
                                                                       )),
@@ -744,7 +744,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                           Center(
                                                                         child: Image
                                                                             .asset(
-                                                                          "assets/icons/raise_a_ticket.png",
+                                                                          "assets/web/icons/raise_a_ticket.png",
                                                                           scale:
                                                                               5,
                                                                         ),
@@ -1721,7 +1721,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                         Center(
                                                                       child: Image
                                                                           .asset(
-                                                                        "assets/icons/NewConnection.png",
+                                                                        "assets/web/icons/NewConnection.png",
                                                                         scale:
                                                                             5,
                                                                       ),
@@ -2598,25 +2598,25 @@ class SelectableActionRow extends StatelessWidget {
   final List<Map<String, dynamic>> _actions = [
     {
       'iconAsset':
-          'assets/call_icon_customer_care.png', // Replace with your asset path
+          'assets/web/call_icon_customer_care.png', // Replace with your asset path
       'label': 'Call',
     },
     {
-      'iconAsset': 'assets/icons/wati.png', // Replace with your asset path
+      'iconAsset': 'assets/web/icons/wati.png', // Replace with your asset path
       'label': 'Wati',
     },
     {
-      'iconAsset': 'assets/icons/mail.png', // Replace with your asset path
+      'iconAsset': 'assets/web/icons/mail.png', // Replace with your asset path
       'label': 'Mail',
     },
     {
       'iconAsset':
-          'assets/icons/laptop-phone-sync.png', // Replace with your asset path
+          'assets/web/icons/laptop-phone-sync.png', // Replace with your asset path
       'label': 'App',
     },
     {
       'iconAsset':
-          'assets/icons/basil_other.png', // Replace with your asset path (e.g., ellipsis icon)
+          'assets/web/icons/basil_other.png', // Replace with your asset path (e.g., ellipsis icon)
       'label': 'Other',
     },
   ];

@@ -270,7 +270,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Image.asset(
-                    "assets/images/excel icon.png",
+                    "assets/web/images/excel icon.png",
                     width: width / 53.33,
                     height: width / 53.33,
                   ),

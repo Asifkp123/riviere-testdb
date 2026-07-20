@@ -406,17 +406,17 @@ class SameCustomersScreen extends StatelessWidget {
     });
   }
 
-  // {'icon': 'assets/icons/personWithCircle.png', 'text': 'Customer'},
+  // {'icon': 'assets/web/icons/personWithCircle.png', 'text': 'Customer'},
   //   {'icon': 'assets/icons/buildingblackicon.png', 'text': 'Building Name'},
   //   {'icon': 'assets/icons/call.png', 'text': 'Phone'},
-  //   {'icon': 'assets/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
+  //   {'icon': 'assets/web/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
   //   {'icon': 'assets/icons/floor.png', 'text': 'Floor'},
   //   {'icon': 'assets/images/bed.png', 'text': 'Room'},
   //   {'icon': 'assets/images/location.png', 'text': 'Region'},
   //   {'icon': 'assets/icons/routeIcon.png', 'text': 'Route'},
-  //   {'icon': 'assets/icons/mage_building-b.png', 'text': 'Building No'},
-  //   {'icon': 'assets/icons/customer id.png', 'text': 'Customer ID'},
-  //   {'icon': 'assets/icons/price.png', 'text': 'Price'},
+  //   {'icon': 'assets/web/icons/mage_building-b.png', 'text': 'Building No'},
+  //   {'icon': 'assets/web/icons/customer id.png', 'text': 'Customer ID'},
+  //   {'icon': 'assets/web/icons/price.png', 'text': 'Price'},
   Widget buildCustomersList(BuildContext context, AdminProvider dbProvider) {
     if (dbProvider.isLoadingEnquiries) {
       return const Center(
@@ -476,7 +476,7 @@ class SameCustomersScreen extends StatelessWidget {
                       Row(
                         children: [
                           Image.asset(
-                            'assets/icons/personWithCircle.png',
+                            'assets/web/icons/personWithCircle.png',
                             width: 25,
                           ),
                           const SizedBox(width: 10),
@@ -516,7 +516,7 @@ class SameCustomersScreen extends StatelessWidget {
                           Row(
                             children: [
                               Image.asset(
-                                'assets/icons/mage_building-b.png',
+                                'assets/web/icons/mage_building-b.png',
                                 width: 25,
                               ),
                               const SizedBox(width: 3),
@@ -566,7 +566,7 @@ class SameCustomersScreen extends StatelessWidget {
                             iconWidth: 25,
                           ),
                           IconText(
-                            iconPath: 'assets/icons/price.png',
+                            iconPath: 'assets/web/icons/price.png',
                             text: "${customer.customerPrice}",
                             iconWidth: 25,
                           ),

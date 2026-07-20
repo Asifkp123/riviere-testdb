@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -16,204 +17,304 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 Future<void> showLocationBottomSheet(BuildContext context, String locationController,
     String route, String region, GlobalKey<FormState> formKey, {bool showAddOption = true}) async {
-  TextEditingController searchController = TextEditingController();
-  searchController.text = locationController;
-  int? selectedIndex;
   await showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     barrierColor: Colors.black54,
     builder: (context) {
-      return StatefulBuilder(builder: (context, setState) {
-        return SafeArea(
-          child: Container(
-            width: MediaQuery.of(context).size.width,
-            height: MediaQuery.of(context).size.height * 0.8,
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.only(
-                left: 16,
-                right: 16,
-                top: 15,
-              ),
-              child: Column(
+      return _LocationBottomSheetContent(
+        locationController: locationController,
+        route: route,
+        region: region,
+        formKey: formKey,
+        showAddOption: showAddOption,
+      );
+    },
+  );
+}
+
+class _LocationBottomSheetContent extends StatefulWidget {
+  final String locationController;
+  final String route;
+  final String region;
+  final GlobalKey<FormState> formKey;
+  final bool showAddOption;
+
+  const _LocationBottomSheetContent({
+    required this.locationController,
+    required this.route,
+    required this.region,
+    required this.formKey,
+    required this.showAddOption,
+  });
+
+  @override
+  State<_LocationBottomSheetContent> createState() => _LocationBottomSheetContentState();
+}
+
+class _LocationBottomSheetContentState extends State<_LocationBottomSheetContent> {
+  late TextEditingController searchController;
+  late FocusNode searchFocusNode;
+  int? selectedIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    searchController = TextEditingController(text: widget.locationController);
+    searchFocusNode = FocusNode();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      searchFocusNode.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    searchFocusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    var route = widget.route;
+    var region = widget.region;
+    var formKey = widget.formKey;
+    var showAddOption = widget.showAddOption;
+
+    return SafeArea(
+      child: Container(
+        width: MediaQuery.of(context).size.width,
+        height: MediaQuery.of(context).size.height * 0.8,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(
+            left: 16,
+            right: 16,
+            top: 15,
+          ),
+          child: Column(
+            children: [
+              const Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  const Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.only(left: 8.0),
-                        child: Text(
-                          "Select or Add Location",
-                          style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.bold),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Consumer<SalesExecutiveProvider>(
-                      builder: (context12, provider, child) {
-                    return TextFormField(
-                      controller: searchController,
-                      onChanged: (value) {
-                        setState(() {
-                          provider.filteredLocationList = provider.locationList
-                              .where((location) => location.locationName
-                                  .toLowerCase()
-                                  .contains(value.toLowerCase()))
-                              .toList();
-                        });
-                      },
-                      decoration: InputDecoration(
-                        contentPadding: const EdgeInsets.symmetric(vertical: 5),
-                        hintText: "Select Location",
-                        prefixIcon: const Icon(Icons.search),
-                        suffixIcon: searchController.text.isNotEmpty
-                            ? IconButton(
-                                icon: Container(
-                                  padding: const EdgeInsets.all(3),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: Colors.grey),
-                                  ),
-                                  child: const Icon(Icons.close, size: 17),
-                                ),
-                                onPressed: () {
-                                  setState(() {
-                                    searchController.clear();
-                                    provider.enquiryCustomerLocationCt.clear();
-                                    provider.filteredLocationList =
-                                        List.from(provider.locationList);
-                                  });
-                                },
-                              )
-                            : null,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                    );
-                  }),
-                  if (showAddOption)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 15,
-                        horizontal: 10,
-                      ),
-                      child: InkWell(
-                        onTap: () {
-                          finish(context);
-                          addNewLocationBottomSheet(
-                              context, route, region, formKey);
-                        },
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.add,
-                              size: 20,
-                              color: blue3F9D,
-                            ),
-                            Text(
-                              " Add New Location",
-                              style: GoogleFonts.poppins(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w500,
-                                  color: blue3F9D),
-                            ),
-                          ],
-                        ),
-                      ),
+                  Padding(
+                    padding: EdgeInsets.only(left: 8.0),
+                    child: Text(
+                      "Select or Add Location",
+                      style: TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.bold),
+                      textAlign: TextAlign.center,
                     ),
-                  Expanded(
-                    child: Consumer<SalesExecutiveProvider>(
-                        builder: (context125, provider, child) {
-                      return provider.isLocationLoading
-                          ? Center(
-                              child: CircleAvatar(
-                                backgroundColor: Colors.transparent,
-                                radius: 20,
-                                child: Image.asset('assets/loading.gif'),
-                              ),
-                            )
-                          : provider.filteredLocationList.isNotEmpty
-                              ? ListView.separated(
-                                  itemCount:
-                                      provider.filteredLocationList.length,
-                                  padding: const EdgeInsets.only(bottom: 15),
-                                  separatorBuilder: (_, index) =>
-                                      const Divider(height: 1),
-                                  itemBuilder: (_, index) {
-                                    bool isSelected = selectedIndex == index;
-                                    var item =
-                                        provider.filteredLocationList[index];
-                                    return InkWell(
-                                      onTap: () {
-                                        setState(() {
-                                          selectedIndex = index;
-                                          provider
-                                              .setLocation(item.locationName);
-                                          provider.enquiryCustomerBuildingNameCt
-                                              .clear();
-                                          provider
-                                              .enquiryCustomerBuildingSectionCt
-                                              .clear();
-                                          provider
-                                              .enquiryCustomerBuildingNumberCt
-                                              .clear();
-                                          provider.enquiryCustomerBuildingIdCt
-                                              .clear();
-                                          provider.fetchBuildings(
-                                              region, route, item.locationName);
-                                        });
-                                        finish(context);
-                                      },
-                                      child: Container(
-                                        color: isSelected
-                                            ? blueDBF3
-                                            : Colors.transparent,
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 10,
-                                            horizontal: 10,
-                                          ),
-                                          child: Text(
-                                            item.locationName,
-                                            style: const TextStyle(
-                                              fontSize: 15,
-                                              fontFamily: "Poppins",
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                )
-                              : Padding(
-                                  padding: const EdgeInsets.only(top: 80),
-                                  child: Text_Widget(
-                                    text: "No Data found !!!",
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                    color: Colors.grey,
-                                  ),
-                                );
-                    }),
                   ),
                 ],
               ),
-            ),
+              const SizedBox(height: 10),
+              Consumer<SalesExecutiveProvider>(
+                  builder: (context12, provider, child) {
+                searchFocusNode.onKey = (FocusNode node, RawKeyEvent event) {
+                  print("DEBUG: showLocationBottomSheet onKey: ${event.logicalKey.keyLabel}, eventType: ${event.runtimeType}");
+                  if (event is RawKeyDownEvent && provider.filteredLocationList.isNotEmpty) {
+                    if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+                      setState(() {
+                        if (selectedIndex == null) {
+                          selectedIndex = 0;
+                        } else {
+                          selectedIndex = (selectedIndex! + 1) % provider.filteredLocationList.length;
+                        }
+                      });
+                      return KeyEventResult.handled;
+                    } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+                      setState(() {
+                        if (selectedIndex == null || selectedIndex == 0) {
+                          selectedIndex = provider.filteredLocationList.length - 1;
+                        } else {
+                          selectedIndex = selectedIndex! - 1;
+                        }
+                      });
+                      return KeyEventResult.handled;
+                    } else if (event.logicalKey == LogicalKeyboardKey.enter ||
+                        event.logicalKey == LogicalKeyboardKey.numpadEnter) {
+                      final activeIndex = selectedIndex ?? 0;
+                      if (activeIndex >= 0 && activeIndex < provider.filteredLocationList.length) {
+                        final item = provider.filteredLocationList[activeIndex];
+                        setState(() {
+                          selectedIndex = activeIndex;
+                          provider.setLocation(item.locationName);
+                          provider.enquiryCustomerBuildingNameCt.clear();
+                          provider.enquiryCustomerBuildingSectionCt.clear();
+                          provider.enquiryCustomerBuildingNumberCt.clear();
+                          provider.enquiryCustomerBuildingIdCt.clear();
+                          provider.fetchBuildings(region, route, item.locationName);
+                        });
+                        finish(context);
+                      }
+                      return KeyEventResult.handled;
+                    }
+                  }
+                  return KeyEventResult.ignored;
+                };
+
+                return TextFormField(
+                  controller: searchController,
+                  focusNode: searchFocusNode,
+                  autofocus: true,
+                  onChanged: (value) {
+                    setState(() {
+                      provider.filteredLocationList = provider.locationList
+                          .where((location) => location.locationName
+                              .toLowerCase()
+                              .contains(value.toLowerCase()))
+                              .toList();
+                      selectedIndex = null;
+                    });
+                  },
+                  decoration: InputDecoration(
+                    contentPadding: const EdgeInsets.symmetric(vertical: 5),
+                    hintText: "Select Location",
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: searchController.text.isNotEmpty
+                        ? IconButton(
+                            icon: Container(
+                              padding: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.grey),
+                              ),
+                              child: const Icon(Icons.close, size: 17),
+                            ),
+                            onPressed: () {
+                              setState(() {
+                                searchController.clear();
+                                provider.enquiryCustomerLocationCt.clear();
+                                provider.filteredLocationList =
+                                    List.from(provider.locationList);
+                                selectedIndex = null;
+                              });
+                            },
+                          )
+                        : null,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                );
+              }),
+              if (showAddOption)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 15,
+                    horizontal: 10,
+                  ),
+                  child: InkWell(
+                    onTap: () {
+                      finish(context);
+                      addNewLocationBottomSheet(
+                          context, route, region, formKey);
+                    },
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.add,
+                          size: 20,
+                          color: blue3F9D,
+                        ),
+                        Text(
+                          " Add New Location",
+                          style: GoogleFonts.poppins(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                              color: blue3F9D),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              Expanded(
+                child: Consumer<SalesExecutiveProvider>(
+                    builder: (context125, provider, child) {
+                  return provider.isLocationLoading
+                      ? Center(
+                          child: CircleAvatar(
+                            backgroundColor: Colors.transparent,
+                            radius: 20,
+                            child: Image.asset('assets/loading.gif'),
+                          ),
+                        )
+                      : provider.filteredLocationList.isNotEmpty
+                          ? ListView.separated(
+                              itemCount:
+                                  provider.filteredLocationList.length,
+                              padding: const EdgeInsets.only(bottom: 15),
+                              separatorBuilder: (_, index) =>
+                                  const Divider(height: 1),
+                              itemBuilder: (_, index) {
+                                bool isSelected = selectedIndex == index;
+                                var item =
+                                    provider.filteredLocationList[index];
+                                return InkWell(
+                                  onTap: () {
+                                    setState(() {
+                                      selectedIndex = index;
+                                      provider
+                                          .setLocation(item.locationName);
+                                      provider.enquiryCustomerBuildingNameCt
+                                          .clear();
+                                      provider
+                                          .enquiryCustomerBuildingSectionCt
+                                          .clear();
+                                      provider
+                                          .enquiryCustomerBuildingNumberCt
+                                          .clear();
+                                      provider.enquiryCustomerBuildingIdCt
+                                          .clear();
+                                      provider.fetchBuildings(
+                                          region, route, item.locationName);
+                                    });
+                                    finish(context);
+                                  },
+                                  child: Container(
+                                    color: isSelected
+                                        ? blueDBF3
+                                        : Colors.transparent,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 10,
+                                        horizontal: 10,
+                                      ),
+                                      child: Text(
+                                        item.locationName,
+                                        style: const TextStyle(
+                                          fontSize: 15,
+                                          fontFamily: "Poppins",
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            )
+                          : Padding(
+                              padding: const EdgeInsets.only(top: 80),
+                              child: Text_Widget(
+                                text: "No Data found !!!",
+                                fontSize: font14,
+                                fontweight: wt500,
+                                color: Colors.grey,
+                              ),
+                            );
+                }),
+              ),
+            ],
           ),
-        );
-      });
-    },
-  );
+        ),
+      ),
+    );
+  }
 }
 
 void addNewLocationBottomSheet(BuildContext context, String route,

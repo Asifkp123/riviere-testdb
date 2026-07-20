@@ -460,7 +460,7 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                           width: 1),
                                                       image: DecorationImage(
                                                         image: AssetImage(
-                                                            "assets/images/dispossibleBottle.png"),
+                                                            "assets/web/images/dispossibleBottle.png"),
                                                         scale: 2,
                                                       )),
                                                 ),
@@ -520,7 +520,7 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                           width: 1),
                                                       image: DecorationImage(
                                                         image: AssetImage(
-                                                            "assets/images/dispossibleBottle.png"),
+                                                            "assets/web/images/dispossibleBottle.png"),
                                                         scale: 2,
                                                       )),
                                                 ),
@@ -579,7 +579,7 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                           width: 1),
                                                       image: DecorationImage(
                                                         image: AssetImage(
-                                                            "assets/images/dispossibleBottle.png"),
+                                                            "assets/web/images/dispossibleBottle.png"),
                                                         scale: 2,
                                                       )),
                                                 ),
@@ -638,7 +638,7 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                           width: 1),
                                                       image: DecorationImage(
                                                         image: AssetImage(
-                                                            "assets/images/dispossibleBottle.png"),
+                                                            "assets/web/images/dispossibleBottle.png"),
                                                         scale: 2,
                                                       )),
                                                 ),

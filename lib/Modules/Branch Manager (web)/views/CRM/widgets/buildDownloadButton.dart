@@ -25,7 +25,7 @@ Widget buildDownloadButton() {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Image.asset(
-          "assets/images/excel icon.png",
+          "assets/web/images/excel icon.png",
           width: 35,
           height: 35,
         ),

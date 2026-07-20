@@ -274,7 +274,7 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                                     CrossAxisAlignment.center,
                                                 children: [
                                                   Image.asset(
-                                                    "assets/icons/activeCustomers.png",
+                                                    "assets/web/icons/activeCustomers.png",
                                                     scale: 4,
                                                   ),
                                                   const SizedBox(
@@ -345,7 +345,7 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                                         CrossAxisAlignment.center,
                                                     children: [
                                                       Image.asset(
-                                                        "assets/icons/person3.png",
+                                                        "assets/web/icons/person3.png",
                                                         scale: 4,
                                                       ),
                                                       const SizedBox(
@@ -569,7 +569,7 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                                         CrossAxisAlignment.center,
                                                     children: [
                                                       Image.asset(
-                                                        "assets/icons/Product Sale.png",
+                                                        "assets/web/icons/Product Sale.png",
                                                         scale: 4,
                                                       ),
                                                       const SizedBox(

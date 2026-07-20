@@ -56,7 +56,7 @@ class ServicestatusSalesCustomerdetailsGM extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      Image.asset("assets/icons/navigate.png"),
+                      Image.asset("assets/web/icons/navigate.png"),
                       Text_Widget(
                         text: "Customer Details",
                         fontSize: 21,
@@ -238,7 +238,7 @@ class ServicestatusSaleCustDetExpGM extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      Image.asset("assets/icons/navigate.png"),
+                      Image.asset("assets/web/icons/navigate.png"),
                       Text_Widget(
                         text: "Customer Details",
                         fontSize: 21,

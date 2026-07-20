@@ -18,7 +18,7 @@ import '../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
 import '../../Controllers/StoreManagerNotificationController.dart';
 import '../../Controllers/store_manager_web_controller.dart';
 
-const String localStoreManagerVersion = "3";
+const String localStoreManagerVersion = "4";
 
 class Sidebar extends StatelessWidget {
   String? regionId;
@@ -100,8 +100,8 @@ class Sidebar extends StatelessWidget {
                 ),
                 sizedBoxHT25,
                 SidebarItem(
-                    unselectedicon: "assets/storeManager/unselectedrout.png",
-                    selectedicon: "assets/storeManager/selectedrout.png",
+                    unselectedicon: "assets/web/storeManager/unselectedrout.png",
+                    selectedicon: "assets/web/storeManager/selectedrout.png",
                     label: 'Route',
                     selected: sidebarProvider.selectedIndex == 0,
                     onTap: () {
@@ -131,8 +131,8 @@ class Sidebar extends StatelessWidget {
                     }),
                 SidebarItem(
                   unselectedicon:
-                      "assets/storeManager/unselectedstocktransfer.png",
-                  selectedicon: "assets/storeManager/selectedstocktransfer.png",
+                      "assets/web/storeManager/unselectedstocktransfer.png",
+                  selectedicon: "assets/web/storeManager/selectedstocktransfer.png",
                   label: 'Stock Transfer',
                   selected: sidebarProvider.selectedIndex == 1,
                   onTap: () {
@@ -150,9 +150,9 @@ class Sidebar extends StatelessWidget {
                 ),
                 SidebarItem(
                     unselectedicon:
-                        "assets/storeManager/unselectedinventorytransfer.png",
+                        "assets/web/storeManager/unselectedinventorytransfer.png",
                     selectedicon:
-                        "assets/storeManager/selectedinventorytransfer.png",
+                        "assets/web/storeManager/selectedinventorytransfer.png",
                     label: 'Inventory Transfer',
                     selected: sidebarProvider.selectedIndex == 2,
                     onTap: () {
@@ -169,9 +169,9 @@ class Sidebar extends StatelessWidget {
                     }),
                 SidebarItem(
                     unselectedicon:
-                        "assets/storeManager/unselectedinventoryreport.png",
+                        "assets/web/storeManager/unselectedinventoryreport.png",
                     selectedicon:
-                        "assets/storeManager/selectedinventoryreport.png",
+                        "assets/web/storeManager/selectedinventoryreport.png",
                     label: 'Transfer Report',
                     selected: sidebarProvider.selectedIndex == 3,
                     onTap: () {
@@ -189,9 +189,9 @@ class Sidebar extends StatelessWidget {
                     }),
                 SidebarItem(
                     unselectedicon:
-                        "assets/storeManager/unselectedcurrentstatus.png",
+                        "assets/web/storeManager/unselectedcurrentstatus.png",
                     selectedicon:
-                        "assets/storeManager/selectedcurrentstatus.png",
+                        "assets/web/storeManager/selectedcurrentstatus.png",
                     label: 'Current Status',
                     selected: sidebarProvider.selectedIndex == 4,
                     onTap: () {
@@ -202,9 +202,9 @@ class Sidebar extends StatelessWidget {
                     }),
                 SidebarItem(
                     unselectedicon:
-                        "assets/storeManager/unselectedstoreoperator.png",
+                        "assets/web/storeManager/unselectedstoreoperator.png",
                     selectedicon:
-                        "assets/storeManager/selectedstoreoperator.png",
+                        "assets/web/storeManager/selectedstoreoperator.png",
                     label: 'Vendors',
                     selected: sidebarProvider.selectedIndex == 5,
                     onTap: () {
@@ -214,16 +214,16 @@ class Sidebar extends StatelessWidget {
                     }),
                 SidebarItem(
                     unselectedicon:
-                        "assets/storeManager/unselectedstoreoperator.png",
+                        "assets/web/storeManager/unselectedstoreoperator.png",
                     selectedicon:
-                        "assets/storeManager/selectedstoreoperator.png",
+                        "assets/web/storeManager/selectedstoreoperator.png",
                     label: 'Store Operator',
                     selected: sidebarProvider.selectedIndex == 6,
                     onTap: () {
                       sidebarProvider.setSelectedIndex(6);
                     }),
                 SidebarItem(
-                    unselectedicon: "assets/storeManager/deliveryOrder.png",
+                    unselectedicon: "assets/web/storeManager/deliveryOrder.png",
                     iconSize: 40,
                     selectedicon: "assets/storeManager/vector.png",
                     label: 'Delivery Order',
@@ -234,9 +234,9 @@ class Sidebar extends StatelessWidget {
                     }),
                 SidebarItem(
                     showTrailsIcon: true,
-                    unselectedicon: "assets/storeManager/notification-02.png",
+                    unselectedicon: "assets/web/storeManager/notification-02.png",
                     iconSize: 40,
-                    selectedicon: "assets/storeManager/notification-01.png",
+                    selectedicon: "assets/web/storeManager/notification-01.png",
                     label: 'Notifications',
                     selected: sidebarProvider.selectedIndex == 8,
                     onTap: () {
@@ -259,8 +259,8 @@ class Sidebar extends StatelessWidget {
                       });
                     }),
                 SidebarItem(
-                    unselectedicon: 'assets/dashboardgray.png',
-                    selectedicon: 'assets/dashboardgray.png',
+                    unselectedicon: 'assets/web/dashboardgray.png',
+                    selectedicon: 'assets/web/dashboardgray.png',
                     label: 'Dashboard',
                     iconSize: 20,
                     selected: sidebarProvider.selectedIndex == 9,
@@ -272,8 +272,8 @@ class Sidebar extends StatelessWidget {
                           dbpro.fetchDashboardDataStoreManager(regionId ?? ''));
                     }),
                 SidebarItem(
-                  unselectedicon: "assets/couponnew.png",
-                  selectedicon: "assets/couponnew.png",
+                  unselectedicon: "assets/web/couponnew.png",
+                  selectedicon: "assets/web/couponnew.png",
                   label: 'Coupon Transfer',
                   iconSize: 20,
                   selected: sidebarProvider.selectedIndex == 10,
@@ -292,9 +292,9 @@ class Sidebar extends StatelessWidget {
                 ),
                 SidebarItem(
                   unselectedicon:
-                      "assets/storeManager/unselectedinventoryreport.png",
+                      "assets/web/storeManager/unselectedinventoryreport.png",
                   selectedicon:
-                      "assets/storeManager/selectedinventoryreport.png",
+                      "assets/web/storeManager/selectedinventoryreport.png",
                   label: 'Damage Report',
                   iconSize: 20,
                   selected: sidebarProvider.selectedIndex == 11,

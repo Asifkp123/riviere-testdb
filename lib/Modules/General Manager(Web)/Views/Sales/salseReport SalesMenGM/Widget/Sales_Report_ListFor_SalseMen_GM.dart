@@ -91,7 +91,7 @@ Widget Sales_Report_ListFor_SalesMen_GM(BuildContext context,int index,List<Stri
                   Row(
                     children: [
                       Image(image: AssetImage(
-                        'assets/icons/idIcon.png',),width: 20,
+                        'assets/web/icons/idIcon.png',),width: 20,
                       ),
                       sizedBoxWT8,
                       Text_Widget(text: 'ID987654',
@@ -111,14 +111,14 @@ Widget Sales_Report_ListFor_SalesMen_GM(BuildContext context,int index,List<Stri
                           fontweight: wt500,),
 
                         sizedBoxWT15,
-                        Image.asset("assets/icons/book .png",width: 15,),
+                        Image.asset("assets/web/icons/book .png",width: 15,),
                         SizedBox(width: 4,),
                         Text_Widget(text: '5',
                           fontSize:font12 ,
                           fontweight: wt500,),
 
                         sizedBoxWT15,
-                        Image.asset("assets/icons/bedList.png",width: 15,),
+                        Image.asset("assets/web/icons/bedList.png",width: 15,),
                         SizedBox(width: 4,),
                         Text_Widget(text: '306',
                           fontSize:font12 ,
@@ -166,7 +166,7 @@ Widget Sales_Report_ListFor_SalesMen_GM(BuildContext context,int index,List<Stri
                   sizedBoxHT15,
                   Row(
                     children: [
-                      Image.asset("assets/icons/note.png",width: 15,),
+                      Image.asset("assets/web/icons/note.png",width: 15,),
                       sizedBoxWT8,
                       Row(
                         children: [
@@ -174,7 +174,7 @@ Widget Sales_Report_ListFor_SalesMen_GM(BuildContext context,int index,List<Stri
                               text: '2024125',
                               fontSize: font12),
                           sizedBoxWT15,
-                          Image.asset("assets/icons/call Exi.png",width: 15,),
+                          Image.asset("assets/web/icons/call Exi.png",width: 15,),
                           SizedBox(width: 4,),
                           Text_Widget(text: '6.5 AED',
                             fontSize:font12 ,

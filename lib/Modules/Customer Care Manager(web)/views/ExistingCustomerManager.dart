@@ -88,7 +88,7 @@ class ExistingCustomerManager extends StatelessWidget {
                   // color: blue3F9D,
                   color: const Color(0xFF122CB1),
                   image: new DecorationImage(
-                    image: new AssetImage("assets/waterImageAppBar.png"),
+                    image: new AssetImage("assets/web/waterImageAppBar.png"),
                     fit: BoxFit.fill,
                   )),
               child: Center(
@@ -352,7 +352,7 @@ class ExistingCustomerManager extends StatelessWidget {
                                                     blue66FF.withAlpha(10),
                                                 child: Center(
                                                     child: Image.asset(
-                                                  "assets/phonorder.png",
+                                                  "assets/web/phonorder.png",
                                                   scale: 5.5,
                                                 )),
 
@@ -612,7 +612,7 @@ class ExistingCustomerManager extends StatelessWidget {
                                                     orange8000.withAlpha(10),
                                                 child: Center(
                                                   child: Image.asset(
-                                                    "assets/icons/raise_a_ticket.png",
+                                                    "assets/web/icons/raise_a_ticket.png",
                                                     scale: 5,
                                                   ),
                                                 ),
@@ -729,7 +729,7 @@ class ExistingCustomerManager extends StatelessWidget {
                                                   pink1fF9F.withAlpha(10),
                                               child: Center(
                                                 child: Image.asset(
-                                                  "assets/icons/NewConnection.png",
+                                                  "assets/web/icons/NewConnection.png",
                                                   scale: 5,
                                                 ),
                                               ),

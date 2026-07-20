@@ -296,7 +296,7 @@ class RoutescreenviewGen extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              SvgPicture.asset('assets/icons/shortageIcon.svg'),
+                              SvgPicture.asset('assets/web/icons/shortageIcon.svg'),
                               sizedBoxHT16,
                               Text_Widget(
                                 text: 'Shortage',

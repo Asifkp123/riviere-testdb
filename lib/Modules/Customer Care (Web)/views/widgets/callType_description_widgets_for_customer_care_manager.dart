@@ -264,7 +264,7 @@ class CalltypeDescriptionWidgetsForCustomerCareManager extends StatelessWidget {
                                                       width:190,
                                                       child: Row(
                                                         children: [
-                                                          SvgPicture.asset('assets/icons/calendarIcon.svg',width: 15,),
+                                                          SvgPicture.asset('assets/web/icons/calendarIcon.svg',width: 15,),
                                                           const SizedBox(width: 4),
                                                           Text(task.date,
                                                             style: GoogleFonts.poppins(
@@ -281,7 +281,7 @@ class CalltypeDescriptionWidgetsForCustomerCareManager extends StatelessWidget {
                                                     // const Icon(
                                                     //     Icons.access_time_rounded,
                                                     //     color: black5454, size: 14),
-                                                    SvgPicture.asset('assets/icons/timeHalfPassIcon.svg',width: 15,),
+                                                    SvgPicture.asset('assets/web/icons/timeHalfPassIcon.svg',width: 15,),
                                                     const SizedBox(width: 4),
                                                     Text(task.time,
                                                       style: GoogleFonts.poppins(
@@ -445,17 +445,17 @@ class CalltypeDescriptionWidgetsForCustomerCareManager extends StatelessWidget {
     print("channelchannel");
     switch (channel.toLowerCase()) {
       case 'call':
-        return 'assets/call_icon_customer_care.png';
+        return 'assets/web/call_icon_customer_care.png';
       case 'whatsapp':
-        return 'assets/icons/wati.png';
+        return 'assets/web/icons/wati.png';
       case 'mail':
-        return 'assets/icons/mail.png';
+        return 'assets/web/icons/mail.png';
       case 'app':
-        return 'assets/icons/laptop-phone-sync.png';
+        return 'assets/web/icons/laptop-phone-sync.png';
       case 'other':
-        return 'assets/icons/basil_other.png';
+        return 'assets/web/icons/basil_other.png';
       default:
-        return 'assets/icons/laptop-phone-sync.png';
+        return 'assets/web/icons/laptop-phone-sync.png';
     }
   }
 
@@ -595,7 +595,7 @@ class CalltypeDescriptionWidgetsForCustomerCareManager extends StatelessWidget {
                                     SizedBox(width: 10,),
                                     Padding(
                                       padding: const EdgeInsets.only(top: 2.0),
-                                      child: Image.asset('assets/icons/1Person.png',width: 14,height: 14,
+                                      child: Image.asset('assets/web/icons/1Person.png',width: 14,height: 14,
                                         color:const Color(0xff008ED0),
                                       ),
                                     ),
@@ -721,7 +721,7 @@ class CalltypeDescriptionWidgetsForCustomerCareManager extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19,),
+                      SvgPicture.asset('assets/web/icons/blueImageIcon.svg',width: 19,),
                       const SizedBox(width: 5),
                       Text(
                         'View Image',
@@ -803,7 +803,7 @@ class CalltypeDescriptionWidgetsForCustomerCareManager extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19,),
+                      SvgPicture.asset('assets/web/icons/blueImageIcon.svg',width: 19,),
                       const SizedBox(width: 5),
                       Text(
                         'View Image',
@@ -1051,7 +1051,7 @@ class CalltypeDescriptionWidgetsForCustomerCareManager extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19,),
+                        SvgPicture.asset('assets/web/icons/blueImageIcon.svg',width: 19,),
                         const SizedBox(width: 5),
                         Text(
                           'View Image',
@@ -1330,7 +1330,7 @@ class CalltypeDescriptionWidgetsForCustomerCareManager extends StatelessWidget {
             //       child: Row(
             //         mainAxisAlignment: MainAxisAlignment.center,
             //         children: [
-            //           SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19,),
+            //           SvgPicture.asset('assets/web/icons/blueImageIcon.svg',width: 19,),
             //           const SizedBox(width: 5),
             //           Text(
             //             'View Image',
@@ -1451,7 +1451,7 @@ class CalltypeDescriptionWidgetsForCustomerCareManager extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19,),
+                      SvgPicture.asset('assets/web/icons/blueImageIcon.svg',width: 19,),
                       const SizedBox(width: 5),
                       Text(
                         'View Image',
@@ -1513,7 +1513,7 @@ class CalltypeDescriptionWidgetsForCustomerCareManager extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19),
+                          SvgPicture.asset('assets/web/icons/blueImageIcon.svg',width: 19),
                           const SizedBox(width: 5),
                           Text(
                             'View Image',

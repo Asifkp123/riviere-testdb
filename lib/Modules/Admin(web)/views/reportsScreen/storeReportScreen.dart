@@ -1094,7 +1094,7 @@ class StoreReportScreen extends StatelessWidget {
                                                 .toggleReportSidebarVisibility();
                                           },
                                           child: Image.asset(
-                                            'assets/arrow-right-double.png',
+                                            'assets/web/arrow-right-double.png',
                                             scale: 4,
                                           )),
                                     ),
@@ -4274,7 +4274,7 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
 //                                             .toggleReportSidebarVisibility();
 //                                       },
 //                                       child: Image.asset(
-//                                         'assets/arrow-right-double.png',
+//                                         'assets/web/arrow-right-double.png',
 //                                         scale: 4,
 //                                       )),
 //                                 ),

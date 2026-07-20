@@ -23,8 +23,8 @@ class SalesExecutiveviewActiveView_GM extends StatelessWidget {
   List<String> listImages = [
     "assets/icons/buildingblackicon.png",
     "assets/icons/floor.png",
-    "assets/icons/newgreenList.png",
-    "assets/icons/dnd list.png",
+    "assets/web/icons/newgreenList.png",
+    "assets/web/icons/dnd list.png",
   ];
 
   List<String> listNames = [
@@ -380,7 +380,7 @@ class SalesExecutiveviewActiveView_GM extends StatelessWidget {
                                                 () {}),
                                             buildColumn(
                                                 "Phone Orders",
-                                                "assets/icons/phoneorder.png",
+                                                "assets/web/icons/phoneorder.png",
                                                 double.infinity,
                                                 context,
                                                 () {}),
