@@ -6903,6 +6903,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     } catch (e) {
       print("DEBUG: Sale failed in handleSale: $e");
       salesmanPro.setSaleInProgress(false);
+      if (!context.mounted) return;
       return;
     }
 

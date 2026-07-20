@@ -762,6 +762,16 @@ class Driverview extends StatelessWidget {
                                             ),
                                             child:
                                             Image.network(petBottle.productImage,scale: 3,
+                                              errorBuilder: (context, error, stackTrace) {
+                                                return Container(
+                                                  color: Colors.grey[200],
+                                                  child: const Icon(
+                                                    Icons.broken_image_outlined,
+                                                    color: Colors.grey,
+                                                    size: 32,
+                                                  ),
+                                                );
+                                              },
                                               // scale: scales[index]
                                             ),
                                           ),
@@ -827,6 +837,16 @@ class Driverview extends StatelessWidget {
                                             child: Image(
                                               image:
                                               NetworkImage(accessory.productImage,),
+                                              errorBuilder: (context, error, stackTrace) {
+                                                return Container(
+                                                  color: Colors.grey[200],
+                                                  child: const Icon(
+                                                    Icons.broken_image_outlined,
+                                                    color: Colors.grey,
+                                                    size: 32,
+                                                  ),
+                                                );
+                                              },
                                             ),
                                           ),
                                           Text_Widget(
@@ -894,6 +914,16 @@ class Driverview extends StatelessWidget {
                                             child:  Image(
                                               image:
                                               NetworkImage(otherItem.productImage,),
+                                              errorBuilder: (context, error, stackTrace) {
+                                                return Container(
+                                                  color: Colors.grey[200],
+                                                  child: const Icon(
+                                                    Icons.broken_image_outlined,
+                                                    color: Colors.grey,
+                                                    size: 32,
+                                                  ),
+                                                );
+                                              },
                                             ),
                                           ),
                                           Text_Widget(

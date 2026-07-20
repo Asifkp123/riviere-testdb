@@ -203,7 +203,18 @@ class CustomListTile extends StatelessWidget {
       height: 45,
       child: ListTile(
         leading: isUrl
-            ? Image.network(leadingIcon, width: 24, height: 24) // Load image from URL
+            ? Image.network(leadingIcon, width: 24, height: 24,
+          errorBuilder: (context, error, stackTrace) {
+            return Container(
+              color: Colors.grey[200],
+              child: const Icon(
+                Icons.broken_image_outlined,
+                color: Colors.grey,
+                size: 32,
+              ),
+            );
+          },
+        ) // Load image from URL
             : Image.asset(leadingIcon, width: 24, height: 24), // Load image from assets
         title: Text_Widget(
           text: titleText,

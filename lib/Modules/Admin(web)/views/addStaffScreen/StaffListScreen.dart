@@ -721,6 +721,7 @@ class StaffListPage extends StatelessWidget {
                                                               staff.staffImage,
                                                               fit: BoxFit
                                                                   .contain,
+
                                                               loadingBuilder:
                                                                   (context,
                                                                       child,

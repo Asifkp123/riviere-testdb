@@ -590,7 +590,18 @@ class VehicleStatus extends StatelessWidget {
                                           color: whiteFFFF,
                                         ),
                                         child:
-                                            Image.network(petBottle.productImage)
+                                            Image.network(petBottle.productImage,
+                                              errorBuilder: (context, error, stackTrace) {
+                                                return Container(
+                                                  color: Colors.grey[200],
+                                                  child: const Icon(
+                                                    Icons.broken_image_outlined,
+                                                    color: Colors.grey,
+                                                    size: 32,
+                                                  ),
+                                                );
+                                              },
+                                            )
                                         // Image.asset('assets/petBottles/petBottle.png',scale: 3,
                                         //   // scale: scales[index]
                                         // ),
@@ -666,7 +677,18 @@ class VehicleStatus extends StatelessWidget {
                                         //   AssetImage("assets/petBottles/petBottle.png",),
                                         // ),
                                         child: Image.network(
-                                            accessory.productImage)),
+                                            accessory.productImage,
+                                          errorBuilder: (context, error, stackTrace) {
+                                            return Container(
+                                              color: Colors.grey[200],
+                                              child: const Icon(
+                                                Icons.broken_image_outlined,
+                                                color: Colors.grey,
+                                                size: 32,
+                                              ),
+                                            );
+                                          },
+                                        )),
                                     Text_Widget(
                                       text: accessory.name,
                                       fontSize: font14,
@@ -737,7 +759,18 @@ class VehicleStatus extends StatelessWidget {
                                           color: whiteFFFF,
                                         ),
                                         child:
-                                            Image.network(otherItem.productImage)
+                                            Image.network(otherItem.productImage,
+                                              errorBuilder: (context, error, stackTrace) {
+                                                return Container(
+                                                  color: Colors.grey[200],
+                                                  child: const Icon(
+                                                    Icons.broken_image_outlined,
+                                                    color: Colors.grey,
+                                                    size: 32,
+                                                  ),
+                                                );
+                                              },
+                                            )
                                         // child: Image(
                                         //   image:
                                         //   AssetImage("assets/petBottles/petBottle.png",),
@@ -1152,6 +1185,16 @@ class VehicleStatusForSalesMen extends StatelessWidget {
                                             ),
                                             child:
                                             Image.network(petBottle.productImage,scale: 3,
+                                              errorBuilder: (context, error, stackTrace) {
+                                                return Container(
+                                                  color: Colors.grey[200],
+                                                  child: const Icon(
+                                                    Icons.broken_image_outlined,
+                                                    color: Colors.grey,
+                                                    size: 32,
+                                                  ),
+                                                );
+                                              },
                                               // scale: scales[index]
                                             ),
                                           ),
@@ -1217,6 +1260,16 @@ class VehicleStatusForSalesMen extends StatelessWidget {
                                             child: Image(
                                               image:
                                               NetworkImage(accessory.productImage,),
+                                              errorBuilder: (context, error, stackTrace) {
+                                                return Container(
+                                                  color: Colors.grey[200],
+                                                  child: const Icon(
+                                                    Icons.broken_image_outlined,
+                                                    color: Colors.grey,
+                                                    size: 32,
+                                                  ),
+                                                );
+                                              },
                                             ),
                                           ),
                                           Text_Widget(
@@ -1284,6 +1337,16 @@ class VehicleStatusForSalesMen extends StatelessWidget {
                                             child:  Image(
                                               image:
                                               NetworkImage(otherItem.productImage,),
+                                              errorBuilder: (context, error, stackTrace) {
+                                                return Container(
+                                                  color: Colors.grey[200],
+                                                  child: const Icon(
+                                                    Icons.broken_image_outlined,
+                                                    color: Colors.grey,
+                                                    size: 32,
+                                                  ),
+                                                );
+                                              },
                                             ),
                                           ),
                                           Text_Widget(

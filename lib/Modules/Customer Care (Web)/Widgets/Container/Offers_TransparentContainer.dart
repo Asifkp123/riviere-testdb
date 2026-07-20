@@ -387,6 +387,7 @@ class Offers_TransparentContainer extends StatelessWidget {
                                             image:NetworkImage("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${value.filteredOffersList[index].offerImage}"),
                                             // image: NetworkImage(value.filteredOffersList[index].offerImage),
                                             fit: BoxFit.fill,
+                                            onError: (exception, stackTrace) {},
                                           ),
                                           borderRadius: BorderRadius.circular(10),
                                           color: Colors.grey[200],

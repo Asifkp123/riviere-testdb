@@ -1050,6 +1050,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                                       .customerImage)
                                                                   as ImageProvider,
                                                               fit: BoxFit.cover,
+                                                                  onError: (exception, stackTrace) {},
                                                             ),
                                                           ),
                                                         ),

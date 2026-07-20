@@ -5905,7 +5905,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   addExistingCustomerProducts(
-      String key, String customerId, BuildContext context) async {
+      String key, String customerId, BuildContext context)
+       async {
     print("cliked........");
     HashMap<String, Object> enquiryMap = HashMap();
     Map<String, dynamic> productsMap = {};
@@ -6001,7 +6002,9 @@ class SalesExecutiveProvider with ChangeNotifier {
           .doc(key)
           .set(enquiryMap, SetOptions(merge: true));
     }
-    finish(context);
+    if (context.mounted) {
+      finish(context);
+    }
     notifyListeners();
   }
 
