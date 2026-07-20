@@ -267,7 +267,7 @@ class AddZoneScreen extends StatelessWidget {
                                                       child: Row(
                                                         children: [
                                                           Image.asset(
-                                                            'assets/adminImages/region.png',
+                                                            'assets/web/adminImages/region.png',
                                                             scale: 4,
                                                           ),
                                                           sizedBoxWT10,

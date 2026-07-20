@@ -268,7 +268,7 @@ class ExtraServiceAgreementGM extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Image.asset(
-                        "assets/icons/emptyGallonBottleNew.png",
+                        "assets/web/icons/emptyGallonBottleNew.png",
                         width: width / 38.78,
                         height: width / 38.78,
                         color: blue008E,

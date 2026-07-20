@@ -51,7 +51,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8, right: 5),
                 child: Image.asset(
-                  "assets/icons/prof.png",
+                  "assets/web/icons/prof.png",
                   scale: 5,
                 ),
               )
@@ -72,7 +72,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
                       bottomLeft: Radius.circular(30),
                     ),
                     image: DecorationImage(
-                        image: AssetImage("assets/images/bluebg.png"),
+                        image: AssetImage("assets/web/images/bluebg.png"),
                         fit: BoxFit.cover)),
                 child: Center(
                   child: Text(
@@ -117,7 +117,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
                         decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(9),
                             image: const DecorationImage(
-                                image: AssetImage("assets/images/settlebg.png"),
+                                image: AssetImage("assets/web/images/settlebg.png"),
                                 fit: BoxFit.cover)),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -154,7 +154,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
                         decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(9),
                             image: const DecorationImage(
-                                image: AssetImage("assets/images/settlebg.png"),
+                                image: AssetImage("assets/web/images/settlebg.png"),
                                 fit: BoxFit.cover)),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,

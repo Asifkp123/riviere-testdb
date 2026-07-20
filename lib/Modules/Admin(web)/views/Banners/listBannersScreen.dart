@@ -15,12 +15,12 @@ class BannersScreen extends StatelessWidget {
   BannersScreen({super.key});
 
   List<String> offerList = [
-    'assets/adminImages/offercard1.png',
-    'assets/adminImages/offercard2.png',
-    'assets/adminImages/offercard3.png',
-    'assets/adminImages/offercard4.png',
-    'assets/adminImages/offercard5.png',
-    'assets/adminImages/offercard6.png',
+    'assets/web/adminImages/offercard1.png',
+    'assets/web/adminImages/offercard2.png',
+    'assets/web/adminImages/offercard3.png',
+    'assets/web/adminImages/offercard4.png',
+    'assets/web/adminImages/offercard5.png',
+    'assets/web/adminImages/offercard6.png',
   ];
 
   @override

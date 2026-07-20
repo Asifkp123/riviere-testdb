@@ -3518,7 +3518,9 @@ class TicketCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text_Widget(
-                    text: ticket.mainIssue,
+                    text: ticket.mainIssue.isNotEmpty
+                        ? ticket.mainIssue
+                        : "Ticket Raise",
                     fontSize: font14,
                     color: Colors.red,
                     fontweight: wt500,
@@ -3532,7 +3534,15 @@ class TicketCard extends StatelessWidget {
                 SizedBox(width: width * .085),
                 Expanded(
                   child: Text_Widget(
-                    text: ticket.subIssue,
+                    text: (ticket.subIssue.isNotEmpty && ticket.subIssue != '-')
+                        ? ticket.subIssue
+                        : (ticket.complaintDetails != null &&
+                                ticket.complaintDetails != '-' &&
+                                ticket.complaintDetails!.isNotEmpty
+                            ? ticket.complaintDetails!
+                            : (ticket.complaintBrief.isNotEmpty
+                                ? ticket.complaintBrief
+                                : ticket.customerMessage)),
                     fontSize: font12,
                     color: Colors.black87,
                     fontweight: wt400,

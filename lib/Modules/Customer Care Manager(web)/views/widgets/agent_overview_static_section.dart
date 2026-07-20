@@ -705,7 +705,7 @@ TableRow _buildTableRow(
                                                               .center,
                                                       children: [
                                                         Image.asset(
-                                                          'assets/icons/change_circle.png',
+                                                          'assets/web/icons/change_circle.png',
                                                           scale: 1,
                                                           color: whiteFFFF,
                                                         ),

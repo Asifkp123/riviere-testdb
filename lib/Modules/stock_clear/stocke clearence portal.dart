@@ -158,8 +158,68 @@ class ClearanceForm extends StatelessWidget {
           ),
           if (prov.isLoading)
             Container(
-                color: Colors.black26,
-                child: const Center(child: CircularProgressIndicator())),
+              color: Colors.black54,
+              child: Center(
+                child: Container(
+                  width: 320,
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withAlpha(38),
+                        blurRadius: 12,
+                        spreadRadius: 3,
+                      )
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        height: 50,
+                        width: 50,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 3.5,
+                          value: prov.clearanceProgress > 0.0 ? prov.clearanceProgress : null,
+                          valueColor: const AlwaysStoppedAnimation<Color>(blue3F9D),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        prov.clearanceStatus.isNotEmpty ? prov.clearanceStatus : "Processing clearance...",
+                        style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                          color: const Color(0xFF002244),
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        "${(prov.clearanceProgress * 100).toStringAsFixed(0)}%",
+                        style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 22,
+                          color: blue3F9D,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: prov.clearanceProgress,
+                          minHeight: 6,
+                          backgroundColor: Colors.grey.shade200,
+                          valueColor: const AlwaysStoppedAnimation<Color>(blue3F9D),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
         ],
       );
     });

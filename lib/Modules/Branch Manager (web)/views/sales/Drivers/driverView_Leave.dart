@@ -435,7 +435,7 @@ class DriverViewLeave extends StatelessWidget {
                                               () {}),
                                           buildColumn(
                                               "Phone Orders",
-                                              "assets/icons/phoneorder.png",
+                                              "assets/web/icons/phoneorder.png",
                                               double.infinity,
                                               context,
                                               () {}),

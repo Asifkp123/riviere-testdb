@@ -47,14 +47,14 @@ class HeadCashiersInfo extends StatelessWidget {
     "",
     "assets/images/cash Icon.png",
     "assets/images/credit-card-svgrepo-com (1) 1.png",
-    "assets/images/mobile_off_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    "assets/images/smartphone_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    "assets/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    "assets/web/images/mobile_off_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    "assets/web/images/smartphone_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    "assets/web/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
     "assets/images/credit red.png",
     "assets/images/credit green.png",
     "assets/images/company-enterprise-icon 1.png",
     "assets/finantialManager/maintenancecharge.png",
-    "assets/images/lsicon_coupon-outline.png",
+    "assets/web/images/lsicon_coupon-outline.png",
   ];
   List<String> headname = [
     "",
@@ -159,7 +159,7 @@ class HeadCashiersInfo extends StatelessWidget {
                         decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(10)),
                         child: Image.asset(
-                          "assets/images/ariffkhanimage.png",
+                          "assets/web/images/ariffkhanimage.png",
                           scale: 16,
                         ),
                       ),

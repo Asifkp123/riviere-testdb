@@ -109,7 +109,7 @@ class addSupplierScreen extends StatelessWidget {
                                                     onPressed: () {
                                                       value.editSupplierForAdmin(context,suppiler.supplierId);
                                                     },
-                                                    icon: Image.asset("assets/icons/editbutton.png", scale: 4),
+                                                    icon: Image.asset("assets/web/icons/editbutton.png", scale: 4),
                                                   ),
                                                 ),
                                               ),
@@ -131,7 +131,7 @@ class addSupplierScreen extends StatelessWidget {
                                                       showDeleteConfirmationDialog( context, suppiler.supplierId,"deleteSupplier",'');
                                                       // value.deleteRegionForAdmin(region.id);
                                                     },
-                                                    icon: Image.asset("assets/icons/deletebutton.png", scale: 4),
+                                                    icon: Image.asset("assets/web/icons/deletebutton.png", scale: 4),
                                                   ),
                                                 ),
                                               ),

@@ -283,19 +283,19 @@ class _ThreeDropDown_Containers_BranchState extends State<ThreeDropDown_Containe
                       ),
                       items: [
                         Image.asset(
-                          'assets/offers_10Gallon.png',
+                          'assets/web/offers_10Gallon.png',
                           scale: 5,
                         ),
                         Image.asset(
-                          'assets/offers_8Gallon.png',
+                          'assets/web/offers_8Gallon.png',
                           scale: 5,
                         ),
                         Image.asset(
-                          'assets/offers_5Gallon.png',
+                          'assets/web/offers_5Gallon.png',
                           scale: 5,
                         ),
                         Image.asset(
-                          'assets/offers_1Gallon.png',
+                          'assets/web/offers_1Gallon.png',
                           scale: 5,
                         ),
                       ],

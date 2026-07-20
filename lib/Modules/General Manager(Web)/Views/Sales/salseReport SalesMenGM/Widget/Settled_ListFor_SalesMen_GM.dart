@@ -156,14 +156,14 @@ Widget Settled_ListFor_SalesMen_GM(BuildContext context,){
                                   fontweight: wt500,),
 
                                 sizedBoxWT15,
-                                Image.asset("assets/icons/book .png",width: 15,),
+                                Image.asset("assets/web/icons/book .png",width: 15,),
                                 SizedBox(width: 4,),
                                 Text_Widget(text: '5',
                                   fontSize:font12 ,
                                   fontweight: wt500,),
 
                                 sizedBoxWT15,
-                                Image.asset("assets/icons/bedList.png",width: 15,),
+                                Image.asset("assets/web/icons/bedList.png",width: 15,),
                                 SizedBox(width: 4,),
                                 Text_Widget(text: '306',
                                   fontSize:font12 ,

@@ -391,7 +391,7 @@ Widget abuDhabiContent(BuildContext context, String addedBy,
                                 width: width,
                               ),
                               _buildInfoItem(
-                                icon: 'assets/icons/personWithCircle.png',
+                                icon: 'assets/web/icons/personWithCircle.png',
                                 label: 'Customers',
                                 value: routeData.customersCountList.length
                                     .toString(),

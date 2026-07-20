@@ -210,7 +210,7 @@ class SalesBranchscreen extends StatelessWidget {
                                           ),
                                           child: index == 1
                                               ? Image.asset(
-                                                  "assets/petBottles/disp.png",
+                                                  "assets/web/petBottles/disp.png",
                                                   fit: BoxFit.contain,
                                                 )
                                               : Image.asset(

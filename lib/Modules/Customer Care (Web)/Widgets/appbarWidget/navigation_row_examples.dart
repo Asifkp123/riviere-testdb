@@ -19,7 +19,7 @@ class ExamplePage extends StatelessWidget {
             decoration: const BoxDecoration(
               color: Color(0xFF122CB1),
               image: DecorationImage(
-                image: AssetImage("assets/waterImageAppBar.png"),
+                image: AssetImage("assets/web/waterImageAppBar.png"),
                 fit: BoxFit.fill,
               ),
             ),

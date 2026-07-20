@@ -56,7 +56,7 @@ class ServiceStatusFacilityCustomerDetails extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Image.asset(
-                        "assets/icons/navigate.png",
+                        "assets/web/icons/navigate.png",
                       ),
                       Text_Widget(
                         text: "Customer Details",

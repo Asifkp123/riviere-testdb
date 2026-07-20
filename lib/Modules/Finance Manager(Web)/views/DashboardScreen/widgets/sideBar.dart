@@ -95,6 +95,12 @@ class Sidebar extends StatelessWidget {
             selected: sidebarProvider.selectedIndex == 4,
             onTap: () => _handleSidebarTap(context, 4, sidebarProvider),
           ),
+          SidebarItem(
+            icon: "assets/finantialManager/creditsettlement.png",
+            label: 'Credit Sheet',
+            selected: sidebarProvider.selectedIndex == 5,
+            onTap: () => _handleSidebarTap(context, 5, sidebarProvider),
+          ),
         ],
       ),
     );
@@ -157,11 +163,17 @@ void _handleSidebarTap(
         financeProvider.fetchCreditSettlementReportAlgolia(singleDate:null,regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
         break;
 
-      case 5:
+      case 4:
         financeProvider.resetRegionToAll();
         financeProviderM.resetTabToAll();
         financeProvider.clearCreditCustomerDateFilter(context);
         // financeProvider.fetchCorporateCustomer();
+        break;
+
+      case 5:
+        financeProvider.resetRegionToAll();
+        financeProviderM.resetTabToAll();
+        financeProviderM.clearCreditSheetData();
         break;
 
       default:

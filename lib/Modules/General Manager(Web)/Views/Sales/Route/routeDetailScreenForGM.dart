@@ -250,10 +250,10 @@ class RouteDetailScreenForGM extends StatelessWidget {
           _buildGridButton(
               "118",
               "New Customer",
-              "assets/icons/activeCustomers.png",
+              "assets/web/icons/activeCustomers.png",
               provider.showNewCustomerScreen),
           _buildGridButton(
-              "280", "Enquiries", "assets/icons/person3.png", () {}),
+              "280", "Enquiries", "assets/web/icons/person3.png", () {}),
           _buildGridButton("402", "Service Agreement",
               "assets/images/notePad.png", provider.showServiceAgreementScreen),
           _buildGridButton(
@@ -264,7 +264,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
           _buildGridButton(
               "1,200 AED",
               "Product Sales Report",
-              "assets/icons/Product Sale.png",
+              "assets/web/icons/Product Sale.png",
               provider.showProductWiseSalesReportScreen),
         ],
       ),

@@ -321,7 +321,7 @@ class PriceRequestListScreen extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.start,
                               children: [
-                                Image.asset('assets/icons/personWithCircle.png',
+                                Image.asset('assets/web/icons/personWithCircle.png',
                                     width: MediaQuery.of(context).size.width / 67.36),
                                 sizedBoxWT10,
                                  Text('Francis',

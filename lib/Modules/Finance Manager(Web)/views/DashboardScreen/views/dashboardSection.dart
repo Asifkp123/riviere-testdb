@@ -776,6 +776,9 @@ class Dashboardsection extends StatelessWidget {
                           const Text('total sales')
                         ],
                       ),
+                      SizedBox(
+                        height: 5,
+                      ),
                       Column(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [

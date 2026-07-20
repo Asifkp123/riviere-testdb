@@ -356,7 +356,7 @@ class AgentOverviewDashboardSection extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Image.asset("assets/icons/excelIcon.png"),
+                          Image.asset("assets/web/icons/excelIcon.png"),
                           sizedBoxWT5,
                           Text_Widget(
                             text: 'Download',

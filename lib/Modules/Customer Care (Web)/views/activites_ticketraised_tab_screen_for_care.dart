@@ -179,7 +179,7 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                               children: [
                                                 Text("Status", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                                 SizedBox(width: 8),
-                                                Image.asset("assets/images/sort icon.png", scale: height / 125),
+                                                Image.asset("assets/web/images/sort icon.png", scale: height / 125),
                                               ],
                                             ),
                                           ),

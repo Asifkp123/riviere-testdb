@@ -51,7 +51,7 @@ class appbarWithblue extends StatelessWidget {
               // color: blue3F9D,
               color: Color(0xFF122CB1),
               image:  DecorationImage(
-                image:  AssetImage("assets/waterImageAppBar.png"),
+                image:  AssetImage("assets/web/waterImageAppBar.png"),
                 fit: BoxFit.fill,
               )),
           child:
@@ -541,23 +541,23 @@ class _SelectableActionRowState extends State<SelectableActionRow> {
 
   final List<Map<String, dynamic>> _actions = [
     {
-      'iconAsset': 'assets/icons/laptop-phone-sync.png', // Replace with your asset path
+      'iconAsset': 'assets/web/icons/laptop-phone-sync.png', // Replace with your asset path
       'label': 'Call',
     },
     {
-      'iconAsset': 'assets/icons/wati.png', // Replace with your asset path
+      'iconAsset': 'assets/web/icons/wati.png', // Replace with your asset path
       'label': 'WhatsApp',
     },
     {
-      'iconAsset': 'assets/icons/mail.png', // Replace with your asset path
+      'iconAsset': 'assets/web/icons/mail.png', // Replace with your asset path
       'label': 'Mail',
     },
     {
-      'iconAsset': 'assets/icons/laptop-phone-sync.png', // Replace with your asset path
+      'iconAsset': 'assets/web/icons/laptop-phone-sync.png', // Replace with your asset path
       'label': 'App',
     },
     {
-      'iconAsset': 'assets/icons/basil_other.png', // Replace with your asset path (e.g., ellipsis icon)
+      'iconAsset': 'assets/web/icons/basil_other.png', // Replace with your asset path (e.g., ellipsis icon)
       'label': 'Other',
     },
   ];

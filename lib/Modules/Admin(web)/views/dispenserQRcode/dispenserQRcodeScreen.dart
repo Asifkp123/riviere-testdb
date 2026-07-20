@@ -251,7 +251,7 @@ class DispenserQRCodeScreen extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Image.asset(
-                                    'assets/adminImages/qr_code.png',
+                                    'assets/web/adminImages/qr_code.png',
                                     scale: 4,
                                     color: whiteFFFF,
                                   ),

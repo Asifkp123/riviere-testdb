@@ -37,6 +37,7 @@ import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../Controllers/finance_manager_controllers.dart';
 import '../../Controllers/loginScreenController.dart';
 import '../credit_settlement.dart';
+import '../finance_credit_sheet.dart';
 import '../finance_routes.dart';
 import '../finance_settlement_report.dart';
 import '../head_cashiers/widgets/couponBookDetailScreenHC.dart';
@@ -54,7 +55,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<Widget> sections = [
-      Dashboardsection(),
+      const Dashboardsection(),
       // HeadCashiersHome(),
       FinanceRoutes(),
       FinanceSettlementTab(),
@@ -62,7 +63,8 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
       CorporateCustomersScreen(
         staffId: staffId ?? '',
         jobRole: jobRole ?? '',
-      )
+      ),
+      const FinanceCreditSheet(),
     ];
     final sidebarProvider = Provider.of<DashboardScreenProvider>(context);
 
@@ -91,7 +93,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                 "",
                               );
                             },
-                            child: CircleAvatar(
+                            child: const CircleAvatar(
                               radius: 20,
                               backgroundColor: Colors.white,
                               backgroundImage: AssetImage('assets/person.png'),
@@ -163,15 +165,15 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                       )
                     ],
                   ),
-
-                  Spacer(),
+                  const Spacer(),
                   if (sidebarProvider.selectedIndex != 0 &&
                       sidebarProvider.selectedIndex != 2 &&
-                      sidebarProvider.selectedIndex != 3) ...[
+                      sidebarProvider.selectedIndex != 3 &&
+                      sidebarProvider.selectedIndex != 5) ...[
                     Container(
                       width: 300,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.all(
+                        borderRadius: const BorderRadius.all(
                           Radius.circular(30.0),
                         ),
                         color: whiteFFFF,
@@ -180,7 +182,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                             color: Colors.grey.withOpacity(0.5),
                             spreadRadius: 1,
                             blurRadius: 2,
-                            offset: Offset(0, 1),
+                            offset: const Offset(0, 1),
                           ),
                         ],
                       ),
@@ -208,20 +210,20 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                           suffixIcon: sidebarProvider.shouldShowClearButton(
                                   sidebarProvider.selectedIndex, value)
                               ? IconButton(
-                                  icon: Icon(Icons.clear, size: 18),
+                                  icon: const Icon(Icons.clear, size: 18),
                                   onPressed: () {
                                     sidebarProvider.handleClearSearch(
                                         sidebarProvider.selectedIndex, value);
                                   },
                                 )
                               : null,
-                          border: OutlineInputBorder(
+                          border: const OutlineInputBorder(
                             borderSide: BorderSide(color: grey5454),
                             borderRadius: BorderRadius.all(
                               Radius.circular(30.0),
                             ),
                           ),
-                          enabledBorder: OutlineInputBorder(
+                          enabledBorder: const OutlineInputBorder(
                             borderSide: BorderSide(color: grey5454),
                             borderRadius: BorderRadius.all(
                               Radius.circular(30.0),
@@ -229,11 +231,11 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                           ),
                           disabledBorder: OutlineInputBorder(
                             borderSide: BorderSide(color: Colors.grey[300]!),
-                            borderRadius: BorderRadius.all(
+                            borderRadius: const BorderRadius.all(
                               Radius.circular(30.0),
                             ),
                           ),
-                          focusedBorder: OutlineInputBorder(
+                          focusedBorder: const OutlineInputBorder(
                             borderRadius:
                                 BorderRadius.all(Radius.circular(30.0)),
                           ),
@@ -241,7 +243,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                       ),
                     ),
                   ],
-                  SizedBox(width: 10),
+                  const SizedBox(width: 10),
                   if (sidebarProvider.selectedIndex == 2) ...[
                     Consumer<FinanaceManagerMainProvider>(
                         builder: (context, financePro, _) {
@@ -979,14 +981,14 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                           width: 150,
                           decoration: BoxDecoration(
                             borderRadius:
-                                BorderRadius.all(Radius.circular(30.0)),
+                                const BorderRadius.all(Radius.circular(30.0)),
                             color: whiteFFFF,
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.grey.withOpacity(0.5),
                                 spreadRadius: 1,
                                 blurRadius: 2,
-                                offset: Offset(0, 1),
+                                offset: const Offset(0, 1),
                               ),
                             ],
                           ),
@@ -1009,24 +1011,24 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                               suffixIcon:
                                   value.selectedCreditCustomerDate != null
                                       ? IconButton(
-                                          icon: Icon(Icons.clear, size: 16),
+                                          icon: const Icon(Icons.clear, size: 16),
                                           onPressed: () {
                                             value.clearCreditCustomerDateFilter(
                                                 context);
                                           },
                                         )
                                       : null,
-                              border: OutlineInputBorder(
+                              border: const OutlineInputBorder(
                                 borderSide: BorderSide(color: grey5454),
                                 borderRadius:
                                     BorderRadius.all(Radius.circular(30.0)),
                               ),
-                              enabledBorder: OutlineInputBorder(
+                              enabledBorder: const OutlineInputBorder(
                                 borderSide: BorderSide(color: grey5454),
                                 borderRadius:
                                     BorderRadius.all(Radius.circular(30.0)),
                               ),
-                              focusedBorder: OutlineInputBorder(
+                              focusedBorder: const OutlineInputBorder(
                                 borderRadius:
                                     BorderRadius.all(Radius.circular(30.0)),
                               ),
@@ -1036,7 +1038,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                       ],
                     ),
                   ],
-                  if (sidebarProvider.selectedIndex == 5) ...[StatusDropDown()],
+                  if (sidebarProvider.selectedIndex == 4) ...[StatusDropDown()],
                   // SizedBox(width: 10),
                 ],
               ),
@@ -1111,14 +1113,14 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                                           : sidebarProvider.showCouponBookSaleDetailScreen ==
                                                                       true &&
                                                                   sidebarProvider.selectedIndex == 0
-                                                              ? CouponBookSaleForCashier(
+                                                              ? const CouponBookSaleForCashier(
                                                                   fromWhere:
                                                                       'FINANCE',
                                                                 )
 
                                                               /// coupon book sale
                                                               : sidebarProvider.showCouponBookSaleDetailScreenFM == true && sidebarProvider.selectedIndex == 1
-                                                                  ? CouponBookSaleForCashier(
+                                                                  ? const CouponBookSaleForCashier(
                                                                       fromWhere:
                                                                           'FINANCE',
                                                                     )
@@ -1137,7 +1139,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                                                             )
 
                                                                           /// total received amount
-                                                                          : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
+                                                                          : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 4
                                                                               ? PaymentHistory(
                                                                                   customer: sidebarProvider.selectedStaffForPaymentHisto!,
                                                                                 )
@@ -1226,19 +1228,19 @@ class CouponCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        image: DecorationImage(
+        image: const DecorationImage(
             image: AssetImage(
               'assets/icons/FrameBg1.png',
             ),
             fit: BoxFit.cover),
-        color: Color(0xFFFDf8FE),
+        color: const Color(0xFFFDf8FE),
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.08),
             spreadRadius: 1,
             blurRadius: 7,
-            offset: Offset(0, 1), // changes position of shadow
+            offset: const Offset(0, 1), // changes position of shadow
           ),
         ],
       ),
@@ -1248,7 +1250,7 @@ class CouponCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text("Coupon $couponCode AED",
-              style: TextStyle(
+              style: const TextStyle(
                   fontSize: 14, color: black0000, fontWeight: FontWeight.w600)),
           sizedBoxHT10,
           Row(
@@ -1259,12 +1261,12 @@ class CouponCard extends StatelessWidget {
                   child: Image.asset(
                     'assets/icons/coupan.png',
                     scale: 4,
-                    color: Color(0xFF9913A2),
+                    color: const Color(0xFF9913A2),
                   ),
                 ),
               ),
               Text(count,
-                  style: TextStyle(
+                  style: const TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF9913A2))),
@@ -1283,13 +1285,13 @@ class CouponCardSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return GridView(
       shrinkWrap: true,
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 4, mainAxisExtent: 100, crossAxisSpacing: 16),
       children: [
-        CouponCard(couponCode: '375', count: '180'),
-        CouponCard(couponCode: '380', count: '180'),
-        CouponCard(couponCode: '385', count: '180'),
-        CouponCard(couponCode: '390', count: '180'),
+        const CouponCard(couponCode: '375', count: '180'),
+        const CouponCard(couponCode: '380', count: '180'),
+        const CouponCard(couponCode: '385', count: '180'),
+        const CouponCard(couponCode: '390', count: '180'),
       ],
     );
   }
@@ -1525,7 +1527,7 @@ class StatusDropDown extends StatelessWidget {
                   color: Colors.black,
                 ),
                 style:
-                    TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+                    const TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
                 onChanged: (String? newValue) {
                   provider.filterByPaymentStatus(newValue!);
                 },

@@ -276,22 +276,27 @@ class RegionSalesReportExcelService {
 
       // ================= DATA ROWS =================
       int rowIndex = 3;
+      int globalSlNo = 1;
 
       for (int i = 0; i < dataRows.length; i++) {
         var row = dataRows[i];
+        final routeVal = row['routeNumber']?.toString().trim() ?? '';
+        if (routeVal.isEmpty || routeVal.toLowerCase() == 'null') {
+          continue;
+        }
         int currentCol = 0;
 
         // SL NO
         sheet
             .cell(CellIndex.indexByColumnRow(
                 columnIndex: currentCol++, rowIndex: rowIndex))
-            .value = i + 1;
+            .value = globalSlNo++;
 
         // ROUTE NUMBER
         sheet
             .cell(CellIndex.indexByColumnRow(
                 columnIndex: currentCol++, rowIndex: rowIndex))
-            .value = row['routeNumber'] ?? '';
+            .value = routeVal;
 
         // 5 GALLON
         for (var h in priceHeaders) {
@@ -392,7 +397,6 @@ class RegionSalesReportExcelService {
       }
 
       // Add Executive Staff Rows at the end of the table with aggregated data
-      int globalSlNo = dataRows.length + 1;
       for (var agg in executiveRows) {
         final String name = agg['name']?.toString().trim() ?? '';
         int currentCol = 0;

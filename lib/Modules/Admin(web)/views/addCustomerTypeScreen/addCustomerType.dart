@@ -115,7 +115,7 @@ class AddCustomerTypeScreen extends StatelessWidget {
                                   //                   customer);
                                   //             },
                                   //             icon: Image.asset(
-                                  //                 "assets/icons/editbutton.png",
+                                  //                 "assets/web/icons/editbutton.png",
                                   //                 scale: 4),
                                   //           ),
                                   //         ),
@@ -142,7 +142,7 @@ class AddCustomerTypeScreen extends StatelessWidget {
                                   //                   "deleteCustomer",'');
                                   //             },
                                   //             icon: Image.asset(
-                                  //                 "assets/icons/deletebutton.png",
+                                  //                 "assets/web/icons/deletebutton.png",
                                   //                 scale: 4),
                                   //           ),
                                   //         ),

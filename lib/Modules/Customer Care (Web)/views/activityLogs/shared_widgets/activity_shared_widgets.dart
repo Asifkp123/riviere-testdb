@@ -83,23 +83,23 @@ class ActivityTaskListItem extends StatelessWidget {
   String getIconForCallType(String callType) {
     switch (callType.toUpperCase()) {
       case 'PHONEORDER':
-        return 'assets/icons/phoneoRDERbLACKcOLOR.png';
+        return 'assets/web/icons/phoneoRDERbLACKcOLOR.png';
       case 'TICKET':
-        return 'assets/icons/ticketRaisedWhite.png';
+        return 'assets/web/icons/ticketRaisedWhite.png';
       case 'SERVICE_REQUEST':
-        return 'assets/icons/serviceBlKcOLORIcons.jpg';
+        return 'assets/web/icons/serviceBlKcOLORIcons.jpg';
       case 'NEW CUSTOMER':
-        return 'assets/icons/newCusBlkColor.jpg';
+        return 'assets/web/icons/newCusBlkColor.jpg';
       case 'SHIFT_LOCATION':
-        return 'assets/icons/locationShiftedBlbColor.jpg';
+        return 'assets/web/icons/locationShiftedBlbColor.jpg';
       case 'PRODUCT RETURN':
-        return 'assets/icons/return_product_white.png';
+        return 'assets/web/icons/return_product_white.png';
       case 'NEW_CONNECTION':
         return 'assets/icons/newCustomerBlkColor.png';
       case 'OTHERCALL':
-        return 'assets/icons/otherIconBlkColor.png';
+        return 'assets/web/icons/otherIconBlkColor.png';
       case 'MARK VACATION':
-        return 'assets/icons/vacation_white.png';
+        return 'assets/web/icons/vacation_white.png';
       default:
         return 'assets/icons/all.png';
     }
@@ -108,17 +108,17 @@ class ActivityTaskListItem extends StatelessWidget {
   String _getChannelIcon(String channel) {
     switch (channel.toLowerCase()) {
       case 'call':
-        return 'assets/icons/callingIcon.png';
+        return 'assets/web/icons/callingIcon.png';
       case 'whatsapp':
-        return 'assets/icons/wati.png';
+        return 'assets/web/icons/wati.png';
       case 'mail':
-        return 'assets/icons/mail.png';
+        return 'assets/web/icons/mail.png';
       case 'app':
-        return 'assets/icons/laptop-phone-sync.png';
+        return 'assets/web/icons/laptop-phone-sync.png';
       case 'other':
-        return 'assets/icons/basil_other.png';
+        return 'assets/web/icons/basil_other.png';
       default:
-        return 'assets/icons/laptop-phone-sync.png';
+        return 'assets/web/icons/laptop-phone-sync.png';
     }
   }
 
@@ -235,7 +235,7 @@ class ActivityTaskListItem extends StatelessWidget {
                   const SizedBox(width: 24),
 
                   // Date
-                  SvgPicture.asset('assets/icons/calendarIcon.svg', width: 16),
+                  SvgPicture.asset('assets/web/icons/calendarIcon.svg', width: 16),
                   const SizedBox(width: 4),
                   Text(
                     task.callType == 'NEW CUSTOMER' || task.callType == 'NEW_CONNECTION'
@@ -250,7 +250,7 @@ class ActivityTaskListItem extends StatelessWidget {
                   const SizedBox(width: 24),
 
                   // Time
-                  SvgPicture.asset('assets/icons/timeHalfPassIcon.svg', width: 16),
+                  SvgPicture.asset('assets/web/icons/timeHalfPassIcon.svg', width: 16),
                   const SizedBox(width: 4),
                   Text(
                     task.time,
@@ -366,7 +366,7 @@ Widget buildActivityStatusDisplay(ActivityModel task) {
       backgroundColor = const Color(0xffFFF5CC);
       textColor = const Color(0xffE5B800);
       image = const Image(
-        image: AssetImage("assets/pending_icon.png"),
+        image: AssetImage("assets/web/pending_icon.png"),
         height: 15,
         width: 15,
       );

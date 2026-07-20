@@ -67,7 +67,7 @@ class Approvedfocrequestsscreen extends StatelessWidget {
                                   Row(
                                     children: [
                                       Image.asset(
-                                          'assets/icons/personWithCircle.png',
+                                          'assets/web/icons/personWithCircle.png',
                                           width: 25),
                                       sizedBoxWT10,
                                       Text(item.customerName??"",
@@ -390,7 +390,7 @@ class Approvedfocrequestsscreen extends StatelessWidget {
         'isBlue': false
       },
       {
-        'icon': 'assets/icons/emptyGallonBottleNew.png',
+        'icon': 'assets/web/icons/emptyGallonBottleNew.png',
         'text': item.numberOfBottles?.toString() ?? '0',
         'isBlue': false
       },
@@ -399,11 +399,11 @@ class Approvedfocrequestsscreen extends StatelessWidget {
       {'icon': 'assets/images/location.png', 'text': item.region ?? 'N/A', 'isBlue': true},
       {'icon': 'assets/icons/routeIcon.png', 'text': item.routeNumber ?? 'N/A', 'isBlue': false},
       {
-        'icon': 'assets/icons/customer id.png',
+        'icon': 'assets/web/icons/customer id.png',
         'text': item.customerId ?? 'N/A',
         'isBlue': false
       },
-      {'icon': 'assets/icons/price.png', 'text': item.price != null ? '${item.price} AED' : 'N/A' , 'isBlue': false},
+      {'icon': 'assets/web/icons/price.png', 'text': item.price != null ? '${item.price} AED' : 'N/A' , 'isBlue': false},
     ];
 
     return details
