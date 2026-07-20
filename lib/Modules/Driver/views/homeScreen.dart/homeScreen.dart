@@ -1215,6 +1215,16 @@ class _HomeScreen_DriverState extends State<HomeScreen_Driver> {
 
                                               child: Image.network(
                                                 coupon.image,
+                                                errorBuilder: (context, error, stackTrace) {
+                                                  return Container(
+                                                    color: Colors.grey[200],
+                                                    child: const Icon(
+                                                      Icons.broken_image_outlined,
+                                                      color: Colors.grey,
+                                                      size: 32,
+                                                    ),
+                                                  );
+                                                },
                                                 // errorBuilder: (context, error, stackTrace) {
                                                 //   return Image.asset(
                                                 //     'assets/coupen_Img.png',

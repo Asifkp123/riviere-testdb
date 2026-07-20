@@ -947,7 +947,16 @@ class ShowStandbyProductDialoge extends StatelessWidget {
                                           ],
                                           color: whiteFFFF,
                                         ),
-                                        child: Image.network(item.productImage),
+                                        child: Image.network(item.productImage,errorBuilder: (context, error, stackTrace) {
+                                          return Container(
+                                            color: Colors.grey[200],
+                                            child: const Icon(
+                                              Icons.broken_image_outlined,
+                                              color: Colors.grey,
+                                              size: 32,
+                                            ),
+                                          );
+                                        },),
                                       ),
                                       Expanded(
                                         child: Text_Widget(

@@ -106,6 +106,16 @@ class StaffEditPage extends StatelessWidget {
                                     width: 120,
                                     height: 120,
                                     fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Container(
+                                        color: Colors.grey[200],
+                                        child: const Icon(
+                                          Icons.broken_image_outlined,
+                                          color: Colors.grey,
+                                          size: 32,
+                                        ),
+                                      );
+                                    },
                                   ),
                                 )
                               // 🔹 Else if user selected a new image (local file)

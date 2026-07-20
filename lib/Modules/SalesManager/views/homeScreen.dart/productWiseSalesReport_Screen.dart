@@ -700,7 +700,18 @@ class ProductStatusCard extends StatelessWidget {
                   child: Center(
                     child: text == "5 Gallon Bottle"
                         ? Image.asset(productImage)
-                        : Image.network(productImage),
+                        : Image.network(productImage,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          color: Colors.grey[200],
+                          child: const Icon(
+                            Icons.broken_image_outlined,
+                            color: Colors.grey,
+                            size: 32,
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),

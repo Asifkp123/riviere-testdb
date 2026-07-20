@@ -232,7 +232,18 @@ class ProductDisplayWidget extends StatelessWidget {
                           backgroundColor: whiteFFFF,
                           radius: 20,
                           child: fromWhere=="Product"?
-                          Image.network(imageAsset,width: 22,height: 22,):
+                          Image.network(imageAsset,width: 22,height: 22,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                color: Colors.grey[200],
+                                child: const Icon(
+                                  Icons.broken_image_outlined,
+                                  color: Colors.grey,
+                                  size: 32,
+                                ),
+                              );
+                            },
+                          ):
                           Image.asset(
                             imageAsset,
                             scale: 7,

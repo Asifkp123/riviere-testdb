@@ -9904,7 +9904,8 @@ print("routeForStockCalculation");
   Future<void> updateCustomerProducts(
     CustomerDetailsModel customerData,
     String key,
-  ) async {
+  )
+  async {
     try {
       // Use Firestore transaction for atomicity
       await db.runTransaction((transaction) async {
@@ -10014,7 +10015,7 @@ print("routeForStockCalculation");
       debugPrint("Customer products updated successfully");
     } catch (e) {
       debugPrint("Critical error updating customer products: $e");
-      rethrow;
+      // rethrow;
     }
   }
 
@@ -14720,7 +14721,7 @@ print("routeForStockCalculation");
     print("routeNumber123");
     try {
       // final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
-      final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
+      final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
 
       final requestBody = {
         "routeId": routeId,

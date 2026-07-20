@@ -2680,6 +2680,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                 image: DecorationImage(
                                                   image: NetworkImage(item.couponImage),
                                                   fit: BoxFit.cover,
+                                                  onError: (exception, stackTrace) {},
                                                 ),
                                               ),
                                             ),

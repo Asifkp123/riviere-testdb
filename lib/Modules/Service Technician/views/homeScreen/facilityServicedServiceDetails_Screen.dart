@@ -620,6 +620,7 @@ class FacilityServicedServiceDetailsScreen extends StatelessWidget {
                                             'assets/images/cooler.jpg')
                                         as ImageProvider,
                                 fit: BoxFit.cover,
+                                onError: (exception, stackTrace) {},
                               ),
                             ),
                           ),

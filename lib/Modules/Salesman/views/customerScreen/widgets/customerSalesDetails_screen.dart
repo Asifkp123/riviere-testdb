@@ -2430,6 +2430,7 @@ class _CustomerSalesDetailsScreenState
                                                   image: NetworkImage(
                                                       item.couponImage),
                                                   fit: BoxFit.cover,
+                                                  onError: (exception, stackTrace) {},
                                                 ),
                                               ),
                                             ),
@@ -3672,6 +3673,7 @@ class _CustomerSalesDetailsScreenState
                                     print(
                                         "ndcjnjjcinsicnidns : ${widget.docId} ${widget.customerId} ");
                                     if (!hasValidationErrors) {
+                                      if (!context.mounted) return;
                                       if (authPro.fixedOtpList
                                           .contains("8590022047")) {
                                         callNextReplacement(

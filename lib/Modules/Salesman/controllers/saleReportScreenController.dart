@@ -306,6 +306,8 @@ print("dsssssssssssssssssssssssssss");
 
       notifyListeners();
 
+    } catch (e, stack) {
+      debugPrint('Error fetching sales report: $e');
     } finally {
       isFetchingSalesReport = false;
     }
