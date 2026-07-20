@@ -1723,10 +1723,10 @@ class GeneralProvider extends ChangeNotifier {
       Query query = _db.collection('PETBOTTLE_PRICE_DISCOUNT_APPROVALS');
 
       // Matching Keys with PETBOTTLE collection
-      if (_gmPriceReqRegion != 'All') {
+      if (_gmPriceReqRegion != 'All' && _gmPriceReqRegion.isNotEmpty) {
         query = query.where('REGION', isEqualTo: _gmPriceReqRegion.trim());
       }
-      if (_gmPriceReqRoute != 'All') {
+      if (_gmPriceReqRoute != 'All' && _gmPriceReqRoute.isNotEmpty) {
         query = query.where('ROUTE_NUMBER', isEqualTo: _gmPriceReqRoute.trim());
       }
 
@@ -1752,24 +1752,41 @@ class GeneralProvider extends ChangeNotifier {
         _gmPriceReqLastDoc = snapshot.docs.last;
         if (snapshot.docs.length < _pageSize) _hasMoreGMPriceRequests = false;
 
+        final searchLower = _gmPriceRequestSearchText.trim().toLowerCase();
+
         for (var doc in snapshot.docs) {
           final data = doc.data() as Map<String, dynamic>;
-          final productsMap = Map<String, dynamic>.from(data['PRODUCTS'] ?? {});
+          final productsMap = Map<String, dynamic>.from(data['PRODUCTS'] ?? data['products'] ?? {});
 
-          for (var productKey in productsMap.keys) {
-            final model =
-                PetBottlePriceRequestModel.fromMap(doc.id, data, productKey);
+          if (productsMap.isNotEmpty) {
+            for (var productKey in productsMap.keys) {
+              final model =
+                  PetBottlePriceRequestModel.fromMap(doc.id, data, productKey);
 
-            // Check status filter for Pet Bottle products
-            if (_gmPriceRequestStatus != 'ALL' &&
-                model.approvalStatus != _gmPriceRequestStatus) continue;
+              // Check status filter for Pet Bottle products
+              if (_gmPriceRequestStatus != 'ALL' &&
+                  model.approvalStatus != _gmPriceRequestStatus) continue;
 
-            if (_gmPriceRequestSearchText.isEmpty ||
-                model.customerName
-                    .toLowerCase()
-                    .contains(_gmPriceRequestSearchText.toLowerCase())) {
-              if (!gmPetBottleRequestList.any((e) => e.docId == model.docId && e.productName == model.productName)) {
-                gmPetBottleRequestList.add(model);
+              if (searchLower.isEmpty ||
+                  model.customerName.toLowerCase().contains(searchLower) ||
+                  model.customerId.toLowerCase().contains(searchLower) ||
+                  model.productName.toLowerCase().contains(searchLower)) {
+                if (!gmPetBottleRequestList.any((e) => e.docId == model.docId && e.productName == model.productName)) {
+                  gmPetBottleRequestList.add(model);
+                }
+              }
+            }
+          } else {
+            final model = PetBottlePriceRequestModel.fromMap(doc.id, data, '');
+            if (_gmPriceRequestStatus == 'ALL' ||
+                model.approvalStatus == _gmPriceRequestStatus) {
+              if (searchLower.isEmpty ||
+                  model.customerName.toLowerCase().contains(searchLower) ||
+                  model.customerId.toLowerCase().contains(searchLower) ||
+                  model.productName.toLowerCase().contains(searchLower)) {
+                if (!gmPetBottleRequestList.any((e) => e.docId == model.docId)) {
+                  gmPetBottleRequestList.add(model);
+                }
               }
             }
           }

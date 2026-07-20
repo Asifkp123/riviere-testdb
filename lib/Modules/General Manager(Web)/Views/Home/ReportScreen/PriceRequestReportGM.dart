@@ -1396,7 +1396,7 @@ class _WaterPriceTable extends StatelessWidget {
                 DataCell(_DataText(m.customerPhone)),
                 DataCell(_DataText(m.requestedPrice.toStringAsFixed(2))),
                 DataCell(_StatusBadge(status: m.approvalStatus)),
-                DataCell(_DataText(m.remark ?? '—')),
+                DataCell(_DataText(m.remark.isEmpty ? '—' : m.remark)),
               ],
             );
           }),
@@ -1458,7 +1458,7 @@ class _PetBottleTable extends StatelessWidget {
                 DataCell(_DataText(m.productName)),
                 DataCell(_DataText(m.requestedPrice.toStringAsFixed(2))),
                 DataCell(_StatusBadge(status: m.approvalStatus)),
-                DataCell(_DataText(m.remark ?? '—')),
+                DataCell(_DataText(m.remark.isEmpty ? '—' : m.remark)),
               ],
             );
           }),

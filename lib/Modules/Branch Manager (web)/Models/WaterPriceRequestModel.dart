@@ -134,18 +134,40 @@ class PetBottlePriceRequestModel {
       customerName: data['CUSTOMER_NAME']?.toString() ?? '',
       customerPhone: data['CUSTOMER_PHONE']?.toString() ?? '',
       region: data['REGION']?.toString() ?? '',
-      route: data['ROUTE_NUMBER']?.toString() ?? '', // Updated Key
+      route: data['ROUTE_NUMBER']?.toString() ?? data['ROUTE']?.toString() ?? '',
       addedByName: data['ADDED_BY_NAME']?.toString() ?? '',
-      addedByType: data['DED_ADMIN_TYPE']?.toString() ?? '', // Updated Key
+      addedByType: data['DED_ADMIN_TYPE']?.toString() ??
+          data['STAFF_TYPE']?.toString() ??
+          data['ADDED_BY_JOBROLE']?.toString() ??
+          '',
 
-      productName: productData['PRODUCT_NAME']?.toString() ?? productKey,
-      requestedPrice:
-          (productData['REQUESTED_PRICE'] as num?)?.toDouble() ?? 0.0,
-      currentPrice: (productData['CURRENT_PRICE'] as num?)?.toDouble() ?? 0.0,
-      approvalStatus: (productData['APPROVAL_STATUS']?.toString() ?? 'PENDING')
+      productName: productData['PRODUCT_NAME']?.toString() ??
+          productData['NAME']?.toString() ??
+          data['PRODUCT_NAME']?.toString() ??
+          (productKey.isNotEmpty ? productKey : '—'),
+
+      requestedPrice: (productData['REQUESTED_PRICE'] as num?)?.toDouble() ??
+          (productData['PRODUCT_PRICE'] as num?)?.toDouble() ??
+          (productData['PRICE'] as num?)?.toDouble() ??
+          (data['PRODUCT_PRICE'] as num?)?.toDouble() ??
+          (data['CUSTOMER_PRICE'] as num?)?.toDouble() ??
+          0.0,
+
+      currentPrice: (productData['CURRENT_PRICE'] as num?)?.toDouble() ??
+          (productData['ACTUAL_PRICE'] as num?)?.toDouble() ??
+          (data['ACTUAL_PRICE'] as num?)?.toDouble() ??
+          (data['CURRENT_PRICE'] as num?)?.toDouble() ??
+          0.0,
+
+      approvalStatus: (productData['APPROVAL_STATUS']?.toString() ??
+              data['APPROVAL_STATUS']?.toString() ??
+              'PENDING')
           .toUpperCase(),
+
       remark: productData['REMARK']?.toString() ??
           productData['REMARKS']?.toString() ??
+          data['REMARK']?.toString() ??
+          data['REMARKS']?.toString() ??
           '',
 
       addedByDate: data['ADDED_BY_DATE'] is Timestamp
