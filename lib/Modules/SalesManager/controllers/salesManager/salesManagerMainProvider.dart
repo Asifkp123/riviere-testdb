@@ -957,8 +957,6 @@ class SalesManagerMainProvider with ChangeNotifier {
         print("Last document updated for pagination.");
         for (var element in datas.docs) {
           final map = element.data() as Map<String, dynamic>;
-          if (map['VACATION_STATUS']?.toString() == "On Vacation") continue;
-
           final staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
             map['SECTION'] ?? '',
@@ -1003,6 +1001,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
           );
 
+          if (staff.vacationCustomer == 'On Vacation') continue;
+
           salesExecutiveListAcitve.add(staff);
         }
 
@@ -1032,7 +1032,6 @@ class SalesManagerMainProvider with ChangeNotifier {
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: jobRole)
           .where("STAFF_REGION", isEqualTo: region)
-          .where("VACATION_STATUS", isEqualTo: "On Vacation")
           .get();
 
       if (datas.docs.isNotEmpty) {
@@ -1105,6 +1104,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
           );
+
+          if (staff.vacationCustomer != 'On Vacation') continue;
           salesExecutiveListVacation.add(staff);
         }
         filterSalesExecutiveListVacation = salesExecutiveListVacation;
@@ -1190,7 +1191,6 @@ class SalesManagerMainProvider with ChangeNotifier {
       var datas = await db
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
-          .where("STATUS", isEqualTo: "ACTIVE")
           .where("STAFF_REGION", isEqualTo: region)
           .get();
 
@@ -1263,6 +1263,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
           );
 
+          if (staff.vacationCustomer == 'On Vacation') continue;
+
           activedriverList.add(staff);
         }
       } else {
@@ -1292,7 +1294,6 @@ class SalesManagerMainProvider with ChangeNotifier {
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
           .where("STAFF_REGION", isEqualTo: region)
-          .where("VACATION_STATUS", isEqualTo: "On Vacation")
           .get();
 
       if (datas.docs.isNotEmpty) {
@@ -1335,7 +1336,6 @@ class SalesManagerMainProvider with ChangeNotifier {
             vacationTo = DateFormat('dd-MM-yyyy')
                 .format((map['VACATION_TO'] as Timestamp).toDate());
           }
-// In SalesManagerMainProvider
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
           StaffDetailsClass staff = StaffDetailsClass(
@@ -1362,8 +1362,10 @@ class SalesManagerMainProvider with ChangeNotifier {
             vacationFrom,
             vacationTo,
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
-            map['CREDIT_LIMIT'] ?? 0,
+            double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
           );
+
+          if (staff.vacationCustomer != 'On Vacation') continue;
 
           vacationdriverList.add(staff);
         }
@@ -10500,7 +10502,6 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     QuerySnapshot querySnapshot = await db
         .collection("STAFF_DETAILS")
-        .where("VACATION_STATUS", isEqualTo: "On Vacation")
         .where("VACATION_TO",
             isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where("VACATION_TO", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
