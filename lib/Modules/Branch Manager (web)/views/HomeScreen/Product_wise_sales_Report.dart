@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
@@ -66,7 +66,7 @@ class ProductWiseSalesReport extends StatelessWidget {
                           smMainPro: smMainPro,
                           onRangeSelected: (firstDate, endDate) {
                             if (from == "route") {
-                              smMainPro.fetchProductSalesReportForBMRoute(
+                              smMainPro.fetchProductSalesReportForSm(
                                 regionId: regionId,
                                 startDate: firstDate,
                                 endDate: endDate,
@@ -76,7 +76,7 @@ class ProductWiseSalesReport extends StatelessWidget {
                             } else {
                               final selectedRouteName = smMainPro.selectedRoute;
                               if (selectedRouteName.isNotEmpty && selectedRouteName != "All") {
-                                smMainPro.fetchProductSalesReportForBMRoute(
+                                smMainPro.fetchProductSalesReportForSm(
                                   regionId: regionId,
                                   startDate: firstDate,
                                   endDate: endDate,
@@ -551,7 +551,7 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                           smMainPro: smMainPro,
                           onRangeSelected: (firstDate, endDate) {
                             if (from == "route") {
-                              smMainPro.fetchProductSalesReportForBMRoute(
+                              smMainPro.fetchProductSalesReportForSm(
                                 regionId: regionId,
                                 startDate: firstDate,
                                 endDate: endDate,
@@ -561,7 +561,7 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                             } else {
                               final selectedRouteName = smMainPro.selectedRoute;
                               if (selectedRouteName.isNotEmpty && selectedRouteName != "All") {
-                                smMainPro.fetchProductSalesReportForBMRoute(
+                                smMainPro.fetchProductSalesReportForSm(
                                   regionId: regionId,
                                   startDate: firstDate,
                                   endDate: endDate,
@@ -753,7 +753,7 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                     endDate: smPro.salesReportToDateTime!,
                                   );
                                 } else {
-                                  smPro.fetchProductSalesReportForBMRoute(
+                                  smPro.fetchProductSalesReportForSm(
                                     regionId: regionId,
                                     regionName: regionName,
                                     startDate: smPro.salesReportFromDateTime!,
@@ -1591,13 +1591,13 @@ Future<void> _showProductSalesDateRangePickerDialog({
                     ? () {
                         DateTime start = pickedRange!.startDate!;
                         DateTime end = pickedRange!.endDate!;
-                        
+
                         smMainPro.setSalesReportFromDate(start);
                         smMainPro.setSalesReportToDate(end);
-                        
+
                         DateTime firstDate = DateTime(start.year, start.month, start.day, 0, 0, 0);
                         DateTime endDate = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
-                        
+
                         onRangeSelected(firstDate, endDate);
                         Navigator.pop(context);
                       }

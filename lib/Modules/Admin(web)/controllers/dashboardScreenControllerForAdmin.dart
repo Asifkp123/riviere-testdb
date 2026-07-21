@@ -637,7 +637,16 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     final Set<String> uniqueCompletedBuildings = {};
 
     for (final doc in completedBillsQuery.docs) {
-      final bid = doc.data()['BUILDING_ID'] as String?;
+      final data = doc.data();
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
+      final bid = data['BUILDING_ID'] as String?;
       if (bid != null && bid.isNotEmpty) {
         if (!uniqueCompletedBuildings.contains(bid)) {
           uniqueCompletedBuildings.add(bid);
@@ -648,7 +657,16 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     final Set<String> uniqueCancelledBuildings = {};
 
     for (final doc in cancelledBillsQuery.docs) {
-      final bid = doc.data()['BUILDING_ID'] as String?;
+      final data = doc.data();
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
+      final bid = data['BUILDING_ID'] as String?;
       if (bid != null && bid.isNotEmpty) {
         if (!uniqueCancelledBuildings.contains(bid)) {
           uniqueCancelledBuildings.add(bid);

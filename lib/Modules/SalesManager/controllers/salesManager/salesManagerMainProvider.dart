@@ -957,8 +957,6 @@ class SalesManagerMainProvider with ChangeNotifier {
         print("Last document updated for pagination.");
         for (var element in datas.docs) {
           final map = element.data() as Map<String, dynamic>;
-          if (map['VACATION_STATUS']?.toString() == "On Vacation") continue;
-
           final staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
             map['SECTION'] ?? '',
@@ -1003,6 +1001,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
           );
 
+          if (staff.vacationCustomer == 'On Vacation') continue;
+
           salesExecutiveListAcitve.add(staff);
         }
 
@@ -1032,7 +1032,6 @@ class SalesManagerMainProvider with ChangeNotifier {
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: jobRole)
           .where("STAFF_REGION", isEqualTo: region)
-          .where("VACATION_STATUS", isEqualTo: "On Vacation")
           .get();
 
       if (datas.docs.isNotEmpty) {
@@ -1105,6 +1104,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
           );
+
+          if (staff.vacationCustomer != 'On Vacation') continue;
           salesExecutiveListVacation.add(staff);
         }
         filterSalesExecutiveListVacation = salesExecutiveListVacation;
@@ -1190,7 +1191,6 @@ class SalesManagerMainProvider with ChangeNotifier {
       var datas = await db
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
-          .where("STATUS", isEqualTo: "ACTIVE")
           .where("STAFF_REGION", isEqualTo: region)
           .get();
 
@@ -1263,6 +1263,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
           );
 
+          if (staff.vacationCustomer == 'On Vacation') continue;
+
           activedriverList.add(staff);
         }
       } else {
@@ -1292,7 +1294,6 @@ class SalesManagerMainProvider with ChangeNotifier {
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
           .where("STAFF_REGION", isEqualTo: region)
-          .where("VACATION_STATUS", isEqualTo: "On Vacation")
           .get();
 
       if (datas.docs.isNotEmpty) {
@@ -1335,7 +1336,6 @@ class SalesManagerMainProvider with ChangeNotifier {
             vacationTo = DateFormat('dd-MM-yyyy')
                 .format((map['VACATION_TO'] as Timestamp).toDate());
           }
-// In SalesManagerMainProvider
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
           StaffDetailsClass staff = StaffDetailsClass(
@@ -1362,8 +1362,10 @@ class SalesManagerMainProvider with ChangeNotifier {
             vacationFrom,
             vacationTo,
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
-            map['CREDIT_LIMIT'] ?? 0,
+            double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
           );
+
+          if (staff.vacationCustomer != 'On Vacation') continue;
 
           vacationdriverList.add(staff);
         }
@@ -5427,324 +5429,13 @@ class SalesManagerMainProvider with ChangeNotifier {
     required DateTime startDate,
     required DateTime endDate,
   }) async {
-    try {
-      print("Starting fetchProductSalesReportForSm...");
-      print("Region: $regionName (ID: $regionId)");
-      print("Date Range: ${startDate.toString()} - ${endDate.toString()}");
-
-      productReportIsLoadingForSm = true;
-      productReportPetBottlesForSm.clear();
-      productReportAccessoriesForSm.clear();
-      others.clear();
-      fiveGallonBottleCountForSm = 0;
-      focBottlesCountForSm = 0;
-      totalPriceAmount = 0;
-      notifyListeners();
-
-      // print("Fetching Pet Bottles and Accessories from PRODUCTS...");
-      final productCategories = await db.collection("PRODUCTS").where(
-          "PRODUCT_CATEGORY_NAME",
-          whereIn: ['Pet Bottles', 'Accessories', 'Others']).get();
-
-      final petBottlesMap = <String, ProductDetail>{};
-      final accessoriesMap = <String, ProductDetail>{};
-      final othersMap = <String, ProductDetail>{};
-      final productPricesMap = <String, double>{};
-
-      // print("Found ${productCategories.docs.length} products");
-
-      for (var doc in productCategories.docs) {
-        final category = doc['PRODUCT_CATEGORY_NAME'];
-        final id = doc['PRODUCT_ID'];
-        final name = doc['PRODUCT_NAME'];
-        final image = doc['PRODUCT_IMAGE'] ?? '';
-
-        // Extract region price from PRODUCT_PRICE map
-        final productPriceMap = doc['PRODUCT_PRICE'] as Map<String, dynamic>?;
-        double regionPrice = 0.0;
-
-        if (productPriceMap != null &&
-            productPriceMap.containsKey(regionName)) {
-          final regionPriceData =
-              productPriceMap[regionName] as Map<String, dynamic>?;
-          if (regionPriceData != null) {
-            regionPrice = (regionPriceData['PRICE'] ?? 0.0).toDouble();
-          }
-        }
-
-        // Store the region price for this product
-        productPricesMap[id] = regionPrice;
-
-        print("Product: $name | Region Price: $regionPrice");
-
-        final detail = ProductDetail(
-          productId: id,
-          productName: name,
-          imageUrl: image,
-          count: 0,
-          productTotal: 0,
-        );
-
-        if (category == 'Pet Bottles') {
-          petBottlesMap[id] = detail;
-        } else if (category == 'Accessories') {
-          accessoriesMap[id] = detail;
-        } else if (category == 'Others') {
-          othersMap[id] = detail;
-        }
-      }
-
-      // print("Fetching Five Gallon Bottle region price...");
-      final fiveGallonBottleSnapshot = await db
-          .collection("PRODUCTS")
-          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
-          .get();
-
-      double fiveGallonPrice = 0.0;
-      if (fiveGallonBottleSnapshot.docs.isNotEmpty) {
-        final fiveGallonDoc = fiveGallonBottleSnapshot.docs.first;
-        final fiveGallonPriceMap =
-            fiveGallonDoc['PRODUCT_PRICE'] as Map<String, dynamic>?;
-
-        if (fiveGallonPriceMap != null &&
-            fiveGallonPriceMap.containsKey(regionName)) {
-          final regionPriceData =
-              fiveGallonPriceMap[regionName] as Map<String, dynamic>?;
-          if (regionPriceData != null) {
-            fiveGallonPrice = (regionPriceData['PRICE'] ?? 0.0).toDouble();
-          }
-        }
-      }
-      fiveGallonPriceForSm = fiveGallonPrice;
-      // print("Five Gallon Bottle Region Price: $fiveGallonPrice");
-      //fetch coupon data
-      final couponData = await db
-          .collection("COUPONS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .get();
-
-      final couponDataMap = <String, CouponDetailsModelNew>{};
-
-      for (var doc in couponData.docs) {
-        productReportCoupons.clear();
-        final data = doc.data() as Map<String, dynamic>;
-        final id = data['COUPON_ID']?.toString() ?? '';
-        final name = data['NAME']?.toString() ?? '';
-        final image = data['COUPON_IMAGE']?.toString() ?? '';
-        final region = data['REGION']?.toString() ?? '';
-        final regionId = data['REGION_ID']?.toString() ?? '';
-        final description = data['DESCRIPTION']?.toString() ?? '';
-
-        final bottleCount = data['BOTTLE_COUNT'] ?? 0;
-        final leafCount = data['LEAF_COUNT'] ?? 0;
-
-        double couponPrice = 0.0;
-        final cp = data['COUPON_PRICE'];
-        if (cp is num) couponPrice = cp.toDouble();
-        if (cp is String) couponPrice = double.tryParse(cp) ?? 0;
-
-        final detail = CouponDetailsModelNew(
-          productId: id,
-          productName: name,
-          imageUrl: image,
-          count: 0,
-          productTotal: 0,
-        );
-
-        couponDataMap[id] = detail;
-      }
-
-      // Step 3: Fetch bills data
-      // print("Fetching bills data...");
-      final billSnapshot = await db
-          .collection("BILLS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .orderBy("ADDED_BY_DATE", descending: true)
-          .get();
-
-      // print("Found ${billSnapshot.docs.length} bills");
-
-      if (billSnapshot.docs.isNotEmpty) {
-        for (var bill in billSnapshot.docs) {
-          final billData = bill.data();
-          final billId = bill.id;
-
-          // print("Processing Bill: $billId");
-
-          final focBottleData = billData["FOC_BOTTLES"];
-          final focBottleCount = _safeIntConversion(focBottleData);
-          focBottlesCountForSm += focBottleCount;
-          print("FOC Bottles in Bill $billId: $focBottleCount");
-          // Step 4: Process Five Gallon Bottles - FIXED
-          final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"];
-          final bottleCount = _safeIntConversion(bottleData);
-          fiveGallonBottleCountForSm += (bottleCount + focBottleCount);
-
-          final customerPrice =
-              double.tryParse(billData["CUSTOMER_PRICE"]?.toString() ?? '0') ??
-                  0;
-          final fiveGallonVatTotal = double.tryParse(
-                  billData["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"]?.toString() ??
-                      '0') ??
-              0;
-          // totalPriceAmount += customerPrice * bottleCount;
-
-          totalPriceAmount += fiveGallonVatTotal;
-
-          print(
-              'Customer Price: $customerPrice | Bottle Count: $bottleCount | Subtotal: ${customerPrice * bottleCount} | Bill: $billId');
-          // Step 5: Process Pet Bottles and Accessories
-          final productData = billData["PRODUCTS"];
-
-          if (productData is Map<String, dynamic>) {
-            for (var productName in productData.keys) {
-              final productInfo = productData[productName];
-              if (productInfo is Map<String, dynamic>) {
-                final agreementType =
-                    productInfo['AGREEMENT_TYPE']?.toString() ?? '';
-                if (agreementType == 'LOST') {
-                  print("Skipping LOST item: $productName");
-                  continue;
-                }
-                final quantity = _safeIntConversion(productInfo['QUANTITY']);
-                final plan = productInfo['PLAN'] ?? '';
-                final category = productInfo['CATEGORY'] ?? '';
-                final productId = productInfo['PRODUCT_ID'] ?? '';
-
-                if (quantity > 0) {
-                  double productAmount = 0.0;
-
-                  if (productInfo['PRODUCT_VAT_AMOUNT_TOTAL'] != null) {
-                    productAmount = double.tryParse(
-                            productInfo['PRODUCT_VAT_AMOUNT_TOTAL']
-                                .toString()) ??
-                        0.0;
-
-                    final planType = productInfo['PLAN']?.toString() ?? '';
-                    if (category == 'Accessories' && planType == "Facility") {
-                      productAmount = 0;
-                    }
-                  } else {
-                    final price = double.tryParse(
-                            productInfo['PRICE']?.toString() ?? '0') ??
-                        0.0;
-                    productAmount = price * quantity;
-                  }
-
-                  print(
-                      "Processing: $productName | Qty: $quantity | Amount: $productAmount");
-
-                  if (category == 'Pet Bottles' &&
-                      petBottlesMap.containsKey(productId)) {
-                    final existing = petBottlesMap[productId]!;
-                    petBottlesMap[productId] = existing.copyWith(
-                      count: existing.count + quantity,
-                      productTotal: existing.productTotal + productAmount,
-                    );
-                  } else if (category == 'Accessories' &&
-                      accessoriesMap.containsKey(productId)) {
-                    int finalQuantity = quantity;
-
-                    const String targetProductId = "1747819277742";
-                    if (productId == targetProductId) {
-                      final couponDataFromBill = billData["COUPON_DATA"];
-                      if (couponDataFromBill is Map<String, dynamic>) {
-                        couponDataFromBill.forEach((key, couponInfo) {
-                          if (couponInfo is Map<String, dynamic>) {
-                            final String couponName =
-                                couponInfo['NAME']?.toString() ?? '';
-                            final String couponId =
-                                couponInfo['COUPON_ID']?.toString() ?? '';
-                            if (SalesManProvider.coolerCouponIds.contains(couponId) ||
-                                couponName.toLowerCase().contains('cooler')) {
-                              final int couponQuantity =
-                                  _safeIntConversion(couponInfo['QUANTITY']);
-                              finalQuantity += couponQuantity;
-                              print(
-                                  "Coupon applied: +$couponQuantity for cooler (Product ID: $productId)");
-                            }
-                          }
-                        });
-                      }
-                    }
-
-                    final existing = accessoriesMap[productId]!;
-                    accessoriesMap[productId] = existing.copyWith(
-                      count: existing.count + finalQuantity,
-                      productTotal: existing.productTotal + productAmount,
-                    );
-                  } else if (category == 'Others' &&
-                      othersMap.containsKey(productId)) {
-                    final existing = othersMap[productId]!;
-                    othersMap[productId] = existing.copyWith(
-                      count: existing.count + quantity,
-                      productTotal: existing.productTotal + productAmount,
-                    );
-                  }
-                }
-              }
-            }
-          }
-          final couponData = billData["COUPON_DATA"];
-          if (couponData is Map<String, dynamic>) {
-            // print("Processing products in bill...");
-
-            for (var couponName in couponData.keys) {
-              final couponInfo = couponData[couponName];
-
-              if (couponInfo is Map<String, dynamic>) {
-                final quantity = _safeIntConversion(couponInfo['QUANTITY']);
-                final couponId = couponInfo['COUPON_ID']?.toString() ?? '';
-                final name = couponInfo['NAME']?.toString() ?? '';
-                final image = couponInfo['IMAGE_URL']?.toString() ?? '';
-
-                final couponVatAmountTotal =
-                    _safeDouble(couponInfo['COUPON_VAT_AMOUNT_TOTAL']);
-
-                if (quantity > 0) {
-                  if (couponDataMap.containsKey(couponId)) {
-                    final existing = couponDataMap[couponId]!;
-                    final newCount = existing.count + quantity;
-
-                    couponDataMap[couponId] = existing.copyWith(
-                      count: newCount,
-                      productTotal:
-                          existing.productTotal + couponVatAmountTotal,
-                    );
-                  } else {
-                    couponDataMap[couponId] = CouponDetailsModelNew(
-                      count: quantity,
-                      productTotal: couponVatAmountTotal,
-                      productName: name,
-                      productId: couponId,
-                      imageUrl: image,
-                    );
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-
-      // productReportPetBottlesForSm.addAll(petBottlesMap.values.where((item) => item.count > 0));
-      // productReportAccessoriesForSm.addAll(accessoriesMap.values.where((item) => item.count > 0));
-      productReportPetBottlesForSm.addAll(petBottlesMap.values);
-      productReportAccessoriesForSm.addAll(accessoriesMap.values);
-      others.addAll(othersMap.values);
-      productReportCoupons.addAll(couponDataMap.values);
-      productReportIsLoadingForSm = false;
-      notifyListeners();
-    } catch (e) {
-      print("Error in fetchProductSalesReportForSm: $e");
-      print("Stack trace: ${StackTrace.current}");
-
-      productReportIsLoadingForSm = false;
-      notifyListeners();
-      debugPrint("Error in fetchProductSalesReportForSm: $e");
-    }
+    return fetchProductSalesReportForSm(
+      regionId: regionId,
+      regionName: regionName,
+      startDate: startDate,
+      endDate: endDate,
+      routeNumber: routeNumber,
+    );
   }
 
   /// for bm selected route based fetch
@@ -6868,6 +6559,20 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
   }
 
+  bool isPhoneOrderDoc(Map<String, dynamic>? data) {
+    if (data == null) return false;
+    final fromWhere = (data['FROM_WHERE'] ?? data['fromWhere'] ?? '').toString().toUpperCase();
+    final phoneOrderId = (data['PHONE_ORDER_ID'] ?? data['phoneOrderId'] ?? data['PHONEORDER_ID'] ?? '').toString();
+    final orderType = (data['ORDER_TYPE'] ?? data['orderType'] ?? data['TYPE'] ?? '').toString().toUpperCase();
+    final isPhoneOrder = data['IS_PHONE_ORDER'] ?? data['isPhoneOrder'] ?? data['is_phone_order'];
+
+    return fromWhere.contains("PHONE") ||
+        fromWhere.contains("CARE") ||
+        phoneOrderId.isNotEmpty ||
+        orderType.contains("PHONE") ||
+        isPhoneOrder == true;
+  }
+
   /// Progress bar functions..........
 
   List<int> totalProgressItems = [];
@@ -7036,6 +6741,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in completedBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
       final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId == null || customerId.isEmpty) continue;
       if (!allCustData.containsKey(customerId)) {
@@ -7054,6 +6767,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in cancelledBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
       final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId == null || customerId.isEmpty) continue;
       if (!allCustData.containsKey(customerId)) {
@@ -7094,16 +6815,35 @@ class SalesManagerMainProvider with ChangeNotifier {
     Set<String> completedCustomerIds = {};
     for (final doc in completedBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
-      final customerId = data?['CUSTOMER_ID'] as String?;
+      if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
+      final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId != null && customerId.isNotEmpty) {
         completedCustomerIds.add(customerId);
       }
     }
+    completedCustomersCount = completedCustomerIds.length;
 
     Set<String> cancelledCustomerIds = {};
     for (final doc in cancelledBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
-      final customerId = data?['CUSTOMER_ID'] as String?;
+      if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
+      final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId != null && customerId.isNotEmpty && !completedCustomerIds.contains(customerId)) {
         cancelledCustomerIds.add(customerId);
       }
@@ -7245,6 +6985,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in completedBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
       final customerId = (data['CUSTOMER_ID'] ?? '').toString();
       if (customerId.isEmpty) continue;
       final value = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
@@ -7431,6 +7179,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in completedBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
       final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId == null || customerId.isEmpty) continue;
       if (!allCustData.containsKey(customerId)) {
@@ -7449,6 +7205,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in cancelledBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
       final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId == null || customerId.isEmpty) continue;
       if (!allCustData.containsKey(customerId)) {
@@ -7491,17 +7255,36 @@ class SalesManagerMainProvider with ChangeNotifier {
     Set<String> completedCustomerIds = {};
     for (final doc in completedBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
-      final customerId = data?['CUSTOMER_ID'] as String?;
+      if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
+      final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId != null && customerId.isNotEmpty) {
         completedCustomerIds.add(customerId);
       }
     }
+    completedCustomersCount = completedCustomerIds.length;
 
     // Get cancelled customer IDs
     Set<String> cancelledCustomerIds = {};
     for (final doc in cancelledBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
-      final customerId = data?['CUSTOMER_ID'] as String?;
+      if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
+      final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId != null && customerId.isNotEmpty && !completedCustomerIds.contains(customerId)) {
         cancelledCustomerIds.add(customerId);
       }
@@ -7647,6 +7430,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in completedBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
       final customerId = (data['CUSTOMER_ID'] ?? '').toString();
       if (customerId.isEmpty) continue;
       final value = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
@@ -7997,6 +7788,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in billQuerySnapshot.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
       final customerId = (data['CUSTOMER_ID'] ?? '').toString();
       if (customerId.isEmpty) continue;
       if (!rawDataMap.containsKey(customerId)) {
@@ -8020,6 +7819,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in cancelBillQuerySnapshot.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
       final customerId = (data['CUSTOMER_ID'] ?? '').toString();
       if (customerId.isEmpty) continue;
       if (!rawDataMap.containsKey(customerId)) {
@@ -8049,6 +7856,15 @@ class SalesManagerMainProvider with ChangeNotifier {
     }).toDouble();
 
     List<String> billCustomerIds = billQuerySnapshot.docs
+        .where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          final fromWhere = (data["FROM_WHERE"] ?? "").toString().toUpperCase();
+          final phoneOrderId = (data["PHONE_ORDER_ID"] ?? "").toString();
+          return fromWhere != "PHONE_ORDER" &&
+              fromWhere != "PHONE ORDER" &&
+              fromWhere != "PHONEORDER" &&
+              phoneOrderId.isEmpty;
+        })
         .map((doc) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           return (data["CUSTOMER_ID"] ?? "").toString();
@@ -8065,6 +7881,15 @@ class SalesManagerMainProvider with ChangeNotifier {
     List<Map<String, dynamic>> cancelRawData = List.from(rawData);
 
     List<String> cancelBillCustomerIds = cancelBillQuerySnapshot.docs
+        .where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          final fromWhere = (data["FROM_WHERE"] ?? "").toString().toUpperCase();
+          final phoneOrderId = (data["PHONE_ORDER_ID"] ?? "").toString();
+          return fromWhere != "PHONE_ORDER" &&
+              fromWhere != "PHONE ORDER" &&
+              fromWhere != "PHONEORDER" &&
+              phoneOrderId.isEmpty;
+        })
         .map((doc) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           return (data["CUSTOMER_ID"] ?? "").toString();
@@ -8306,6 +8131,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in billQuerySnapshot.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      if (isPhoneOrderDoc(data)) continue;
       final customerId = (data['CUSTOMER_ID'] ?? '').toString();
       if (customerId.isEmpty) continue;
       if (!rawDataMap.containsKey(customerId)) {
@@ -8329,6 +8155,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in cancelBillQuerySnapshot.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      if (isPhoneOrderDoc(data)) continue;
       final customerId = (data['CUSTOMER_ID'] ?? '').toString();
       if (customerId.isEmpty) continue;
       if (!rawDataMap.containsKey(customerId)) {
@@ -8358,6 +8185,10 @@ class SalesManagerMainProvider with ChangeNotifier {
     }).toDouble();
 
     List<String> billCustomerIds = billQuerySnapshot.docs
+        .where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return !isPhoneOrderDoc(data);
+        })
         .map((doc) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           return (data["CUSTOMER_ID"] ?? "").toString();
@@ -8374,6 +8205,10 @@ class SalesManagerMainProvider with ChangeNotifier {
     List<Map<String, dynamic>> cancelRawData = List.from(rawData);
 
     List<String> cancelBillCustomerIds = cancelBillQuerySnapshot.docs
+        .where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return !isPhoneOrderDoc(data);
+        })
         .map((doc) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           return (data["CUSTOMER_ID"] ?? "").toString();
@@ -8613,6 +8448,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in billQuerySnapshot.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
       final customerId = (data['CUSTOMER_ID'] ?? '').toString();
       if (customerId.isEmpty) continue;
       if (!rawDataMap.containsKey(customerId)) {
@@ -8636,6 +8479,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in cancelBillQuerySnapshot.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
       final customerId = (data['CUSTOMER_ID'] ?? '').toString();
       if (customerId.isEmpty) continue;
       if (!rawDataMap.containsKey(customerId)) {
@@ -8665,6 +8516,15 @@ class SalesManagerMainProvider with ChangeNotifier {
     }).toDouble();
 
     List<String> billCustomerIds = billQuerySnapshot.docs
+        .where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          final fromWhere = (data["FROM_WHERE"] ?? "").toString().toUpperCase();
+          final phoneOrderId = (data["PHONE_ORDER_ID"] ?? "").toString();
+          return fromWhere != "PHONE_ORDER" &&
+              fromWhere != "PHONE ORDER" &&
+              fromWhere != "PHONEORDER" &&
+              phoneOrderId.isEmpty;
+        })
         .map((doc) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           return (data["CUSTOMER_ID"] ?? "").toString();
@@ -8681,6 +8541,15 @@ class SalesManagerMainProvider with ChangeNotifier {
     List<Map<String, dynamic>> cancelRawData = List.from(rawData);
 
     List<String> cancelBillCustomerIds = cancelBillQuerySnapshot.docs
+        .where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          final fromWhere = (data["FROM_WHERE"] ?? "").toString().toUpperCase();
+          final phoneOrderId = (data["PHONE_ORDER_ID"] ?? "").toString();
+          return fromWhere != "PHONE_ORDER" &&
+              fromWhere != "PHONE ORDER" &&
+              fromWhere != "PHONEORDER" &&
+              phoneOrderId.isEmpty;
+        })
         .map((doc) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           return (data["CUSTOMER_ID"] ?? "").toString();
@@ -9095,6 +8964,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in completedBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      if (isPhoneOrderDoc(data)) continue;
       final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId == null || customerId.isEmpty) continue;
       if (!allCustData.containsKey(customerId)) {
@@ -9113,6 +8983,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in cancelledBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      if (isPhoneOrderDoc(data)) continue;
       final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId == null || customerId.isEmpty) continue;
       if (!allCustData.containsKey(customerId)) {
@@ -9155,6 +9026,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     Set<String> completedCustomerIds = {};
     for (final doc in completedBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
+      if (isPhoneOrderDoc(data)) continue;
       final customerId = data?['CUSTOMER_ID'] as String?;
       if (customerId != null && customerId.isNotEmpty) {
         completedCustomerIds.add(customerId);
@@ -9165,6 +9037,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     Set<String> cancelledCustomerIds = {};
     for (final doc in cancelledBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
+      if (isPhoneOrderDoc(data)) continue;
       final customerId = data?['CUSTOMER_ID'] as String?;
       if (customerId != null && customerId.isNotEmpty && !completedCustomerIds.contains(customerId)) {
         cancelledCustomerIds.add(customerId);
@@ -10318,7 +10191,6 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     QuerySnapshot querySnapshot = await db
         .collection("STAFF_DETAILS")
-        .where("VACATION_STATUS", isEqualTo: "On Vacation")
         .where("VACATION_TO",
             isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where("VACATION_TO", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
@@ -17032,6 +16904,22 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
             .aggregate(sum('DSR_BOTTLES'))
             .get(),
+
+        // 5. Phone Orders Timestamp range
+        db
+            .collection('PHONE_ORDERS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // 6. Phone Orders String date range
+        db
+            .collection('PHONE_ORDERS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDateStr)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDateStr)
+            .get(),
       ]);
 
       // Results extract
@@ -17039,6 +16927,55 @@ class SalesManagerMainProvider with ChangeNotifier {
       final completedBillsSnapshot = results[1] as QuerySnapshot;
       final cancelledBillsSnapshot = results[2] as QuerySnapshot;
       final totalBottlesAggSnapshot = results[3] as AggregateQuerySnapshot;
+      final phoneSnapTS = results.length > 4 ? (results[4] as QuerySnapshot) : null;
+      final phoneSnapStr = results.length > 5 ? (results[5] as QuerySnapshot) : null;
+
+      final Map<String, QueryDocumentSnapshot> phoneDocsMap = {};
+      if (phoneSnapTS != null) {
+        for (final doc in phoneSnapTS.docs) {
+          phoneDocsMap[doc.id] = doc;
+        }
+      }
+      if (phoneSnapStr != null) {
+        for (final doc in phoneSnapStr.docs) {
+          phoneDocsMap[doc.id] = doc;
+        }
+      }
+      final allPhoneDocs = phoneDocsMap.values.toList();
+
+      final salesManPhoneDocs = allPhoneDocs.where((doc) {
+        final data = doc.data() as Map<String, dynamic>?;
+        if (data == null) return false;
+        final rNum = (data['ROUTE_NUMBER'] ?? data['routeNumber'] ?? data['ROUTE_ID'] ?? data['routeId'] ?? '').toString();
+        final pSection = (data['SECTION'] ?? data['section'] ?? data['STAFF_SECTION'] ?? '').toString();
+        final orderToId = (data['ORDER_TO_ID'] ?? data['SALESMAN_ID'] ?? data['STAFF_ID'] ?? data['ASSIGNED_TO_ID'] ?? data['ORDER_BY_ID'] ?? '').toString();
+
+        bool routeMatches = rNum == routeNumber || rNum == routeId || rNum.isEmpty;
+        bool sectionMatches = section.isEmpty || pSection.isEmpty || pSection == section;
+        bool staffMatches = addedById.isEmpty || orderToId.isEmpty || orderToId == addedById;
+
+        return (routeMatches || staffMatches) && sectionMatches;
+      }).toList();
+
+      int completedPhoneOrdersSalesMen = salesManPhoneDocs.where((doc) {
+        final data = doc.data() as Map<String, dynamic>?;
+        final status = (data?['PHONE_ORDER_STATUS'] ?? data?['STATUS'] ?? '').toString().toUpperCase();
+        return status == 'COMPLETED';
+      }).length;
+
+      int cancelledPhoneOrdersSalesMen = salesManPhoneDocs.where((doc) {
+        final data = doc.data() as Map<String, dynamic>?;
+        final status = (data?['PHONE_ORDER_STATUS'] ?? data?['STATUS'] ?? '').toString().toUpperCase();
+        return status == 'CANCELLED';
+      }).length;
+
+      int pendingPhoneOrdersSalesMen = salesManPhoneDocs.where((doc) {
+        final data = doc.data() as Map<String, dynamic>?;
+        final status = (data?['PHONE_ORDER_STATUS'] ?? data?['STATUS'] ?? '').toString().toUpperCase();
+        return status == 'PENDING' || (status != 'COMPLETED' && status != 'CANCELLED');
+      }).length;
+
+      int totalPhoneOrdersSalesMen = completedPhoneOrdersSalesMen + pendingPhoneOrdersSalesMen + cancelledPhoneOrdersSalesMen;
 
       // Process customers data efficiently, converting totalCustomersSnapshot docs to maps
       List<Map<String, dynamic>> rawData = totalCustomersSnapshot.docs
@@ -17098,6 +17035,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       for (final doc in completedBillsFiltered) {
         final data = doc.data() as Map<String, dynamic>?;
         if (data == null) continue;
+        if (isPhoneOrderDoc(data)) continue;
         final customerId = (data['CUSTOMER_ID'] ?? '').toString();
         if (customerId.isEmpty) continue;
         if (!rawDataMap.containsKey(customerId)) {
@@ -17121,6 +17059,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       for (final doc in cancelledBillsFiltered) {
         final data = doc.data() as Map<String, dynamic>?;
         if (data == null) continue;
+        if (isPhoneOrderDoc(data)) continue;
         final customerId = (data['CUSTOMER_ID'] ?? '').toString();
         if (customerId.isEmpty) continue;
         if (!rawDataMap.containsKey(customerId)) {
@@ -17157,6 +17096,10 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       // 2. Completed customers
       Set<String> completedCustomerIds = completedBillsFiltered
+          .where((doc) {
+            final data = doc.data() as Map<String, dynamic>?;
+            return !isPhoneOrderDoc(data);
+          })
           .map((doc) {
             final data = doc.data() as Map<String, dynamic>?;
             return (data?["CUSTOMER_ID"] ?? "").toString();
@@ -17166,6 +17109,10 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       // 3. Cancelled customers
       Set<String> cancelledCustomerIds = cancelledBillsFiltered
+          .where((doc) {
+            final data = doc.data() as Map<String, dynamic>?;
+            return !isPhoneOrderDoc(data);
+          })
           .map((doc) {
             final data = doc.data() as Map<String, dynamic>?;
             return (data?["CUSTOMER_ID"] ?? "").toString();

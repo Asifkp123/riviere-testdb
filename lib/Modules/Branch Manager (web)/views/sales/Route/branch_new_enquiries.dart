@@ -42,8 +42,7 @@ class BranchNewEnquiries extends StatelessWidget {
       backgroundColor: whiteFFFF,
       body: Column(
         children: [
-          SizedBox(
-            height: height / 1.13,
+          Expanded(
             child: Container(
               decoration: BoxDecoration(
                 color: whiteFFFF,
@@ -263,7 +262,7 @@ class BranchNewEnquiries extends StatelessWidget {
                                     builder: (context3, adPro, _) {
                                       return InkWell(
                                         onTap: () {
-                                          adminController.refreshRouteWise(routeNo,regionID,regionName);
+                                          adminController.refreshRouteWise(regionID, routeNo, regionName);
                                         },
                                         child: Container(
                                             height: 50,
@@ -343,15 +342,11 @@ class BranchNewEnquiries extends StatelessWidget {
                     sizedBoxHT10,
                     Consumer<AdminWebProvider>(
                         builder: (context2, adWebPro, _) {
-                          return Expanded(
-                            child: SingleChildScrollView(
-                              child: Center(
-                                child: allContent(
-                                    context, adWebPro.selectedCityRegion),
-                              ),
-                            ),
-                          );
-                        }),
+                      return Expanded(
+                        child: allContent(
+                            context, adWebPro.selectedCityRegion),
+                      );
+                    }),
                   ],
                 ),
               ),
@@ -395,8 +390,8 @@ class BranchNewEnquiries extends StatelessWidget {
                     onPressed: currentPageIndex > 0
                         ? () {
                       adminController.fetchSavedEnquiriesForRegionAndRoute(
-                        adminController.selectedCityRegion ?? '',
-                        adminController.selectedRoute ?? '',
+                        regionID,
+                        routeNo,
                         adminController.fromEnquiryDate ?? DateTime.now().subtract(Duration(
                           hours: DateTime.now().hour,
                           minutes: DateTime.now().minute,
@@ -438,11 +433,9 @@ class BranchNewEnquiries extends StatelessWidget {
                     icon: Icons.chevron_right,
                     onPressed: currentPageIndex < totalPages - 1
                         ? () {
-                      print((currentPageIndex + 1));
-                      print(' KJFNRJKFKRF '+adminController.selectedCityRegion+' '+adminController.selectedRoute.toString());
                       adminController.fetchSavedEnquiriesForRegionAndRoute(
-                        adminController.selectedCityRegion ?? '',  // ← Use controller's stored value
-                        adminController.selectedRoute ?? '',
+                        regionID,
+                        routeNo,
                         adminController.fromEnquiryDate ?? DateTime.now().subtract(Duration(
                           hours: DateTime.now().hour,
                           minutes: DateTime.now().minute,
@@ -523,8 +516,7 @@ class BranchNewEnquiriesGM extends StatelessWidget {
       backgroundColor: whiteFFFF,
       body: Column(
         children: [
-          SizedBox(
-            height: height / 1.13,
+          Expanded(
             child: Container(
               decoration: BoxDecoration(
                 color: whiteFFFF,
@@ -829,28 +821,24 @@ class BranchNewEnquiriesGM extends StatelessWidget {
                     sizedBoxHT10,
                     Consumer<AdminWebProvider>(
                         builder: (context2, adWebPro, _) {
-                          return Expanded(
-                            child: SingleChildScrollView(
-                              child: Center(
-                                child: allContent(
-                                    context, adWebPro.selectedCityRegion),
-                              ),
-                            ),
-                          );
-                        }),
+                      return Expanded(
+                        child: allContent(
+                            context, adWebPro.selectedCityRegion),
+                      );
+                    }),
                   ],
                 ),
               ),
             ),
           ),
-          // sizedBoxHT3,
-          // Consumer<AdminWebProvider>(builder: (context, adWebPro, _) {
-          //   return adWebPro.filteradminEnquiriesList.isNotEmpty
-          //       ? Padding(
-          //       padding: const EdgeInsets.only(top: 10),
-          //       child: _buildPagination(context))
-          //       : const SizedBox();
-          // }),
+          sizedBoxHT3,
+          Consumer<AdminWebProvider>(builder: (context, adWebPro, _) {
+            return adWebPro.filteradminEnquiriesList.isNotEmpty
+                ? Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: _buildPagination(context))
+                : const SizedBox();
+          }),
         ],
       ),
     );
@@ -881,8 +869,8 @@ class BranchNewEnquiriesGM extends StatelessWidget {
                     onPressed: currentPageIndex > 0
                         ? () {
                       adminController.fetchSavedEnquiriesForRegionAndRoute(
-                        adminController.selectedCityRegion ?? '',
-                        adminController.selectedRoute ?? '',
+                        regionID,
+                        routeNo,
                         adminController.fromEnquiryDate ?? DateTime.now().subtract(Duration(
                           hours: DateTime.now().hour,
                           minutes: DateTime.now().minute,
@@ -924,11 +912,9 @@ class BranchNewEnquiriesGM extends StatelessWidget {
                     icon: Icons.chevron_right,
                     onPressed: currentPageIndex < totalPages - 1
                         ? () {
-                      print((currentPageIndex + 1));
-                      print(' KJFNRJKFKRF '+adminController.selectedCityRegion+' '+adminController.selectedRoute.toString());
                       adminController.fetchSavedEnquiriesForRegionAndRoute(
-                        adminController.selectedCityRegion ?? '',  // ← Use controller's stored value
-                        adminController.selectedRoute ?? '',
+                        regionID,
+                        routeNo,
                         adminController.fromEnquiryDate ?? DateTime.now().subtract(Duration(
                           hours: DateTime.now().hour,
                           minutes: DateTime.now().minute,

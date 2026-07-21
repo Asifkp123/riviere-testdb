@@ -3151,13 +3151,8 @@ class BranchManagerProvider extends ChangeNotifier {
       var query = db
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
-          .where("STAFF_REGION_ID", isEqualTo: regionId);
-
-      if (statusType == "ACTIVE") {
-        query = query.where("STATUS", isEqualTo: "ACTIVE");
-      } else if (statusType == "On Vacation") {
-        query = query.where("VACATION_STATUS", isEqualTo: "On Vacation");
-      }
+          .where("STAFF_REGION_ID", isEqualTo: regionId)
+          .where("STATUS", whereIn: const ["ACTIVE", "VACATION"]);
 
       var data = await query.get();
 
@@ -3232,6 +3227,9 @@ class BranchManagerProvider extends ChangeNotifier {
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
           );
+
+          if (statusType == "ACTIVE" && staff.vacationCustomer == 'On Vacation') continue;
+          if (statusType == "On Vacation" && staff.vacationCustomer != 'On Vacation') continue;
 
           driversListForBm.add(staff);
           count++;

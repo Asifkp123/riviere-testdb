@@ -371,15 +371,17 @@ class NewCustomerScreen extends StatelessWidget {
       backgroundColor: const Color(0xFFF4F4F4),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: SingleChildScrollView(
-          child: Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(12),
-                topRight: Radius.circular(12),
-              ),
-            ),
+        child: Column(
+          children: [
+            Expanded(
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(12),
+                    topRight: Radius.circular(12),
+                  ),
+                ),
             child: Consumer<BranchManagerSalesProvider>(
               builder: (context1, salesPro, child) {
                 return Padding(
@@ -685,21 +687,19 @@ class NewCustomerScreen extends StatelessWidget {
                       ),
                       sizedBoxHT10,
                       // Data Table with Infinite Scroll
-                      Consumer<BranchManagerSalesProvider>(
-                        builder: (context, va, child) {
-                          if (va.loaderBool &&
-                              va.filterBranchWiseNewCustomersList.isEmpty) {
-                            return const Center(
-                                child: CircularProgressIndicator());
-                          }
-                          if (va.filterBranchWiseNewCustomersList.isEmpty) {
-                            return const Center(
-                                child: Text("No Customers Available"));
-                          }
-                          double availableHeight = height * 0.55;
-                          return SizedBox(
-                            height: availableHeight,
-                            child: NotificationListener<ScrollNotification>(
+                      Expanded(
+                        child: Consumer<BranchManagerSalesProvider>(
+                          builder: (context, va, child) {
+                            if (va.loaderBool &&
+                                va.filterBranchWiseNewCustomersList.isEmpty) {
+                              return const Center(
+                                  child: CircularProgressIndicator());
+                            }
+                            if (va.filterBranchWiseNewCustomersList.isEmpty) {
+                              return const Center(
+                                  child: Text("No Customers Available"));
+                            }
+                            return NotificationListener<ScrollNotification>(
                               onNotification:
                                   (ScrollNotification notification) {
                                 if (notification is ScrollEndNotification) {
@@ -747,10 +747,11 @@ class NewCustomerScreen extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
+                      sizedBoxHT20,
                       // Pagination (removed for infinite scroll)
                       // Padding(
                       //   padding: const EdgeInsets.all(16),
@@ -913,7 +914,9 @@ class NewCustomerScreen extends StatelessWidget {
                 );
               },
             ),
-          ),
+            ),
+            ),
+          ],
         ),
       ),
     );
@@ -1274,15 +1277,17 @@ class NewCustomerScreenGM extends StatelessWidget {
       backgroundColor: const Color(0xFFF4F4F4),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: SingleChildScrollView(
-          child: Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(12),
-                topRight: Radius.circular(12),
-              ),
-            ),
+        child: Column(
+          children: [
+            Expanded(
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(12),
+                    topRight: Radius.circular(12),
+                  ),
+                ),
             child: Consumer<BranchManagerSalesProvider>(
               builder: (context1, salesPro, child) {
                 return Padding(
@@ -1591,18 +1596,25 @@ class NewCustomerScreenGM extends StatelessWidget {
                       ),
                       sizedBoxHT10,
                       // Data Table
-                      Consumer<BranchManagerSalesProvider>(
-                          builder: (context, value, child) {
-                        return value.loaderBool
-                            ? const Center(child: CircularProgressIndicator())
-                            : value.filterBranchWiseNewCustomersList.isEmpty
-                                ? const Center(
-                                    child: Text("No Customers Available"))
-                                : _buildDataTable(
-                                    allColumns,
-                                    value.filterBranchWiseNewCustomersList,
-                                    context);
-                      }),
+                      Expanded(
+                        child: Consumer<BranchManagerSalesProvider>(
+                            builder: (context, value, child) {
+                          return value.loaderBool
+                              ? const Center(child: CircularProgressIndicator())
+                              : value.filterBranchWiseNewCustomersList.isEmpty
+                                  ? const Center(
+                                      child: Text("No Customers Available"))
+                                  : SingleChildScrollView(
+                                      physics:
+                                          const AlwaysScrollableScrollPhysics(),
+                                      child: _buildDataTable(
+                                          allColumns,
+                                          value.filterBranchWiseNewCustomersList,
+                                          context),
+                                    );
+                        }),
+                      ),
+                      sizedBoxHT20,
                       // Pagination
                       // Padding(
                       //   padding: const EdgeInsets.all(16),
@@ -1768,7 +1780,9 @@ class NewCustomerScreenGM extends StatelessWidget {
                 );
               },
             ),
-          ),
+            ),
+            ),
+          ],
         ),
       ),
     );
