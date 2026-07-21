@@ -780,7 +780,7 @@ class ReportsProvider with ChangeNotifier {
     appId: 'Z1LKBOALVV',
     apiKey: '4bcd5ec652fc2609c660fb3117e3cb7f',
   );
-  int couponCustomerPageSize = 100;
+  int couponCustomerPageSize = 30;
   int couponCustomerCurrentPageIndex = 0;
   int couponCustomerTotalPages = 0;
   int couponCustomerDocCount = 0;
@@ -1095,7 +1095,10 @@ print(page);
     Query<Map<String, dynamic>> ref = db.collection("BILLS");
 
     ref = ref.where('STATUS', isEqualTo: 'COMPLETED');
-    ref = ref.where('COUPON_COUNT', isGreaterThan: 0);
+    // FIX: COUPON_COUNT > 0 removed from the query. It was an inequality
+    // filter, which forces Firestore to sort primarily by COUPON_COUNT
+    // (ascending) before ADDED_BY_DATE_MILLIS, breaking chronological
+    // pagination. Now checked client-side via _billHasCoupons().
 
     if (regionQuery != null && regionQuery.isNotEmpty && regionQuery != "Region" && regionQuery != "All") {
       ref = ref.where('REGION', isEqualTo: regionQuery);
@@ -1127,10 +1130,21 @@ print(page);
           .where('ADDED_BY_DATE_MILLIS', isLessThanOrEqualTo: toDate.millisecondsSinceEpoch);
     }
 
-    return ref.
-        orderBy('COUPON_COUNT')
-        .orderBy('ADDED_BY_DATE_MILLIS', descending: true);
+    // FIX: single, clean orderBy — no inequality-field conflict anymore.
+    return ref.orderBy('ADDED_BY_DATE_MILLIS', descending: true);
   }
+
+// NEW: client-side replacement for the removed COUPON_COUNT > 0 filter.
+  bool _billHasCoupons(Map<String, dynamic> data) {
+    final count = data['COUPON_COUNT'];
+    if (count is int) return count > 0;
+    if (count is num) return count > 0;
+    return false;
+  }
+
+// New state — add these alongside _couponCustomerPageCursors declaration:
+  final Map<int, List<Map<String, dynamic>>> _couponCustomerPageDataCache = {};
+  int? _couponCustomerCachedFilteredCount;
 
   Future<List<CouponCustomersModel>> _searchCouponCustomersFirestoreCursorPaginated({
     String? regionQuery,
@@ -1161,10 +1175,9 @@ print(page);
       return [];
     }
 
-    // Raw-doc batch size while scanning for coupon-name matches.
-    // IMPORTANT: no hard cap on batch count anymore — we keep pulling
-    // batches until the page is genuinely full or Firestore truly runs
-    // out of docs. `batchWarnThreshold` only logs, it never truncates.
+    // Raw-doc batch size while scanning for coupon-name / coupon-count matches.
+    // Always batching now (see fix note below), since COUPON_COUNT > 0 is a
+    // client-side filter on every request, not just when coupon-name is set.
     const int batchFetchSize = 40;
     const int batchWarnThreshold = 25;
 
@@ -1186,12 +1199,27 @@ print(page);
       );
 
       if (signature != _lastCouponCustomerFilterSignature) {
+        // FIX: clear ALL caches on filter change, not just cursors —
+        // otherwise stale pages/counts from the previous filter could leak
+        // into the new filter's results.
         _couponCustomerPageCursors.clear();
+        _couponCustomerPageDataCache.clear();
+        _couponCustomerCachedFilteredCount = null;
         _lastCouponCustomerFilterSignature = signature;
       }
 
-      // Reuse cached cursor from the closest earlier page so we don't
-      // re-scan from the start every time.
+      // FIX: fast path — page already fetched & filtered, skip network.
+      if (_couponCustomerPageDataCache.containsKey(page)) {
+        couponCustomerCurrentPageIndex = page;
+        final cached = _couponCustomerPageDataCache[page]!;
+        List<CouponCustomersModel> rawList = [];
+        for (var billData in cached) {
+          rawList.addAll(_expandBillDocToCouponModels(billData, couponNameQuery));
+        }
+        return _finalizeCouponCustomerList(rawList, page);
+      }
+
+      // Reuse cached cursor from the closest earlier page.
       int startPage = 0;
       DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
       for (int p = page - 1; p >= 0; p--) {
@@ -1216,20 +1244,14 @@ print(page);
         bool exhausted = false;
         int batchesTried = 0;
 
-        // Keep fetching raw batches + filtering locally until this page
-        // is full (finalHitsPerPage reached) or Firestore is truly empty.
         while (pageAccumulator.length < finalHitsPerPage) {
           batchesTried++;
           if (batchesTried == batchWarnThreshold) {
             debugPrint(
               "⚠️ CouponCustomer page $p needed $batchesTried+ raw batches to fill "
-                  "— coupon name filter may be matching a small fraction of bills.",
+                  "— coupon name/count filter may be matching a small fraction of bills.",
             );
           }
-
-          // Without a coupon-name filter there's nothing to leak through
-          // client-side, so fetch exactly finalHitsPerPage per round-trip.
-          final int limitSize = hasCouponNameFilter ? batchFetchSize : finalHitsPerPage;
 
           Query<Map<String, dynamic>> batchQuery = _buildCouponCustomerBaseQuery(
             regionQuery: regionQuery,
@@ -1240,7 +1262,7 @@ print(page);
             customerName: customerName,
             fromDate: fromDate,
             toDate: toDate,
-          ).limit(limitSize);
+          ).limit(batchFetchSize);
 
           if (lastRawDoc != null) {
             batchQuery = batchQuery.startAfterDocument(lastRawDoc);
@@ -1251,25 +1273,25 @@ print(page);
             exhausted = true;
             break;
           }
-          lastRawDoc = snapshot.docs.last;
-
+          DocumentSnapshot<Map<String, dynamic>>? lastConsumedDoc;
           for (final doc in snapshot.docs) {
+            lastConsumedDoc = doc;
             final data = doc.data();
-            if (!hasCouponNameFilter || _billMatchesCouponName(data, couponNameQuery)) {
+
+            final passesCouponCount = _billHasCoupons(data);
+            final passesCouponName =
+                !hasCouponNameFilter || _billMatchesCouponName(data, couponNameQuery);
+
+            if (passesCouponCount && passesCouponName) {
               pageAccumulator.add(data);
               if (pageAccumulator.length >= finalHitsPerPage) break;
             }
           }
-
-          // No leftover filter -> one round-trip always fills the page
-          // (or exhausts the collection) -> no need to loop further.
-          if (!hasCouponNameFilter) break;
+          lastRawDoc = lastConsumedDoc ?? lastRawDoc;
         }
 
         if (lastRawDoc != null) {
           _couponCustomerPageCursors[p] = lastRawDoc;
-        } else if (startAfterDoc != null) {
-          _couponCustomerPageCursors[p] = startAfterDoc;
         }
 
         startAfterDoc = lastRawDoc;
@@ -1278,6 +1300,9 @@ print(page);
           targetPageBillDocs = pageAccumulator.take(finalHitsPerPage).toList();
           if (targetPageBillDocs.isEmpty && exhausted) {
             ranOutOfData = true;
+          } else {
+            // FIX: cache this page's raw docs so revisiting it is instant.
+            _couponCustomerPageDataCache[page] = targetPageBillDocs;
           }
         } else if (pageAccumulator.isEmpty && exhausted) {
           ranOutOfData = true;
@@ -1291,19 +1316,13 @@ print(page);
         debugPrint("🔍 Requested Coupon Customer page $page is beyond available data.");
         return [];
       }
-
-      final countSnapshot = await _buildCouponCustomerBaseQuery(
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        customerCategoryQuery: customerCategoryQuery,
-        serviceDayQuery: serviceDayQuery,
-        staffType: staffType,
-        customerName: customerName,
-        fromDate: fromDate,
-        toDate: toDate,
-      ).count().get();
-      couponCustomerDocCount = countSnapshot.count ?? 0;
-      couponCustomerTotalPages = (couponCustomerDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+      if (ranOutOfData) {
+        couponCustomerTotalPages = page.clamp(1, 1 << 31);
+        couponCustomerDocCount = ((page - 1) * finalHitsPerPage) + targetPageBillDocs.length;
+      } else {
+        couponCustomerTotalPages = (page + 1).clamp(1, 1 << 31);
+        couponCustomerDocCount = (page + 1) * finalHitsPerPage; // approximate, grows as pages load
+      }
 
       List<CouponCustomersModel> rawList = [];
       for (var billData in targetPageBillDocs) {
@@ -4547,7 +4566,7 @@ print(page);
     dsrClearanceReportListAdmin.clear();
     filterDsrClearanceReportListAdmin.clear();
     dsrClearanceReportCurrentPageIndex = 0;
-    dsrClearanceReportPageSize = 30;
+    dsrClearanceReportPageSize = 100;
     dsrClearanceSearchQuery.clear();
     provider.toCustomerReportDate = null;
     provider.fromCustomerReportDate = null;

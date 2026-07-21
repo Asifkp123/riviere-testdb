@@ -7656,6 +7656,18 @@ List<String> locationNamesTo=[];
     appId: 'Z1LKBOALVV',
     apiKey: '3bcd351950942b0e9a651040b7cb2a11',
   );
+  // ==================================================================
+// STATE — add these fields to the same class that holds
+// dsrClearanceDocCount / dsrClearanceTotalPages / dsrClearanceCurrentPageIndex
+// ==================================================================
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _dsrClearancePageCursors = {};
+  String? _lastDsrClearanceFilterSignature;
+
+// ==================================================================
+// DISPATCHER — replaces your original searchAllDsrClearance().
+// queryText present  -> Algolia (unchanged logic)
+// queryText empty    -> Firestore, page-number pagination via cursor cache
+// ==================================================================
   Future<List<DsrClearanceRequestsModelForAdmin>> searchAllDsrClearance({
     String? queryText,
     String? regionQuery,
@@ -7665,11 +7677,45 @@ List<String> locationNamesTo=[];
     DateTime? toDate,
     int page = 0,
   }) async {
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      return _searchAllDsrClearanceAlgolia(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        route: route,
+        fromDate: fromDate,
+        toDate: toDate,
+        page: page,
+      );
+    }
+
+    return _searchAllDsrClearanceFirestore(
+      regionQuery: regionQuery,
+      statusQuery: statusQuery,
+      route: route,
+      fromDate: fromDate,
+      toDate: toDate,
+      page: page,
+    );
+  }
+
+// ==================================================================
+// PATH A: queryText IS PROVIDED — your original Algolia logic,
+// unchanged (just renamed/factored into its own method).
+// ==================================================================
+  Future<List<DsrClearanceRequestsModelForAdmin>> _searchAllDsrClearanceAlgolia({
+    required String queryText,
+    String? regionQuery,
+    String? statusQuery,
+    String? route,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
     try {
       final filterableFields = {
-        // 'REGION_ID': (regionQuery == null || regionQuery == "Region")
-        //     ? null
-        //     : regionQuery,
         'STATUS': (statusQuery == null || statusQuery == "Status")
             ? null
             : statusQuery,
@@ -7709,14 +7755,9 @@ List<String> locationNamesTo=[];
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
-      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
-        print("⚠️ No filters and no queryText — skipping Algolia request.");
-        return [];
-      }
-
       final searchParams = SearchForHits(
         indexName: 'dsrclearance',
-        query: queryText?.trim() ?? "",
+        query: queryText.trim(),
         hitsPerPage: dsrClearancePageSize,
         page: page,
         filters: filters,
@@ -7735,13 +7776,270 @@ List<String> locationNamesTo=[];
 
       return hits
           .map((hit) => DsrClearanceRequestsModelForAdmin.fromMap(
-              Map<String, dynamic>.from(hit as Map)))
+          Map<String, dynamic>.from(hit as Map)))
           .toList();
     } catch (e) {
       print("Algolia search error dsr clearance: $e");
       return [];
     }
   }
+
+// ==================================================================
+// PATH B: no queryText — Firestore, DSR_CLEARANCE_REQUESTS collection.
+// Supports jumping to an arbitrary page number (not just "next page")
+// by walking forward from the closest previously-cached page cursor,
+// same approach as the CUSTOMERS Firestore pagination.
+// ==================================================================
+  Future<List<DsrClearanceRequestsModelForAdmin>> _searchAllDsrClearanceFirestore({
+    String? regionQuery,
+    String? statusQuery,
+    String? route,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
+    try {
+      final finalHitsPerPage = dsrClearancePageSize;
+
+      final signature = _buildDsrClearanceFilterSignature(
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        route: route,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      // Filters changed since the last search -> old cached page cursors are
+      // no longer valid, start over.
+      if (signature != _lastDsrClearanceFilterSignature) {
+        _dsrClearancePageCursors.clear();
+        _lastDsrClearanceFilterSignature = signature;
+      }
+
+      // Find the closest page we already have a cursor for, at or before the
+      // requested page, so we don't have to re-walk from page 0 every time.
+      int startPage = 0;
+      DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
+      for (int p = page - 1; p >= 0; p--) {
+        if (_dsrClearancePageCursors.containsKey(p)) {
+          startPage = p + 1;
+          startAfterDoc = _dsrClearancePageCursors[p];
+          break;
+        }
+      }
+
+      List<Map<String, dynamic>> targetPageData = [];
+      bool ranOutOfData = false;
+
+      for (int p = startPage; p <= page; p++) {
+        Query<Map<String, dynamic>> pageQuery = _buildDsrClearanceBaseQuery(
+          regionQuery: regionQuery,
+          statusQuery: statusQuery,
+          route: route,
+          fromDate: fromDate,
+          toDate: toDate,
+        ).limit(finalHitsPerPage);
+
+        if (startAfterDoc != null) {
+          pageQuery = pageQuery.startAfterDocument(startAfterDoc);
+        }
+
+        final snapshot = await pageQuery.get();
+
+        if (snapshot.docs.isEmpty) {
+          ranOutOfData = true;
+          break;
+        }
+
+        _dsrClearancePageCursors[p] = snapshot.docs.last;
+        startAfterDoc = snapshot.docs.last;
+
+        if (p == page) {
+          targetPageData = snapshot.docs.map((d) => d.data()).toList();
+        }
+      }
+
+      dsrClearanceCurrentPageIndex = page;
+
+      if (ranOutOfData && targetPageData.isEmpty) {
+        print("🔍 Requested DSR clearance page $page is beyond available data.");
+        return [];
+      }
+
+      final countSnapshot = await _buildDsrClearanceBaseQuery(
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        route: route,
+        fromDate: fromDate,
+        toDate: toDate,
+      ).count().get();
+      dsrClearanceDocCount = countSnapshot.count ?? 0;
+      dsrClearanceTotalPages =
+          (dsrClearanceDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+
+      return targetPageData
+          .map((data) => DsrClearanceRequestsModelForAdmin.fromMap(data))
+          .toList();
+    } catch (e) {
+      print("Firestore search error dsr clearance: $e");
+      return [];
+    }
+  }
+
+// ==================================================================
+// BASE QUERY BUILDER — DSR_CLEARANCE_REQUESTS collection.
+//
+// NOTE on date fields: the Algolia filter compared REQUEST_ADDED_DATE /
+// DSR_CLEAREDDATE directly against `fromDate.millisecondsSinceEpoch`,
+// implying plain epoch-millis numbers in Firestore, not Timestamps. Verify
+// against one real document before relying on the date filter - if it
+// turns out these are Timestamp fields, swap the two `.where(...)` calls
+// below to `Timestamp.fromDate(...)`.
+// ==================================================================
+  Query<Map<String, dynamic>> _buildDsrClearanceBaseQuery({
+    String? regionQuery,
+    String? statusQuery,
+    String? route,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    Query<Map<String, dynamic>> ref = db.collection("DSR_CLEARANCE_REQUESTS");
+
+    if (statusQuery != null && statusQuery != "Status" && statusQuery.trim().isNotEmpty) {
+      ref = ref.where('STATUS', isEqualTo: statusQuery);
+    }
+
+    if (regionQuery != null && regionQuery != "region" && regionQuery != "All" && regionQuery.trim().isNotEmpty) {
+      ref = ref.where('REGION_ID', isEqualTo: regionQuery);
+    }
+
+    if (route != null && route != "Route" && route.trim().isNotEmpty) {
+      ref = ref.where('ROUTE_NUMBER', isEqualTo: route);
+    }
+
+    final dateField = selectedDsrStatus == "DSR_CLEARED" ? 'DSR_CLEAREDDATE' : 'REQUEST_ADDED_DATE';
+
+    if (fromDate != null &&
+        toDate != null &&
+        (selectedDsrStatus == "REQUESTED" || selectedDsrStatus == "DSR_CLEARED")) {
+      final startOfDay =
+      DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      final endOfDay =
+      DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+      ref = ref
+          .where(dateField, isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where(dateField, isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+    }
+
+    return ref.orderBy(dateField, descending: true);
+  }
+
+// ==================================================================
+// FILTER SIGNATURE — cache-invalidation key for the page-cursor cache.
+// ==================================================================
+  String _buildDsrClearanceFilterSignature({
+    String? regionQuery,
+    String? statusQuery,
+    String? route,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      regionQuery ?? '',
+      statusQuery ?? '',
+      route ?? '',
+      fromDate?.millisecondsSinceEpoch.toString() ?? '',
+      toDate?.millisecondsSinceEpoch.toString() ?? '',
+      selectedDsrStatus,
+    ].join('|');
+  }
+
+  // Future<List<DsrClearanceRequestsModelForAdmin>> searchAllDsrClearance({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? statusQuery,
+  //   String? route,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   int page = 0,
+  // }) async {
+  //   try {
+  //     final filterableFields = {
+  //       // 'REGION_ID': (regionQuery == null || regionQuery == "Region")
+  //       //     ? null
+  //       //     : regionQuery,
+  //       'STATUS': (statusQuery == null || statusQuery == "Status")
+  //           ? null
+  //           : statusQuery,
+  //     };
+  //
+  //     List<String> filtersList = [];
+  //
+  //     filterableFields.forEach((key, value) {
+  //       if (value != null && value.toString().trim().isNotEmpty) {
+  //         filtersList.add('$key:"$value"');
+  //       }
+  //     });
+  //     if (regionQuery != null && regionQuery != "region") {
+  //       if (regionQuery == "All") {
+  //         filtersList.add('REGION_ID:*');
+  //       } else {
+  //         filtersList.add('REGION_ID:"$regionQuery"');
+  //       }
+  //     }
+  //     if (route != null && route != "Route") {
+  //       filtersList.add('ROUTE_NUMBER:"$route"');
+  //     }
+  //
+  //     /// Date Filter
+  //     if (fromDate != null &&
+  //         toDate != null &&
+  //         selectedDsrStatus == "REQUESTED") {
+  //       filtersList.add(
+  //           'REQUEST_ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND REQUEST_ADDED_DATE <= ${toDate.millisecondsSinceEpoch}');
+  //     }
+  //     if (fromDate != null &&
+  //         toDate != null &&
+  //         selectedDsrStatus == "DSR_CLEARED") {
+  //       filtersList.add(
+  //           'DSR_CLEAREDDATE >= ${fromDate.millisecondsSinceEpoch} AND DSR_CLEAREDDATE <= ${toDate.millisecondsSinceEpoch}');
+  //     }
+  //
+  //     final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+  //
+  //     if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+  //       print("⚠️ No filters and no queryText — skipping Algolia request.");
+  //       return [];
+  //     }
+  //
+  //     final searchParams = SearchForHits(
+  //       indexName: 'dsrclearance',
+  //       query: queryText?.trim() ?? "",
+  //       hitsPerPage: dsrClearancePageSize,
+  //       page: page,
+  //       filters: filters,
+  //     );
+  //
+  //     SearchResponses response = await _dsrClearanceClient.search(
+  //       searchMethodParams: SearchMethodParams(requests: [searchParams]),
+  //     );
+  //
+  //     final result = response.results.first;
+  //     final hits = result['hits'] as List;
+  //
+  //     dsrClearanceDocCount = result['nbHits'] ?? hits.length;
+  //     dsrClearanceTotalPages = result['nbPages'] ?? 1;
+  //     dsrClearanceCurrentPageIndex = result['page'] ?? 0;
+  //
+  //     return hits
+  //         .map((hit) => DsrClearanceRequestsModelForAdmin.fromMap(
+  //             Map<String, dynamic>.from(hit as Map)))
+  //         .toList();
+  //   } catch (e) {
+  //     print("Algolia search error dsr clearance: $e");
+  //     return [];
+  //   }
+  // }
 
   void clearDsrClearanceFilters() {
     dsrClearanceSearchQuery.clear();
@@ -7790,7 +8088,87 @@ List<String> locationNamesTo=[];
 
     return allData;
   }
+  bool _isDownloadingDsrClearanceExcel = false;
+  Future<void> exportAllDsrClearanceExcelApi({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (_isDownloadingDsrClearanceExcel) return;
+    _isDownloadingDsrClearanceExcel = true;
+    notifyListeners();
+    print("========== DSR CLEARANCE EXCEL DOWNLOAD STARTED ==========");
 
+    try {
+      final Map<String, String> queryParams = {};
+
+      if (queryText != null && queryText.trim().isNotEmpty)
+        queryParams['queryText'] = queryText.trim();
+      if (regionQuery != null && regionQuery.trim().isNotEmpty)
+        queryParams['regionQuery'] = regionQuery;
+      if (statusQuery != null && statusQuery.trim().isNotEmpty) {
+        // backend uses this to filter STATUS *and* to decide which date
+        // field (REQUEST_ADDED_DATE vs DSR_CLEAREDDATE) to range on
+        queryParams['statusQuery'] = statusQuery;
+        queryParams['dsrStatus'] = statusQuery;
+      }
+      if (fromDate != null)
+        queryParams['fromDate'] = DateFormat('yyyy-MM-dd').format(fromDate);
+      if (toDate != null)
+        queryParams['toDate'] = DateFormat('yyyy-MM-dd').format(toDate);
+
+      final url = Uri.parse("${backendUrl}/api/dsr-clearance-admin/report/excel-direct")
+          .replace(queryParameters: queryParams);
+
+      print("Request URL: $url");
+
+      final response = await http.get(
+        url,
+        headers: {
+          "Accept": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "Accept-Encoding": "gzip",
+        },
+      );
+
+      print("Response status: ${response.statusCode}");
+
+      if (response.statusCode != 200) {
+        throw Exception("Excel download failed: ${response.statusCode}");
+      }
+
+      // ── Web: trigger browser download ────────────────────────────────────
+      if (kIsWeb) {
+        final bytes = response.bodyBytes;
+        final fileName =
+            "DSR_Clearance_Report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final blobUrl = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: blobUrl)
+          ..setAttribute('download', fileName)
+          ..style.display = 'none';
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
+        html.Url.revokeObjectUrl(blobUrl);
+      }
+
+      print("========== DSR CLEARANCE EXCEL DOWNLOAD COMPLETED ==========");
+
+    } catch (e, stackTrace) {
+      print("========== DSR CLEARANCE EXCEL DOWNLOAD ERROR ==========");
+      print("Error => $e");
+      print("StackTrace => $stackTrace");
+    } finally {
+      _isDownloadingDsrClearanceExcel = false;
+      notifyListeners();
+    }
+  }
   Future<void> exportAllDsrClearanceExcel({
     String? queryText,
     String? regionQuery,
@@ -23225,7 +23603,7 @@ print(uri);
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
       final searchParams = SearchForHits(
-        indexName: 'customer care advanced search',
+        indexName: 'admin customer care advanced search',
         query: queryText.trim(),
         hitsPerPage: hitsPerPageLimit ?? customersPageSize,
         page: page,
@@ -23233,6 +23611,8 @@ print(uri);
       );
 print("------------------------filters--------------------------");
 print(filters);
+      debugPrint("Query: '${queryText.trim()}'");
+      debugPrint("Filters: $filters");
       final response = await _client.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
@@ -27689,6 +28069,77 @@ print(filters);
   //     notifyListeners();
   //   }
   // }
+  Future<void> downloadUpdateAgreementAsExcelApi({
+    String? queryText,
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+  }) async {
+    try {
+      // 🔧 Build query params (only include meaningful values, same checks
+      // as the Firestore version: "All"/"Region"/"Route"/"Customer Type" are placeholders)
+      final Map<String, String> queryParams = {};
+
+      if (regionQuery != null && regionQuery.trim().isNotEmpty && regionQuery != 'All' && regionQuery != 'Region') {
+        queryParams['regionQuery'] = regionQuery;
+      }
+      if (routeNumber != null && routeNumber.trim().isNotEmpty && routeNumber != 'Route') {
+        queryParams['routeNumber'] = routeNumber;
+      }
+      if (customerTypeQuery != null && customerTypeQuery.trim().isNotEmpty && customerTypeQuery != 'Customer Type') {
+        queryParams['customerTypeQuery'] = customerTypeQuery;
+      }
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+
+      final uri = Uri.parse(
+        '${backendUrl()}/api/update-agreement/report/update-agreement-report-excel',
+      ).replace(queryParameters: queryParams);
+
+      debugPrint('📡 Requesting report: $uri');
+
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        debugPrint('❌ API error: ${response.statusCode} ${response.body}');
+        return;
+      }
+
+      final Uint8List bytes = response.bodyBytes;
+      final fileName =
+          'customer_details_report_${DateTime.now().millisecondsSinceEpoch}.xlsx';
+
+      if (kIsWeb) {
+        // 💾 Web: trigger browser download via Blob
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        final anchor = html.AnchorElement(href: url)
+          ..style.display = 'none'
+          ..download = fileName;
+
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
+
+        html.Url.revokeObjectUrl(url);
+      } else {
+        // 📱 Mobile/Desktop: save to app documents directory
+        // final dir = await getApplicationDocumentsDirectory();
+        // final file = File('${dir.path}/$fileName');
+        // await file.writeAsBytes(bytes);
+        // debugPrint('✅ Report saved to: ${file.path}');
+        // Optionally open it with the `open_file` package:
+        // await OpenFile.open(file.path);
+      }
+    } catch (e, st) {
+      debugPrint('❌ Error downloading Update Agreement report: $e\n$st');
+    }
+  }
   Future<void> downloadUpdateAgreementAsExcel() async {
     if (_isDownloadingUpdateAgreementExcel) return;
 
@@ -35646,7 +36097,7 @@ print('-------');
     return columnName;
   }
 
-  int depositReportPageSize = 100;
+  int depositReportPageSize = 10;
   int depositReportCurrentPageIndex = 0;
   int depositReportTotalPages = 0;
   int depositReportDocCount = 0;
@@ -35746,53 +36197,27 @@ print('-------');
     notifyListeners();
 
     try {
-      final hasFilters = hasActiveDepositReportFilters(
+      depositReportCurrentPageIndex = 0;
+
+      final results = await searchAllDepositReport(
         queryText: queryText,
         regionQuery: regionQuery,
         routeQuery: routeQuery,
         customerTypeQuery: customerTypeQuery,
-        serviceDay: serviceDay,
-        buildingName: buildingName,
-        buildingNumber: buildingNumber,
         fromDate: fromDate,
         toDate: toDate,
-
+        serviceDay: serviceDay,
+        buildingNameQuery: buildingName,
+        buildingNumberQuery: buildingNumber,
+        staffType: staffType,
         staffName: staffName,
-
+        page: 0,
       );
 
-      if (fromDate == null || toDate == null) {
-        isUsingAlgoliaForDepositReport = false;
-        depositReportList.clear();
-        filterDepositReportList.clear();
-        depositReportCurrentPageIndex = 0;
-        depositReportTotalPages = 0;
-        depositReportDocCount = 0;
-      } else {
-        isUsingAlgoliaForDepositReport = true;
-        depositReportCurrentPageIndex = 0;
-
-        final results = await searchAllDepositReport(
-          queryText: queryText,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          customerTypeQuery: customerTypeQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-          serviceDay: serviceDay,
-          buildingNameQuery: buildingName,
-          buildingNumberQuery: buildingNumber,
-          staffType: staffType,
-          page: 0,
-          staffName: staffName,
-
-        );
-
-        assignSerialNumbersDepositReport(results, start: 1);
-        _processFetchedDataForDepositReport(results);
-      }
+      assignSerialNumbersDepositReport(results, start: 1);
+      _processFetchedDataForDepositReport(results);
     } catch (e, st) {
-      print("Error in fetchInitialCustomerConsumption: $e\n$st");
+      print("Error in fetchInitialDepositReport: $e\n$st");
     } finally {
       isLoadingDepositReport = false;
       notifyListeners();
@@ -35815,7 +36240,7 @@ print('-------');
 
 
       }) async {
-    if (!isUsingAlgoliaForDepositReport) return;
+    // if (!isUsingAlgoliaForDepositReport) return;
     if (pageIndex < 0 || pageIndex >= depositReportTotalPages) return;
 
     isLoadingDepositReport = true;
@@ -36096,8 +36521,7 @@ print('-------');
 
     ref = ref
         .where('STATUS', isEqualTo: 'COMPLETED')
-        .where('AGREEMENT_TYPE', whereIn: ['NEW', 'EXTRA'])
-        .where('FIVE_GALLON_BOTTLE.DEPOSIT', isGreaterThan: 0);
+        .where('AGREEMENT_TYPE', whereIn: ['NEW', 'EXTRA']);
 
     if (routeQuery != null && routeQuery != "Route" && routeQuery.isNotEmpty) {
       ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
@@ -36136,7 +36560,7 @@ print('-------');
 
     return ref.orderBy('ADDED_BY_DATE_MILLIS', descending: true);
   }
-
+  final Map<int, List<QueryDocumentSnapshot<Map<String, dynamic>>>> _depositPendingOverflow = {};
   Future<List<DepositReportModel>> _searchDepositFirestoreCursorPaginated({
     String? regionQuery,
     String? routeQuery,
@@ -36150,102 +36574,125 @@ print('-------');
     String? staffName,
     required int page,
   }) async {
-    // Preserve original behavior: no active filter -> skip entirely
-    // (mirrors "filtersList.isEmpty && queryText.isEmpty -> return []").
     final hasFilters = _hasAnyDepositFilter(
-      regionQuery: regionQuery,
-      routeQuery: routeQuery,
-      customerTypeQuery: customerTypeQuery,
-      serviceDay: serviceDay,
-      buildingNameQuery: buildingNameQuery,
-      buildingNumberQuery: buildingNumberQuery,
-      fromDate: fromDate,
-      toDate: toDate,
-      staffType: staffType,
-      staffName: staffName,
+      regionQuery: regionQuery, routeQuery: routeQuery, customerTypeQuery: customerTypeQuery,
+      serviceDay: serviceDay, buildingNameQuery: buildingNameQuery, buildingNumberQuery: buildingNumberQuery,
+      fromDate: fromDate, toDate: toDate, staffType: staffType, staffName: staffName,
     );
-    if (!hasFilters) {
-      debugPrint("⚠️ No filters and no queryText — skipping Deposit Firestore request.");
-      return [];
-    }
+    if (!hasFilters) return [];
 
     try {
-      debugPrint("🔍 No queryText — Firestore BILLS (deposit) with cursor pagination...");
-
       final finalHitsPerPage = depositReportPageSize;
+      const rawBatchSize = 400; // internal fetch size — decoupled from page size to cut round-trips
 
       final signature = _buildDepositFilterSignature(
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        customerTypeQuery: customerTypeQuery,
-        serviceDay: serviceDay,
-        buildingNameQuery: buildingNameQuery,
-        buildingNumberQuery: buildingNumberQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-        staffType: staffType,
-        staffName: staffName,
+        regionQuery: regionQuery, routeQuery: routeQuery, customerTypeQuery: customerTypeQuery,
+        serviceDay: serviceDay, buildingNameQuery: buildingNameQuery, buildingNumberQuery: buildingNumberQuery,
+        fromDate: fromDate, toDate: toDate, staffType: staffType, staffName: staffName,
       );
 
       if (signature != _lastDepositFilterSignature) {
         _depositPageCursors.clear();
+        _depositPendingOverflow.clear();
         _lastDepositFilterSignature = signature;
       }
 
       int startPage = 0;
       DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
-      for (int p = page-1; p >= 0; p--) {
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> pending = [];
+      for (int p = page - 1; p >= 0; p--) {
         if (_depositPageCursors.containsKey(p)) {
           startPage = p + 1;
           startAfterDoc = _depositPageCursors[p];
+          pending = List.of(_depositPendingOverflow[p] ?? []);
           break;
         }
+      }
+
+      bool depositFilter(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
+        final data = doc.data();
+        final depositVal = (data['FIVE_GALLON_BOTTLE']?['DEPOSIT'] ?? 0) as num;
+        return depositVal > 0;
       }
 
       List<QueryDocumentSnapshot<Map<String, dynamic>>> targetPageDocs = [];
       bool ranOutOfData = false;
 
       for (int p = startPage; p <= page; p++) {
-        Query<Map<String, dynamic>> pageQuery = _buildDepositBaseQuery(
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          customerTypeQuery: customerTypeQuery,
-          serviceDay: serviceDay,
-          buildingNameQuery: buildingNameQuery,
-          buildingNumberQuery: buildingNumberQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-          staffType: staffType,
-          staffName: staffName,
-        ).limit(finalHitsPerPage);
+        while (pending.length < finalHitsPerPage) {
+          Query<Map<String, dynamic>> pageQuery = _buildDepositBaseQuery(
+            regionQuery: regionQuery, routeQuery: routeQuery, customerTypeQuery: customerTypeQuery,
+            serviceDay: serviceDay, buildingNameQuery: buildingNameQuery, buildingNumberQuery: buildingNumberQuery,
+            fromDate: fromDate, toDate: toDate, staffType: staffType, staffName: staffName,
+          ).limit(rawBatchSize);
 
-        if (startAfterDoc != null) {
-          pageQuery = pageQuery.startAfterDocument(startAfterDoc);
+          if (startAfterDoc != null) {
+            pageQuery = pageQuery.startAfterDocument(startAfterDoc);
+          }
+
+          final snapshot = await pageQuery.get();
+          if (snapshot.docs.isEmpty) {
+            ranOutOfData = true;
+            break;
+          }
+          startAfterDoc = snapshot.docs.last;
+          pending.addAll(snapshot.docs.where(depositFilter));
         }
 
-        final snapshot = await pageQuery.get();
+        if (pending.isEmpty && ranOutOfData) break;
 
-        if (snapshot.docs.isEmpty) {
-          ranOutOfData = true;
-          break;
-        }
+        final pageSlice = pending.take(finalHitsPerPage).toList();
+        pending = pending.length > finalHitsPerPage
+            ? pending.sublist(finalHitsPerPage)
+            : <QueryDocumentSnapshot<Map<String, dynamic>>>[];
 
-        _depositPageCursors[p] = snapshot.docs.last;
-        startAfterDoc = snapshot.docs.last;
+        _depositPageCursors[p] = startAfterDoc!;
+        _depositPendingOverflow[p] = List.of(pending);
 
-        if (p == page) {
-          targetPageDocs = snapshot.docs;
-        }
+        if (p == page) targetPageDocs = pageSlice;
+      }
+
+      if (ranOutOfData && targetPageDocs.isEmpty) {
+        depositReportTotalPages = page; // self-correct: fewer real pages than estimated
+        notifyListeners();
+        return [];
       }
 
       depositReportCurrentPageIndex = page;
 
-      if (ranOutOfData && targetPageDocs.isEmpty) {
-        debugPrint("🔍 Requested Deposit page $page is beyond available data.");
-        return [];
-      }
+      final countSnapshot = await _getExactDepositCount(
+        regionQuery: regionQuery, routeQuery: routeQuery, customerTypeQuery: customerTypeQuery,
+        serviceDay: serviceDay, buildingNameQuery: buildingNameQuery, buildingNumberQuery: buildingNumberQuery,
+        fromDate: fromDate, toDate: toDate, staffType: staffType, staffName: staffName,
+      );
+      depositReportDocCount = countSnapshot ?? 0;
+      depositReportTotalPages =
+          (depositReportDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
 
-      final countSnapshot = await _buildDepositBaseQuery(
+      return targetPageDocs.map((doc) => DepositReportModel.fromMap(doc.data())).toList();
+    } catch (e, st) {
+      debugPrint("❌ Firestore cursor pagination error: $e\n$st");
+      return [];
+    }
+  }
+  Future<int> _getExactDepositCount({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    String? buildingNameQuery,
+    String? buildingNumberQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? staffName,
+  }) async {
+    int total = 0;
+    DocumentSnapshot<Map<String, dynamic>>? cursor;
+    const scanBatchSize = 500; // Firestore max efficient batch
+
+    while (true) {
+      Query<Map<String, dynamic>> q = _buildDepositBaseQuery(
         regionQuery: regionQuery,
         routeQuery: routeQuery,
         customerTypeQuery: customerTypeQuery,
@@ -36256,20 +36703,26 @@ print('-------');
         toDate: toDate,
         staffType: staffType,
         staffName: staffName,
-      ).count().get();
-      depositReportDocCount = countSnapshot.count ?? 0;
-      depositReportTotalPages =
-          (depositReportDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+      ).limit(scanBatchSize);
 
-      return targetPageDocs
-          .map((doc) => DepositReportModel.fromMap(doc.data()))
-          .toList();
-    } catch (e, st) {
-      debugPrint("❌ Firestore cursor pagination error (Deposit, no queryText path): $e\n$st");
-      return [];
+      if (cursor != null) q = q.startAfterDocument(cursor);
+
+      final snap = await q.get();
+      if (snap.docs.isEmpty) break;
+
+      total += snap.docs.where((doc) {
+        final data = doc.data();
+        final depositVal = (data['FIVE_GALLON_BOTTLE']?['DEPOSIT'] ?? 0) as num;
+        return depositVal > 0;
+      }).length;
+
+      cursor = snap.docs.last;
+
+      if (snap.docs.length < scanBatchSize) break; // reached true end of data
     }
-  }
 
+    return total;
+  }
   /// Call on "Clear filters" so stale cursors don't leak across filter sets.
   void resetDepositPaginationCursors() {
     _depositPageCursors.clear();

@@ -596,7 +596,7 @@ class Dsrclearanceforadmin extends StatelessWidget {
                           builder: (ctx,v,child) {
                             return ExcelDownloadButton(
                               onTap: (){
-                                v.exportAllDsrClearanceExcel(
+                                v.exportAllDsrClearanceExcelApi(
                                   queryText: v.dsrClearanceSearchQuery.text,
                                   regionQuery: v.selectedRegionForDSR == "All"
                                       ? null

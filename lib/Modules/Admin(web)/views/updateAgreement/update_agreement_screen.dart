@@ -624,8 +624,18 @@ Widget buildFiltersRow(BuildContext context) {
                     width: 50,
                     height: 50,
                     child:ExcelDownloadButton(
-                        onTap: adminPro
-                            .downloadUpdateAgreementAsExcel),
+                        onTap:()=> adminPro
+                            .downloadUpdateAgreementAsExcelApi(
+                          queryText: dbProvider.searchUpdatedCustomerController.text,
+                          regionQuery: dbProvider.selectedCityForUpdate != "All"
+                              ? dbProvider.selectedCityForUpdate
+                              : null,
+                          routeNumber:
+                          dbProvider.selectedRouteNoForUpdate != "Route"
+                              ? dbProvider.selectedRouteNoForUpdate
+                              : null,
+                          customerTypeQuery:dbProvider.selectedCustomerTypeForUpdate,
+                        )),
                   );
                 }
             ),
