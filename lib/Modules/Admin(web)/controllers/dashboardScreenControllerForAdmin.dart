@@ -749,6 +749,8 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
 
     String today = DateFormat('EEEE').format(DateTime.now());
 
+    final startDT = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+    final endDT = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
     final startDateStr =
         "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
     final endDateStr =
@@ -816,8 +818,8 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
           .get(),
       db
           .collection("PHONE_ORDERS")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDT)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDT)
           .where("ROUTE_NUMBER", isEqualTo: rote)
           .get(),
       db

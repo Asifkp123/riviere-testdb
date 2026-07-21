@@ -2934,6 +2934,20 @@ class HeadCashierMainProvider with ChangeNotifier {
       for (var route in sortedRoutes) {
         var entry = routeData[route]!;
 
+        // Skip routes that have no data at all (all values are zero)
+        final double routeTotal = (entry['total'] as double?) ?? 0;
+        final double routeTotalSales = (entry['totalSalesAmount'] as double?) ?? 0;
+        final double routeLossQty = (entry['lossChargesQty'] as double?) ?? 0;
+        final double routeDepQty = (entry['depositQty'] as double?) ?? 0;
+        final bool routePricesEmpty = ((entry['prices'] as Map<String, double>?)?.values.every((v) => v == 0)) ?? true;
+        if (routeTotal == 0 &&
+            routeTotalSales == 0 &&
+            routeLossQty == 0 &&
+            routeDepQty == 0 &&
+            routePricesEmpty) {
+          continue;
+        }
+
         Map<String, dynamic> row = {
           'name': route,
           'total': entry['total'],

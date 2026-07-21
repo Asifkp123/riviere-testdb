@@ -1430,6 +1430,23 @@ class GeneralProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setGMFocReqDateRange(dynamic args) {
+    _gmFocReqFromDate = args.value.startDate;
+    if (args.value.endDate == null) {
+      _gmFocReqToDate = args.value.startDate;
+    } else {
+      _gmFocReqToDate = args.value.endDate;
+    }
+    notifyListeners();
+  }
+
+  void clearGMFocReqDateRange() {
+    _gmFocReqFromDate = null;
+    _gmFocReqToDate = null;
+    notifyListeners();
+  }
+
+
   void clearGMFocFilters() {
     _gmFocReqFromDate = null;
     _gmFocReqToDate = null;
