@@ -1968,7 +1968,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                     .add(const Duration(hours: 23, seconds: 59, minutes: 59));
                 smMainPro.setSalesReportFromDate(day);
                 smMainPro.setSalesReportToDate(day);
-                smMainPro.fetchProductSalesReportForSm(
+                smMainPro.fetchProductSalesReportForSmAllData(
                     regionId: regionId ?? '',
                     routeNumber: routeNumber,
                     startDate: firstDate,
@@ -4418,7 +4418,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
                     .add(const Duration(hours: 23, seconds: 59, minutes: 59));
                 smMainPro.setSalesReportFromDate(day);
                 smMainPro.setSalesReportToDate(day);
-                smMainPro.fetchProductSalesReportForSm(
+                smMainPro.fetchProductSalesReportForSmAllData(
                     regionId: regionId ?? '',
                     routeNumber: routeNumber,
                     startDate: firstDate,

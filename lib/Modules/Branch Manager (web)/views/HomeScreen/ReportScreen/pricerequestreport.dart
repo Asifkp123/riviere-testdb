@@ -890,7 +890,7 @@ class PriceRequestReportBM extends StatelessWidget {
             child: Consumer<BranchManagerProvider>(
               builder: (context, p, _) => _buildSimpleDropdown(
                 value: p.priceReqRoute,
-                options: ['All', ...p.priceReqRouteList],
+                options: ['Route', ...p.priceReqRouteList],
                 hint: 'Select Route',
                 onChanged: (val) {
                   p.setPriceReqRoute(val);
@@ -1205,7 +1205,6 @@ class _WaterPriceTable extends StatelessWidget {
             DataColumn(label: _HeaderCell('Phone')),
             DataColumn(label: _HeaderCell('Requested Price')),
             DataColumn(label: _HeaderCell('Status')),
-            DataColumn(label: _HeaderCell('Remark')),
           ],
           rows: List.generate(list.length, (i) {
             final m = list[i];
@@ -1224,7 +1223,6 @@ class _WaterPriceTable extends StatelessWidget {
                 DataCell(_DataText(m.customerPhone)),
                 DataCell(_DataText(m.requestedPrice.toStringAsFixed(2))),
                 DataCell(_StatusBadge(status: m.approvalStatus)),
-                DataCell(_DataText(m.remark ?? '—')),
               ],
             );
           }),
@@ -1268,7 +1266,6 @@ class _PetBottleTable extends StatelessWidget {
             DataColumn(label: _HeaderCell('Product')),
             DataColumn(label: _HeaderCell('Requested Price')),
             DataColumn(label: _HeaderCell('Status')),
-            DataColumn(label: _HeaderCell('Remark')),
           ],
           rows: List.generate(list.length, (i) {
             final m = list[i];
@@ -1288,7 +1285,6 @@ class _PetBottleTable extends StatelessWidget {
                 DataCell(_DataText(m.productName)),
                 DataCell(_DataText(m.requestedPrice.toStringAsFixed(2))),
                 DataCell(_StatusBadge(status: m.approvalStatus)),
-                DataCell(_DataText(m.remark ?? '—')),
               ],
             );
           }),

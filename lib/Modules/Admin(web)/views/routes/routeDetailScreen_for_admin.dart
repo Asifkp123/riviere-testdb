@@ -3313,6 +3313,10 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                               int.parse(d2[2]),
                                               int.parse(d2[1]),
                                               int.parse(d2[0]),
+                                              23,
+                                              59,
+                                              59,
+                                              999,
                                             );
 
                                             _setRouteDateRange(
@@ -3594,16 +3598,25 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemBuilder: (_, index) {
-                      if (provider.totalProgressItems[index] <= 0.0) {
-                        return const SizedBox.shrink();
-                      }
-
+                      final isPhoneOrderRow = productType[index] == 'PhoneOrders';
                       final currentDelivered =
                           provider.deliveredProgressItems[index];
                       final currentCancelled =
                           provider.cancelledProgressItems[index];
                       final currentPending =
                           provider.pendingProgressItems[index];
+                      final currentTotal =
+                          provider.totalProgressItems[index];
+
+                      if (isPhoneOrderRow &&
+                          currentTotal <= 0 &&
+                          currentDelivered <= 0 &&
+                          currentCancelled <= 0 &&
+                          currentPending <= 0) {
+                        return const SizedBox.shrink();
+                      } else if (!isPhoneOrderRow && currentTotal <= 0.0) {
+                        return const SizedBox.shrink();
+                      }
 
                       return Container(
                         width: width,
@@ -5744,8 +5757,14 @@ void _setRouteDateRange(SalesManagerMainProvider managerPro,
   if (args.value is PickerDateRange) {
     final PickerDateRange? range = args.value as PickerDateRange?;
     if (range != null) {
-      managerPro.setRouteSelectedFromDate(range.startDate);
-      managerPro.setRouteSelectedToDate(range.endDate);
+      final start = range.startDate;
+      final end = range.endDate ?? range.startDate;
+      if (start != null && end != null) {
+        managerPro.setRouteSelectedFromDate(
+            DateTime(start.year, start.month, start.day, 0, 0, 0));
+        managerPro.setRouteSelectedToDate(
+            DateTime(end.year, end.month, end.day, 23, 59, 59, 999));
+      }
     }
   }
 }

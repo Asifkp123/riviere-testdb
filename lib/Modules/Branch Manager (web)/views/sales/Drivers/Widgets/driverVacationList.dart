@@ -23,7 +23,7 @@ Widget DriverVacationGrid(BuildContext context) {
           ),
         ),
       ):
-      bmPro.filterDriversListForBm.isEmpty?
+      bmPro.filterVacationDriversListForBm.isEmpty?
       Center(
         child: Padding(
           padding: const EdgeInsets.all(20.0),
@@ -38,7 +38,7 @@ Widget DriverVacationGrid(BuildContext context) {
         ),
       ):GridView.builder(
         shrinkWrap: true,
-        itemCount: bmPro.filterDriversListForBm.length,
+        itemCount: bmPro.filterVacationDriversListForBm.length,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 1,
           crossAxisSpacing: 10,
@@ -46,7 +46,7 @@ Widget DriverVacationGrid(BuildContext context) {
           mainAxisExtent: 150,
         ),
         itemBuilder: (context, index) {
-          var item =bmPro.filterDriversListForBm[index];
+          var item =bmPro.filterVacationDriversListForBm[index];
           return Consumer<DriverProvider>(
               builder: (context12,driverPro,child) {
               return InkWell(
@@ -198,26 +198,31 @@ Widget DriverVacationGrid(BuildContext context) {
                                               TextSpan(
                                                 text: () {
                                                   try {
-                                                    DateTime? parseRobust(String dateStr) {
-                                                      if (dateStr.isEmpty) return null;
-                                                      final parsed = DateTime.tryParse(dateStr);
-                                                      if (parsed != null) return DateTime(parsed.year, parsed.month, parsed.day);
-                                                      
-                                                      final separators = ['-', '/'];
-                                                      for (var sep in separators) {
-                                                        if (dateStr.contains(sep)) {
-                                                          final parts = dateStr.split(sep);
-                                                          if (parts.length == 3) {
-                                                            if (parts[0].length == 4) {
-                                                              return DateTime(int.parse(parts[0]), int.parse(parts[1]), int.parse(parts[2]));
-                                                            } else if (parts[2].length == 4) {
-                                                              return DateTime(int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
-                                                            }
-                                                          }
-                                                        }
-                                                      }
-                                                      return null;
-                                                    }
+                                                     DateTime? parseRobust(String dateStr) {
+                                                       final cleanStr = dateStr.trim();
+                                                       if (cleanStr.isEmpty) return null;
+                                                       try {
+                                                         final parsed = DateTime.tryParse(cleanStr);
+                                                         if (parsed != null) return DateTime(parsed.year, parsed.month, parsed.day);
+                                                         
+                                                         final datePart = cleanStr.split(' ')[0];
+                                                         final separators = ['-', '/'];
+                                                         for (var sep in separators) {
+                                                           if (datePart.contains(sep)) {
+                                                             final parts = datePart.split(sep);
+                                                             if (parts.length == 3) {
+                                                               final year = int.tryParse(parts[0].length == 4 ? parts[0] : parts[2]);
+                                                               final month = int.tryParse(parts[1]);
+                                                               final day = int.tryParse(parts[0].length == 4 ? parts[2] : parts[0]);
+                                                               if (year != null && month != null && day != null) {
+                                                                 return DateTime(year, month, day);
+                                                               }
+                                                             }
+                                                           }
+                                                         }
+                                                       } catch (_) {}
+                                                       return null;
+                                                     }
                                                     final fromDate = parseRobust(item.vacationFrom!);
                                                     final toDate = parseRobust(item.vacationTo!);
                                                     if (fromDate != null && toDate != null) {

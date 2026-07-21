@@ -235,7 +235,7 @@ class SalesOverviewBM extends StatelessWidget {
                                                     smMainPro.smCurrentPercent),
                                               ),
                                               Text(
-                                                 "${smMainPro.smCurrentPercent.toStringAsFixed(smMainPro.smCurrentPercent % 1 == 0 ? 0 : 1)}%",
+                                                "${smMainPro.smCurrentPercent.toStringAsFixed(smMainPro.smCurrentPercent % 1 == 0 ? 0 : 1)}%",
                                                 style: GoogleFonts.inter(
                                                   color: Colors.white,
                                                   fontSize: 25,
@@ -334,13 +334,14 @@ class SalesOverviewBM extends StatelessWidget {
                                   flex: 1,
                                   child: StatsColumn(
                                     label: 'Pending',
-                                     first: (p) {
-                                       final val = p.totalCustomersCount -
-                                           (p.completedCustomersCount +
-                                               p.cancelledCustomersCount);
-                                       return val < 0 ? 0 : val;
-                                     },
-                                     second: (p) => p.totalPendingBottlesCount.toInt(),
+                                    first: (p) {
+                                      final val = p.totalCustomersCount -
+                                          (p.completedCustomersCount +
+                                              p.cancelledCustomersCount);
+                                      return val < 0 ? 0 : val;
+                                    },
+                                    second: (p) =>
+                                        p.totalPendingBottlesCount.toInt(),
                                   ),
                                 ),
                                 Flexible(
@@ -1518,7 +1519,8 @@ class SalesOverviewGM extends StatelessWidget {
                                                 p.cancelledCustomersCount);
                                         return val < 0 ? 0 : val;
                                       },
-                                      second: (p) => p.totalPendingBottlesCount.toInt(),
+                                      second: (p) =>
+                                          p.totalPendingBottlesCount.toInt(),
                                     ),
                                   ),
                                   Flexible(

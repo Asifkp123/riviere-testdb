@@ -240,21 +240,26 @@ class HeadCashierHomeDetailsExcelService {
 
       // ================= DATA ROWS =================
       int rowIndex = 2;
+      int slNo = 1;
 
       for (int i = 0; i < dataRows.length; i++) {
         var row = dataRows[i];
+        final nameVal = (row['name'] ?? '').toString().trim();
+        if (nameVal.isEmpty || nameVal.toLowerCase() == 'null') {
+          continue;
+        }
         int currentCol = 0;
 
         // SL NO
         sheet
             .cell(CellIndex.indexByColumnRow(
                 columnIndex: currentCol++, rowIndex: rowIndex))
-            .value = i + 1;
+            .value = slNo++;
 
         // Route / Staff (single column)
         var nameCell = sheet.cell(CellIndex.indexByColumnRow(
             columnIndex: currentCol++, rowIndex: rowIndex));
-        nameCell.value = row['name'] ?? '';
+        nameCell.value = nameVal;
         if (row['isBold'] == true) {
           nameCell.cellStyle = boldStyle;
         }
