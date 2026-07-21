@@ -5041,6 +5041,305 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
   }
 
+  Future<void> fetchProductSalesReportForSmAllData({
+    required String regionId,
+    required String regionName,
+    required DateTime startDate,
+    required DateTime endDate,
+    String routeNumber = '',
+  }) async {
+    _productWiseSalesReportRegionId = regionId;
+    _productWiseSalesReportRegionName = regionName;
+
+    productReportIsLoadingForSm = true;
+    productReportPetBottlesForSm.clear();
+    productReportAccessoriesForSm.clear();
+    productReportCoupons.clear();
+    others.clear();
+    fiveGallonBottleCountForSm = 0;
+    focBottlesCountForSm = 0;
+    mFocBottlesCountForSm = 0;
+    totalPriceAmount = 0;
+    notifyListeners();
+
+    try {
+      final startTimestamp = Timestamp.fromDate(
+        DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0),
+      );
+      final endTimestamp = Timestamp.fromDate(
+        DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59),
+      );
+      final startString =
+          '${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00';
+      final endString =
+          '${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59';
+
+      Query<Map<String, dynamic>> baseQuery =
+          db.collection('BILLS').where('REGION_ID', isEqualTo: regionId);
+
+      String effectiveRoute = routeNumber.isNotEmpty
+          ? routeNumber
+          : selectedNewEnquiryRouteForProductWiseSalesReport;
+
+      if (effectiveRoute.isNotEmpty && effectiveRoute != "All") {
+        baseQuery = baseQuery.where('ROUTE_NUMBER', isEqualTo: effectiveRoute);
+      } else if (selectedNewEnquiryExecutiveIdForProductWiseSalesReport
+          .isNotEmpty) {
+        baseQuery = baseQuery.where('ADDED_BY_ID',
+            isEqualTo: selectedNewEnquiryExecutiveIdForProductWiseSalesReport);
+      }
+
+      final results = await Future.wait([
+        db.collection('PRODUCTS').where('PRODUCT_CATEGORY_NAME',
+            whereIn: ['Pet Bottles', 'Accessories', 'Others']).get(),
+
+        db
+            .collection('PRODUCTS')
+            .where('PRODUCT_CATEGORY_NAME', isEqualTo: 'Five Gallon Bottle')
+            .get(),
+
+        db.collection('COUPONS').where('REGION_ID', isEqualTo: regionId).get(),
+
+        baseQuery
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startTimestamp)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endTimestamp)
+            .orderBy('ADDED_BY_DATE', descending: true)
+            .get(),
+
+        baseQuery
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startString)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endString)
+            .orderBy('ADDED_BY_DATE', descending: true)
+            .get(),
+      ]);
+
+      final productSnapshot = results[0] as QuerySnapshot<Map<String, dynamic>>;
+      final fiveGallonSnapshot =
+          results[1] as QuerySnapshot<Map<String, dynamic>>;
+      final couponSnapshot = results[2] as QuerySnapshot<Map<String, dynamic>>;
+      final timestampBills = results[3] as QuerySnapshot<Map<String, dynamic>>;
+      final stringBills = results[4] as QuerySnapshot<Map<String, dynamic>>;
+
+      final seen = <String>{};
+      final mergedBills = <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+
+      for (final doc in [...timestampBills.docs, ...stringBills.docs]) {
+        if (seen.add(doc.id)) mergedBills.add(doc);
+      }
+
+      mergedBills.sort((a, b) {
+        DateTime toDate(dynamic f) {
+          if (f is Timestamp) return f.toDate();
+          if (f is String && f.trim().isNotEmpty) {
+            try {
+              return DateFormat('yyyy-MM-dd HH:mm:ss').parse(f);
+            } catch (_) {}
+          }
+          return DateTime(2000);
+        }
+
+        return toDate(b.data()['ADDED_BY_DATE'])
+            .compareTo(toDate(a.data()['ADDED_BY_DATE']));
+      });
+
+      final petBottlesMap = <String, ProductDetail>{};
+      final accessoriesMap = <String, ProductDetail>{};
+      final othersMap = <String, ProductDetail>{};
+
+      for (final doc in productSnapshot.docs) {
+        final data = doc.data();
+        final category = data['PRODUCT_CATEGORY_NAME'] as String? ?? '';
+        final id = data['PRODUCT_ID'] as String? ?? '';
+        final name = data['PRODUCT_NAME'] as String? ?? '';
+        final image = data['PRODUCT_IMAGE'] as String? ?? '';
+
+        final detail = ProductDetail(
+          productId: id,
+          productName: name,
+          imageUrl: image,
+          count: 0,
+          productTotal: 0,
+        );
+
+        switch (category) {
+          case 'Pet Bottles':
+            petBottlesMap[id] = detail;
+            break;
+          case 'Accessories':
+            accessoriesMap[id] = detail;
+            break;
+          case 'Others':
+            othersMap[id] = detail;
+            break;
+        }
+      }
+
+      if (fiveGallonSnapshot.docs.isNotEmpty) {
+        final priceMap = fiveGallonSnapshot.docs.first.data()['PRODUCT_PRICE']
+            as Map<String, dynamic>?;
+        final regionData = priceMap?[regionName] as Map<String, dynamic>?;
+        fiveGallonPriceForSm = (regionData?['PRICE'] ?? 0.0).toDouble();
+      }
+
+      final couponDataMap = <String, CouponDetailsModelNew>{};
+
+      for (final doc in couponSnapshot.docs) {
+        final data = doc.data();
+        final id = data['COUPON_ID']?.toString() ?? '';
+        if (id.isEmpty) continue;
+        couponDataMap[id] = CouponDetailsModelNew(
+          productId: id,
+          productName: data['NAME']?.toString() ?? '',
+          imageUrl: data['COUPON_IMAGE']?.toString() ?? '',
+          count: 0,
+          productTotal: 0,
+        );
+      }
+
+      int tempFiveGallon = 0;
+      int tempFoc = 0;
+      int tempMFoc = 0;
+      double tempTotal = 0.0;
+
+      for (final bill in mergedBills) {
+        final data = bill.data();
+
+        final focCount = _safeIntConversion(data['FOC_BOTTLES']);
+        final mFocCount = _safeIntConversion(data['M_FOC_BOTTLES']);
+        final bottleCount =
+            _safeIntConversion(data['FILLED_FIVE_GALLON_BOTTLE']);
+
+        tempFoc += focCount;
+        tempMFoc += mFocCount;
+        tempFiveGallon += bottleCount + focCount + mFocCount;
+        tempTotal += _safeDouble(data['FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL']) +
+            _safeDouble(data['COUPON_LEAF_ALL_SOLD_TOTAL']);
+
+        final productData = data['PRODUCTS'];
+        if (productData is Map<String, dynamic>) {
+          for (final entry in productData.entries) {
+            final info = entry.value;
+            if (info is! Map<String, dynamic>) continue;
+            if (info['AGREEMENT_TYPE']?.toString() == 'LOST') continue;
+
+            final quantity = _safeIntConversion(info['QUANTITY']);
+            final focQuantity = _safeIntConversion(info['FOC_QUANTITY']);
+            final totalQty = quantity + focQuantity;
+            if (totalQty <= 0) continue;
+
+            final category = info['CATEGORY']?.toString() ?? '';
+            final productId = info['PRODUCT_ID']?.toString() ?? '';
+            final plan = info['PLAN']?.toString() ?? '';
+
+            double amount = 0.0;
+            if (info['PRODUCT_VAT_AMOUNT_TOTAL'] != null) {
+              amount = _safeDouble(info['PRODUCT_VAT_AMOUNT_TOTAL']);
+              if (category == 'Accessories' && plan == 'Facility') amount = 0;
+            } else {
+              amount = _safeDouble(info['PRICE']) * quantity;
+            }
+
+            if (category == 'Pet Bottles' &&
+                petBottlesMap.containsKey(productId)) {
+              final e = petBottlesMap[productId]!;
+              petBottlesMap[productId] = e.copyWith(
+                count: e.count + totalQty,
+                productTotal: e.productTotal + amount,
+              );
+            } else if (category == 'Accessories' &&
+                accessoriesMap.containsKey(productId)) {
+              int finalQty = totalQty;
+
+              const coolerProductId = '1747819277742';
+              if (productId == coolerProductId) {
+                final couponDataFromBill = data['COUPON_DATA'];
+                if (couponDataFromBill is Map<String, dynamic>) {
+                  for (final coupon in couponDataFromBill.values) {
+                    if (coupon is! Map<String, dynamic>) continue;
+                    final couponName = coupon['NAME']?.toString() ?? '';
+                    final couponId = coupon['COUPON_ID']?.toString() ?? '';
+                    if (SalesManProvider.coolerCouponIds.contains(couponId) ||
+                        couponName.toLowerCase().contains('cooler')) {
+                      finalQty += _safeIntConversion(coupon['QUANTITY']);
+                    }
+                  }
+                }
+              }
+
+              final e = accessoriesMap[productId]!;
+              accessoriesMap[productId] = e.copyWith(
+                count: e.count + finalQty,
+                productTotal: e.productTotal + amount,
+              );
+            } else if (category == 'Others' &&
+                othersMap.containsKey(productId)) {
+              final e = othersMap[productId]!;
+              othersMap[productId] = e.copyWith(
+                count: e.count + totalQty,
+                productTotal: e.productTotal + amount,
+              );
+            }
+          }
+        }
+
+        final couponData = data['COUPON_DATA'];
+        if (couponData is Map<String, dynamic>) {
+          for (final entry in couponData.entries) {
+            final info = entry.value;
+            if (info is! Map<String, dynamic>) continue;
+
+            final quantity = _safeIntConversion(info['QUANTITY']);
+            if (quantity <= 0) continue;
+
+            final couponId = info['COUPON_ID']?.toString() ?? '';
+            final vatTotal = _safeDouble(info['COUPON_VAT_AMOUNT_TOTAL']);
+
+            if (couponDataMap.containsKey(couponId)) {
+              final e = couponDataMap[couponId]!;
+              couponDataMap[couponId] = e.copyWith(
+                count: e.count + quantity,
+                productTotal: e.productTotal + vatTotal,
+              );
+            } else {
+              couponDataMap[couponId] = CouponDetailsModelNew(
+                productId: couponId,
+                productName: info['NAME']?.toString() ?? '',
+                imageUrl: info['IMAGE_URL']?.toString() ?? '',
+                count: quantity,
+                productTotal: vatTotal,
+              );
+            }
+          }
+        }
+      }
+
+      focBottlesCountForSm = tempFoc;
+      mFocBottlesCountForSm = tempMFoc;
+      fiveGallonBottleCountForSm = tempFiveGallon;
+      totalPriceAmount = tempTotal;
+
+      productReportPetBottlesForSm
+        ..clear()
+        ..addAll(petBottlesMap.values);
+      productReportAccessoriesForSm
+        ..clear()
+        ..addAll(accessoriesMap.values);
+      others
+        ..clear()
+        ..addAll(othersMap.values);
+      productReportCoupons
+        ..clear()
+        ..addAll(couponDataMap.values);
+
+      productReportIsLoadingForSm = false;
+      notifyListeners();
+    } catch (e, stack) {
+      debugPrint('fetchProductSalesReportForSmAllData error: $e\n$stack');
+      productReportIsLoadingForSm = false;
+      notifyListeners();
+    }
+  }
+
   /// for gm regionfiltter...........
   List<Map<String, String>> regions = [];
   String selectedRegion = "All";
@@ -11769,7 +12068,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         ? DateTime(salesReportToDateTime!.year, salesReportToDateTime!.month,
             salesReportToDateTime!.day, 23, 59, 59, 999)
         : startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-    fetchProductSalesReportForSm(
+    fetchProductSalesReportForSmAllData(
       regionId: _productWiseSalesReportRegionId,
       regionName: _productWiseSalesReportRegionName,
       startDate: startDate,

@@ -539,14 +539,14 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                                 onTap: () {
                                                   print("regionname."+regionName!);
                                                   smMainPro.selectRouteNumber("All");
-                                                  smMainPro.fetchSalesManagerRoutes(regionId??'',);
+                                                  smMainPro.getSalesManagerRoutesAndExecutives(regionId ?? '',);
                                                   provider.showProductWiseSalesReportScreen( regionId??'',regionName??'',"",'','');
                                                   DateTime day = DateTime.now();
                                                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                                                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                                   smMainPro.setSalesReportFromDate(day);
                                                   smMainPro.setSalesReportToDate(day);
-                                                  smMainPro.fetchProductSalesReportForSm(regionId: regionId??'', startDate: firstDate, endDate: endDate,regionName: regionName??'');
+                                                  smMainPro.fetchProductSalesReportForSmAllData(regionId: regionId??'', startDate: firstDate, endDate: endDate,regionName: regionName??'');
 
                                                 },
                                                 child: Container(
