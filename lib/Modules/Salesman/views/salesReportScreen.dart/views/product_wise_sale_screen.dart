@@ -277,7 +277,29 @@ class OrderStatusCard1 extends StatelessWidget {
             ),
             child: Center(
               child:text=="5 Gallon Bottle"?Image.asset(productImage):
-              kIsWeb?Image.network("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$productImage", width: 100, height: 100):Image.network(productImage),
+              kIsWeb?Image.network("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$productImage", width: 100, height: 100,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    color: Colors.grey[200],
+                    child: const Icon(
+                      Icons.broken_image_outlined,
+                      color: Colors.grey,
+                      size: 32,
+                    ),
+                  );
+                },
+              ):Image.network(productImage,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    color: Colors.grey[200],
+                    child: const Icon(
+                      Icons.broken_image_outlined,
+                      color: Colors.grey,
+                      size: 32,
+                    ),
+                  );
+                },
+              ),
             ),
           ),
           const SizedBox(

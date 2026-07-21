@@ -316,7 +316,7 @@ class _AgentOverviewStaticSectionCRM_GMState
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Image.asset("assets/icons/excelIcon.png"),
+                    Image.asset("assets/web/icons/excelIcon.png"),
                     sizedBoxWT5,
                     Text_Widget(
                       text: 'Download',
@@ -685,7 +685,7 @@ TableRow _buildTableRow(
               decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   image: DecorationImage(
-                    image: AssetImage('assets/images/image 36.png'),
+                    image: AssetImage('assets/web/images/image 36.png'),
                   )),
             )
           : cell == "Active"
@@ -859,7 +859,7 @@ TableRow _buildTableRow(
                                                               .center,
                                                       children: [
                                                         Image.asset(
-                                                          'assets/icons/change_circle.png',
+                                                          'assets/web/icons/change_circle.png',
                                                           scale: 1,
                                                           color: whiteFFFF,
                                                         ),

@@ -10,7 +10,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/das
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-const String branchManagerVersion = "4";
+const String branchManagerVersion = "5";
 
 class SidebarForBM extends StatefulWidget {
   @override
@@ -183,7 +183,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
               child: Row(
                 children: [
                   Image.asset(
-                    'assets/BranchManager/SalesIcon.png',
+                    'assets/web/BranchManager/SalesIcon.png',
                     scale: 4,
                     color: sidebarProvider.isSalesToggleExpanded
                         ? whiteFFFF
@@ -275,7 +275,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
           //     child: Row(
           //       children: [
           //         Image.asset(
-          //           'assets/BranchManager/CRMIcon.png',
+          //           'assets/web/BranchManager/CRMIcon.png',
           //           scale: 4,
           //           color: sidebarProvider.isCRMToggleExpanded
           //               ? whiteFFFF
@@ -413,7 +413,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
               child: Row(
                 children: [
                   Image.asset(
-                    'assets/BranchManager/AccountsIcon.png',
+                    'assets/web/BranchManager/AccountsIcon.png',
                     scale: 4,
                     color: sidebarProvider.isAccountsToggleExpanded
                         ? whiteFFFF
@@ -498,7 +498,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
               child: Row(
                 children: [
                   Image.asset(
-                    'assets/BranchManager/StoreIcon.png',
+                    'assets/web/BranchManager/StoreIcon.png',
                     scale: 4,
                     color: sidebarProvider.isStoreToggleExpanded
                         ? whiteFFFF

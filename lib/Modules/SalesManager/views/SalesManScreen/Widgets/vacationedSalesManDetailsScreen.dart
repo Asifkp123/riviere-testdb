@@ -144,6 +144,7 @@ class _VacationedSalesManDetailsScreenState extends State<VacationedSalesManDeta
                                 image: widget.staffImage != null && widget.staffImage.isNotEmpty
                                     ? DecorationImage(
                                   image: NetworkImage(widget.staffImage),
+                                  onError: (exception, stackTrace) {},
                                   fit: BoxFit.cover,
                                 )
                                     : null,

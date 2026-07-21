@@ -583,8 +583,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                     alignment: Alignment.center,
                                     child: Text_Widget(
                                       // text: (salesmanPro.showDSRSaleCount+salesmanPro.extraFiveGallonFacilityQty+salesmanPro.extraFiveGallonDepositQty).toString(),
-                                      text:
-                                          "${salesmanPro.dsrSaleCount + salesmanPro.soldFocBottles + salesmanPro.soldMFocBottles}",
+                                      text: "${salesmanPro.dsrSaleCount + salesmanPro.soldFocBottles + salesmanPro.soldMFocBottles}",
+                                      // text: "${salesmanPro.dsrSaleCount + salesmanPro.soldFocBottles + salesmanPro.soldMFocBottles + salesmanPro.extraFiveGallonFacilityQty + salesmanPro.extraFiveGallonDepositQty}",
                                       fontSize: font22,
                                       fontweight: wt500,
                                     ),
@@ -6903,6 +6903,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     } catch (e) {
       print("DEBUG: Sale failed in handleSale: $e");
       salesmanPro.setSaleInProgress(false);
+      if (!context.mounted) return;
       return;
     }
 

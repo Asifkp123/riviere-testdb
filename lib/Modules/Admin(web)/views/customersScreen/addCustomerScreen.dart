@@ -2970,7 +2970,18 @@ Widget _buildCategory(
                           child: Image.network(
                               "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${item.productImage}",
                               width: 30,
-                              height: 30)),
+                              height: 30,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                color: Colors.grey[200],
+                                child: const Icon(
+                                  Icons.broken_image_outlined,
+                                  color: Colors.grey,
+                                  size: 32,
+                                ),
+                              );
+                            },
+                          )),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text_Widget(
@@ -3075,7 +3086,18 @@ Widget _buildCategoryForCoupon(
                           child: Image.network(
                               "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${item.couponImage}",
                               width: 30,
-                              height: 30)),
+                              height: 30,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                color: Colors.grey[200],
+                                child: const Icon(
+                                  Icons.broken_image_outlined,
+                                  color: Colors.grey,
+                                  size: 32,
+                                ),
+                              );
+                            },
+                          )),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text_Widget(

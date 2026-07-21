@@ -69,7 +69,7 @@ class InventoryReportTabGen extends StatelessWidget {
             //   child: Row(
             //     mainAxisAlignment: MainAxisAlignment.start,
             //     children: [
-            //       Image.asset("assets/icons/navigate.png",),
+            //       Image.asset("assets/web/icons/navigate.png",),
             //       Text_Widget(text: "Service Agreements", fontSize: 21,fontweight: FontWeight.w500,)
             //     ],
             //   ),
@@ -108,7 +108,7 @@ class InventoryReportTabGen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               Image.asset(
-                                "assets/icons/contract.png",
+                                "assets/web/icons/contract.png",
                                 height: 20,
                                 width: 20,
                                 color: isSelected ? Colors.white : Colors.black,

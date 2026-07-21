@@ -18,19 +18,19 @@ class CustomerdetailsSalesGeneral extends StatelessWidget {
 
   final List<Map<String, dynamic>> data = [
     {
-      "image": 'assets/storeManager/phnorders.png',
+      "image": 'assets/web/storeManager/phnorders.png',
       "text": 'Phone Order',
     },
     {
-      "image": 'assets/storeManager/shiftloc.png',
+      "image": 'assets/web/storeManager/shiftloc.png',
       "text": 'Shift Location',
     },
     {
-      "image": 'assets/storeManager/markvac.png',
+      "image": 'assets/web/storeManager/markvac.png',
       "text": 'Mark Vacation',
     },
     {
-      "image": 'assets/storeManager/deact.png',
+      "image": 'assets/web/storeManager/deact.png',
       "text": 'Deactive Customer',
     },
   ];

@@ -32,7 +32,7 @@ Widget RegionSelectionDriver_GM(String text, int index) {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Image.asset(
-                'assets/icons/locationNew.png',
+                'assets/web/icons/locationNew.png',
                 scale: 1.6,
                 color: isSelected ? Colors.white : Colors.grey,
               ),

@@ -482,6 +482,7 @@ class CurrentStatusScreen extends StatelessWidget {
                                   : InkWell(
                                 onTap: () async {
                                   await salesmanPro.getSalesmanPendingCoupons(userId);
+                                  if (!context13.mounted) return;
                                   callNext(
                                     SalesmanCouponListingPage(salesmanId: userId),
                                     context,

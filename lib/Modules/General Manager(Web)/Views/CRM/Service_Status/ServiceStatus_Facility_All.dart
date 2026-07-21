@@ -61,7 +61,7 @@ class Facility_AllGM extends StatelessWidget {
         case 'Postponed':
           return "assets/images/postponedTime.png";
         case 'Serviced':
-          return "assets/icons/power-service-green.png";
+          return "assets/web/icons/power-service-green.png";
         case 'Returned':
           return "assets/images/truck-return.png";
         case 'Completed':
@@ -409,7 +409,7 @@ class Facility_AllGM extends StatelessWidget {
                                             Row(
                                               children: [
                                                 Image.asset(
-                                                    "assets/icons/1Person.png",
+                                                    "assets/web/icons/1Person.png",
                                                     color: black5454,scale: 4
                                                 ),
                                                 sizedBoxWT5,

@@ -14,6 +14,9 @@ class BranchWiseExcecutiveModel {
   String jobRole;
 
 
+  String vacationFrom;
+  String vacationTo;
+
   List<String> routeList = [];
   String userId = '';
 
@@ -30,6 +33,8 @@ class BranchWiseExcecutiveModel {
       this.regionName,
       this.jobRole, {
         String? base64Image,
+        this.vacationFrom = '',
+        this.vacationTo = '',
       }) {
     if (base64Image != null && base64Image.isNotEmpty) {
       try {

@@ -366,7 +366,7 @@ class ConsumptionHistoryScreen extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Image.asset("assets/images/excel icon.png",scale:4.5,),
+                            Image.asset("assets/web/images/excel icon.png",scale:4.5,),
                             sizedBoxWT5,
                             Text_Widget(
                               text: "Download",

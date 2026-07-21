@@ -73,7 +73,7 @@ class ServiceReportScreenBM extends StatelessWidget {
                                     .toggleReportSidebarVisibility();
                               },
                               child: Image.asset(
-                                'assets/arrow-right-double.png',
+                                'assets/web/arrow-right-double.png',
                                 scale: 4,
                               )),
                         ),

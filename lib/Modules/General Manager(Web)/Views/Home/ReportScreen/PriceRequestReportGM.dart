@@ -118,7 +118,7 @@
 //                 child: InkWell(
 //                   onTap: sidebarProvider.toggleReportSidebarVisibility,
 //                   child: Image.asset(
-//                     'assets/arrow-right-double.png',
+//                     'assets/web/arrow-right-double.png',
 //                     scale: 4,
 //                   ),
 //                 ),
@@ -822,7 +822,7 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
               child: Center(
                 child: InkWell(
                   onTap: sidebarProvider.toggleReportSidebarVisibility,
-                  child: Image.asset('assets/arrow-right-double.png', scale: 4),
+                  child: Image.asset('assets/web/arrow-right-double.png', scale: 4),
                 ),
               ),
             ),
@@ -846,7 +846,6 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
             selected: provider.gmPriceRequestType,
             onChanged: (val) {
               provider.setGMPriceRequestType(val);
-              provider.fetchGMPriceRequestReport();
             },
           ),
           const SizedBox(width: 12),
@@ -1130,7 +1129,6 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
             onTap: () {
               provider.clearGMPriceRequestFilters();
               provider.fetchGMRoutes();
-              provider.fetchGMPriceRequestReport();
             },
             child: Container(
               height: 46,
@@ -1218,7 +1216,6 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
             child: InkWell(
               onTap: () {
                 provider.setGMPriceRequestStatus(tab);
-                provider.fetchGMPriceRequestReport();
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
@@ -1399,7 +1396,7 @@ class _WaterPriceTable extends StatelessWidget {
                 DataCell(_DataText(m.customerPhone)),
                 DataCell(_DataText(m.requestedPrice.toStringAsFixed(2))),
                 DataCell(_StatusBadge(status: m.approvalStatus)),
-                DataCell(_DataText(m.remark ?? '—')),
+                DataCell(_DataText(m.remark.isEmpty ? '—' : m.remark)),
               ],
             );
           }),
@@ -1461,7 +1458,7 @@ class _PetBottleTable extends StatelessWidget {
                 DataCell(_DataText(m.productName)),
                 DataCell(_DataText(m.requestedPrice.toStringAsFixed(2))),
                 DataCell(_StatusBadge(status: m.approvalStatus)),
-                DataCell(_DataText(m.remark ?? '—')),
+                DataCell(_DataText(m.remark.isEmpty ? '—' : m.remark)),
               ],
             );
           }),

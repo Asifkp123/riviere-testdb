@@ -1273,15 +1273,15 @@ class GeneralProvider extends ChangeNotifier {
 
   // Setters
   void setGMPriceRequestType(String type) {
+    if (_gmPriceRequestType == type) return;
     _gmPriceRequestType = type;
     fetchGMPriceRequestReport();
-    notifyListeners();
   }
 
   void setGMPriceRequestStatus(String status) {
+    if (_gmPriceRequestStatus == status) return;
     _gmPriceRequestStatus = status;
     fetchGMPriceRequestReport();
-    notifyListeners();
   }
 
   void setGMPriceReqSearchText(String text) {
@@ -1379,15 +1379,15 @@ class GeneralProvider extends ChangeNotifier {
 
   // Setters
   void setGMFocRequestType(String type) {
+    if (_gmFocRequestType == type) return;
     _gmFocRequestType = type;
     fetchGMFOCReport();
-    notifyListeners();
   }
 
   void setGMFocRequestStatus(String status) {
+    if (_gmFocRequestStatus == status) return;
     _gmFocRequestStatus = status;
     fetchGMFOCReport();
-    notifyListeners();
   }
 
   void setGMFocReqRegion(String region) {
@@ -1544,16 +1544,20 @@ class GeneralProvider extends ChangeNotifier {
       query = query.startAfterDocument(_gmFocReqLastDoc!);
 
     final snapshot = await query.get();
+    if (!isLoadMore) gmFocRequestList.clear();
     if (snapshot.docs.isNotEmpty) _gmFocReqLastDoc = snapshot.docs.last;
     if (snapshot.docs.length < _pageSize) _hasMoreGMFOCReport = false;
 
     for (var doc in snapshot.docs) {
-      gmFocRequestList.add(FOCCombinedModel.fromData(
+      final model = FOCCombinedModel.fromData(
         id: doc.id,
         focData: doc.data() as Map<String, dynamic>,
         filterByApprovalStatus:
             _gmFocRequestStatus != 'ALL' ? _gmFocRequestStatus : null,
-      ));
+      );
+      if (!gmFocRequestList.any((e) => e.id == model.id)) {
+        gmFocRequestList.add(model);
+      }
     }
   }
 
@@ -1565,16 +1569,20 @@ class GeneralProvider extends ChangeNotifier {
       query = query.startAfterDocument(_gmFocReqLastDoc!);
 
     final snapshot = await query.get();
+    if (!isLoadMore) gmMarketingFOCList.clear();
     if (snapshot.docs.isNotEmpty) _gmFocReqLastDoc = snapshot.docs.last;
     if (snapshot.docs.length < _pageSize) _hasMoreGMFOCReport = false;
 
     for (var doc in snapshot.docs) {
-      gmMarketingFOCList.add(FOCCombinedModel.fromData(
+      final model = FOCCombinedModel.fromData(
         id: doc.id,
         focData: doc.data() as Map<String, dynamic>,
         filterByApprovalStatus:
             _gmFocRequestStatus != 'ALL' ? _gmFocRequestStatus : null,
-      ));
+      );
+      if (!gmMarketingFOCList.any((e) => e.id == model.id)) {
+        gmMarketingFOCList.add(model);
+      }
     }
   }
 
@@ -1586,15 +1594,19 @@ class GeneralProvider extends ChangeNotifier {
       query = query.startAfterDocument(_gmFocReqLastDoc!);
 
     final snapshot = await query.get();
+    if (!isLoadMore) gmPetBottleFOCList.clear();
     if (snapshot.docs.isNotEmpty) _gmFocReqLastDoc = snapshot.docs.last;
     if (snapshot.docs.length < _pageSize) _hasMoreGMFOCReport = false;
 
     for (var doc in snapshot.docs) {
-      gmPetBottleFOCList.add(FOCCombinedModel.fromData(
+      final model = FOCCombinedModel.fromData(
         id: doc.id,
         focData: doc.data() as Map<String, dynamic>,
         filterByApprovalStatus: null,
-      ));
+      );
+      if (!gmPetBottleFOCList.any((e) => e.id == model.id)) {
+        gmPetBottleFOCList.add(model);
+      }
     }
   }
 
@@ -1674,6 +1686,10 @@ class GeneralProvider extends ChangeNotifier {
 
       final snapshot = await query.get();
 
+      if (!isLoadMore) {
+        gmWaterPriceRequestList.clear();
+      }
+
       if (snapshot.docs.isEmpty) {
         if (!isLoadMore) debugPrint("No data found for: $_gmPriceReqRegion");
         _hasMoreGMPriceRequests = false;
@@ -1689,7 +1705,9 @@ class GeneralProvider extends ChangeNotifier {
               model.customerName
                   .toLowerCase()
                   .contains(_gmPriceRequestSearchText.toLowerCase())) {
-            gmWaterPriceRequestList.add(model);
+            if (!gmWaterPriceRequestList.any((e) => e.docId == model.docId)) {
+              gmWaterPriceRequestList.add(model);
+            }
           }
         }
       }
@@ -1705,10 +1723,10 @@ class GeneralProvider extends ChangeNotifier {
       Query query = _db.collection('PETBOTTLE_PRICE_DISCOUNT_APPROVALS');
 
       // Matching Keys with PETBOTTLE collection
-      if (_gmPriceReqRegion != 'All') {
+      if (_gmPriceReqRegion != 'All' && _gmPriceReqRegion.isNotEmpty) {
         query = query.where('REGION', isEqualTo: _gmPriceReqRegion.trim());
       }
-      if (_gmPriceReqRoute != 'All') {
+      if (_gmPriceReqRoute != 'All' && _gmPriceReqRoute.isNotEmpty) {
         query = query.where('ROUTE_NUMBER', isEqualTo: _gmPriceReqRoute.trim());
       }
 
@@ -1726,27 +1744,50 @@ class GeneralProvider extends ChangeNotifier {
       query = query.limit(_pageSize);
       final snapshot = await query.get();
 
+      if (!isLoadMore) {
+        gmPetBottleRequestList.clear();
+      }
+
       if (snapshot.docs.isNotEmpty) {
         _gmPriceReqLastDoc = snapshot.docs.last;
         if (snapshot.docs.length < _pageSize) _hasMoreGMPriceRequests = false;
 
+        final searchLower = _gmPriceRequestSearchText.trim().toLowerCase();
+
         for (var doc in snapshot.docs) {
           final data = doc.data() as Map<String, dynamic>;
-          final productsMap = Map<String, dynamic>.from(data['PRODUCTS'] ?? {});
+          final productsMap = Map<String, dynamic>.from(data['PRODUCTS'] ?? data['products'] ?? {});
 
-          for (var productKey in productsMap.keys) {
-            final model =
-                PetBottlePriceRequestModel.fromMap(doc.id, data, productKey);
+          if (productsMap.isNotEmpty) {
+            for (var productKey in productsMap.keys) {
+              final model =
+                  PetBottlePriceRequestModel.fromMap(doc.id, data, productKey);
 
-            // Check status filter for Pet Bottle products
-            if (_gmPriceRequestStatus != 'ALL' &&
-                model.approvalStatus != _gmPriceRequestStatus) continue;
+              // Check status filter for Pet Bottle products
+              if (_gmPriceRequestStatus != 'ALL' &&
+                  model.approvalStatus != _gmPriceRequestStatus) continue;
 
-            if (_gmPriceRequestSearchText.isEmpty ||
-                model.customerName
-                    .toLowerCase()
-                    .contains(_gmPriceRequestSearchText.toLowerCase())) {
-              gmPetBottleRequestList.add(model);
+              if (searchLower.isEmpty ||
+                  model.customerName.toLowerCase().contains(searchLower) ||
+                  model.customerId.toLowerCase().contains(searchLower) ||
+                  model.productName.toLowerCase().contains(searchLower)) {
+                if (!gmPetBottleRequestList.any((e) => e.docId == model.docId && e.productName == model.productName)) {
+                  gmPetBottleRequestList.add(model);
+                }
+              }
+            }
+          } else {
+            final model = PetBottlePriceRequestModel.fromMap(doc.id, data, '');
+            if (_gmPriceRequestStatus == 'ALL' ||
+                model.approvalStatus == _gmPriceRequestStatus) {
+              if (searchLower.isEmpty ||
+                  model.customerName.toLowerCase().contains(searchLower) ||
+                  model.customerId.toLowerCase().contains(searchLower) ||
+                  model.productName.toLowerCase().contains(searchLower)) {
+                if (!gmPetBottleRequestList.any((e) => e.docId == model.docId)) {
+                  gmPetBottleRequestList.add(model);
+                }
+              }
             }
           }
         }

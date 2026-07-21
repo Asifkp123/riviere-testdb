@@ -73,7 +73,7 @@ class HeadCashiersPage extends StatelessWidget {
                       Row(
                         children: [
                           Image.asset(
-                            "assets/images/ariffkhanimage.png",
+                            "assets/web/images/ariffkhanimage.png",
                             scale: 2,
                           ),
                           sizedBoxWT8,

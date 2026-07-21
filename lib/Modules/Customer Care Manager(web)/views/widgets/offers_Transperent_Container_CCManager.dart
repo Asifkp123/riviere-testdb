@@ -15,12 +15,12 @@ class Offers_TransparentContainerCCManager extends StatelessWidget {
   Widget build(BuildContext context) {
     // list of images
     List<String> imgList = [
-      'assets/offers_10Gallon.png',
-      'assets/offers_8Gallon.png',
-      'assets/offers_8Gallon.png',
-      'assets/offers_5Gallon.png',
-      'assets/offers_1Gallon.png',
-      'assets/offers_1Gallon.png',
+      'assets/web/offers_10Gallon.png',
+      'assets/web/offers_8Gallon.png',
+      'assets/web/offers_8Gallon.png',
+      'assets/web/offers_5Gallon.png',
+      'assets/web/offers_1Gallon.png',
+      'assets/web/offers_1Gallon.png',
     ];
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -38,7 +38,7 @@ class Offers_TransparentContainerCCManager extends StatelessWidget {
               Row(
                 children: [
                   Image.asset(
-                    "assets/icons/offer.png",
+                    "assets/web/icons/offer.png",
                     color: whiteFFFF,
                   ),
                   sizedBoxWT5,
@@ -213,7 +213,7 @@ class Offers_TransparentContainerCCManager extends StatelessWidget {
               Expanded(
                 child: Container(
                   child: Image.asset(
-                    'assets/offers_10Gallon.png',
+                    'assets/web/offers_10Gallon.png',
                     scale: 4,
                   ),
                 ),
@@ -221,7 +221,7 @@ class Offers_TransparentContainerCCManager extends StatelessWidget {
               Expanded(
                 child: Container(
                   child: Image.asset(
-                    'assets/offers_8Gallon.png',
+                    'assets/web/offers_8Gallon.png',
                     scale: 4,
                   ),
                 ),
@@ -229,7 +229,7 @@ class Offers_TransparentContainerCCManager extends StatelessWidget {
               Expanded(
                 child: Container(
                   child: Image.asset(
-                    'assets/offers_8Gallon.png',
+                    'assets/web/offers_8Gallon.png',
                     scale: 4,
                   ),
                 ),
@@ -241,7 +241,7 @@ class Offers_TransparentContainerCCManager extends StatelessWidget {
               Expanded(
                 child: Container(
                   child: Image.asset(
-                    'assets/offers_5Gallon.png',
+                    'assets/web/offers_5Gallon.png',
                     scale: 4,
                   ),
                 ),
@@ -249,7 +249,7 @@ class Offers_TransparentContainerCCManager extends StatelessWidget {
               Expanded(
                 child: Container(
                   child: Image.asset(
-                    'assets/offers_1Gallon.png',
+                    'assets/web/offers_1Gallon.png',
                     scale: 4,
                   ),
                 ),
@@ -257,7 +257,7 @@ class Offers_TransparentContainerCCManager extends StatelessWidget {
               Expanded(
                 child: Container(
                   child: Image.asset(
-                    'assets/offers_1Gallon.png',
+                    'assets/web/offers_1Gallon.png',
                     scale: 4,
                   ),
                 ),

@@ -131,7 +131,7 @@ class AddRegionScreen extends StatelessWidget {
                                   Expanded(
                                     child: Row(
                                       children: [
-                                        Image.asset('assets/adminImages/region.png', scale: 4),
+                                        Image.asset('assets/web/adminImages/region.png', scale: 4),
                                         sizedBoxWT10,
                                         Text_Widget(
                                           text: 'Region',

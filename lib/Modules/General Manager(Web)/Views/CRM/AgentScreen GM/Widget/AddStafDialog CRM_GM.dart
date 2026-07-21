@@ -34,7 +34,7 @@ class AddStaffDialogForCrm_GM extends StatelessWidget {
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(28),
                 ),
-                //  child: Image.asset("assets/images/image 36.png"),
+                //  child: Image.asset("assets/web/images/image 36.png"),
                 child: Icon(
                   Icons.person,
                   color: whiteF4F4,

@@ -121,7 +121,7 @@ class TotalSalesAmountDetailScreenForGM extends StatelessWidget {
                           decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(10)),
                           child: Image.asset(
-                            "assets/images/ariffkhanimage.png",
+                            "assets/web/images/ariffkhanimage.png",
                             scale: 16,
                           ),
                         ),

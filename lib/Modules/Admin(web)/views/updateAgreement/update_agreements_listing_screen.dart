@@ -154,7 +154,7 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
                           Row(
                             children: [
                               Image.asset(
-                                'assets/icons/personWithCircle.png',
+                                'assets/web/icons/personWithCircle.png',
                                 width: 25,
                               ),
                               const SizedBox(width: 10),
@@ -192,7 +192,7 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
                               Row(
                                 children: [
                                   Image.asset(
-                                    'assets/icons/mage_building-b.png',
+                                    'assets/web/icons/mage_building-b.png',
                                     width: 25,
                                   ),
                                   const SizedBox(width: 3),
@@ -290,7 +290,7 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
                                           crossAxisAlignment: CrossAxisAlignment.end,
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            Image.asset('assets/icons/editbutton.png',
+                                            Image.asset('assets/web/icons/editbutton.png',
                                                 width: 16, height: 16, color: clFFFFFF),
                                             // Icon(Icons.edit, size: 14, color: textColor),
                                             const SizedBox(width: 4),
@@ -358,7 +358,7 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
                                           crossAxisAlignment: CrossAxisAlignment.end,
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            Image.asset('assets/icons/editbutton.png',
+                                            Image.asset('assets/web/icons/editbutton.png',
                                                 width: 16, height: 16, color: clFFFFFF),
                                             // Icon(Icons.edit, size: 14, color: textColor),
                                             const SizedBox(width: 4),
@@ -798,17 +798,17 @@ Widget buildCustomerFiltersRow(BuildContext context) {
 
 Widget buildTableHeader() {
   final headers = [
-    {'icon': 'assets/icons/personWithCircle.png', 'text': 'Customer'},
+    {'icon': 'assets/web/icons/personWithCircle.png', 'text': 'Customer'},
     {'icon': 'assets/icons/buildingblackicon.png', 'text': 'Building Name'},
     {'icon': 'assets/icons/call.png', 'text': 'Phone'},
-    {'icon': 'assets/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
+    {'icon': 'assets/web/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
     {'icon': 'assets/icons/floor.png', 'text': 'Floor'},
     {'icon': 'assets/images/bed.png', 'text': 'Room'},
     {'icon': 'assets/images/location.png', 'text': 'Region'},
     {'icon': 'assets/icons/routeIcon.png', 'text': 'Route'},
-    {'icon': 'assets/icons/mage_building-b.png', 'text': 'Building No'},
-    {'icon': 'assets/icons/customer id.png', 'text': 'Customer ID'},
-    {'icon': 'assets/icons/price.png', 'text': 'Price'},
+    {'icon': 'assets/web/icons/mage_building-b.png', 'text': 'Building No'},
+    {'icon': 'assets/web/icons/customer id.png', 'text': 'Customer ID'},
+    {'icon': 'assets/web/icons/price.png', 'text': 'Price'},
   ];
 
   return Container(
@@ -863,61 +863,61 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
           isLoading: provider.isLoadingCustomers,
           callType: '',
           onPageSelected: (pageIndex, callType) {
-            // provider.fetchCustomersDetailsAtPage(
-            //   pageIndex,
-            //   routeNumber: provider.selectedRouteNoForReport != "Route" && provider.selectedRouteNoForReport.isNotEmpty
-            //       ? provider.selectedRouteNoForReport
-            //       : null,
-            //   regionQuery: provider.selectedCity != "All" && provider.selectedCity.isNotEmpty
-            //       ? provider.selectedCity
-            //       : null,
-            //   customerTypeQuery: provider.selectedCustomerTypeForReport != "Customer Type" && provider.selectedCustomerTypeForReport.isNotEmpty
-            //       ? provider.selectedCustomerTypeForReport
-            //       : null,
-            //   queryText: provider.searchCustomerController.text,
-            //   customerLocation: provider.selectedCustomerLocation,
-            //   customerBuildingName: provider.selectedBuilding,
-            //   customerBuildingNumber: provider.selectedBuildingNumber,
-            //     serviceDay: provider.selectedServiceDayForReport
-            // );
+            provider.fetchCustomersDetailsAtPage(
+              pageIndex,
+              routeNumber: provider.selectedRouteNoForReport != "Route" && provider.selectedRouteNoForReport.isNotEmpty
+                  ? provider.selectedRouteNoForReport
+                  : null,
+              regionQuery: provider.selectedCity != "All" && provider.selectedCity.isNotEmpty
+                  ? provider.selectedCity
+                  : null,
+              customerTypeQuery: provider.selectedCustomerTypeForReport != "Customer Type" && provider.selectedCustomerTypeForReport.isNotEmpty
+                  ? provider.selectedCustomerTypeForReport
+                  : null,
+              queryText: provider.searchCustomerController.text,
+              customerLocation: provider.selectedCustomerLocation,
+              customerBuildingName: provider.selectedBuilding,
+              customerBuildingNumber: provider.selectedBuildingNumber,
+                serviceDay: provider.selectedServiceDayForReport
+            );
           },
           onPreviousPage: () {
-            // provider.fetchCustomersDetailsAtPage(
-            //   provider.customersCurrentPageIndex - 1,
-            //   routeNumber: provider.selectedRouteNoForReport != "Route" && provider.selectedRouteNoForReport.isNotEmpty
-            //       ? provider.selectedRouteNoForReport
-            //       : null,
-            //   regionQuery: provider.selectedCity != "All" && provider.selectedCity.isNotEmpty
-            //       ? provider.selectedCity
-            //       : null,
-            //   customerTypeQuery: provider.selectedCustomerTypeForReport != "Customer Type" && provider.selectedCustomerTypeForReport.isNotEmpty
-            //       ? provider.selectedCustomerTypeForReport
-            //       : null,
-            //   queryText: provider.searchCustomerController.text,
-            //   customerLocation: provider.selectedCustomerLocation,
-            //   customerBuildingName: provider.selectedBuilding,
-            //   customerBuildingNumber: provider.selectedBuildingNumber,
-            //     serviceDay: provider.selectedServiceDayForReport
-            // );
+            provider.fetchCustomersDetailsAtPage(
+              provider.customersCurrentPageIndex - 1,
+              routeNumber: provider.selectedRouteNoForReport != "Route" && provider.selectedRouteNoForReport.isNotEmpty
+                  ? provider.selectedRouteNoForReport
+                  : null,
+              regionQuery: provider.selectedCity != "All" && provider.selectedCity.isNotEmpty
+                  ? provider.selectedCity
+                  : null,
+              customerTypeQuery: provider.selectedCustomerTypeForReport != "Customer Type" && provider.selectedCustomerTypeForReport.isNotEmpty
+                  ? provider.selectedCustomerTypeForReport
+                  : null,
+              queryText: provider.searchCustomerController.text,
+              customerLocation: provider.selectedCustomerLocation,
+              customerBuildingName: provider.selectedBuilding,
+              customerBuildingNumber: provider.selectedBuildingNumber,
+                serviceDay: provider.selectedServiceDayForReport
+            );
           },
           onNextPage: (callType) {
-            // provider.fetchCustomersDetailsAtPage(
-            //   provider.customersCurrentPageIndex + 1,
-            //   routeNumber: provider.selectedRouteNoForReport != "Route" && provider.selectedRouteNoForReport.isNotEmpty
-            //       ? provider.selectedRouteNoForReport
-            //       : null,
-            //   regionQuery: provider.selectedCity != "All" && provider.selectedCity.isNotEmpty
-            //       ? provider.selectedCity
-            //       : null,
-            //   customerTypeQuery: provider.selectedCustomerTypeForReport != "Customer Type" && provider.selectedCustomerTypeForReport.isNotEmpty
-            //       ? provider.selectedCustomerTypeForReport
-            //       : null,
-            //   queryText: provider.searchCustomerController.text,
-            //   customerLocation: provider.selectedCustomerLocation,
-            //   customerBuildingName: provider.selectedBuilding,
-            //   customerBuildingNumber: provider.selectedBuildingNumber,
-            //     serviceDay: provider.selectedServiceDayForReport
-            // );
+            provider.fetchCustomersDetailsAtPage(
+              provider.customersCurrentPageIndex + 1,
+              routeNumber: provider.selectedRouteNoForReport != "Route" && provider.selectedRouteNoForReport.isNotEmpty
+                  ? provider.selectedRouteNoForReport
+                  : null,
+              regionQuery: provider.selectedCity != "All" && provider.selectedCity.isNotEmpty
+                  ? provider.selectedCity
+                  : null,
+              customerTypeQuery: provider.selectedCustomerTypeForReport != "Customer Type" && provider.selectedCustomerTypeForReport.isNotEmpty
+                  ? provider.selectedCustomerTypeForReport
+                  : null,
+              queryText: provider.searchCustomerController.text,
+              customerLocation: provider.selectedCustomerLocation,
+              customerBuildingName: provider.selectedBuilding,
+              customerBuildingNumber: provider.selectedBuildingNumber,
+                serviceDay: provider.selectedServiceDayForReport
+            );
           },
           selectedColor: const Color(0xFF3F9DFF),
           unselectedColor: Colors.white,

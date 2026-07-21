@@ -387,7 +387,7 @@ Widget ReportListGeneral(BuildContext context, int index, List<String> name) {
                       children: [
                         Image(
                           image: AssetImage(
-                            'assets/icons/idIcon.png',
+                            'assets/web/icons/idIcon.png',
                           ),
                           width: 20,
                         ),
@@ -416,7 +416,7 @@ Widget ReportListGeneral(BuildContext context, int index, List<String> name) {
                           ),
                           sizedBoxWT15,
                           Image.asset(
-                            "assets/icons/book .png",
+                            "assets/web/icons/book .png",
                             width: 15,
                           ),
                           SizedBox(
@@ -429,7 +429,7 @@ Widget ReportListGeneral(BuildContext context, int index, List<String> name) {
                           ),
                           sizedBoxWT15,
                           Image.asset(
-                            "assets/icons/bedList.png",
+                            "assets/web/icons/bedList.png",
                             width: 15,
                           ),
                           SizedBox(
@@ -495,7 +495,7 @@ Widget ReportListGeneral(BuildContext context, int index, List<String> name) {
                     Row(
                       children: [
                         Image.asset(
-                          "assets/icons/note.png",
+                          "assets/web/icons/note.png",
                           width: 15,
                         ),
                         sizedBoxWT8,
@@ -504,7 +504,7 @@ Widget ReportListGeneral(BuildContext context, int index, List<String> name) {
                             Text_Widget(text: '2024125', fontSize: font12),
                             sizedBoxWT15,
                             Image.asset(
-                              "assets/icons/call Exi.png",
+                              "assets/web/icons/call Exi.png",
                               width: 15,
                             ),
                             SizedBox(
@@ -791,7 +791,7 @@ Widget Credlist_SalesExecutive(
                                 ),
                                 sizedBoxWT15,
                                 Image.asset(
-                                  "assets/icons/book .png",
+                                  "assets/web/icons/book .png",
                                   width: 15,
                                 ),
                                 SizedBox(
@@ -804,7 +804,7 @@ Widget Credlist_SalesExecutive(
                                 ),
                                 sizedBoxWT15,
                                 Image.asset(
-                                  "assets/icons/bedList.png",
+                                  "assets/web/icons/bedList.png",
                                   width: 15,
                                 ),
                                 SizedBox(
@@ -1013,7 +1013,7 @@ Widget SettledList_SalesExecutive(
                                 ),
                                 sizedBoxWT15,
                                 Image.asset(
-                                  "assets/icons/book .png",
+                                  "assets/web/icons/book .png",
                                   width: 15,
                                 ),
                                 SizedBox(
@@ -1026,7 +1026,7 @@ Widget SettledList_SalesExecutive(
                                 ),
                                 sizedBoxWT15,
                                 Image.asset(
-                                  "assets/icons/bedList.png",
+                                  "assets/web/icons/bedList.png",
                                   width: 15,
                                 ),
                                 SizedBox(
@@ -1247,7 +1247,7 @@ Widget ProductwiseReportGeneral(BuildContext context, int index) {
                                   width: 1),
                               image: DecorationImage(
                                 image: AssetImage(
-                                    "assets/images/dispossibleBottle.png"),
+                                    "assets/web/images/dispossibleBottle.png"),
                                 scale: 2,
                               )),
                         ),
@@ -1282,7 +1282,7 @@ Widget ProductwiseReportGeneral(BuildContext context, int index) {
                                   width: 1),
                               image: DecorationImage(
                                 image: AssetImage(
-                                    "assets/images/dispossibleBottle.png"),
+                                    "assets/web/images/dispossibleBottle.png"),
                                 scale: 2,
                               )),
                         ),
@@ -1317,7 +1317,7 @@ Widget ProductwiseReportGeneral(BuildContext context, int index) {
                                   width: 1),
                               image: DecorationImage(
                                 image: AssetImage(
-                                    "assets/images/dispossibleBottle.png"),
+                                    "assets/web/images/dispossibleBottle.png"),
                                 scale: 2,
                               )),
                         ),
@@ -1352,7 +1352,7 @@ Widget ProductwiseReportGeneral(BuildContext context, int index) {
                                   width: 1),
                               image: DecorationImage(
                                 image: AssetImage(
-                                    "assets/images/dispossibleBottle.png"),
+                                    "assets/web/images/dispossibleBottle.png"),
                                 scale: 2,
                               )),
                         ),

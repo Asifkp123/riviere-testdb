@@ -209,7 +209,7 @@ class AddBuildingScreen extends StatelessWidget {
                                         child: Row(
                                           children: [
                                             Image.asset(
-                                              'assets/adminImages/region.png',
+                                              'assets/web/adminImages/region.png',
                                               scale: 4,
                                             ),
                                             sizedBoxWT10,
@@ -332,7 +332,7 @@ class AddBuildingScreen extends StatelessWidget {
                                         child: Row(
                                           children: [
                                             Image.asset(
-                                                'assets/adminImages/buildingnumber.png',
+                                                'assets/web/adminImages/buildingnumber.png',
                                                 scale: 4),
                                             sizedBoxWT10,
                                             Text_Widget(
@@ -360,7 +360,7 @@ class AddBuildingScreen extends StatelessWidget {
                                         child: Row(
                                           children: [
                                             Image.asset(
-                                                'assets/adminImages/address.png',
+                                                'assets/web/adminImages/address.png',
                                                 scale: 4),
                                             sizedBoxWT10,
                                             Text_Widget(

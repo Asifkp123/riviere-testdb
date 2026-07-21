@@ -101,7 +101,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
   }
 
   void hideCustomLoader(BuildContext context) {
-    if (_isShowingLoader) {
+    if (_isShowingLoader && mounted) {
       Navigator.pop(context);
       _isShowingLoader = false;
     }

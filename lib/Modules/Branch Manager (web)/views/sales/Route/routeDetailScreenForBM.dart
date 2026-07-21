@@ -741,12 +741,12 @@ class RouteDetailScreenForBM extends StatelessWidget {
                                                 errorBuilder: (context, error,
                                                     stackTrace) {
                                                   return Image.asset(
-                                                      "assets/icons/2Persons.png",
+                                                      "assets/web/icons/2Persons.png",
                                                       fit: BoxFit.cover);
                                                 },
                                               )
                                             : Image.asset(
-                                                "assets/icons/2Persons.png",
+                                                "assets/web/icons/2Persons.png",
                                                 fit: BoxFit.cover)),
                                   ),
                                   SizedBox(
@@ -1063,12 +1063,12 @@ class RouteDetailScreenForBM extends StatelessWidget {
                                                 errorBuilder: (context, error,
                                                     stackTrace) {
                                                   return Image.asset(
-                                                      "assets/icons/2Persons.png",
+                                                      "assets/web/icons/2Persons.png",
                                                       fit: BoxFit.cover);
                                                 },
                                               )
                                             : Image.asset(
-                                                "assets/icons/2Persons.png",
+                                                "assets/web/icons/2Persons.png",
                                                 fit: BoxFit.cover)),
                                   ),
                                   SizedBox(
@@ -1456,12 +1456,12 @@ class RouteDetailScreenForBM extends StatelessWidget {
                                                 errorBuilder: (context, error,
                                                     stackTrace) {
                                                   return Image.asset(
-                                                      "assets/icons/2Persons.png",
+                                                      "assets/web/icons/2Persons.png",
                                                       fit: BoxFit.cover);
                                                 },
                                               )
                                             : Image.asset(
-                                                "assets/icons/2Persons.png",
+                                                "assets/web/icons/2Persons.png",
                                                 fit: BoxFit.cover)),
                                   ),
                                   SizedBox(
@@ -1834,7 +1834,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                       .toString() ??
                   "",
               "New Customer",
-              "assets/icons/activeCustomers.png",
+              "assets/web/icons/activeCustomers.png",
               () {
                 bmSalesProvider.getDashBoardCount(bmSalesPro.routeNoSelected);
                 bmSalesProvider.clearFilterNewCustomers('ROUTE');
@@ -1860,7 +1860,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                             .toString() ??
                         "",
                     "Enquiries",
-                    "assets/icons/person3.png", () async {
+                    "assets/web/icons/person3.png", () async {
                     SharedPreferences prefs =
                         await SharedPreferences.getInstance();
                     String regionID = prefs.getString('regionId') ?? '';
@@ -1955,7 +1955,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
               return _buildGridButton(
                   "${bmSalesPro.branchRouteHomeDashBordMap['TOTAL SALES AMOUNT']} AED",
                   "Product Sales Report",
-                  "assets/icons/Product Sale.png", () async {
+                  "assets/web/icons/Product Sale.png", () async {
                 // SharedPreferences prefs = await SharedPreferences.getInstance();
                 // String regionName = prefs.getString('region') ?? '';
                 print("regionname." + regionName);
@@ -2136,11 +2136,11 @@ class RouteDetailScreenForBM extends StatelessWidget {
                               imageUrl,
                               fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) {
-                                return Image.asset("assets/icons/2Persons.png",
+                                return Image.asset("assets/web/icons/2Persons.png",
                                     fit: BoxFit.cover);
                               },
                             )
-                          : Image.asset("assets/icons/2Persons.png",
+                          : Image.asset("assets/web/icons/2Persons.png",
                               fit: BoxFit.cover)),
                 ),
                 SizedBox(width: width / 100),
@@ -3201,12 +3201,12 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                 errorBuilder: (context, error,
                                                     stackTrace) {
                                                   return Image.asset(
-                                                      "assets/icons/2Persons.png",
+                                                      "assets/web/icons/2Persons.png",
                                                       fit: BoxFit.cover);
                                                 },
                                               )
                                             : Image.asset(
-                                                "assets/icons/2Persons.png",
+                                                "assets/web/icons/2Persons.png",
                                                 fit: BoxFit.cover)),
                                   ),
                                   SizedBox(
@@ -3524,12 +3524,12 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                 errorBuilder: (context, error,
                                                     stackTrace) {
                                                   return Image.asset(
-                                                      "assets/icons/2Persons.png",
+                                                      "assets/web/icons/2Persons.png",
                                                       fit: BoxFit.cover);
                                                 },
                                               )
                                             : Image.asset(
-                                                "assets/icons/2Persons.png",
+                                                "assets/web/icons/2Persons.png",
                                                 fit: BoxFit.cover)),
                                   ),
                                   SizedBox(
@@ -3914,12 +3914,12 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                 errorBuilder: (context, error,
                                                     stackTrace) {
                                                   return Image.asset(
-                                                      "assets/icons/2Persons.png",
+                                                      "assets/web/icons/2Persons.png",
                                                       fit: BoxFit.cover);
                                                 },
                                               )
                                             : Image.asset(
-                                                "assets/icons/2Persons.png",
+                                                "assets/web/icons/2Persons.png",
                                                 fit: BoxFit.cover)),
                                   ),
                                   SizedBox(
@@ -4262,7 +4262,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
                       .toString() ??
                   "",
               "New Customer",
-              "assets/icons/activeCustomers.png",
+              "assets/web/icons/activeCustomers.png",
               () {
                 print("passedrouteeeeeeeeeeeeee" + bmSalesPro.routeNoSelected);
                 print("passedrouteeeeeeeeeeeeee" + bmSalesPro.regionIdpassed);
@@ -4291,7 +4291,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
                             .toString() ??
                         "",
                     "Enquiries",
-                    "assets/icons/person3.png", () async {
+                    "assets/web/icons/person3.png", () async {
                     adwebprovider.setSelectedRoute(bmSalesPro.routeNoSelected);
                     adwebprovider.setSelectedRegion(bmSalesPro.regionIdpassed);
 
@@ -4397,7 +4397,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
               return _buildGridButton(
                   "${bmSalesPro.branchRouteHomeDashBordMap['TOTAL SALES AMOUNT']} AED",
                   "Product Sales Report",
-                  "assets/icons/Product Sale.png", () async {
+                  "assets/web/icons/Product Sale.png", () async {
                 // SharedPreferences prefs = await SharedPreferences.getInstance();
                 // String regionName = prefs.getString('region') ?? '';
                 print("regionname." + regionName);
@@ -4616,11 +4616,11 @@ class RouteDetailScreenForGM extends StatelessWidget {
                               imageUrl,
                               fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) {
-                                return Image.asset("assets/icons/2Persons.png",
+                                return Image.asset("assets/web/icons/2Persons.png",
                                     fit: BoxFit.cover);
                               },
                             )
-                          : Image.asset("assets/icons/2Persons.png",
+                          : Image.asset("assets/web/icons/2Persons.png",
                               fit: BoxFit.cover)),
                 ),
                 SizedBox(width: width / 100),

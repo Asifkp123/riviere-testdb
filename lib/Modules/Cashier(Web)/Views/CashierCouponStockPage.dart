@@ -686,6 +686,16 @@ Widget _buildCouponContainer(Map<String, dynamic> couponItem) {
             child:couponItem['couponImage'] != null ? Image.network(
               "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${couponItem['couponImage']}",
               fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  color: Colors.grey[200],
+                  child: const Icon(
+                    Icons.broken_image_outlined,
+                    color: Colors.grey,
+                    size: 32,
+                  ),
+                );
+              },
             ) : Image.asset(
               'assets/coupen_Img.png',
               fit: BoxFit.cover,

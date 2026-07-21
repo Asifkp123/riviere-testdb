@@ -545,7 +545,7 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Image.asset("assets/images/excel icon.png", scale: 4.5,color: Colors.black,),
+                                Image.asset("assets/web/images/excel icon.png", scale: 4.5,color: Colors.black,),
                                 // sizedBoxWT5,
                                 // Text_Widget(text: "Download", fontSize: width / 108, fontweight: wt500, color: Colors.white),
                               ],

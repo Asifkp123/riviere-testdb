@@ -957,8 +957,6 @@ class SalesManagerMainProvider with ChangeNotifier {
         print("Last document updated for pagination.");
         for (var element in datas.docs) {
           final map = element.data() as Map<String, dynamic>;
-          if (map['VACATION_STATUS']?.toString() == "On Vacation") continue;
-
           final staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
             map['SECTION'] ?? '',
@@ -1003,6 +1001,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
           );
 
+          if (staff.vacationCustomer == 'On Vacation') continue;
+
           salesExecutiveListAcitve.add(staff);
         }
 
@@ -1032,7 +1032,6 @@ class SalesManagerMainProvider with ChangeNotifier {
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: jobRole)
           .where("STAFF_REGION", isEqualTo: region)
-          .where("VACATION_STATUS", isEqualTo: "On Vacation")
           .get();
 
       if (datas.docs.isNotEmpty) {
@@ -1105,6 +1104,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
           );
+
+          if (staff.vacationCustomer != 'On Vacation') continue;
           salesExecutiveListVacation.add(staff);
         }
         filterSalesExecutiveListVacation = salesExecutiveListVacation;
@@ -1190,7 +1191,6 @@ class SalesManagerMainProvider with ChangeNotifier {
       var datas = await db
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
-          .where("STATUS", isEqualTo: "ACTIVE")
           .where("STAFF_REGION", isEqualTo: region)
           .get();
 
@@ -1263,6 +1263,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
           );
 
+          if (staff.vacationCustomer == 'On Vacation') continue;
+
           activedriverList.add(staff);
         }
       } else {
@@ -1292,7 +1294,6 @@ class SalesManagerMainProvider with ChangeNotifier {
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
           .where("STAFF_REGION", isEqualTo: region)
-          .where("VACATION_STATUS", isEqualTo: "On Vacation")
           .get();
 
       if (datas.docs.isNotEmpty) {
@@ -1335,7 +1336,6 @@ class SalesManagerMainProvider with ChangeNotifier {
             vacationTo = DateFormat('dd-MM-yyyy')
                 .format((map['VACATION_TO'] as Timestamp).toDate());
           }
-// In SalesManagerMainProvider
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
           StaffDetailsClass staff = StaffDetailsClass(
@@ -1362,8 +1362,10 @@ class SalesManagerMainProvider with ChangeNotifier {
             vacationFrom,
             vacationTo,
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
-            map['CREDIT_LIMIT'] ?? 0,
+            double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
           );
+
+          if (staff.vacationCustomer != 'On Vacation') continue;
 
           vacationdriverList.add(staff);
         }
@@ -6557,6 +6559,20 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
   }
 
+  bool isPhoneOrderDoc(Map<String, dynamic>? data) {
+    if (data == null) return false;
+    final fromWhere = (data['FROM_WHERE'] ?? data['fromWhere'] ?? '').toString().toUpperCase();
+    final phoneOrderId = (data['PHONE_ORDER_ID'] ?? data['phoneOrderId'] ?? data['PHONEORDER_ID'] ?? '').toString();
+    final orderType = (data['ORDER_TYPE'] ?? data['orderType'] ?? data['TYPE'] ?? '').toString().toUpperCase();
+    final isPhoneOrder = data['IS_PHONE_ORDER'] ?? data['isPhoneOrder'] ?? data['is_phone_order'];
+
+    return fromWhere.contains("PHONE") ||
+        fromWhere.contains("CARE") ||
+        phoneOrderId.isNotEmpty ||
+        orderType.contains("PHONE") ||
+        isPhoneOrder == true;
+  }
+
   /// Progress bar functions..........
 
   List<int> totalProgressItems = [];
@@ -6725,6 +6741,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in completedBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
       final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId == null || customerId.isEmpty) continue;
       if (!allCustData.containsKey(customerId)) {
@@ -6743,6 +6767,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in cancelledBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
       final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId == null || customerId.isEmpty) continue;
       if (!allCustData.containsKey(customerId)) {
@@ -6783,16 +6815,35 @@ class SalesManagerMainProvider with ChangeNotifier {
     Set<String> completedCustomerIds = {};
     for (final doc in completedBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
-      final customerId = data?['CUSTOMER_ID'] as String?;
+      if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
+      final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId != null && customerId.isNotEmpty) {
         completedCustomerIds.add(customerId);
       }
     }
+    completedCustomersCount = completedCustomerIds.length;
 
     Set<String> cancelledCustomerIds = {};
     for (final doc in cancelledBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
-      final customerId = data?['CUSTOMER_ID'] as String?;
+      if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
+      final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId != null && customerId.isNotEmpty && !completedCustomerIds.contains(customerId)) {
         cancelledCustomerIds.add(customerId);
       }
@@ -6934,6 +6985,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in completedBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
       final customerId = (data['CUSTOMER_ID'] ?? '').toString();
       if (customerId.isEmpty) continue;
       final value = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
@@ -7120,6 +7179,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in completedBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
       final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId == null || customerId.isEmpty) continue;
       if (!allCustData.containsKey(customerId)) {
@@ -7138,6 +7205,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in cancelledBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
       final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId == null || customerId.isEmpty) continue;
       if (!allCustData.containsKey(customerId)) {
@@ -7180,17 +7255,36 @@ class SalesManagerMainProvider with ChangeNotifier {
     Set<String> completedCustomerIds = {};
     for (final doc in completedBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
-      final customerId = data?['CUSTOMER_ID'] as String?;
+      if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
+      final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId != null && customerId.isNotEmpty) {
         completedCustomerIds.add(customerId);
       }
     }
+    completedCustomersCount = completedCustomerIds.length;
 
     // Get cancelled customer IDs
     Set<String> cancelledCustomerIds = {};
     for (final doc in cancelledBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
-      final customerId = data?['CUSTOMER_ID'] as String?;
+      if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
+      final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId != null && customerId.isNotEmpty && !completedCustomerIds.contains(customerId)) {
         cancelledCustomerIds.add(customerId);
       }
@@ -7336,6 +7430,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in completedBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
       final customerId = (data['CUSTOMER_ID'] ?? '').toString();
       if (customerId.isEmpty) continue;
       final value = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
@@ -7686,6 +7788,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in billQuerySnapshot.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
       final customerId = (data['CUSTOMER_ID'] ?? '').toString();
       if (customerId.isEmpty) continue;
       if (!rawDataMap.containsKey(customerId)) {
@@ -7709,6 +7819,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in cancelBillQuerySnapshot.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
       final customerId = (data['CUSTOMER_ID'] ?? '').toString();
       if (customerId.isEmpty) continue;
       if (!rawDataMap.containsKey(customerId)) {
@@ -7738,6 +7856,15 @@ class SalesManagerMainProvider with ChangeNotifier {
     }).toDouble();
 
     List<String> billCustomerIds = billQuerySnapshot.docs
+        .where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          final fromWhere = (data["FROM_WHERE"] ?? "").toString().toUpperCase();
+          final phoneOrderId = (data["PHONE_ORDER_ID"] ?? "").toString();
+          return fromWhere != "PHONE_ORDER" &&
+              fromWhere != "PHONE ORDER" &&
+              fromWhere != "PHONEORDER" &&
+              phoneOrderId.isEmpty;
+        })
         .map((doc) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           return (data["CUSTOMER_ID"] ?? "").toString();
@@ -7754,6 +7881,15 @@ class SalesManagerMainProvider with ChangeNotifier {
     List<Map<String, dynamic>> cancelRawData = List.from(rawData);
 
     List<String> cancelBillCustomerIds = cancelBillQuerySnapshot.docs
+        .where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          final fromWhere = (data["FROM_WHERE"] ?? "").toString().toUpperCase();
+          final phoneOrderId = (data["PHONE_ORDER_ID"] ?? "").toString();
+          return fromWhere != "PHONE_ORDER" &&
+              fromWhere != "PHONE ORDER" &&
+              fromWhere != "PHONEORDER" &&
+              phoneOrderId.isEmpty;
+        })
         .map((doc) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           return (data["CUSTOMER_ID"] ?? "").toString();
@@ -7995,6 +8131,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in billQuerySnapshot.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      if (isPhoneOrderDoc(data)) continue;
       final customerId = (data['CUSTOMER_ID'] ?? '').toString();
       if (customerId.isEmpty) continue;
       if (!rawDataMap.containsKey(customerId)) {
@@ -8018,6 +8155,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in cancelBillQuerySnapshot.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      if (isPhoneOrderDoc(data)) continue;
       final customerId = (data['CUSTOMER_ID'] ?? '').toString();
       if (customerId.isEmpty) continue;
       if (!rawDataMap.containsKey(customerId)) {
@@ -8047,6 +8185,10 @@ class SalesManagerMainProvider with ChangeNotifier {
     }).toDouble();
 
     List<String> billCustomerIds = billQuerySnapshot.docs
+        .where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return !isPhoneOrderDoc(data);
+        })
         .map((doc) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           return (data["CUSTOMER_ID"] ?? "").toString();
@@ -8063,6 +8205,10 @@ class SalesManagerMainProvider with ChangeNotifier {
     List<Map<String, dynamic>> cancelRawData = List.from(rawData);
 
     List<String> cancelBillCustomerIds = cancelBillQuerySnapshot.docs
+        .where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return !isPhoneOrderDoc(data);
+        })
         .map((doc) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           return (data["CUSTOMER_ID"] ?? "").toString();
@@ -8302,6 +8448,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in billQuerySnapshot.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
       final customerId = (data['CUSTOMER_ID'] ?? '').toString();
       if (customerId.isEmpty) continue;
       if (!rawDataMap.containsKey(customerId)) {
@@ -8325,6 +8479,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in cancelBillQuerySnapshot.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
       final customerId = (data['CUSTOMER_ID'] ?? '').toString();
       if (customerId.isEmpty) continue;
       if (!rawDataMap.containsKey(customerId)) {
@@ -8354,6 +8516,15 @@ class SalesManagerMainProvider with ChangeNotifier {
     }).toDouble();
 
     List<String> billCustomerIds = billQuerySnapshot.docs
+        .where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          final fromWhere = (data["FROM_WHERE"] ?? "").toString().toUpperCase();
+          final phoneOrderId = (data["PHONE_ORDER_ID"] ?? "").toString();
+          return fromWhere != "PHONE_ORDER" &&
+              fromWhere != "PHONE ORDER" &&
+              fromWhere != "PHONEORDER" &&
+              phoneOrderId.isEmpty;
+        })
         .map((doc) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           return (data["CUSTOMER_ID"] ?? "").toString();
@@ -8370,6 +8541,15 @@ class SalesManagerMainProvider with ChangeNotifier {
     List<Map<String, dynamic>> cancelRawData = List.from(rawData);
 
     List<String> cancelBillCustomerIds = cancelBillQuerySnapshot.docs
+        .where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          final fromWhere = (data["FROM_WHERE"] ?? "").toString().toUpperCase();
+          final phoneOrderId = (data["PHONE_ORDER_ID"] ?? "").toString();
+          return fromWhere != "PHONE_ORDER" &&
+              fromWhere != "PHONE ORDER" &&
+              fromWhere != "PHONEORDER" &&
+              phoneOrderId.isEmpty;
+        })
         .map((doc) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           return (data["CUSTOMER_ID"] ?? "").toString();
@@ -8784,6 +8964,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in completedBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      if (isPhoneOrderDoc(data)) continue;
       final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId == null || customerId.isEmpty) continue;
       if (!allCustData.containsKey(customerId)) {
@@ -8802,6 +8983,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (final doc in cancelledBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      if (isPhoneOrderDoc(data)) continue;
       final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId == null || customerId.isEmpty) continue;
       if (!allCustData.containsKey(customerId)) {
@@ -8844,6 +9026,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     Set<String> completedCustomerIds = {};
     for (final doc in completedBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
+      if (isPhoneOrderDoc(data)) continue;
       final customerId = data?['CUSTOMER_ID'] as String?;
       if (customerId != null && customerId.isNotEmpty) {
         completedCustomerIds.add(customerId);
@@ -8854,6 +9037,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     Set<String> cancelledCustomerIds = {};
     for (final doc in cancelledBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
+      if (isPhoneOrderDoc(data)) continue;
       final customerId = data?['CUSTOMER_ID'] as String?;
       if (customerId != null && customerId.isNotEmpty && !completedCustomerIds.contains(customerId)) {
         cancelledCustomerIds.add(customerId);
@@ -10007,7 +10191,6 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     QuerySnapshot querySnapshot = await db
         .collection("STAFF_DETAILS")
-        .where("VACATION_STATUS", isEqualTo: "On Vacation")
         .where("VACATION_TO",
             isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where("VACATION_TO", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
@@ -16721,6 +16904,22 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
             .aggregate(sum('DSR_BOTTLES'))
             .get(),
+
+        // 5. Phone Orders Timestamp range
+        db
+            .collection('PHONE_ORDERS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // 6. Phone Orders String date range
+        db
+            .collection('PHONE_ORDERS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDateStr)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDateStr)
+            .get(),
       ]);
 
       // Results extract
@@ -16728,6 +16927,55 @@ class SalesManagerMainProvider with ChangeNotifier {
       final completedBillsSnapshot = results[1] as QuerySnapshot;
       final cancelledBillsSnapshot = results[2] as QuerySnapshot;
       final totalBottlesAggSnapshot = results[3] as AggregateQuerySnapshot;
+      final phoneSnapTS = results.length > 4 ? (results[4] as QuerySnapshot) : null;
+      final phoneSnapStr = results.length > 5 ? (results[5] as QuerySnapshot) : null;
+
+      final Map<String, QueryDocumentSnapshot> phoneDocsMap = {};
+      if (phoneSnapTS != null) {
+        for (final doc in phoneSnapTS.docs) {
+          phoneDocsMap[doc.id] = doc;
+        }
+      }
+      if (phoneSnapStr != null) {
+        for (final doc in phoneSnapStr.docs) {
+          phoneDocsMap[doc.id] = doc;
+        }
+      }
+      final allPhoneDocs = phoneDocsMap.values.toList();
+
+      final salesManPhoneDocs = allPhoneDocs.where((doc) {
+        final data = doc.data() as Map<String, dynamic>?;
+        if (data == null) return false;
+        final rNum = (data['ROUTE_NUMBER'] ?? data['routeNumber'] ?? data['ROUTE_ID'] ?? data['routeId'] ?? '').toString();
+        final pSection = (data['SECTION'] ?? data['section'] ?? data['STAFF_SECTION'] ?? '').toString();
+        final orderToId = (data['ORDER_TO_ID'] ?? data['SALESMAN_ID'] ?? data['STAFF_ID'] ?? data['ASSIGNED_TO_ID'] ?? data['ORDER_BY_ID'] ?? '').toString();
+
+        bool routeMatches = rNum == routeNumber || rNum == routeId || rNum.isEmpty;
+        bool sectionMatches = section.isEmpty || pSection.isEmpty || pSection == section;
+        bool staffMatches = addedById.isEmpty || orderToId.isEmpty || orderToId == addedById;
+
+        return (routeMatches || staffMatches) && sectionMatches;
+      }).toList();
+
+      int completedPhoneOrdersSalesMen = salesManPhoneDocs.where((doc) {
+        final data = doc.data() as Map<String, dynamic>?;
+        final status = (data?['PHONE_ORDER_STATUS'] ?? data?['STATUS'] ?? '').toString().toUpperCase();
+        return status == 'COMPLETED';
+      }).length;
+
+      int cancelledPhoneOrdersSalesMen = salesManPhoneDocs.where((doc) {
+        final data = doc.data() as Map<String, dynamic>?;
+        final status = (data?['PHONE_ORDER_STATUS'] ?? data?['STATUS'] ?? '').toString().toUpperCase();
+        return status == 'CANCELLED';
+      }).length;
+
+      int pendingPhoneOrdersSalesMen = salesManPhoneDocs.where((doc) {
+        final data = doc.data() as Map<String, dynamic>?;
+        final status = (data?['PHONE_ORDER_STATUS'] ?? data?['STATUS'] ?? '').toString().toUpperCase();
+        return status == 'PENDING' || (status != 'COMPLETED' && status != 'CANCELLED');
+      }).length;
+
+      int totalPhoneOrdersSalesMen = completedPhoneOrdersSalesMen + pendingPhoneOrdersSalesMen + cancelledPhoneOrdersSalesMen;
 
       // Process customers data efficiently, converting totalCustomersSnapshot docs to maps
       List<Map<String, dynamic>> rawData = totalCustomersSnapshot.docs
@@ -16787,6 +17035,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       for (final doc in completedBillsFiltered) {
         final data = doc.data() as Map<String, dynamic>?;
         if (data == null) continue;
+        if (isPhoneOrderDoc(data)) continue;
         final customerId = (data['CUSTOMER_ID'] ?? '').toString();
         if (customerId.isEmpty) continue;
         if (!rawDataMap.containsKey(customerId)) {
@@ -16810,6 +17059,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       for (final doc in cancelledBillsFiltered) {
         final data = doc.data() as Map<String, dynamic>?;
         if (data == null) continue;
+        if (isPhoneOrderDoc(data)) continue;
         final customerId = (data['CUSTOMER_ID'] ?? '').toString();
         if (customerId.isEmpty) continue;
         if (!rawDataMap.containsKey(customerId)) {
@@ -16846,6 +17096,10 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       // 2. Completed customers
       Set<String> completedCustomerIds = completedBillsFiltered
+          .where((doc) {
+            final data = doc.data() as Map<String, dynamic>?;
+            return !isPhoneOrderDoc(data);
+          })
           .map((doc) {
             final data = doc.data() as Map<String, dynamic>?;
             return (data?["CUSTOMER_ID"] ?? "").toString();
@@ -16855,6 +17109,10 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       // 3. Cancelled customers
       Set<String> cancelledCustomerIds = cancelledBillsFiltered
+          .where((doc) {
+            final data = doc.data() as Map<String, dynamic>?;
+            return !isPhoneOrderDoc(data);
+          })
           .map((doc) {
             final data = doc.data() as Map<String, dynamic>?;
             return (data?["CUSTOMER_ID"] ?? "").toString();

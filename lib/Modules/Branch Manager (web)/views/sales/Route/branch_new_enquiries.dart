@@ -313,7 +313,7 @@ class BranchNewEnquiries extends StatelessWidget {
                                       MainAxisAlignment.center,
                                       children: [
                                         Image.asset(
-                                          "assets/images/excel icon.png",
+                                          "assets/web/images/excel icon.png",
                                           width: 35,
                                           height: 35,
                                         ),
@@ -792,7 +792,7 @@ class BranchNewEnquiriesGM extends StatelessWidget {
                                       MainAxisAlignment.center,
                                       children: [
                                         Image.asset(
-                                          "assets/images/excel icon.png",
+                                          "assets/web/images/excel icon.png",
                                           width: 35,
                                           height: 35,
                                         ),

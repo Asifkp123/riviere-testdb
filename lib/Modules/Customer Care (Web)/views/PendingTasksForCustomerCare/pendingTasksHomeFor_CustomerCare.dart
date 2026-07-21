@@ -1011,7 +1011,7 @@ class _IconDropDownState extends State<IconDropDown> {
   final List<Map<String, dynamic>> tabOptions = [
     {
       'label': 'Tickets Raised',
-      'Image': 'assets/icons/ticketRaiseBlackColor.png',
+      'Image': 'assets/web/icons/ticketRaiseBlackColor.png',
       'tab': 'TICKET',
       'action': (CustomerCareWebMainProvider carePro) {
         // carePro.fetchActivityRegions();
@@ -1021,7 +1021,7 @@ class _IconDropDownState extends State<IconDropDown> {
     },
     {
       'label': 'Phone Orders',
-      'Image': 'assets/icons/phoneoRDERbLACKcOLOR.png',
+      'Image': 'assets/web/icons/phoneoRDERbLACKcOLOR.png',
       'tab': 'PHONEORDER',
       'action': (CustomerCareWebMainProvider carePro) {
         // carePro.fetchActivityRegions();
@@ -1030,7 +1030,7 @@ class _IconDropDownState extends State<IconDropDown> {
     },
     {
       'label': 'Location Shifted',
-      'Image': 'assets/icons/locationShiftedBlbColor.jpg',
+      'Image': 'assets/web/icons/locationShiftedBlbColor.jpg',
       'tab': 'SHIFT_LOCATION',
       'action': (CustomerCareWebMainProvider carePro) {
         // carePro.fetchActivityRegions();
@@ -1039,7 +1039,7 @@ class _IconDropDownState extends State<IconDropDown> {
     },
     // {
     //   'label': 'On vacation',
-    //   'Image': 'assets/icons/onVactionBlkColor.jpg',
+    //   'Image': 'assets/web/icons/onVactionBlkColor.jpg',
     //   'tab': 'MARK VACATION',
     //   'action': (CustomerCareWebMainProvider carePro) {
     //     // carePro.fetchActivityRegions();
@@ -1048,7 +1048,7 @@ class _IconDropDownState extends State<IconDropDown> {
     // },
     {
       'label': 'Other',
-      'Image': 'assets/icons/otherIconBlkColor.png',
+      'Image': 'assets/web/icons/otherIconBlkColor.png',
       'tab': 'OTHERCALL',
       'action': (CustomerCareWebMainProvider carePro) {
         // carePro.fetchActivityRegions();
@@ -1057,7 +1057,7 @@ class _IconDropDownState extends State<IconDropDown> {
     },
     {
       'label': 'New Customer',
-      'Image': 'assets/icons/newCusBlkColor.jpg',
+      'Image': 'assets/web/icons/newCusBlkColor.jpg',
       'tab': 'NEW CUSTOMER',
       'action': (CustomerCareWebMainProvider carePro) {
         // carePro.fetchActivityRegions();
@@ -1066,7 +1066,7 @@ class _IconDropDownState extends State<IconDropDown> {
     },
     {
       'label': 'Return Product',
-      'Image': 'assets/icons/newCusBlkColor.jpg',
+      'Image': 'assets/web/icons/newCusBlkColor.jpg',
       'tab': 'PRODUCT RETURN',
       'action': (CustomerCareWebMainProvider carePro) {
         // carePro.fetchActivityRegions();
@@ -1075,7 +1075,7 @@ class _IconDropDownState extends State<IconDropDown> {
     },
     // {
     //   'label': 'Existing Customer',
-    //   'Image': 'assets/icons/personBlkColor.jpg',
+    //   'Image': 'assets/web/icons/personBlkColor.jpg',
     //   'tab': 'EXISTING CUSTOMER',
     //
     //   'action': (CustomerCareWebMainProvider carePro) {
@@ -1085,7 +1085,7 @@ class _IconDropDownState extends State<IconDropDown> {
     // },
     {
       'label': 'Service Request',
-      'Image':'assets/icons/serviceBlKcOLORIcons.jpg',
+      'Image':'assets/web/icons/serviceBlKcOLORIcons.jpg',
       'tab': 'SERVICE_REQUEST',
       'action': (CustomerCareWebMainProvider carePro) {
         // carePro.fetchActivityRegions();

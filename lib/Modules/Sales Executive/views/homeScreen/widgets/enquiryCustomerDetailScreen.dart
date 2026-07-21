@@ -2154,6 +2154,7 @@ class _EnquiryCustomerDetailsScreenState
                                             widget.region,
                                             customerId:
                                                 widget.customerData.customerId);
+                                        salesManPro.getFiveGallonProductId();
                                         provider.clearAddEnquiryControllers();
                                         provider.setCustomerWaterPrice(
                                             widget.customerData.customerPrice);
@@ -2196,29 +2197,50 @@ class _EnquiryCustomerDetailsScreenState
                                             'YES';
                                         // callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
                                         ///ASIF COMMENTED FOR WEB
-                                        if (context.mounted)
+                                        if (context.mounted) {
                                           Navigator.pop(context);
-                                        callNext(
-                                            CustomerSalesDetailsScreen(
-                                              docId:
-                                                  widget.customerData.enquiryId,
-                                              userId: widget.userId,
-                                              userName: widget.userName,
-                                              userPhone: widget.userPhone,
-                                              region: widget.region,
-                                              regionId: widget.regionId,
-                                              route: widget.customerData.route,
-                                              fromWhere: 'NEW',
-                                              loginUserType: 'Sales Executive',
-                                              customerId: widget
-                                                  .customerData.customerId,
-                                              fromAddedEnquiry: '',
-                                              customerCategory: widget
-                                                  .customerData.classification,
-                                              customerData: widget.customerData,
-                                              taskId: widget.taskId,
-                                            ),
-                                            context);
+                                          callNext(
+                                              CustomerSalesDetailsScreen(
+                                                docId: widget.customerData.enquiryId,
+                                                userId: widget.userId,
+                                                userName: widget.userName,
+                                                userPhone: widget.userPhone,
+                                                region: widget.region,
+                                                regionId: widget.regionId,
+                                                route: widget.customerData.route,
+                                                fromWhere: 'NEW',
+                                                loginUserType: 'Sales Executive',
+                                                customerId: widget.customerData.customerId,
+                                                fromAddedEnquiry: '',
+                                                customerCategory: widget.customerData.classification,
+                                                customerData: widget.customerData,
+                                                taskId: widget.taskId,
+                                              ),
+                                              context);
+                                        }
+                                        // if (context.mounted)
+                                        //   Navigator.pop(context);
+                                        // callNext(
+                                        //     CustomerSalesDetailsScreen(
+                                        //       docId:
+                                        //           widget.customerData.enquiryId,
+                                        //       userId: widget.userId,
+                                        //       userName: widget.userName,
+                                        //       userPhone: widget.userPhone,
+                                        //       region: widget.region,
+                                        //       regionId: widget.regionId,
+                                        //       route: widget.customerData.route,
+                                        //       fromWhere: 'NEW',
+                                        //       loginUserType: 'Sales Executive',
+                                        //       customerId: widget
+                                        //           .customerData.customerId,
+                                        //       fromAddedEnquiry: '',
+                                        //       customerCategory: widget
+                                        //           .customerData.classification,
+                                        //       customerData: widget.customerData,
+                                        //       taskId: widget.taskId,
+                                        //     ),
+                                        //     context);
 
                                         // }
                                       }),

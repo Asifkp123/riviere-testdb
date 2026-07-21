@@ -19,6 +19,9 @@ class BranchSalesManModel {
   String section;
   MemoryImage? salesManPhoto;
 
+  String vacationFrom;
+  String vacationTo;
+
   BranchSalesManModel(
       this.docId,
       this.staffId,
@@ -36,6 +39,8 @@ class BranchSalesManModel {
       this.section,
       {
         String? base64Image,
+        this.vacationFrom = '',
+        this.vacationTo = '',
       }) {
     if (base64Image != null && base64Image.isNotEmpty) {
       try {

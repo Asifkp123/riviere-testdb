@@ -89,7 +89,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Image.asset("assets/images/excel icon.png",
+                                Image.asset("assets/web/images/excel icon.png",
                                     scale: 4.5),
                                 sizedBoxWT5,
                                 Text_Widget(
@@ -215,7 +215,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                   //         child: Row(
                   //           mainAxisAlignment: MainAxisAlignment.center,
                   //           children: [
-                  //             Image.asset("assets/images/excel icon.png",
+                  //             Image.asset("assets/web/images/excel icon.png",
                   //                 scale: 4.5),
                   //             sizedBoxWT5,
                   //             Text_Widget(
@@ -443,7 +443,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                                               ),
                                               SizedBox(width: 8),
                                               Image.asset(
-                                                  "assets/images/sort icon.png",
+                                                  "assets/web/images/sort icon.png",
                                                   scale: height / 125),
                                             ],
                                           ),
@@ -464,7 +464,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                                               ),
                                               SizedBox(width: 8),
                                               Image.asset(
-                                                  "assets/images/sort icon.png",
+                                                  "assets/web/images/sort icon.png",
                                                   scale: height / 125),
                                             ],
                                           ),
@@ -485,7 +485,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                                               ),
                                               SizedBox(width: 8),
                                               Image.asset(
-                                                  "assets/images/sort icon.png",
+                                                  "assets/web/images/sort icon.png",
                                                   scale: height / 125),
                                             ],
                                           ),
@@ -506,7 +506,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                                               ),
                                               SizedBox(width: 8),
                                               Image.asset(
-                                                  "assets/images/sort icon.png",
+                                                  "assets/web/images/sort icon.png",
                                                   scale: height / 125),
                                             ],
                                           ),

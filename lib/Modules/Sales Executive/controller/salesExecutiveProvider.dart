@@ -49,6 +49,7 @@ import '../models/stockTransferModel.dart';
 import '../views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
 
 class SalesExecutiveProvider with ChangeNotifier {
+  TextEditingController searchCountryCode = TextEditingController();
   List<String> locallyAddedLocations = [];
   List<Map<String, String>> locallyAddedBuildings = [];
   // SalesManProvider salesmanPro;
@@ -5905,7 +5906,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   addExistingCustomerProducts(
-      String key, String customerId, BuildContext context) async {
+      String key, String customerId, BuildContext context)
+       async {
     print("cliked........");
     HashMap<String, Object> enquiryMap = HashMap();
     Map<String, dynamic> productsMap = {};
@@ -6001,7 +6003,9 @@ class SalesExecutiveProvider with ChangeNotifier {
           .doc(key)
           .set(enquiryMap, SetOptions(merge: true));
     }
-    finish(context);
+    if (context.mounted) {
+      finish(context);
+    }
     notifyListeners();
   }
 

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -21,6 +22,58 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   List<BranchSalesManModel> branchWiseSalesManList = [];
   List<BranchSalesManModel> filterBranchWiseSalesManList = [];
 
+  bool _isStaffOnVacation(Map<String, dynamic> map) {
+    DateTime? parseRobust(dynamic val) {
+      if (val == null) return null;
+      if (val is Timestamp) {
+        final d = val.toDate();
+        return DateTime(d.year, d.month, d.day);
+      }
+      if (val is String) {
+        if (val.isEmpty) return null;
+        try {
+          final parsed = DateTime.tryParse(val);
+          if (parsed != null) return DateTime(parsed.year, parsed.month, parsed.day);
+          
+          final separators = ['-', '/'];
+          for (var sep in separators) {
+            if (val.contains(sep)) {
+              final parts = val.split(sep);
+              if (parts.length == 3) {
+                if (parts[0].length == 4) {
+                  return DateTime(int.parse(parts[0]), int.parse(parts[1]), int.parse(parts[2]));
+                } else if (parts[2].length == 4) {
+                  return DateTime(int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
+                }
+              }
+            }
+          }
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    final fromDate = parseRobust(map['VACATION_FROM']);
+    final toDate = parseRobust(map['VACATION_TO']);
+
+    if (fromDate != null && toDate != null) {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      return (today.isAfter(fromDate) || today.isAtSameMomentAs(fromDate)) &&
+          (today.isBefore(toDate) || today.isAtSameMomentAs(toDate));
+    }
+    return false;
+  }
+
+  String _getVacationString(Map<String, dynamic> map, String key) {
+    final val = map[key];
+    if (val == null) return '';
+    if (val is Timestamp) {
+      return DateFormat('dd-MM-yyyy').format(val.toDate());
+    }
+    return val.toString();
+  }
+
   bool loaderBool = false;
   Future<void> fetchBranchWiseSalesMan(String status) async {
     branchWiseSalesManList.clear();
@@ -35,14 +88,18 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         .collection('STAFF_DETAILS')
         .where("STAFF_REGION_ID", isEqualTo: regionID)
         .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman')
-        .where("STATUS", isEqualTo: status)
+        .where("STATUS", whereIn: const ["ACTIVE", "VACATION"])
         .get();
 
     if (querySnapshot.docs.isNotEmpty) {
       for (var element in querySnapshot.docs) {
-        print(element.id + ' JRRKRF ');
-
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+        bool onVacation = _isStaffOnVacation(map);
+        if (status == 'ACTIVE' && onVacation) continue;
+        if (status == 'VACATION' && !onVacation) continue;
+
+        print(element.id + ' JRRKRF ');
 
         List<String> routes = [];
         if (map["STAFF_ROUTE"] is List) {
@@ -78,6 +135,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
             map["STAFF_EMIRATES_ID"] ?? "",
             map["SECTION"] ?? "",
             base64Image: base64Image,
+            vacationFrom: _getVacationString(map, 'VACATION_FROM'),
+            vacationTo: _getVacationString(map, 'VACATION_TO'),
           ),
         );
       }
@@ -118,7 +177,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       Query query = db
           .collection('STAFF_DETAILS')
           .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman')
-          .where("STATUS", isEqualTo: status)
+          .where("STATUS", whereIn: const ["ACTIVE", "VACATION"])
           .limit(salesmenLimit);
 
       if (isLoadMore && _lastSalesmanDoc != null) {
@@ -136,6 +195,10 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
         for (var element in querySnapshot.docs) {
           final map = element.data() as Map<String, dynamic>;
+
+          bool onVacation = _isStaffOnVacation(map);
+          if (status == 'ACTIVE' && onVacation) continue;
+          if (status == 'VACATION' && !onVacation) continue;
 
           List<String> routes = [];
           if (map["STAFF_ROUTE"] is List) {
@@ -164,6 +227,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
               map["STAFF_EMIRATES_ID"] ?? "",
               map["SECTION"] ?? "",
               base64Image: map["STAFF_IMAGE_BASE64"],
+              vacationFrom: _getVacationString(map, 'VACATION_FROM'),
+              vacationTo: _getVacationString(map, 'VACATION_TO'),
             ),
           );
         }
@@ -226,6 +291,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
             map["STAFF_EMIRATES_ID"] ?? "",
             map["SECTION"] ?? "",
             base64Image: map["STAFF_IMAGE_BASE64"],
+            vacationFrom: _getVacationString(map, 'VACATION_FROM'),
+            vacationTo: _getVacationString(map, 'VACATION_TO'),
           ),
         );
       }
@@ -277,24 +344,25 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     String regionID = prefs.getString('regionId') ?? '';
 
     // Active Salesmen count
-    final activeQuery = await db
+    final querySnapshot = await db
         .collection('STAFF_DETAILS')
         .where("STAFF_REGION_ID", isEqualTo: regionID)
         .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman')
-        .where("STATUS", isEqualTo: 'ACTIVE')
-        .count()
+        .where("STATUS", whereIn: const ["ACTIVE", "VACATION"])
         .get();
-    countMap['ACTIVE'] = activeQuery.count ?? 0;
 
-    // Vacation Salesmen count
-    final vacationQuery = await db
-        .collection('STAFF_DETAILS')
-        .where("STAFF_REGION_ID", isEqualTo: regionID)
-        .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman')
-        .where("STATUS", isEqualTo: 'VACATION')
-        .count()
-        .get();
-    countMap['VACATION'] = vacationQuery.count ?? 0;
+    int active = 0;
+    int vacation = 0;
+    for (var element in querySnapshot.docs) {
+      final map = element.data() as Map<String, dynamic>;
+      if (_isStaffOnVacation(map)) {
+        vacation++;
+      } else {
+        active++;
+      }
+    }
+    countMap['ACTIVE'] = active;
+    countMap['VACATION'] = vacation;
 
     notifyListeners();
 
@@ -306,24 +374,24 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     // String regionID = prefs.getString('regionId') ?? '';
 
     // Active Salesmen count
-    final activeQuery = await db
+    final querySnapshot = await db
         .collection('STAFF_DETAILS')
-        // .where("STAFF_REGION_ID", isEqualTo: regionID)
         .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman')
-        .where("STATUS", isEqualTo: 'ACTIVE')
-        .count()
+        .where("STATUS", whereIn: const ["ACTIVE", "VACATION"])
         .get();
-    countMap['ACTIVE'] = activeQuery.count ?? 0;
 
-    // Vacation Salesmen count
-    final vacationQuery = await db
-        .collection('STAFF_DETAILS')
-        // .where("STAFF_REGION_ID", isEqualTo: regionID)
-        .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman')
-        .where("STATUS", isEqualTo: 'VACATION')
-        .count()
-        .get();
-    countMap['VACATION'] = vacationQuery.count ?? 0;
+    int active = 0;
+    int vacation = 0;
+    for (var element in querySnapshot.docs) {
+      final map = element.data() as Map<String, dynamic>;
+      if (_isStaffOnVacation(map)) {
+        vacation++;
+      } else {
+        active++;
+      }
+    }
+    countMap['ACTIVE'] = active;
+    countMap['VACATION'] = vacation;
 
     notifyListeners();
 
@@ -1837,6 +1905,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
               branchWiseExcecutivesList[j].regionName,
               branchWiseExcecutivesList[j].jobRole,
               base64Image: image,
+              vacationFrom: branchWiseExcecutivesList[j].vacationFrom,
+              vacationTo: branchWiseExcecutivesList[j].vacationTo,
             );
           }
         }
@@ -1861,11 +1931,15 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .collection('STAFF_DETAILS')
           .where('STAFF_REGION_ID', isEqualTo: regionID)
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-          .where('STATUS', isEqualTo: status)
+          .where('STATUS', whereIn: const ["ACTIVE", "VACATION"])
           .get();
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        bool onVacation = _isStaffOnVacation(data);
+        if (status == 'ACTIVE' && onVacation) continue;
+        if (status == 'VACATION' && !onVacation) continue;
 
         String routeNo = '';
         if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'].isNotEmpty) {
@@ -1884,6 +1958,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
             data['STAFF_REGION'] ?? '',
             data['STAFF_JOB_ROLE'] ?? '',
             base64Image: '',
+            vacationFrom: _getVacationString(data, 'VACATION_FROM'),
+            vacationTo: _getVacationString(data, 'VACATION_TO'),
           ),
         );
       }
@@ -1936,13 +2012,13 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         query = query
             .where('STAFF_REGION_ID', isEqualTo: selectedRegionIdForExecutive)
             .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-            .where('STATUS', isEqualTo: status)
+            .where('STATUS', whereIn: const ["ACTIVE", "VACATION"])
             .orderBy('STAFF_REGION_ID')
             .limit(executivesLimit);
       } else {
         query = query
             .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-            .where('STATUS', isEqualTo: status)
+            .where('STATUS', whereIn: const ["ACTIVE", "VACATION"])
             .limit(executivesLimit);
       }
 
@@ -1960,7 +2036,11 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         }
 
         for (var doc in querySnapshot.docs) {
-          Map data = doc.data() as Map;
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          bool onVacation = _isStaffOnVacation(data);
+          if (status == 'ACTIVE' && onVacation) continue;
+          if (status == 'VACATION' && !onVacation) continue;
           String routeNo = '';
 
           if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'].isNotEmpty) {
@@ -1979,6 +2059,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
               data['STAFF_REGION'] ?? '',
               data['STAFF_JOB_ROLE'] ?? '',
               base64Image: data['STAFF_IMAGE_BASE64'] ?? '',
+              vacationFrom: _getVacationString(data, 'VACATION_FROM'),
+              vacationTo: _getVacationString(data, 'VACATION_TO'),
             )
               ..userId = data['STAFF_ID'] ?? ''
               ..routeList = List<String>.from(data['STAFF_ROUTE'] ?? []),
@@ -2011,24 +2093,25 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     String regionID = prefs.getString('regionId') ?? '';
 
     // Active Salesmen count
-    final activeQuery = await db
+    final querySnapshot = await db
         .collection('STAFF_DETAILS')
         .where('STAFF_REGION_ID', isEqualTo: regionID)
         .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-        .where("STATUS", isEqualTo: 'ACTIVE')
-        .count()
+        .where('STATUS', whereIn: const ["ACTIVE", "VACATION"])
         .get();
-    salesExecutiveCountBranchWiseMap['ACTIVE'] = activeQuery.count ?? 0;
 
-    // Vacation Salesmen count
-    final vacationQuery = await db
-        .collection('STAFF_DETAILS')
-        .where('STAFF_REGION_ID', isEqualTo: regionID)
-        .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-        .where("STATUS", isEqualTo: 'VACATION')
-        .count()
-        .get();
-    salesExecutiveCountBranchWiseMap['VACATION'] = vacationQuery.count ?? 0;
+    int active = 0;
+    int vacation = 0;
+    for (var doc in querySnapshot.docs) {
+      final map = doc.data() as Map<String, dynamic>;
+      if (_isStaffOnVacation(map)) {
+        vacation++;
+      } else {
+        active++;
+      }
+    }
+    salesExecutiveCountBranchWiseMap['ACTIVE'] = active;
+    salesExecutiveCountBranchWiseMap['VACATION'] = vacation;
 
     notifyListeners();
 
@@ -2049,15 +2132,20 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         );
       }
 
-      final activeQuery =
-          await baseQuery.where('STATUS', isEqualTo: 'ACTIVE').count().get();
+      final querySnapshot = await baseQuery.get();
 
-      salesExecutiveCountBranchWiseMap['ACTIVE'] = activeQuery.count ?? 0;
-
-      final vacationQuery =
-          await baseQuery.where('STATUS', isEqualTo: 'VACATION').count().get();
-
-      salesExecutiveCountBranchWiseMap['VACATION'] = vacationQuery.count ?? 0;
+      int active = 0;
+      int vacation = 0;
+      for (var doc in querySnapshot.docs) {
+        final map = doc.data() as Map<String, dynamic>;
+        if (_isStaffOnVacation(map)) {
+          vacation++;
+        } else {
+          active++;
+        }
+      }
+      salesExecutiveCountBranchWiseMap['ACTIVE'] = active;
+      salesExecutiveCountBranchWiseMap['VACATION'] = vacation;
 
       notifyListeners();
 
@@ -2147,6 +2235,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
             data['STAFF_REGION'] ?? '',
             data['STAFF_JOB_ROLE'] ?? '',
             base64Image: data['STAFF_IMAGE_BASE64'] ?? '',
+            vacationFrom: _getVacationString(data, 'VACATION_FROM'),
+            vacationTo: _getVacationString(data, 'VACATION_TO'),
           )
             ..userId = data['STAFF_ID'] ?? ''
             ..routeList = List<String>.from(data['STAFF_ROUTE'] ?? []),

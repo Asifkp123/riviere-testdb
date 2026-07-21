@@ -88,13 +88,13 @@ class ComplaintCategoryScreen extends StatelessWidget {
                                       children: [
                                         const SizedBox(width: 5),
                                         _buildActionButton(
-                                          icon: "assets/icons/editbutton.png",
+                                          icon: "assets/web/icons/editbutton.png",
                                           onPressed: () =>
                                               value.editComplaintCategory(complaint),
                                         ),
                                         const SizedBox(width: 5),
                                         _buildActionButton(
-                                          icon: "assets/icons/deletebutton.png",
+                                          icon: "assets/web/icons/deletebutton.png",
                                           onPressed: () =>
                                               showDeleteConfirmationDialog(
                                                   context,

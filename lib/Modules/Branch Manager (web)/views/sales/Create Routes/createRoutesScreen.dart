@@ -62,7 +62,7 @@ class CreateRoutesScreen extends StatelessWidget {
                           provider.backToPreviousScreen();
                         },
                         child: Image.asset(
-                          "assets/icons/navigate.png",
+                          "assets/web/icons/navigate.png",
                         )),
                     Text_Widget(
                       text: "Create Routes",
