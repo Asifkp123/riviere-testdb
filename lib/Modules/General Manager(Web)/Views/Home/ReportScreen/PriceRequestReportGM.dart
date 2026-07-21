@@ -516,7 +516,6 @@
 //             DataColumn(label: _HeaderCell('Phone')),
 //             DataColumn(label: _HeaderCell('Requested Price')),
 //             DataColumn(label: _HeaderCell('Status')),
-//             DataColumn(label: _HeaderCell('Remark')),
 //           ],
 //           rows: List.generate(list.length, (i) {
 //             final m = list[i];
@@ -536,7 +535,6 @@
 //                 DataCell(_DataText(m.customerPhone)),
 //                 DataCell(_DataText(m.requestedPrice.toStringAsFixed(2))),
 //                 DataCell(_StatusBadge(status: m.approvalStatus)),
-//                 DataCell(_DataText(m.remark ?? '—')),
 //               ],
 //             );
 //           }),
@@ -583,7 +581,6 @@
 //             DataColumn(label: _HeaderCell('Product')),
 //             DataColumn(label: _HeaderCell('Requested Price')),
 //             DataColumn(label: _HeaderCell('Status')),
-//             DataColumn(label: _HeaderCell('Remark')),
 //           ],
 //           rows: List.generate(list.length, (i) {
 //             final m = list[i];
@@ -604,7 +601,6 @@
 //                 DataCell(_DataText(m.productName)),
 //                 DataCell(_DataText(m.requestedPrice.toStringAsFixed(2))),
 //                 DataCell(_StatusBadge(status: m.approvalStatus)),
-//                 DataCell(_DataText(m.remark ?? '—')),
 //               ],
 //             );
 //           }),
@@ -679,7 +675,7 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<GeneralProvider>(context, listen: false);
       if (provider.gmRegionList.isEmpty) provider.fetchGMRegions();
-      if (!provider.isLoadingGMPriceRequests) provider.fetchGMPriceRequestReport();
+      provider.clearGMPriceRequestFilters();
     });
   }
 
@@ -742,11 +738,27 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
                   );
                 }
 
+                if (!provider.isGMPriceRequestFetched) {
+                  return const Padding(
+                    padding: EdgeInsets.all(32.0),
+                    child: Center(
+                      child: Text(
+                        'Apply filters and click Search to load report data.',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          color: grey5454,
+                        ),
+                      ),
+                    ),
+                  );
+                }
+
                 final isEmpty = provider.gmPriceRequestType == 'WATER_PRICE'
                     ? provider.gmWaterPriceRequestList.isEmpty
                     : provider.gmPetBottleRequestList.isEmpty;
 
-                if (isEmpty && !provider.isLoadingGMPriceRequests) {
+                if (isEmpty) {
                   return const Center(
                     child: Text('No data available',
                         style: TextStyle(fontSize: 16, color: Colors.grey)),
@@ -854,7 +866,7 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
           Expanded(
             child: _buildSimpleDropdown(
               value: provider.gmPriceReqRegion,
-              options: ['All', ...provider.gmRegionList],
+              options: ['Region', ...provider.gmRegionList],
               onChanged: (val) {
                 provider.setGMPriceReqRegion(val);
                 provider.fetchGMRoutes(region: val);
@@ -1097,7 +1109,7 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
           Expanded(
             child: _buildSimpleDropdown(
               value: provider.gmPriceReqRoute,
-              options: ['All', ...provider.gmPriceReqRouteList],
+              options: ['Route', ...provider.gmPriceReqRouteList],
               onChanged: provider.setGMPriceReqRoute,
             ),
           ),
@@ -1105,7 +1117,18 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
 
           // Search
           InkWell(
-            onTap: provider.fetchGMPriceRequestReport,
+            onTap: () {
+              if (!provider.hasGMPriceRequestFilterSelected) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Please select at least one filter before searching.'),
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+                return;
+              }
+              provider.fetchGMPriceRequestReport();
+            },
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
               decoration: BoxDecoration(
@@ -1376,7 +1399,6 @@ class _WaterPriceTable extends StatelessWidget {
             DataColumn(label: _HeaderCell('Phone')),
             DataColumn(label: _HeaderCell('Requested Price')),
             DataColumn(label: _HeaderCell('Status')),
-            DataColumn(label: _HeaderCell('Remark')),
           ],
           rows: List.generate(list.length, (i) {
             final m = list[i];
@@ -1396,7 +1418,6 @@ class _WaterPriceTable extends StatelessWidget {
                 DataCell(_DataText(m.customerPhone)),
                 DataCell(_DataText(m.requestedPrice.toStringAsFixed(2))),
                 DataCell(_StatusBadge(status: m.approvalStatus)),
-                DataCell(_DataText(m.remark.isEmpty ? '—' : m.remark)),
               ],
             );
           }),
@@ -1437,7 +1458,6 @@ class _PetBottleTable extends StatelessWidget {
             DataColumn(label: _HeaderCell('Product')),
             DataColumn(label: _HeaderCell('Requested Price')),
             DataColumn(label: _HeaderCell('Status')),
-            DataColumn(label: _HeaderCell('Remark')),
           ],
           rows: List.generate(list.length, (i) {
             final m = list[i];
@@ -1458,7 +1478,6 @@ class _PetBottleTable extends StatelessWidget {
                 DataCell(_DataText(m.productName)),
                 DataCell(_DataText(m.requestedPrice.toStringAsFixed(2))),
                 DataCell(_StatusBadge(status: m.approvalStatus)),
-                DataCell(_DataText(m.remark.isEmpty ? '—' : m.remark)),
               ],
             );
           }),

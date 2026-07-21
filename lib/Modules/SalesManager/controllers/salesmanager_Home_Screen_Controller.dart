@@ -2744,6 +2744,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       // Add any unscheduled/new billed customer to custById
       for (final data in billSnapData) {
+        if (isPhoneOrderDoc(data)) continue;
         final customerId = data['CUSTOMER_ID'] as String?;
         if (customerId == null || customerId.isEmpty) continue;
         if (!custById.containsKey(customerId)) {
@@ -2776,7 +2777,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }).toDouble();
 
       final completedBillsData = billSnapData.where((b) {
-        return b['STATUS'] == 'COMPLETED';
+        if (b['STATUS'] != 'COMPLETED') return false;
+        return !isPhoneOrderDoc(b);
       }).toList();
 
       final completedCustIds = completedBillsData
@@ -2786,6 +2788,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       final cancelledBillsData = billSnapData.where((b) {
         if (b['STATUS'] != 'CANCELLED') return false;
+        if (isPhoneOrderDoc(b)) return false;
         final custId = (b['CUSTOMER_ID'] as String?) ?? '';
         return !completedCustIds.contains(custId);
       }).toList();
@@ -2798,7 +2801,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       completedCustomersCount =
           custById.keys.where(completedCustIds.contains).length;
       totalCompletedBottlesCount = 0;
-      for (var billData in completedBillsData) {
+      final allCompletedBillsGM = billSnapData.where((b) {
+        return b['STATUS'] == 'COMPLETED';
+      }).toList();
+
+      for (var billData in allCompletedBillsGM) {
         try {
           final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"] ?? billData["DSR_BOTTLES"];
           int bottleCount = 0;

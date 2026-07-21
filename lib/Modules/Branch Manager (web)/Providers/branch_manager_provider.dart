@@ -15194,7 +15194,7 @@ class BranchManagerProvider extends ChangeNotifier {
   String _priceRequestSearchText = '';
   DateTime? _priceReqFromDate;
   DateTime? _priceReqToDate;
-  String _priceReqRoute = 'All';
+  String _priceReqRoute = 'Route';
   bool _isLoadingPriceRequests = false;
   bool _isFetchingMorePriceRequests = false;
   bool _hasMorePriceRequests = true;
@@ -15254,7 +15254,7 @@ class BranchManagerProvider extends ChangeNotifier {
     _priceRequestSearchText = '';
     _priceReqFromDate = null;
     _priceReqToDate = null;
-    _priceReqRoute = 'All';
+    _priceReqRoute = 'Route';
     _priceRequestStatus = 'PENDING';
     _lastWaterPriceDoc = null;
     _lastPetBottlePriceDoc = null;
@@ -15618,7 +15618,7 @@ class BranchManagerProvider extends ChangeNotifier {
       query = query.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
     if (to != null)
       query = query.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
-    if (_priceReqRoute != 'All') {
+    if (_priceReqRoute != 'All' && _priceReqRoute != 'Route') {
       debugPrint('DEBUG: Adding route filter: $_priceReqRoute');
       query = query.where('ROUTE_NUMBER', isEqualTo: _priceReqRoute);
     }
@@ -15671,7 +15671,7 @@ class BranchManagerProvider extends ChangeNotifier {
       query = query.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
     if (to != null)
       query = query.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
-    if (_priceReqRoute != 'All')
+    if (_priceReqRoute != 'All' && _priceReqRoute != 'Route')
       query = query.where('ROUTE_NUMBER', isEqualTo: _priceReqRoute);
 
     if (startAfter != null) query = query.startAfterDocument(startAfter);

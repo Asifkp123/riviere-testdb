@@ -3594,16 +3594,25 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemBuilder: (_, index) {
-                      if (provider.totalProgressItems[index] <= 0.0) {
-                        return const SizedBox.shrink();
-                      }
-
+                      final isPhoneOrderRow = productType[index] == 'PhoneOrders';
                       final currentDelivered =
                           provider.deliveredProgressItems[index];
                       final currentCancelled =
                           provider.cancelledProgressItems[index];
                       final currentPending =
                           provider.pendingProgressItems[index];
+                      final currentTotal =
+                          provider.totalProgressItems[index];
+
+                      if (isPhoneOrderRow &&
+                          currentTotal <= 0 &&
+                          currentDelivered <= 0 &&
+                          currentCancelled <= 0 &&
+                          currentPending <= 0) {
+                        return const SizedBox.shrink();
+                      } else if (!isPhoneOrderRow && currentTotal <= 0.0) {
+                        return const SizedBox.shrink();
+                      }
 
                       return Container(
                         width: width,

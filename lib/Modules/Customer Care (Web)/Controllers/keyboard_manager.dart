@@ -15,13 +15,10 @@ class KeyboardManager extends StatefulWidget {
   });
 
   @override
-  State<KeyboardManager> createState() =>
-      _KeyboardManagerState();
+  State<KeyboardManager> createState() => _KeyboardManagerState();
 }
 
-class _KeyboardManagerState
-    extends State<KeyboardManager> {
-
+class _KeyboardManagerState extends State<KeyboardManager> {
   final FocusNode focusNode = FocusNode();
 
   bool isF2Pressed = false;
@@ -32,7 +29,6 @@ class _KeyboardManagerState
     super.initState();
     _loadDesignation();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-
       if (mounted) {
         focusNode.requestFocus();
       }
@@ -61,13 +57,10 @@ class _KeyboardManagerState
 
   @override
   Widget build(BuildContext context) {
-
     return KeyboardListener(
       focusNode: focusNode,
       autofocus: true,
-
       onKeyEvent: (event) {
-
         // KEY DOWN
         if (event is KeyDownEvent) {
 
@@ -93,7 +86,6 @@ class _KeyboardManagerState
           }
         }
       },
-
       child: widget.child,
     );
   }
