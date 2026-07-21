@@ -1677,6 +1677,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     _selectedToDate = null;
     _selectedFromDate = null;
     if (from == 'ROUTE') {
+      print('dhfhjbfhjdfh');
       getBranchAllNewCustomers(from, routeNoSelected);
     } else {
       getBranchAllNewCustomers('', '');
@@ -2338,7 +2339,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     'ENQUIRIES': 0,
     'SERVICE AGREEMENTS': 0,
     'SHORTAGE_OR_EXCESS': 0,
-    'TOTAL SALES AMOUNT': 0.0,
+    'TOTAL SALES AMOUNT': 0.00,
   };
   Future<void> getDashBoardCount(
     String routeNo,
@@ -2392,7 +2393,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .collection('SHORTAGE_OR_EXCESS')
           .where('REGION_ID', isEqualTo: regionID)
           .where('ROUTE_NUMBER', arrayContains: routeNo)
-          .where('ADDED_BY_TYPE', isEqualTo: "Driver")
+          // .where('ADDED_BY_TYPE', isEqualTo: "Driver")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay2)
           .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay2)
           .where('TYPE', whereIn: ['Shortage', 'Excess']).get();

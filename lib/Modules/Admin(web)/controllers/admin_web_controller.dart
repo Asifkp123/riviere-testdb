@@ -686,7 +686,13 @@ class AdminWebProvider with ChangeNotifier {
 
     selectedCityRegion = regionName;
     selectedRoute = routeNo;
-    await fetchSavedEnquiriesForRegionAndRoute(regionID, routeNo, null, null);
+    await fetchSavedEnquiriesForRegionAndRoute(regionID, routeNo,   DateTime.now().subtract(Duration(
+        hours: DateTime.now().hour,
+        minutes: DateTime.now().minute,
+        seconds: DateTime.now().second)),
+      DateTime.now(),
+      pageIndex: 0,
+      isNewQuery: true, );
     await fetchBuildingsRegionWise(regionName);
 
     print('Refreshing with selectedCityRegion: ROUTE $selectedCityRegion');
@@ -1561,7 +1567,7 @@ class AdminWebProvider with ChangeNotifier {
     print(
         'fetchSavedEnquiriesForRegionAndRoute called regionId: $regionId, routeNo: $routeNo, isLazy: $isLazy');
 
-    if (isNewQuery || !isLazy) {
+    if (isNewQuery || currentRegionId != regionId || currentRouteNo != routeNo) {
       pageSnapshots.clear();
       enquiryCurrentPageIndex = 0;
       currentRegionId = regionId;
@@ -1573,8 +1579,12 @@ class AdminWebProvider with ChangeNotifier {
       filteradminEnquiriesList.clear();
       adminenquiriesList.clear();
       enquiryListLoaderOn();
-    } else {
+    } else if (isLazy) {
       pageIndex = enquiryCurrentPageIndex + 1;
+    } else {
+      currentStartDate = startDate;
+      currentEndDate = endDate;
+      enquiryListLoaderOn();
     }
 
     try {
