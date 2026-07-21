@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/route_details_screen.dart';
-import 'package:syncfusion_flutter_charts/charts.dart';
 
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
@@ -25,6 +24,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    var isWeb = width > 600;
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -89,33 +89,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  SizedBox(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          height: 12,
-                          width: 12,
-                          decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: blueDBF3,
-                              border: Border.all(
-                                  color: black0000.withOpacity(0.04),
-                                  width: 1)),
-                        ),
-                        SizedBox(
-                          width: 3,
-                        ),
-                        Text("Total",
-                            style: GoogleFonts.inter(
-                              color: grey5454,
-                              fontWeight: FontWeight.w500,
-                              fontSize: 12,
-                            ))
-                      ],
-                    ),
-                  ),
-                  SizedBox(
+                  const SizedBox(
                     width: 10,
                   ),
                   SizedBox(
@@ -125,12 +99,12 @@ class SalesManagerRouteScreen extends StatelessWidget {
                         Container(
                           height: 12,
                           width: 12,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             shape: BoxShape.circle,
                             color: green34C7,
                           ),
                         ),
-                        SizedBox(
+                        const SizedBox(
                           width: 3,
                         ),
                         Text("Delivered",
@@ -142,7 +116,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SizedBox(
+                  const SizedBox(
                     width: 10,
                   ),
                   SizedBox(
@@ -152,12 +126,12 @@ class SalesManagerRouteScreen extends StatelessWidget {
                         Container(
                           height: 12,
                           width: 12,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             shape: BoxShape.circle,
                             color: blue32AD,
                           ),
                         ),
-                        SizedBox(
+                        const SizedBox(
                           width: 3,
                         ),
                         Text("Pending",
@@ -184,7 +158,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                             color: redFF3B30,
                           ),
                         ),
-                        SizedBox(
+                        const SizedBox(
                           width: 3,
                         ),
                         Text("Cancelled",
@@ -220,13 +194,6 @@ class SalesManagerRouteScreen extends StatelessWidget {
                  itemBuilder: (context, index) {
 
                    final progressBarItem = provider.filteredrouteProgressBarsCount[index];
-                   final data = <_RouteStatus>[
-                     _RouteStatus(
-                       delivered: progressBarItem.deliveredCount.toDouble(),
-                       cancelled: progressBarItem.cancelledCount.toDouble(),
-                       pending:   progressBarItem.pendingCount.toDouble(),
-                     ),
-                   ];
                    return InkWell(
                      onTap: () {
                        DateTime day = DateTime.now();
@@ -292,99 +259,111 @@ class SalesManagerRouteScreen extends StatelessWidget {
                                  ),
                                ),
                                SizedBox(width: 5),
-                               Expanded(
-                                 child:SizedBox(
-                                   height: 40,
-                                   // width: width / 1.5,                // keep the same width you used before
-                                   child: SfCartesianChart(
-                                     margin: EdgeInsets.zero,
-                                     plotAreaBorderWidth: 0,
-                                     primaryXAxis: CategoryAxis(isVisible: false),
-                                     primaryYAxis: NumericAxis(isVisible: false, maximum: 100),
-                                     series: <CartesianSeries<dynamic, dynamic>>[
-                                       StackedBar100Series<_RouteStatus, String>(
-                                         dataSource: data,
-                                         xValueMapper: (_RouteStatus d, _) => '',
-                                         yValueMapper: (_RouteStatus d, _) => d.delivered,
-                                         pointColorMapper: (_, __) => green34C7,
-                                         borderRadius: BorderRadius.horizontal(
-                                           left: const Radius.circular(4),
-                                           right: (progressBarItem.cancelledCount == 0 &&
-                                               progressBarItem.pendingCount == 0)
-                                               ? const Radius.circular(4)
-                                               : Radius.zero,
-                                         ),
-                                         dataLabelSettings: DataLabelSettings(
-                                           isVisible: true,
-                                           showZeroValue: false,
-                                           labelPosition: ChartDataLabelPosition.inside,
-                                           textStyle: GoogleFonts.inter(
-                                             color: whiteFFFF,
-                                             fontWeight: FontWeight.w600,
-                                             fontSize: 12,
-                                           ),
-                                         ),
-                                       ),
-                                       StackedBar100Series<_RouteStatus, String>(
-                                         dataSource: data,
-                                         xValueMapper: (_RouteStatus d, _) => '',
-                                         yValueMapper: (_RouteStatus d, _) => d.cancelled,
-                                         pointColorMapper: (_, __) => redFF3B30,
-                                         borderRadius: BorderRadius.zero,
-                                         dataLabelSettings: DataLabelSettings(
-                                           isVisible: true,
-                                           showZeroValue: false,
-                                           labelPosition: ChartDataLabelPosition.inside,
-                                           textStyle: GoogleFonts.inter(
-                                             color: whiteFFFF,
-                                             fontWeight: FontWeight.w600,
-                                             fontSize: 12,
-                                           ),
-                                         ),
-                                       ),
-                                       StackedBar100Series<_RouteStatus, String>(
-                                         dataSource: data,
-                                         xValueMapper: (_RouteStatus d, _) => '',
-                                         yValueMapper: (_RouteStatus d, _) => d.pending,
-                                         pointColorMapper: (_, __) => blue32AD,
-                                         borderRadius: BorderRadius.horizontal(
-                                           right: const Radius.circular(4),
-                                           left: (progressBarItem.deliveredCount == 0 &&
-                                               progressBarItem.cancelledCount == 0)
-                                               ? const Radius.circular(4)
-                                               : Radius.zero,
-                                         ),
-                                         dataLabelSettings: DataLabelSettings(
-                                           isVisible: true,
-                                           showZeroValue: false,
-                                           labelPosition: ChartDataLabelPosition.inside,
-                                           textStyle: GoogleFonts.inter(
-                                             color: whiteFFFF,
-                                             fontWeight: FontWeight.w600,
-                                             fontSize: 12,
-                                           ),
-                                         ),
-                                       ),
-                                     ],
-                                   ),
-                                 ),
-                               ),
-                               const SizedBox(width: 5),
-                               Container(
-                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                                 decoration: BoxDecoration(
-                                   borderRadius: BorderRadius.circular(5),
-                                   color: blueDBF3,
-                                 ),
-                                 child: Text(
-                                   progressBarItem.total.toString(),
-                                   style: GoogleFonts.inter(
-                                     color: black1111,
-                                     fontWeight: FontWeight.w500,
-                                     fontSize: 12,
-                                   ),
-                                 ),
-                               ),
+                                Expanded(
+                                  child: Table(
+                                    border: TableBorder.all(
+                                      color: Colors.grey.shade300,
+                                      width: 1,
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    columnWidths: const {
+                                      0: FlexColumnWidth(1),
+                                      1: FlexColumnWidth(1),
+                                      2: FlexColumnWidth(1),
+                                    },
+                                    children: [
+                                      TableRow(
+                                        decoration: BoxDecoration(
+                                          color: Colors.grey.shade50,
+                                        ),
+                                        children: [
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 4),
+                                            child: Text(
+                                              'Pending',
+                                              textAlign: TextAlign.center,
+                                              style: GoogleFonts.inter(
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: isWeb ? 12 : 10,
+                                              ),
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 4),
+                                            child: Text(
+                                              'Delivered',
+                                              textAlign: TextAlign.center,
+                                              style: GoogleFonts.inter(
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: isWeb ? 12 : 10,
+                                              ),
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 4),
+                                            child: Text(
+                                              'Cancelled',
+                                              textAlign: TextAlign.center,
+                                              style: GoogleFonts.inter(
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: isWeb ? 12 : 10,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      TableRow(
+                                        children: [
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 6),
+                                            child: Text(
+                                              progressBarItem.pendingCount.toString(),
+                                              textAlign: TextAlign.center,
+                                              style: GoogleFonts.inter(
+                                                color: blue32AD,
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: isWeb ? 14 : 12,
+                                              ),
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 6),
+                                            child: Text(
+                                              progressBarItem.deliveredCount.toString(),
+                                              textAlign: TextAlign.center,
+                                              style: GoogleFonts.inter(
+                                                color: green34C7,
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: isWeb ? 14 : 12,
+                                              ),
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 6),
+                                            child: Text(
+                                              progressBarItem.cancelledCount.toString(),
+                                              textAlign: TextAlign.center,
+                                              style: GoogleFonts.inter(
+                                                color: redFF3B30,
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: isWeb ? 14 : 12,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
                              ],
                            ),
                          ),
@@ -406,14 +385,4 @@ class SalesManagerRouteScreen extends StatelessWidget {
       ),
     );
   }
-}
-class _RouteStatus {
-  _RouteStatus({
-    required this.delivered,
-    required this.cancelled,
-    required this.pending,
-  });
-  final double delivered;
-  final double cancelled;
-  final double pending;
 }

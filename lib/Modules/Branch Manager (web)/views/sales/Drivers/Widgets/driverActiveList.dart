@@ -26,7 +26,7 @@ Widget DriverBuildActiveGrid(BuildContext context) {
        ),
      ),
    ):
-      bmPro.filterDriversListForBm.isEmpty?
+      bmPro.filterActiveDriversListForBm.isEmpty?
       Center(
         child: Padding(
           padding: const EdgeInsets.all(20.0),
@@ -41,7 +41,7 @@ Widget DriverBuildActiveGrid(BuildContext context) {
         ),
       ):
         GridView.builder(
-        itemCount: bmPro.filterDriversListForBm.length,
+        itemCount: bmPro.filterActiveDriversListForBm.length,
         shrinkWrap: true,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 1,
@@ -50,7 +50,7 @@ Widget DriverBuildActiveGrid(BuildContext context) {
           mainAxisExtent: 177,
         ),
         itemBuilder: (context, index) {
-          var item =bmPro.filterDriversListForBm[index];
+          var item =bmPro.filterActiveDriversListForBm[index];
           return Consumer<DriverProvider>(
               builder: (context12,driverPro,child) {
               return InkWell(
@@ -244,7 +244,7 @@ Widget DriverBuildActiveGridGM(BuildContext context) {
         );
       }
 
-      if (bmPro.filterDriversListForBm.isEmpty) {
+      if (bmPro.filterActiveDriversListForBm.isEmpty) {
         return Center(
           child: Padding(
             padding: const EdgeInsets.all(20.0),
@@ -264,7 +264,7 @@ Widget DriverBuildActiveGridGM(BuildContext context) {
         children: [
 
           GridView.builder(
-            itemCount: bmPro.filterDriversListForBm.length,
+            itemCount: bmPro.filterActiveDriversListForBm.length,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -274,7 +274,7 @@ Widget DriverBuildActiveGridGM(BuildContext context) {
               mainAxisExtent: 177,
             ),
             itemBuilder: (context, index) {
-              var item = bmPro.filterDriversListForBm[index];
+              var item = bmPro.filterActiveDriversListForBm[index];
 
               return Consumer<DriverProvider>(
                 builder: (context12, driverPro, child) {

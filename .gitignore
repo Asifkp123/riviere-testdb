@@ -54,3 +54,4 @@ build/
 .pub-cache/
 .pub/
 .DS_Store
+android/key.properties

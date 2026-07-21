@@ -117,27 +117,55 @@ class StaffDetailsClass {
     this.creditLimit, {
     this.isDeactivated = false,
   }) {
-    // _generateMemoryImage();
+    DateTime? parseRobust(String dateStr) {
+      final cleanStr = dateStr.trim();
+      if (cleanStr.isEmpty) return null;
+      try {
+        final parsed = DateTime.tryParse(cleanStr);
+        if (parsed != null) return DateTime(parsed.year, parsed.month, parsed.day);
+        
+        final datePart = cleanStr.split(' ')[0];
+        final separators = ['-', '/'];
+        for (var sep in separators) {
+          if (datePart.contains(sep)) {
+            final parts = datePart.split(sep);
+            if (parts.length == 3) {
+              final year = int.tryParse(parts[0].length == 4 ? parts[0] : parts[2]);
+              final month = int.tryParse(parts[1]);
+              final day = int.tryParse(parts[0].length == 4 ? parts[2] : parts[0]);
+              if (year != null && month != null && day != null) {
+                return DateTime(year, month, day);
+              }
+            }
+          }
+        }
+      } catch (_) {}
+      return null;
+    }
+
     if (vacationFrom.isNotEmpty && vacationTo.isNotEmpty) {
       try {
         final now = DateTime.now();
         final today = DateTime(now.year, now.month, now.day);
-        final fromParts = vacationFrom.split('-');
-        final toParts = vacationTo.split('-');
-        if (fromParts.length == 3 && toParts.length == 3) {
-          final fromDate = DateTime(int.parse(fromParts[2]), int.parse(fromParts[1]), int.parse(fromParts[0]));
-          final toDate = DateTime(int.parse(toParts[2]), int.parse(toParts[1]), int.parse(toParts[0]));
+        final fromDate = parseRobust(vacationFrom);
+        final toDate = parseRobust(vacationTo);
+
+        if (fromDate != null && toDate != null) {
           if ((today.isAfter(fromDate) || today.isAtSameMomentAs(fromDate)) &&
               (today.isBefore(toDate) || today.isAtSameMomentAs(toDate))) {
             this.vacationCustomer = 'On Vacation';
           } else {
             this.vacationCustomer = 'Available';
           }
+        } else if (this.vacationCustomer != 'On Vacation' && this.vacationCustomer != 'VACATION') {
+          this.vacationCustomer = 'Available';
         }
       } catch (e) {
-        // ignore
+        if (this.vacationCustomer != 'On Vacation' && this.vacationCustomer != 'VACATION') {
+          this.vacationCustomer = 'Available';
+        }
       }
-    } else {
+    } else if (this.vacationCustomer != 'On Vacation' && this.vacationCustomer != 'VACATION') {
       this.vacationCustomer = 'Available';
     }
   }

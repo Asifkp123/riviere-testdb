@@ -4096,64 +4096,24 @@ class mobileNumber extends StatelessWidget {
               ],
             ],
           ),
-          Row(
-            children: [
-              // Radio<bool>(
-              //   value: false,
-              //   groupValue: selectedValue,
-              //   onChanged: (bool? val) {
-              //
-              //     setState(() {
-              //       selectedValue = !val!;
-              //       print("llllllllllll value=$val   selectedValue=$selectedValue");
-              //       if(selectedValue==true){
-              //         print("uuuuuuuuuuuuuuuuuu");
-              //         provider.selectWhatsAppIndex(int.tryParse(widget.index)!);
-              //       }
-              //       else{
-              //         provider.unselectWhatsAppIndex(int.tryParse(widget.index)!);
-              //       }
-              //     });
-              //
-              //
-              //   },
-              // ),
-              ///
-              // Radio<int?>(
-              //   value: currentIndex,
-              //   groupValue: provider.selectedIndex,
-              //   onChanged: (int? val) {
-              //     if (provider.selectedIndex == val) {
-              //       provider.unselectWhatsAppIndex(currentIndex);
-              //     } else {
-              //       log.whatsAppNumberController.text = number;
-              //       provider.selectWhatsAppIndex(currentIndex);
-              //
-              //     }
-              //   },
-              // ),
-              // const Text("Same as Whatsapp Number")
-              Radio<int?>(
-                value: currentIndex,
-                groupValue: provider.isPrimaryWhatsapp && currentIndex == 0
-                    ? currentIndex // ✅ force selected if primary = whatsapp
-                    : provider.selectedIndex,
-                onChanged: (int? val) {
-                  if (val == null) return;
-                  if (provider.isPrimaryWhatsapp && currentIndex == 0) {
-                    // if primary is already set as WhatsApp, clicking again should unset
-                    provider.unselectPrimaryAsWhatsapp();
-                  } else if (provider.selectedIndex == val) {
-                    provider.unselectWhatsAppIndex(currentIndex);
-                  } else {
-                    log.whatsAppNumberController.text = number;
-                    provider.selectWhatsAppIndex(currentIndex);
-                  }
-                },
-              ),
-              const Text("Same as Whatsapp Number"),
-            ],
-          )
+          if (currentIndex == 0)
+            Row(
+              children: [
+                Checkbox(
+                  value: provider.isPrimaryWhatsapp,
+                  onChanged: (bool? checked) {
+                    if (checked == true) {
+                      log.whatsAppNumberController.text = number;
+                      provider.selectPrimaryAsWhatsapp(number);
+                      provider.setSingleWhatsappNo(number);
+                    } else {
+                      provider.unselectPrimaryAsWhatsapp();
+                    }
+                  },
+                ),
+                const Text("Same as Whatsapp Number")
+              ],
+            )
         ],
       );
     });

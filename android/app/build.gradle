@@ -224,8 +224,8 @@ android {
         minSdkVersion flutter.minSdkVersion
 //        minSdkVersion flutter.minSdkVersion
         targetSdkVersion 36
-        versionCode = flutterVersionCode.toInteger()
         versionName = flutterVersionName
+        versionCode = flutterVersionCode.toInteger()
     }
     signingConfigs {
         release {

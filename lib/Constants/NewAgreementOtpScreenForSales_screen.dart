@@ -253,6 +253,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                               enquiryId,
                               context,
                             );
+                            provider.freshCoolerIdInDb();
                             List<Map<String, dynamic>> items = [];
                             List<Map<String, dynamic>> agreementItems = [];
 

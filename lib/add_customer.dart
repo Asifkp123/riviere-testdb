@@ -89,13 +89,31 @@ class MobileNumberProvider extends ChangeNotifier {
 
   String formatToSave(String number, String dialCode) {
     if (number.isEmpty) return '';
+    
+    // Remove all non-digits
     String cleaned = number.replaceAll(RegExp(r'\D'), '');
     String rawDial = dialCode.replaceAll('+', '');
-    if (cleaned.startsWith(rawDial)) {
-      return '+' + cleaned;
-    } else {
-      return dialCode + cleaned;
+    
+    // If it starts with '00' followed by rawDial, strip '00'
+    if (cleaned.startsWith('00$rawDial')) {
+      cleaned = cleaned.substring(2);
     }
+    // If it starts with rawDial, return '+' + cleaned
+    if (cleaned.startsWith(rawDial)) {
+      // Check if there is an extra '0' after the dial code (e.g. 971050...)
+      String suffix = cleaned.substring(rawDial.length);
+      if (suffix.startsWith('0')) {
+        suffix = suffix.substring(1);
+      }
+      return '+$rawDial$suffix';
+    }
+    
+    // If it starts with '0' (local prefix), strip it
+    if (cleaned.startsWith('0')) {
+      cleaned = cleaned.substring(1);
+    }
+    
+    return dialCode + cleaned;
   }
 
   String formatToShow(String number, String dialCode) {
@@ -181,50 +199,70 @@ class MobileNumberProvider extends ChangeNotifier {
   //   }
   // }
 
+  void _updateControllers() {
+    mobile1Controller.clear();
+    mobile2Controller.clear();
+    mobile3Controller.clear();
+
+    for (int i = 0; i < _mobileNumbers.length; i++) {
+      String dialCode = getCountryCodeFromNumber(_mobileNumbers[i]).dialCode;
+      String localPart = formatToShow(_mobileNumbers[i], dialCode);
+      switch (i) {
+        case 0:
+          mobile1Controller.text = localPart;
+          break;
+        case 1:
+          mobile2Controller.text = localPart;
+          break;
+        case 2:
+          mobile3Controller.text = localPart;
+          break;
+      }
+    }
+  }
+
   void addMobileNumber(String number) {
     print("enter add mobile number $number");
     print("_mobileNumbers $_mobileNumbers");
 
-    if (_mobileNumbers.contains(number) &&
-        _mobileNumbers.length == 1 &&
-        !mobilenumer1) {
-      print("removing mobile");
-      _mobileNumbers.remove(number);
+    if (!mobilenumer1) {
+      if (number.isNotEmpty) {
+        String finalNumber = formatToSave(number, _inputCountryCode.dialCode);
+        _mobileNumbers.clear();
+        _mobileNumbers.add(finalNumber);
+        mobilenumer1 = true;
+        _updateControllers();
+      }
+      notifyListeners();
+      return;
     }
 
     // ✅ FIX: changed 10 to 13
-    if (number.length <= 13 &&
-        number.isNotEmpty &&
-        !_mobileNumbers.contains(number) &&
-        _mobileNumbers.length < 4) {
+    if (number.length <= 13 && number.isNotEmpty) {
       String finalNumber = formatToSave(number, _inputCountryCode.dialCode);
-      _mobileNumbers.add(finalNumber);
-      _showSecondaryInput = false;
+      if (!_mobileNumbers.contains(finalNumber) && _mobileNumbers.length < 4) {
+        _mobileNumbers.add(finalNumber);
+        _showSecondaryInput = false;
 
-      String localToShow = formatToShow(finalNumber, _inputCountryCode.dialCode);
-      switch (_mobileNumbers.length) {
-        case 1:
-          mobilenumer1 = true;
-          mobile1Controller.text = localToShow;
-          break;
-        case 2:
-          mobilenumer2 = true;
-          mobile2Controller.text = localToShow;
-          break;
-        case 3:
-          mobilenumer3 = true;
-          mobile3Controller.text = localToShow;
-          break;
-        case 4:
-          mobilenumer4 = true;
-          break;
+        switch (_mobileNumbers.length) {
+          case 2:
+            mobilenumer2 = true;
+            break;
+          case 3:
+            mobilenumer3 = true;
+            break;
+          case 4:
+            mobilenumer4 = true;
+            break;
+        }
+        _updateControllers();
+        _inputCountryCode = const CountryCode(
+          name: 'United Arab Emirates',
+          code: 'AE',
+          dialCode: '+971',
+        );
+        notifyListeners();
       }
-      _inputCountryCode = const CountryCode(
-        name: 'United Arab Emirates',
-        code: 'AE',
-        dialCode: '+971',
-      );
-      notifyListeners();
     }
   }
 
@@ -244,6 +282,7 @@ class MobileNumberProvider extends ChangeNotifier {
       mobilenumer3 = _mobileNumbers.length >= 3;
       mobilenumer4 = _mobileNumbers.length >= 4;
 
+      _updateControllers();
       notifyListeners();
     }
   }

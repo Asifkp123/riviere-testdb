@@ -44,6 +44,7 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
         (widget.customerData.approvedMarketingFocBottles ?? 0).toString();
     exe.enquiryCustomerPriceUpdateRequestCt.text =
         widget.customerData.customerPrice.toString();
+    exe.fetchWaterPriceByRegion(regionName: widget.customerData.region);
   }
 
   @override
@@ -145,6 +146,9 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
                       );
                       print("enquiryId: ${widget.customerData.enquiryId}");
                       print("customerId: ${widget.customerData.customerId}");
+
+                      /*
+                      // ==================== PREVIOUS CODE (COMMENTED OUT) ====================
                       if (exe.discountedPetBottleList.isNotEmpty) {
                         for (var item in exe.discountedPetBottleList) {
                           print("Productsssssssssssss: ${item.productName} Price: ${item.price} FetchedPrice: ${item.fetchedPrice}");
@@ -154,7 +158,7 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
                         exe.enquiryCustomerEmailCt.text = widget.customerData.email ?? '';
                         exe.enquiryCustomerStreetCt.text = widget.customerData.streetName ?? '';
                         exe.enquiryCustomerMainRoadCt.text = widget.customerData.mainRoad ?? '';
-                        exe.enquiryCustomerLandmarkCt.text = widget.customerData.landMark ?? '';
+                        exe.enquiryCustomerLandmarkCt.text = widget.customerData.landmark ?? '';
                         exe.enquiryCustomerBuildingNameCt.text = widget.customerData.buildingName ?? '';
                         exe.enquiryCustomerBuildingNumberCt.text = widget.customerData.buildingNumber ?? '';
                         exe.enquiryCustomerBuildingSectionCt.text = widget.customerData.section ?? '';
@@ -207,6 +211,149 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
                         initialMfoc: widget.customerData.approvedMarketingFocBottles ?? 0,
                         initialPrice: widget.customerData.customerPrice,
                       );
+                      // ======================================================================
+                      */
+
+                      // ==================== NEW UPDATED CODE ====================
+                      if (exe.regionWaterPrice == 0.0) {
+                        await exe.fetchWaterPriceByRegion(regionName: widget.customerData.region);
+                      }
+                      final double regionalWaterPrice = exe.regionWaterPrice;
+                      final double newCustomerPrice = double.tryParse(exe.enquiryCustomerPriceUpdateRequestCt.text) ?? widget.customerData.customerPrice;
+
+                      // --- PET BOTTLE PRODUCTS ---
+                      var selectedPetBottles = exe.petBottleList.where((p) => p.isSelected).toList();
+                      List<dynamic> reducedPetBottles = [];
+                      List<dynamic> directPetBottles = [];
+
+                      for (var item in selectedPetBottles) {
+                        double fetched = item.fetchedPrice ?? item.price;
+                        if (item.price < fetched) {
+                          reducedPetBottles.add(item);
+                        } else {
+                          directPetBottles.add(item);
+                        }
+                      }
+
+                      // 1. Direct add for Pet Bottle Products >= regional price
+                      if (directPetBottles.isNotEmpty) {
+                        Map<String, dynamic> directProductsMap = {};
+                        for (var item in directPetBottles) {
+                          directProductsMap[item.productName] = {
+                            'PRODUCT_ID': item.productId,
+                            'NAME': item.productName,
+                            'PRICE': item.price,
+                            'QUANTITY': item.salesCount,
+                            'FOC_QUANTITY': item.focCount,
+                            'FOC_APPROVAL_STATUS': 'APPROVED',
+                            'APPROVAL_STATUS': 'APPROVED',
+                            'ORIGINAL_PRICE': item.fetchedPrice ?? item.price,
+                            'PLAN': item.plans,
+                            'CATEGORY': item.productCategory,
+                          };
+                        }
+                        await FirebaseFirestore.instance
+                            .collection("CUSTOMERS")
+                            .doc(widget.customerData.customerId)
+                            .set({'PRODUCTS': directProductsMap}, SetOptions(merge: true));
+                      }
+
+                      // 2. Send Discount Request ONLY for Pet Bottle Products < regional price
+                      if (reducedPetBottles.isNotEmpty) {
+                        exe.enquiryCustomerNameCt.text = widget.customerData.customerName;
+                        if (exe.customerPhoneControllers.isNotEmpty) {
+                          exe.customerPhoneControllers[0].text = widget.customerData.customerPhone;
+                        }
+                        exe.enquiryCustomerEmailCt.text = widget.customerData.email ?? '';
+                        exe.enquiryCustomerStreetCt.text = widget.customerData.streetName ?? '';
+                        exe.enquiryCustomerMainRoadCt.text = widget.customerData.mainRoad ?? '';
+                        exe.enquiryCustomerLandmarkCt.text = widget.customerData.landMark ?? '';
+                        exe.enquiryCustomerBuildingNameCt.text = widget.customerData.buildingName ?? '';
+                        exe.enquiryCustomerBuildingNumberCt.text = widget.customerData.buildingNumber ?? '';
+                        exe.enquiryCustomerBuildingSectionCt.text = widget.customerData.section ?? '';
+                        exe.enquiryCustomerBuildingIdCt.text = widget.customerData.buildingId ?? '';
+                        exe.enquiryCustomerFloorCt.text = widget.customerData.floor ?? '';
+                        exe.enquiryCustomerRoomNumberCt.text = widget.customerData.roomNumber ?? '';
+                        exe.enquiryCustomerLocationCt.text = widget.customerData.location ?? '';
+                        exe.enquiryCustomerWaterPriceCt.text = widget.customerData.customerPrice.toString();
+                        exe.enquiryCustomerBuildingLocationCt.text = widget.customerData.buildingLocation ?? '';
+                        exe.enquiryCustomerRequiredBottleCt.text = widget.customerData.requiredBottles.toString();
+                        exe.enquiryTrnNumberController.text = widget.customerData.trnNumber ?? '';
+                        exe.enquiryCustomerWhatsappCt.text = widget.customerData.whatsappNumber ?? '';
+                        exe.isBachelor = widget.customerData.isBachelor == "YES";
+                        exe.isExistingCustomer = widget.customerData.isExistingCustomer == "YES";
+                        exe.isPetBottleCustomer = widget.customerData.isPetBottleCustomer == "YES";
+                        exe.isCreditCustomer = widget.customerData.isCreditCustomer == "YES";
+                        exe.selectedCustomerCategory = widget.customerData.classification ?? '';
+                        exe.enquiryBuildingLocationLatitude = widget.customerData.latitude ?? 0.0;
+                        exe.enquiryBuildingLocationLongitude = widget.customerData.longitude ?? 0.0;
+                        final String docId = widget.customerData.enquiryId.isNotEmpty
+                            ? widget.customerData.enquiryId
+                            : widget.customerData.customerId.replaceFirst("CT", "EN");
+
+                        var backupList = List.from(exe.discountedPetBottleList);
+                        exe.discountedPetBottleList = List.from(reducedPetBottles.cast());
+
+                        await exe.addPetBottleDiscountRequest(
+                          context,
+                          'SAVE',
+                          widget.customerData.route,
+                          widget.customerData.region,
+                          widget.customerData.regionId,
+                          widget.addedByName,
+                          widget.addedById,
+                          widget.addedByPhone,
+                          docId,
+                          'Save',
+                          'UPDATE_SCREEN',
+                          widget.customerData.customerId,
+                          '',
+                          false,
+                        );
+
+                        exe.discountedPetBottleList = List.from(backupList.cast());
+                      }
+
+                      // --- 5-GALLON WATER / CUSTOMER PRICE ---
+                      double? initialPriceForSaveFoc;
+                      if (newCustomerPrice >= regionalWaterPrice) {
+                        // Directly update price in CUSTOMERS collection if changed
+                        if (newCustomerPrice != widget.customerData.customerPrice) {
+                          await FirebaseFirestore.instance
+                              .collection("CUSTOMERS")
+                              .doc(widget.customerData.customerId)
+                              .update({
+                            "CUSTOMER_PRICE": newCustomerPrice,
+                            "CURRENT_PRICE": newCustomerPrice,
+                          });
+                          if (widget.customerData.enquiryId.isNotEmpty) {
+                            await FirebaseFirestore.instance
+                                .collection("ENQUIRIES")
+                                .doc(widget.customerData.enquiryId)
+                                .update({
+                              "CUSTOMER_PRICE": newCustomerPrice,
+                            }).catchError((_) {});
+                          }
+                        }
+                        // Passing initialPrice == newCustomerPrice prevents saveFocBottleDetails from creating a price discount approval request
+                        initialPriceForSaveFoc = newCustomerPrice;
+                      } else {
+                        // Price reduced below regional price: request will be sent in saveFocBottleDetails
+                        initialPriceForSaveFoc = widget.customerData.customerPrice;
+                      }
+
+                      await exe.saveFocBottleDetails(
+                        context: context,
+                        userId: widget.addedById,
+                        userName: widget.addedByName,
+                        userPhone: widget.addedByPhone,
+                        customerId: widget.customerData.customerId,
+                        enquiryId: widget.customerData.enquiryId,
+                        initialFoc: widget.customerData.approvedFocBottles,
+                        initialMfoc: widget.customerData.approvedMarketingFocBottles ?? 0,
+                        initialPrice: initialPriceForSaveFoc,
+                      );
+                      // ==========================================================
 
                       // Explicit fetch calls for the UI to reflect changes (synced with provider)
                       await exe.getCustomerDetailsFromCustomers(widget.customerData.customerId);
