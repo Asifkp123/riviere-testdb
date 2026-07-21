@@ -17,6 +17,8 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Constants/navigator_key.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
+import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.dart';
+import 'package:riviere/Modules/Salesman/views/serviceRequestScreen/serviceRequestListScreen.dart';
 import 'package:riviere/utils/api_urls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -3913,7 +3915,22 @@ class SalesExecutiveProvider with ChangeNotifier {
         );
 
         if (isFromTask == true) {
-          navigatorKey.currentState?.pop();
+          final ctx = context ?? navigatorKey.currentContext;
+          if (ctx != null) {
+            navigateToPendingTaskScreen(
+              context: ctx,
+              regionId: regionId,
+              route: route,
+              region: region,
+              userId: userId,
+              userName: userName,
+              userPhone: userPhone,
+              userJobRole: loginJobRole ?? "",
+              routeId: selectedRouteId,
+            );
+          } else {
+            navigatorKey.currentState?.pop();
+          }
         } else {
           if (fromWhere == "EDIT") {
             navigatorKey.currentState?.pop();
@@ -3933,6 +3950,88 @@ class SalesExecutiveProvider with ChangeNotifier {
       );
     } finally {
       isEnquiryLoaderOff();
+    }
+  }
+
+  Future<void> navigateToPendingTaskScreen({
+    BuildContext? context,
+    required String regionId,
+    required String route,
+    required String region,
+    required String userId,
+    required String userName,
+    required String userPhone,
+    required String userJobRole,
+    required String routeId,
+  }) async {
+    try {
+      final ctx = context ?? navigatorKey.currentContext;
+      if (ctx == null) return;
+
+      final prefs = await SharedPreferences.getInstance();
+      final String finalUserId =
+          userId.isNotEmpty ? userId : (prefs.getString('userId') ?? '');
+      final String finalUserName =
+          userName.isNotEmpty ? userName : (prefs.getString('userName') ?? '');
+      final String finalUserPhone =
+          userPhone.isNotEmpty ? userPhone : (prefs.getString('phoneNumber') ?? '');
+      final String finalRegion =
+          region.isNotEmpty ? region : (prefs.getString('region') ?? '');
+      final String finalRegionId =
+          regionId.isNotEmpty ? regionId : (prefs.getString('regionId') ?? '');
+      final String finalJobRole = userJobRole.trim().isNotEmpty
+          ? userJobRole
+          : (prefs.getString('job_role') ?? '');
+      final String finalRoute =
+          route.isNotEmpty ? route : (prefs.getString('route') ?? selectedRoute);
+      final String finalRouteId =
+          routeId.isNotEmpty ? routeId : (prefs.getString('routeId') ?? selectedRouteId);
+
+      final serviceController =
+          Provider.of<Servicerequestcontrollers>(ctx, listen: false);
+      final salesManProvider =
+          Provider.of<SalesManProvider>(ctx, listen: false);
+
+      serviceController.setCategory('Pending');
+
+      final String cleanRole = finalJobRole.trim().toUpperCase();
+      final String taskRole =
+          cleanRole == 'SALESMAN' ? 'SALESMAN' : 'SALES_EXECUTIVE';
+
+      print("🔍 [DEBUG] navigateToPendingTaskScreen:");
+      print("  - finalUserId: $finalUserId");
+      print("  - finalRegionId: $finalRegionId");
+      print("  - finalRoute: $finalRoute");
+      print("  - taskRole: $taskRole");
+
+      await salesManProvider.fetchAssignedPendingTasks(
+          finalRegionId, finalRoute, taskRole, finalUserId);
+      await salesManProvider.fetchAssignedShiftedLocationTasks(finalUserId);
+      await serviceController.fetchPendingServiceRequests(finalRoute, finalRegionId);
+
+      if (cleanRole != 'SALESMAN') {
+        await fetchDeliveriesCount(finalRegionId, 'PENDING');
+      }
+
+      Navigator.pushAndRemoveUntil(
+        ctx,
+        MaterialPageRoute(
+          builder: (context) => PendingTaskScreenForSalesMan(
+            addedById: finalUserId,
+            addedbyName: finalUserName,
+            addedbyPhone: finalUserPhone,
+            addedRoute: finalRoute,
+            region: finalRegion,
+            regionId: finalRegionId,
+            taskId: '',
+            fromWhere: cleanRole == 'SALESMAN' ? 'SM' : 'SE',
+            routeId: finalRouteId,
+          ),
+        ),
+        (route) => route.isFirst,
+      );
+    } catch (e) {
+      print("Error navigating to PendingTaskScreenForSalesMan: $e");
     }
   }
 
@@ -4539,6 +4638,20 @@ class SalesExecutiveProvider with ChangeNotifier {
           backgroundColor: green00A82A,
         ),
       );
+
+      if (isFromTask == true) {
+        navigateToPendingTaskScreen(
+          context: context,
+          regionId: regionId,
+          route: route,
+          region: region,
+          userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          userJobRole: cleanRole,
+          routeId: selectedRouteId,
+        );
+      }
     }
 
     isEnquiryLoaderOff();

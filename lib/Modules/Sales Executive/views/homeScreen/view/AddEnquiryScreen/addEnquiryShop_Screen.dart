@@ -957,8 +957,13 @@ print("sdfsdfsdfsdfsdfsdfds");
               readOnly: true,
               onPressed: () {
                 callNext(DetailedMapScreen(
+                  initialLocation: (provider.enquiryBuildingLocationLatitude != 0 && provider.enquiryBuildingLocationLongitude != 0)
+                      ? LatLng(provider.enquiryBuildingLocationLatitude, provider.enquiryBuildingLocationLongitude)
+                      : null,
+                  initialAddress: provider.enquiryCustomerBuildingLocationCt.text,
                   onLocationPicked:
                       (LatLng location, String address, String streetName) {
+                    print("jnvdjnvidinvi $address");
                     provider.pickLocationLatAndLong(location, address);
                     provider.enquiryCustomerStreetCt.text = streetName;
                     Navigator.pop(context);
@@ -1923,7 +1928,7 @@ print("sdfsdfsdfsdfsdfsdfds");
                                                     userId,
                                                     userPhone,
                                                     isFromTask,
-                                                    logId.isEmpty ? taskId : logId,
+                                                    (logId.isEmpty || logId == 'ENQUIRY') ? taskId : logId,
                                                     context);
                                               },
                                               child: Text("Yes",
@@ -1949,7 +1954,7 @@ print("sdfsdfsdfsdfsdfsdfds");
                                           userId,
                                           userPhone,
                                           isFromTask,
-                                          logId.isEmpty ? taskId : logId,
+                                          (logId.isEmpty || logId == 'ENQUIRY') ? taskId : logId,
                                           context);
                                     }
                                   }
