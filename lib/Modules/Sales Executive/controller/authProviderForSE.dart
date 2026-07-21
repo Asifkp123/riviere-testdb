@@ -610,7 +610,7 @@ userAuthorizedForSE(phoneNumber, context);
                      salesExecutiveProvider.fetchSalesExecutives();
                      // salesExecutiveProvider.fetchStockTransfer();
                      salesExecutiveProvider.couponPlusCoolerInDb();
-                     // salesExecutiveProvider.freshCoolerIdInDb();
+                     salesExecutiveProvider.freshCoolerIdInDb();
       if (staffId != null && staffId.isNotEmpty) {
         salesManProvider.fetchCouponsStaff(staffId);
       }

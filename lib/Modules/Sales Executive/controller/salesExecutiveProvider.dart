@@ -7108,6 +7108,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       final String? regionId = prefs.getString('regionId');
 
       log("--- DEBUG(API): Role: $loginJobRole | Route: $route | User: $loginUserId ---");
+      log("--- DEBUG(dasdasdasdasdaaaaaaaaasasa): Role: $freshCoolerProductId ");
 
       if (loginJobRole == null || regionId == null) {
         throw Exception("Missing required user data");
@@ -17146,10 +17147,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   /// Executive to executive , executive to driver , executive to operator .....
   bool isApprovingDriverToExecutive = false;
   bool isCancellingDriverToExecutive = false;
-// Provider method — same name, same params as your original incrementInStockExecutive.
-// 1) checkBackendConnection() FIRST.
-// 2) If server not reachable -> throw (your catch{} block handles it, same as before).
-// 3) If server ok -> normal http POST call to /api/increment-in-stock-executive.
 
   Future<void> incrementInStockExecutive({
     String? transferToExecutiveId,
