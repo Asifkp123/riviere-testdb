@@ -689,7 +689,7 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
 
   @override
   void dispose() {
-    _scrollController.removeListener(_onScroll);
+    _scrollController.removeListener(_onScroll); 
     _scrollController.dispose();
     super.dispose();
   }

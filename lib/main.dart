@@ -40,6 +40,7 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/authProviderF
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/authProviderForGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesControllerGM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/LoginScreen/splashScreenForGM.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/authProviderForHC.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
@@ -608,12 +609,12 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreenForSalesMan(),
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
-            // home: SplashScreenForBranchManager(),
-            // home:SplashScreenForSalesMan(),
+            //home: SplashScreenForBranchManager(),
+            // home: SplashScreenForSalesMan(),
             // home: SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home: SplashScreenForFinanceManager(),
-            //  home: SplashScreenForGM(),
+            home: SplashScreenForGM(),
             // home: LoginScreen(),.
             // home: SplashScreenForRiviere(),
             // home: LoopScreen(),
@@ -636,7 +637,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForStoreManager(),
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
-            home: SplashScreenForCustomerApp(),
+            //home: SplashScreenForCustomerApp(),
             // home:SplashScreenForCustomerCareManager(),
             // home:SplashScreenForServiceTechnician(),
             // home:PhoneOrderAutoFixPage(),
