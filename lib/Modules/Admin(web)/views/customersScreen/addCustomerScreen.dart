@@ -536,7 +536,7 @@ class _AddNewCustomerScreenAdminState extends State<AddNewCustomerScreenAdmin> {
                                   nextFocus:
                                       _customerFormData.mobileNumberFocus,
                                   isRequired: true,
-                                  keyboardType: TextInputType.number),
+                                  keyboardType: TextInputType.text),
                               Consumer<MobileNumberProvider>(
                                 builder: (context, value, child) {
                                   if (!value.mobilenumer1 &&
@@ -864,6 +864,7 @@ class _AddNewCustomerScreenAdminState extends State<AddNewCustomerScreenAdmin> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               MobileNumberForm(
+                                focusNode: _customerFormData.mobileNumberFocus,
                                 onNumbersChanged: (List<String> mobileNumbers,
                                     Set<int> whatsappIndexes,
                                     [List<String> manualWhatsappNumbers =
@@ -2284,65 +2285,24 @@ class mobileNumber extends StatelessWidget {
               ),
             ),
           ),
-          Row(
-            children: [
-              // Radio<bool>(
-              //   value: false,
-              //   groupValue: selectedValue,
-              //   onChanged: (bool? val) {
-              //
-              //     setState(() {
-              //       selectedValue = !val!;
-              //       print("llllllllllll value=$val   selectedValue=$selectedValue");
-              //       if(selectedValue==true){
-              //         print("uuuuuuuuuuuuuuuuuu");
-              //         provider.selectWhatsAppIndex(int.tryParse(widget.index)!);
-              //       }
-              //       else{
-              //         provider.unselectWhatsAppIndex(int.tryParse(widget.index)!);
-              //       }
-              //     });
-              //
-              //
-              //   },
-              // ),
-              ///
-              // Radio<int?>(
-              //   value: currentIndex,
-              //   groupValue: provider.selectedIndex,
-              //   onChanged: (int? val) {
-              //     if (provider.selectedIndex == val) {
-              //       provider.unselectWhatsAppIndex(currentIndex);
-              //     } else {
-              //       log.whatsAppNumberController.text = number;
-              //       provider.selectWhatsAppIndex(currentIndex);
-              //
-              //     }
-              //   },
-              // ),
-              // const Text("Same as Whatsapp Number")
-              Radio<int?>(
-                value: currentIndex,
-                groupValue: provider.isPrimaryWhatsapp && currentIndex == 0
-                    ? currentIndex // ✅ force selected if primary = whatsapp
-                    : provider.selectedIndex,
-                onChanged: (int? val) {
-                  if (val == null) return;
-
-                  if (provider.isPrimaryWhatsapp && currentIndex == 0) {
-                    // if primary is already set as WhatsApp, clicking again should unset
-                    provider.unselectPrimaryAsWhatsapp();
-                  } else if (provider.selectedIndex == val) {
-                    provider.unselectWhatsAppIndex(currentIndex);
-                  } else {
-                    log.whatsAppNumberController.text = number;
-                    provider.selectWhatsAppIndex(currentIndex);
-                  }
-                },
-              ),
-              const Text("Same as Whatsapp Number"),
-            ],
-          )
+          if (currentIndex == 0)
+            Row(
+              children: [
+                Checkbox(
+                  value: provider.isPrimaryWhatsapp,
+                  onChanged: (bool? checked) {
+                    if (checked == true) {
+                      log.whatsAppNumberController.text = number;
+                      provider.selectPrimaryAsWhatsapp(number);
+                      provider.setSingleWhatsappNo(number);
+                    } else {
+                      provider.unselectPrimaryAsWhatsapp();
+                    }
+                  },
+                ),
+                const Text("Same as Whatsapp Number")
+              ],
+            )
         ],
       );
     });
@@ -2351,8 +2311,9 @@ class mobileNumber extends StatelessWidget {
 
 class MobileNumberForm extends StatelessWidget {
   final Function(List<String>, Set<int>, [List<String>]) onNumbersChanged;
+  final FocusNode? focusNode;
 
-  MobileNumberForm({super.key, required this.onNumbersChanged});
+  MobileNumberForm({super.key, required this.onNumbersChanged, this.focusNode});
 
   // final TextEditingController _mobileController = TextEditingController();
   final TextEditingController _whatsappController = TextEditingController();
@@ -2415,7 +2376,7 @@ class MobileNumberForm extends StatelessWidget {
                     !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty
                         ? 'Enter mobile number'
                         : getMobileHintText(provider.mobileNumbers.length),
-                focusNode: _mobileFocus,
+                focusNode: focusNode ?? _mobileFocus,
                 isRequired: true, onAddPressed: () {
               String number = provider.mobileController.text.trim();
               provider.addMobileNumber(number);
