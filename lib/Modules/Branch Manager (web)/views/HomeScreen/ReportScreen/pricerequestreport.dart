@@ -890,7 +890,7 @@ class PriceRequestReportBM extends StatelessWidget {
             child: Consumer<BranchManagerProvider>(
               builder: (context, p, _) => _buildSimpleDropdown(
                 value: p.priceReqRoute,
-                options: ['All', ...p.priceReqRouteList],
+                options: ['Route', ...p.priceReqRouteList],
                 hint: 'Select Route',
                 onChanged: (val) {
                   p.setPriceReqRoute(val);

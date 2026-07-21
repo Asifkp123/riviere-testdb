@@ -1033,7 +1033,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
                 selected: sidebarProvider.selectedReportIndex == 17,
                 onTap: () {
                   sidebarProvider.setSelectedReportIndex(17);
-                  context.read<GeneralProvider>().fetchGMPriceRequestReport();
+                  context.read<GeneralProvider>().clearGMPriceRequestFilters();
                 },
               ),
               ReportSidebarItemForAdmin(

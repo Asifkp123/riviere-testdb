@@ -1247,11 +1247,12 @@ class GeneralProvider extends ChangeNotifier {
   String _gmPriceRequestSearchText = '';
   DateTime? _gmPriceReqFromDate;
   DateTime? _gmPriceReqToDate;
-  String _gmPriceReqRoute = 'All';
-  String _gmPriceReqRegion = 'All';
+  String _gmPriceReqRoute = 'Route';
+  String _gmPriceReqRegion = 'Region';
   bool _isLoadingGMPriceRequests = false;
   bool _isLoadingMoreGMPriceRequests = false;
   bool _hasMoreGMPriceRequests = true;
+  bool _isGMPriceRequestFetched = false;
   List<String> _gmPriceReqRouteList = [];
   DocumentSnapshot? _gmPriceReqLastDoc;
 
@@ -1269,19 +1270,28 @@ class GeneralProvider extends ChangeNotifier {
   bool get isLoadingGMPriceRequests => _isLoadingGMPriceRequests;
   bool get isLoadingMoreGMPriceRequests => _isLoadingMoreGMPriceRequests;
   bool get hasMoreGMPriceRequests => _hasMoreGMPriceRequests;
+  bool get isGMPriceRequestFetched => _isGMPriceRequestFetched;
   List<String> get gmPriceReqRouteList => _gmPriceReqRouteList;
 
   // Setters
   void setGMPriceRequestType(String type) {
     if (_gmPriceRequestType == type) return;
     _gmPriceRequestType = type;
-    fetchGMPriceRequestReport();
+    if (_isGMPriceRequestFetched) {
+      fetchGMPriceRequestReport();
+    } else {
+      notifyListeners();
+    }
   }
 
   void setGMPriceRequestStatus(String status) {
     if (_gmPriceRequestStatus == status) return;
     _gmPriceRequestStatus = status;
-    fetchGMPriceRequestReport();
+    if (_isGMPriceRequestFetched) {
+      fetchGMPriceRequestReport();
+    } else {
+      notifyListeners();
+    }
   }
 
   void setGMPriceReqSearchText(String text) {
@@ -1292,27 +1302,23 @@ class GeneralProvider extends ChangeNotifier {
   void setGMPriceReqRegion(String region) {
     debugPrint("Selecting Region: $region");
     _gmPriceReqRegion = region;
-    _gmPriceReqRoute = 'All';
+    _gmPriceReqRoute = 'Route';
     fetchGMRoutes(region: region);
-    fetchGMPriceRequestReport();
     notifyListeners();
   }
 
   void setGMPriceReqRoute(String route) {
     _gmPriceReqRoute = route;
-    fetchGMPriceRequestReport();
     notifyListeners();
   }
 
   void setGMPriceReqFromDate(DateTime? date) {
     _gmPriceReqFromDate = date;
-    fetchGMPriceRequestReport();
     notifyListeners();
   }
 
   void setGMPriceReqToDate(DateTime? date) {
     _gmPriceReqToDate = date;
-    fetchGMPriceRequestReport();
     notifyListeners();
   }
 
@@ -1323,14 +1329,12 @@ class GeneralProvider extends ChangeNotifier {
     } else {
       _gmPriceReqToDate = args.value.endDate;
     }
-    fetchGMPriceRequestReport();
     notifyListeners();
   }
 
   void clearGMPriceReqDateRange() {
     _gmPriceReqFromDate = null;
     _gmPriceReqToDate = null;
-    fetchGMPriceRequestReport();
     notifyListeners();
   }
 
@@ -1338,12 +1342,14 @@ class GeneralProvider extends ChangeNotifier {
     _gmPriceRequestSearchText = '';
     _gmPriceReqFromDate = null;
     _gmPriceReqToDate = null;
-    _gmPriceReqRoute = 'All';
-    _gmPriceReqRegion = 'All';
+    _gmPriceReqRoute = 'Route';
+    _gmPriceReqRegion = 'Region';
     _gmPriceRequestStatus = 'PENDING';
     _gmPriceReqLastDoc = null;
     _hasMoreGMPriceRequests = true;
-    fetchGMPriceRequestReport();
+    _isGMPriceRequestFetched = false;
+    gmWaterPriceRequestList.clear();
+    gmPetBottleRequestList.clear();
     notifyListeners();
   }
 
@@ -1615,6 +1621,7 @@ class GeneralProvider extends ChangeNotifier {
   Future<void> fetchGMPriceRequestReport() async {
     try {
       _isLoadingGMPriceRequests = true;
+      _isGMPriceRequestFetched = true;
       _gmPriceReqLastDoc = null;
       _hasMoreGMPriceRequests = true;
       gmWaterPriceRequestList.clear();
@@ -1646,12 +1653,12 @@ class GeneralProvider extends ChangeNotifier {
       Query query = _db.collection('WATER_PRICE_DISCOUNT_APPROVALS');
 
       // 1. MATCHED KEY: REGION (Matches your model)
-      if (_gmPriceReqRegion != 'All' && _gmPriceReqRegion.isNotEmpty) {
+      if (_gmPriceReqRegion != 'All' && _gmPriceReqRegion != 'Region' && _gmPriceReqRegion.isNotEmpty) {
         query = query.where('REGION', isEqualTo: _gmPriceReqRegion.trim());
       }
 
       // 2. MATCHED KEY: ROUTE_NUMBER (Matches your model)
-      if (_gmPriceReqRoute != 'All' && _gmPriceReqRoute.isNotEmpty) {
+      if (_gmPriceReqRoute != 'All' && _gmPriceReqRoute != 'Route' && _gmPriceReqRoute.isNotEmpty) {
         query = query.where('ROUTE_NUMBER', isEqualTo: _gmPriceReqRoute.trim());
       }
 
@@ -1723,10 +1730,10 @@ class GeneralProvider extends ChangeNotifier {
       Query query = _db.collection('PETBOTTLE_PRICE_DISCOUNT_APPROVALS');
 
       // Matching Keys with PETBOTTLE collection
-      if (_gmPriceReqRegion != 'All' && _gmPriceReqRegion.isNotEmpty) {
+      if (_gmPriceReqRegion != 'All' && _gmPriceReqRegion != 'Region' && _gmPriceReqRegion.isNotEmpty) {
         query = query.where('REGION', isEqualTo: _gmPriceReqRegion.trim());
       }
-      if (_gmPriceReqRoute != 'All' && _gmPriceReqRoute.isNotEmpty) {
+      if (_gmPriceReqRoute != 'All' && _gmPriceReqRoute != 'Route' && _gmPriceReqRoute.isNotEmpty) {
         query = query.where('ROUTE_NUMBER', isEqualTo: _gmPriceReqRoute.trim());
       }
 
