@@ -1117,7 +1117,18 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
 
           // Search
           InkWell(
-            onTap: provider.fetchGMPriceRequestReport,
+            onTap: () {
+              if (!provider.hasGMPriceRequestFilterSelected) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Please select at least one filter before searching.'),
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+                return;
+              }
+              provider.fetchGMPriceRequestReport();
+            },
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
               decoration: BoxDecoration(

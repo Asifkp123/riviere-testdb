@@ -1272,6 +1272,13 @@ class GeneralProvider extends ChangeNotifier {
   bool get hasMoreGMPriceRequests => _hasMoreGMPriceRequests;
   bool get isGMPriceRequestFetched => _isGMPriceRequestFetched;
   List<String> get gmPriceReqRouteList => _gmPriceReqRouteList;
+  bool get hasGMPriceRequestFilterSelected {
+    final hasRegion = _gmPriceReqRegion != 'Region' && _gmPriceReqRegion != 'All' && _gmPriceReqRegion.isNotEmpty;
+    final hasRoute = _gmPriceReqRoute != 'Route' && _gmPriceReqRoute != 'All' && _gmPriceReqRoute.isNotEmpty;
+    final hasDate = _gmPriceReqFromDate != null || _gmPriceReqToDate != null;
+    final hasSearch = _gmPriceRequestSearchText.trim().isNotEmpty;
+    return hasRegion || hasRoute || hasDate || hasSearch;
+  }
 
   // Setters
   void setGMPriceRequestType(String type) {
@@ -1619,6 +1626,7 @@ class GeneralProvider extends ChangeNotifier {
   // ==================== FETCH PRICE REQUEST REPORT LOGIC ====================
 
   Future<void> fetchGMPriceRequestReport() async {
+    if (!hasGMPriceRequestFilterSelected) return;
     try {
       _isLoadingGMPriceRequests = true;
       _isGMPriceRequestFetched = true;
