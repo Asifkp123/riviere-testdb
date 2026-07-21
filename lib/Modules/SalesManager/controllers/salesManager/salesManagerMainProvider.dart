@@ -7611,6 +7611,8 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
 
     String today = DateFormat('EEEE').format(startDate);
+    final startDT = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+    final endDT = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
     final startDateStr =
         "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
     final endDateStr =
@@ -7705,8 +7707,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     Query phoneOrdersTotalTSQuery = db
         .collection("PHONE_ORDERS")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDT)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDT)
         .where("ROUTE_NUMBER", isEqualTo: rote);
     if (regionId.isNotEmpty) {
       phoneOrdersTotalTSQuery =
