@@ -1,3 +1,4 @@
+import 'package:fl_country_code_picker/fl_country_code_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,6 +16,7 @@ import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../Driver/Provider/authProviderForDriver.dart';
+import '../../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../controllers/authProviderForSalesMan.dart';
 import '../../../customerScreen/widgets/SalesmanOrdersCard.dart';
@@ -61,123 +63,154 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                   const SizedBox(
                     height: 51,
                   ),
-                  SizedBox(
-                    height: 45,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Consumer<SalesManProvider>(
-                              builder: (context12,salesManPro,child) {
-                              return SizedBox(
-                                height: 45,
-                                child: TextFormField(
-                                  keyboardType: TextInputType.number,
-                                  inputFormatters: [
-                                    // LengthLimitingTextInputFormatter(10),
-                                    FilteringTextInputFormatter.digitsOnly
-                                  ],
-                                  controller: salesManPro.searchPhoneOrderCt,
-                                  decoration: InputDecoration(
-                                    hintText: "Search Mobile Number",
-                                    hintStyle: const TextStyle(color: grey5454,fontSize: 14),
-                                    filled: true,
-                                    fillColor: whiteFFFF,
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 15.0),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(14.0),
-                                      borderSide: BorderSide.none,
-                                    ),
+                  Consumer<SalesManProvider>(
+                      builder: (context132,salesManProoo,child) {
+                        return SizedBox(
+                          height: 45,
+                          child: Row(
+                            children: [
+                              GestureDetector(
+                                onTap: () async {
+                                  final CountryCode? code = await FlCountryCodePicker().showPicker(context: context132);
+                                  if (code != null) {
+                                    salesManProoo.setSearchCountryCode(code.dialCode.toString());
+                                  }
+                                },
+                                child: Container(
+                                  height: 45,
+                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14.0),
+                                    color: whiteFFFF,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        salesManProoo.searchCountryCode ?? '+971',
+                                        style: const TextStyle(color: black0000, fontSize: 14),
+                                      ),
+                                      const Icon(Icons.arrow_drop_down, color: grey5454),
+                                    ],
                                   ),
                                 ),
-                              );
-                            }
-                          ),
-                        ),
-                        sizedBoxWT10,
-                        Consumer3<SalesManProvider,AuthProviderForSalesMan,AuthProviderForDriver>(
-                          builder: (context12,salesManPro,authPro,authProDriver,child) {
-                            return FloatingActionButton(
-                              // onPressed: () async {
-                              //
-                              //   final prefs = await SharedPreferences.getInstance();
-                              //   String? regionId =  prefs.getString('regionId');
-                              //
-                              //   // String regionId="";
-                              //   // if(fromWhere!="DRIVER"){
-                              //   //   regionId=authPro.staffRegionId;
-                              //   // }else{
-                              //   //   regionId=authProDriver.driverRegionId;
-                              //   // }
-                              //   if(salesManPro.searchPhoneOrderCt.text.isNotEmpty){
-                              //     salesManPro.searchPhoneOrCustomerIdForDetails(fromWhere,userRouteNumber,regionId!,salesManPro.searchPhoneOrderCt.text).then((customerDetailsModel) {
-                              //       if (customerDetailsModel != null) {
-                              //         salesManPro.clearPhoneOrderProductSelection();
-                              //         salesManPro.getAllProductsForPhoneOrder(customerDetailsModel.region);
-                              //         salesManPro.fetchCouponsByRegion(addedById);
-                              //         salesManPro.selectNearestTimeSlot();
-                              //         salesManPro.setTodayDate();
-                              //         callNextReplacement(PhoneOrderScreen2(customerType:customerDetailsModel.customerId, customerData: customerDetailsModel ,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, fromWhere: fromWhere, userDesignation: userDesignation,), context);
-                              //       } else {
-                              //         ScaffoldMessenger.of(context).showSnackBar(
-                              //             const SnackBar(content: Text('Customer details not found'))
-                              //         );
-                              //       }
-                              //     });
-                              //   }else{
-                              //     showSnackbar(context, "Please enter mobile number or customer id");
-                              //   }
-                              //
-                              // },
-                              onPressed: () async {
-                                if (salesManPro.isPhoneOrderSearchLoading) return;
-                                final prefs = await SharedPreferences.getInstance();
-                                String? regionId = prefs.getString('regionId');
-
-                                if (salesManPro.searchPhoneOrderCt.text.isNotEmpty) {
-                                  salesManPro.clearPhoneOrderSearchResultList();
-                                  salesManPro.setPhoneOrderSearchLoading(true);
-                                  salesManPro
-                                      .searchPhoneOrCustomerIdForDetails(
-                                      fromWhere, userRouteNumber, regionId!,
-                                      salesManPro.searchPhoneOrderCt.text)
-                                      .then((customerList) {
-                                    salesManPro.setPhoneOrderSearchLoading(false);
-                                    if (customerList.isEmpty) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text('Customer details not found')),
-                                      );
-                                    } else if (customerList.length == 1) {
-
-                                      _goToCustomerDetails(context, salesManPro, customerList.first);
-                                    } else {
-
-                                      salesManPro.setPhoneOrderSearchResultList(customerList);
-                                    }
-                                  });
-                                } else {
-                                  showSnackbar(context, "Please enter mobile number or customer id");
-                                }
-                              },
-                              backgroundColor: blue3F9D,
-                              shape: const CircleBorder(),
-                              child: salesManPro.isPhoneOrderSearchLoading
-                                  ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  color: whiteFFFF,
-                                  strokeWidth: 2,
-                                ),
-                              )
-                                  : const Icon(
-                                Icons.search,
-                                color: whiteFFFF,
                               ),
-                            );
-                          }
+                              sizedBoxWT10,
+                              Expanded(
+                                child: Consumer<SalesManProvider>(
+                                    builder: (context12,salesManPro,child) {
+                                      return SizedBox(
+                                        height: 45,
+                                        child: TextFormField(
+                                          keyboardType: TextInputType.number,
+                                          inputFormatters: [
+                                            // LengthLimitingTextInputFormatter(10),
+                                            FilteringTextInputFormatter.digitsOnly
+                                          ],
+                                          controller: salesManPro.searchPhoneOrderCt,
+                                          decoration: InputDecoration(
+                                            hintText: "Search Mobile Number",
+                                            hintStyle: const TextStyle(color: grey5454,fontSize: 14),
+                                            filled: true,
+                                            fillColor: whiteFFFF,
+                                            contentPadding: const EdgeInsets.symmetric(horizontal: 15.0),
+                                            border: OutlineInputBorder(
+                                              borderRadius: BorderRadius.circular(14.0),
+                                              borderSide: BorderSide.none,
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                ),
+                              ),
+                            sizedBoxWT10,
+                            Consumer3<SalesManProvider,AuthProviderForSalesMan,AuthProviderForDriver>(
+                              builder: (context12,salesManPro,authPro,authProDriver,child) {
+                                return FloatingActionButton(
+                                  // onPressed: () async {
+                                  //
+                                  //   final prefs = await SharedPreferences.getInstance();
+                                  //   String? regionId =  prefs.getString('regionId');
+                                  //
+                                  //   // String regionId="";
+                                  //   // if(fromWhere!="DRIVER"){
+                                  //   //   regionId=authPro.staffRegionId;
+                                  //   // }else{
+                                  //   //   regionId=authProDriver.driverRegionId;
+                                  //   // }
+                                  //   if(salesManPro.searchPhoneOrderCt.text.isNotEmpty){
+                                  //     salesManPro.searchPhoneOrCustomerIdForDetails(fromWhere,userRouteNumber,regionId!,salesManPro.searchPhoneOrderCt.text).then((customerDetailsModel) {
+                                  //       if (customerDetailsModel != null) {
+                                  //         salesManPro.clearPhoneOrderProductSelection();
+                                  //         salesManPro.getAllProductsForPhoneOrder(customerDetailsModel.region);
+                                  //         salesManPro.fetchCouponsByRegion(addedById);
+                                  //         salesManPro.selectNearestTimeSlot();
+                                  //         salesManPro.setTodayDate();
+                                  //         callNextReplacement(PhoneOrderScreen2(customerType:customerDetailsModel.customerId, customerData: customerDetailsModel ,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+                                  //       } else {
+                                  //         ScaffoldMessenger.of(context).showSnackBar(
+                                  //             const SnackBar(content: Text('Customer details not found'))
+                                  //         );
+                                  //       }
+                                  //     });
+                                  //   }else{
+                                  //     showSnackbar(context, "Please enter mobile number or customer id");
+                                  //   }
+                                  //
+                                  // },
+                                  onPressed: () async {
+                                    if (salesManPro.isPhoneOrderSearchLoading) return;
+                                    final prefs = await SharedPreferences.getInstance();
+                                    String? regionId = prefs.getString('regionId');
+
+                                    if (salesManPro.searchPhoneOrderCt.text.isNotEmpty) {
+                                      salesManPro.clearPhoneOrderSearchResultList();
+                                      salesManPro.setPhoneOrderSearchLoading(true);
+                                      salesManPro
+                                          .searchPhoneOrCustomerIdForDetails(
+                                          fromWhere, userRouteNumber, regionId!,
+                                          salesManPro.searchPhoneOrderCt.text)
+                                          .then((customerList) {
+                                        salesManPro.setPhoneOrderSearchLoading(false);
+                                        if (customerList.isEmpty) {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            const SnackBar(content: Text('Customer details not found')),
+                                          );
+                                        } else if (customerList.length == 1) {
+
+                                          _goToCustomerDetails(context, salesManPro, customerList.first);
+                                        } else {
+
+                                          salesManPro.setPhoneOrderSearchResultList(customerList);
+                                        }
+                                      });
+                                    } else {
+                                      showSnackbar(context, "Please enter mobile number or customer id");
+                                    }
+                                  },
+                                  backgroundColor: blue3F9D,
+                                  shape: const CircleBorder(),
+                                  child: salesManPro.isPhoneOrderSearchLoading
+                                      ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      color: whiteFFFF,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                      : const Icon(
+                                    Icons.search,
+                                    color: whiteFFFF,
+                                  ),
+                                );
+                              }
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      );
+                    }
                   ),
                   const SizedBox(
                     height: 41,

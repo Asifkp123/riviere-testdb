@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
@@ -34,9 +34,10 @@ class ProductWiseSalesReport extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    var isWeb = width > 600;
     final smMainProInstance = Provider.of<SalesManagerMainProvider>(context, listen: false);
-    if (smMainProInstance.salesManagerRoutes.length <= 1) {
-      Future.microtask(() => smMainProInstance.fetchSalesManagerRoutes(regionId));
+    if (smMainProInstance.combinedRouteAndStaffList.isEmpty || smMainProInstance.salesManagerRoutes.length <= 1) {
+      Future.microtask(() => smMainProInstance.getSalesManagerRoutesAndExecutives(regionId));
     }
     return Consumer<DashboardScreenProviderForBM>(
         builder: (context, valuePr, child) {
@@ -66,7 +67,7 @@ class ProductWiseSalesReport extends StatelessWidget {
                           smMainPro: smMainPro,
                           onRangeSelected: (firstDate, endDate) {
                             if (from == "route") {
-                              smMainPro.fetchProductSalesReportForBMRoute(
+                              smMainPro.fetchProductSalesReportForSmAllData(
                                 regionId: regionId,
                                 startDate: firstDate,
                                 endDate: endDate,
@@ -74,9 +75,9 @@ class ProductWiseSalesReport extends StatelessWidget {
                                 routeNumber: routeNumber,
                               );
                             } else {
-                              final selectedRouteName = smMainPro.selectedRoute;
+                              final selectedRouteName = smMainPro.selectedNewEnquiryRouteForProductWiseSalesReport;
                               if (selectedRouteName.isNotEmpty && selectedRouteName != "All") {
-                                smMainPro.fetchProductSalesReportForBMRoute(
+                                smMainPro.fetchProductSalesReportForSmAllData(
                                   regionId: regionId,
                                   startDate: firstDate,
                                   endDate: endDate,
@@ -84,7 +85,7 @@ class ProductWiseSalesReport extends StatelessWidget {
                                   routeNumber: selectedRouteName,
                                 );
                               } else {
-                                smMainPro.fetchProductSalesReportForSm(
+                                smMainPro.fetchProductSalesReportForSmAllData(
                                   regionId: regionId,
                                   startDate: firstDate,
                                   endDate: endDate,
@@ -136,158 +137,280 @@ class ProductWiseSalesReport extends StatelessWidget {
                   const SizedBox(height: 12),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Consumer<SalesManagerMainProvider>(
-                      builder: (context, smPro, child) {
-                        return Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            color: whiteFFFF,
-                          ),
-                          child: Autocomplete<RoutesForSalesManagerModel>(
-                            optionsBuilder:
-                                (TextEditingValue textEditingValue) async {
-                              final pattern = textEditingValue.text;
-                              return smPro.salesManagerRoutes
-                                  .where((route) => route.routeName
-                                      .toLowerCase()
-                                      .contains(pattern.toLowerCase()))
-                                  .toList();
-                            },
-                            displayStringForOption:
-                                (RoutesForSalesManagerModel option) =>
-                                    option.routeName,
-                            fieldViewBuilder: (context, controller,
-                                focusNode, onFieldSubmitted) {
-                              if (controller.text != smPro.selectedRoute) {
-                                controller.text =
-                                    smPro.selectedRoute.isNotEmpty
-                                        ? smPro.selectedRoute
-                                        : '';
-                              }
-                              return TextField(
-                                controller: controller,
-                                focusNode: focusNode,
-                                style: GoogleFonts.poppins(
-                                  fontSize: 14,
-                                  color: Colors.black,
-                                ),
-                                onTap: () {
-                                  if (controller.text == smPro.selectedRoute) {
-                                    controller.clear();
-                                    smPro.notifyListeners();
-                                  }
-                                },
-                                decoration: InputDecoration(
-                                  hintText: "Filter by Route",
-                                  hintStyle: GoogleFonts.poppins(
-                                    height: 1.4,
-                                    fontSize: 14,
-                                    color: Colors.black,
-                                  ),
-                                  border: InputBorder.none,
-                                  contentPadding:
-                                      const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 10),
-                                  suffixIcon: const Icon(
-                                      Icons.keyboard_arrow_down),
-                                ),
-                                onSubmitted: (value) => onFieldSubmitted(),
-                              );
-                            },
-                            optionsViewBuilder:
-                                (context, onSelected, options) {
-                              return Align(
-                                alignment: Alignment.topLeft,
-                                child: Material(
-                                  elevation: 1.0,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Consumer<SalesManagerMainProvider>(
+                          builder: (context32, salesManagerPro, child) {
+                            List<RouteOrExecutiveModel> routeList =
+                                salesManagerPro.combinedRouteAndStaffList
+                                    .where((e) =>
+                                        e.type == "route" &&
+                                        e.displayName != "All")
+                                    .toList();
+
+                            return Expanded(
+                              flex: 1,
+                              child: Container(
+                                width: width,
+                                height: isWeb ? 50 : 40,
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  border: Border.all(color: Colors.white),
                                   borderRadius: BorderRadius.circular(14),
-                                  child: Container(
-                                    constraints: const BoxConstraints(
-                                        maxHeight: 200, maxWidth: 220),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(14),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black
-                                              .withOpacity(0.1),
-                                          spreadRadius: 1,
-                                          blurRadius: 4,
-                                          offset: const Offset(0, 2),
-                                        ),
-                                      ],
-                                    ),
-                                    child: options.isEmpty
-                                        ? const Padding(
-                                            padding: EdgeInsets.all(8.0),
-                                            child: Text(
-                                              'No routes found',
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                fontFamily: "Poppins",
-                                                color: Colors.black,
-                                              ),
-                                            ),
-                                          )
-                                        : ListView.builder(
-                                            shrinkWrap: true,
-                                            itemCount: options.length,
-                                            itemBuilder: (context, index) {
-                                              final RoutesForSalesManagerModel
-                                                  suggestion =
-                                                  options.elementAt(index);
-                                              return ListTile(
-                                                title: Text(
-                                                  suggestion.routeName,
-                                                  style: const TextStyle(
-                                                    fontSize: 14,
-                                                    fontFamily: "Poppins",
-                                                    color: Colors.black,
-                                                  ),
-                                                ),
-                                                onTap: () =>
-                                                    onSelected(suggestion),
-                                              );
-                                            },
-                                          ),
-                                  ),
                                 ),
-                              );
-                            },
-                            onSelected:
-                                (RoutesForSalesManagerModel suggestion) {
-                              smPro.selectRouteNumber(suggestion.routeName, displayName: suggestion.routeName, type: "route");
-                              FocusScope.of(context).unfocus();
-                              if (smPro.salesReportFromDateTime != null &&
-                                  smPro.salesReportToDateTime != null) {
-                                if (suggestion.routeName == "All") {
-                                  smPro.fetchProductSalesReportForSm(
-                                    regionId: regionId,
-                                    regionName: regionName,
-                                    startDate: smPro.salesReportFromDateTime!,
-                                    endDate: smPro.salesReportToDateTime!,
-                                  );
-                                } else {
-                                  smPro.fetchProductSalesReportForSm(
-                                    regionId: regionId,
-                                    regionName: regionName,
-                                    startDate: smPro.salesReportFromDateTime!,
-                                    endDate: smPro.salesReportToDateTime!,
-                                    routeNumber: suggestion.routeName,
-                                  );
-                                  // smPro.fetchProductSalesReportForBMRoute(
-                                  //   regionId: regionId,
-                                  //   regionName: regionName,
-                                  //   startDate: smPro.salesReportFromDateTime!,
-                                  //   endDate: smPro.salesReportToDateTime!,
-                                  //   routeNumber: suggestion.routeName,
-                                  // );
-                                }
-                              }
-                            },
-                          ),
-                        );
-                      },
+                                child: Autocomplete<RouteOrExecutiveModel>(
+                                  key: ValueKey(
+                                      'route_${salesManagerPro.selectedNewEnquiryRouteForProductWiseSalesReport}|${salesManagerPro.selectedNewEnquiryExecutiveIdForProductWiseSalesReport}'),
+                                  optionsBuilder:
+                                      (TextEditingValue textEditingValue) {
+                                    if (textEditingValue.text.isEmpty) {
+                                      return routeList;
+                                    }
+
+                                    return routeList.where((item) => item
+                                        .displayName
+                                        .toLowerCase()
+                                        .contains(textEditingValue.text
+                                            .toLowerCase()));
+                                  },
+                                  displayStringForOption: (option) =>
+                                      option.displayName,
+                                  fieldViewBuilder: (context, controller,
+                                      focusNode, onFieldSubmitted) {
+                                    if (salesManagerPro
+                                            .selectedNewEnquiryRouteForProductWiseSalesReport
+                                            .isEmpty &&
+                                        controller.text.isNotEmpty) {
+                                      controller.text = '';
+                                    } else if (salesManagerPro
+                                            .selectedNewEnquiryRouteForProductWiseSalesReport
+                                            .isNotEmpty &&
+                                        controller.text !=
+                                            salesManagerPro
+                                                .selectedNewEnquiryRouteForProductWiseSalesReport) {
+                                      controller.text = salesManagerPro
+                                          .selectedNewEnquiryRouteForProductWiseSalesReport;
+                                    }
+
+                                    return TextField(
+                                      controller: controller,
+                                      focusNode: focusNode,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14,
+                                        color: Colors.black,
+                                      ),
+                                      onChanged: (text) {
+                                        if (text.isEmpty) {
+                                          salesManagerPro
+                                              .filterEnquiriesByRouteForProductWiseSalesReport(
+                                                  null);
+                                        }
+                                      },
+                                      decoration: InputDecoration(
+                                        hintText: "Route",
+                                        hintStyle: GoogleFonts.poppins(
+                                          fontSize: 14,
+                                          color: Colors.black,
+                                        ),
+                                        border: InputBorder.none,
+                                        suffixIcon: salesManagerPro
+                                                .selectedNewEnquiryRouteForProductWiseSalesReport
+                                                .isNotEmpty
+                                            ? InkWell(
+                                                onTap: () {
+                                                  controller.clear();
+                                                  salesManagerPro
+                                                      .filterEnquiriesByRouteForProductWiseSalesReport(
+                                                          null);
+                                                  FocusScope.of(context)
+                                                      .unfocus();
+                                                },
+                                                child: const Icon(Icons.clear),
+                                              )
+                                            : const Icon(
+                                                Icons.keyboard_arrow_down),
+                                      ),
+                                    );
+                                  },
+                                  optionsViewBuilder:
+                                      (context, onSelected, options) {
+                                    return Material(
+                                      elevation: 4,
+                                      child: Container(
+                                        constraints: const BoxConstraints(
+                                            maxHeight: 200),
+                                        child: ListView.builder(
+                                          itemCount: options.length,
+                                          itemBuilder: (context, index) {
+                                            final suggestion =
+                                                options.elementAt(index);
+
+                                            return ListTile(
+                                              title: Text(
+                                                suggestion.displayName,
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 14,
+                                                  color: Colors.black,
+                                                ),
+                                              ),
+                                              onTap: () =>
+                                                  onSelected(suggestion),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  onSelected:
+                                      (RouteOrExecutiveModel suggestion) {
+                                    salesManagerPro
+                                        .filterEnquiriesByRouteForProductWiseSalesReport(
+                                            suggestion);
+                                    FocusScope.of(context).unfocus();
+                                  },
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(width: 8),
+                        Consumer<SalesManagerMainProvider>(
+                          builder: (context32, salesManagerPro, child) {
+                            List<RouteOrExecutiveModel> executiveList =
+                                salesManagerPro.combinedRouteAndStaffList
+                                    .where((e) =>
+                                        e.type == "executive" &&
+                                        e.displayName != "All")
+                                    .toList();
+
+                            return Expanded(
+                              flex: 1,
+                              child: Container(
+                                height: isWeb ? 50 : 40,
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  border: Border.all(color: Colors.white),
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Autocomplete<RouteOrExecutiveModel>(
+                                  key: ValueKey(
+                                      'executive_${salesManagerPro.selectedNewEnquiryExecutiveIdForProductWiseSalesReport}|${salesManagerPro.selectedNewEnquiryRouteForProductWiseSalesReport}'),
+                                  optionsBuilder:
+                                      (TextEditingValue textEditingValue) {
+                                    if (textEditingValue.text.isEmpty) {
+                                      return executiveList;
+                                    }
+
+                                    return executiveList.where((item) => item
+                                        .displayName
+                                        .toLowerCase()
+                                        .contains(textEditingValue.text
+                                            .toLowerCase()));
+                                  },
+                                  displayStringForOption: (option) =>
+                                      option.displayName,
+                                  fieldViewBuilder: (context, controller,
+                                      focusNode, onFieldSubmitted) {
+                                    if (salesManagerPro
+                                            .selectedNewEnquiryExecutiveIdForProductWiseSalesReport
+                                            .isEmpty &&
+                                        controller.text.isNotEmpty) {
+                                      controller.text = '';
+                                    } else if (salesManagerPro
+                                            .selectedNewEnquiryExecutiveIdForProductWiseSalesReport
+                                            .isNotEmpty &&
+                                        controller.text !=
+                                            salesManagerPro
+                                                .selectedNewEnquiryFilterNameForProductWiseSalesReport) {
+                                      controller.text = salesManagerPro
+                                          .selectedNewEnquiryFilterNameForProductWiseSalesReport;
+                                    }
+
+                                    return TextField(
+                                      controller: controller,
+                                      focusNode: focusNode,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14,
+                                        color: Colors.black,
+                                      ),
+                                      onChanged: (text) {
+                                        if (text.isEmpty) {
+                                          salesManagerPro
+                                              .filterEnquiriesByExecutiveForProductWiseSalesReport(
+                                                  null);
+                                        }
+                                      },
+                                      decoration: InputDecoration(
+                                        hintText: "Sales Executive",
+                                        hintStyle: GoogleFonts.poppins(
+                                          fontSize: 14,
+                                          color: Colors.black,
+                                        ),
+                                        border: InputBorder.none,
+                                        suffixIcon: salesManagerPro
+                                                .selectedNewEnquiryExecutiveIdForProductWiseSalesReport
+                                                .isNotEmpty
+                                            ? InkWell(
+                                                onTap: () {
+                                                  controller.clear();
+                                                  salesManagerPro
+                                                      .filterEnquiriesByExecutiveForProductWiseSalesReport(
+                                                          null);
+                                                  FocusScope.of(context)
+                                                      .unfocus();
+                                                },
+                                                child: const Icon(Icons.clear),
+                                              )
+                                            : const Icon(
+                                                Icons.keyboard_arrow_down),
+                                      ),
+                                    );
+                                  },
+                                  optionsViewBuilder:
+                                      (context, onSelected, options) {
+                                    return Material(
+                                      elevation: 4,
+                                      child: Container(
+                                        constraints: const BoxConstraints(
+                                            maxHeight: 200),
+                                        child: ListView.builder(
+                                          itemCount: options.length,
+                                          itemBuilder: (context, index) {
+                                            final suggestion =
+                                                options.elementAt(index);
+
+                                            return ListTile(
+                                              title: Text(
+                                                suggestion.displayName,
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 14,
+                                                  color: Colors.black,
+                                                ),
+                                              ),
+                                              onTap: () =>
+                                                  onSelected(suggestion),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  onSelected:
+                                      (RouteOrExecutiveModel suggestion) {
+                                    salesManagerPro
+                                        .filterEnquiriesByExecutiveForProductWiseSalesReport(
+                                            suggestion);
+                                    FocusScope.of(context).unfocus();
+                                  },
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -519,9 +642,10 @@ class ProductWiseSalesReportGM extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    var isWeb = width > 600;
     final smMainProInstance = Provider.of<SalesManagerMainProvider>(context, listen: false);
-    if (smMainProInstance.salesManagerRoutes.length <= 1) {
-      Future.microtask(() => smMainProInstance.fetchSalesManagerRoutes(regionId));
+    if (smMainProInstance.combinedRouteAndStaffList.isEmpty || smMainProInstance.salesManagerRoutes.length <= 1) {
+      Future.microtask(() => smMainProInstance.getSalesManagerRoutesAndExecutives(regionId));
     }
     return Consumer<DashboardScreenProviderForBM>(
         builder: (context, valuePr, child) {
@@ -551,7 +675,7 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                           smMainPro: smMainPro,
                           onRangeSelected: (firstDate, endDate) {
                             if (from == "route") {
-                              smMainPro.fetchProductSalesReportForBMRoute(
+                              smMainPro.fetchProductSalesReportForSmAllData(
                                 regionId: regionId,
                                 startDate: firstDate,
                                 endDate: endDate,
@@ -559,9 +683,9 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                 routeNumber: routeNumber,
                               );
                             } else {
-                              final selectedRouteName = smMainPro.selectedRoute;
+                              final selectedRouteName = smMainPro.selectedNewEnquiryRouteForProductWiseSalesReport;
                               if (selectedRouteName.isNotEmpty && selectedRouteName != "All") {
-                                smMainPro.fetchProductSalesReportForBMRoute(
+                                smMainPro.fetchProductSalesReportForSmAllData(
                                   regionId: regionId,
                                   startDate: firstDate,
                                   endDate: endDate,
@@ -569,7 +693,7 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                   routeNumber: selectedRouteName,
                                 );
                               } else {
-                                smMainPro.fetchProductSalesReportForSm(
+                                smMainPro.fetchProductSalesReportForSmAllData(
                                   regionId: regionId,
                                   startDate: firstDate,
                                   endDate: endDate,
@@ -621,151 +745,280 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                   const SizedBox(height: 12),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Consumer<SalesManagerMainProvider>(
-                      builder: (context, smPro, child) {
-                        return Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            color: whiteFFFF,
-                          ),
-                          child: Autocomplete<RoutesForSalesManagerModel>(
-                            optionsBuilder:
-                                (TextEditingValue textEditingValue) async {
-                              final pattern = textEditingValue.text;
-                              return smPro.salesManagerRoutes
-                                  .where((route) => route.routeName
-                                      .toLowerCase()
-                                      .contains(pattern.toLowerCase()))
-                                  .toList();
-                            },
-                            displayStringForOption:
-                                (RoutesForSalesManagerModel option) =>
-                                    option.routeName,
-                            fieldViewBuilder: (context, controller,
-                                focusNode, onFieldSubmitted) {
-                              if (controller.text != smPro.selectedRoute) {
-                                controller.text =
-                                    smPro.selectedRoute.isNotEmpty
-                                        ? smPro.selectedRoute
-                                        : '';
-                              }
-                              return TextField(
-                                controller: controller,
-                                focusNode: focusNode,
-                                style: GoogleFonts.poppins(
-                                  fontSize: 14,
-                                  color: Colors.black,
-                                ),
-                                onTap: () {
-                                  if (controller.text == smPro.selectedRoute) {
-                                    controller.clear();
-                                    smPro.notifyListeners();
-                                  }
-                                },
-                                decoration: InputDecoration(
-                                  hintText: "Filter by Route",
-                                  hintStyle: GoogleFonts.poppins(
-                                    height: 1.4,
-                                    fontSize: 14,
-                                    color: Colors.black,
-                                  ),
-                                  border: InputBorder.none,
-                                  contentPadding:
-                                      const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 10),
-                                  suffixIcon: const Icon(
-                                      Icons.keyboard_arrow_down),
-                                ),
-                                onSubmitted: (value) => onFieldSubmitted(),
-                              );
-                            },
-                            optionsViewBuilder:
-                                (context, onSelected, options) {
-                              return Align(
-                                alignment: Alignment.topLeft,
-                                child: Material(
-                                  elevation: 1.0,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Consumer<SalesManagerMainProvider>(
+                          builder: (context32, salesManagerPro, child) {
+                            List<RouteOrExecutiveModel> routeList =
+                                salesManagerPro.combinedRouteAndStaffList
+                                    .where((e) =>
+                                        e.type == "route" &&
+                                        e.displayName != "All")
+                                    .toList();
+
+                            return Expanded(
+                              flex: 1,
+                              child: Container(
+                                width: width,
+                                height: isWeb ? 50 : 40,
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  border: Border.all(color: Colors.white),
                                   borderRadius: BorderRadius.circular(14),
-                                  child: Container(
-                                    constraints: const BoxConstraints(
-                                        maxHeight: 200, maxWidth: 220),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(14),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black
-                                              .withOpacity(0.1),
-                                          spreadRadius: 1,
-                                          blurRadius: 4,
-                                          offset: const Offset(0, 2),
-                                        ),
-                                      ],
-                                    ),
-                                    child: options.isEmpty
-                                        ? const Padding(
-                                            padding: EdgeInsets.all(8.0),
-                                            child: Text(
-                                              'No routes found',
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                fontFamily: "Poppins",
-                                                color: Colors.black,
-                                              ),
-                                            ),
-                                          )
-                                        : ListView.builder(
-                                            shrinkWrap: true,
-                                            itemCount: options.length,
-                                            itemBuilder: (context, index) {
-                                              final RoutesForSalesManagerModel
-                                                  suggestion =
-                                                  options.elementAt(index);
-                                              return ListTile(
-                                                title: Text(
-                                                  suggestion.routeName,
-                                                  style: const TextStyle(
-                                                    fontSize: 14,
-                                                    fontFamily: "Poppins",
-                                                    color: Colors.black,
-                                                  ),
-                                                ),
-                                                onTap: () =>
-                                                    onSelected(suggestion),
-                                              );
-                                            },
-                                          ),
-                                  ),
                                 ),
-                              );
-                            },
-                            onSelected:
-                                (RoutesForSalesManagerModel suggestion) {
-                              smPro.selectRouteNumber(suggestion.routeName, displayName: suggestion.routeName, type: "route");
-                              FocusScope.of(context).unfocus();
-                              if (smPro.salesReportFromDateTime != null &&
-                                  smPro.salesReportToDateTime != null) {
-                                if (suggestion.routeName == "All") {
-                                  smPro.fetchProductSalesReportForSm(
-                                    regionId: regionId,
-                                    regionName: regionName,
-                                    startDate: smPro.salesReportFromDateTime!,
-                                    endDate: smPro.salesReportToDateTime!,
-                                  );
-                                } else {
-                                  smPro.fetchProductSalesReportForBMRoute(
-                                    regionId: regionId,
-                                    regionName: regionName,
-                                    startDate: smPro.salesReportFromDateTime!,
-                                    endDate: smPro.salesReportToDateTime!,
-                                    routeNumber: suggestion.routeName,
-                                  );
-                                }
-                              }
-                            },
-                          ),
-                        );
-                      },
+                                child: Autocomplete<RouteOrExecutiveModel>(
+                                  key: ValueKey(
+                                      'route_${salesManagerPro.selectedNewEnquiryRouteForProductWiseSalesReport}|${salesManagerPro.selectedNewEnquiryExecutiveIdForProductWiseSalesReport}'),
+                                  optionsBuilder:
+                                      (TextEditingValue textEditingValue) {
+                                    if (textEditingValue.text.isEmpty) {
+                                      return routeList;
+                                    }
+
+                                    return routeList.where((item) => item
+                                        .displayName
+                                        .toLowerCase()
+                                        .contains(textEditingValue.text
+                                            .toLowerCase()));
+                                  },
+                                  displayStringForOption: (option) =>
+                                      option.displayName,
+                                  fieldViewBuilder: (context, controller,
+                                      focusNode, onFieldSubmitted) {
+                                    if (salesManagerPro
+                                            .selectedNewEnquiryRouteForProductWiseSalesReport
+                                            .isEmpty &&
+                                        controller.text.isNotEmpty) {
+                                      controller.text = '';
+                                    } else if (salesManagerPro
+                                            .selectedNewEnquiryRouteForProductWiseSalesReport
+                                            .isNotEmpty &&
+                                        controller.text !=
+                                            salesManagerPro
+                                                .selectedNewEnquiryRouteForProductWiseSalesReport) {
+                                      controller.text = salesManagerPro
+                                          .selectedNewEnquiryRouteForProductWiseSalesReport;
+                                    }
+
+                                    return TextField(
+                                      controller: controller,
+                                      focusNode: focusNode,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14,
+                                        color: Colors.black,
+                                      ),
+                                      onChanged: (text) {
+                                        if (text.isEmpty) {
+                                          salesManagerPro
+                                              .filterEnquiriesByRouteForProductWiseSalesReport(
+                                                  null);
+                                        }
+                                      },
+                                      decoration: InputDecoration(
+                                        hintText: "Route",
+                                        hintStyle: GoogleFonts.poppins(
+                                          fontSize: 14,
+                                          color: Colors.black,
+                                        ),
+                                        border: InputBorder.none,
+                                        suffixIcon: salesManagerPro
+                                                .selectedNewEnquiryRouteForProductWiseSalesReport
+                                                .isNotEmpty
+                                            ? InkWell(
+                                                onTap: () {
+                                                  controller.clear();
+                                                  salesManagerPro
+                                                      .filterEnquiriesByRouteForProductWiseSalesReport(
+                                                          null);
+                                                  FocusScope.of(context)
+                                                      .unfocus();
+                                                },
+                                                child: const Icon(Icons.clear),
+                                              )
+                                            : const Icon(
+                                                Icons.keyboard_arrow_down),
+                                      ),
+                                    );
+                                  },
+                                  optionsViewBuilder:
+                                      (context, onSelected, options) {
+                                    return Material(
+                                      elevation: 4,
+                                      child: Container(
+                                        constraints: const BoxConstraints(
+                                            maxHeight: 200),
+                                        child: ListView.builder(
+                                          itemCount: options.length,
+                                          itemBuilder: (context, index) {
+                                            final suggestion =
+                                                options.elementAt(index);
+
+                                            return ListTile(
+                                              title: Text(
+                                                suggestion.displayName,
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 14,
+                                                  color: Colors.black,
+                                                ),
+                                              ),
+                                              onTap: () =>
+                                                  onSelected(suggestion),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  onSelected:
+                                      (RouteOrExecutiveModel suggestion) {
+                                    salesManagerPro
+                                        .filterEnquiriesByRouteForProductWiseSalesReport(
+                                            suggestion);
+                                    FocusScope.of(context).unfocus();
+                                  },
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(width: 8),
+                        Consumer<SalesManagerMainProvider>(
+                          builder: (context32, salesManagerPro, child) {
+                            List<RouteOrExecutiveModel> executiveList =
+                                salesManagerPro.combinedRouteAndStaffList
+                                    .where((e) =>
+                                        e.type == "executive" &&
+                                        e.displayName != "All")
+                                    .toList();
+
+                            return Expanded(
+                              flex: 1,
+                              child: Container(
+                                height: isWeb ? 50 : 40,
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  border: Border.all(color: Colors.white),
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Autocomplete<RouteOrExecutiveModel>(
+                                  key: ValueKey(
+                                      'executive_${salesManagerPro.selectedNewEnquiryExecutiveIdForProductWiseSalesReport}|${salesManagerPro.selectedNewEnquiryRouteForProductWiseSalesReport}'),
+                                  optionsBuilder:
+                                      (TextEditingValue textEditingValue) {
+                                    if (textEditingValue.text.isEmpty) {
+                                      return executiveList;
+                                    }
+
+                                    return executiveList.where((item) => item
+                                        .displayName
+                                        .toLowerCase()
+                                        .contains(textEditingValue.text
+                                            .toLowerCase()));
+                                  },
+                                  displayStringForOption: (option) =>
+                                      option.displayName,
+                                  fieldViewBuilder: (context, controller,
+                                      focusNode, onFieldSubmitted) {
+                                    if (salesManagerPro
+                                            .selectedNewEnquiryExecutiveIdForProductWiseSalesReport
+                                            .isEmpty &&
+                                        controller.text.isNotEmpty) {
+                                      controller.text = '';
+                                    } else if (salesManagerPro
+                                            .selectedNewEnquiryExecutiveIdForProductWiseSalesReport
+                                            .isNotEmpty &&
+                                        controller.text !=
+                                            salesManagerPro
+                                                .selectedNewEnquiryFilterNameForProductWiseSalesReport) {
+                                      controller.text = salesManagerPro
+                                          .selectedNewEnquiryFilterNameForProductWiseSalesReport;
+                                    }
+
+                                    return TextField(
+                                      controller: controller,
+                                      focusNode: focusNode,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14,
+                                        color: Colors.black,
+                                      ),
+                                      onChanged: (text) {
+                                        if (text.isEmpty) {
+                                          salesManagerPro
+                                              .filterEnquiriesByExecutiveForProductWiseSalesReport(
+                                                  null);
+                                        }
+                                      },
+                                      decoration: InputDecoration(
+                                        hintText: "Sales Executive",
+                                        hintStyle: GoogleFonts.poppins(
+                                          fontSize: 14,
+                                          color: Colors.black,
+                                        ),
+                                        border: InputBorder.none,
+                                        suffixIcon: salesManagerPro
+                                                .selectedNewEnquiryExecutiveIdForProductWiseSalesReport
+                                                .isNotEmpty
+                                            ? InkWell(
+                                                onTap: () {
+                                                  controller.clear();
+                                                  salesManagerPro
+                                                      .filterEnquiriesByExecutiveForProductWiseSalesReport(
+                                                          null);
+                                                  FocusScope.of(context)
+                                                      .unfocus();
+                                                },
+                                                child: const Icon(Icons.clear),
+                                              )
+                                            : const Icon(
+                                                Icons.keyboard_arrow_down),
+                                      ),
+                                    );
+                                  },
+                                  optionsViewBuilder:
+                                      (context, onSelected, options) {
+                                    return Material(
+                                      elevation: 4,
+                                      child: Container(
+                                        constraints: const BoxConstraints(
+                                            maxHeight: 200),
+                                        child: ListView.builder(
+                                          itemCount: options.length,
+                                          itemBuilder: (context, index) {
+                                            final suggestion =
+                                                options.elementAt(index);
+
+                                            return ListTile(
+                                              title: Text(
+                                                suggestion.displayName,
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 14,
+                                                  color: Colors.black,
+                                                ),
+                                              ),
+                                              onTap: () =>
+                                                  onSelected(suggestion),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  onSelected:
+                                      (RouteOrExecutiveModel suggestion) {
+                                    salesManagerPro
+                                        .filterEnquiriesByExecutiveForProductWiseSalesReport(
+                                            suggestion);
+                                    FocusScope.of(context).unfocus();
+                                  },
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -1591,13 +1844,13 @@ Future<void> _showProductSalesDateRangePickerDialog({
                     ? () {
                         DateTime start = pickedRange!.startDate!;
                         DateTime end = pickedRange!.endDate!;
-                        
+
                         smMainPro.setSalesReportFromDate(start);
                         smMainPro.setSalesReportToDate(end);
-                        
+
                         DateTime firstDate = DateTime(start.year, start.month, start.day, 0, 0, 0);
                         DateTime endDate = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
-                        
+
                         onRangeSelected(firstDate, endDate);
                         Navigator.pop(context);
                       }

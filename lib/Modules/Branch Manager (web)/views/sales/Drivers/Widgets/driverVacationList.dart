@@ -191,10 +191,51 @@ Widget DriverVacationGrid(BuildContext context) {
                                                 color: Colors.black,
                                               ),
                                             ),
+                                            if (item.vacationFrom != null &&
+                                                item.vacationTo != null &&
+                                                item.vacationFrom!.isNotEmpty &&
+                                                item.vacationTo!.isNotEmpty)
+                                              TextSpan(
+                                                text: () {
+                                                  try {
+                                                    DateTime? parseRobust(String dateStr) {
+                                                      if (dateStr.isEmpty) return null;
+                                                      final parsed = DateTime.tryParse(dateStr);
+                                                      if (parsed != null) return DateTime(parsed.year, parsed.month, parsed.day);
+                                                      
+                                                      final separators = ['-', '/'];
+                                                      for (var sep in separators) {
+                                                        if (dateStr.contains(sep)) {
+                                                          final parts = dateStr.split(sep);
+                                                          if (parts.length == 3) {
+                                                            if (parts[0].length == 4) {
+                                                              return DateTime(int.parse(parts[0]), int.parse(parts[1]), int.parse(parts[2]));
+                                                            } else if (parts[2].length == 4) {
+                                                              return DateTime(int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                      return null;
+                                                    }
+                                                    final fromDate = parseRobust(item.vacationFrom!);
+                                                    final toDate = parseRobust(item.vacationTo!);
+                                                    if (fromDate != null && toDate != null) {
+                                                      final days = toDate.difference(fromDate).inDays + 1;
+                                                      return "  Days: $days";
+                                                    }
+                                                  } catch (_) {}
+                                                  return "";
+                                                }(),
+                                                style: const TextStyle(
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.redAccent,
+                                                ),
+                                              ),
                                           ],
                                         ),
                                       ),
-
                                     ],
                                   ),
                                 ],

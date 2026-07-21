@@ -3151,13 +3151,8 @@ class BranchManagerProvider extends ChangeNotifier {
       var query = db
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
-          .where("STAFF_REGION_ID", isEqualTo: regionId);
-
-      if (statusType == "ACTIVE") {
-        query = query.where("STATUS", isEqualTo: "ACTIVE");
-      } else if (statusType == "On Vacation") {
-        query = query.where("VACATION_STATUS", isEqualTo: "On Vacation");
-      }
+          .where("STAFF_REGION_ID", isEqualTo: regionId)
+          .where("STATUS", whereIn: const ["ACTIVE", "VACATION"]);
 
       var data = await query.get();
 
@@ -3232,6 +3227,9 @@ class BranchManagerProvider extends ChangeNotifier {
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
           );
+
+          if (statusType == "ACTIVE" && staff.vacationCustomer == 'On Vacation') continue;
+          if (statusType == "On Vacation" && staff.vacationCustomer != 'On Vacation') continue;
 
           driversListForBm.add(staff);
           count++;
@@ -15196,7 +15194,7 @@ class BranchManagerProvider extends ChangeNotifier {
   String _priceRequestSearchText = '';
   DateTime? _priceReqFromDate;
   DateTime? _priceReqToDate;
-  String _priceReqRoute = 'All';
+  String _priceReqRoute = 'Route';
   bool _isLoadingPriceRequests = false;
   bool _isFetchingMorePriceRequests = false;
   bool _hasMorePriceRequests = true;
@@ -15256,7 +15254,7 @@ class BranchManagerProvider extends ChangeNotifier {
     _priceRequestSearchText = '';
     _priceReqFromDate = null;
     _priceReqToDate = null;
-    _priceReqRoute = 'All';
+    _priceReqRoute = 'Route';
     _priceRequestStatus = 'PENDING';
     _lastWaterPriceDoc = null;
     _lastPetBottlePriceDoc = null;
@@ -15620,7 +15618,7 @@ class BranchManagerProvider extends ChangeNotifier {
       query = query.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
     if (to != null)
       query = query.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
-    if (_priceReqRoute != 'All') {
+    if (_priceReqRoute != 'All' && _priceReqRoute != 'Route') {
       debugPrint('DEBUG: Adding route filter: $_priceReqRoute');
       query = query.where('ROUTE_NUMBER', isEqualTo: _priceReqRoute);
     }
@@ -15673,7 +15671,7 @@ class BranchManagerProvider extends ChangeNotifier {
       query = query.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
     if (to != null)
       query = query.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
-    if (_priceReqRoute != 'All')
+    if (_priceReqRoute != 'All' && _priceReqRoute != 'Route')
       query = query.where('ROUTE_NUMBER', isEqualTo: _priceReqRoute);
 
     if (startAfter != null) query = query.startAfterDocument(startAfter);

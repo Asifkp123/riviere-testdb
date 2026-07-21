@@ -1875,6 +1875,20 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool isPhoneOrderDoc(Map<String, dynamic>? data) {
+    if (data == null) return false;
+    final fromWhere = (data['FROM_WHERE'] ?? data['fromWhere'] ?? '').toString().toUpperCase();
+    final phoneOrderId = (data['PHONE_ORDER_ID'] ?? data['phoneOrderId'] ?? data['PHONEORDER_ID'] ?? '').toString();
+    final orderType = (data['ORDER_TYPE'] ?? data['orderType'] ?? data['TYPE'] ?? '').toString().toUpperCase();
+    final isPhoneOrder = data['IS_PHONE_ORDER'] ?? data['isPhoneOrder'] ?? data['is_phone_order'];
+
+    return fromWhere.contains("PHONE") ||
+        fromWhere.contains("CARE") ||
+        phoneOrderId.isNotEmpty ||
+        orderType.contains("PHONE") ||
+        isPhoneOrder == true;
+  }
+
   Future<void> fetchTodayDeliveriesCount(
     String regionId,
     DateTime startDate,
@@ -1993,7 +2007,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       // BILLS metric
       final completedBills = allBillDocs.where((b) {
         final data = b.data() as Map<String, dynamic>?;
-        return data?['STATUS'] == 'COMPLETED';
+        if (data?['STATUS'] != 'COMPLETED') return false;
+        return !isPhoneOrderDoc(data);
       }).toList();
 
       final completedCustIds = completedBills
@@ -2007,6 +2022,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       final cancelledBills = allBillDocs.where((b) {
         final data = b.data() as Map<String, dynamic>?;
         if (data?['STATUS'] != 'CANCELLED') return false;
+        if (isPhoneOrderDoc(data)) return false;
         final custId = data?['CUSTOMER_ID'] as String? ?? '';
         return !completedCustIds.contains(custId);
       }).toList();
@@ -2015,6 +2031,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       for (final doc in allBillDocs) {
         final data = doc.data() as Map<String, dynamic>?;
         if (data == null) continue;
+        if (isPhoneOrderDoc(data)) continue;
         final customerId = data['CUSTOMER_ID'] as String?;
         if (customerId == null || customerId.isEmpty) continue;
         if (!custById.containsKey(customerId)) {
@@ -2087,10 +2104,15 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where((id) => id.isNotEmpty)
           .toSet();
 
+      final allCompletedBills = allBillDocs.where((b) {
+        final data = b.data() as Map<String, dynamic>?;
+        return data?['STATUS'] == 'COMPLETED';
+      }).toList();
+
       completedCustomersCount =
           custById.keys.where(completedCustIds.contains).length;
       totalCompletedBottlesCount =
-          sum(completedBills, 'FILLED_FIVE_GALLON_BOTTLE').toDouble();
+          sum(allCompletedBills, 'FILLED_FIVE_GALLON_BOTTLE').toDouble();
 
       cancelledCustomersCount =
           custById.keys.where(cancelledCustIds.contains).length;
@@ -2456,6 +2478,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     for (final doc in allBillDocs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      if (isPhoneOrderDoc(data)) continue;
       final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId == null || customerId.isEmpty) continue;
       if (!custById.containsKey(customerId)) {
@@ -2521,28 +2544,38 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }).toDouble();
 
     // ---------- BILLS ----------
-    final completedBills =
-        allBillDocs.where((b) => b['STATUS'] == 'COMPLETED').toList();
+    final completedBills = allBillDocs.where((b) {
+      final data = b.data() as Map<String, dynamic>?;
+      if (data?['STATUS'] != 'COMPLETED') return false;
+      return !isPhoneOrderDoc(data);
+    }).toList();
 
     final completedCustIds = completedBills
-        .map((b) => (b['CUSTOMER_ID'] as String?) ?? '')
+        .map((b) => ((b.data() as Map<String, dynamic>?)?['CUSTOMER_ID'] as String?) ?? '')
         .where((id) => id.isNotEmpty)
         .toSet();
 
     final cancelledBills = allBillDocs.where((b) {
-      if (b['STATUS'] != 'CANCELLED') return false;
-      final custId = (b['CUSTOMER_ID'] as String?) ?? '';
+      final data = b.data() as Map<String, dynamic>?;
+      if (data?['STATUS'] != 'CANCELLED') return false;
+      if (isPhoneOrderDoc(data)) return false;
+      final custId = ((data?['CUSTOMER_ID'] as String?)) ?? '';
       return !completedCustIds.contains(custId);
     }).toList();
 
     final cancelledCustIds = cancelledBills
-        .map((b) => (b['CUSTOMER_ID'] as String?) ?? '')
+        .map((b) => ((b.data() as Map<String, dynamic>?)?['CUSTOMER_ID'] as String?) ?? '')
         .where((id) => id.isNotEmpty)
         .toSet();
 
+    final allCompletedBills = allBillDocs.where((b) {
+      final data = b.data() as Map<String, dynamic>?;
+      return data?['STATUS'] == 'COMPLETED';
+    }).toList();
+
     completedCustomersCount =
         custById.keys.where(completedCustIds.contains).length;
-    totalCompletedBottlesCount = sum(completedBills, 'FILLED_FIVE_GALLON_BOTTLE').toDouble();
+    totalCompletedBottlesCount = sum(allCompletedBills, 'FILLED_FIVE_GALLON_BOTTLE').toDouble();
 
     cancelledCustomersCount =
         custById.keys.where(cancelledCustIds.contains).length;
@@ -2711,6 +2744,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       // Add any unscheduled/new billed customer to custById
       for (final data in billSnapData) {
+        if (isPhoneOrderDoc(data)) continue;
         final customerId = data['CUSTOMER_ID'] as String?;
         if (customerId == null || customerId.isEmpty) continue;
         if (!custById.containsKey(customerId)) {
@@ -2743,7 +2777,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }).toDouble();
 
       final completedBillsData = billSnapData.where((b) {
-        return b['STATUS'] == 'COMPLETED';
+        if (b['STATUS'] != 'COMPLETED') return false;
+        return !isPhoneOrderDoc(b);
       }).toList();
 
       final completedCustIds = completedBillsData
@@ -2753,6 +2788,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       final cancelledBillsData = billSnapData.where((b) {
         if (b['STATUS'] != 'CANCELLED') return false;
+        if (isPhoneOrderDoc(b)) return false;
         final custId = (b['CUSTOMER_ID'] as String?) ?? '';
         return !completedCustIds.contains(custId);
       }).toList();
@@ -2765,7 +2801,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       completedCustomersCount =
           custById.keys.where(completedCustIds.contains).length;
       totalCompletedBottlesCount = 0;
-      for (var billData in completedBillsData) {
+      final allCompletedBillsGM = billSnapData.where((b) {
+        return b['STATUS'] == 'COMPLETED';
+      }).toList();
+
+      for (var billData in allCompletedBillsGM) {
         try {
           final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"] ?? billData["DSR_BOTTLES"];
           int bottleCount = 0;
@@ -2948,22 +2988,56 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     final cancelledTSQuery = results[3];
     final cancelledStrQuery = results[4];
 
-    // Merge unique completed bills
+    // Merge unique completed bills for total bottle sum
+    final Map<String, QueryDocumentSnapshot> allCompletedMap = {};
+    for (final doc in completedTSQuery.docs) {
+      allCompletedMap[doc.id] = doc;
+    }
+    for (final doc in completedStrQuery.docs) {
+      allCompletedMap[doc.id] = doc;
+    }
+    double totalCompletedBottles = 0.0;
+    for (final doc in allCompletedMap.values) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) continue;
+      final mainVal = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+      final focVal = data['FOC_BOTTLES'] ?? 0;
+      final mfocVal = data['M_FOC_BOTTLES'] ?? 0;
+      double amt = 0.0;
+      if (mainVal is num) amt += mainVal.toDouble();
+      else if (mainVal is String) amt += double.tryParse(mainVal) ?? 0.0;
+      if (focVal is num) amt += focVal.toDouble();
+      else if (focVal is String) amt += double.tryParse(focVal) ?? 0.0;
+      if (mfocVal is num) amt += mfocVal.toDouble();
+      else if (mfocVal is String) amt += double.tryParse(mfocVal) ?? 0.0;
+      totalCompletedBottles += amt;
+    }
+    totalCompletedBottlesCount = totalCompletedBottles;
+
+    // Merge unique completed bills (excluding phone orders)
     final Map<String, QueryDocumentSnapshot> completedMap = {};
     for (final doc in completedTSQuery.docs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (isPhoneOrderDoc(data)) continue;
       completedMap[doc.id] = doc;
     }
     for (final doc in completedStrQuery.docs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (isPhoneOrderDoc(data)) continue;
       completedMap[doc.id] = doc;
     }
     final completedDocs = completedMap.values.toList();
 
-    // Merge unique cancelled bills
+    // Merge unique cancelled bills (excluding phone orders)
     final Map<String, QueryDocumentSnapshot> cancelledMap = {};
     for (final doc in cancelledTSQuery.docs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (isPhoneOrderDoc(data)) continue;
       cancelledMap[doc.id] = doc;
     }
     for (final doc in cancelledStrQuery.docs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (isPhoneOrderDoc(data)) continue;
       cancelledMap[doc.id] = doc;
     }
     final cancelledDocs = cancelledMap.values.toList();
@@ -2978,6 +3052,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     for (final doc in completedDocs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      if (isPhoneOrderDoc(data)) continue;
       final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId == null || customerId.isEmpty) continue;
       if (!custById.containsKey(customerId)) {
@@ -2995,6 +3070,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     for (final doc in cancelledDocs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
+      if (isPhoneOrderDoc(data)) continue;
       final customerId = data['CUSTOMER_ID'] as String?;
       if (customerId == null || customerId.isEmpty) continue;
       if (!custById.containsKey(customerId)) {

@@ -49,6 +49,7 @@ import '../models/stockTransferModel.dart';
 import '../views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
 
 class SalesExecutiveProvider with ChangeNotifier {
+  TextEditingController searchCountryCode = TextEditingController();
   List<String> locallyAddedLocations = [];
   List<Map<String, String>> locallyAddedBuildings = [];
   // SalesManProvider salesmanPro;

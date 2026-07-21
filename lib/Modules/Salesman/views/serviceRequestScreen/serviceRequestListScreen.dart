@@ -826,10 +826,27 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                         );
                                         break;
                                       }
-
+                                      showDialog(
+                                        context: context,
+                                        barrierDismissible: false,
+                                        builder: (context) {
+                                          return Center(
+                                            child: Image.asset('assets/loading.gif', scale: 4.5),
+                                          );
+                                        },
+                                      );
                                       var customerDetailsModel =
                                           await salesmanPro.getCustomerDetails(
                                               myTicketModelSm.customerId);
+
+
+                                      // if (region != null && region.isNotEmpty) {
+                                      //   salesmanPro.fetchCoupons(region);
+                                      // }
+
+
+                                        salesmanPro.fetchCouponsStaff(addedById??'');
+
                                       if (customerDetailsModel != null) {
                                         SalesExecutiveProvider salesExPro =
                                             Provider.of<SalesExecutiveProvider>(
@@ -854,7 +871,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                         salesmanPro.notifySalesShowCount(
                                             customerDetailsModel);
                                         salesmanPro.getFiveGallonProductId();
-
+                                        Navigator.of(context, rootNavigator: true).pop();
                                         callNext(
                                           SalesDetailsScreen(
                                             customerData: customerDetailsModel,

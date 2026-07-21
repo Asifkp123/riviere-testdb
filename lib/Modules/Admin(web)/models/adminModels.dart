@@ -118,24 +118,48 @@ class StaffDetailsClass {
     this.isDeactivated = false,
   }) {
     // _generateMemoryImage();
+    DateTime? parseRobust(String dateStr) {
+      if (dateStr.isEmpty) return null;
+      try {
+        final parsed = DateTime.tryParse(dateStr);
+        if (parsed != null) return DateTime(parsed.year, parsed.month, parsed.day);
+        
+        final separators = ['-', '/'];
+        for (var sep in separators) {
+          if (dateStr.contains(sep)) {
+            final parts = dateStr.split(sep);
+            if (parts.length == 3) {
+              if (parts[0].length == 4) {
+                return DateTime(int.parse(parts[0]), int.parse(parts[1]), int.parse(parts[2]));
+              } else if (parts[2].length == 4) {
+                return DateTime(int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
+              }
+            }
+          }
+        }
+      } catch (_) {}
+      return null;
+    }
+
     if (vacationFrom.isNotEmpty && vacationTo.isNotEmpty) {
       try {
         final now = DateTime.now();
         final today = DateTime(now.year, now.month, now.day);
-        final fromParts = vacationFrom.split('-');
-        final toParts = vacationTo.split('-');
-        if (fromParts.length == 3 && toParts.length == 3) {
-          final fromDate = DateTime(int.parse(fromParts[2]), int.parse(fromParts[1]), int.parse(fromParts[0]));
-          final toDate = DateTime(int.parse(toParts[2]), int.parse(toParts[1]), int.parse(toParts[0]));
+        final fromDate = parseRobust(vacationFrom);
+        final toDate = parseRobust(vacationTo);
+
+        if (fromDate != null && toDate != null) {
           if ((today.isAfter(fromDate) || today.isAtSameMomentAs(fromDate)) &&
               (today.isBefore(toDate) || today.isAtSameMomentAs(toDate))) {
             this.vacationCustomer = 'On Vacation';
           } else {
             this.vacationCustomer = 'Available';
           }
+        } else {
+          this.vacationCustomer = 'Available';
         }
       } catch (e) {
-        // ignore
+        this.vacationCustomer = 'Available';
       }
     } else {
       this.vacationCustomer = 'Available';

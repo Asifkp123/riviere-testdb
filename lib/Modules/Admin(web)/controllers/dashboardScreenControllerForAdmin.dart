@@ -637,7 +637,16 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     final Set<String> uniqueCompletedBuildings = {};
 
     for (final doc in completedBillsQuery.docs) {
-      final bid = doc.data()['BUILDING_ID'] as String?;
+      final data = doc.data();
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
+      final bid = data['BUILDING_ID'] as String?;
       if (bid != null && bid.isNotEmpty) {
         if (!uniqueCompletedBuildings.contains(bid)) {
           uniqueCompletedBuildings.add(bid);
@@ -648,7 +657,16 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     final Set<String> uniqueCancelledBuildings = {};
 
     for (final doc in cancelledBillsQuery.docs) {
-      final bid = doc.data()['BUILDING_ID'] as String?;
+      final data = doc.data();
+      final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+      final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+      if (fromWhere == "PHONE_ORDER" ||
+          fromWhere == "PHONE ORDER" ||
+          fromWhere == "PHONEORDER" ||
+          phoneOrderId.isNotEmpty) {
+        continue;
+      }
+      final bid = data['BUILDING_ID'] as String?;
       if (bid != null && bid.isNotEmpty) {
         if (!uniqueCancelledBuildings.contains(bid)) {
           uniqueCancelledBuildings.add(bid);
@@ -731,6 +749,13 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
 
     String today = DateFormat('EEEE').format(DateTime.now());
 
+    final startDT = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+    final endDT = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
+    final startDateStr =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endDateStr =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
     final results = await Future.wait([
       db
           .collection('CUSTOMERS')
@@ -758,8 +783,8 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
       // Query 4: Get bills for date range
       db
           .collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("ROUTE_NUMBER", isEqualTo: rote)
           .get(),
@@ -767,8 +792,8 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
       // Query 5: Get completed bottles count
       db
           .collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("ROUTE_NUMBER", isEqualTo: rote)
           .aggregate(sum('DSR_BOTTLES'))
@@ -776,8 +801,8 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
 
       db
           .collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
           .where("STATUS", isEqualTo: "CANCELLED")
           .where("ROUTE_NUMBER", isEqualTo: rote)
           .get(),
@@ -785,34 +810,23 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
       // Query 7: Get cancelled bottles count
       db
           .collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
           .where("STATUS", isEqualTo: "CANCELLED")
           .where("ROUTE_NUMBER", isEqualTo: rote)
           .aggregate(sum('DSR_BOTTLES'))
           .get(),
       db
           .collection("PHONE_ORDERS")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDT)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDT)
           .where("ROUTE_NUMBER", isEqualTo: rote)
-          .count()
           .get(),
       db
           .collection("PHONE_ORDERS")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDateStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDateStr)
           .where("ROUTE_NUMBER", isEqualTo: rote)
-          .where("PHONE_ORDER_STATUS", isEqualTo: "COMPLETED")
-          .count()
-          .get(),
-      db
-          .collection("PHONE_ORDERS")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .where("ROUTE_NUMBER", isEqualTo: rote)
-          .where("PHONE_ORDER_STATUS", isEqualTo: "CANCELLED")
-          .count()
           .get(),
     ]);
 
@@ -824,12 +838,32 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     final billCompletedBottleQuery = results[4] as AggregateQuerySnapshot;
     final cancelBillQuerySnapshot = results[5] as QuerySnapshot;
     final cancelBillCancelledBottleQuery = results[6] as AggregateQuerySnapshot;
-    final totalPhoneOrderCount = results[7] as AggregateQuerySnapshot;
-    final completedPhoneOrderCount = results[8] as AggregateQuerySnapshot;
-    final cancelledPhoneOrderCount = results[9] as AggregateQuerySnapshot;
-    totalPhoneOrders = totalPhoneOrderCount.count ?? 0;
-    completedPhoneOrders = completedPhoneOrderCount.count ?? 0;
-    cancelledPhoneOrders = cancelledPhoneOrderCount.count ?? 0;
+    final phoneSnapTS = results[7] as QuerySnapshot;
+    final phoneSnapStr = results[8] as QuerySnapshot;
+
+    final Map<String, QueryDocumentSnapshot> phoneDocsMap = {};
+    for (final doc in phoneSnapTS.docs) {
+      phoneDocsMap[doc.id] = doc;
+    }
+    for (final doc in phoneSnapStr.docs) {
+      phoneDocsMap[doc.id] = doc;
+    }
+
+    totalPhoneOrders = phoneDocsMap.length;
+    completedPhoneOrders = phoneDocsMap.values.where((doc) {
+      final data = doc.data() as Map<String, dynamic>?;
+      final status = (data?['PHONE_ORDER_STATUS'] ?? data?['STATUS'] ?? '')
+          .toString()
+          .toUpperCase();
+      return status == 'COMPLETED';
+    }).length;
+    cancelledPhoneOrders = phoneDocsMap.values.where((doc) {
+      final data = doc.data() as Map<String, dynamic>?;
+      final status = (data?['PHONE_ORDER_STATUS'] ?? data?['STATUS'] ?? '')
+          .toString()
+          .toUpperCase();
+      return status == 'CANCELLED';
+    }).length;
     // Process results
     totalCustomersCount = customersCount.count ?? 0;
     totalBottlesCount = totalBottleQuery.getSum('DSR_BOTTLES') ?? 0;
@@ -841,6 +875,15 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     }).toList();
 
     List<String> billCustomerIds = billQuerySnapshot.docs
+        .where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          final fromWhere = (data["FROM_WHERE"] ?? "").toString().toUpperCase();
+          final phoneOrderId = (data["PHONE_ORDER_ID"] ?? "").toString();
+          return fromWhere != "PHONE_ORDER" &&
+              fromWhere != "PHONE ORDER" &&
+              fromWhere != "PHONEORDER" &&
+              phoneOrderId.isEmpty;
+        })
         .map((doc) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           return (data["CUSTOMER_ID"] ?? "").toString();

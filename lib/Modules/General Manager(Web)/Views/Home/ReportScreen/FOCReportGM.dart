@@ -731,14 +731,14 @@
 // }
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontroller.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Widgets/app_date_button.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class FOCReportGM extends StatefulWidget {
@@ -966,39 +966,24 @@ class _FOCReportGMState extends State<FOCReportGM> {
           ),
           const SizedBox(width: 12),
 
-          // From date
+          // Date Range
           Expanded(
-            child: _buildDateButton(
-              label: provider.gmFocReqFromDate != null
-                  ? DateFormat('dd-MM-yyyy').format(provider.gmFocReqFromDate!)
-                  : 'From Date',
-              onTap: () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: provider.gmFocReqFromDate ?? DateTime.now(),
-                  firstDate: DateTime(2020),
-                  lastDate: DateTime(2030),
-                );
-                if (picked != null) provider.setGMFocReqFromDate(picked);
+            child: AppDateButton(
+              fromDate: provider.gmFocReqFromDate,
+              toDate: provider.gmFocReqToDate,
+              onDateRangeSelected: (start, end) {
+                if (start == null && end == null) {
+                  provider.clearGMFocReqDateRange();
+                } else if (start != null) {
+                  provider.setGMFocReqDateRange(
+                    DateRangePickerSelectionChangedArgs(
+                      PickerDateRange(start, end ?? start),
+                    ),
+                  );
+                }
               },
-            ),
-          ),
-          const SizedBox(width: 10),
-
-          // To date
-          Expanded(
-            child: _buildDateButton(
-              label: provider.gmFocReqToDate != null
-                  ? DateFormat('dd-MM-yyyy').format(provider.gmFocReqToDate!)
-                  : 'To Date',
-              onTap: () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: provider.gmFocReqToDate ?? DateTime.now(),
-                  firstDate: DateTime(2020),
-                  lastDate: DateTime(2030),
-                );
-                if (picked != null) provider.setGMFocReqToDate(picked);
+              onClear: () {
+                provider.clearGMFocReqDateRange();
               },
             ),
           ),
@@ -1059,38 +1044,7 @@ class _FOCReportGMState extends State<FOCReportGM> {
     );
   }
 
-  Widget _buildDateButton(
-      {required String label, required VoidCallback onTap}) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: Colors.grey),
-          boxShadow: [
-            BoxShadow(
-                color: Colors.grey.withOpacity(0.4),
-                spreadRadius: 1,
-                blurRadius: 2),
-          ],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.calendar_month, color: grey5454, size: 20),
-            const SizedBox(width: 5),
-            Flexible(
-              child: Text(label,
-                  style: const TextStyle(fontSize: 13),
-                  overflow: TextOverflow.ellipsis),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+
 
   Widget _buildSimpleDropdown({
     required String value,
@@ -1484,3 +1438,6 @@ class _DataText extends StatelessWidget {
             fontWeight: FontWeight.w600));
   }
 }
+
+
+
