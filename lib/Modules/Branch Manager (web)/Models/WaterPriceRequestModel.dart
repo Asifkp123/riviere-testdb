@@ -13,7 +13,6 @@ class WaterPriceRequestModel {
   final double requestedPrice;
   final double currentPrice;
   final String approvalStatus;
-  final String remark;
   final DateTime? addedByDate;
   final String approvedByName;
 
@@ -29,7 +28,6 @@ class WaterPriceRequestModel {
     required this.requestedPrice,
     required this.currentPrice,
     required this.approvalStatus,
-    required this.remark,
     this.addedByDate,
     required this.approvedByName,
   });
@@ -58,9 +56,6 @@ class WaterPriceRequestModel {
       approvalStatus:
           (data['APPROVAL_STATUS']?.toString() ?? 'PENDING').toUpperCase(),
 
-      // ✅ Firestore Key: REMARKS
-      remark: data['REMARKS']?.toString() ?? '',
-
       addedByDate: data['ADDED_BY_DATE'] is Timestamp
           ? (data['ADDED_BY_DATE'] as Timestamp).toDate()
           : null,
@@ -79,7 +74,6 @@ class WaterPriceRequestModel {
     print('Price: Current: $currentPrice | Requested: $requestedPrice');
     print('Status: $approvalStatus');
     print('Approved By: $approvedByName');
-    print('Remark: $remark');
     print('-----------------------------------------');
   }
 }
@@ -98,7 +92,6 @@ class PetBottlePriceRequestModel {
   final double requestedPrice;
   final double currentPrice;
   final String approvalStatus;
-  final String remark;
   final DateTime? addedByDate;
   final String approvedByName;
 
@@ -115,7 +108,6 @@ class PetBottlePriceRequestModel {
     required this.requestedPrice,
     required this.currentPrice,
     required this.approvalStatus,
-    required this.remark,
     this.addedByDate,
     required this.approvedByName,
   });
@@ -163,12 +155,6 @@ class PetBottlePriceRequestModel {
               data['APPROVAL_STATUS']?.toString() ??
               'PENDING')
           .toUpperCase(),
-
-      remark: productData['REMARK']?.toString() ??
-          productData['REMARKS']?.toString() ??
-          data['REMARK']?.toString() ??
-          data['REMARKS']?.toString() ??
-          '',
 
       addedByDate: data['ADDED_BY_DATE'] is Timestamp
           ? (data['ADDED_BY_DATE'] as Timestamp).toDate()
