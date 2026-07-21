@@ -731,16 +731,14 @@
 // }
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontroller.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Widgets/app_date_button.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class FOCReportGM extends StatefulWidget {
@@ -970,205 +968,22 @@ class _FOCReportGMState extends State<FOCReportGM> {
 
           // Date Range
           Expanded(
-            child: _buildDateButton(
-              label: provider.gmFocReqFromDate != null && provider.gmFocReqToDate != null
-                  ? "${provider.gmFocReqFromDate!.day.toString().padLeft(2, '0')}/${provider.gmFocReqFromDate!.month.toString().padLeft(2, '0')}/${provider.gmFocReqFromDate!.year} - ${provider.gmFocReqToDate!.day.toString().padLeft(2, '0')}/${provider.gmFocReqToDate!.month.toString().padLeft(2, '0')}/${provider.gmFocReqToDate!.year}"
-                  : "Date",
-              onTap: () {
-                showDialog(
-                  context: context,
-                  builder: (context) {
-                    bool isManual = false;
-
-                    final startController = TextEditingController(
-                      text: provider.gmFocReqFromDate != null
-                          ? "${provider.gmFocReqFromDate!.day.toString().padLeft(2, '0')}/${provider.gmFocReqFromDate!.month.toString().padLeft(2, '0')}/${provider.gmFocReqFromDate!.year}"
-                          : "",
-                    );
-                    final endController = TextEditingController(
-                      text: provider.gmFocReqToDate != null
-                          ? "${provider.gmFocReqToDate!.day.toString().padLeft(2, '0')}/${provider.gmFocReqToDate!.month.toString().padLeft(2, '0')}/${provider.gmFocReqToDate!.year}"
-                          : "",
-                    );
-
-                    String? startError;
-                    String? endError;
-
-                    return StatefulBuilder(
-                      builder: (context, setState) {
-                        // ✅ Validate date string DD/MM/YYYY
-                        DateTime? parseDate(String text) {
-                          try {
-                            final parts = text.trim().split('/');
-                            if (parts.length != 3) return null;
-                            final day = int.parse(parts[0]);
-                            final month = int.parse(parts[1]);
-                            final year = int.parse(parts[2]);
-                            if (month < 1 || month > 12) return null;
-                            if (day < 1 || day > 31) return null;
-                            if (year < 2000 || year > 2100) return null;
-                            return DateTime(year, month, day);
-                          } catch (_) {
-                            return null;
-                          }
-                        }
-
-                        return AlertDialog(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          title: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                isManual ? "Enter Dates" : "Select Date",
-                                style: const TextStyle(fontSize: 16),
-                              ),
-                              IconButton(
-                                icon: Icon(
-                                  isManual ? Icons.calendar_month : Icons.edit,
-                                  color: Colors.blue,
-                                ),
-                                onPressed: () {
-                                  setState(() {
-                                    isManual = !isManual;
-                                    startError = null;
-                                    endError = null;
-                                  });
-                                },
-                              ),
-                            ],
-                          ),
-                          content: SizedBox(
-                            height: 300,
-                            width: 320,
-                            child: isManual
-                                ? Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const SizedBox(height: 20),
-
-                                      // ✅ From Date field
-                                      TextField(
-                                        controller: startController,
-                                        keyboardType: TextInputType.number,
-                                        inputFormatters: [
-                                          FilteringTextInputFormatter.digitsOnly,
-                                          LengthLimitingTextInputFormatter(8),
-                                          DateInputFormatter(),
-                                        ],
-                                        decoration: InputDecoration(
-                                          labelText: "From Date (DD/MM/YYYY)",
-                                          hintText: "01/01/2025",
-                                          errorText: startError,
-                                          border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(12),
-                                          ),
-                                        ),
-                                        onChanged: (value) {
-                                          setState(() => startError = null);
-                                        },
-                                      ),
-
-                                      const SizedBox(height: 20),
-
-                                      // ✅ To Date field
-                                      TextField(
-                                        controller: endController,
-                                        keyboardType: TextInputType.number,
-                                        inputFormatters: [
-                                          FilteringTextInputFormatter.digitsOnly,
-                                          LengthLimitingTextInputFormatter(8),
-                                          DateInputFormatter(),
-                                        ],
-                                        decoration: InputDecoration(
-                                          labelText: "To Date (DD/MM/YYYY)",
-                                          hintText: "30/01/2025",
-                                          errorText: endError,
-                                          border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(12),
-                                          ),
-                                        ),
-                                        onChanged: (value) {
-                                          setState(() => endError = null);
-                                        },
-                                      ),
-                                    ],
-                                  )
-                                : SfDateRangePicker(
-                                    selectionMode: DateRangePickerSelectionMode.range,
-                                    onSelectionChanged: (args) {
-                                      if (args.value is PickerDateRange) {
-                                        provider.setGMFocReqDateRange(args);
-                                      }
-                                    },
-                                    initialSelectedRange: PickerDateRange(
-                                      provider.gmFocReqFromDate,
-                                      provider.gmFocReqToDate,
-                                    ),
-                                    maxDate: DateTime.now(),
-                                  ),
-                          ),
-                          actions: [
-                            // Clear button
-                            TextButton(
-                              onPressed: () {
-                                provider.clearGMFocReqDateRange();
-                                Navigator.pop(context);
-                              },
-                              child: const Text(
-                                "Clear",
-                                style: TextStyle(color: Colors.red),
-                              ),
-                            ),
-
-                            // OK button
-                            TextButton(
-                              onPressed: () {
-                                if (isManual) {
-                                  final start = parseDate(startController.text);
-                                  final end = parseDate(endController.text);
-
-                                  bool hasError = false;
-
-                                  if (start == null) {
-                                    setState(() => startError = "Invalid date (DD/MM/YYYY)");
-                                    hasError = true;
-                                  }
-                                  if (end == null) {
-                                    setState(() => endError = "Invalid date (DD/MM/YYYY)");
-                                    hasError = true;
-                                  }
-                                  if (!hasError && end!.isBefore(start!)) {
-                                    setState(() => endError = "End date must be after start date");
-                                    hasError = true;
-                                  }
-                                  if (!hasError && start!.isAfter(DateTime.now())) {
-                                    setState(() => startError = "Start date cannot be future date");
-                                    hasError = true;
-                                  }
-
-                                  if (hasError) return;
-
-                                  provider.setGMFocReqDateRange(
-                                    DateRangePickerSelectionChangedArgs(
-                                      PickerDateRange(start!, end!),
-                                    ),
-                                  );
-                                }
-                                Navigator.pop(context);
-                              },
-                              child: const Text(
-                                "OK",
-                                style: TextStyle(color: Colors.blue),
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    );
-                  },
-                );
+            child: AppDateButton(
+              fromDate: provider.gmFocReqFromDate,
+              toDate: provider.gmFocReqToDate,
+              onDateRangeSelected: (start, end) {
+                if (start == null && end == null) {
+                  provider.clearGMFocReqDateRange();
+                } else if (start != null) {
+                  provider.setGMFocReqDateRange(
+                    DateRangePickerSelectionChangedArgs(
+                      PickerDateRange(start, end ?? start),
+                    ),
+                  );
+                }
+              },
+              onClear: () {
+                provider.clearGMFocReqDateRange();
               },
             ),
           ),
@@ -1229,38 +1044,7 @@ class _FOCReportGMState extends State<FOCReportGM> {
     );
   }
 
-  Widget _buildDateButton(
-      {required String label, required VoidCallback onTap}) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: Colors.grey),
-          boxShadow: [
-            BoxShadow(
-                color: Colors.grey.withOpacity(0.4),
-                spreadRadius: 1,
-                blurRadius: 2),
-          ],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.calendar_month, color: grey5454, size: 20),
-            const SizedBox(width: 5),
-            Flexible(
-              child: Text(label,
-                  style: const TextStyle(fontSize: 13),
-                  overflow: TextOverflow.ellipsis),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+
 
   Widget _buildSimpleDropdown({
     required String value,
@@ -1655,34 +1439,5 @@ class _DataText extends StatelessWidget {
   }
 }
 
-class DateInputFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    // Strip all slashes to get raw digits only
-    String digits = newValue.text.replaceAll('/', '');
 
-    // Limit to 8 digits (DDMMYYYY)
-    if (digits.length > 8) {
-      digits = digits.substring(0, 8);
-    }
-
-    // Build formatted string
-    final buffer = StringBuffer();
-    for (int i = 0; i < digits.length; i++) {
-      if (i == 2 || i == 4) buffer.write('/');
-      buffer.write(digits[i]);
-    }
-
-    final formatted = buffer.toString();
-
-    // Keep cursor at the end
-    return TextEditingValue(
-      text: formatted,
-      selection: TextSelection.collapsed(offset: formatted.length),
-    );
-  }
-}
 
