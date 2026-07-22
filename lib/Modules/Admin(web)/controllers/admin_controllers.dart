@@ -25209,6 +25209,12 @@ print(filters);
 
   void onRegionNewEnquiryChanged(String region) {
     selectedRegionForCustomerReport = region;
+    if (allCouponsListForReport.isEmpty) {
+      fetchCouponNamesForReport();
+    }
+
+    // Reset selected coupon filter to default when region changes
+    selectedCouponNameForReport = 'Coupon Name';
     fetchAndAddSalesExecutiveAndSalesmanNames();
     notifyListeners();
     print('$selectedRegionForCustomerReport regionnnn');
@@ -28094,7 +28100,7 @@ print(filters);
       }
 
       final uri = Uri.parse(
-        '${backendUrl()}/api/update-agreement/report/update-agreement-report-excel',
+        '${backendUrl}/api/update-agreement/report/update-agreement-report-excel',
       ).replace(queryParameters: queryParams);
 
       debugPrint('📡 Requesting report: $uri');
