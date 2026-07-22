@@ -139,48 +139,72 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
           }
         }
 
-        // Set location - handle both address strings and coordinate strings
+        // Set location - handle address strings, coordinate strings, and Google Maps links
         String? locationAddress;
-        if (data['SHIFTING_LOCATION'] != null) {
-          locationAddress = data['SHIFTING_LOCATION'].toString();
-        } else if (widget.taskData.shiftingLocation != null) {
-          locationAddress = widget.taskData.shiftingLocation!;
+        if (data['SHIFTING_LOCATION'] != null && data['SHIFTING_LOCATION'].toString().trim().isNotEmpty) {
+          locationAddress = data['SHIFTING_LOCATION'].toString().trim();
+        } else if (data['SHIFTED_LOCATION'] != null && data['SHIFTED_LOCATION'].toString().trim().isNotEmpty) {
+          locationAddress = data['SHIFTED_LOCATION'].toString().trim();
+        } else if (widget.taskData.shiftingLocation != null && widget.taskData.shiftingLocation!.trim().isNotEmpty && widget.taskData.shiftingLocation != '-') {
+          locationAddress = widget.taskData.shiftingLocation!.trim();
+        } else if (widget.taskData.shiftedLocation != null && widget.taskData.shiftedLocation!.trim().isNotEmpty) {
+          locationAddress = widget.taskData.shiftedLocation!.trim();
         }
         
         if (locationAddress != null && locationAddress.isNotEmpty) {
-          // Check if it's coordinates (format: "lat,lng" or "lat, lng")
-          final coordPattern = RegExp(r'^-?\d+\.?\d*,\s*-?\d+\.?\d*$');
-          if (coordPattern.hasMatch(locationAddress.trim())) {
-            // It's coordinates - parse and set location without reverse geocoding
-            try {
-              final parts = locationAddress.trim().split(',');
-              if (parts.length == 2) {
-                final lat = double.tryParse(parts[0].trim());
-                final lng = double.tryParse(parts[1].trim());
-                if (lat != null && lng != null) {
-                  final location = LatLng(lat, lng);
-                  // Use the coordinate string as address to avoid reverse geocoding
-                  mapPro.setLocationAndAddress(location, locationAddress);
-                  print("✅ Restored location from coordinates: $locationAddress");
-                } else {
-                  mapPro.setSelectedAddress(locationAddress);
-                  print("✅ Restored location address (failed to parse coords): $locationAddress");
-                }
-              } else {
-                mapPro.setSelectedAddress(locationAddress);
-                print("✅ Restored location address: $locationAddress");
-              }
-            } catch (e) {
-              mapPro.setSelectedAddress(locationAddress);
-              print("✅ Restored location address (error parsing): $locationAddress");
-            }
+          // Instantly set selected address so the UI displays what was uploaded immediately
+          mapPro.setSelectedAddress(locationAddress);
+          print("✅ Set initial location display text: $locationAddress");
+
+          final isMapUrl = locationAddress.contains("maps.app.goo.gl") ||
+                           locationAddress.contains("goo.gl/maps") ||
+                           locationAddress.contains("google.com/maps") ||
+                           locationAddress.contains("maps.google.com");
+          if (isMapUrl) {
+            final urlRegex = RegExp(r'https?://[^\s]+');
+            final match = urlRegex.firstMatch(locationAddress);
+            final targetUrl = match != null ? match.group(0)! : locationAddress;
+            mapPro.tryExtractLocationFromUrl(targetUrl);
+            print("✅ Extracting location from Google Maps URL: $targetUrl");
           } else {
-            // It's a regular address string
-            mapPro.setSelectedAddress(locationAddress);
-            print("✅ Restored location address: $locationAddress");
+            // Check if it's coordinates (format: "lat,lng" or "lat, lng")
+            final coordPattern = RegExp(r'^-?\d+\.?\d*,\s*-?\d+\.?\d*$');
+            if (coordPattern.hasMatch(locationAddress.trim())) {
+              try {
+                final parts = locationAddress.trim().split(',');
+                if (parts.length == 2) {
+                  final lat = double.tryParse(parts[0].trim());
+                  final lng = double.tryParse(parts[1].trim());
+                  if (lat != null && lng != null) {
+                    final location = LatLng(lat, lng);
+                    mapPro.setLocationAndAddress(location, locationAddress);
+                    print("✅ Restored location from coordinates: $locationAddress");
+                  }
+                }
+              } catch (e) {
+                print("Error parsing coordinates: $e");
+              }
+            }
           }
         } else {
           print("⚠️ No location found in data or taskData");
+        }
+
+        // Also check if Customer Message contains a Google Maps link if no location was extracted yet
+        if (mapPro.selectedLocation == null && provider.messageController.text.isNotEmpty) {
+          final msgText = provider.messageController.text;
+          final msgHasMapUrl = msgText.contains("maps.app.goo.gl") ||
+                               msgText.contains("goo.gl/maps") ||
+                               msgText.contains("google.com/maps") ||
+                               msgText.contains("maps.google.com");
+          if (msgHasMapUrl) {
+            final urlRegex = RegExp(r'https?://[^\s]+');
+            final match = urlRegex.firstMatch(msgText);
+            if (match != null) {
+              mapPro.tryExtractLocationFromUrl(match.group(0)!);
+              print("✅ Extracted location from Customer Message Google Maps link: ${match.group(0)}");
+            }
+          }
         }
 
         // Set region - wait for regionList to be populated
@@ -917,6 +941,8 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                           onTap: () {
                                             callNext(
                                               DetailedMapScreenSalesManager(
+                                                initialLocation: mapPro.selectedLocation,
+                                                initialAddress: mapPro.address.isNotEmpty ? mapPro.address : provider.messageController.text,
                                                 onLocationPicked: (LatLng location, String address) {
                                                   // Set both location and address at once (no reverse geocoding to avoid overwriting)
                                                   // This calls notifyListeners() which will trigger Consumer2 to rebuild
@@ -938,15 +964,27 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
                                                 Expanded(
-                                                  child: Text_Widget(
-                                                    text: mapPro.address.trim().isNotEmpty
-                                                        ? ' ${mapPro.address}'
-                                                        : 'No location selected',
-                                                    fontSize: font10 + 2,
-                                                    fontweight: wt400,
-                                                    color: blue8ED0,
-                                                    maxLine: 1,
-                                                    textOverflow: TextOverflow.ellipsis,
+                                                  child: Consumer<SalesExecutiveProvider>(
+                                                    builder: (context, salesExPro, _) {
+                                                      String displayLoc = mapPro.address.trim();
+                                                      if (displayLoc.isEmpty) {
+                                                        if (salesExPro.enquiryCustomerLocationCt.text.trim().isNotEmpty) {
+                                                          displayLoc = salesExPro.enquiryCustomerLocationCt.text.trim();
+                                                        } else if (widget.taskData.shiftedLocation != null && widget.taskData.shiftedLocation!.isNotEmpty) {
+                                                          displayLoc = widget.taskData.shiftedLocation!;
+                                                        } else if (widget.taskData.shiftingLocation != null && widget.taskData.shiftingLocation!.isNotEmpty) {
+                                                          displayLoc = widget.taskData.shiftingLocation!;
+                                                        }
+                                                      }
+                                                      return Text_Widget(
+                                                        text: displayLoc.isNotEmpty ? ' $displayLoc' : 'No location selected',
+                                                        fontSize: font10 + 2,
+                                                        fontweight: wt400,
+                                                        color: blue8ED0,
+                                                        maxLine: 1,
+                                                        textOverflow: TextOverflow.ellipsis,
+                                                      );
+                                                    },
                                                   ),
                                                 ),
                                                 Image.asset("assets/mapButton.png"),
@@ -1521,6 +1559,8 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                 onTap: () {
                                                   callNext(
                                                     DetailedMapScreenSalesManager(
+                                                      initialLocation: mapPro.selectedLocation,
+                                                      initialAddress: mapPro.address.isNotEmpty ? mapPro.address : provider.messageController.text,
                                                       onLocationPicked: (LatLng location, String address) {
                                                         print('✅ Picked location: $location, Address: $address');
                                                         // Set both location and address at once (no reverse geocoding to avoid overwriting)
@@ -1541,24 +1581,36 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                     borderRadius: BorderRadius.circular(12),
                                                   ),
                                                   child: Row(
-                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                    children: [
-                                                      Expanded(
-                                                        child: Text_Widget(
-                                                          text: mapPro.address.trim().isNotEmpty
-                                                              ? ' ${mapPro.address}'
-                                                              : 'No location selected',
-                                                          fontSize: font10 + 2,
-                                                          fontweight: wt400,
-                                                          color: blue8ED0,
-                                                          maxLine: 1,
-                                                          textOverflow: TextOverflow.ellipsis,
-                                                        ),
-                                                      ),
-                                                      Image.asset("assets/mapButton.png"),
-                                                    ],
-                                                  ),
-                                                ),
+                                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                     children: [
+                                                       Expanded(
+                                                         child: Consumer<SalesExecutiveProvider>(
+                                                           builder: (context, salesExPro, _) {
+                                                             String displayLoc = mapPro.address.trim();
+                                                             if (displayLoc.isEmpty) {
+                                                               if (widget.taskData.shiftingLocation != null && widget.taskData.shiftingLocation!.trim().isNotEmpty) {
+                                                                 displayLoc = widget.taskData.shiftingLocation!.trim();
+                                                               } else if (widget.taskData.shiftedLocation != null && widget.taskData.shiftedLocation!.trim().isNotEmpty) {
+                                                                 displayLoc = widget.taskData.shiftedLocation!.trim();
+                                                               } else if (salesExPro.enquiryCustomerLocationCt.text.trim().isNotEmpty) {
+                                                                 displayLoc = salesExPro.enquiryCustomerLocationCt.text.trim();
+                                                               }
+                                                             }
+                                                             return Text_Widget(
+                                                               text: displayLoc.isNotEmpty ? ' $displayLoc' : 'No location selected',
+                                                               fontSize: font10 + 2,
+                                                               fontweight: wt400,
+                                                               color: blue8ED0,
+                                                               maxLine: 1,
+                                                               textOverflow: TextOverflow.ellipsis,
+                                                             );
+                                                           },
+                                                         ),
+                                                       ),
+                                                       Image.asset("assets/mapButton.png"),
+                                                     ],
+                                                   ),
+                                                 ),
                                               ),
                                               sizedBoxHT20,
                                               Text_Widget(

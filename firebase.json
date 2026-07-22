@@ -97,6 +97,22 @@
       ]
     },
     {
+      "site": "testriviereadmin",
+      "public": "build/web",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ]
+    },
+
+    {
       "site": "rivierecashier",
       "public": "build/web",
       "ignore": [

@@ -642,22 +642,28 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                                       ? const Color(0xFF78909C) // Blue Grey
                                                                       : const Color(0xFF91C4BF), // Default
                                                                   borderRadius: BorderRadius.circular(12),
-                                                                ),                                                                child: Center(
+                                                                ),
+                                                                child: Center(
                                                                   child:
-                                                                      Text_Widget(
-                                                                    text: activity.returnStatus ==
-                                                                            "PENDING"
-                                                                        ? "Pending"
-                                                                        : "Completed",
-                                                                    fontSize:
-                                                                        width /
-                                                                            135,
-                                                                    color: Colors
-                                                                        .white,
-                                                                    fontweight:
-                                                                        FontWeight
-                                                                            .w500,
-                                                                  ),
+                                                                       Text_Widget(
+                                                                     text: activity.returnStatus.toUpperCase().trim() == "PENDING"
+                                                                         ? "Pending"
+                                                                         : (activity.returnStatus.toUpperCase().trim() == "CANCELLED" || activity.returnStatus.toUpperCase().trim() == "CANCELED")
+                                                                             ? "Cancelled"
+                                                                             : (activity.returnStatus.toUpperCase().trim() == "RESCHEDULED" || activity.returnStatus.toUpperCase().trim() == "RESCHEDULE")
+                                                                                 ? "Rescheduled"
+                                                                                 : activity.returnStatus.isEmpty
+                                                                                     ? "Pending"
+                                                                                     : activity.returnStatus,
+                                                                     fontSize:
+                                                                         width /
+                                                                             135,
+                                                                     color: Colors
+                                                                         .white,
+                                                                     fontweight:
+                                                                         FontWeight
+                                                                             .w500,
+                                                                   ),
                                                                 ),
                                                               ),
                                                               sizedBoxWT5,

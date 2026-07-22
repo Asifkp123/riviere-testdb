@@ -16976,6 +16976,52 @@ class SalesManProvider extends ChangeNotifier {
               isLessThan: Timestamp.fromDate(endOfDay))
           .get();
 
+      final qShift1 = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+          .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+          .where("CALLED_STATUS", isEqualTo: "Completed")
+          .where("COMPLETED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+          .get();
+
+      final qShift2 = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+          .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+          .where("CALLED_STATUS", isEqualTo: "Completed")
+          .where("TASK_COMPLETED_BY_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("TASK_COMPLETED_BY_DATE",
+              isLessThan: Timestamp.fromDate(endOfDay))
+          .get();
+
+      final qShift1Completed = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+          .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+          .where("IS__TASK_COMPLETED", isEqualTo: true)
+          .where("COMPLETED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+          .get();
+
+      final qShift2Completed = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+          .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+          .where("IS__TASK_COMPLETED", isEqualTo: true)
+          .where("TASK_COMPLETED_BY_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("TASK_COMPLETED_BY_DATE",
+              isLessThan: Timestamp.fromDate(endOfDay))
+          .get();
+
       fetchedDocs.addAll(q1.docs);
       for (var doc in q2.docs) {
         if (!fetchedDocs.any((d) => d.id == doc.id)) {
@@ -16988,6 +17034,26 @@ class SalesManProvider extends ChangeNotifier {
         }
       }
       for (var doc in q2Completed.docs) {
+        if (!fetchedDocs.any((d) => d.id == doc.id)) {
+          fetchedDocs.add(doc);
+        }
+      }
+      for (var doc in qShift1.docs) {
+        if (!fetchedDocs.any((d) => d.id == doc.id)) {
+          fetchedDocs.add(doc);
+        }
+      }
+      for (var doc in qShift2.docs) {
+        if (!fetchedDocs.any((d) => d.id == doc.id)) {
+          fetchedDocs.add(doc);
+        }
+      }
+      for (var doc in qShift1Completed.docs) {
+        if (!fetchedDocs.any((d) => d.id == doc.id)) {
+          fetchedDocs.add(doc);
+        }
+      }
+      for (var doc in qShift2Completed.docs) {
         if (!fetchedDocs.any((d) => d.id == doc.id)) {
           fetchedDocs.add(doc);
         }
@@ -17103,6 +17169,52 @@ class SalesManProvider extends ChangeNotifier {
               isLessThan: Timestamp.fromDate(endOfDay))
           .get();
 
+      final qShift1SE = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+          .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+          .where("CALLED_STATUS", isEqualTo: "Completed")
+          .where("COMPLETED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+          .get();
+
+      final qShift2SE = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+          .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+          .where("CALLED_STATUS", isEqualTo: "Completed")
+          .where("TASK_COMPLETED_BY_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("TASK_COMPLETED_BY_DATE",
+              isLessThan: Timestamp.fromDate(endOfDay))
+          .get();
+
+      final qShift1CompletedSE = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+          .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+          .where("IS__TASK_COMPLETED", isEqualTo: true)
+          .where("COMPLETED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+          .get();
+
+      final qShift2CompletedSE = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+          .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+          .where("IS__TASK_COMPLETED", isEqualTo: true)
+          .where("TASK_COMPLETED_BY_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("TASK_COMPLETED_BY_DATE",
+              isLessThan: Timestamp.fromDate(endOfDay))
+          .get();
+
       fetchedDocs.addAll(q1.docs);
       for (var doc in q2.docs) {
         if (!fetchedDocs.any((d) => d.id == doc.id)) {
@@ -17115,6 +17227,26 @@ class SalesManProvider extends ChangeNotifier {
         }
       }
       for (var doc in q2Completed.docs) {
+        if (!fetchedDocs.any((d) => d.id == doc.id)) {
+          fetchedDocs.add(doc);
+        }
+      }
+      for (var doc in qShift1SE.docs) {
+        if (!fetchedDocs.any((d) => d.id == doc.id)) {
+          fetchedDocs.add(doc);
+        }
+      }
+      for (var doc in qShift2SE.docs) {
+        if (!fetchedDocs.any((d) => d.id == doc.id)) {
+          fetchedDocs.add(doc);
+        }
+      }
+      for (var doc in qShift1CompletedSE.docs) {
+        if (!fetchedDocs.any((d) => d.id == doc.id)) {
+          fetchedDocs.add(doc);
+        }
+      }
+      for (var doc in qShift2CompletedSE.docs) {
         if (!fetchedDocs.any((d) => d.id == doc.id)) {
           fetchedDocs.add(doc);
         }
