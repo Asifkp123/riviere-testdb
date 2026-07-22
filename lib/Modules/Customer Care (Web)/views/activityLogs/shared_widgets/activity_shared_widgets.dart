@@ -385,6 +385,12 @@ Widget buildActivityStatusDisplay(ActivityModel task) {
       textColor = Colors.green[800]!;
       icon = Icons.check;
       break;
+    case 'CANCELLED':
+    case 'CANCELED':
+      backgroundColor = const Color(0xFFFFEBEE);
+      textColor = const Color(0xFFC62828);
+      icon = Icons.cancel;
+      break;
     default:
       backgroundColor = Colors.grey[100]!;
       textColor = Colors.grey[800]!;

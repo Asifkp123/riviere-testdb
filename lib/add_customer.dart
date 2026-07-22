@@ -7,7 +7,8 @@ class MobileNumberProvider extends ChangeNotifier {
   final TextEditingController mobile1Controller = TextEditingController();
   final TextEditingController mobile2Controller = TextEditingController();
   final TextEditingController mobile3Controller = TextEditingController();
-  final List<String> _mobileNumbers = [];
+  final TextEditingController mobile4Controller = TextEditingController();
+  final List<String> _mobileNumbers = ['', '', '', ''];
   final Set<int> _selectedWhatsAppIndexes = {};
   String? _manualWhatsappNumber;
   String? _lastSelectedWhatsappNumber;
@@ -56,7 +57,7 @@ class MobileNumberProvider extends ChangeNotifier {
     if (index >= 0 && index < _mobileNumbers.length) {
       String oldDialCode = getCountryCodeFromNumber(_mobileNumbers[index]).dialCode;
       String localPart = formatToShow(_mobileNumbers[index], oldDialCode);
-      _mobileNumbers[index] = formatToSave(localPart, code.dialCode);
+      _mobileNumbers[index] = localPart.isEmpty ? '' : formatToSave(localPart, code.dialCode);
       
       if (index == 0 && _isPrimaryWhatsapp) {
         _whatsappCountryCode = code;
@@ -72,6 +73,9 @@ class MobileNumberProvider extends ChangeNotifier {
           break;
         case 2:
           mobile3Controller.text = localPart;
+          break;
+        case 3:
+          mobile4Controller.text = localPart;
           break;
       }
       notifyListeners();
@@ -149,7 +153,8 @@ class MobileNumberProvider extends ChangeNotifier {
     );
   }
 
-  List<String> get mobileNumbers => List.unmodifiable(_mobileNumbers);
+  List<String> get mobileNumbers => List.unmodifiable(
+      _mobileNumbers.where((n) => n.trim().isNotEmpty).toList());
   void addMobileNumberOnlyOne(String number) {
     if (_mobileNumbers.isEmpty) {
       _mobileNumbers.add(number); // first time -> add
@@ -203,8 +208,10 @@ class MobileNumberProvider extends ChangeNotifier {
     mobile1Controller.clear();
     mobile2Controller.clear();
     mobile3Controller.clear();
+    mobile4Controller.clear();
 
     for (int i = 0; i < _mobileNumbers.length; i++) {
+      if (_mobileNumbers[i].isEmpty) continue;
       String dialCode = getCountryCodeFromNumber(_mobileNumbers[i]).dialCode;
       String localPart = formatToShow(_mobileNumbers[i], dialCode);
       switch (i) {
@@ -216,6 +223,9 @@ class MobileNumberProvider extends ChangeNotifier {
           break;
         case 2:
           mobile3Controller.text = localPart;
+          break;
+        case 3:
+          mobile4Controller.text = localPart;
           break;
       }
     }
@@ -398,10 +408,14 @@ class MobileNumberProvider extends ChangeNotifier {
     mobilenumer3 = false;
     mobilenumer4 = false;
     _mobileNumbers.clear();
+    for (int i = 0; i < 4; i++) {
+      _mobileNumbers.add('');
+    }
     mobileController.clear();
     mobile1Controller.clear();
     mobile2Controller.clear();
     mobile3Controller.clear();
+    mobile4Controller.clear();
     _selectedWhatsAppIndexes.clear();
     _manualWhatsappNumber = null;
     _lastSelectedWhatsappNumber = null;
@@ -421,10 +435,67 @@ class MobileNumberProvider extends ChangeNotifier {
 
   void changeMobileNumber(String index, String number) {
     int idx = int.tryParse(index) ?? -1;
-    if (idx >= 0 && idx < _mobileNumbers.length) {
+    if (idx >= 0 && idx < 4) {
+      while (_mobileNumbers.length <= idx) {
+        _mobileNumbers.add('');
+      }
       String dialCode = getCountryCodeFromNumber(_mobileNumbers[idx]).dialCode;
-      _mobileNumbers[idx] = formatToSave(number, dialCode);
+      _mobileNumbers[idx] = number.isEmpty ? '' : formatToSave(number, dialCode);
+      
+      switch (idx) {
+        case 0:
+          mobilenumer1 = number.isNotEmpty;
+          break;
+        case 1:
+          mobilenumer2 = number.isNotEmpty;
+          break;
+        case 2:
+          mobilenumer3 = number.isNotEmpty;
+          break;
+        case 3:
+          mobilenumer4 = number.isNotEmpty;
+          break;
+      }
       notifyListeners();
     }
+  }
+
+  String getRawNumberAt(int index) {
+    if (index >= 0 && index < _mobileNumbers.length) {
+      return _mobileNumbers[index];
+    }
+    return '';
+  }
+
+  void setMobileNumbers(List<String> numbers) {
+    clearAll();
+    for (int i = 0; i < numbers.length && i < 4; i++) {
+      String rawNum = numbers[i].trim();
+      if (rawNum.isNotEmpty) {
+        _mobileNumbers[i] = rawNum;
+        String dialCode = getCountryCodeFromNumber(rawNum).dialCode;
+        String localPart = formatToShow(rawNum, dialCode);
+        switch (i) {
+          case 0:
+            mobilenumer1 = true;
+            mobile1Controller.text = localPart;
+            mobileController.text = localPart;
+            break;
+          case 1:
+            mobilenumer2 = true;
+            mobile2Controller.text = localPart;
+            break;
+          case 2:
+            mobilenumer3 = true;
+            mobile3Controller.text = localPart;
+            break;
+          case 3:
+            mobilenumer4 = true;
+            mobile4Controller.text = localPart;
+            break;
+        }
+      }
+    }
+    notifyListeners();
   }
 }

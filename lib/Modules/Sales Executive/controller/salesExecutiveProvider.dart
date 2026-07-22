@@ -17,6 +17,8 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Constants/navigator_key.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
+import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.dart';
+import 'package:riviere/Modules/Salesman/views/serviceRequestScreen/serviceRequestListScreen.dart';
 import 'package:riviere/utils/api_urls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -3873,7 +3875,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (isFromTask == true && addedType != "Save") {
           print(
               "🔍 [DEBUG] Triggering addOtherCallCompletedStatus for docId: $docId");
-          addOtherCallCompletedStatus(docId);
+          await addOtherCallCompletedStatus(docId);
           try {
             final salesManProvider =
                 Provider.of<SalesManProvider>(context, listen: false);
@@ -3913,7 +3915,22 @@ class SalesExecutiveProvider with ChangeNotifier {
         );
 
         if (isFromTask == true) {
-          navigatorKey.currentState?.pop();
+          final ctx = context ?? navigatorKey.currentContext;
+          if (ctx != null) {
+            navigateToPendingTaskScreen(
+              context: ctx,
+              regionId: regionId,
+              route: route,
+              region: region,
+              userId: userId,
+              userName: userName,
+              userPhone: userPhone,
+              userJobRole: loginJobRole ?? "",
+              routeId: selectedRouteId,
+            );
+          } else {
+            navigatorKey.currentState?.pop();
+          }
         } else {
           if (fromWhere == "EDIT") {
             navigatorKey.currentState?.pop();
@@ -3933,6 +3950,126 @@ class SalesExecutiveProvider with ChangeNotifier {
       );
     } finally {
       isEnquiryLoaderOff();
+    }
+  }
+
+  Future<void> navigateToPendingTaskScreen({
+    BuildContext? context,
+    required String regionId,
+    required String route,
+    required String region,
+    required String userId,
+    required String userName,
+    required String userPhone,
+    required String userJobRole,
+    required String routeId,
+  }) async {
+    try {
+      final ctx = context ?? navigatorKey.currentContext;
+      if (ctx == null) return;
+
+      final prefs = await SharedPreferences.getInstance();
+
+      String readSafePref(String key, String fallback) {
+        try {
+          final raw = prefs.get(key);
+          if (raw == null) return fallback;
+          if (raw is String) return raw;
+          if (raw is List) {
+            return raw.isNotEmpty ? raw.first.toString() : fallback;
+          }
+          return raw.toString();
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      final String finalUserId =
+          userId.isNotEmpty ? userId : readSafePref('userId', '');
+      final String finalUserName =
+          userName.isNotEmpty ? userName : readSafePref('userName', '');
+      final String finalUserPhone =
+          userPhone.isNotEmpty ? userPhone : readSafePref('phoneNumber', '');
+      final String finalRegion =
+          region.isNotEmpty ? region : readSafePref('region', '');
+      final String finalRegionId =
+          regionId.isNotEmpty ? regionId : readSafePref('regionId', '');
+      final String finalJobRole = userJobRole.trim().isNotEmpty
+          ? userJobRole
+          : readSafePref('job_role', '');
+      final String finalRoute =
+          route.isNotEmpty ? route : readSafePref('route', selectedRoute);
+      final String finalRouteId =
+          routeId.isNotEmpty ? routeId : readSafePref('routeId', selectedRouteId);
+
+      final serviceController =
+          Provider.of<Servicerequestcontrollers>(ctx, listen: false);
+      final salesManProvider =
+          Provider.of<SalesManProvider>(ctx, listen: false);
+
+      serviceController.setCategory('Pending');
+
+      final String cleanRole = finalJobRole.trim().toUpperCase();
+      final String taskRole =
+          cleanRole == 'SALESMAN' ? 'SALESMAN' : 'SALES_EXECUTIVE';
+
+      print("🔍 [DEBUG] navigateToPendingTaskScreen:");
+      print("  - finalUserId: $finalUserId");
+      print("  - finalRegionId: $finalRegionId");
+      print("  - finalRoute: $finalRoute");
+      print("  - taskRole: $taskRole");
+      print("pending tasks function called");
+      final List<Future<dynamic>> futures = [
+        salesManProvider.fetchAssignedPendingTasks(
+            finalRegionId, finalRoute, taskRole, finalUserId),
+        salesManProvider.fetchAssignedShiftedLocationTasks(finalUserId),
+        serviceController.fetchPendingServiceRequests(finalRoute, finalRegionId),
+      ];
+      if (cleanRole != 'SALESMAN') {
+        futures.add(fetchDeliveriesCount(finalRegionId, 'PENDING'));
+      }
+      await Future.wait(futures);
+      print("pending tasks function completeddddddd");
+
+      if (navigatorKey.currentState != null) {
+        navigatorKey.currentState!.pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (context) => PendingTaskScreenForSalesMan(
+              addedById: finalUserId,
+              addedbyName: finalUserName,
+              addedbyPhone: finalUserPhone,
+              addedRoute: finalRoute,
+              region: finalRegion,
+              regionId: finalRegionId,
+              taskId: '',
+              fromWhere: cleanRole == 'SALESMAN' ? 'SM' : 'SE',
+              routeId: finalRouteId,
+            ),
+          ),
+          (route) => route.isFirst,
+        );
+      } else if (ctx.mounted) {
+        Navigator.pushAndRemoveUntil(
+          ctx,
+          MaterialPageRoute(
+            builder: (context) => PendingTaskScreenForSalesMan(
+              addedById: finalUserId,
+              addedbyName: finalUserName,
+              addedbyPhone: finalUserPhone,
+              addedRoute: finalRoute,
+              region: finalRegion,
+              regionId: finalRegionId,
+              taskId: '',
+              fromWhere: cleanRole == 'SALESMAN' ? 'SM' : 'SE',
+              routeId: finalRouteId,
+            ),
+          ),
+          (route) => route.isFirst,
+        );
+      }
+    } catch (e, stack) {
+      print("Error navigating to PendingTaskScreenForSalesMan: $e");
+      print("Stack trace: $stack");
     }
   }
 
@@ -4518,7 +4655,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       final taskCompletedId = logId.isNotEmpty ? logId : docId;
       print(
           "🔍 [DEBUG] Conditions met! Calling addOtherCallCompletedStatus with: $taskCompletedId");
-      addOtherCallCompletedStatus(taskCompletedId);
+      await addOtherCallCompletedStatus(taskCompletedId);
       try {
         final salesManProvider =
             Provider.of<SalesManProvider>(context, listen: false);
@@ -4539,6 +4676,22 @@ class SalesExecutiveProvider with ChangeNotifier {
           backgroundColor: green00A82A,
         ),
       );
+
+      if (isFromTask == true) {
+        print("navigation called");
+        await addExistingCustomerProducts(enquiryId, customerId, context, isFromTask: true);
+        navigateToPendingTaskScreen(
+          context: context,
+          regionId: regionId,
+          route: route,
+          region: region,
+          userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          userJobRole: cleanRole,
+          routeId: selectedRouteId,
+        );
+      }
     }
 
     isEnquiryLoaderOff();
@@ -5906,7 +6059,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   addExistingCustomerProducts(
-      String key, String customerId, BuildContext context)
+      String key, String customerId, BuildContext context, {bool isFromTask = false})
        async {
     print("cliked........");
     HashMap<String, Object> enquiryMap = HashMap();
@@ -6003,7 +6156,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           .doc(key)
           .set(enquiryMap, SetOptions(merge: true));
     }
-    if (context.mounted) {
+    if (!isFromTask && context.mounted) {
       finish(context);
     }
     notifyListeners();
@@ -6578,7 +6731,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     if (taskId.isNotEmpty) {
       print(
           "🔍 [DEBUG] enquiryToBillsFromContinue: completing taskId: '$taskId'");
-      addOtherCallCompletedStatus(taskId);
+      await addOtherCallCompletedStatus(taskId);
       salesManProvider.removeTaskFromList(taskId);
     } else {
       print("🔍 [DEBUG] enquiryToBillsFromContinue: taskId is empty!");
@@ -6611,9 +6764,15 @@ class SalesExecutiveProvider with ChangeNotifier {
         "🔍 [DEBUG] Entering addOtherCallCompletedStatus for taskId: $taskId");
     try {
       final prefs = await SharedPreferences.getInstance();
-      final String? userId = prefs.getString('userId');
-      final String? userName = prefs.getString('userName');
-      final String? phoneNumber = prefs.getString('phoneNumber');
+      String readSafePref(String key) {
+        final raw = prefs.get(key);
+        if (raw is String) return raw;
+        if (raw is List && raw.isNotEmpty) return raw.first.toString();
+        return raw?.toString() ?? '';
+      }
+      final String? userId = readSafePref('userId');
+      final String? userName = readSafePref('userName');
+      final String? phoneNumber = readSafePref('phoneNumber');
 
       print("🔍 [DEBUG] Fetching doc from CUSTOMER_LOGS for taskId: $taskId");
       final docSnapshot =

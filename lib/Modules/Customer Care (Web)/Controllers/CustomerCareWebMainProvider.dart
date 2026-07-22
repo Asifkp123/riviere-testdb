@@ -26287,9 +26287,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_NAME_LOWERCASE"] =
           customerNameController.text.toLowerCase();
       map["CUSTOMER_PHONE"] = mobileNumberController.text;
+      map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
       map["CUSTOMER_PRICE"] =
           int.tryParse(previousAmountController.text.trim()) ?? 0;
       map["CUSTOMER_WHATSAP"] = whatsAppNumberController.text;
+      map["CUSTOMER_WHATSAPP_NUMBERS"] = whatsappNumbers;
 
       map["DELIVERY_DAYS"] = selectedDeliveryDays;
       map["DELIVARY_DATE"] = selectedDeliveryDate != null

@@ -1,3 +1,4 @@
+import 'package:fl_country_code_picker/fl_country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -67,6 +68,67 @@ class _EditNewConnectionScreenState extends State<EditNewConnectionScreen> {
         _customerFormData.whatsappNumberController.text =
             _customerFormData.mobileNumberController.text;
       }
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+      
+      mobPro.clearAll(); // Clear any existing data
+      
+      // Use fetchedMobileNumbers from provider
+      final mobileNumbersToUse = log.fetchedMobileNumbers;
+      
+      // Add existing mobile numbers
+      if (mobileNumbersToUse.isNotEmpty) {
+        for (int i = 0; i < mobileNumbersToUse.length; i++) {
+          String number = mobileNumbersToUse[i];
+          if (number.length <= 13 && number.isNotEmpty) {
+            mobPro.addMobileNumber(number);
+          }
+        }
+
+        // After all numbers are added, ensure all controllers are populated
+        if (mobPro.mobileNumbers.isNotEmpty) {
+          mobPro.mobile1Controller.text = mobPro.mobileNumbers[0];
+          mobPro.mobileController.text = mobPro.mobileNumbers[0]; // Set primary controller too
+        }
+        if (mobPro.mobileNumbers.length > 1) {
+          mobPro.mobile2Controller.text = mobPro.mobileNumbers[1];
+        }
+        if (mobPro.mobileNumbers.length > 2) {
+          mobPro.mobile3Controller.text = mobPro.mobileNumbers[2];
+        }
+      }
+
+      // Set WhatsApp indexes
+      final whatsappIndexesToUse = log.selectedWhatsAppIndexes;
+
+      // Set manual WhatsApp numbers first (if any)
+      final manualWhatsappToUse = log.fetchedWhatsAppNumbers;
+
+      if (manualWhatsappToUse.isNotEmpty) {
+        String whatsapp = manualWhatsappToUse.first;
+        if (whatsapp.isNotEmpty && whatsapp.length <= 13) {
+          mobPro.setManualWhatsApp(whatsapp);
+          log.whatsAppNumberController.text = whatsapp;
+        }
+      } else if (whatsappIndexesToUse.isNotEmpty) {
+        for (int index in whatsappIndexesToUse) {
+          if (index < mobPro.mobileNumbers.length) {
+            mobPro.selectWhatsAppIndex(index);
+            log.whatsAppNumberController.text = mobPro.mobileNumbers[index];
+            break; // Only use the first selected index
+          }
+        }
+      }
+
+      // Sync initialized numbers to CustomerCareWebMainProvider
+      log.updateMobileNumbers(
+        mobPro.mobileNumbers,
+        mobPro.selectedWhatsAppIndexes,
+        mobPro.manualWhatsappNumber != null ? [mobPro.manualWhatsappNumber!] : [],
+      );
     });
   }
 
@@ -181,6 +243,7 @@ class _EditNewConnectionScreenState extends State<EditNewConnectionScreen> {
     bool isRequired = false,
     TextInputType keyboardType = TextInputType.text, // Default: Text input
     Widget? suffix,
+    Widget? prefixIcon,
     bool readOnly = false,
     VoidCallback? onTap,
     VoidCallback? onEditingComplete,
@@ -254,6 +317,7 @@ class _EditNewConnectionScreenState extends State<EditNewConnectionScreen> {
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 border: InputBorder.none,
+                prefixIcon: prefixIcon,
                 suffixIcon: suffix,
               ),
               validator: isRequired
@@ -621,56 +685,8 @@ class _EditNewConnectionScreenState extends State<EditNewConnectionScreen> {
                                   nextFocus:
                                       _customerFormData.mobileNumberFocus,
                                   isRequired: true,
-                                  keyboardType: TextInputType.number),
-                              Consumer<MobileNumberProvider>(
-                                builder: (context, value, child) {
-                                  if (!value.mobilenumer1 &&
-                                      value.mobileNumbers.isEmpty) {
-                                    return const SizedBox(
-                                      height: 35,
-                                    );
-                                  } else if (!value.mobilenumer1 &&
-                                      value.mobileNumbers.isNotEmpty) {
-                                    return const SizedBox(
-                                      height: 35,
-                                    );
-                                  } else {
-                                    return value.mobilenumer1 &&
-                                            !value.mobilenumer2
-                                        ? Column(
-                                            children: [
-                                              const SizedBox(
-                                                height: 28,
-                                              ),
-                                              _buildFormField(
-                                                  controller: log
-                                                      .whatsAppNumberController,
-                                                  label: 'WhatsApp Number',
-                                                  hint: 'Enter WhatsApp number',
-                                                  focusNode: _customerFormData
-                                                      .whatsappNumberFocus,
-                                                  isRequired: true,
-                                                  onChanged: (number) => value
-                                                      .setManualWhatsApp(number)
-                                                  // onAddPressed: _addWhatsappNumber,
-                                                  ),
-                                              // const SizedBox(height: 14,),
-                                            ],
-                                          )
-                                        : Column(
-                                            children: [
-                                              sizedBoxHT30,
-                                              mobileNumber(
-                                                // number: "1234567891",
-                                                number: value.mobileNumbers[1],
-                                                lable: "Mobile Number 2",
-                                                index: '1',
-                                              ),
-                                            ],
-                                          );
-                                  }
-                                },
-                              ),
+                                  keyboardType: TextInputType.text),
+                              const SizedBox(height: 14),
                               Column(
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
@@ -942,75 +958,80 @@ class _EditNewConnectionScreenState extends State<EditNewConnectionScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              MobileNumberForm(
-                                onNumbersChanged: (List<String> mobileNumbers,
-                                    Set<int> whatsappIndexes,
-                                    [List<String> manualWhatsappNumbers =
-                                        const []]) {
-                                  // provider.addMobileNumberOnlyOne(provider.mobileController.text);
-                                  print(
-                                      "kkkkkkkkkkkkkkkkkk mobileNumbers=$mobileNumbers  whatsappIndexes=$whatsappIndexes");
-                                  final log =
-                                      Provider.of<CustomerCareWebMainProvider>(
-                                          context,
-                                          listen: false);
-                                  log.updateMobileNumbers(mobileNumbers,
-                                      whatsappIndexes, manualWhatsappNumbers);
-                                },
-                              ),
+                              // Primary mobile: show input form if empty, else show editable field
                               Consumer<MobileNumberProvider>(
                                 builder: (context, value, child) {
-                                  // If all mobile flags are false and list is not empty, return empty space
-                                  if (!value.mobilenumer1 &&
-                                      !value.mobilenumer2 &&
-                                      !value.mobilenumer3 &&
-                                      value.mobileNumbers.isNotEmpty) {
-                                    return const SizedBox();
+                                  if (value.mobileNumbers.isEmpty) {
+                                    return MobileNumberForm(
+                                      focusNode: _customerFormData.mobileNumberFocus,
+                                      onNumbersChanged: (List<String> mobileNumbers,
+                                          Set<int> whatsappIndexes,
+                                          [List<String> manualWhatsappNumbers = const []]) {
+                                        final mainLog = Provider.of<CustomerCareWebMainProvider>(
+                                            context, listen: false);
+                                        mainLog.updateMobileNumbers(
+                                            mobileNumbers, whatsappIndexes, manualWhatsappNumbers);
+                                      },
+                                    );
+                                  } else {
+                                    return mobileNumber(
+                                      number: value.mobileNumbers[0],
+                                      lable: 'Primary Mobile Number',
+                                      index: '0',
+                                    );
                                   }
-                                  if (value.mobilenumer1 &&
-                                      !value.mobilenumer2) {
-                                    return const SizedBox(
-                                      height: 25,
+                                },
+                              ),
+
+                              // Row 1.5: Secondary numbers
+                              Consumer<MobileNumberProvider>(
+                                builder: (context, value, child) {
+                                  final int visibleCount = (value.mobileNumbers.length - 1) +
+                                      (value.showSecondaryInput ? 1 : 0);
+                                  if (visibleCount == 0) return const SizedBox.shrink();
+
+                                  List<Widget> rowChildren = [];
+
+                                  if (value.mobileNumbers.length > 1) {
+                                    rowChildren.add(
+                                      mobileNumber(
+                                        number: value.mobileNumbers[1],
+                                        lable: "Second mobile number",
+                                        index: '1',
+                                      ),
+                                    );
+                                  }
+                                  if (value.mobileNumbers.length > 2) {
+                                    rowChildren.add(
+                                      mobileNumber(
+                                        number: value.mobileNumbers[2],
+                                        lable: "Third mobile number",
+                                        index: '2',
+                                      ),
+                                    );
+                                  }
+                                  if (value.mobileNumbers.length < 4 && value.showSecondaryInput) {
+                                    rowChildren.add(
+                                      MobileNumberForm(
+                                        focusNode: _customerFormData.mobileNumberFocus,
+                                        onNumbersChanged: (List<String> mobileNumbers,
+                                            Set<int> whatsappIndexes,
+                                            [List<String> manualWhatsappNumbers = const []]) {
+                                          final mainLog = Provider.of<CustomerCareWebMainProvider>(
+                                              context, listen: false);
+                                          mainLog.updateMobileNumbers(
+                                              mobileNumbers, whatsappIndexes, manualWhatsappNumbers);
+                                        },
+                                      ),
                                     );
                                   }
 
-                                  // Show WhatsApp field if 1 and 2 are true and 3 is false
-                                  if (value.mobilenumer1 &&
-                                      value.mobilenumer2 &&
-                                      !value.mobilenumer3) {
-                                    return Column(
-                                      children: [
-                                        sizedBoxHT30,
-                                        _buildFormField(
-                                            controller:
-                                                log.whatsAppNumberController,
-                                            label: 'WhatsApp Number',
-                                            hint: 'Enter WhatsApp number',
-                                            focusNode: _customerFormData
-                                                .whatsappNumberFocus,
-                                            isRequired: true,
-                                            onChanged: (number) => value
-                                                .setManualWhatsApp(number)),
-                                        sizedBoxHT35,
-                                      ],
-                                    );
-                                  }
-
-                                  // Show mobile number 3 if mobilenumer3 is true
-                                  if (value.mobilenumer3) {
-                                    return Column(
-                                      children: [
-                                        sizedBoxHT15,
-                                        mobileNumber(
-                                          // number: "1234567891",
-                                          number: value.mobileNumbers[2],
-                                          lable: "Mobile Number 3", index: '2',
-                                        ),
-                                      ],
-                                    );
-                                  }
-
-                                  return const SizedBox(); // Fallback
+                                  return Column(
+                                    children: [
+                                      const SizedBox(height: 8),
+                                      ...rowChildren,
+                                    ],
+                                  );
                                 },
                               ),
                               const Text(
@@ -1475,79 +1496,53 @@ class _EditNewConnectionScreenState extends State<EditNewConnectionScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               ///
-                              Padding(
-                                padding: const EdgeInsets.only(left: 4),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Consumer<MobileNumberProvider>(
-                                      builder: (context, value, child) {
-                                        return !value.mobilenumer1
-
-                                            ///value.mobileNumbers.isEmpty
-                                            ? Column(
-                                                children: [
-                                                  _buildFormField(
-                                                      controller: log
-                                                          .whatsAppNumberController,
-                                                      label: 'WhatsApp Number',
-                                                      hint:
-                                                          'Enter WhatsApp number',
-                                                      focusNode: _customerFormData
-                                                          .whatsappNumberFocus,
-                                                      isRequired: true,
-                                                      onChanged: (number) =>
-                                                          value
-                                                              .setManualWhatsApp(
-                                                                  number)
-                                                      // onAddPressed: _addWhatsappNumber,
-                                                      ),
-                                                  const SizedBox(
-                                                    height: 35,
-                                                  )
-                                                ],
-                                              )
-                                            : mobileNumber(
-                                                // number: "1234567891",
-                                                number: value.mobileNumbers[0],
-                                                lable: "Mobile Number 1",
-                                                index: '0',
-                                              );
-                                      },
-                                    ),
-                                  ],
-                                ),
-                              ),
                               Consumer<MobileNumberProvider>(
                                 builder: (context, value, child) {
-                                  bool showWhatsApp = value.mobilenumer1 &&
-                                      value.mobilenumer2 &&
-                                      value.mobilenumer3;
-
-                                  return showWhatsApp
-                                      ? Column(
-                                          children: [
-                                            SizedBox(
-                                              height: 5,
+                                  return _buildFormField(
+                                      maxLength: 13,
+                                      isNumeric: true,
+                                      controller: log.whatsAppNumberController,
+                                      label: 'WhatsApp Number',
+                                      hint: 'Enter WhatsApp number',
+                                      focusNode: _customerFormData.whatsappNumberFocus,
+                                      isRequired: true,
+                                      prefixIcon: InkWell(
+                                        onTap: () async {
+                                          final code = await const FlCountryCodePicker().showPicker(context: context);
+                                          if (code != null) {
+                                            value.setWhatsappCountryCode(code);
+                                            if (log.whatsAppNumberController.text.isNotEmpty) {
+                                              value.setManualWhatsApp(log.whatsAppNumberController.text.trim());
+                                            }
+                                          }
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                                          margin: const EdgeInsets.only(right: 8),
+                                          decoration: BoxDecoration(
+                                            border: Border(
+                                              right: BorderSide(color: Colors.grey.shade300),
                                             ),
-                                            _buildFormField(
-                                                controller: log
-                                                    .whatsAppNumberController,
-                                                label: 'WhatsApp Number',
-                                                hint: 'Enter WhatsApp number',
-                                                focusNode: _customerFormData
-                                                    .whatsappNumberFocus,
-                                                isRequired: true,
-                                                onChanged: (number) => value
-                                                    .setManualWhatsApp(number)),
-                                            const SizedBox(
-                                              height: 33,
-                                            )
-                                          ],
-                                        )
-                                      : const SizedBox(
-                                          height: 4,
-                                        ); // Or your placeholder
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              value.whatsappCountryCode.flagImage,
+                                              const SizedBox(width: 6),
+                                              Text(
+                                                value.whatsappCountryCode.dialCode,
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 14,
+                                                  color: Colors.black,
+                                                ),
+                                              ),
+                                              const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 20),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      onChanged: (number) => value.setManualWhatsApp(number));
                                 },
                               ),
 
@@ -3675,8 +3670,9 @@ class _EditNewConnectionScreenState extends State<EditNewConnectionScreen> {
 
 class MobileNumberForm extends StatelessWidget {
   final Function(List<String>, Set<int>, [List<String>]) onNumbersChanged;
+  final FocusNode? focusNode;
 
-  MobileNumberForm({super.key, required this.onNumbersChanged});
+  MobileNumberForm({super.key, required this.onNumbersChanged, this.focusNode});
 
   // final TextEditingController _mobileController = TextEditingController();
   final TextEditingController _whatsappController = TextEditingController();
@@ -3721,8 +3717,6 @@ class MobileNumberForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    CustomerCareWebMainProvider log =
-        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     return Consumer<MobileNumberProvider>(
       builder: (context, provider, _) {
         return Column(
@@ -3730,34 +3724,26 @@ class MobileNumberForm extends StatelessWidget {
           children: [
             buildFormField(context,
                 controller: provider.mobileController,
-                // label: 'Primary Mobile Number',
-                label:
-                    !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty
-                        ? 'Primary Mobile Number'
-                        : getMobileLabelText(provider.mobileNumbers.length),
-                hint:
-                    !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty
-                        ? 'Enter mobile number'
-                        : getMobileHintText(provider.mobileNumbers.length),
-                focusNode: _mobileFocus,
-                isRequired: true, onAddPressed: () {
+                label: !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty
+                    ? 'Primary Mobile Number'
+                    : getMobileLabelText(provider.mobileNumbers.length),
+                hint: !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty
+                    ? 'Enter mobile number'
+                    : getMobileHintText(provider.mobileNumbers.length),
+                focusNode: focusNode ?? _mobileFocus,
+                isRequired: provider.mobileNumbers.isEmpty,
+                onAddPressed: () {
               String number = provider.mobileController.text.trim();
               provider.addMobileNumber(number);
               provider.mobileController.clear();
-
               _updateCallback(context);
             }, onChanged: (value) {
-              // if (controller.text.isNotEmpty) {
-              //   context.read<MobileNumberProvider>().unselectWhatsAppIndex(0); // force clear if needed
-              // }
               if (provider.mobileController.text.isNotEmpty &&
-                  provider.mobileController.text.length == 10) {
-                print("kdcmicunviunuen ${provider.mobileController.text}");
+                  provider.mobileController.text.length <= 13) {
                 context
                     .read<CustomerCareWebMainProvider>()
                     .mobileNumberController
                     .text = provider.mobileController.text;
-                provider.addMobileNumberOnlyOne(provider.mobileController.text);
               }
             }),
             const SizedBox(height: 16),
@@ -3774,6 +3760,7 @@ class MobileNumberForm extends StatelessWidget {
     required String hint,
     required FocusNode focusNode,
     bool isRequired = false,
+    Widget? prefixIcon,
     VoidCallback? onAddPressed,
     Function(String)? onChanged,
   }) {
@@ -3818,7 +3805,7 @@ class MobileNumberForm extends StatelessWidget {
                   focusNode: focusNode,
                   keyboardType: TextInputType.phone,
                   inputFormatters: [
-                    LengthLimitingTextInputFormatter(10),
+                    LengthLimitingTextInputFormatter(13),
                     FilteringTextInputFormatter.digitsOnly,
                   ],
                   onChanged: onChanged,
@@ -3834,6 +3821,7 @@ class MobileNumberForm extends StatelessWidget {
                       color: Colors.grey[400],
                       fontFamily: 'Google Poppins',
                     ),
+                    prefixIcon: prefixIcon,
                     suffixIcon: controller.text.isNotEmpty
                         ? IconButton(
                             icon: const Icon(Icons.close),
@@ -3951,17 +3939,10 @@ class mobileNumber extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // bool selectedValue = false;
     final log =
         Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     final int currentIndex = int.tryParse(index) ?? -1;
-    // bool? selectedValue;
     return Consumer<MobileNumberProvider>(builder: (context, provider, _) {
-      if (index == '0' &&
-          provider.mobileController.text.trim().isNotEmpty &&
-          provider.mobile1Controller.text.trim() == provider.mobileController.text.trim()) {
-        return const SizedBox.shrink();
-      }
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -3973,107 +3954,133 @@ class mobileNumber extends StatelessWidget {
               color: Color(0xFF545454),
             ),
           ),
-          sizedBoxHT10,
-          Container(
-            height: 50,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            // child: Padding(
-            //   padding: const EdgeInsets.all(8.0),
-            //   child: Row(
-            //     mainAxisAlignment: MainAxisAlignment.start,
-            //     children: [Text(number)],
-            //   ),
-            // ),
-            child: TextFormField(
-              controller: index == '0'
-                  ? provider.mobile1Controller
-                  : index == '1'
-                      ? provider.mobile2Controller
-                      : provider.mobile3Controller,
-              keyboardType: TextInputType.phone,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(10),
-                FilteringTextInputFormatter.digitsOnly,
-              ],
-              onChanged: (num) {
-                provider.changeMobileNumber(index, num);
-              },
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'This field is required';
-                }
-              },
-              style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w400,
-                  fontFamily: 'Google Poppins'),
-              decoration: InputDecoration(
-                hoverColor: Colors.white,
-                hintText: number,
-                hintStyle: TextStyle(
-                  fontSize: 13,
-                  color: Colors.grey[400],
-                  fontFamily: 'Google Poppins',
-                ),
-                // suffixIcon: controller.text.isNotEmpty
-                //     ? IconButton(
-                //   icon: const Icon(Icons.close),
-                //   onPressed: () {
-                //     controller.clear();
-                //   },
-                // )
-                //     : null,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-                filled: true,
-                fillColor: Colors.white,
-              ),
-            ),
-          ),
+          const SizedBox(height: 3),
           Row(
             children: [
-              // Radio<bool>(
-              //   value: false,
-              //   groupValue: selectedValue,
-              //   onChanged: (bool? val) {
-              //
-              //     setState(() {
-              //       selectedValue = !val!;
-              //       print("llllllllllll value=$val   selectedValue=$selectedValue");
-              //       if(selectedValue==true){
-              //         print("uuuuuuuuuuuuuuuuuu");
-              //         provider.selectWhatsAppIndex(int.tryParse(widget.index)!);
-              //       }
-              //       else{
-              //         provider.unselectWhatsAppIndex(int.tryParse(widget.index)!);
-              //       }
-              //     });
-              //
-              //
-              //   },
-              // ),
-              Radio<int?>(
-                value: currentIndex,
-                groupValue: provider.selectedIndex,
-                onChanged: (int? val) {
-                  if (provider.selectedIndex == val) {
-                    provider.unselectWhatsAppIndex(currentIndex);
-                  } else {
-                    log.whatsAppNumberController.text = number;
-                    provider.selectWhatsAppIndex(currentIndex);
-                  }
-                },
+              Expanded(
+                child: Container(
+                  height: 50,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: TextFormField(
+                    controller: index == '0'
+                        ? provider.mobile1Controller
+                        : index == '1'
+                            ? provider.mobile2Controller
+                            : provider.mobile3Controller,
+                    keyboardType: TextInputType.phone,
+                    inputFormatters: [
+                      LengthLimitingTextInputFormatter(13),
+                      FilteringTextInputFormatter.digitsOnly,
+                    ],
+                    onChanged: (num) {
+                      provider.changeMobileNumber(index, num);
+                    },
+                    style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w400,
+                        fontFamily: 'Google Poppins'),
+                    decoration: InputDecoration(
+                      hoverColor: Colors.white,
+                      hintText: provider.formatToShow(number, provider.getCountryCodeFromNumber(number).dialCode),
+                      hintStyle: TextStyle(
+                        fontSize: 13,
+                        color: Colors.grey[400],
+                        fontFamily: 'Google Poppins',
+                      ),
+                      prefixIcon: InkWell(
+                        onTap: () async {
+                          final code = await const FlCountryCodePicker().showPicker(context: context);
+                          if (code != null) {
+                            provider.changeCountryCode(currentIndex, code);
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          margin: const EdgeInsets.only(right: 8),
+                          decoration: BoxDecoration(
+                            border: Border(
+                              right: BorderSide(color: Colors.grey.shade300),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              provider.getCountryCodeFromNumber(number).flagImage,
+                              const SizedBox(width: 6),
+                              Text(
+                                provider.getCountryCodeFromNumber(number).dialCode,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 14,
+                                  color: Colors.black,
+                                ),
+                              ),
+                              const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 20),
+                            ],
+                          ),
+                        ),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding:
+                          const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                      filled: true,
+                      fillColor: Colors.white,
+                    ),
+                  ),
+                ),
               ),
-              const Text("Same as Whatsapp Number")
+              if (currentIndex == provider.mobileNumbers.length - 1 &&
+                  provider.mobileNumbers.length < 4 &&
+                  !provider.showSecondaryInput) ...[
+                const SizedBox(width: 10),
+                Container(
+                  height: 48,
+                  width: 48,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.15),
+                        offset: const Offset(0, 3),
+                        blurRadius: 6,
+                      ),
+                    ],
+                  ),
+                  child: IconButton(
+                    icon: const Icon(Icons.add, color: Colors.black, size: 20),
+                    onPressed: () {
+                      provider.setShowSecondaryInput(true);
+                    },
+                  ),
+                ),
+              ],
             ],
-          )
+          ),
+          if (currentIndex == 0)
+            Row(
+              children: [
+                Checkbox(
+                  value: provider.isPrimaryWhatsapp,
+                  onChanged: (bool? checked) {
+                    if (checked == true) {
+                      log.whatsAppNumberController.text = number;
+                      provider.selectPrimaryAsWhatsapp(number);
+                      provider.setSingleWhatsappNo(number);
+                    } else {
+                      provider.unselectPrimaryAsWhatsapp();
+                    }
+                  },
+                ),
+                const Text("Same as Whatsapp Number")
+              ],
+            )
         ],
       );
     });

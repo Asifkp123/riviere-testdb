@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -90,6 +92,9 @@ for(var element in filterSalesByCardList){
   bool isFetchingSalesReport = false;
   int creditCustomerCountNew = 0;
   double creditAmount = 0;
+  int totalFocBottlesCount = 0;
+  int totalMFocBottlesCount = 0;
+  int totalPetBottleFocCount = 0;
 
   List<SalesReportModelForSe> petBottleSalesList = [];
   List<SalesReportModelForSe> filterPetBottleSalesList = [];
@@ -113,6 +118,7 @@ for(var element in filterSalesByCardList){
     couponBookSaleDateCt.text=DateFormat('dd-MM-yyyy').format(date);
     salesCorporateDateCt.text=DateFormat('dd-MM-yyyy').format(date);
     salesPenaltyDateCt.text=DateFormat('dd-MM-yyyy').format(date);
+    salesByFocDateCt.text=DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
   Future<void> fetchDashboardReportForSalesman(
@@ -146,6 +152,9 @@ for(var element in filterSalesByCardList){
       totalCouponBookSaleCount = 0;
       totalPetBottleAmount = 0;
       totalPetBottleCount = 0;
+      totalFocBottlesCount = 0;
+      totalMFocBottlesCount = 0;
+      totalPetBottleFocCount = 0;
       String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
       String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
       /// 🔎 BASE QUERY
@@ -223,6 +232,10 @@ print("dsssssssssssssssssssssssssss");
         billsBaseQuery
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(),
+
+        billsBaseQuery.aggregate(sum('FOC_BOTTLES')).get(),
+        billsBaseQuery.aggregate(sum('M_FOC_BOTTLES')).get(),
+        billsBaseQuery.aggregate(sum('PET_BOTTLE_FOC_COUNT')).get(),
       ]);
 
       /// 🎟 COUPON REDEEM CALCULATION
@@ -301,6 +314,17 @@ print("dsssssssssssssssssssssssssss");
       totalPetBottleAmount =
           (results[20].getSum('PETBOTTLE_TOTAL_AMOUNT') ?? 0).toDouble();
       totalPetBottleCount = results[21].count ?? 0;
+ 
+      totalFocBottlesCount = (results[23].getSum('FOC_BOTTLES') ?? 0).toInt();
+      totalMFocBottlesCount =
+          (results[24].getSum('M_FOC_BOTTLES') ?? 0).toInt();
+      totalPetBottleFocCount =
+          (results[25].getSum('PET_BOTTLE_FOC_COUNT') ?? 0).toInt();
+
+      log("totalPetBottleCount = $totalPetBottleCount");
+      log("totalFocBottlesCount = $totalFocBottlesCount");
+      log("totalMFocBottlesCount = $totalMFocBottlesCount");
+      log("totalPetBottleFocCount = $totalPetBottleFocCount");
 
       await getShortageExcessAmountsForCashPayable();
 
@@ -1173,6 +1197,98 @@ print(1111111111111);
       notifyCashPaymentsLoader(false);
       notifyListeners();
     }
+  }
+
+  TextEditingController salesByFocDateCt = TextEditingController(
+    text: DateFormat('dd-MM-yyyy').format(DateTime.now()),
+  );
+  setSalesByFocDefault(DateTime date){
+    salesByFocDateCt.text=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  List<SalesReportModelForSe> filterSalesByFocList = [];
+  List<SalesReportModelForSe> salesByFocList = [];
+  bool isLoadingFocPayments = false;
+  notifyFocPaymentsLoader(bool value){
+    isLoadingFocPayments = value;
+    notifyListeners();
+  }
+
+  Future<void> fetchSalesByFocForSalesman(
+      String userId,
+      DateTime startDate,
+      DateTime endDate
+      )
+  async {
+    try {
+      notifyFocPaymentsLoader(true);
+      filterSalesByFocList.clear();
+      salesByFocList.clear();
+      totalFocBottlesCount = 0;
+      totalMFocBottlesCount = 0;
+      totalPetBottleFocCount = 0;
+
+      String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+      String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
+      final snapshot = await db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var element in snapshot.docs) {
+          Map<String, dynamic> map = element.data();
+          final focBottles = (map["FOC_BOTTLES"] is num) 
+              ? (map["FOC_BOTTLES"] as num).toInt() 
+              : (int.tryParse(map["FOC_BOTTLES"]?.toString() ?? '') ?? 0);
+          final mfocBottles = (map["M_FOC_BOTTLES"] is num) 
+              ? (map["M_FOC_BOTTLES"] as num).toInt() 
+              : (int.tryParse(map["M_FOC_BOTTLES"]?.toString() ?? '') ?? 0);
+          final petFoc = (map["PET_BOTTLE_FOC_COUNT"] is num) 
+              ? (map["PET_BOTTLE_FOC_COUNT"] as num).toInt() 
+              : (int.tryParse(map["PET_BOTTLE_FOC_COUNT"]?.toString() ?? '') ?? 0);
+
+          totalFocBottlesCount += focBottles;
+          totalMFocBottlesCount += mfocBottles;
+          totalPetBottleFocCount += petFoc;
+
+          if (focBottles > 0 || mfocBottles > 0 || petFoc > 0) {
+            salesByFocList.add(SalesReportModelForSe.fromMap(map));
+          }
+        }
+        filterSalesByFocList = List.from(salesByFocList);
+      }
+    } catch (e) {
+      print("Error fetching FOC sales: $e");
+    } finally {
+      notifyFocPaymentsLoader(false);
+      notifyListeners();
+    }
+  }
+
+  void searchByFocReport(String text) {
+    if (text.isEmpty) {
+      filterSalesByFocList = List.from(salesByFocList);
+    } else {
+      filterSalesByFocList = salesByFocList.where((element) =>
+          element.customerName.toLowerCase().contains(text.toLowerCase()) ||
+          element.phone.toLowerCase().contains(text.toLowerCase())
+      ).toList();
+    }
+    notifyListeners();
+  }
+
+  paymentByFocListExpand(int index){
+    filterSalesByFocList[index].isExpandedList=!filterSalesByFocList[index].isExpandedList;
+    notifyListeners();
+  }
+  paymentByFocListCollapse(){
+    for(var element in filterSalesByFocList){
+      element.isExpandedList=false;
+    }
+    notifyListeners();
   }
 
   Future<void> fetchPetBottleSalesForSalesman(
