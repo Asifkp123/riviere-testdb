@@ -1331,7 +1331,7 @@ Widget _buildDataTable(List<List<String>> rows) {
               onTap: isAllSelected||adminPro.isSelectAllBulkCustomer
                   ? null
                   : () {
-                adminPro.selectAllCustomersId(
+                adminPro.selectAllCustomersIdApi(
                   mFoc: adminPro.bulkFromMfocCtlr.text.trim(),
                   foc: adminPro.bulkFromFocCtlr.text.trim(),
                   salesExecutiveQuery:

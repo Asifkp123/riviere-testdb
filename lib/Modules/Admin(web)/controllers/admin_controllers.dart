@@ -19728,6 +19728,119 @@ List<String> locationNamesTo=[];
   //     return [];
   //   }
   // }
+  Future<void> selectAllCustomersIdApi({
+    String? fromWhere,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? routeNumber,
+    String? dsrBottlesQuery,
+    String? building,
+    String? buildingNumber,
+    String? location,
+    String? salesManQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? foc,
+    String? mFoc,
+    String? staffId,
+    String? productQuery,
+    String? customerPrice,
+    String? customerStatus,
+    String? customerVatCategory,
+    String? customerCategory,
+    String? customerType,
+    String? customerLocation,
+    String? customerBuildingName,
+    String? customerBuildingNumber,
+    String? staffTypeQuery,
+    String? section,
+  }) async {
+    try {
+      selectedBulkCustomerListIndex.clear();
+      isSelectAllBulkCustomer = true;
+      notifyListeners();
+
+      final uri = Uri.parse('$backendUrl/api/select-all-customers-id');
+
+      final body = {
+        'fromWhere': fromWhere,
+        'fromPetBottle': fromPetBottle,
+        'fromPetBottleFoc': fromPetBottleFoc,
+        'queryText': queryText,
+        'regionQuery': regionQuery,
+        'salesExecutiveQuery': salesExecutiveQuery,
+        'customerTypeQuery': customerTypeQuery,
+        'serviceDayQuery': serviceDayQuery,
+        'statusQuery': statusQuery,
+        'routeNumber': routeNumber,
+        'dsrBottlesQuery': dsrBottlesQuery,
+        'building': building,
+        'buildingNumber': buildingNumber,
+        'location': location,
+        'salesManQuery': salesManQuery,
+        'fromDate': fromDate?.toIso8601String(),
+        'toDate': toDate?.toIso8601String(),
+        'foc': foc,
+        'mFoc': mFoc,
+        'staffId': staffId,
+        'productQuery': productQuery,
+        'customerPrice': customerPrice,
+        'customerStatus': customerStatus,
+        'customerVatCategory': customerVatCategory,
+        'customerCategory': customerCategory,
+        'customerType': customerType,
+        'customerLocation': customerLocation,
+        'customerBuildingName': customerBuildingName,
+        'customerBuildingNumber': customerBuildingNumber,
+        'staffTypeQuery': staffTypeQuery,
+        'section': section,
+      };
+
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      );
+
+      if (response.statusCode != 200) {
+        debugPrint('selectAllCustomersId failed: ${response.statusCode} ${response.body}');
+        isSelectAllBulkCustomer = false;
+        notifyListeners();
+        return;
+      }
+
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+
+      if (decoded['success'] != true) {
+        debugPrint('selectAllCustomersId error: ${decoded['error']}');
+        isSelectAllBulkCustomer = false;
+        notifyListeners();
+        return;
+      }
+
+      final List<dynamic> ids = decoded['selectedBulkCustomerListIndex'] ?? [];
+      selectedBulkCustomerListIndex.addAll(ids.map((e) => e.toString()));
+
+      totalPossibleDocCount =
+          decoded['totalPossibleDocCount'] ?? selectedBulkCustomerListIndex.length;
+
+      print('=======${selectedBulkCustomerListIndex.length} customer selected');
+
+      isSelectAllBulkCustomer = false;
+      notifyListeners();
+    } catch (e, st) {
+      isSelectAllBulkCustomer = false;
+      notifyListeners();
+      print(e);
+      print(st);
+    }
+  }
   void selectAllCustomersId({
     String? fromWhere,
     String? fromPetBottle,
@@ -41428,7 +41541,53 @@ print('-------');
   TextEditingController bulkToFocCtlr = TextEditingController();
   TextEditingController bulkToMfocCtlr = TextEditingController();
   TextEditingController bulkSerachController = TextEditingController();
+  Future<void> downloadBulkChangeReportAsExcelApi({
+    required String region,
+  }) async {
+    print('downloadBulkChangeReportFromServer called');
+    try {
+      // Build query params
+      final uri = Uri.parse(
+        '$backendUrl/api/bulk-change/report/bulk-change/excel-direct',
+      ).replace(queryParameters: {
+        'region': region,
+      });
 
+      print('Calling: $uri');
+
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        debugPrint('Excel download failed: ${response.statusCode} ${response.body}');
+        return;
+      }
+
+      final bytes = response.bodyBytes;
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        html.AnchorElement(href: url)
+          ..setAttribute('download', 'Bulk Change Report.xlsx')
+          ..click();
+
+        html.Url.revokeObjectUrl(url);
+      } else {
+        // Mobile/Desktop: save to device storage
+
+        // Optional: open the file automatically
+        // await OpenFile.open(filePath);
+      }
+    } catch (e, stackTrace) {
+      debugPrint('Excel Download Error: $e');
+      debugPrintStack(stackTrace: stackTrace);
+    }
+  }
   Future<void> downloadBulkChangeReportAsExcel(
       List<BulkChangeModel> filteredList) async {
     print('downloadBulkChangeReportAsExcel called');
