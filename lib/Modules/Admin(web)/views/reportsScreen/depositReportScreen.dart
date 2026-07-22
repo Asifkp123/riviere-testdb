@@ -151,7 +151,7 @@ class DepositReportScreen extends StatelessWidget {
                     final rowColor = index.isEven ? Colors.white : whiteF5F5;
 
                     final List<String> cellValues = [
-                      '${index + 1}',
+                      model.serialNumber.toString(),
                       model.region,
                       model.route,
                       '$totalDepositAmount AED',

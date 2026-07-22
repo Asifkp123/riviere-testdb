@@ -851,6 +851,23 @@ class DsrClearanceRequestsModelForAdmin {
   );
 
   factory DsrClearanceRequestsModelForAdmin.fromMap(Map<String, dynamic> map) {
+    DateTime parseDate(dynamic value) {
+      if (value == null) return DateTime.now();
+
+      if (value is Timestamp) {
+        return value.toDate();
+      }
+
+      if (value is int) {
+        return DateTime.fromMillisecondsSinceEpoch(value);
+      }
+
+      if (value is String) {
+        return DateTime.tryParse(value) ?? DateTime.now();
+      }
+
+      return DateTime.now();
+    }
     return DsrClearanceRequestsModelForAdmin(
       map['objectID'] ?? "",
 
@@ -877,9 +894,9 @@ class DsrClearanceRequestsModelForAdmin {
       map["CUSTOMER_NAME"] ?? "",
       map["CUSTOMER_PHONE"] ?? "",
 
-      (map["ADDED_DATE"] as Timestamp?)!.toDate(),
-      (map["REQUEST_ADDED_DATE"] as Timestamp?)!.toDate(),
-      (map["DSR_CLEAREDDATE"] as Timestamp?)!.toDate(),
+      parseDate(map["ADDED_DATE"]),
+      parseDate(map["REQUEST_ADDED_DATE"]),
+      parseDate(map["DSR_CLEAREDDATE"]),
       map["WHATSAPP_NUMBER"] ?? "",
       List<dynamic>.from(map["DELIVERY_DAY"] ?? []),
       map["EMAIL_ID"] ?? "",
