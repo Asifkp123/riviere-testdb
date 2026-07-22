@@ -9292,7 +9292,6 @@ class DriverProvider with ChangeNotifier {
         "FILLED_FIVE_GALLON_BOTTLE_ID":
             fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
         "CUSTOMER_DATA": customerData,
-        "DAMAGE_ITEMS": customerData['DAMAGE_ITEMS'] ?? [],
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
@@ -9371,7 +9370,6 @@ class DriverProvider with ChangeNotifier {
             ? value.fiveGallonList.first.productId
             : '',
         "CUSTOMER_DATA": customerData,
-        "DAMAGE_ITEMS": customerData['DAMAGE_ITEMS'] ?? [],
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
