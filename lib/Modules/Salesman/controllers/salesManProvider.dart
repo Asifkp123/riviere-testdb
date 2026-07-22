@@ -18706,7 +18706,7 @@ class SalesManProvider extends ChangeNotifier {
       "MAIN_ISSUE": !isBottleRelated ? bottleType : '',
       "SUB_ISSUE": !isBottleRelated ? mainSubIssue : '',
       "COMPLAINT_DETAILS": complaintDetails,
-      "DAMAGE_ITEMS": damageItems ?? [],
+      // "DAMAGE_ITEMS": damageItems ?? [],
       "CALL_TYPE_STATUS": "PENDING",
       "ADDED_DATE": DateTime.now(),
       "CREATED_AT": DateTime.now(),
