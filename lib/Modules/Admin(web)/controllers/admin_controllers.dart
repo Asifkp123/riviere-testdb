@@ -23193,6 +23193,7 @@ print(uri);
         customerLocation: selectedCustomerLocation,
         customerBuildingName: selectedBuilding,
         customerBuildingNumber: selectedBuildingNumber,
+        customIndexName: 'customers search in update agreement admin',
       );
       print(results);
       print("results");
@@ -23293,6 +23294,7 @@ print(uri);
     int? hitsPerPageLimit,
     bool isForExcel = false,
     String? serviceDay,
+    String? customIndexName,
   })
   async {
     final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
@@ -23334,6 +23336,7 @@ print(uri);
         page: page,
         hitsPerPageLimit: hitsPerPageLimit,
         isForExcel: isForExcel,
+        customIndexName: customIndexName,
       );
     }
 
@@ -23413,6 +23416,7 @@ print(uri);
     required int page,
     int? hitsPerPageLimit,
     bool isForExcel = false,
+    String? customIndexName,
   })
   async {
     debugPrint('Search algolia');
@@ -23606,7 +23610,7 @@ print(uri);
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
       final searchParams = SearchForHits(
-        indexName: 'customers search in customers tab in admin',
+        indexName: customIndexName ?? 'customers search in customers tab in admin',
         query: queryText.trim(),
         hitsPerPage: hitsPerPageLimit ?? customersPageSize,
         page: page,
@@ -24415,7 +24419,8 @@ print(uri);
         customerLocation: customerLocation,
         buildingNumber: customerBuildingNumber,
         building: customerBuildingName,
-          serviceDayQuery: serviceDay
+        serviceDayQuery: serviceDay,
+        customIndexName: 'customers search in update agreement admin',
       );
 
       assignSerialNumbers(

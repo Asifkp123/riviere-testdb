@@ -811,7 +811,10 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
 
 
                                         salesmanPro.fetchCouponsStaff(addedById??'');
-
+                                      salesmanPro.getCustomerCoupons(
+                                        region,
+                                        customerId: myTicketModelSm.customerId,
+                                      );
                                       if (customerDetailsModel != null) {
                                         SalesExecutiveProvider salesExPro =
                                             Provider.of<SalesExecutiveProvider>(
