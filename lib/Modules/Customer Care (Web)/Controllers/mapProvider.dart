@@ -395,19 +395,29 @@ class MapProvider with ChangeNotifier {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        if (data['address'] != null) {
-          _address = data['name'];
-          if (_address.isEmpty) {
-            _address = data['display_name'] ?? 'Unknown address';
+        if (data['address'] is Map) {
+          final addr = data['address'] as Map;
+          final parts = [
+            if (addr['building'] != null) addr['building'],
+            if (addr['amenity'] != null) addr['amenity'],
+            if (addr['road'] != null || addr['pedestrian'] != null) (addr['road'] ?? addr['pedestrian']),
+            if (addr['suburb'] != null || addr['neighbourhood'] != null) (addr['suburb'] ?? addr['neighbourhood']),
+            if (addr['city'] != null || addr['town'] != null || addr['village'] != null) (addr['city'] ?? addr['town'] ?? addr['village']),
+            if (addr['state'] != null) addr['state'],
+            if (addr['country'] != null) addr['country'],
+          ].where((e) => e != null && e.toString().trim().isNotEmpty).map((e) => e.toString().trim()).toList();
+          
+          if (parts.isNotEmpty) {
+            _address = parts.toSet().join(', ');
+          } else if (data['display_name'] != null && data['display_name'].toString().trim().isNotEmpty) {
+            _address = data['display_name'].toString().trim();
           }
-        } else {
-          _address = 'Unknown address';
+        } else if (data['display_name'] != null && data['display_name'].toString().trim().isNotEmpty) {
+          _address = data['display_name'].toString().trim();
         }
-      } else {
-        _address = 'Unknown address';
       }
     } catch (e) {
-      _address = 'Error retrieving address';
+      debugPrint('Error in Nominatim geocoding: $e');
     }
 
     _selectedLocation = location;
@@ -633,52 +643,79 @@ class MapProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      String finalUrl = urlString;
+      String formattedUrl = urlString.trim();
+      if (!formattedUrl.startsWith("http://") && !formattedUrl.startsWith("https://")) {
+        formattedUrl = "https://" + formattedUrl;
+      }
 
-      // Handle redirect for short URLs
-      if (urlString.contains("maps.app.goo.gl") || urlString.contains("goo.gl/maps")) {
-        try {
-          final request = http.Request('GET', Uri.parse(urlString))..followRedirects = false;
-          final response = await http.Client().send(request);
-          final redirectUrl = response.headers['location'];
-          if (redirectUrl != null) {
-            finalUrl = redirectUrl;
-          }
-        } catch (e) {
-          debugPrint("Direct redirect check failed (CORS restriction). Trying CORS proxy...");
-          try {
-            final proxyUrl = "https://api.allorigins.win/get?url=${Uri.encodeComponent(urlString)}";
-            final response = await http.get(Uri.parse(proxyUrl));
-            if (response.statusCode == 200) {
-              final data = jsonDecode(response.body);
-              final redirectUrl = data['status']?['url'];
-              if (redirectUrl != null) {
-                finalUrl = redirectUrl;
-              }
-            }
-          } catch (proxyError) {
-            debugPrint("CORS proxy check failed: $proxyError");
-          }
+      String finalUrl = formattedUrl;
+      String bodyText = "";
+
+      try {
+        final response = await http.get(
+          Uri.parse(formattedUrl),
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+          },
+        );
+        if (response.request?.url != null) {
+          finalUrl = response.request!.url.toString();
         }
+        if (response.headers['location'] != null) {
+          finalUrl = response.headers['location']!;
+        }
+        bodyText = response.body;
+      } catch (e) {
+        debugPrint("Direct HTTP get failed: $e. Trying CORS proxy...");
+        try {
+          final proxyUrl = "https://api.allorigins.win/get?url=${Uri.encodeComponent(formattedUrl)}";
+          final response = await http.get(Uri.parse(proxyUrl));
+          if (response.statusCode == 200) {
+            final data = jsonDecode(response.body);
+            final redirectUrl = data['status']?['url'];
+            if (redirectUrl != null) {
+              finalUrl = redirectUrl.toString();
+            }
+            bodyText = data['contents']?.toString() ?? "";
+          }
+        } catch (_) {}
       }
 
       debugPrint("Resolved maps URL: $finalUrl");
 
-      final decodedUrl = Uri.decodeFull(finalUrl).replaceAll('+', ' ');
-      final regExpCoords = RegExp(r'(-?\d+\.\d+),\s*(-?\d+\.\d+)');
-      final matchCoords = regExpCoords.firstMatch(decodedUrl);
+      final targetsToCheck = [
+        Uri.decodeFull(finalUrl).replaceAll('+', ' '),
+        Uri.decodeFull(bodyText).replaceAll('+', ' '),
+        finalUrl,
+      ];
 
-      if (matchCoords != null) {
-        final lat = double.tryParse(matchCoords.group(1) ?? '');
-        final lng = double.tryParse(matchCoords.group(2) ?? '');
-        if (lat != null && lng != null) {
-          final extractedLatLng = LatLng(lat, lng);
-          debugPrint("Extracted coordinates: $extractedLatLng");
-          
-          await updateSelectedLocation(extractedLatLng);
-          _shiftLocationController.text = _address;
-          await animateCamera(extractedLatLng, 15);
+      final regExpCoords = RegExp(r'(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)');
+      LatLng? extractedLatLng;
+
+      for (String target in targetsToCheck) {
+        final matchCoords = regExpCoords.firstMatch(target);
+        if (matchCoords != null) {
+          final lat = double.tryParse(matchCoords.group(1) ?? '');
+          final lng = double.tryParse(matchCoords.group(2) ?? '');
+          if (lat != null && lng != null && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+            extractedLatLng = LatLng(lat, lng);
+            break;
+          }
         }
+      }
+
+      if (extractedLatLng != null) {
+        debugPrint("✅ Extracted coordinates: $extractedLatLng");
+        await updateSelectedLocation(extractedLatLng);
+        if (_address.trim().isEmpty) {
+          _address = urlString;
+        }
+        _shiftLocationController.text = _address;
+        await animateCamera(extractedLatLng, 15);
+      } else {
+        debugPrint("⚠️ Failed to extract coordinates from maps URL: $urlString");
+        _address = urlString;
+        _shiftLocationController.text = urlString;
       }
     } catch (e) {
       debugPrint("Error extracting location from maps URL: $e");

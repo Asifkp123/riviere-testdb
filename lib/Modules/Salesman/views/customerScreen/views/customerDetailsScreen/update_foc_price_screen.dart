@@ -33,7 +33,121 @@ class UpdateFOCAndPriceScreen extends StatefulWidget {
   State<UpdateFOCAndPriceScreen> createState() => _UpdateFOCAndPriceScreenState();
 }
 
+class OriginalProductValues {
+  final double price;
+  final double salesCount;
+  final double focCount;
+
+  OriginalProductValues({
+    required this.price,
+    required this.salesCount,
+    required this.focCount,
+  });
+}
+
 class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
+  double? _originalFocQuantity;
+  double? _originalMarketingFocQuantity;
+  double? _originalCustomerPrice;
+  final Map<String, OriginalProductValues> _originalPetBottles = {};
+  final Set<TextEditingController> _listenedControllers = {};
+
+  double _parseValue(dynamic val) {
+    if (val == null) return 0.0;
+    if (val is num) return val.toDouble();
+    if (val is String) {
+      final clean = val.trim();
+      if (clean.isEmpty) return 0.0;
+      return double.tryParse(clean) ?? 0.0;
+    }
+    return 0.0;
+  }
+
+  void _onTextChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  void _updateListeners(SalesExecutiveProvider exe) {
+    final List<TextEditingController> targetControllers = [
+      exe.enquiryCustomerFOCBottleCt,
+      exe.enquiryCustomerMarketingFOCBottleCt,
+      exe.enquiryCustomerPriceUpdateRequestCt,
+    ];
+
+    for (var item in exe.petBottleList) {
+      targetControllers.add(item.priceController);
+      targetControllers.add(item.salesCountController);
+      targetControllers.add(item.focController);
+    }
+
+    // Remove listeners from controllers no longer in the target list
+    final toRemove = _listenedControllers.difference(targetControllers.toSet());
+    for (var controller in toRemove) {
+      controller.removeListener(_onTextChanged);
+    }
+    _listenedControllers.removeAll(toRemove);
+
+    // Add listeners to new controllers
+    for (var controller in targetControllers) {
+      if (!_listenedControllers.contains(controller)) {
+        controller.addListener(_onTextChanged);
+        _listenedControllers.add(controller);
+      }
+    }
+  }
+
+  bool _areRequiredFieldsEmpty(SalesExecutiveProvider exe) {
+    if (exe.enquiryCustomerPriceUpdateRequestCt.text.trim().isEmpty) {
+      return true;
+    }
+    for (var item in exe.petBottleList) {
+      if (item.isSelected && item.priceController.text.trim().isEmpty) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool _hasChanges(SalesExecutiveProvider exe) {
+    if (_parseValue(exe.enquiryCustomerPriceUpdateRequestCt.text) != _originalCustomerPrice) {
+      return true;
+    }
+    if (_parseValue(exe.enquiryCustomerFOCBottleCt.text) != _originalFocQuantity) {
+      return true;
+    }
+    if (_parseValue(exe.enquiryCustomerMarketingFOCBottleCt.text) != _originalMarketingFocQuantity) {
+      return true;
+    }
+
+    for (var item in exe.petBottleList) {
+      if (item.isSelected) {
+        final orig = _originalPetBottles[item.productId];
+        if (orig != null) {
+          final currentPrice = _parseValue(item.priceController.text);
+          final currentSales = _parseValue(item.salesCountController.text);
+          final currentFoc = _parseValue(item.focController.text);
+
+          if (currentPrice != orig.price ||
+              currentSales != orig.salesCount ||
+              currentFoc != orig.focCount) {
+            return true;
+          }
+        } else {
+          // Dynamic fallback if original values were not initialized in initState
+          _originalPetBottles[item.productId] = OriginalProductValues(
+            price: _parseValue(item.priceController.text),
+            salesCount: _parseValue(item.salesCountController.text),
+            focCount: _parseValue(item.focController.text),
+          );
+        }
+      }
+    }
+
+    return false;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -45,11 +159,35 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
     exe.enquiryCustomerPriceUpdateRequestCt.text =
         widget.customerData.customerPrice.toString();
     exe.fetchWaterPriceByRegion(regionName: widget.customerData.region);
+
+    // Initialize original values
+    _originalFocQuantity = _parseValue(widget.customerData.approvedFocBottles);
+    _originalMarketingFocQuantity = _parseValue(widget.customerData.approvedMarketingFocBottles);
+    _originalCustomerPrice = _parseValue(widget.customerData.customerPrice);
+
+    for (var item in exe.petBottleList) {
+      _originalPetBottles[item.productId] = OriginalProductValues(
+        price: _parseValue(item.priceController.text),
+        salesCount: _parseValue(item.salesCountController.text),
+        focCount: _parseValue(item.focController.text),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    for (var controller in _listenedControllers) {
+      controller.removeListener(_onTextChanged);
+    }
+    _listenedControllers.clear();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final exe = Provider.of<SalesExecutiveProvider>(context, listen: false);
+    final exe = Provider.of<SalesExecutiveProvider>(context, listen: true);
+    _updateListeners(exe);
+
     final width = MediaQuery.of(context).size.width;
 
     return Scaffold(
@@ -132,253 +270,258 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
             exe.isSavingFOC
                 ? const Center(child: CircularProgressIndicator(color: blue3F9D))
                 : PrimaryButton_Widget(
-                    onPressed: () async {
-                      showDialog(
-                        context: context,
-                        barrierDismissible: false,
-                        builder: (context) => const Dialog(
-                          backgroundColor: Colors.transparent,
-                          elevation: 0,
-                          child: Center(
-                            child: CircularProgressIndicator(color: blue3F9D),
-                          ),
-                        ),
-                      );
-                      print("enquiryId: ${widget.customerData.enquiryId}");
-                      print("customerId: ${widget.customerData.customerId}");
+                    onPressed: (_hasChanges(exe) && !_areRequiredFieldsEmpty(exe))
+                        ? () async {
+                            showDialog(
+                              context: context,
+                              barrierDismissible: false,
+                              builder: (context) => const Dialog(
+                                backgroundColor: Colors.transparent,
+                                elevation: 0,
+                                child: Center(
+                                  child: CircularProgressIndicator(color: blue3F9D),
+                                ),
+                              ),
+                            );
+                            print("enquiryId: ${widget.customerData.enquiryId}");
+                            print("customerId: ${widget.customerData.customerId}");
 
-                      /*
-                      // ==================== PREVIOUS CODE (COMMENTED OUT) ====================
-                      if (exe.discountedPetBottleList.isNotEmpty) {
-                        for (var item in exe.discountedPetBottleList) {
-                          print("Productsssssssssssss: ${item.productName} Price: ${item.price} FetchedPrice: ${item.fetchedPrice}");
-                        }
-                        exe.enquiryCustomerNameCt.text = widget.customerData.customerName;
-                        exe.customerPhoneControllers[0].text = widget.customerData.customerPhone;
-                        exe.enquiryCustomerEmailCt.text = widget.customerData.email ?? '';
-                        exe.enquiryCustomerStreetCt.text = widget.customerData.streetName ?? '';
-                        exe.enquiryCustomerMainRoadCt.text = widget.customerData.mainRoad ?? '';
-                        exe.enquiryCustomerLandmarkCt.text = widget.customerData.landmark ?? '';
-                        exe.enquiryCustomerBuildingNameCt.text = widget.customerData.buildingName ?? '';
-                        exe.enquiryCustomerBuildingNumberCt.text = widget.customerData.buildingNumber ?? '';
-                        exe.enquiryCustomerBuildingSectionCt.text = widget.customerData.section ?? '';
-                        exe.enquiryCustomerBuildingIdCt.text = widget.customerData.buildingId ?? '';
-                        exe.enquiryCustomerFloorCt.text = widget.customerData.floor ?? '';
-                        exe.enquiryCustomerRoomNumberCt.text = widget.customerData.roomNumber ?? '';
-                        exe.enquiryCustomerLocationCt.text = widget.customerData.location ?? '';
-                        exe.enquiryCustomerWaterPriceCt.text = widget.customerData.customerPrice.toString();
-                        exe.enquiryCustomerBuildingLocationCt.text = widget.customerData.buildingLocation ?? '';
-                        exe.enquiryCustomerRequiredBottleCt.text = widget.customerData.requiredBottles.toString();
-                        exe.enquiryTrnNumberController.text = widget.customerData.trnNumber ?? '';
-                        exe.enquiryCustomerWhatsappCt.text = widget.customerData.whatsappNumber ?? '';
-                        exe.isBachelor = widget.customerData.isBachelor == "YES";
-                        exe.isExistingCustomer = widget.customerData.isExistingCustomer == "YES";
-                        exe.isPetBottleCustomer = widget.customerData.isPetBottleCustomer == "YES";
-                        exe.isCreditCustomer = widget.customerData.isCreditCustomer == "YES";
-                        // exe.isSameAsMobile = widget.customerData.sameAsMobile == "YES";
-                        exe.selectedCustomerCategory = widget.customerData.classification ?? '';
-                        exe.enquiryBuildingLocationLatitude = widget.customerData.latitude ?? 0.0;
-                        exe.enquiryBuildingLocationLongitude = widget.customerData.longitude ?? 0.0;
-                        final String docId = widget.customerData.enquiryId.isNotEmpty
-                            ? widget.customerData.enquiryId
-                            : widget.customerData.customerId.replaceFirst("CT", "EN");
-                        await exe.addPetBottleDiscountRequest(
-                          context,
-                          'SAVE',
-                          widget.customerData.route,
-                          widget.customerData.region,
-                          widget.customerData.regionId,
-                          widget.addedByName,
-                          widget.addedById,
-                          widget.addedByPhone,
-                          docId,
-                          'Save',
-                          'UPDATE_SCREEN',
-                          widget.customerData.customerId,
-                          '',
-                          false,
-                        );
-                      }
+                            /*
+                            // ==================== PREVIOUS CODE (COMMENTED OUT) ====================
+                            if (exe.discountedPetBottleList.isNotEmpty) {
+                              for (var item in exe.discountedPetBottleList) {
+                                print("Productsssssssssssss: ${item.productName} Price: ${item.price} FetchedPrice: ${item.fetchedPrice}");
+                              }
+                              exe.enquiryCustomerNameCt.text = widget.customerData.customerName;
+                              exe.customerPhoneControllers[0].text = widget.customerData.customerPhone;
+                              exe.enquiryCustomerEmailCt.text = widget.customerData.email ?? '';
+                              exe.enquiryCustomerStreetCt.text = widget.customerData.streetName ?? '';
+                              exe.enquiryCustomerMainRoadCt.text = widget.customerData.mainRoad ?? '';
+                              exe.enquiryCustomerLandmarkCt.text = widget.customerData.landmark ?? '';
+                              exe.enquiryCustomerBuildingNameCt.text = widget.customerData.buildingName ?? '';
+                              exe.enquiryCustomerBuildingNumberCt.text = widget.customerData.buildingNumber ?? '';
+                              exe.enquiryCustomerBuildingSectionCt.text = widget.customerData.section ?? '';
+                              exe.enquiryCustomerBuildingIdCt.text = widget.customerData.buildingId ?? '';
+                              exe.enquiryCustomerFloorCt.text = widget.customerData.floor ?? '';
+                              exe.enquiryCustomerRoomNumberCt.text = widget.customerData.roomNumber ?? '';
+                              exe.enquiryCustomerLocationCt.text = widget.customerData.location ?? '';
+                              exe.enquiryCustomerWaterPriceCt.text = widget.customerData.customerPrice.toString();
+                              exe.enquiryCustomerBuildingLocationCt.text = widget.customerData.buildingLocation ?? '';
+                              exe.enquiryCustomerRequiredBottleCt.text = widget.customerData.requiredBottles.toString();
+                              exe.enquiryTrnNumberController.text = widget.customerData.trnNumber ?? '';
+                              exe.enquiryCustomerWhatsappCt.text = widget.customerData.whatsappNumber ?? '';
+                              exe.isBachelor = widget.customerData.isBachelor == "YES";
+                              exe.isExistingCustomer = widget.customerData.isExistingCustomer == "YES";
+                              exe.isPetBottleCustomer = widget.customerData.isPetBottleCustomer == "YES";
+                              exe.isCreditCustomer = widget.customerData.isCreditCustomer == "YES";
+                              // exe.isSameAsMobile = widget.customerData.sameAsMobile == "YES";
+                              exe.selectedCustomerCategory = widget.customerData.classification ?? '';
+                              exe.enquiryBuildingLocationLatitude = widget.customerData.latitude ?? 0.0;
+                              exe.enquiryBuildingLocationLongitude = widget.customerData.longitude ?? 0.0;
+                              final String docId = widget.customerData.enquiryId.isNotEmpty
+                                  ? widget.customerData.enquiryId
+                                  : widget.customerData.customerId.replaceFirst("CT", "EN");
+                              await exe.addPetBottleDiscountRequest(
+                                context,
+                                'SAVE',
+                                widget.customerData.route,
+                                widget.customerData.region,
+                                widget.customerData.regionId,
+                                widget.addedByName,
+                                widget.addedById,
+                                widget.addedByPhone,
+                                docId,
+                                'Save',
+                                'UPDATE_SCREEN',
+                                widget.customerData.customerId,
+                                '',
+                                false,
+                              );
+                            }
 
-                      await exe.saveFocBottleDetails(
-                        context: context,
-                        userId: widget.addedById,
-                        userName: widget.addedByName,
-                        userPhone: widget.addedByPhone,
-                        customerId: widget.customerData.customerId,
-                        enquiryId: widget.customerData.enquiryId,
-                        initialFoc: widget.customerData.approvedFocBottles,
-                        initialMfoc: widget.customerData.approvedMarketingFocBottles ?? 0,
-                        initialPrice: widget.customerData.customerPrice,
-                      );
-                      // ======================================================================
-                      */
+                            await exe.saveFocBottleDetails(
+                              context: context,
+                              userId: widget.addedById,
+                              userName: widget.addedByName,
+                              userPhone: widget.addedByPhone,
+                              customerId: widget.customerData.customerId,
+                              enquiryId: widget.customerData.enquiryId,
+                              initialFoc: widget.customerData.approvedFocBottles,
+                              initialMfoc: widget.customerData.approvedMarketingFocBottles ?? 0,
+                              initialPrice: widget.customerData.customerPrice,
+                            );
+                            // ======================================================================
+                            */
 
-                      // ==================== NEW UPDATED CODE ====================
-                      if (exe.regionWaterPrice == 0.0) {
-                        await exe.fetchWaterPriceByRegion(regionName: widget.customerData.region);
-                      }
-                      final double regionalWaterPrice = exe.regionWaterPrice;
-                      final double newCustomerPrice = double.tryParse(exe.enquiryCustomerPriceUpdateRequestCt.text) ?? widget.customerData.customerPrice;
+                            // ==================== NEW UPDATED CODE ====================
+                            if (exe.regionWaterPrice == 0.0) {
+                              await exe.fetchWaterPriceByRegion(regionName: widget.customerData.region);
+                            }
+                            final double regionalWaterPrice = exe.regionWaterPrice;
+                            final double newCustomerPrice = double.tryParse(exe.enquiryCustomerPriceUpdateRequestCt.text) ?? widget.customerData.customerPrice;
 
-                      // --- PET BOTTLE PRODUCTS ---
-                      var selectedPetBottles = exe.petBottleList.where((p) => p.isSelected).toList();
-                      List<dynamic> reducedPetBottles = [];
-                      List<dynamic> directPetBottles = [];
+                            // --- PET BOTTLE PRODUCTS ---
+                            var selectedPetBottles = exe.petBottleList.where((p) => p.isSelected).toList();
+                            List<dynamic> reducedPetBottles = [];
+                            List<dynamic> directPetBottles = [];
 
-                      for (var item in selectedPetBottles) {
-                        double fetched = item.fetchedPrice ?? item.price;
-                        if (item.price < fetched) {
-                          reducedPetBottles.add(item);
-                        } else {
-                          directPetBottles.add(item);
-                        }
-                      }
+                            for (var item in selectedPetBottles) {
+                              double fetched = item.fetchedPrice ?? item.price;
+                              if (item.price < fetched) {
+                                reducedPetBottles.add(item);
+                              } else {
+                                directPetBottles.add(item);
+                              }
+                            }
 
-                      // 1. Direct add for Pet Bottle Products >= regional price
-                      if (directPetBottles.isNotEmpty) {
-                        Map<String, dynamic> directProductsMap = {};
-                        for (var item in directPetBottles) {
-                          directProductsMap[item.productName] = {
-                            'PRODUCT_ID': item.productId,
-                            'NAME': item.productName,
-                            'PRICE': item.price,
-                            'QUANTITY': item.salesCount,
-                            'FOC_QUANTITY': item.focCount,
-                            'FOC_APPROVAL_STATUS': 'APPROVED',
-                            'APPROVAL_STATUS': 'APPROVED',
-                            'ORIGINAL_PRICE': item.fetchedPrice ?? item.price,
-                            'PLAN': item.plans,
-                            'CATEGORY': item.productCategory,
-                          };
-                        }
-                        await FirebaseFirestore.instance
-                            .collection("CUSTOMERS")
-                            .doc(widget.customerData.customerId)
-                            .set({'PRODUCTS': directProductsMap}, SetOptions(merge: true));
-                      }
+                            // 1. Direct add for Pet Bottle Products >= regional price
+                            if (directPetBottles.isNotEmpty) {
+                              Map<String, dynamic> directProductsMap = {};
+                              for (var item in directPetBottles) {
+                                directProductsMap[item.productName] = {
+                                  'PRODUCT_ID': item.productId,
+                                  'NAME': item.productName,
+                                  'PRICE': item.price,
+                                  'QUANTITY': item.salesCount,
+                                  'FOC_QUANTITY': item.focCount,
+                                  'FOC_APPROVAL_STATUS': 'APPROVED',
+                                  'APPROVAL_STATUS': 'APPROVED',
+                                  'ORIGINAL_PRICE': item.fetchedPrice ?? item.price,
+                                  'PLAN': item.plans,
+                                  'CATEGORY': item.productCategory,
+                                };
+                              }
+                              await FirebaseFirestore.instance
+                                  .collection("CUSTOMERS")
+                                  .doc(widget.customerData.customerId)
+                                  .set({'PRODUCTS': directProductsMap}, SetOptions(merge: true));
+                            }
 
-                      // 2. Send Discount Request ONLY for Pet Bottle Products < regional price
-                      if (reducedPetBottles.isNotEmpty) {
-                        exe.enquiryCustomerNameCt.text = widget.customerData.customerName;
-                        if (exe.customerPhoneControllers.isNotEmpty) {
-                          exe.customerPhoneControllers[0].text = widget.customerData.customerPhone;
-                        }
-                        exe.enquiryCustomerEmailCt.text = widget.customerData.email ?? '';
-                        exe.enquiryCustomerStreetCt.text = widget.customerData.streetName ?? '';
-                        exe.enquiryCustomerMainRoadCt.text = widget.customerData.mainRoad ?? '';
-                        exe.enquiryCustomerLandmarkCt.text = widget.customerData.landMark ?? '';
-                        exe.enquiryCustomerBuildingNameCt.text = widget.customerData.buildingName ?? '';
-                        exe.enquiryCustomerBuildingNumberCt.text = widget.customerData.buildingNumber ?? '';
-                        exe.enquiryCustomerBuildingSectionCt.text = widget.customerData.section ?? '';
-                        exe.enquiryCustomerBuildingIdCt.text = widget.customerData.buildingId ?? '';
-                        exe.enquiryCustomerFloorCt.text = widget.customerData.floor ?? '';
-                        exe.enquiryCustomerRoomNumberCt.text = widget.customerData.roomNumber ?? '';
-                        exe.enquiryCustomerLocationCt.text = widget.customerData.location ?? '';
-                        exe.enquiryCustomerWaterPriceCt.text = widget.customerData.customerPrice.toString();
-                        exe.enquiryCustomerBuildingLocationCt.text = widget.customerData.buildingLocation ?? '';
-                        exe.enquiryCustomerRequiredBottleCt.text = widget.customerData.requiredBottles.toString();
-                        exe.enquiryTrnNumberController.text = widget.customerData.trnNumber ?? '';
-                        exe.enquiryCustomerWhatsappCt.text = widget.customerData.whatsappNumber ?? '';
-                        exe.isBachelor = widget.customerData.isBachelor == "YES";
-                        exe.isExistingCustomer = widget.customerData.isExistingCustomer == "YES";
-                        exe.isPetBottleCustomer = widget.customerData.isPetBottleCustomer == "YES";
-                        exe.isCreditCustomer = widget.customerData.isCreditCustomer == "YES";
-                        exe.selectedCustomerCategory = widget.customerData.classification ?? '';
-                        exe.enquiryBuildingLocationLatitude = widget.customerData.latitude ?? 0.0;
-                        exe.enquiryBuildingLocationLongitude = widget.customerData.longitude ?? 0.0;
-                        final String docId = widget.customerData.enquiryId.isNotEmpty
-                            ? widget.customerData.enquiryId
-                            : widget.customerData.customerId.replaceFirst("CT", "EN");
+                            // 2. Send Discount Request ONLY for Pet Bottle Products < regional price
+                            if (reducedPetBottles.isNotEmpty) {
+                              exe.enquiryCustomerNameCt.text = widget.customerData.customerName;
+                              if (exe.customerPhoneControllers.isNotEmpty) {
+                                exe.customerPhoneControllers[0].text = widget.customerData.customerPhone;
+                              }
+                              exe.enquiryCustomerEmailCt.text = widget.customerData.email ?? '';
+                              exe.enquiryCustomerStreetCt.text = widget.customerData.streetName ?? '';
+                              exe.enquiryCustomerMainRoadCt.text = widget.customerData.mainRoad ?? '';
+                              exe.enquiryCustomerLandmarkCt.text = widget.customerData.landMark ?? '';
+                              exe.enquiryCustomerBuildingNameCt.text = widget.customerData.buildingName ?? '';
+                              exe.enquiryCustomerBuildingNumberCt.text = widget.customerData.buildingNumber ?? '';
+                              exe.enquiryCustomerBuildingSectionCt.text = widget.customerData.section ?? '';
+                              exe.enquiryCustomerBuildingIdCt.text = widget.customerData.buildingId ?? '';
+                              exe.enquiryCustomerFloorCt.text = widget.customerData.floor ?? '';
+                              exe.enquiryCustomerRoomNumberCt.text = widget.customerData.roomNumber ?? '';
+                              exe.enquiryCustomerLocationCt.text = widget.customerData.location ?? '';
+                              exe.enquiryCustomerWaterPriceCt.text = widget.customerData.customerPrice.toString();
+                              exe.enquiryCustomerBuildingLocationCt.text = widget.customerData.buildingLocation ?? '';
+                              exe.enquiryCustomerRequiredBottleCt.text = widget.customerData.requiredBottles.toString();
+                              exe.enquiryTrnNumberController.text = widget.customerData.trnNumber ?? '';
+                              exe.enquiryCustomerWhatsappCt.text = widget.customerData.whatsappNumber ?? '';
+                              exe.isBachelor = widget.customerData.isBachelor == "YES";
+                              exe.isExistingCustomer = widget.customerData.isExistingCustomer == "YES";
+                              exe.isPetBottleCustomer = widget.customerData.isPetBottleCustomer == "YES";
+                              exe.isCreditCustomer = widget.customerData.isCreditCustomer == "YES";
+                              exe.selectedCustomerCategory = widget.customerData.classification ?? '';
+                              exe.enquiryBuildingLocationLatitude = widget.customerData.latitude ?? 0.0;
+                              exe.enquiryBuildingLocationLongitude = widget.customerData.longitude ?? 0.0;
+                              final String docId = widget.customerData.enquiryId.isNotEmpty
+                                  ? widget.customerData.enquiryId
+                                  : widget.customerData.customerId.replaceFirst("CT", "EN");
 
-                        var backupList = List.from(exe.discountedPetBottleList);
-                        exe.discountedPetBottleList = List.from(reducedPetBottles.cast());
+                              var backupList = List.from(exe.discountedPetBottleList);
+                              exe.discountedPetBottleList = List.from(reducedPetBottles.cast());
 
-                        await exe.addPetBottleDiscountRequest(
-                          context,
-                          'SAVE',
-                          widget.customerData.route,
-                          widget.customerData.region,
-                          widget.customerData.regionId,
-                          widget.addedByName,
-                          widget.addedById,
-                          widget.addedByPhone,
-                          docId,
-                          'Save',
-                          'UPDATE_SCREEN',
-                          widget.customerData.customerId,
-                          '',
-                          false,
-                        );
+                              await exe.addPetBottleDiscountRequest(
+                                context,
+                                'SAVE',
+                                widget.customerData.route,
+                                widget.customerData.region,
+                                widget.customerData.regionId,
+                                widget.addedByName,
+                                widget.addedById,
+                                widget.addedByPhone,
+                                docId,
+                                'Save',
+                                'UPDATE_SCREEN',
+                                widget.customerData.customerId,
+                                '',
+                                false,
+                              );
 
-                        exe.discountedPetBottleList = List.from(backupList.cast());
-                      }
+                              exe.discountedPetBottleList = List.from(backupList.cast());
+                            }
 
-                      // --- 5-GALLON WATER / CUSTOMER PRICE ---
-                      double? initialPriceForSaveFoc;
-                      if (newCustomerPrice >= regionalWaterPrice) {
-                        // Directly update price in CUSTOMERS collection if changed
-                        if (newCustomerPrice != widget.customerData.customerPrice) {
-                          await FirebaseFirestore.instance
-                              .collection("CUSTOMERS")
-                              .doc(widget.customerData.customerId)
-                              .update({
-                            "CUSTOMER_PRICE": newCustomerPrice,
-                            "CURRENT_PRICE": newCustomerPrice,
-                          });
-                          if (widget.customerData.enquiryId.isNotEmpty) {
-                            await FirebaseFirestore.instance
-                                .collection("ENQUIRIES")
-                                .doc(widget.customerData.enquiryId)
-                                .update({
-                              "CUSTOMER_PRICE": newCustomerPrice,
-                            }).catchError((_) {});
+                            // --- 5-GALLON WATER / CUSTOMER PRICE ---
+                            double? initialPriceForSaveFoc;
+                            if (newCustomerPrice >= regionalWaterPrice) {
+                              // Directly update price in CUSTOMERS collection if changed
+                              if (newCustomerPrice != widget.customerData.customerPrice) {
+                                await FirebaseFirestore.instance
+                                    .collection("CUSTOMERS")
+                                    .doc(widget.customerData.customerId)
+                                    .update({
+                                  "CUSTOMER_PRICE": newCustomerPrice,
+                                  "CURRENT_PRICE": newCustomerPrice,
+                                });
+                                if (widget.customerData.enquiryId.isNotEmpty) {
+                                  await FirebaseFirestore.instance
+                                      .collection("ENQUIRIES")
+                                      .doc(widget.customerData.enquiryId)
+                                      .update({
+                                    "CUSTOMER_PRICE": newCustomerPrice,
+                                  }).catchError((_) {});
+                                }
+                              }
+                              // Passing initialPrice == newCustomerPrice prevents saveFocBottleDetails from creating a price discount approval request
+                              initialPriceForSaveFoc = newCustomerPrice;
+                            } else {
+                              // Price reduced below regional price: request will be sent in saveFocBottleDetails
+                              initialPriceForSaveFoc = widget.customerData.customerPrice;
+                            }
+
+                            await exe.saveFocBottleDetails(
+                              context: context,
+                              userId: widget.addedById,
+                              userName: widget.addedByName,
+                              userPhone: widget.addedByPhone,
+                              customerId: widget.customerData.customerId,
+                              enquiryId: widget.customerData.enquiryId,
+                              initialFoc: widget.customerData.approvedFocBottles,
+                              initialMfoc: widget.customerData.approvedMarketingFocBottles ?? 0,
+                              initialPrice: initialPriceForSaveFoc,
+                            );
+                            // ==========================================================
+
+                            // Explicit fetch calls for the UI to reflect changes (synced with provider)
+                            await exe.getCustomerDetailsFromCustomers(widget.customerData.customerId);
+                            exe.fetchFocRequestStatus(widget.customerData.customerId);
+                            exe.fetchMarketingFocRequestStatus(widget.customerData.customerId);
+                            exe.fetchPriceApprovalStatus(widget.customerData.customerId, widget.customerData.enquiryId);
+                            exe.fetchPetBottleDiscountProducts(widget.customerData.customerId);
+                            if (mounted) Navigator.pop(context);
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Details updated successfully'),
+                                  backgroundColor: Colors.green,
+                                ),
+                              );
+                            }
+                            for (var item in exe.petBottleList) {
+                              item.isSelected = false;
+                              item.salesCountController.clear();
+                              // item.priceController.clear();
+                              item.focController.clear();
+                              item.salesCount = 0;
+                              item.price = 0.0;
+                            }
                           }
-                        }
-                        // Passing initialPrice == newCustomerPrice prevents saveFocBottleDetails from creating a price discount approval request
-                        initialPriceForSaveFoc = newCustomerPrice;
-                      } else {
-                        // Price reduced below regional price: request will be sent in saveFocBottleDetails
-                        initialPriceForSaveFoc = widget.customerData.customerPrice;
-                      }
-
-                      await exe.saveFocBottleDetails(
-                        context: context,
-                        userId: widget.addedById,
-                        userName: widget.addedByName,
-                        userPhone: widget.addedByPhone,
-                        customerId: widget.customerData.customerId,
-                        enquiryId: widget.customerData.enquiryId,
-                        initialFoc: widget.customerData.approvedFocBottles,
-                        initialMfoc: widget.customerData.approvedMarketingFocBottles ?? 0,
-                        initialPrice: initialPriceForSaveFoc,
-                      );
-                      // ==========================================================
-
-                      // Explicit fetch calls for the UI to reflect changes (synced with provider)
-                      await exe.getCustomerDetailsFromCustomers(widget.customerData.customerId);
-                      exe.fetchFocRequestStatus(widget.customerData.customerId);
-                      exe.fetchMarketingFocRequestStatus(widget.customerData.customerId);
-                      exe.fetchPriceApprovalStatus(widget.customerData.customerId, widget.customerData.enquiryId);
-                      exe.fetchPetBottleDiscountProducts(widget.customerData.customerId);
-                      if (mounted) Navigator.pop(context);
-                      if (mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Details updated successfully'),
-                            backgroundColor: Colors.green,
-                          ),
-                        );
-                      }
-                      for (var item in exe.petBottleList) {
-                        item.isSelected = false;
-                        item.salesCountController.clear();
-                        // item.priceController.clear();
-                        item.focController.clear();
-                        item.salesCount = 0;
-                        item.price = 0.0;
-                      }
-                    },
+                        : null,
+                    backgroundColor: (_hasChanges(exe) && !_areRequiredFieldsEmpty(exe))
+                        ? blue3F9D
+                        : grey9B9B,
                     text: "Save Changes",
                     width: width,
                   ),
