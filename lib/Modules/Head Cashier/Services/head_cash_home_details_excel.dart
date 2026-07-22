@@ -11,6 +11,7 @@ class HeadCashierHomeDetailsExcelService {
     required List<String> productHeaders,
     required List<Map<String, dynamic>> dataRows,
     required Map<String, double> columnTotals,
+    String? customFileName,
   }) async {
     try {
       var excel = Excel.createExcel();
@@ -474,7 +475,7 @@ class HeadCashierHomeDetailsExcelService {
               : columnTotals['TOTAL_SALES'];
 
       // ================= SAVE FILE =================
-      excel.save(fileName: "Head_Cashier_Total_Sales_${dateText.replaceAll('/', '-')}.xlsx");
+      excel.save(fileName: customFileName ?? "Head_Cashier_Total_Sales_${dateText.replaceAll('/', '-')}.xlsx");
     } catch (e) {
       print("Error generating Head Cashier Excel: $e");
     }

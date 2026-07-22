@@ -311,7 +311,7 @@ import 'package:intl/intl.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../Branch Manager (web)/views/Accounts/DashboardScreen/widgets/amountCard.dart';
 import '../../../Controllers/finance_manager_controllers.dart';
-import '../../../model/modelClass.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/model/modelClass.dart';
 
 class Dashboardsection extends StatelessWidget {
   const Dashboardsection({super.key});
@@ -894,6 +894,29 @@ class DashboardsectionGM extends StatelessWidget {
   Widget build(BuildContext context) {
     final dateProvider = Provider.of<DashboardScreenProvider>(context);
     final value = Provider.of<FinanaceManagerMainProvider>(context);
+
+    Future<void> _showLoadingAndExecute(
+        BuildContext context, Future<void> Function() action) async {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) {
+          return Center(
+            child: Image.asset('assets/loading.gif'),
+          );
+        },
+      );
+      try {
+        await action();
+      } catch (e) {
+        print("Error during fetch operation: $e");
+      } finally {
+        if (context.mounted) {
+          Navigator.of(context).pop();
+        }
+      }
+    }
+
     return Container(
       height: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -947,18 +970,18 @@ class DashboardsectionGM extends StatelessWidget {
 
                       DateTime endOfDay = pickedDate.add(Duration(days: 1)).subtract(Duration(seconds: 1));
 
-                      if (financeProvider.selectedRegionId == null ||
-                          financeProvider.selectedRegionId == "All") {
-
-                        await financeProvider.fetchAllSalesCountAndAmounts(pickedDate, endOfDay);
-                      } else {
-                        await financeProvider.fetchAllSalesCountAndAmountsRegionWise(
-                          pickedDate,
-                          endOfDay,
-                          financeProvider.selectedRegionId!,
-                        );
-
-                      }
+                      await _showLoadingAndExecute(context, () async {
+                        if (financeProvider.selectedRegionId == null ||
+                            financeProvider.selectedRegionId == "All") {
+                          await financeProvider.fetchAllSalesCountAndAmounts(pickedDate, endOfDay);
+                        } else {
+                          await financeProvider.fetchAllSalesCountAndAmountsRegionWise(
+                            pickedDate,
+                            endOfDay,
+                            financeProvider.selectedRegionId!,
+                          );
+                        }
+                      });
                     }
                   },
 
@@ -1011,45 +1034,141 @@ class DashboardsectionGM extends StatelessWidget {
                   );
                 }
 
-                return buildCustomTabBarWithVacationFilter(
-                  tabs: value1.regionsListForFM.isEmpty
-                      ? ['All']
-                      : ['All', ...value1.regionsListForFM.map((region) => region.regionName).toList()],
-                  onTabChanged: (String selectedRegion) async {
-                    String regionId = "All";
+                return Row(
+                  children: [
+                    Expanded(
+                      child: buildCustomTabBarWithVacationFilter(
+                        tabs: value1.regionsListForFM.isEmpty
+                            ? ['All']
+                            : ['All', ...value1.regionsListForFM.map((region) => region.regionName).toList()],
+                        onTabChanged: (String selectedRegion) async {
+                          String regionId = "All";
 
-                    if (selectedRegion != "All") {
-                      final selectedRegionModel = value1.regionsListForFM.firstWhere(
-                            (region) => region.regionName == selectedRegion,
-                        orElse: () => RegionModelForFc("", "", false),
-                      );
-                      regionId = selectedRegionModel.regionId;
-                    }
+                          if (selectedRegion != "All") {
+                            final selectedRegionModel = value1.regionsListForFM.firstWhere(
+                                  (region) => region.regionName == selectedRegion,
+                              orElse: () => RegionModelForFc("", "", false),
+                            );
+                            regionId = selectedRegionModel.regionId;
+                          }
 
-                    final dashboardProvider = Provider.of<DashboardScreenProvider>(context, listen: false);
-                    value.setSelectedRegion(regionId, selectedRegion);
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    if (regionId == "All") {
-                      await value1.fetchAllSalesCountAndAmounts(
-                          firstDate, endDate
-                      );
-                    } else {
-                      await value1.fetchAllSalesCountAndAmountsRegionWise(
-                          firstDate, endDate, regionId
-                      );
-                      double selectedRegionAmount =
-                      await value1.getRegionTotalAmount(selectedRegion, firstDate);
+                          value.setSelectedRegion(regionId, selectedRegion);
+                          DateTime day = dateProvider.selectedDate;
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                          
+                          await _showLoadingAndExecute(context, () async {
+                            if (regionId == "All") {
+                              await value1.fetchAllSalesCountAndAmounts(
+                                  firstDate, endDate
+                              );
+                            } else {
+                              await value1.fetchAllSalesCountAndAmountsRegionWise(
+                                  firstDate, endDate, regionId
+                              );
+                              double selectedRegionAmount =
+                              await value1.getRegionTotalAmount(selectedRegion, firstDate);
 
-                      value1.totalSaleAmount = selectedRegionAmount;
-                      value1.notifyListeners();
-
-                    }
-                    print("Selected Region: $selectedRegion, ID: $regionId");
-                  },
-                  isVacationActive: false,
-                  onVacationToggle: () {},
+                              value1.totalSaleAmount = selectedRegionAmount;
+                              value1.notifyListeners();
+                            }
+                          });
+                          print("Selected Region: $selectedRegion, ID: $regionId");
+                        },
+                        isVacationActive: false,
+                        onVacationToggle: () {},
+                      ),
+                    ),
+                    if (value1.selectedRegionId != null && value1.selectedRegionId != "All") ...[
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              value1.downloadGeneralManagerHomeDetailsExcel(context);
+                            },
+                            child: Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(8),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.2),
+                                    offset: Offset(0, 4),
+                                    blurRadius: 8,
+                                    spreadRadius: 0,
+                                  ),
+                                ],
+                              ),
+                              child: Center(
+                                  child: value1.isExcelLoadingFM
+                                      ? const Padding(
+                                          padding: EdgeInsets.all(8.0),
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : Image.asset(
+                                          "assets/images/vscode-icons_file-type-excel.png",
+                                          scale: 4,
+                                        )),
+                            ),
+                          ),
+                          SizedBox(
+                            height: 10,
+                          ),
+                          const Text('total sales')
+                        ],
+                      ),
+                      SizedBox(
+                        height: 5,
+                      ),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              value1.downloadGeneralManagerSaleByCashSheetExcel(context);
+                            },
+                            child: Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(8),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.2),
+                                    offset: Offset(0, 4),
+                                    blurRadius: 8,
+                                    spreadRadius: 0,
+                                  ),
+                                ],
+                              ),
+                              child: Center(
+                                  child: value1.isCashSheetExcelLoadingFM
+                                      ? const Padding(
+                                          padding: EdgeInsets.all(8.0),
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : Image.asset(
+                                          "assets/images/vscode-icons_file-type-excel.png",
+                                          scale: 4,
+                                        )),
+                            ),
+                          ),
+                          SizedBox(
+                            height: 10,
+                          ),
+                          const Text('cash sheet')
+                        ],
+                      ),
+                    ],
+                  ],
                 );
               },
             ),
