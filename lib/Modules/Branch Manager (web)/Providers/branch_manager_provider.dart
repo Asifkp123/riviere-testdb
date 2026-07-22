@@ -3129,8 +3129,16 @@ class BranchManagerProvider extends ChangeNotifier {
   }
 
   /// fetch driver
-  List<StaffDetailsClass> driversListForBm = [];
-  List<StaffDetailsClass> filterDriversListForBm = [];
+  List<StaffDetailsClass> activeDriversListForBm = [];
+  List<StaffDetailsClass> filterActiveDriversListForBm = [];
+  List<StaffDetailsClass> vacationDriversListForBm = [];
+  List<StaffDetailsClass> filterVacationDriversListForBm = [];
+
+  List<StaffDetailsClass> get driversListForBm => activeDriversListForBm;
+  set driversListForBm(List<StaffDetailsClass> val) => activeDriversListForBm = val;
+  List<StaffDetailsClass> get filterDriversListForBm => filterActiveDriversListForBm;
+  set filterDriversListForBm(List<StaffDetailsClass> val) => filterActiveDriversListForBm = val;
+
   bool isLoadingDrivers = false;
   loadingDriverLoader(bool value) {
     isLoadingDrivers = value;
@@ -3143,20 +3151,29 @@ class BranchManagerProvider extends ChangeNotifier {
       {required String statusType}) async {
     loadingDriverLoader(true);
 
-    try {
-      print("fjbghjbfghjg");
-      driversListForBm.clear();
+    final isVacation = statusType == "On Vacation";
+    if (isVacation) {
+      vacationDriversListForBm.clear();
+      filterVacationDriversListForBm.clear();
+    } else {
+      activeDriversListForBm.clear();
+      filterActiveDriversListForBm.clear();
+    }
 
-      // Choose the query based on statusType
+    try {
       var query = db
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
-          .where("STAFF_REGION_ID", isEqualTo: regionId)
           .where("STATUS", whereIn: const ["ACTIVE", "VACATION"]);
+
+      if (regionId.isNotEmpty && regionId != "all") {
+        query = query.where("STAFF_REGION_ID", isEqualTo: regionId);
+      }
 
       var data = await query.get();
 
-      int count = 0;
+      int active = 0;
+      int vacation = 0;
 
       if (data.docs.isNotEmpty) {
         for (var element in data.docs) {
@@ -3187,19 +3204,16 @@ class BranchManagerProvider extends ChangeNotifier {
             }
           }
 
-          String vacationFrom = '';
-          String vacationTo = '';
-
-          if (map['VACATION_FROM'] != null &&
-              map['VACATION_FROM'] is Timestamp) {
-            vacationFrom = DateFormat('dd-MM-yyyy')
-                .format((map['VACATION_FROM'] as Timestamp).toDate());
+          String _getVacationStr(dynamic val) {
+            if (val == null) return '';
+            if (val is Timestamp) {
+              return DateFormat('dd-MM-yyyy').format(val.toDate());
+            }
+            return val.toString();
           }
 
-          if (map['VACATION_TO'] != null && map['VACATION_TO'] is Timestamp) {
-            vacationTo = DateFormat('dd-MM-yyyy')
-                .format((map['VACATION_TO'] as Timestamp).toDate());
-          }
+          String vacationFrom = _getVacationStr(map['VACATION_FROM']);
+          String vacationTo = _getVacationStr(map['VACATION_TO']);
 
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
@@ -3228,20 +3242,20 @@ class BranchManagerProvider extends ChangeNotifier {
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
           );
 
-          if (statusType == "ACTIVE" && staff.vacationCustomer == 'On Vacation') continue;
-          if (statusType == "On Vacation" && staff.vacationCustomer != 'On Vacation') continue;
-
-          driversListForBm.add(staff);
-          count++;
+          if (staff.vacationCustomer == 'On Vacation') {
+            vacation++;
+            vacationDriversListForBm.add(staff);
+          } else {
+            active++;
+            activeDriversListForBm.add(staff);
+          }
         }
-        filterDriversListForBm = driversListForBm;
+        filterActiveDriversListForBm = List.from(activeDriversListForBm);
+        filterVacationDriversListForBm = List.from(vacationDriversListForBm);
       }
 
-      if (statusType == "ACTIVE") {
-        activeDriversCount = count;
-      } else if (statusType == "On Vacation") {
-        vacationDriversCount = count;
-      }
+      activeDriversCount = active;
+      vacationDriversCount = vacation;
 
       notifyListeners();
     } catch (e) {
@@ -3258,81 +3272,104 @@ class BranchManagerProvider extends ChangeNotifier {
   bool hasMoreDrivers = true;
   DocumentSnapshot? _lastDriverDoc;
   int driverLimit = 3;
+  String selectedRegionIdForDriver = 'all';
+  String selectedRegionNameForDriver = 'All';
+  void setSelectedRegionForDriver(String regionName, String regionId) {
+    selectedRegionNameForDriver = regionName;
+    selectedRegionIdForDriver = regionId;
+    notifyListeners();
+  }
+
   String driverSearchQuery = '';
   final TextEditingController driverSearchController = TextEditingController();
   Future<void> getDriversForGM({
     required String statusType,
     bool isLoadMore = false,
   }) async {
+    final isVacation = statusType == "On Vacation";
+    final targetList = isVacation ? vacationDriversListForBm : activeDriversListForBm;
     try {
       if (isLoadMore) {
         isLoadingMoreDrivers = true;
       } else {
-        driversListForBm.clear();
-        filterDriversListForBm.clear();
+        targetList.clear();
+        if (isVacation) filterVacationDriversListForBm.clear();
+        else filterActiveDriversListForBm.clear();
         _lastDriverDoc = null;
         hasMoreDrivers = true;
         isLoadingDrivers = true;
       }
       notifyListeners();
 
-      Query query = db
-          .collection("STAFF_DETAILS")
-          .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
-          .limit(driverLimit);
+      int initialTargetCount = 20;
+      int startingLength = targetList.length;
 
-      if (statusType == "ACTIVE") {
-        query = query.where("STATUS", isEqualTo: "ACTIVE");
-      } else if (statusType == "On Vacation") {
-        query = query.where("VACATION_STATUS", isEqualTo: "On Vacation");
-      }
+      bool keepFetching = true;
+      while (keepFetching) {
+        Query query = db
+            .collection("STAFF_DETAILS")
+            .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
+            .where("STATUS", whereIn: const ["ACTIVE", "VACATION"])
+            .limit(10);
 
-      if (isLoadMore && _lastDriverDoc != null) {
-        query = query.startAfterDocument(_lastDriverDoc!);
-      }
-
-      final data = await query.get();
-
-      if (data.docs.isNotEmpty) {
-        _lastDriverDoc = data.docs.last;
-
-        if (data.docs.length < driverLimit) {
-          hasMoreDrivers = false;
+        if (selectedRegionIdForDriver.isNotEmpty &&
+            selectedRegionIdForDriver != 'all') {
+          query = query
+              .where("STAFF_REGION_ID", isEqualTo: selectedRegionIdForDriver);
         }
 
-        for (var element in data.docs) {
-          final Map<String, dynamic> map =
-              element.data() as Map<String, dynamic>;
+        if (_lastDriverDoc != null) {
+          query = query.startAfterDocument(_lastDriverDoc!);
+        }
 
-          List<String> routes = [];
-          List<String> routeIds = [];
+        final data = await query.get();
 
-          if (map["STAFF_ROUTE"] is List) {
-            routes = List<String>.from(map["STAFF_ROUTE"]);
-          }
-          if (map["STAFF_ROUTE_ID"] is List) {
-            routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
-          }
+        if (data.docs.isNotEmpty) {
+          _lastDriverDoc = data.docs.last;
 
-          String addedDate = '';
-          if (map['ADDED_TIME'] is Timestamp) {
-            addedDate = DateFormat('dd-MM-yyyy')
-                .format((map['ADDED_TIME'] as Timestamp).toDate());
+          if (data.docs.length < 10) {
+            hasMoreDrivers = false;
           }
 
-          String vacationFrom = '';
-          String vacationTo = '';
-          if (map['VACATION_FROM'] is Timestamp) {
-            vacationFrom = DateFormat('dd-MM-yyyy')
-                .format((map['VACATION_FROM'] as Timestamp).toDate());
-          }
-          if (map['VACATION_TO'] is Timestamp) {
-            vacationTo = DateFormat('dd-MM-yyyy')
-                .format((map['VACATION_TO'] as Timestamp).toDate());
-          }
+          for (var element in data.docs) {
+            final Map<String, dynamic> map =
+                element.data() as Map<String, dynamic>;
 
-          driversListForBm.add(
-            StaffDetailsClass(
+            List<String> routes = [];
+            List<String> routeIds = [];
+
+            if (map["STAFF_ROUTE"] is List) {
+              routes = List<String>.from(map["STAFF_ROUTE"]);
+            } else if (map["STAFF_ROUTE"] != null) {
+              routes = [map["STAFF_ROUTE"].toString()];
+            }
+
+            if (map["STAFF_ROUTE_ID"] is List) {
+              routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
+            } else if (map["STAFF_ROUTE_ID"] != null) {
+              routeIds = [map["STAFF_ROUTE_ID"].toString()];
+            }
+
+            String addedDate = '';
+            if (map['ADDED_TIME'] is Timestamp) {
+              addedDate = DateFormat('dd-MM-yyyy')
+                  .format((map['ADDED_TIME'] as Timestamp).toDate());
+            } else if (map['ADDED_TIME'] is String) {
+              addedDate = map['ADDED_TIME'];
+            }
+
+            String _getVacationStr(dynamic val) {
+              if (val == null) return '';
+              if (val is Timestamp) {
+                return DateFormat('dd-MM-yyyy').format(val.toDate());
+              }
+              return val.toString();
+            }
+
+            String vacationFrom = _getVacationStr(map['VACATION_FROM']);
+            String vacationTo = _getVacationStr(map['VACATION_TO']);
+
+            StaffDetailsClass staff = StaffDetailsClass(
               map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
               map['SECTION'] ?? '',
               map['TRANSFER_TO_ROUTE_ID'] ?? '',
@@ -3360,16 +3397,40 @@ class BranchManagerProvider extends ChangeNotifier {
                   ? (map['CREDIT_LIMIT'] as num).toDouble()
                   : double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ??
                       0.0),
-            ),
-          );
-        }
+            );
 
-        filterDriversListForBm = List.from(driversListForBm);
-      } else {
-        hasMoreDrivers = false;
+            if (statusType == "ACTIVE" &&
+                staff.vacationCustomer == 'On Vacation') continue;
+            if (statusType == "On Vacation" &&
+                staff.vacationCustomer != 'On Vacation') continue;
+
+            targetList.add(staff);
+          }
+
+          if (isVacation) {
+            filterVacationDriversListForBm = List.from(vacationDriversListForBm);
+          } else {
+            filterActiveDriversListForBm = List.from(activeDriversListForBm);
+          }
+
+          if (!hasMoreDrivers) {
+            keepFetching = false;
+          } else if (isLoadMore) {
+            if (targetList.length > startingLength) {
+              keepFetching = false;
+            }
+          } else {
+            if (targetList.length >= initialTargetCount) {
+              keepFetching = false;
+            }
+          }
+        } else {
+          hasMoreDrivers = false;
+          keepFetching = false;
+        }
       }
     } catch (e) {
-      print(" Driver fetch error: $e");
+      print("Driver fetch error: $e");
     } finally {
       isLoadingDrivers = false;
       isLoadingMoreDrivers = false;
@@ -3379,22 +3440,61 @@ class BranchManagerProvider extends ChangeNotifier {
 
   Future<void> getDriverCountGM() async {
     try {
-      final activeQuery = await db
+      final querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
-          .where("STATUS", isEqualTo: 'ACTIVE')
-          .count()
+          .where("STATUS", whereIn: const ["ACTIVE", "VACATION"])
           .get();
-      activeDriversCount = activeQuery.count ?? 0;
 
-      final vacationQuery = await db
-          .collection('STAFF_DETAILS')
-          .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
-          .where("VACATION_STATUS", isEqualTo: 'On Vacation')
-          .count()
-          .get();
-      vacationDriversCount = vacationQuery.count ?? 0;
+      int active = 0;
+      int vacation = 0;
 
+      for (var element in querySnapshot.docs) {
+        final map = element.data();
+
+        String _getVacationStr(dynamic val) {
+          if (val == null) return '';
+          if (val is Timestamp) {
+            return DateFormat('dd-MM-yyyy').format(val.toDate());
+          }
+          return val.toString();
+        }
+
+        StaffDetailsClass staff = StaffDetailsClass(
+          map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+          map['SECTION'] ?? '',
+          map['TRANSFER_TO_ROUTE_ID'] ?? '',
+          map["STAFF_JOB_ROLE"]?.toString() ?? '',
+          map["STAFF_ID"]?.toString() ?? '',
+          map["STAFF_REGION"]?.toString() ?? '',
+          map["STAFF_REGION_ID"]?.toString() ?? '',
+          map["STAFF_EMPLOYEE_ID"]?.toString() ?? '',
+          map["STAFF_EMIRATES_ID"]?.toString() ?? '',
+          map["STAFF_NAME"]?.toString() ?? '',
+          map["STAFF_IMAGE_BASE64"]?.toString() ?? '',
+          map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
+          map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
+          map['STAFF_LATITUDE']?.toString() ?? '',
+          map['STAFF_LONGITUDE']?.toString() ?? '',
+          [],
+          [],
+          map["ACTIVE_CUSTOMER"]?.toString() ?? '',
+          map['VACATION_STATUS'] ?? '',
+          '',
+          _getVacationStr(map['VACATION_FROM']),
+          _getVacationStr(map['VACATION_TO']),
+          double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
+        );
+
+        if (staff.vacationCustomer == 'On Vacation') {
+          vacation++;
+        } else {
+          active++;
+        }
+      }
+
+      activeDriversCount = active;
+      vacationDriversCount = vacation;
       notifyListeners();
 
       print(

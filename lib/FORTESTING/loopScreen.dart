@@ -354,8 +354,9 @@ class _LoopScreenState extends State<LoopScreen> {
     final db = FirebaseFirestore.instance;
 
     final snap = await db
-        .collection("CUSTOMER_CARE_LOGS")
-        .where("ROUTE_NUMBER", isEqualTo: "9048")
+        .collection("CUSTOMERS")
+        .where("ROUTE_NUMBER", isEqualTo: "8085")
+        // .where("REGION", isEqualTo: "9048")
         .get();
 
     print("Total CUSTOMERS docs found: ${snap.docs.length}");
@@ -1635,7 +1636,7 @@ class _LoopScreenState extends State<LoopScreen> {
                     onPressed: (){
                       print("cliked...............");
                       // resetAllStockValues();
-                      updateAbuDhabiCoupons();
+                      // updateAbuDhabiCoupons();
                       // deleteAllCouponsByRegions("1778920044187",);
                       // deleteAllCouponsStaffs("1757396838949");
                       // deleteCouponProductsAllnew();
@@ -1678,7 +1679,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // copyFiveGallonToStocks();
                       // copyFiveGallonToStocks();
 
-                       // deleteCustomersWhereKottappadi();
+                       deleteCustomersWhereKottappadi();
                        // deleteCustomersWhereKottappadiService();
                        //
                        //

@@ -360,6 +360,7 @@ class AuthProviderForGM with ChangeNotifier {
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
       gmDetails = BranchManagerDetails(staffId,staffName,staffPhone,staffRegion);
+      if (!context.mounted) return;
       final bmpsalero = Provider.of<BranchManagerSalesProvider>(context, listen: false);
       final bmProvider = Provider.of<BranchManagerProvider>(context, listen: false);
       final mainpro = Provider.of<MainProvider>(context, listen: false);
