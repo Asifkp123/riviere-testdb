@@ -18,7 +18,7 @@ class AppDateButton extends StatelessWidget {
     required this.toDate,
     required this.onDateRangeSelected,
     this.onClear,
-    this.label = "Date",
+    this.label = "Select Period",
     this.maxDate,
     this.minDate,
   });

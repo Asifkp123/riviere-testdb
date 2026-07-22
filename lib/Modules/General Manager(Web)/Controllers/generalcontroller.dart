@@ -1366,11 +1366,12 @@ class GeneralProvider extends ChangeNotifier {
   String _gmFocRequestStatus = 'PENDING';
   DateTime? _gmFocReqFromDate;
   DateTime? _gmFocReqToDate;
-  String _gmFocReqRoute = 'All';
-  String _gmFocReqRegion = 'All';
+  String _gmFocReqRoute = 'Route';
+  String _gmFocReqRegion = 'Region';
   bool _isLoadingGMFOCReport = false;
   bool _isLoadingMoreGMFOCReport = false;
   bool _hasMoreGMFOCReport = true;
+  bool _isGMFocReportFetched = false;
   DocumentSnapshot? _gmFocReqLastDoc;
   List<String> _gmFocReqRouteList = [];
 
@@ -1388,46 +1389,72 @@ class GeneralProvider extends ChangeNotifier {
   bool get isLoadingGMFOCReport => _isLoadingGMFOCReport;
   bool get isLoadingMoreGMFOCReport => _isLoadingMoreGMFOCReport;
   bool get hasMoreGMFOCReport => _hasMoreGMFOCReport;
+  bool get isGMFocReportFetched => _isGMFocReportFetched;
   List<String> get gmFocReqRouteList => _gmFocReqRouteList;
+  bool get hasGMFocFilterSelected {
+    final hasRegion = _gmFocReqRegion != 'Region' && _gmFocReqRegion != 'All' && _gmFocReqRegion.isNotEmpty;
+    final hasRoute = _gmFocReqRoute != 'Route' && _gmFocReqRoute != 'All' && _gmFocReqRoute.isNotEmpty;
+    final hasDate = _gmFocReqFromDate != null || _gmFocReqToDate != null;
+    return hasRegion || hasRoute || hasDate;
+  }
 
   // Setters
   void setGMFocRequestType(String type) {
     if (_gmFocRequestType == type) return;
     _gmFocRequestType = type;
-    fetchGMFOCReport();
+    if (_isGMFocReportFetched) {
+      fetchGMFOCReport();
+    } else {
+      notifyListeners();
+    }
   }
 
   void setGMFocRequestStatus(String status) {
     if (_gmFocRequestStatus == status) return;
     _gmFocRequestStatus = status;
-    fetchGMFOCReport();
+    if (_isGMFocReportFetched) {
+      fetchGMFOCReport();
+    } else {
+      notifyListeners();
+    }
   }
 
   void setGMFocReqRegion(String region) {
     _gmFocReqRegion = region;
-    _gmFocReqRoute = 'All';
+    _gmFocReqRoute = 'Route';
     _gmFocReqRouteList = [];
     fetchGMFocRoutes(region: region);
-    fetchGMFOCReport();
+    if (_isGMFocReportFetched) {
+      fetchGMFOCReport();
+    }
     notifyListeners();
   }
 
   void setGMFocReqRoute(String route) {
     _gmFocReqRoute = route;
-    fetchGMFOCReport();
-    notifyListeners();
+    if (_isGMFocReportFetched) {
+      fetchGMFOCReport();
+    } else {
+      notifyListeners();
+    }
   }
 
   void setGMFocReqFromDate(DateTime? date) {
     _gmFocReqFromDate = date;
-    fetchGMFOCReport();
-    notifyListeners();
+    if (_isGMFocReportFetched) {
+      fetchGMFOCReport();
+    } else {
+      notifyListeners();
+    }
   }
 
   void setGMFocReqToDate(DateTime? date) {
     _gmFocReqToDate = date;
-    fetchGMFOCReport();
-    notifyListeners();
+    if (_isGMFocReportFetched) {
+      fetchGMFOCReport();
+    } else {
+      notifyListeners();
+    }
   }
 
   void setGMFocReqDateRange(dynamic args) {
@@ -1437,28 +1464,36 @@ class GeneralProvider extends ChangeNotifier {
     } else {
       _gmFocReqToDate = args.value.endDate;
     }
-    notifyListeners();
+    if (_isGMFocReportFetched) {
+      fetchGMFOCReport();
+    } else {
+      notifyListeners();
+    }
   }
 
   void clearGMFocReqDateRange() {
     _gmFocReqFromDate = null;
     _gmFocReqToDate = null;
-    notifyListeners();
+    if (_isGMFocReportFetched) {
+      fetchGMFOCReport();
+    } else {
+      notifyListeners();
+    }
   }
 
 
   void clearGMFocFilters() {
     _gmFocReqFromDate = null;
     _gmFocReqToDate = null;
-    _gmFocReqRoute = 'All';
-    _gmFocReqRegion = 'All';
+    _gmFocReqRoute = 'Route';
+    _gmFocReqRegion = 'Region';
     _gmFocRequestStatus = 'PENDING';
     _gmFocReqLastDoc = null;
     _hasMoreGMFOCReport = true;
+    _isGMFocReportFetched = false;
     gmFocRequestList.clear();
     gmMarketingFOCList.clear();
     gmPetBottleFOCList.clear();
-    fetchGMFOCReport();
     notifyListeners();
   }
 
@@ -1477,10 +1512,10 @@ class GeneralProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchGMRoutes({String region = 'All'}) async {
+  Future<void> fetchGMRoutes({String region = 'Region'}) async {
     try {
       Query query = _db.collection('ROUTES');
-      if (region != 'All') {
+      if (region != 'Region' && region != 'All') {
         query = query.where('REGION_NAME', isEqualTo: region);
       }
       final snapshot = await query.get();
@@ -1496,10 +1531,10 @@ class GeneralProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchGMFocRoutes({String region = 'All'}) async {
+  Future<void> fetchGMFocRoutes({String region = 'Region'}) async {
     try {
       Query query = _db.collection('ROUTES');
-      if (region != 'All') {
+      if (region != 'Region' && region != 'All') {
         query = query.where('REGION_NAME', isEqualTo: region);
       }
       final snapshot = await query.get();
@@ -1520,13 +1555,13 @@ class GeneralProvider extends ChangeNotifier {
   Query _buildFOCQuery(
       String collection, DateTime? from, DateTime? to, String regionField) {
     Query query = _db.collection(collection);
-    if (_gmFocReqRegion != 'All') {
+    if (_gmFocReqRegion != 'Region' && _gmFocReqRegion != 'All') {
       query = query.where(regionField, isEqualTo: _gmFocReqRegion);
     }
     if (from != null)
       query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: from);
     if (to != null) query = query.where('ADDED_DATE', isLessThanOrEqualTo: to);
-    if (_gmFocReqRoute != 'All')
+    if (_gmFocReqRoute != 'Route' && _gmFocReqRoute != 'All')
       query = query.where('ROUTE_NUMBER', isEqualTo: _gmFocReqRoute);
     if (_gmFocRequestStatus != 'ALL')
       query = query.where('STATUS', isEqualTo: _gmFocRequestStatus);
@@ -1536,8 +1571,10 @@ class GeneralProvider extends ChangeNotifier {
   }
 
   Future<void> fetchGMFOCReport() async {
+    if (!hasGMFocFilterSelected) return;
     try {
       _isLoadingGMFOCReport = true;
+      _isGMFocReportFetched = true;
       _gmFocReqLastDoc = null;
       _hasMoreGMFOCReport = true;
       gmFocRequestList.clear();
