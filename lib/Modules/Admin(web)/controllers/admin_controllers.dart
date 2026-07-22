@@ -19157,17 +19157,18 @@ List<String> locationNamesTo=[];
   ///search customers
 
   static final SearchClient _client = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: 'f164031d32ef57a50209bebddca37df1',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
+    // apiKey: '13fdeb93b2b30e33cafb6ddaf1aca83b',
   );
   static final SearchClient _staff = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: 'b0a95d704430d7df9e154265557d347f',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
 
   static final SearchClient _service = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: 'd0a20899f1be38ea6ce4d1e6fb5b2d2a',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
   Map<String, List<String>> customerStatusSearchMap = {
     'Residence Customer': [
@@ -19360,7 +19361,7 @@ List<String> locationNamesTo=[];
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
       final searchParams = SearchForHits(
-        indexName: 'staff_details',
+        indexName: 'staff details in admin',
         query: (queryText != null && queryText.trim().isNotEmpty)
             ? queryText.trim()
             : "",
@@ -19374,13 +19375,15 @@ List<String> locationNamesTo=[];
             "⚠️ No filters and no queryText — skipping Algolia staff request.");
         return [];
       }
-
+print(searchParams);
       final response = await _staff.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
+      print(response);
 
       final result = response.results.first;
       final hits = result['hits'] as List;
+      print("🎯 Algolia staff search returned ${hits.length} hits (nbHits: ${result['nbHits']}) with filters: $filters");
 
       if (!isForExcel) {
         staffDocCount = result['nbHits'] ?? hits.length;
@@ -23603,22 +23606,21 @@ print(uri);
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
       final searchParams = SearchForHits(
-        indexName: 'admin customer care advanced search',
+        indexName: 'customers search in customers tab in admin',
         query: queryText.trim(),
         hitsPerPage: hitsPerPageLimit ?? customersPageSize,
         page: page,
         filters: filters,
       );
-print("------------------------filters--------------------------");
-print(filters);
-      debugPrint("Query: '${queryText.trim()}'");
-      debugPrint("Filters: $filters");
+
+      print("🔎 Querying Customer Algolia index: '${searchParams.indexName}' | query: '$queryText' | filters: $filters");
       final response = await _client.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
 
       final result = response.results.first;
       final hits = result['hits'] as List;
+      print("🎯 Customer Algolia response => hits: ${hits.length}, nbHits: ${result['nbHits']}, nbPages: ${result['nbPages']}");
 
       if (hits.isNotEmpty) {
         if (!isForExcel) {
@@ -27370,7 +27372,7 @@ print(filters);
       }
 
       final searchParams = SearchForHits(
-        indexName: 'customer care advanced search',
+        indexName: 'customers search in customers tab in admin',
         query: (queryText != null && queryText.trim().isNotEmpty)
             ? queryText.trim()
             : "",

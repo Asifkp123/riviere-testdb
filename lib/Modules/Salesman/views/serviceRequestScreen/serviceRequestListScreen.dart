@@ -112,48 +112,35 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                         .format(DateTime.now());
                                 final bool isTargetToday =
                                     targetDateStr == currentSystemDateStr;
+                                if (!isTargetToday) {
+                                  serviceController.clearPendingServiceRequests();
+                                }
+                                final List<Future<dynamic>> futures = [];
                                 if (isTargetToday) {
-                                  try {
-                                    await serviceController
-                                        .fetchPendingServiceRequests(
-                                      addedRoute,
-                                      regionId,
-                                      filterDate: targetDate,
-                                    );
-                                  } catch (e) {
-                                    debugPrint("Error fetching pending service requests: $e");
-                                  }
-                                } else {
-                                  serviceController
-                                      .clearPendingServiceRequests();
-                                }
-                                try {
-                                  await salesManProvider
-                                      .fetchAssignedPendingTasks(
-                                    regionId,
+                                  futures.add(serviceController
+                                      .fetchPendingServiceRequests(
                                     addedRoute,
-                                    fromWhere,
-                                    addedById,
-                                    status: "Pending",
-                                  );
-                                } catch (e) {
-                                  debugPrint("Error fetching assigned pending tasks: $e");
+                                    regionId,
+                                    filterDate: targetDate,
+                                  ).catchError((e) => debugPrint("Error: $e")));
                                 }
-
+                                futures.add(salesManProvider
+                                    .fetchAssignedPendingTasks(
+                                  regionId,
+                                  addedRoute,
+                                  fromWhere,
+                                  addedById,
+                                  status: "Pending",
+                                ).catchError((e) => debugPrint("Error: $e")));
                                 if (fromWhere == "SE") {
-                                  print("reevvvvvvvvvvvvvvvvvvvvvvvvvvvv");
-                                  try {
-                                    await salesExecutiveProvider
-                                        .fetchDeliveriesCount(
-                                      regionId,
-                                      'PENDING',
-                                    );
-                                  } catch (e) {
-                                    debugPrint("Error fetching pending deliveries count: $e");
-                                  }
+                                  futures.add(salesExecutiveProvider
+                                      .fetchDeliveriesCount(
+                                    regionId,
+                                    'PENDING',
+                                  ).catchError((e) => debugPrint("Error: $e")));
                                 }
+                                await Future.wait(futures);
                               } else if (selectedCategory == "Rescheduled") {
-                                print("called rescheduled fetch");
                                 final DateTime targetDate =
                                     salesManProvider.selectedTaskDate ??
                                         DateTime.now();
@@ -165,81 +152,59 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                 final bool isTargetToday =
                                     targetDateStr == currentSystemDateStr;
                                 if (isTargetToday) {
-                                  serviceController
-                                      .clearPendingServiceRequests();
-                                } else {
-                                  try {
-                                    await serviceController
-                                        .fetchRescheduledServiceRequests(
-                                      addedRoute,
-                                      regionId,
-                                      filterDate: targetDate,
-                                    );
-                                  } catch (e) {
-                                    debugPrint("Error fetching rescheduled service requests: $e");
-                                  }
+                                  serviceController.clearPendingServiceRequests();
                                 }
-                                try {
-                                  await salesManProvider
-                                      .fetchAssignedPendingTasks(
-                                    regionId,
+                                final List<Future<dynamic>> futures = [];
+                                if (!isTargetToday) {
+                                  futures.add(serviceController
+                                      .fetchRescheduledServiceRequests(
                                     addedRoute,
-                                    fromWhere,
-                                    addedById,
-                                    status: "Rescheduled",
-                                  );
-                                } catch (e) {
-                                  debugPrint("Error fetching assigned rescheduled tasks: $e");
+                                    regionId,
+                                    filterDate: targetDate,
+                                  ).catchError((e) => debugPrint("Error: $e")));
                                 }
+                                futures.add(salesManProvider
+                                    .fetchAssignedPendingTasks(
+                                  regionId,
+                                  addedRoute,
+                                  fromWhere,
+                                  addedById,
+                                  status: "Rescheduled",
+                                ).catchError((e) => debugPrint("Error: $e")));
                                 if (fromWhere == "SE") {
-                                  print("reevvvvvvvvvvvvvvvvvvvvvvvvvvvv");
-                                  try {
-                                    await salesExecutiveProvider
-                                        .fetchDeliveriesCount(
-                                      regionId,
-                                      'RESCHEDULED',
-                                    );
-                                  } catch (e) {
-                                    debugPrint("Error fetching rescheduled deliveries count: $e");
-                                  }
+                                  futures.add(salesExecutiveProvider
+                                      .fetchDeliveriesCount(
+                                    regionId,
+                                    'RESCHEDULED',
+                                  ).catchError((e) => debugPrint("Error: $e")));
                                 }
+                                await Future.wait(futures);
                               } else if (selectedCategory == "Completed") {
                                 print("sdfffffffffffffffffffffffff");
                                 print(selectedCategory);
 
-                                try {
-                                  await serviceController
+                                final List<Future<dynamic>> futures = [
+                                  serviceController
                                       .fetchApprovedServiceRequests(
                                     addedRoute,
                                     regionId,
-                                  );
-                                } catch (e) {
-                                  debugPrint("Error fetching approved service requests: $e");
-                                }
-
-                                try {
-                                  await salesManProvider
+                                  ).catchError((e) => debugPrint("Error: $e")),
+                                  salesManProvider
                                       .fetchCompletedAssignedTasks(
                                     regionId,
                                     addedRoute,
                                     fromWhere,
                                     addedById,
-                                  );
-                                } catch (e) {
-                                  debugPrint("Error fetching completed assigned tasks: $e");
-                                }
-
+                                  ).catchError((e) => debugPrint("Error: $e")),
+                                ];
                                 if (fromWhere == "SE") {
-                                  try {
-                                    await salesExecutiveProvider
-                                        .fetchDeliveriesCount(
-                                      regionId,
-                                      'COMPLETED',
-                                    );
-                                  } catch (e) {
-                                    debugPrint("Error fetching completed deliveries count: $e");
-                                  }
+                                  futures.add(salesExecutiveProvider
+                                      .fetchDeliveriesCount(
+                                    regionId,
+                                    'COMPLETED',
+                                  ).catchError((e) => debugPrint("Error: $e")));
                                 }
+                                await Future.wait(futures);
                               }
                             } catch (e) {}
                           },

@@ -3875,7 +3875,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (isFromTask == true && addedType != "Save") {
           print(
               "🔍 [DEBUG] Triggering addOtherCallCompletedStatus for docId: $docId");
-          addOtherCallCompletedStatus(docId);
+          await addOtherCallCompletedStatus(docId);
           try {
             final salesManProvider =
                 Provider.of<SalesManProvider>(context, listen: false);
@@ -3969,23 +3969,38 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (ctx == null) return;
 
       final prefs = await SharedPreferences.getInstance();
+
+      String readSafePref(String key, String fallback) {
+        try {
+          final raw = prefs.get(key);
+          if (raw == null) return fallback;
+          if (raw is String) return raw;
+          if (raw is List) {
+            return raw.isNotEmpty ? raw.first.toString() : fallback;
+          }
+          return raw.toString();
+        } catch (_) {
+          return fallback;
+        }
+      }
+
       final String finalUserId =
-          userId.isNotEmpty ? userId : (prefs.getString('userId') ?? '');
+          userId.isNotEmpty ? userId : readSafePref('userId', '');
       final String finalUserName =
-          userName.isNotEmpty ? userName : (prefs.getString('userName') ?? '');
+          userName.isNotEmpty ? userName : readSafePref('userName', '');
       final String finalUserPhone =
-          userPhone.isNotEmpty ? userPhone : (prefs.getString('phoneNumber') ?? '');
+          userPhone.isNotEmpty ? userPhone : readSafePref('phoneNumber', '');
       final String finalRegion =
-          region.isNotEmpty ? region : (prefs.getString('region') ?? '');
+          region.isNotEmpty ? region : readSafePref('region', '');
       final String finalRegionId =
-          regionId.isNotEmpty ? regionId : (prefs.getString('regionId') ?? '');
+          regionId.isNotEmpty ? regionId : readSafePref('regionId', '');
       final String finalJobRole = userJobRole.trim().isNotEmpty
           ? userJobRole
-          : (prefs.getString('job_role') ?? '');
+          : readSafePref('job_role', '');
       final String finalRoute =
-          route.isNotEmpty ? route : (prefs.getString('route') ?? selectedRoute);
+          route.isNotEmpty ? route : readSafePref('route', selectedRoute);
       final String finalRouteId =
-          routeId.isNotEmpty ? routeId : (prefs.getString('routeId') ?? selectedRouteId);
+          routeId.isNotEmpty ? routeId : readSafePref('routeId', selectedRouteId);
 
       final serviceController =
           Provider.of<Servicerequestcontrollers>(ctx, listen: false);
@@ -4003,35 +4018,58 @@ class SalesExecutiveProvider with ChangeNotifier {
       print("  - finalRegionId: $finalRegionId");
       print("  - finalRoute: $finalRoute");
       print("  - taskRole: $taskRole");
-
-      await salesManProvider.fetchAssignedPendingTasks(
-          finalRegionId, finalRoute, taskRole, finalUserId);
-      await salesManProvider.fetchAssignedShiftedLocationTasks(finalUserId);
-      await serviceController.fetchPendingServiceRequests(finalRoute, finalRegionId);
-
+      print("pending tasks function called");
+      final List<Future<dynamic>> futures = [
+        salesManProvider.fetchAssignedPendingTasks(
+            finalRegionId, finalRoute, taskRole, finalUserId),
+        salesManProvider.fetchAssignedShiftedLocationTasks(finalUserId),
+        serviceController.fetchPendingServiceRequests(finalRoute, finalRegionId),
+      ];
       if (cleanRole != 'SALESMAN') {
-        await fetchDeliveriesCount(finalRegionId, 'PENDING');
+        futures.add(fetchDeliveriesCount(finalRegionId, 'PENDING'));
       }
+      await Future.wait(futures);
+      print("pending tasks function completeddddddd");
 
-      Navigator.pushAndRemoveUntil(
-        ctx,
-        MaterialPageRoute(
-          builder: (context) => PendingTaskScreenForSalesMan(
-            addedById: finalUserId,
-            addedbyName: finalUserName,
-            addedbyPhone: finalUserPhone,
-            addedRoute: finalRoute,
-            region: finalRegion,
-            regionId: finalRegionId,
-            taskId: '',
-            fromWhere: cleanRole == 'SALESMAN' ? 'SM' : 'SE',
-            routeId: finalRouteId,
+      if (navigatorKey.currentState != null) {
+        navigatorKey.currentState!.pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (context) => PendingTaskScreenForSalesMan(
+              addedById: finalUserId,
+              addedbyName: finalUserName,
+              addedbyPhone: finalUserPhone,
+              addedRoute: finalRoute,
+              region: finalRegion,
+              regionId: finalRegionId,
+              taskId: '',
+              fromWhere: cleanRole == 'SALESMAN' ? 'SM' : 'SE',
+              routeId: finalRouteId,
+            ),
           ),
-        ),
-        (route) => route.isFirst,
-      );
-    } catch (e) {
+          (route) => route.isFirst,
+        );
+      } else if (ctx.mounted) {
+        Navigator.pushAndRemoveUntil(
+          ctx,
+          MaterialPageRoute(
+            builder: (context) => PendingTaskScreenForSalesMan(
+              addedById: finalUserId,
+              addedbyName: finalUserName,
+              addedbyPhone: finalUserPhone,
+              addedRoute: finalRoute,
+              region: finalRegion,
+              regionId: finalRegionId,
+              taskId: '',
+              fromWhere: cleanRole == 'SALESMAN' ? 'SM' : 'SE',
+              routeId: finalRouteId,
+            ),
+          ),
+          (route) => route.isFirst,
+        );
+      }
+    } catch (e, stack) {
       print("Error navigating to PendingTaskScreenForSalesMan: $e");
+      print("Stack trace: $stack");
     }
   }
 
@@ -4617,7 +4655,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       final taskCompletedId = logId.isNotEmpty ? logId : docId;
       print(
           "🔍 [DEBUG] Conditions met! Calling addOtherCallCompletedStatus with: $taskCompletedId");
-      addOtherCallCompletedStatus(taskCompletedId);
+      await addOtherCallCompletedStatus(taskCompletedId);
       try {
         final salesManProvider =
             Provider.of<SalesManProvider>(context, listen: false);
@@ -4640,6 +4678,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       );
 
       if (isFromTask == true) {
+        print("navigation called");
+        await addExistingCustomerProducts(enquiryId, customerId, context, isFromTask: true);
         navigateToPendingTaskScreen(
           context: context,
           regionId: regionId,
@@ -6019,7 +6059,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   addExistingCustomerProducts(
-      String key, String customerId, BuildContext context)
+      String key, String customerId, BuildContext context, {bool isFromTask = false})
        async {
     print("cliked........");
     HashMap<String, Object> enquiryMap = HashMap();
@@ -6116,7 +6156,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           .doc(key)
           .set(enquiryMap, SetOptions(merge: true));
     }
-    if (context.mounted) {
+    if (!isFromTask && context.mounted) {
       finish(context);
     }
     notifyListeners();
@@ -6691,7 +6731,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     if (taskId.isNotEmpty) {
       print(
           "🔍 [DEBUG] enquiryToBillsFromContinue: completing taskId: '$taskId'");
-      addOtherCallCompletedStatus(taskId);
+      await addOtherCallCompletedStatus(taskId);
       salesManProvider.removeTaskFromList(taskId);
     } else {
       print("🔍 [DEBUG] enquiryToBillsFromContinue: taskId is empty!");
@@ -6724,9 +6764,15 @@ class SalesExecutiveProvider with ChangeNotifier {
         "🔍 [DEBUG] Entering addOtherCallCompletedStatus for taskId: $taskId");
     try {
       final prefs = await SharedPreferences.getInstance();
-      final String? userId = prefs.getString('userId');
-      final String? userName = prefs.getString('userName');
-      final String? phoneNumber = prefs.getString('phoneNumber');
+      String readSafePref(String key) {
+        final raw = prefs.get(key);
+        if (raw is String) return raw;
+        if (raw is List && raw.isNotEmpty) return raw.first.toString();
+        return raw?.toString() ?? '';
+      }
+      final String? userId = readSafePref('userId');
+      final String? userName = readSafePref('userName');
+      final String? phoneNumber = readSafePref('phoneNumber');
 
       print("🔍 [DEBUG] Fetching doc from CUSTOMER_LOGS for taskId: $taskId");
       final docSnapshot =

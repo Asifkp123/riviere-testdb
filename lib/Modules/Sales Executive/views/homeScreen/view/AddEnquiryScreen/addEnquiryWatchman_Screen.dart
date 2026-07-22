@@ -2379,7 +2379,7 @@ Future<void> processSave(
           isFromTask,
           logId: logId,
         );
-        value3.addExistingCustomerProducts(key, customerId, context);
+        value3.addExistingCustomerProducts(key, customerId, context, isFromTask: isFromTask);
       }
     } else {
       showSnackbar(context, "Please select customer category");
@@ -2404,7 +2404,7 @@ Future<void> processSave(
             isFromTask,
             logId: logId,
           );
-          value3.addExistingCustomerProducts(key, customerId, context);
+          value3.addExistingCustomerProducts(key, customerId, context, isFromTask: isFromTask);
         }
       } else {
         showSnackbar(context, "Please select customer category");
