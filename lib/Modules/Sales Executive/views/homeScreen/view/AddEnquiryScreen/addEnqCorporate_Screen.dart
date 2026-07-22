@@ -964,8 +964,13 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
               readOnly: true,
               onPressed: () {
                 callNext(DetailedMapScreen(
+                  initialLocation: (provider.enquiryBuildingLocationLatitude != 0 && provider.enquiryBuildingLocationLongitude != 0)
+                      ? LatLng(provider.enquiryBuildingLocationLatitude, provider.enquiryBuildingLocationLongitude)
+                      : null,
+                  initialAddress: provider.enquiryCustomerBuildingLocationCt.text,
                   onLocationPicked:
                       (LatLng location, String address, String streetName) {
+                    print("jnvdjnvidinvi $address");
                     provider.pickLocationLatAndLong(location, address);
                     provider.enquiryCustomerStreetCt.text = streetName;
                     Navigator.pop(context);
@@ -2094,7 +2099,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                         userId,
                                                         userPhone,
                                                         isFromTask,
-                                                        logId.isEmpty ? taskId : logId,
+                                                        (logId.isEmpty || logId == 'ENQUIRY') ? taskId : logId,
                                                         context);
                                                   },
                                                   child: Text("Yes",
@@ -2120,7 +2125,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                               userId,
                                               userPhone,
                                               isFromTask,
-                                              logId.isEmpty ? taskId : logId,
+                                              (logId.isEmpty || logId == 'ENQUIRY') ? taskId : logId,
                                               context);
                                         }
                                       }
@@ -2753,7 +2758,7 @@ Future<void> processSave(
           isFromTask,
           logId: logId,
         );
-        value3.addExistingCustomerProducts(key, customerId, context);
+        value3.addExistingCustomerProducts(key, customerId, context, isFromTask: isFromTask);
       }
     } else {
       showSnackbar(context, "Please select customer category");
@@ -2778,7 +2783,7 @@ Future<void> processSave(
             isFromTask,
             logId: logId,
           );
-          value3.addExistingCustomerProducts(key, customerId, context);
+          value3.addExistingCustomerProducts(key, customerId, context, isFromTask: isFromTask);
         }
       } else {
         showSnackbar(context, "Please select customer category");

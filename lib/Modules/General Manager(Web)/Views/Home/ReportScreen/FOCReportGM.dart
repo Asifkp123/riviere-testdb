@@ -759,7 +759,7 @@ class _FOCReportGMState extends State<FOCReportGM> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<GeneralProvider>(context, listen: false);
       if (provider.gmRegionList.isEmpty) provider.fetchGMRegions();
-      if (!provider.isLoadingGMFOCReport) provider.fetchGMFOCReport();
+      provider.clearGMFocFilters();
     });
   }
 
@@ -820,6 +820,22 @@ class _FOCReportGMState extends State<FOCReportGM> {
                 if (provider.isLoadingGMFOCReport) {
                   return const Center(
                     child: CircularProgressIndicator(color: Color(0xFF3F9DFF)),
+                  );
+                }
+
+                if (!provider.isGMFocReportFetched) {
+                  return const Padding(
+                    padding: EdgeInsets.all(32.0),
+                    child: Center(
+                      child: Text(
+                        'Apply filters and click Search to load report data.',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          color: grey5454,
+                        ),
+                      ),
+                    ),
                   );
                 }
 
@@ -957,7 +973,7 @@ class _FOCReportGMState extends State<FOCReportGM> {
           Expanded(
             child: _buildSimpleDropdown(
               value: provider.gmFocReqRegion,
-              options: ['All', ...provider.gmRegionList],
+              options: ['Region', ...provider.gmRegionList],
               onChanged: (val) {
                 provider.setGMFocReqRegion(
                     val); // this now resets route + fetches FOC routes
@@ -993,7 +1009,7 @@ class _FOCReportGMState extends State<FOCReportGM> {
           Expanded(
             child: _buildSimpleDropdown(
               value: provider.gmFocReqRoute,
-              options: ['All', ...provider.gmFocReqRouteList],
+              options: ['Route', ...provider.gmFocReqRouteList],
               onChanged: provider.setGMFocReqRoute,
             ),
           ),

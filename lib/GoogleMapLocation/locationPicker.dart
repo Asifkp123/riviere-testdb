@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
@@ -5,11 +7,15 @@ import 'package:geocoding/geocoding.dart';
 import '../Constants/myColors.dart';
 
 class DetailedMapScreen extends StatefulWidget {
-  final Function(LatLng location, String address,String streetName)? onLocationPicked;
+  final Function(LatLng location, String address, String streetName)? onLocationPicked;
+  final LatLng? initialLocation;
+  final String? initialAddress;
 
   const DetailedMapScreen({
     Key? key,
-    this.onLocationPicked
+    this.onLocationPicked,
+    this.initialLocation,
+    this.initialAddress,
   }) : super(key: key);
 
   @override
@@ -33,7 +39,189 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
   @override
   void initState() {
     super.initState();
-    _getCurrentLocation();
+    _initializeLocation();
+  }
+
+  Future<void> _initializeLocation() async {
+    print("caalledded");
+    final bool hasValidInitialLocation = widget.initialLocation != null &&
+        (widget.initialLocation!.latitude != 0 || widget.initialLocation!.longitude != 0);
+    final bool hasInitialAddress = widget.initialAddress != null && widget.initialAddress!.trim().isNotEmpty;
+
+    if (hasValidInitialLocation) {
+      await _updateSelectedLocation(widget.initialLocation!);
+    } else if (hasInitialAddress) {
+      final target = widget.initialAddress!.trim();
+      final isMapUrl = target.contains("maps.app.goo.gl") ||
+                       target.contains("goo.gl/maps") ||
+                       target.contains("google.com/maps") ||
+                       target.contains("maps.google.com");
+      if (isMapUrl) {
+        await _extractLocationFromUrl(target);
+      } else {
+        await _searchLocation(target);
+      }
+    } else {
+      await _getCurrentLocation();
+    }
+  }
+
+  LatLng? _parseLatLngFromUrlOrText(String text) {
+    if (text.isEmpty) return null;
+    final decoded = Uri.decodeFull(text).replaceAll('+', ' ');
+
+    // 1. Check !3d<lat>!4d<lng> format (most common in Google Maps place URLs)
+    final regExp3d4d = RegExp(r'!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)');
+    final match3d4d = regExp3d4d.firstMatch(text) ?? regExp3d4d.firstMatch(decoded);
+    if (match3d4d != null) {
+      final lat = double.tryParse(match3d4d.group(1) ?? '');
+      final lng = double.tryParse(match3d4d.group(2) ?? '');
+      if (lat != null && lng != null && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+        debugPrint("✅ Matched !3d!4d pattern: lat=$lat, lng=$lng");
+        return LatLng(lat, lng);
+      }
+    }
+
+    // 2. Check @<lat>,<lng> format
+    final regExpAt = RegExp(r'@(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)');
+    final matchAt = regExpAt.firstMatch(text) ?? regExpAt.firstMatch(decoded);
+    if (matchAt != null) {
+      final lat = double.tryParse(matchAt.group(1) ?? '');
+      final lng = double.tryParse(matchAt.group(2) ?? '');
+      if (lat != null && lng != null && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+        debugPrint("✅ Matched @lat,lng pattern: lat=$lat, lng=$lng");
+        return LatLng(lat, lng);
+      }
+    }
+
+    // 3. Check q=<lat>,<lng> or ll=<lat>,<lng> or center=<lat>,<lng>
+    final regExpQuery = RegExp(r'(?:q|ll|center)=(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)');
+    final matchQuery = regExpQuery.firstMatch(text) ?? regExpQuery.firstMatch(decoded);
+    if (matchQuery != null) {
+      final lat = double.tryParse(matchQuery.group(1) ?? '');
+      final lng = double.tryParse(matchQuery.group(2) ?? '');
+      if (lat != null && lng != null && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+        debugPrint("✅ Matched query q=/ll= pattern: lat=$lat, lng=$lng");
+        return LatLng(lat, lng);
+      }
+    }
+
+    // 4. Standard comma-separated coordinates (lat, lng)
+    final regExpComma = RegExp(r'(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)');
+    final matchComma = regExpComma.firstMatch(text) ?? regExpComma.firstMatch(decoded);
+    if (matchComma != null) {
+      final lat = double.tryParse(matchComma.group(1) ?? '');
+      final lng = double.tryParse(matchComma.group(2) ?? '');
+      if (lat != null && lng != null && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+        debugPrint("✅ Matched standard comma pattern: lat=$lat, lng=$lng");
+        return LatLng(lat, lng);
+      }
+    }
+
+    return null;
+  }
+
+  Future<void> _extractLocationFromUrl(String urlString) async {
+    print("🗺️ _extractLocationFromUrl: $urlString");
+    if (!urlString.contains("maps") && !urlString.contains("google.com")) {
+      if (widget.initialLocation != null && (widget.initialLocation!.latitude != 0 || widget.initialLocation!.longitude != 0)) {
+        await _updateSelectedLocation(widget.initialLocation!);
+      } else {
+        await _getCurrentLocation();
+      }
+      return;
+    }
+
+    if (mounted) setState(() => _isLoading = true);
+
+    try {
+      String formattedUrl = urlString.trim();
+      if (!formattedUrl.startsWith("http://") && !formattedUrl.startsWith("https://")) {
+        formattedUrl = "https://" + formattedUrl;
+      }
+
+      // First check if urlString itself contains coordinates
+      LatLng? extractedLatLng = _parseLatLngFromUrlOrText(formattedUrl);
+
+      if (extractedLatLng == null) {
+        // Try getting 302 redirect location header without following redirect
+        try {
+          final request = http.Request('GET', Uri.parse(formattedUrl))..followRedirects = false;
+          final client = http.Client();
+          final response = await client.send(request);
+          final redirectUrl = response.headers['location'];
+          if (redirectUrl != null && redirectUrl.isNotEmpty) {
+            print("🗺️ 302 Redirect Header URL: $redirectUrl");
+            extractedLatLng = _parseLatLngFromUrlOrText(redirectUrl);
+          }
+        } catch (e) {
+          print("Direct redirect check error: $e");
+        }
+      }
+
+      if (extractedLatLng == null) {
+        // Try http.get with followRedirects = true
+        try {
+          final response = await http.get(
+            Uri.parse(formattedUrl),
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+            },
+          );
+          if (response.request?.url != null) {
+            print("🗺️ Expanded response URL: ${response.request!.url}");
+            extractedLatLng = _parseLatLngFromUrlOrText(response.request!.url.toString());
+          }
+          if (extractedLatLng == null && response.headers['location'] != null) {
+            extractedLatLng = _parseLatLngFromUrlOrText(response.headers['location']!);
+          }
+          if (extractedLatLng == null && response.body.isNotEmpty) {
+            extractedLatLng = _parseLatLngFromUrlOrText(response.body);
+          }
+        } catch (e) {
+          print("http.get error: $e");
+        }
+      }
+
+      if (extractedLatLng == null) {
+        // Try CORS proxy as final attempt
+        try {
+          final proxyUrl = "https://api.allorigins.win/get?url=${Uri.encodeComponent(formattedUrl)}";
+          final response = await http.get(Uri.parse(proxyUrl));
+          if (response.statusCode == 200) {
+            final data = jsonDecode(response.body);
+            final redirectUrl = data['status']?['url'];
+            final bodyContent = data['contents']?.toString() ?? "";
+            if (redirectUrl != null) {
+              extractedLatLng = _parseLatLngFromUrlOrText(redirectUrl.toString());
+            }
+            if (extractedLatLng == null && bodyContent.isNotEmpty) {
+              extractedLatLng = _parseLatLngFromUrlOrText(bodyContent);
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (extractedLatLng != null) {
+        print("✅ Successfully extracted LatLng: $extractedLatLng");
+        await _updateSelectedLocation(extractedLatLng);
+      } else if (widget.initialLocation != null && (widget.initialLocation!.latitude != 0 || widget.initialLocation!.longitude != 0)) {
+        print("⚠️ Extraction returned null, falling back to initialLocation: ${widget.initialLocation}");
+        await _updateSelectedLocation(widget.initialLocation!);
+      } else {
+        print("⚠️ Extraction returned null and no initialLocation, getting device location...");
+        await _getCurrentLocation();
+      }
+    } catch (e) {
+      print("Error in _extractLocationFromUrl: $e");
+      if (widget.initialLocation != null && (widget.initialLocation!.latitude != 0 || widget.initialLocation!.longitude != 0)) {
+        await _updateSelectedLocation(widget.initialLocation!);
+      } else {
+        await _getCurrentLocation();
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -68,10 +256,7 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
 
       final LatLng location = LatLng(position.latitude, position.longitude);
       _updateSelectedLocation(location);
-      // Use moveCamera instead of animateCamera for better performance (no animation)
-      _mapController?.moveCamera(CameraUpdate.newLatLngZoom(location, 15));
     } catch (e) {
-      // _showSnackBar('Error getting location: $e');
       _showSnackBar('Error getting location',context);
     } finally {
       setState(() => _isLoading = false);
@@ -79,6 +264,19 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
   }
 
   Future<void> _updateSelectedLocation(LatLng location) async {
+    _selectedLocation = location;
+    _markers = {
+      Marker(
+        markerId: const MarkerId('selected_location'),
+        position: location,
+        draggable: true,
+        onDragEnd: (newPosition) => _updateSelectedLocation(newPosition),
+        infoWindow: InfoWindow(title: 'Selected Location', snippet: _address.isNotEmpty ? _address : '${location.latitude}, ${location.longitude}'),
+      ),
+    };
+    if (mounted) setState(() {});
+    _mapController?.moveCamera(CameraUpdate.newLatLngZoom(location, 15));
+
     try {
       List<Placemark> placemarks = await placemarkFromCoordinates(
         location.latitude,
@@ -88,18 +286,13 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
       if (placemarks.isNotEmpty) {
         Placemark place = placemarks[0];
         _address = [
-          // if (place.street?.isNotEmpty ?? false) place.street,
           if (place.subLocality?.isNotEmpty ?? false) place.subLocality,
           if (place.locality?.isNotEmpty ?? false) place.locality,
           if (place.postalCode?.isNotEmpty ?? false) place.postalCode,
           if (place.country?.isNotEmpty ?? false) place.country,
         ].where((e) => e != null).join(', ');
-        streetName = place.subLocality!.isNotEmpty? place.subLocality! : place.locality ?? '';
+        streetName = place.subLocality?.isNotEmpty == true ? place.subLocality! : place.locality ?? '';
 
-      }
-
-      setState(() {
-        _selectedLocation = location;
         _markers = {
           Marker(
             markerId: const MarkerId('selected_location'),
@@ -109,8 +302,10 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
             infoWindow: InfoWindow(title: 'Selected Location', snippet: _address),
           ),
         };
-      });
+        if (mounted) setState(() {});
+      }
     } catch (e) {
+      debugPrint("Reverse geocoding error: $e");
     }
   }
 
@@ -299,8 +494,15 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
         body: Stack(
           children: [
             GoogleMap(
-              initialCameraPosition: _defaultPosition,
-              onMapCreated: (controller) => _mapController = controller,
+              initialCameraPosition: _selectedLocation != null
+                  ? CameraPosition(target: _selectedLocation!, zoom: 15)
+                  : _defaultPosition,
+              onMapCreated: (controller) {
+                _mapController = controller;
+                if (_selectedLocation != null) {
+                  _mapController?.moveCamera(CameraUpdate.newLatLngZoom(_selectedLocation!, 15));
+                }
+              },
               markers: _markers,
               onTap: _updateSelectedLocation,
               myLocationEnabled: true,

@@ -1076,12 +1076,17 @@ print(page);
       page: page,
     );
   }
+  // NEW: client-side replacement for the removed COUPON_COUNT > 0 filter.
+  bool _billHasCoupons(Map<String, dynamic> data) {
+    final count = data['COUPON_COUNT'];
+    if (count is int) return count > 0;
+    if (count is num) return count > 0;
+    return false;
+  }
+// New state — add these alongside _couponCustomerPageCursors declaration:
+  final Map<int, List<CouponCustomersModel>> _couponCustomerPageDataCache = {};
+  int? _couponCustomerCachedFilteredCount;
 
-// ==================================================================
-// PATH B: queryText IS EMPTY (or Algolia fallback) — cursor-based
-// Firestore pagination against BILLS. STATUS + COUPON_COUNT are always
-// applied as mandatory filters (mirrors CALL_TYPE whereIn in complaints).
-// ==================================================================
   Query<Map<String, dynamic>> _buildCouponCustomerBaseQuery({
     String? regionQuery,
     String? routeQuery,
@@ -1125,27 +1130,124 @@ print(page);
       ref = ref.where('CUSTOMER_NAME', isEqualTo: customerName);
     }
     if (fromDate != null && toDate != null) {
+      // FIX: normalize to full-day range regardless of whatever
+      // time-of-day the caller's DateTime objects happen to carry.
+      final startOfDay = DateTime(fromDate.year, fromDate.month, fromDate.day);
+      final endOfDay = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+print('${startOfDay.millisecondsSinceEpoch}');
+print('${endOfDay.millisecondsSinceEpoch}');
       ref = ref
-          .where('ADDED_BY_DATE_MILLIS', isGreaterThanOrEqualTo: fromDate.millisecondsSinceEpoch)
-          .where('ADDED_BY_DATE_MILLIS', isLessThanOrEqualTo: toDate.millisecondsSinceEpoch);
+          .where('ADDED_BY_DATE_MILLIS', isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch)
+          .where('ADDED_BY_DATE_MILLIS', isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch);
     }
 
     // FIX: single, clean orderBy — no inequality-field conflict anymore.
     return ref.orderBy('ADDED_BY_DATE_MILLIS', descending: true);
   }
+  /// Standalone count query — no orderBy, so COUPON_COUNT inequality is legal alone.
+  /// Only accurate when there's NO coupon-name filter (that requires local matching).
+  Query<Map<String, dynamic>> _buildCouponCustomerCountQuery({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategoryQuery,
+    String? serviceDayQuery,
+    String? staffType,
+    String? customerName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    Query<Map<String, dynamic>> ref = db.collection("BILLS");
 
-// NEW: client-side replacement for the removed COUPON_COUNT > 0 filter.
-  bool _billHasCoupons(Map<String, dynamic> data) {
-    final count = data['COUPON_COUNT'];
-    if (count is int) return count > 0;
-    if (count is num) return count > 0;
-    return false;
+    ref = ref.where('STATUS', isEqualTo: 'COMPLETED');
+    ref = ref.where('COUPON_COUNT', isGreaterThan: 0);
+
+    if (regionQuery != null && regionQuery.isNotEmpty && regionQuery != "Region" && regionQuery != "All") {
+      ref = ref.where('REGION', isEqualTo: regionQuery);
+    }
+    if (routeQuery != null && routeQuery.isNotEmpty && routeQuery != "Route" && routeQuery != "All") {
+      ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
+    }
+    if (customerCategoryQuery != null &&
+        customerCategoryQuery.isNotEmpty &&
+        customerCategoryQuery != "Customer Type" &&
+        customerCategoryQuery != "All") {
+      ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerCategoryQuery);
+    }
+    if (serviceDayQuery != null &&
+        serviceDayQuery.isNotEmpty &&
+        serviceDayQuery != "Service Day" &&
+        serviceDayQuery != "All") {
+      ref = ref.where('DELIVERY_DAY', arrayContains: serviceDayQuery);
+    }
+    if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
+      ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
+    }
+    if (customerName != null && customerName.isNotEmpty) {
+      ref = ref.where('CUSTOMER_NAME', isEqualTo: customerName);
+    }
+    if (fromDate != null && toDate != null) {
+      final startOfDay = DateTime(fromDate.year, fromDate.month, fromDate.day);
+      final endOfDay = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+      ref = ref
+          .where('ADDED_BY_DATE_MILLIS', isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch)
+          .where('ADDED_BY_DATE_MILLIS', isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch);
+    }
+
+    return ref; // no orderBy — safe with the inequality on its own
   }
 
-// New state — add these alongside _couponCustomerPageCursors declaration:
-  final Map<int, List<Map<String, dynamic>>> _couponCustomerPageDataCache = {};
-  int? _couponCustomerCachedFilteredCount;
+  /// Full local scan to get an exact count when a coupon-name filter is active,
+  /// since COUPON_DATA name-matching can't be expressed as a Firestore query.
+  /// Walks all matching bills once (STATUS + other server-side filters + date range),
+  /// applying _billHasCoupons + _billMatchesCouponName locally, counting matches.
+  Future<int> _countCouponCustomersWithNameFilter({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategoryQuery,
+    String? serviceDayQuery,
+    String? staffType,
+    String? customerName,
+    DateTime? fromDate,
+    DateTime? toDate,
+    required String couponNameQuery,
+  }) async {
+    const int scanBatchSize = 200;
+    int matchCount = 0;
+    DocumentSnapshot<Map<String, dynamic>>? lastDoc;
 
+    while (true) {
+      Query<Map<String, dynamic>> batchQuery = _buildCouponCustomerBaseQuery(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerCategoryQuery: customerCategoryQuery,
+        serviceDayQuery: serviceDayQuery,
+        staffType: staffType,
+        customerName: customerName,
+        fromDate: fromDate,
+        toDate: toDate,
+      ).limit(scanBatchSize);
+
+      if (lastDoc != null) {
+        batchQuery = batchQuery.startAfterDocument(lastDoc);
+      }
+
+      final snapshot = await batchQuery.get();
+      if (snapshot.docs.isEmpty) break;
+
+      for (final doc in snapshot.docs) {
+        final data = doc.data();
+        if (_billHasCoupons(data) && _billMatchesCouponName(data, couponNameQuery)) {
+          matchCount++;
+        }
+      }
+
+      lastDoc = snapshot.docs.last;
+      if (snapshot.docs.length < scanBatchSize) break; // last batch was partial → exhausted
+    }
+
+    return matchCount;
+  }
+  final Map<int, List<CouponCustomersModel>> _couponCustomerPendingOverflow = {};
   Future<List<CouponCustomersModel>> _searchCouponCustomersFirestoreCursorPaginated({
     String? regionQuery,
     String? routeQuery,
@@ -1175,9 +1277,6 @@ print(page);
       return [];
     }
 
-    // Raw-doc batch size while scanning for coupon-name / coupon-count matches.
-    // Always batching now (see fix note below), since COUPON_COUNT > 0 is a
-    // client-side filter on every request, not just when coupon-name is set.
     const int batchFetchSize = 40;
     const int batchWarnThreshold = 25;
 
@@ -1199,27 +1298,18 @@ print(page);
       );
 
       if (signature != _lastCouponCustomerFilterSignature) {
-        // FIX: clear ALL caches on filter change, not just cursors —
-        // otherwise stale pages/counts from the previous filter could leak
-        // into the new filter's results.
         _couponCustomerPageCursors.clear();
         _couponCustomerPageDataCache.clear();
         _couponCustomerCachedFilteredCount = null;
+        _couponCustomerPendingOverflow.clear(); // NEW: see below
         _lastCouponCustomerFilterSignature = signature;
       }
 
-      // FIX: fast path — page already fetched & filtered, skip network.
       if (_couponCustomerPageDataCache.containsKey(page)) {
         couponCustomerCurrentPageIndex = page;
-        final cached = _couponCustomerPageDataCache[page]!;
-        List<CouponCustomersModel> rawList = [];
-        for (var billData in cached) {
-          rawList.addAll(_expandBillDocToCouponModels(billData, couponNameQuery));
-        }
-        return _finalizeCouponCustomerList(rawList, page);
+        return _finalizeCouponCustomerList(_couponCustomerPageDataCache[page]!, page);
       }
 
-      // Reuse cached cursor from the closest earlier page.
       int startPage = 0;
       DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
       for (int p = page - 1; p >= 0; p--) {
@@ -1230,21 +1320,29 @@ print(page);
         }
       }
 
-      List<Map<String, dynamic>> targetPageBillDocs = [];
+      List<CouponCustomersModel> targetPageModels = [];
       bool ranOutOfData = false;
 
       final bool hasCouponNameFilter =
           couponNameQuery != null && couponNameQuery != 'Coupon Name' && couponNameQuery.isNotEmpty;
 
-      // Walk page-by-page from startPage up to the requested page so cursors
-      // for every intermediate page stay correct.
+      // Carry over any expanded models left from a bill that overflowed
+      // the previous page's boundary (a bill's coupons never get split
+      // across pages inconsistently — whatever didn't fit last page
+      // becomes the start of this page).
+      List<CouponCustomersModel> carryOver =
+          _couponCustomerPendingOverflow.remove(startPage - 1) ?? [];
+
       for (int p = startPage; p <= page; p++) {
-        List<Map<String, dynamic>> pageAccumulator = [];
+        // MODEL-level accumulator now, not bill-doc level.
+        List<CouponCustomersModel> modelAccumulator = List.of(carryOver);
+        carryOver = [];
+
         DocumentSnapshot<Map<String, dynamic>>? lastRawDoc = startAfterDoc;
         bool exhausted = false;
         int batchesTried = 0;
 
-        while (pageAccumulator.length < finalHitsPerPage) {
+        while (modelAccumulator.length < finalHitsPerPage) {
           batchesTried++;
           if (batchesTried == batchWarnThreshold) {
             debugPrint(
@@ -1269,13 +1367,14 @@ print(page);
           }
 
           final snapshot = await batchQuery.get();
+
           if (snapshot.docs.isEmpty) {
             exhausted = true;
             break;
           }
-          DocumentSnapshot<Map<String, dynamic>>? lastConsumedDoc;
+
           for (final doc in snapshot.docs) {
-            lastConsumedDoc = doc;
+            lastRawDoc = doc;
             final data = doc.data();
 
             final passesCouponCount = _billHasCoupons(data);
@@ -1283,53 +1382,89 @@ print(page);
                 !hasCouponNameFilter || _billMatchesCouponName(data, couponNameQuery);
 
             if (passesCouponCount && passesCouponName) {
-              pageAccumulator.add(data);
-              if (pageAccumulator.length >= finalHitsPerPage) break;
+              final expanded = _expandBillDocToCouponModels(data, couponNameQuery);
+              modelAccumulator.addAll(expanded);
+              if (modelAccumulator.length >= finalHitsPerPage) break;
             }
           }
-          lastRawDoc = lastConsumedDoc ?? lastRawDoc;
         }
 
         if (lastRawDoc != null) {
           _couponCustomerPageCursors[p] = lastRawDoc;
         }
-
         startAfterDoc = lastRawDoc;
 
+        // If this page overflowed past finalHitsPerPage (one bill's
+        // expansion pushed it over), trim to exact size and stash the
+        // remainder for the NEXT page instead of dropping it.
+        if (modelAccumulator.length > finalHitsPerPage) {
+          carryOver = modelAccumulator.sublist(finalHitsPerPage);
+          modelAccumulator = modelAccumulator.sublist(0, finalHitsPerPage);
+        }
+
         if (p == page) {
-          targetPageBillDocs = pageAccumulator.take(finalHitsPerPage).toList();
-          if (targetPageBillDocs.isEmpty && exhausted) {
+          targetPageModels = modelAccumulator;
+          if (targetPageModels.isEmpty && exhausted && carryOver.isEmpty) {
             ranOutOfData = true;
           } else {
-            // FIX: cache this page's raw docs so revisiting it is instant.
-            _couponCustomerPageDataCache[page] = targetPageBillDocs;
+            _couponCustomerPageDataCache[page] = targetPageModels;
+            if (carryOver.isNotEmpty) {
+              _couponCustomerPendingOverflow[page] = carryOver;
+            }
           }
-        } else if (pageAccumulator.isEmpty && exhausted) {
-          ranOutOfData = true;
-          break;
+        } else {
+          if (carryOver.isNotEmpty) {
+            _couponCustomerPendingOverflow[p] = carryOver;
+          }
+          if (modelAccumulator.isEmpty && carryOver.isEmpty && exhausted) {
+            ranOutOfData = true;
+            break;
+          }
         }
       }
 
       couponCustomerCurrentPageIndex = page;
 
-      if (ranOutOfData && targetPageBillDocs.isEmpty) {
+      if (ranOutOfData && targetPageModels.isEmpty) {
         debugPrint("🔍 Requested Coupon Customer page $page is beyond available data.");
         return [];
       }
-      if (ranOutOfData) {
-        couponCustomerTotalPages = page.clamp(1, 1 << 31);
-        couponCustomerDocCount = ((page - 1) * finalHitsPerPage) + targetPageBillDocs.length;
-      } else {
-        couponCustomerTotalPages = (page + 1).clamp(1, 1 << 31);
-        couponCustomerDocCount = (page + 1) * finalHitsPerPage; // approximate, grows as pages load
+
+      if (_couponCustomerCachedFilteredCount == null) {
+        int exactCount;
+        if (hasCouponNameFilter) {
+          exactCount = await _countCouponCustomersWithNameFilter(
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            customerCategoryQuery: customerCategoryQuery,
+            serviceDayQuery: serviceDayQuery,
+            staffType: staffType,
+            customerName: customerName,
+            fromDate: fromDate,
+            toDate: toDate,
+            couponNameQuery: couponNameQuery,
+          );
+        } else {
+          final countSnapshot = await _buildCouponCustomerCountQuery(
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            customerCategoryQuery: customerCategoryQuery,
+            serviceDayQuery: serviceDayQuery,
+            staffType: staffType,
+            customerName: customerName,
+            fromDate: fromDate,
+            toDate: toDate,
+          ).count().get();
+          exactCount = countSnapshot.count ?? 0;
+        }
+        _couponCustomerCachedFilteredCount = exactCount;
       }
 
-      List<CouponCustomersModel> rawList = [];
-      for (var billData in targetPageBillDocs) {
-        rawList.addAll(_expandBillDocToCouponModels(billData, couponNameQuery));
-      }
+      couponCustomerDocCount = _couponCustomerCachedFilteredCount!;
+      couponCustomerTotalPages =
+          (couponCustomerDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
 
-      return _finalizeCouponCustomerList(rawList, page);
+      return _finalizeCouponCustomerList(targetPageModels, page);
     } catch (e, st) {
       debugPrint("❌ Firestore cursor pagination error (CouponCustomers): $e\n$st");
       return [];
@@ -5301,15 +5436,16 @@ print(page);
     Query<Map<String, dynamic>> ref = db.collection("BILLS");
 
     ref = ref.where('STATUS', isEqualTo: 'COMPLETED');
-    ref = ref.where('COUPON_COUNT', isGreaterThan: 0);
+    // NOTE: no COUPON_COUNT filter here — filtered locally instead,
+    // so orderBy('ADDED_BY_DATE_MILLIS') stays valid.
 
-    if (routeQuery != null && routeQuery != "Route"&&routeQuery.trim().isNotEmpty) {
+    if (routeQuery != null && routeQuery != "Route" && routeQuery.trim().isNotEmpty) {
       ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
     }
-    if (regionQuery != null && regionQuery != "Region"&&regionQuery.trim().isNotEmpty) {
+    if (regionQuery != null && regionQuery != "Region" && regionQuery.trim().isNotEmpty) {
       ref = ref.where('REGION', isEqualTo: regionQuery);
     }
-    if (customerCategory != null && customerCategory != "Customer Type"&&customerCategory.trim().isNotEmpty) {
+    if (customerCategory != null && customerCategory != "Customer Type" && customerCategory.trim().isNotEmpty) {
       ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerCategory);
     }
     if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
@@ -5319,38 +5455,60 @@ print(page);
       ref = ref.where('CUSTOMER_NAME', isEqualTo: customerName);
     }
     if (fromDate != null && toDate != null) {
-      final startOfDay = DateTime(
-        fromDate.year,
-        fromDate.month,
-        fromDate.day,
-      );
-
-      final endOfDay = DateTime(
-        toDate.year,
-        toDate.month,
-        toDate.day,
-        23,
-        59,
-        59,
-        999,
-        999, // microseconds
-      );
-
-      print(startOfDay.millisecondsSinceEpoch);
-      print(endOfDay.millisecondsSinceEpoch);
+      final startOfDay = DateTime(fromDate.year, fromDate.month, fromDate.day);
+      final endOfDay = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999, 999);
 
       ref = ref
-          .where(
-        'ADDED_BY_DATE_MILLIS',
-        isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch,
-      )
-          .where(
-        'ADDED_BY_DATE_MILLIS',
-        isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch,
-      );
+          .where('ADDED_BY_DATE_MILLIS', isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch)
+          .where('ADDED_BY_DATE_MILLIS', isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch);
     }
 
     return ref.orderBy('ADDED_BY_DATE_MILLIS', descending: true);
+  }
+
+  /// Separate, standalone query for the accurate total count.
+  /// No orderBy here, so the COUPON_COUNT inequality is legal on its own.
+  Query<Map<String, dynamic>> _buildCouponRedemptionReportCountQuery({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategory,
+    String? staffType,
+    String? customerName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    Query<Map<String, dynamic>> ref = db.collection("BILLS");
+
+    ref = ref.where('STATUS', isEqualTo: 'COMPLETED');
+    ref = ref.where('COUPON_COUNT', isGreaterThan: 0);
+
+    if (routeQuery != null && routeQuery != "Route" && routeQuery.trim().isNotEmpty) {
+      ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
+    }
+    if (regionQuery != null && regionQuery != "Region" && regionQuery.trim().isNotEmpty) {
+      ref = ref.where('REGION', isEqualTo: regionQuery);
+    }
+    if (customerCategory != null && customerCategory != "Customer Type" && customerCategory.trim().isNotEmpty) {
+      ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerCategory);
+    }
+    if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
+      ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
+    }
+    if (customerName != null && customerName.isNotEmpty) {
+      ref = ref.where('CUSTOMER_NAME', isEqualTo: customerName);
+    }
+    if (fromDate != null && toDate != null) {
+      final startOfDay = DateTime(fromDate.year, fromDate.month, fromDate.day);
+      final endOfDay = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999, 999);
+
+      ref = ref
+          .where('ADDED_BY_DATE_MILLIS', isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch)
+          .where('ADDED_BY_DATE_MILLIS', isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch);
+    }
+
+    // No orderBy — count() doesn't need one, and this keeps the
+    // COUPON_COUNT inequality legal as the query's only inequality field.
+    return ref;
   }
 
   Future<List<CouponRedemptionReportModel>> _searchCouponRedemptionReportFirestoreCursorPaginated({
@@ -5361,7 +5519,7 @@ print(page);
     DateTime? toDate,
     String? staffType,
     String? customerName,
-    required int page,
+    required int page, // 0-based: first page MUST be called with page = 0
   }) async {
     try {
       debugPrint("🔍 Firestore BILLS (coupon redemption report) with cursor pagination...");
@@ -5383,9 +5541,10 @@ print(page);
         _lastCouponRedemptionReportFilterSignature = signature;
       }
 
+      // Find nearest cached cursor at or before the requested page
       int startPage = 0;
       DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
-      for (int p = page-1; p >= 0; p--) {
+      for (int p = page - 1; p >= 0; p--) {
         if (_couponRedemptionReportPageCursors.containsKey(p)) {
           startPage = p + 1;
           startAfterDoc = _couponRedemptionReportPageCursors[p];
@@ -5393,11 +5552,74 @@ print(page);
         }
       }
 
-      List<QueryDocumentSnapshot<Map<String, dynamic>>> targetPageDocs = [];
+      List<CouponRedemptionReportModel> targetPageResults = [];
       bool ranOutOfData = false;
 
       for (int p = startPage; p <= page; p++) {
-        Query<Map<String, dynamic>> pageQuery = _buildCouponRedemptionReportBaseQuery(
+        final List<CouponRedemptionReportModel> pageResults = [];
+        DocumentSnapshot<Map<String, dynamic>>? lastDocForThisPage;
+
+        // Keep pulling raw docs until this page is actually FULL
+        // (or there's genuinely no more data), since local filtering
+        // can drop some docs from each raw batch.
+        while (pageResults.length < finalHitsPerPage) {
+          Query<Map<String, dynamic>> pageQuery = _buildCouponRedemptionReportBaseQuery(
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            customerCategory: customerCategory,
+            staffType: staffType,
+            customerName: customerName,
+            fromDate: fromDate,
+            toDate: toDate,
+          ).limit(finalHitsPerPage - pageResults.length);
+
+          if (startAfterDoc != null) {
+            pageQuery = pageQuery.startAfterDocument(startAfterDoc);
+          }
+
+          final snapshot = await pageQuery.get();
+
+          if (snapshot.docs.isEmpty) {
+            ranOutOfData = true;
+            break;
+          }
+
+          // Advance cursor past every raw doc looked at, filtered or not
+          startAfterDoc = snapshot.docs.last;
+          lastDocForThisPage = snapshot.docs.last;
+
+          for (final doc in snapshot.docs) {
+            final model = CouponRedemptionReportModel.fromMap(doc.data());
+            // Local filter: skip bills with no redeemed coupons
+            if (model.totalCouponCount == 0) continue;
+            pageResults.add(model);
+          }
+        }
+
+        // Cache the cursor based on the last RAW doc actually consumed
+        // for this page, so the next page starts exactly where this left off.
+        if (lastDocForThisPage != null) {
+          _couponRedemptionReportPageCursors[p] = lastDocForThisPage;
+        }
+
+        if (p == page) {
+          targetPageResults = pageResults;
+        }
+
+        if (ranOutOfData) break;
+      }
+
+      couponRedemptionReportCurrentPageIndex = page;
+
+      if (ranOutOfData && targetPageResults.isEmpty && page > 0) {
+        debugPrint("🔍 Requested Coupon Redemption Report page $page is beyond available data.");
+        return [];
+      }
+
+      // Accurate total count via the separate, dedicated count query
+      // (COUPON_COUNT > 0, no orderBy — legal on its own).
+      if(page==0) {
+        final countSnapshot = await _buildCouponRedemptionReportCountQuery(
           regionQuery: regionQuery,
           routeQuery: routeQuery,
           customerCategory: customerCategory,
@@ -5405,58 +5627,14 @@ print(page);
           customerName: customerName,
           fromDate: fromDate,
           toDate: toDate,
-        ).limit(finalHitsPerPage);
-
-        if (startAfterDoc != null) {
-          pageQuery = pageQuery.startAfterDocument(startAfterDoc);
-        }
-
-        final snapshot = await pageQuery.get();
-
-        if (snapshot.docs.isEmpty) {
-          ranOutOfData = true;
-          break;
-        }
-
-        _couponRedemptionReportPageCursors[p] = snapshot.docs.last;
-        startAfterDoc = snapshot.docs.last;
-
-        if (p == page) {
-          targetPageDocs = snapshot.docs;
-        }
+        ).count().get();
+        couponRedemptionReportDocCount = countSnapshot.count ?? 0;
+        couponRedemptionReportTotalPages =
+            (couponRedemptionReportDocCount / finalHitsPerPage).ceil().clamp(
+                1, 1 << 31);
       }
 
-      couponRedemptionReportCurrentPageIndex = page;
-
-      if (ranOutOfData && targetPageDocs.isEmpty) {
-        debugPrint("🔍 Requested Coupon Redemption Report page $page is beyond available data.");
-        return [];
-      }
-
-      final countSnapshot = await _buildCouponRedemptionReportBaseQuery(
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        customerCategory: customerCategory,
-        staffType: staffType,
-        customerName: customerName,
-        fromDate: fromDate,
-        toDate: toDate,
-      ).count().get();
-      couponRedemptionReportDocCount = countSnapshot.count ?? 0;
-      couponRedemptionReportTotalPages =
-          (couponRedemptionReportDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
-
-      List<CouponRedemptionReportModel> results = [];
-      for (var doc in targetPageDocs) {
-        final model = CouponRedemptionReportModel.fromMap(doc.data());
-
-        // Skip if no redeemed coupons
-        if (model.totalCouponCount == 0) continue;
-
-        results.add(model);
-      }
-
-      return results;
+      return targetPageResults;
     } catch (e, st) {
       debugPrint("❌ Firestore cursor pagination error (CouponRedemptionReport): $e\n$st");
       return [];

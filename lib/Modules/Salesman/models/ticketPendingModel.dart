@@ -210,8 +210,12 @@ class TicketModelSm {
       bottleCount: map['BOTTLE_COUNT'] is int
           ? map['BOTTLE_COUNT']
           : int.tryParse(map['BOTTLE_COUNT']?.toString() ?? '0') ?? 0,
-      bottleType: map['BOTTLE_TYPE'] ?? '-',
-      complaintDetails: map['COMPLAINT_DETAILS'] ?? '-',
+      bottleType: map['BOTTLE_TYPE'] is List
+          ? (map['BOTTLE_TYPE'] as List).join(', ')
+          : map['BOTTLE_TYPE']?.toString() ?? '-',
+      complaintDetails: map['COMPLAINT_DETAILS'] is List
+          ? (map['COMPLAINT_DETAILS'] as List).join(', ')
+          : map['COMPLAINT_DETAILS']?.toString() ?? '-',
       complaintId: map['COMPLAINT_ID']?.toString() ?? '-',
       filledFiveGallonBottleId: map['FILLED_FIVE_GALLON_BOTTLE_ID']?.toString() ?? '-',
       latitude: map['LATITUDE'] is num
@@ -220,14 +224,28 @@ class TicketModelSm {
       longitude: map['LONGITUDE'] is num
           ? (map['LONGITUDE'] as num).toDouble()
           : double.tryParse(map['LONGITUDE']?.toString() ?? '0') ?? 0.0,
-      customerStatus: map['CUSTOMER_STATUS'] ?? '-',
+      customerStatus: map['CUSTOMER_STATUS'] is List
+          ? (map['CUSTOMER_STATUS'] as List).join(', ')
+          : map['CUSTOMER_STATUS']?.toString() ?? '-',
       customerWhatsapp: map['CUSTOMER_WHATSAP']?.toString() ?? '-',
-      emailId: map['EMAIL_ID'] ?? '-',
-      buildingLocation: map['BUILDING_LOCATION'] ?? '-',
-      location: map['LOCATION'] ?? '-',
-      mainRoad: map['MAIN_ROAD'] ?? '-',
-      streetName: map['STREET_NAME'] ?? '-',
-      remarks: map['REMARKS'] ?? '-',
+      emailId: map['EMAIL_ID'] is List
+          ? (map['EMAIL_ID'] as List).join(', ')
+          : map['EMAIL_ID']?.toString() ?? '-',
+      buildingLocation: map['BUILDING_LOCATION'] is List
+          ? (map['BUILDING_LOCATION'] as List).join(', ')
+          : map['BUILDING_LOCATION']?.toString() ?? '-',
+      location: map['LOCATION'] is List
+          ? (map['LOCATION'] as List).join(', ')
+          : map['LOCATION']?.toString() ?? '-',
+      mainRoad: map['MAIN_ROAD'] is List
+          ? (map['MAIN_ROAD'] as List).join(', ')
+          : map['MAIN_ROAD']?.toString() ?? '-',
+      streetName: map['STREET_NAME'] is List
+          ? (map['STREET_NAME'] as List).join(', ')
+          : map['STREET_NAME']?.toString() ?? '-',
+      remarks: map['REMARKS'] is List
+          ? (map['REMARKS'] as List).join(', ')
+          : map['REMARKS']?.toString() ?? '-',
       addedDate: map['ADDED_DATE']?.toString() ?? '-',
       agreementId: map['AGREEMENT_ID']?.toString() ?? '-',
       focCancelled: map['FOC_CANCELLED']?.toString() ?? '-',
