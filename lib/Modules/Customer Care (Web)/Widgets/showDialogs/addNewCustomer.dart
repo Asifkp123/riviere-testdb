@@ -1661,15 +1661,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   selection.buildingName);
                                               nValue.setSectionNo(
                                                   selection.section);
-                                              nValue.setBuildingRoute(
-                                                  selection.buildingRoute);
-                                              nValue.setRouteByRouteNumber(
-                                                  selection.buildingRoute,
-                                                  selection.regionId);
-                                              await nValue
-                                                  .getLocationByRoutesCC(
-                                                      context,
-                                                      selection.buildingRoute);
+
                                               String buildingId = selection
                                                       .buildingId.isNotEmpty
                                                   ? selection.buildingId
@@ -1723,15 +1715,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   selection.buildingNumber);
                                               nValue.setSectionNo(
                                                   selection.section);
-                                              nValue.setBuildingRoute(
-                                                  selection.buildingRoute);
-                                              nValue.setRouteByRouteNumber(
-                                                  selection.buildingRoute,
-                                                  selection.regionId);
-                                              await nValue
-                                                  .getLocationByRoutesCC(
-                                                      context,
-                                                      selection.buildingRoute);
+
                                               String buildingId = selection
                                                       .buildingId.isNotEmpty
                                                   ? selection.buildingId

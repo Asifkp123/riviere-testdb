@@ -20163,6 +20163,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '',
 
       // 'ASSIGNED_ROUTE': routeId,
+      'ADDED_BY_DATE': getUAETimestamp(),
+      'ADDED_DATE': getUAETimestamp(),
       'CREATED_AT': getUAETimestamp(),
       'EFFECTIVE_DATE': shiftingDate,
       'CALL_TYPE': "SHIFT_LOCATION",
