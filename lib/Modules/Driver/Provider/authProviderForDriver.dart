@@ -617,6 +617,7 @@ class AuthProviderForDriver with ChangeNotifier {
       // driverProvider.getDamageDataHome();
       driverProvider.loadSalesExecutives(driverRegionId);
       driverProvider.getStaffCouponsHome(driverId);
+      driverProvider.fetchBottleProductIds();
       // driverProvider.fetchDailyClosingStatus(driverRouteId);
       driverProvider. fetchDriverStatus(driverRouteId);
       salesExecutiveProvider.fetchFiveGallonBottlePrice(driverRegion);

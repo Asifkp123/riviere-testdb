@@ -35,7 +35,7 @@ import '../../Driver/Provider/Driver_provider.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../SalesManager/modalClass/discountProductModelClass.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
-import '../../Salesman/models/selectedCoupon_model.dart';
+import 'package:riviere/Modules/Salesman/models/selectedCoupon_model.dart';
 import '../../Salesman/models/ticketPendingModel.dart';
 import '../../Store Operator/modals/class.dart';
 import '../../store manager (Web)/modal/modalClass.dart';
@@ -4372,11 +4372,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     final userData = await getUserData();
     if (fromWhere == "NEW") {
       enquiryId = docId;
-      String newCode = docId.replaceFirst("EN", "");
+      String newCode = docId.replaceFirst("CCE", "").replaceFirst("EN", "").replaceFirst("CT", "");
       customerId = "CT$newCode";
     } else {
       enquiryId = docId;
-      String newCode = docId.replaceFirst("EN", "");
+      String newCode = docId.replaceFirst("CCE", "").replaceFirst("EN", "").replaceFirst("CT", "");
       customerId = "CT$newCode";
     }
 
@@ -4720,11 +4720,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     final userData = await getUserData();
     if (fromWhere == "NEW") {
       enquiryId = docId;
-      String newCode = docId.replaceFirst("EN", "");
+      String newCode = docId.replaceFirst("CCE", "").replaceFirst("EN", "").replaceFirst("CT", "");
       customerId = "CT$newCode";
     } else {
       enquiryId = docId;
-      String newCode = docId.replaceFirst("EN", "");
+      String newCode = docId.replaceFirst("CCE", "").replaceFirst("EN", "").replaceFirst("CT", "");
       customerId = "CT$newCode";
     }
     String enquiryStatus = "";
@@ -6064,7 +6064,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     print("cliked........");
     HashMap<String, Object> enquiryMap = HashMap();
     Map<String, dynamic> productsMap = {};
-    String newCode = key.replaceFirst("EN", "");
+    String newCode = key.replaceFirst("CCE", "").replaceFirst("EN", "").replaceFirst("CT", "");
     customerId = "CT$newCode";
     enquiryMap["SALE_DATE"] = DateTime.now();
     enquiryMap["SALE_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
@@ -10419,6 +10419,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   /// Pet Bottle FOC
   String petBottleFocRequestStatus = "";
   Map<String, dynamic>? petBottleFocProducts;
+  Map<String, dynamic>? petBottleDiscountProducts;
   StreamSubscription? petBottleFocSubscription;
 
   // Lists for Recent Requests
@@ -10540,19 +10541,53 @@ class SalesExecutiveProvider with ChangeNotifier {
   //   });
   //   await completer.future;
   // }
-  Future<void> fetchPetBottleFocStatus(String customerId) async {
+  Future<void> fetchPetBottleFocStatus(String customerId,
+      {String? enquiryId}) async {
     petBottleFocSubscription?.cancel();
     final completer = Completer<void>();
-    petBottleFocSubscription = db
-        .collection("PETBOTTLE_FOC_REQUESTS")
-        .where("CUSTOMER_ID", isEqualTo: customerId)
-        .orderBy("ADDED_DATE", descending: true)
-        .snapshots()
-        .listen((querySnapshot) {
-      if (querySnapshot.docs.isNotEmpty) {
-        final Map<String, dynamic> map = querySnapshot.docs.first.data();
-        petBottleFocRequestStatus = map["STATUS"] ?? "";
 
+    Query query = db.collection("PETBOTTLE_FOC_REQUESTS");
+    if (customerId.isNotEmpty) {
+      query = query.where("CUSTOMER_ID", isEqualTo: customerId);
+    } else if (enquiryId != null && enquiryId.isNotEmpty) {
+      query = query.where("ENQUIRY_ID", isEqualTo: enquiryId);
+    } else {
+      petBottleFocRequestStatus = "";
+      petBottleFocProducts = null;
+      notifyListeners();
+      return;
+    }
+
+    petBottleFocSubscription = query.snapshots().listen((querySnapshot) async {
+      List<DocumentSnapshot> docs = querySnapshot.docs.toList();
+
+      if (docs.isEmpty &&
+          enquiryId != null &&
+          enquiryId.isNotEmpty &&
+          customerId.isNotEmpty) {
+        try {
+          final fallbackSnap = await db
+              .collection("PETBOTTLE_FOC_REQUESTS")
+              .where("ENQUIRY_ID", isEqualTo: enquiryId)
+              .get();
+          docs = fallbackSnap.docs.toList();
+        } catch (e) {
+          print("Error in fallback pet bottle FOC query: $e");
+        }
+      }
+
+      if (docs.isNotEmpty) {
+        docs.sort((a, b) {
+          final aData = a.data() as Map<String, dynamic>;
+          final bData = b.data() as Map<String, dynamic>;
+          final aMilli = aData["ADDED_DATE_MILLI"] as num? ?? 0;
+          final bMilli = bData["ADDED_DATE_MILLI"] as num? ?? 0;
+          return bMilli.compareTo(aMilli);
+        });
+
+        final Map<String, dynamic> map =
+            docs.first.data() as Map<String, dynamic>;
+        petBottleFocRequestStatus = map["STATUS"] ?? "";
         petBottleFocProducts =
             map["PET_BOTTLE_PRODUCTS"] as Map<String, dynamic>?;
       } else {
@@ -10562,6 +10597,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
       if (!completer.isCompleted) completer.complete();
     }, onError: (e) {
+      print("Error listening to Pet Bottle FOC request status: $e");
       petBottleFocRequestStatus = "";
       petBottleFocProducts = null;
       notifyListeners();
@@ -10580,16 +10616,16 @@ class SalesExecutiveProvider with ChangeNotifier {
           .get();
 
       if (snapshot.docs.isEmpty) {
-        petBottleFocProducts = null;
+        petBottleDiscountProducts = null;
         notifyListeners();
         return;
       }
 
       final map = snapshot.docs.first.data();
-      petBottleFocProducts = map["PRODUCTS"] as Map<String, dynamic>?;
+      petBottleDiscountProducts = map["PRODUCTS"] as Map<String, dynamic>?;
       notifyListeners();
     } catch (e) {
-      petBottleFocProducts = null;
+      petBottleDiscountProducts = null;
       notifyListeners();
       debugPrint("fetchPetBottleDiscountProducts error: $e");
     }
@@ -13130,7 +13166,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   // }
   Future<void> stockTransferApprove(
       String actualDocId, String executiveId, String receiverRouteId,
-      {String? senderExecutiveId}) async {
+      {String? senderExecutiveId})
+  async {
     print(
         "Starting stockTransferApprove for docId: $actualDocId, executiveId: $executiveId, receiverRouteId: $receiverRouteId");
     // isApprovingDriverToExecutive = true;
@@ -13270,6 +13307,34 @@ class SalesExecutiveProvider with ChangeNotifier {
       rethrow;
     }
   }
+
+  Future<void> revertTransferToPending(String actualDocId) async {
+    try {
+      final revertData = {
+        "TRANSFER_STATUS": "Pending",
+      };
+
+      await db.collection("STOCK_TRANSFER").doc(actualDocId).update(revertData);
+      print("DEBUG: Reverted STOCK_TRANSFER doc to Pending: $actualDocId");
+
+      final docSnapshot = await db.collection("STOCK_TRANSFER").doc(actualDocId).get();
+      final transferDocId = docSnapshot.data()?['TRANSFER_ID'] ?? '';
+
+      if (transferDocId.isNotEmpty) {
+        final allStocksWithThisTransfer = await FirebaseFirestore.instance
+            .collectionGroup('STOCK_TRANSFER')
+            .where('TRANSFER_ID', isEqualTo: transferDocId)
+            .get();
+
+        for (var doc in allStocksWithThisTransfer.docs) {
+          await doc.reference.set(revertData, SetOptions(merge: true));
+        }
+      }
+    } catch (e) {
+      print("Error in revertTransferToPending: $e");
+    }
+  }
+
 
   bool isRejected = false;
   Future rejectTransfer(StockTransferModel item, BuildContext context) async {
@@ -17306,7 +17371,16 @@ class SalesExecutiveProvider with ChangeNotifier {
   /// Executive to executive , executive to driver , executive to operator .....
   bool isApprovingDriverToExecutive = false;
   bool isCancellingDriverToExecutive = false;
-
+  Future<bool> checkBackendConnection() async {
+    try {
+      final url = Uri.parse("$backendUrl/api/health");
+      final response = await http.get(url).timeout(const Duration(seconds: 5));
+      return response.statusCode == 200;
+    } catch (e) {
+      log("Backend unreachable: $e");
+      return false;
+    }
+  }
   Future<void> incrementInStockExecutive({
     String? transferToExecutiveId,
     String? executiveId,
@@ -17316,7 +17390,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     String? routeNumber,
     String? from,
     String? transferDocId,
-  }) async {
+  })
+  async {
     final prefs = await SharedPreferences.getInstance();
     final String? userId = prefs.getString('userId');
 
@@ -21126,11 +21201,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         "ADDED_DATE": now,
         "FILLED_FIVE_GALLON_BOTTLE": filledFiveGallonCount,
         "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
-        "FILLED_FIVE_GALLON_BOTTLE_ID":
-            fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
-        "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
-            ? emptyFiveGallonList.first.productId
-            : '',
+        "FILLED_FIVE_GALLON_BOTTLE_ID": filledFiveGallonId,
+        "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonId,
         "DAMAGE_ITEMS": damageItems,
         "APPROVED": 'NO',
       };
@@ -22012,11 +22084,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           "UNLOADED": "NO",
           "FILLED_FIVE_GALLON_BOTTLE": totalFilledCount,
           "EMPTY_FIVE_GALLON_BOTTLE": 0,
-          "FILLED_FIVE_GALLON_BOTTLE_ID":
-              fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
-          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
-              ? emptyFiveGallonList.first.productId
-              : '',
+          "FILLED_FIVE_GALLON_BOTTLE_ID": filledFiveGallonId,
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonId,
           "DAMAGE_ITEMS": filledItems,
         };
 
@@ -22069,11 +22138,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           "ADDED_DATE": addedDate,
           "FILLED_FIVE_GALLON_BOTTLE": 0,
           "EMPTY_FIVE_GALLON_BOTTLE": totalEmptyCount,
-          "FILLED_FIVE_GALLON_BOTTLE_ID":
-              fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
-          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
-              ? emptyFiveGallonList.first.productId
-              : '',
+          "FILLED_FIVE_GALLON_BOTTLE_ID": filledFiveGallonId,
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonId,
           "DAMAGE_ITEMS": emptyItems,
         };
 
@@ -25339,7 +25405,44 @@ class SalesExecutiveProvider with ChangeNotifier {
     print("🗑️ cleared all coupon QR data");
     notifyListeners();
   }
+  String filledFiveGallonId = '';
+  String emptyFiveGallonId = '';
 
+  Future<void> fetchBottleProductIds() async {
+    try {
+      // Filled Five Gallon Bottle — exact name match
+      final filledSnap = await FirebaseFirestore.instance
+          .collection('PRODUCTS')
+          .where('PRODUCT_NAME', isEqualTo: 'Filled Five Gallon Bottle')
+          .limit(1)
+          .get();
+
+      if (filledSnap.docs.isNotEmpty) {
+        filledFiveGallonId = filledSnap.docs.first.data()['PRODUCT_ID'] ?? '';
+      } else {
+        filledFiveGallonId = '';
+        print("⚠️ WARNING: 'Filled Five Gallon Bottle' product not found in PRODUCTS collection");
+      }
+
+      // Empty Five Gallon Bottle — exact name match
+      final emptySnap = await FirebaseFirestore.instance
+          .collection('PRODUCTS')
+          .where('PRODUCT_NAME', isEqualTo: 'Empty Five Gallon Bottle')
+          .limit(1)
+          .get();
+
+      if (emptySnap.docs.isNotEmpty) {
+        emptyFiveGallonId = emptySnap.docs.first.data()['PRODUCT_ID'] ?? '';
+      } else {
+        emptyFiveGallonId = '';
+        print("⚠️ WARNING: 'Empty Five Gallon Bottle' product not found in PRODUCTS collection");
+      }
+
+      print("✅ Bottle IDs fetched — Filled: $filledFiveGallonId, Empty: $emptyFiveGallonId");
+    } catch (e) {
+      print("Error fetching bottle product IDs: $e");
+    }
+  }
   List<String> routeListForRegion = [];
   void fetchRoutesByRegion(String regionName) async {
     try {

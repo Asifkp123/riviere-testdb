@@ -2035,7 +2035,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                           customerId = "CT${DateTime.now().millisecondsSinceEpoch}";
                                         } else {
                                           key = enquiryId;
-                                          String newCode = enquiryId.replaceFirst("EN", "");
+                                          String newCode = enquiryId.replaceFirst("CCE", "").replaceFirst("EN", "").replaceFirst("CT", "");
                                           customerId = "CT$newCode";
                                         }
                                         value3.isEnquiryLoaderOn();
@@ -2152,8 +2152,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                             "CT${DateTime.now().millisecondsSinceEpoch}";
                                       } else {
                                         key = enquiryId;
-                                        String newCode =
-                                            enquiryId.replaceFirst("EN", "");
+                                        String newCode = enquiryId.replaceFirst("CCE", "").replaceFirst("EN", "").replaceFirst("CT", "");
                                         customerId = "CT$newCode";
                                       }
                                       if (loginUserType.trim().toUpperCase() == "SALESMAN") {
@@ -2731,7 +2730,7 @@ Future<void> processSave(
     customerId = "CT${DateTime.now().millisecondsSinceEpoch}";
   } else {
     key = enquiryId;
-    String newCode = enquiryId.replaceFirst("EN", "");
+    String newCode = enquiryId.replaceFirst("CCE", "").replaceFirst("EN", "").replaceFirst("CT", "");
     customerId = "CT$newCode";
   }
 

@@ -1017,11 +1017,6 @@ class _ShiftCustomer_showDialogueState extends State<ShiftCustomer_showDialogue>
                                             provider
                                                 .buildingNumberShiftCustomerController
                                                 .text = selected.buildingNumber;
-
-                                            provider.routeController.text =
-                                                selected.routeNumber;
-                                            provider.routeNo =
-                                                selected.routeNumber;
                                           },
                                           fieldViewBuilder: (context,
                                               textController, focusNode, onFieldSubmitted) {
@@ -1213,12 +1208,6 @@ class _ShiftCustomer_showDialogueState extends State<ShiftCustomer_showDialogue>
                                                   provider
                                                       .buildingNameShiftCustomerController
                                                       .text = selected.buildingName;
-
-                                                  provider.routeController
-                                                          .text =
-                                                      selected.routeNumber;
-                                                  provider.routeNo =
-                                                      selected.routeNumber;
                                                 },
                                                 fieldViewBuilder: (context,
                                                     textController,
@@ -2737,8 +2726,6 @@ class _ShiftCustomer_showDialogueState extends State<ShiftCustomer_showDialogue>
                                   provider.buildingNumberShiftCustomerController.text = buildingNumber;
                                   provider.buildingNameAutoController.text = buildingName;
                                   provider.buildingNumberAutoController.text = buildingNumber;
-                                  provider.routeController.text = route;
-                                  provider.routeNo = route;
 
                                   provider.notify();
                                   Navigator.pop(context);
