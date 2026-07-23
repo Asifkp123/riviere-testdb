@@ -30,7 +30,7 @@ import '../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/sales
 import '../../../controllers/authProviderForSalesMan.dart';
 import '../../../controllers/salesManProvider.dart';
 import '../../../models/CouponListModel.dart';
-import '../../../models/selectedCoupon_model.dart';
+import 'package:riviere/Modules/Salesman/models/selectedCoupon_model.dart';
 
 class CustomerSalesDetailsScreen extends StatefulWidget {
   String userId,
@@ -1061,7 +1061,9 @@ class _CustomerSalesDetailsScreenState
                               var item = provider.petBottleList
                                   .where((product) =>
                                       product.isSelected ||
-                                      (provider.petBottleFocProducts?.values
+                                      (provider.petBottleFocRequestStatus ==
+                                              "APPROVED" &&
+                                          provider.petBottleFocProducts?.values
                                               .any((focItem) =>
                                                   focItem['PRODUCT_ID']
                                                           .toString() ==
@@ -3241,7 +3243,9 @@ class _CustomerSalesDetailsScreenState
                           builder: (context3, provider, child) {
                         final selectedPetBottles = provider.petBottleList
                             .where((product) => (product.salesCount > 0 ||
-                                product.focCount > 0))
+                                (product.focCount > 0 &&
+                                    provider.petBottleFocRequestStatus ==
+                                        "APPROVED")))
                             .toList();
                         return ListView.builder(
                           shrinkWrap: true,
@@ -3273,7 +3277,9 @@ class _CustomerSalesDetailsScreenState
                                       ],
                                     ),
                                   ),
-                                if (item.focCount > 0)
+                                if (item.focCount > 0 &&
+                                    provider.petBottleFocRequestStatus ==
+                                        "APPROVED")
                                   Padding(
                                     padding: const EdgeInsets.only(top: 5),
                                     child: Row(
@@ -3587,7 +3593,9 @@ class _CustomerSalesDetailsScreenState
                               provider.facilityQuantity != 0) ||
                           provider.approvedFocBottles > 0 ||
                           provider.approvedMarketingFocBottles > 0 ||
-                          provider.petBottleList.any((p) => p.focCount > 0)
+                          provider.petBottleList.any((p) =>
+                              p.focCount > 0 &&
+                              provider.petBottleFocRequestStatus == "APPROVED")
                       ? Padding(
                           padding: const EdgeInsets.only(
                               top: 16, left: 16, right: 16),
