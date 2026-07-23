@@ -667,6 +667,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Widgets/calendarWidgets/app_date_button.dart';
 
 class PriceRequestReportBM extends StatelessWidget {
   const PriceRequestReportBM({super.key});
@@ -676,12 +677,12 @@ class PriceRequestReportBM extends StatelessWidget {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
 
-    // Auto-fetch once on open
+    // Auto-fetch routes on open, but do not auto-fetch report until Search is clicked
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
           Provider.of<BranchManagerProvider>(context, listen: false);
       if (provider.priceReqRouteList.isEmpty) provider.fetchBMRoutes();
-      if (!provider.isLoadingPriceRequests) provider.fetchPriceRequestReport();
+      provider.clearPriceRequestFilters();
     });
 
     return Scaffold(
@@ -722,6 +723,22 @@ class PriceRequestReportBM extends StatelessWidget {
                       padding: EdgeInsets.all(48),
                       child:
                           CircularProgressIndicator(color: Color(0xFF3F9DFF)),
+                    ),
+                  );
+                }
+
+                if (!provider.isPriceRequestFetched) {
+                  return const Padding(
+                    padding: EdgeInsets.all(32.0),
+                    child: Center(
+                      child: Text(
+                        'Apply filters and click Search to load report data.',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          color: grey5454,
+                        ),
+                      ),
                     ),
                   );
                 }
@@ -856,31 +873,28 @@ class PriceRequestReportBM extends StatelessWidget {
             selected: provider.priceRequestType,
             onChanged: (val) {
               provider.setPriceRequestType(val);
-              provider.fetchPriceRequestReport();
             },
           ),
           const SizedBox(width: 12),
 
-          // From date
+          // Date Range
           Expanded(
-            child: _buildDateButton(
-              context: context,
-              label: provider.priceReqFromDate != null
-                  ? DateFormat('dd-MM-yyyy').format(provider.priceReqFromDate!)
-                  : 'From Date',
-              onTap: () => provider.selectPriceReqFromDate(context),
-            ),
-          ),
-          const SizedBox(width: 10),
-
-          // To date
-          Expanded(
-            child: _buildDateButton(
-              context: context,
-              label: provider.priceReqToDate != null
-                  ? DateFormat('dd-MM-yyyy').format(provider.priceReqToDate!)
-                  : 'To Date',
-              onTap: () => provider.selectPriceReqToDate(context),
+            child: AppDateButton(
+              fromDate: provider.priceReqFromDate,
+              toDate: provider.priceReqToDate,
+              onDateRangeSelected: (start, end) {
+                if (start == null && end == null) {
+                  provider.setPriceReqFromDate(null);
+                  provider.setPriceReqToDate(null);
+                } else {
+                  provider.setPriceReqFromDate(start);
+                  provider.setPriceReqToDate(end ?? start);
+                }
+              },
+              onClear: () {
+                provider.setPriceReqFromDate(null);
+                provider.setPriceReqToDate(null);
+              },
             ),
           ),
           const SizedBox(width: 12),
@@ -894,7 +908,6 @@ class PriceRequestReportBM extends StatelessWidget {
                 hint: 'Select Route',
                 onChanged: (val) {
                   p.setPriceReqRoute(val);
-                  p.fetchPriceRequestReport();
                 },
               ),
             ),
@@ -927,7 +940,6 @@ class PriceRequestReportBM extends StatelessWidget {
           InkWell(
             onTap: () {
               provider.clearPriceRequestFilters();
-              provider.fetchPriceRequestReport();
             },
             child: Container(
               height: 46,
@@ -993,32 +1005,34 @@ class PriceRequestReportBM extends StatelessWidget {
   }) {
     final safeValue = options.contains(value) ? value : options.first;
     return Container(
+      height: 46,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: whiteFFFF,
         borderRadius: BorderRadius.circular(26),
         border: Border.all(color: grey9B9B),
         boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.4),
-            spreadRadius: 1,
-            blurRadius: 2,
-            offset: const Offset(0, 1),
-          ),
-        ],
+      BoxShadow(
+        color: Colors.grey.withOpacity(0.4),
+        spreadRadius: 1,
+        blurRadius: 2,
       ),
-      child: DropdownButton<String>(
-        value: safeValue,
-        isExpanded: true,
-        underline: const SizedBox(),
-        style: const TextStyle(color: Colors.black, fontSize: 13),
-        icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
-        items: options
-            .map((o) => DropdownMenuItem(value: o, child: Text(o)))
-            .toList(),
-        onChanged: (v) {
-          if (v != null) onChanged(v);
-        },
+    ],
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: safeValue,
+          isExpanded: true,
+          isDense: true,
+          style: const TextStyle(color: Colors.black, fontSize: 13),
+          icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
+          items: options
+              .map((o) => DropdownMenuItem(value: o, child: Text(o)))
+              .toList(),
+          onChanged: (v) {
+            if (v != null) onChanged(v);
+          },
+        ),
       ),
     );
   }
@@ -1038,7 +1052,6 @@ class PriceRequestReportBM extends StatelessWidget {
             child: InkWell(
               onTap: () {
                 provider.setPriceRequestStatus(tab);
-                provider.fetchPriceRequestReport();
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
