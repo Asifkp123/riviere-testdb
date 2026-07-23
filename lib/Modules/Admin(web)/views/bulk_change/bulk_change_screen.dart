@@ -275,7 +275,7 @@ class BulkChangeScreen extends StatelessWidget {
                       }).toList();
                       print("Bulk List Count: ${provider.bulkChangeList.length}");
                       print("Filtered List Count: ${filteredList.length}");
-                     await provider.downloadBulkChangeReportAsExcel(filteredList);}
+                     await provider.downloadBulkChangeReportAsExcelApi(region: provider.selectedRegion);}
                 ),
               ),
             ],

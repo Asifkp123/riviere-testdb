@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:algolia_client_search/algolia_client_search.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:excel/excel.dart';
@@ -1688,7 +1690,94 @@ print('${endOfDay.millisecondsSinceEpoch}');
         ) ||
         (fromDate != null && toDate != null);
   }
+  Future<void> fetchInitialCouponCustomersApi({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategoryQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? customerName,
+  }) async {
+    isLoadingCouponCustomer = true;
+    notifyListeners();
 
+    try {
+      final couponNameQuery = selectedCouponNameCustomerReport;
+
+      final hasFilters = hasCouponCustomerActiveFilters(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerCategoryQuery: customerCategoryQuery,
+        serviceDayQuery: serviceDayQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+        customerName: customerName,
+      );
+
+      if (!hasFilters) {
+        isUsingCouponCustomerAlgolia = false;
+        filterCouponCustomerList.clear();
+        couponCustomerCurrentPageIndex = 0;
+        couponCustomerTotalPages = 0;
+        couponCustomerDocCount = 0;
+        return;
+      }
+
+      final uri = Uri.parse('$backendUrl/api/coupon-customers/initial');
+
+      final body = {
+        'queryText': queryText,
+        'regionQuery': regionQuery,
+        'routeQuery': routeQuery,
+        'customerCategoryQuery': customerCategoryQuery,
+        'serviceDayQuery': serviceDayQuery,
+        'fromDate': fromDate?.toIso8601String(),
+        'toDate': toDate?.toIso8601String(),
+        'staffType': staffType,
+        'customerName': customerName,
+        'couponNameQuery': couponNameQuery,
+        'pageSize': couponCustomerPageSize,
+      };
+
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      );
+
+      if (response.statusCode != 200) {
+        debugPrint('fetchInitialCouponCustomers failed: ${response.statusCode} ${response.body}');
+        return;
+      }
+
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+
+      if (decoded['success'] != true) {
+        debugPrint('fetchInitialCouponCustomers error: ${decoded['error']}');
+        return;
+      }
+
+      isUsingCouponCustomerAlgolia = decoded['isUsingAlgolia'] ?? false;
+      couponCustomerCurrentPageIndex = decoded['currentPage'] ?? 0;
+      couponCustomerTotalPages = decoded['totalPages'] ?? 0;
+      couponCustomerDocCount = decoded['docCount'] ?? 0;
+
+      final List<dynamic> rawList = decoded['list'] ?? [];
+      filterCouponCustomerList = rawList
+          .expand((e) => CouponCustomersModel.fromMap(Map<String, dynamic>.from(e)))
+          .toList();
+    } catch (e, st) {
+      debugPrint('fetchInitialCouponCustomers exception: $e\n$st');
+    } finally {
+      isLoadingCouponCustomer = false;
+      notifyListeners();
+    }
+  }
   Future<void> fetchInitialCouponCustomers({
     String? queryText,
     String? regionQuery,
@@ -1746,7 +1835,77 @@ print('${endOfDay.millisecondsSinceEpoch}');
       notifyListeners();
     }
   }
+  Future<void> fetchCouponCustomerAtPageApi(
+      int pageIndex, {
+        String? queryText,
+        String? regionQuery,
+        String? routeQuery,
+        String? customerCategoryQuery,
+        String? serviceDayQuery,
+        DateTime? fromDate,
+        DateTime? toDate,
+        String? staffType,
+        String? customerName,
+      }) async {
+    if (!isUsingCouponCustomerAlgolia) return;
+    if (pageIndex < 0 || pageIndex >= couponCustomerTotalPages) return;
 
+    isLoadingCouponCustomer = true;
+    notifyListeners();
+
+    try {
+      final couponNameQuery = selectedCouponNameCustomerReport;
+
+      final uri = Uri.parse('$backendUrl/api/coupon-customers/page');
+
+      final body = {
+        'pageIndex': pageIndex,
+        'queryText': queryText,
+        'regionQuery': regionQuery,
+        'routeQuery': routeQuery,
+        'customerCategoryQuery': customerCategoryQuery,
+        'serviceDayQuery': serviceDayQuery,
+        'fromDate': fromDate?.toIso8601String(),
+        'toDate': toDate?.toIso8601String(),
+        'staffType': staffType,
+        'customerName': customerName,
+        'couponNameQuery': couponNameQuery,
+        'pageSize': couponCustomerPageSize,
+      };
+
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      );
+
+      if (response.statusCode != 200) {
+        debugPrint('fetchCouponCustomerAtPage failed: ${response.statusCode} ${response.body}');
+        return;
+      }
+
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+
+      if (decoded['success'] != true) {
+        debugPrint('fetchCouponCustomerAtPage error: ${decoded['error']}');
+        return;
+      }
+
+      couponCustomerCurrentPageIndex = decoded['currentPage'] ?? pageIndex;
+      couponCustomerTotalPages = decoded['totalPages'] ?? couponCustomerTotalPages;
+      couponCustomerDocCount = decoded['docCount'] ?? couponCustomerDocCount;
+
+      final List<dynamic> rawList = decoded['list'] ?? [];
+      filterCouponCustomerList = rawList
+          .expand((e) => CouponCustomersModel.fromMap(Map<String, dynamic>.from(e)))
+          .toList();
+    } catch (e, st) {
+      debugPrint('fetchCouponCustomerAtPage exception: $e\n$st');
+    } finally {
+      isLoadingCouponCustomer = false;
+      notifyListeners();
+    }
+  }
   Future<void> fetchCouponCustomerAtPage(
     int pageIndex, {
     String? queryText,
