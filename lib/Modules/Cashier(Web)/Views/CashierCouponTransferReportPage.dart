@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Cashier(Web)/models/staff.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import 'package:universal_html/js.dart' as js;
 import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../Controllers/casher_controller.dart';
@@ -122,6 +124,64 @@ class _CashierCouponTransferReportPageState
                                       scale: 4,
                                     )
                             ))),
+
+                            const SizedBox(width: 15),
+
+                            InkWell(
+                              onTap: () {
+                                try {
+                                  if (provider.filteredReportData.isEmpty) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('No report data available to copy.'),
+                                        backgroundColor: Colors.orange,
+                                      ),
+                                    );
+                                    return;
+                                  }
+
+                                  _copyReportTableToClipboard(provider);
+
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Table copied successfully'),
+                                      backgroundColor: Colors.green,
+                                    ),
+                                  );
+                                } catch (e) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Failed to copy table: $e'),
+                                      backgroundColor: Colors.red,
+                                    ),
+                                  );
+                                }
+                              },
+                              child: Container(
+                                margin: const EdgeInsets.only(bottom: 4),
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.2),
+                                      offset: const Offset(0, 4),
+                                      blurRadius: 8,
+                                      spreadRadius: 0,
+                                    ),
+                                  ],
+                                ),
+                                child: const Center(
+                                  child: Icon(
+                                    Icons.copy,
+                                    color: Colors.green,
+                                    size: 20,
+                                  ),
+                                ),
+                              ),
+                            ),
 
                           ],
                         ),
@@ -969,8 +1029,221 @@ class _CashierCouponTransferReportPageState
               ],
             ),
           ),
-        ),
-      ],
+        ),]
     );
+  }
+
+  void _copyReportTableToClipboard(CashierProvider provider) {
+    // Get unique coupon names for table columns
+    List<String> couponColumns = [];
+    if (provider.selectedReportCoupon == 'All') {
+      couponColumns = provider.reportCouponList
+          .map((c) => c['name'].toString())
+          .toList();
+    } else {
+      var selectedCoupon = provider.reportCouponList.firstWhere(
+            (c) => c['couponId'] == provider.selectedReportCoupon,
+        orElse: () => {'name': 'Unknown'},
+      );
+      couponColumns = [selectedCoupon['name'].toString()];
+    }
+    couponColumns.sort();
+
+    final isAllTab = provider.selectedReportTab == 'All';
+
+    // 1. Generate HTML representation with styling (light blue header, borders, fonts)
+    final sb = StringBuffer();
+    sb.write('''
+<table style="border-collapse: collapse; border: 1px solid #e0e0e0; font-family: sans-serif; font-size: 13px; color: #333333; width: 100%;">
+  <thead>
+    <tr style="background-color: #bbdefb; color: #1e3a8a; border-bottom: 2px solid #90caf9;">
+      <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: left; font-weight: bold;">Sl</th>
+''');
+    if (isAllTab) {
+      sb.write('      <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: left; font-weight: bold;">Transfer Type</th>\n');
+    }
+    sb.write('      <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: left; font-weight: bold;">Staff Name</th>\n');
+    for (var col in couponColumns) {
+      sb.write('      <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: center; font-weight: bold; color: purple;">$col</th>\n');
+    }
+    sb.write('''
+    </tr>
+  </thead>
+  <tbody>
+''');
+
+    for (int i = 0; i < provider.filteredReportData.length; i++) {
+      final reportItem = provider.filteredReportData[i];
+      final bg = (i % 2 == 1) ? 'background-color: #f9fafb;' : 'background-color: #ffffff;';
+
+      sb.write('    <tr style="$bg border-bottom: 1px solid #e0e0e0;">\n');
+      sb.write('      <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: left;">${i + 1}</td>\n');
+      if (isAllTab) {
+        sb.write('      <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: left;">${reportItem['transferType'] ?? 'N/A'}</td>\n');
+      }
+      sb.write('      <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: left; font-weight: 500;">${reportItem['particular'] ?? 'N/A'}</td>\n');
+
+      for (var col in couponColumns) {
+        var coupon = provider.reportCouponList.firstWhere(
+              (c) => c['name'] == col,
+          orElse: () => {'couponId': ''},
+        );
+        var couponId = coupon['couponId'];
+        String count = '0';
+        if (reportItem['coupons'] != null &&
+            reportItem['coupons'][couponId] != null) {
+          count = reportItem['coupons'][couponId].toString();
+        }
+        final countBg = count != '0' ? 'background-color: #f3e5f5; font-weight: bold; color: #7b1fa2;' : 'color: #9e9e9e;';
+        sb.write('      <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: center; $countBg">$count</td>\n');
+      }
+      sb.write('    </tr>\n');
+    }
+
+    // Totals row in HTML
+    sb.write('    <tr style="background-color: #ffffff; font-weight: bold; border-top: 2px solid #90caf9;">\n');
+    sb.write('      <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: left;"></td>\n');
+    if (isAllTab) {
+      sb.write('      <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: left;"></td>\n');
+    }
+    sb.write('      <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: left; color: #1e3a8a;">TOTAL</td>\n');
+
+    for (var col in couponColumns) {
+      var coupon = provider.reportCouponList.firstWhere(
+            (c) => c['name'] == col,
+        orElse: () => {'couponId': ''},
+      );
+      var couponId = coupon['couponId'];
+      int colTotal = 0;
+      for (var reportItem in provider.filteredReportData) {
+        if (reportItem['coupons'] != null &&
+            reportItem['coupons'][couponId] != null) {
+          colTotal += int.tryParse(reportItem['coupons'][couponId].toString()) ?? 0;
+        }
+      }
+      sb.write('      <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: center; color: #7b1fa2;">$colTotal</td>\n');
+    }
+    sb.write('''
+    </tr>
+  </tbody>
+</table>
+''');
+
+    final String htmlText = sb.toString();
+
+    // 2. Generate TSV representation (plain text)
+    final tsvSb = StringBuffer();
+    // Headers
+    tsvSb.write('Sl');
+    if (isAllTab) {
+      tsvSb.write('\tTransfer Type');
+    }
+    tsvSb.write('\tStaff Name');
+    for (var col in couponColumns) {
+      tsvSb.write('\t$col');
+    }
+    tsvSb.writeln();
+
+    // Data rows
+    for (int i = 0; i < provider.filteredReportData.length; i++) {
+      final reportItem = provider.filteredReportData[i];
+      tsvSb.write('${i + 1}');
+      if (isAllTab) {
+        tsvSb.write('\t${reportItem['transferType'] ?? 'N/A'}');
+      }
+      tsvSb.write('\t${reportItem['particular'] ?? 'N/A'}');
+
+      for (var col in couponColumns) {
+        var coupon = provider.reportCouponList.firstWhere(
+              (c) => c['name'] == col,
+          orElse: () => {'couponId': ''},
+        );
+        var couponId = coupon['couponId'];
+        String count = '0';
+        if (reportItem['coupons'] != null &&
+            reportItem['coupons'][couponId] != null) {
+          count = reportItem['coupons'][couponId].toString();
+        }
+        tsvSb.write('\t$count');
+      }
+      tsvSb.writeln();
+    }
+
+    // Totals row in TSV
+    tsvSb.write('');
+    if (isAllTab) {
+      tsvSb.write('\t');
+    }
+    tsvSb.write('\tTOTAL');
+    for (var col in couponColumns) {
+      var coupon = provider.reportCouponList.firstWhere(
+            (c) => c['name'] == col,
+        orElse: () => {'couponId': ''},
+      );
+      var couponId = coupon['couponId'];
+      int colTotal = 0;
+      for (var reportItem in provider.filteredReportData) {
+        if (reportItem['coupons'] != null &&
+            reportItem['coupons'][couponId] != null) {
+          colTotal += int.tryParse(reportItem['coupons'][couponId].toString()) ?? 0;
+        }
+      }
+      tsvSb.write('\t$colTotal');
+    }
+    tsvSb.writeln();
+
+    final String plainText = tsvSb.toString();
+
+    const jsCode = r'''
+      window.copyHtmlToClipboard = function(htmlText, plainText) {
+        if (navigator.clipboard && window.ClipboardItem) {
+          const htmlBlob = new Blob([htmlText], { type: 'text/html' });
+          const textBlob = new Blob([plainText], { type: 'text/plain' });
+          const item = new ClipboardItem({
+            'text/html': htmlBlob,
+            'text/plain': textBlob
+          });
+          navigator.clipboard.write([item]).then(function() {
+            console.log('HTML copy successful');
+          }).catch(function(err) {
+            console.error('navigator.clipboard failed', err);
+            fallback(htmlText);
+          });
+        } else {
+          fallback(htmlText);
+        }
+
+        function fallback(html) {
+          const container = document.createElement('div');
+          container.innerHTML = html;
+          container.style.position = 'fixed';
+          container.style.pointerEvents = 'none';
+          container.style.opacity = '0';
+          document.body.appendChild(container);
+
+          const range = document.createRange();
+          range.selectNode(container);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+
+          try {
+            document.execCommand('copy');
+            console.log('Fallback copy successful');
+          } catch (e) {
+            console.error('Fallback copy failed', e);
+          }
+          selection.removeAllRanges();
+          document.body.removeChild(container);
+        }
+      };
+    ''';
+
+    try {
+      js.context.callMethod('eval', [jsCode]);
+      js.context.callMethod('copyHtmlToClipboard', [htmlText, plainText]);
+    } catch (e) {
+      Clipboard.setData(ClipboardData(text: plainText));
+    }
   }
 }
