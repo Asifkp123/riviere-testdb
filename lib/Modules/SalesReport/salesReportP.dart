@@ -211,7 +211,10 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
   int _salesFilledSold = 0;
   int _salesReturnBottles = 0;
   int _salesFocBottles = 0;
+  int _salesFocOnly = 0;
+  int _salesMFocOnly = 0;
   Map<String, int> _salesProductQty = {}; // productName -> net sold qty
+  Map<String, int> _salesProductFocQty = {};
   Map<String, int> _couponRedeemedCount = {}; // couponName -> redeemed count
 
   // Damage
@@ -253,7 +256,7 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
       debugPrint('[REPORT] Loaded ${_regions.length} regions');
     } catch (e) {
       debugPrint('[REPORT] Error loading regions: $e');
-      _errorMessage = 'Regions load cheyyan pattiyilla.';
+      _errorMessage = 'Regions load error.';
     } finally {
       setState(() => _loadingRegions = false);
     }
@@ -313,7 +316,7 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
       }
     } catch (e) {
       debugPrint('[REPORT] Error loading second dropdown: $e');
-      _errorMessage = 'Routes/Executives load cheyyan pattiyilla.';
+      _errorMessage = 'Routes/Executives load error.';
     } finally {
       setState(() => _loadingSecondDropdown = false);
     }
@@ -343,7 +346,7 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
       if (staffSnap.docs.isEmpty) {
         debugPrint('[REPORT] No driver found for route ${route.id}');
         setState(() {
-          _errorMessage = 'Ee route-il oru driver-um assign cheytha ittilla.';
+          _errorMessage = 'No driver has been assigned to this route.';
           _loadingReport = false;
         });
         return;
@@ -363,7 +366,7 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
     } catch (e) {
       debugPrint('[REPORT] Error resolving driver for route: $e');
       setState(() {
-        _errorMessage = 'Driver data fetch cheyyunnathil error vannu.';
+        _errorMessage = 'Failed to fetch driver data: $e';
         _loadingReport = false;
       });
     }
@@ -483,7 +486,7 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
       if (stockDocSnap.docs.isEmpty) {
         debugPrint('[REPORT] No STOCKS doc found for TYPE_ID=$typeIdToMatch mode=$mode');
         setState(() {
-          _errorMessage = 'Ee route/executive-nu stock document kanunnilla.';
+          _errorMessage = 'No stock document found for this route/executive.';
           _loadingReport = false;
         });
         return;
@@ -597,11 +600,13 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
       final Map<String, int> sentQty = {};
 
       final rows = <StockTransferRow>[];
+      final Map<String, String> productCategoryMap = {};
 
       void addTransferGroup(
           QuerySnapshot<Map<String, dynamic>> snap,
           String label,
           Map<String, int> totalsBucket,
+          Map<String, String> categoryMap,
           ) {
         final seenTransferIds = <String>{};
         for (final doc in snap.docs) {
@@ -623,6 +628,7 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
             products.add(ProductQty('Filled 5 Gallon Bottle', filledQty));
             totalsBucket['Filled 5 Gallon Bottle'] =
                 (totalsBucket['Filled 5 Gallon Bottle'] ?? 0) + filledQty;
+            categoryMap['Filled 5 Gallon Bottle'] = 'Five Gallon Bottle'; // NEW
           }
 
           final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
@@ -630,6 +636,7 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
             products.add(ProductQty('Empty 5 Gallon Bottle', emptyQty));
             totalsBucket['Empty 5 Gallon Bottle'] =
                 (totalsBucket['Empty 5 Gallon Bottle'] ?? 0) + emptyQty;
+            categoryMap['Empty 5 Gallon Bottle'] = 'Five Gallon Bottle'; // NEW
           }
 
           final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
@@ -638,9 +645,13 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
               final map = p as Map<String, dynamic>;
               final name = (map['productName'] ?? '').toString();
               final qty = (map['quantity'] ?? 0) as int;
+              final category = (map['productCategory'] ?? '').toString();
               if (name.isEmpty) continue;
               products.add(ProductQty(name, qty));
               totalsBucket[name] = (totalsBucket[name] ?? 0) + qty;
+              if (category.isNotEmpty) {
+                productCategoryMap[name] = category; // NEW
+              }
             }
           }
 
@@ -658,9 +669,9 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
         }
       }
 
-      addTransferGroup(loadedSnap, 'Loaded / Received', loadedQty);
-      addTransferGroup(unloadedSnap, 'Unloaded', unloadedQty);
-      addTransferGroup(sentSnap, 'Sent', sentQty);
+      addTransferGroup(loadedSnap, 'Loaded / Received', loadedQty, productCategoryMap);
+      addTransferGroup(unloadedSnap, 'Unloaded', unloadedQty, productCategoryMap);
+      addTransferGroup(sentSnap, 'Sent', sentQty, productCategoryMap);
 
       rows.sort((a, b) => b.addedDate.compareTo(a.addedDate));
 
@@ -668,7 +679,10 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
       int salesFilledSold = 0;
       int salesReturnBottles = 0;
       int salesFocBottles = 0;
+      int salesFocOnly = 0;      // NEW
+      int salesMFocOnly = 0;
       final Map<String, int> productSoldQty = {};
+      final Map<String, int> productFocQty = {};
       final Map<String, int> couponRedeemed = {};
 
       for (final doc in salesSnap.docs) {
@@ -678,6 +692,8 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
         salesReturnBottles += (data['RETURN_BOTTLES'] ?? 0) as int;
         final foc = (data['FOC_BOTTLES'] ?? 0) as int;
         final mFoc = (data['M_FOC_BOTTLES'] ?? 0) as int;
+        salesFocOnly += foc;
+        salesMFocOnly += mFoc;
         salesFocBottles += foc + mFoc;
 
         final products = data['PRODUCTS'] as Map<String, dynamic>?;
@@ -693,8 +709,10 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
 
             if (agreement == 'CANCEL' || agreement == 'RETURN') {
               productSoldQty[name] = (productSoldQty[name] ?? 0) - totalQty;
+              productFocQty[name] = (productFocQty[name] ?? 0) - foc2;   // NEW
             } else {
               productSoldQty[name] = (productSoldQty[name] ?? 0) + totalQty;
+              productFocQty[name] = (productFocQty[name] ?? 0) + foc2;   // NEW
             }
           }
         }
@@ -740,8 +758,9 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
         ...unloadedQty.keys,
         ...sentQty.keys,
         ...productSoldQty.keys,
-      };
-
+      }
+    ..removeWhere((name) =>
+    productCategoryMap[name] == 'Five Gallon Filled Damage Bottle');
       final finalRows = <FinalStockRow>[];
       for (final name in allProductNames) {
         final loaded = loadedQty[name] ?? 0;
@@ -768,7 +787,27 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
           damaged: damaged,
         ));
       }
-      finalRows.sort((a, b) => a.productName.compareTo(b.productName));
+
+      const categoryOrder = [
+        'Five Gallon Bottle',
+        'Accessories',
+        'Pet Bottles',
+        'Others',
+        'Five Gallon Filled Damage Bottle',
+      ];
+
+      int categoryRank(String productName) {
+        final cat = productCategoryMap[productName] ?? '';
+        final idx = categoryOrder.indexOf(cat);
+        return idx == -1 ? categoryOrder.length : idx;
+      }
+
+      finalRows.sort((a, b) {
+        final rankA = categoryRank(a.productName);
+        final rankB = categoryRank(b.productName);
+        if (rankA != rankB) return rankA.compareTo(rankB);
+        return a.productName.compareTo(b.productName);
+      });
 
       // ---- 8. Push everything into state ----------------------------------
       setState(() {
@@ -776,7 +815,10 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
         _salesFilledSold = salesFilledSold;
         _salesReturnBottles = salesReturnBottles;
         _salesFocBottles = salesFocBottles;
+        _salesFocOnly = salesFocOnly;       // NEW
+        _salesMFocOnly = salesMFocOnly;
         _salesProductQty = productSoldQty;
+        _salesProductFocQty = productFocQty;
         _couponRedeemedCount = couponRedeemed;
         _damageRows = damageRows;
         _totalDamagedFilled = totalDamagedFilled;
@@ -791,7 +833,7 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
       debugPrint('[REPORT] ERROR loading report: $e');
       debugPrint('$st');
       setState(() {
-        _errorMessage = 'Report load cheyyunnathil error vannu: $e';
+        _errorMessage = 'Failed to load the report: $e';
         _loadingReport = false;
       });
     }
@@ -1060,7 +1102,7 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
 
   // ---- TABLE 1: stock transfer -------------------------------------------
   Widget _buildStockTransferTable() {
-    if (_stockRows.isEmpty) return _emptyHint('Stock transfer data illa.');
+    if (_stockRows.isEmpty) return _emptyHint('No Stock transfer data .');
 
     // Each stock transfer doc is its own card: a compact header row
     // (Sl / Date / Time / Type / Added by) followed by every product on
@@ -1178,7 +1220,7 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
                                 color: Colors.grey.shade100,
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: Text('x${p.qty}',
+                              child: Text('${p.qty}',
                                   style: const TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600)),
@@ -1197,61 +1239,80 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
     );
   }
 
-  // ---- TABLE 2: sales -----------------------------------------------------
+// ---- TABLE 2: sales -----------------------------------------------------
   Widget _buildSalesTable() {
     final hasData = _salesProductQty.isNotEmpty ||
         _salesFilledSold != 0 ||
         _salesReturnBottles != 0;
-    if (!hasData) return _emptyHint('Sales data illa.');
+    if (!hasData) return _emptyHint('No Sales data .');
 
     final sortedProducts = _salesProductQty.keys.toList()..sort();
     final sortedCoupons = _couponRedeemedCount.keys.toList()..sort();
 
+    final totalCouponRedeemed =
+    _couponRedeemedCount.values.fold(0, (a, b) => a + b);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Top summary chips (bottles + FOC quick glance).
         Wrap(
           spacing: 8,
           runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.start,
           children: [
-            _summaryChip('Filled sold', _salesFilledSold),
-            _summaryChip('Return bottles', _salesReturnBottles),
-            _summaryChip('FOC + M-FOC', _salesFocBottles),
-          ],
-        ),
-        const SizedBox(height: 10),
-        // Product wise sold list + coupon redeemed on the right side.
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 3,
-              child: _tableCard(
-                columns: const ['Product', 'Sold qty'],
-                rows: sortedProducts
-                    .map((name) => [name, '${_salesProductQty[name]}'])
-                    .toList(),
-              ),
+            _tableCard(
+              columns: const [
+                'Product',
+                'Sold (incl. Redeemed)',
+                'FOC',
+                'M-FOC',
+                'Redeemed', // NEW: single column, coupon names illa
+                'Total',
+              ],
+              rows: [
+                [
+                  'Filled 5 Gallon Bottle',
+                  '$_salesFilledSold',
+                  '$_salesFocOnly',
+                  '$_salesMFocOnly',
+                  '$totalCouponRedeemed', // NEW: ella coupons-inteyum sum
+                  '${_salesFilledSold + _salesFocOnly + _salesMFocOnly}',
+                ],
+                [
+                  'Return Bottle',
+                  '$_salesReturnBottles',
+                  '-',
+                  '-',
+                  '-',
+                  '$_salesReturnBottles',
+                ],
+              ],
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              flex: 2,
-              child: sortedCoupons.isEmpty
-                  ? _emptyHint('Coupon redeem illa.')
-                  : _tableCard(
+            const SizedBox(height: 10),
+            _tableCard(
+              columns: const ['Product', 'Sold qty - (FOC included)', 'FOC'],
+              rows: sortedProducts
+                  .map((name) => [
+                name,
+                '${_salesProductQty[name]}',
+                '${_salesProductFocQty[name] ?? 0}',
+              ])
+                  .toList(),
+            ),
+            if (sortedCoupons.isNotEmpty)
+              _tableCard(
                 columns: const ['Coupon', 'Redeemed'],
                 rows: sortedCoupons
                     .map((name) =>
                 [name, '${_couponRedeemedCount[name]}'])
                     .toList(),
               ),
-            ),
           ],
         ),
       ],
     );
   }
+
 
   Widget _summaryChip(String label, int value) {
     return Container(
@@ -1268,18 +1329,11 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
 
   // ---- TABLE 3: damage ------------------------------------------------------
   Widget _buildDamageTable() {
-    if (_damageRows.isEmpty) return _emptyHint('Damage data illa.');
+    if (_damageRows.isEmpty) return _emptyHint('No Damage data .');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          spacing: 8,
-          children: [
-            _summaryChip('Total filled damaged', _totalDamagedFilled),
-            _summaryChip('Total empty damaged', _totalDamagedEmpty),
-          ],
-        ),
         const SizedBox(height: 10),
         _tableCard(
           columns: const ['Date', 'Time', 'Filled damaged', 'Empty damaged'],
@@ -1298,8 +1352,9 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
   }
 
   // ---- TABLE 4: final stock calculation --------------------------------
+  // ---- TABLE 4: final stock calculation --------------------------------
   Widget _buildFinalStockTable() {
-    if (_finalStockRows.isEmpty) return _emptyHint('Stock calculation illa.');
+    if (_finalStockRows.isEmpty) return _emptyHint('No Stock calculation .');
 
     return _tableCard(
       columns: const [
@@ -1309,7 +1364,8 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
         'Unloaded',
         'Sent',
         'Damage',
-        'Final'
+        'Final',
+        'Calculation',
       ],
       rows: _finalStockRows
           .map((r) => [
@@ -1320,24 +1376,25 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
         '${r.sent}',
         '${r.damaged}',
         '${r.finalStock}',
+        '${r.loaded} - ${r.sold} - ${r.unloaded} - ${r.sent} - ${r.damaged} = ${r.finalStock}',
       ])
           .toList(),
-      boldLastColumn: true,
+      boldLastColumn: false,
+      boldColumnIndex: 6, // "Final" column bold
     );
   }
 
-  // ---- Reusable scrollable table widget -----------------------------------
   Widget _tableCard({
     required List<String> columns,
     required List<List<String>> rows,
     bool boldLastColumn = false,
+    int? boldColumnIndex, // NEW: specific column index bold cheyyaan
   }) {
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: Colors.grey.shade300),
         borderRadius: BorderRadius.circular(8),
       ),
-      // Horizontal scroll so the table stays readable on narrow phones.
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: DataTable(
@@ -1354,11 +1411,12 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
             return DataRow(
               cells: List.generate(row.length, (i) {
                 final isLast = boldLastColumn && i == row.length - 1;
+                final isBoldIndex = boldColumnIndex != null && i == boldColumnIndex;
                 return DataCell(Text(
                   row[i],
                   style: TextStyle(
                     fontSize: 12,
-                    fontWeight: isLast ? FontWeight.w700 : FontWeight.normal,
+                    fontWeight: (isLast || isBoldIndex) ? FontWeight.w700 : FontWeight.normal,
                   ),
                 ));
               }),

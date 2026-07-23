@@ -1407,11 +1407,8 @@ class DriverProvider with ChangeNotifier {
           "TRANSFER_TYPE": "LOADED",
           "TRANSFER_ID": transferId,
           "ID": LdocumentId,
-          "FILLED_FIVE_GALLON_BOTTLE_ID":
-              fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
-          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
-              ? emptyFiveGallonList.first.productId
-              : '',
+          "FILLED_FIVE_GALLON_BOTTLE_ID": filledFiveGallonId,
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonId,
           "FILLED_FIVE_GALLON_BOTTLE":
               int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
           "EMPTY_FIVE_GALLON_BOTTLE":
@@ -1477,6 +1474,8 @@ class DriverProvider with ChangeNotifier {
               int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
           "EMPTY_FIVE_GALLON_BOTTLE":
               int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
+          "FILLED_FIVE_GALLON_BOTTLE_ID": filledFiveGallonId,
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonId,
           "OTHER_PRODUCTS": unloadedProducts,
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
@@ -9205,11 +9204,8 @@ class DriverProvider with ChangeNotifier {
         "UNLOADED": "NO",
         "FILLED_FIVE_GALLON_BOTTLE": filledFiveGallonCount,
         "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
-        "FILLED_FIVE_GALLON_BOTTLE_ID":
-            fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
-        "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
-            ? emptyFiveGallonList.first.productId
-            : '',
+        "FILLED_FIVE_GALLON_BOTTLE_ID": filledFiveGallonId,
+        "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonId,
         "DAMAGE_ITEMS": damageItems,
       };
 
@@ -9289,8 +9285,8 @@ class DriverProvider with ChangeNotifier {
         "UNLOADED": "NO",
         "FROM": "SALESMAN_REPLACE",
         "FILLED_FIVE_GALLON_BOTTLE": count,
-        "FILLED_FIVE_GALLON_BOTTLE_ID":
-            fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+        "FILLED_FIVE_GALLON_BOTTLE_ID": filledFiveGallonId,
+        "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonId,
         "CUSTOMER_DATA": customerData,
         "DAMAGE_ITEMS": customerData['DAMAGE_ITEMS'] ?? [],
       };
@@ -9367,9 +9363,8 @@ class DriverProvider with ChangeNotifier {
         "UNLOADED": "NO",
         "FROM": "SALES_EXECUTIVE_REPLACE",
         "FILLED_FIVE_GALLON_BOTTLE": count,
-        "FILLED_FIVE_GALLON_BOTTLE_ID": value.fiveGallonList.isNotEmpty
-            ? value.fiveGallonList.first.productId
-            : '',
+        "FILLED_FIVE_GALLON_BOTTLE_ID": filledFiveGallonId,
+        "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonId,
         "CUSTOMER_DATA": customerData,
         "DAMAGE_ITEMS": customerData['DAMAGE_ITEMS'] ?? [],
       };
@@ -11075,11 +11070,8 @@ class DriverProvider with ChangeNotifier {
           "UNLOADED": "NO",
           "FILLED_FIVE_GALLON_BOTTLE": totalFilledCount,
           "EMPTY_FIVE_GALLON_BOTTLE": 0,
-          "FILLED_FIVE_GALLON_BOTTLE_ID":
-              fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
-          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
-              ? emptyFiveGallonList.first.productId
-              : '',
+          "FILLED_FIVE_GALLON_BOTTLE_ID": filledFiveGallonId,
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonId,
           "DAMAGE_ITEMS": filledItems,
         };
 
@@ -11123,11 +11115,8 @@ class DriverProvider with ChangeNotifier {
           "UNLOADED": "NO",
           "FILLED_FIVE_GALLON_BOTTLE": 0,
           "EMPTY_FIVE_GALLON_BOTTLE": totalEmptyCount,
-          "FILLED_FIVE_GALLON_BOTTLE_ID":
-              fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
-          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
-              ? emptyFiveGallonList.first.productId
-              : '',
+          "FILLED_FIVE_GALLON_BOTTLE_ID": filledFiveGallonId,
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonId,
           "DAMAGE_ITEMS": emptyItems,
         };
 
@@ -12251,5 +12240,44 @@ class DriverProvider with ChangeNotifier {
     }).toList();
 
     notifyListeners();
+  }
+
+  String filledFiveGallonId = '';
+  String emptyFiveGallonId = '';
+
+  Future<void> fetchBottleProductIds() async {
+    try {
+      // Filled Five Gallon Bottle — exact name match
+      final filledSnap = await FirebaseFirestore.instance
+          .collection('PRODUCTS')
+          .where('PRODUCT_NAME', isEqualTo: 'Filled Five Gallon Bottle')
+          .limit(1)
+          .get();
+
+      if (filledSnap.docs.isNotEmpty) {
+        filledFiveGallonId = filledSnap.docs.first.data()['PRODUCT_ID'] ?? '';
+      } else {
+        filledFiveGallonId = '';
+        print("⚠️ WARNING: 'Filled Five Gallon Bottle' product not found in PRODUCTS collection");
+      }
+
+      // Empty Five Gallon Bottle — exact name match
+      final emptySnap = await FirebaseFirestore.instance
+          .collection('PRODUCTS')
+          .where('PRODUCT_NAME', isEqualTo: 'Empty Five Gallon Bottle')
+          .limit(1)
+          .get();
+
+      if (emptySnap.docs.isNotEmpty) {
+        emptyFiveGallonId = emptySnap.docs.first.data()['PRODUCT_ID'] ?? '';
+      } else {
+        emptyFiveGallonId = '';
+        print("⚠️ WARNING: 'Empty Five Gallon Bottle' product not found in PRODUCTS collection");
+      }
+
+      print("✅ Bottle IDs fetched — Filled: $filledFiveGallonId, Empty: $emptyFiveGallonId");
+    } catch (e) {
+      print("Error fetching bottle product IDs: $e");
+    }
   }
 }

@@ -611,6 +611,7 @@ userAuthorizedForSE(phoneNumber, context);
                      // salesExecutiveProvider.fetchStockTransfer();
                      salesExecutiveProvider.couponPlusCoolerInDb();
                      salesExecutiveProvider.freshCoolerIdInDb();
+                     salesExecutiveProvider.fetchBottleProductIds();
       if (staffId != null && staffId.isNotEmpty) {
         salesManProvider.fetchCouponsStaff(staffId);
       }
