@@ -28094,7 +28094,7 @@ print(filters);
       }
 
       final uri = Uri.parse(
-        '${backendUrl()}/api/update-agreement/report/update-agreement-report-excel',
+        '${backendUrl}/api/update-agreement/report/update-agreement-report-excel',
       ).replace(queryParameters: queryParams);
 
       debugPrint('📡 Requesting report: $uri');
