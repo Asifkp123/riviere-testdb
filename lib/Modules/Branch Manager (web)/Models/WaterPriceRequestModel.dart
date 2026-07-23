@@ -33,6 +33,23 @@ class WaterPriceRequestModel {
   });
 
   factory WaterPriceRequestModel.fromMap(String id, Map<String, dynamic> data) {
+    double reqPrice = 0.0;
+    if (data['REJECTED_CUSTOMER_PRICE'] != null &&
+        (data['REJECTED_CUSTOMER_PRICE'] as num).toDouble() > 0) {
+      reqPrice = (data['REJECTED_CUSTOMER_PRICE'] as num).toDouble();
+    } else if (data['DISCOUNT_PRICE'] != null &&
+        (data['DISCOUNT_PRICE'] as num).toDouble() > 0) {
+      reqPrice = (data['DISCOUNT_PRICE'] as num).toDouble();
+    } else if (data['REQUESTED_PRICE'] != null &&
+        (data['REQUESTED_PRICE'] as num).toDouble() > 0) {
+      reqPrice = (data['REQUESTED_PRICE'] as num).toDouble();
+    } else if (data['NEW_PRICE'] != null &&
+        (data['NEW_PRICE'] as num).toDouble() > 0) {
+      reqPrice = (data['NEW_PRICE'] as num).toDouble();
+    } else {
+      reqPrice = (data['CUSTOMER_PRICE'] as num?)?.toDouble() ?? 0.0;
+    }
+
     return WaterPriceRequestModel(
       docId: id,
       customerId: data['CUSTOMER_ID']?.toString() ?? '',
@@ -41,17 +58,22 @@ class WaterPriceRequestModel {
       region: data['REGION']?.toString() ?? '',
 
       // ✅ Firestore Key: ROUTE_NUMBER
-      route: data['ROUTE_NUMBER']?.toString() ?? '',
+      route: data['ROUTE_NUMBER']?.toString() ?? data['ROUTE']?.toString() ?? '',
 
       addedByName: data['ADDED_BY_NAME']?.toString() ?? '',
 
       // ✅ Firestore Key: DED_ADMIN_TYPE (Staff Type)
-      addedByType: data['DED_ADMIN_TYPE']?.toString() ?? '',
+      addedByType: data['DED_ADMIN_TYPE']?.toString() ??
+          data['STAFF_TYPE']?.toString() ??
+          data['ADDED_BY_JOBROLE']?.toString() ??
+          '',
 
-      // ✅ Firestore Key: CUSTOMER_PRICE (Requested Price)
-      requestedPrice: (data['CUSTOMER_PRICE'] as num?)?.toDouble() ?? 0.0,
+      // ✅ Firestore Key: CUSTOMER_PRICE / REJECTED_CUSTOMER_PRICE / DISCOUNT_PRICE (Requested Price)
+      requestedPrice: reqPrice,
 
-      currentPrice: (data['CURRENT_PRICE'] as num?)?.toDouble() ?? 0.0,
+      currentPrice: (data['CURRENT_PRICE'] as num?)?.toDouble() ??
+          (data['ACTUAL_PRICE'] as num?)?.toDouble() ??
+          0.0,
 
       approvalStatus:
           (data['APPROVAL_STATUS']?.toString() ?? 'PENDING').toUpperCase(),
@@ -60,8 +82,11 @@ class WaterPriceRequestModel {
           ? (data['ADDED_BY_DATE'] as Timestamp).toDate()
           : null,
 
-      // ✅ Firestore Key: AUTHORITY_NAME (Approved By)
-      approvedByName: data['AUTHORITY_NAME']?.toString() ?? 'Not Approved',
+      // ✅ Firestore Key: AUTHORITY_NAME / APPROVED_BY / REJECTED_BY (Approved/Rejected By)
+      approvedByName: data['AUTHORITY_NAME']?.toString() ??
+          data['APPROVED_BY']?.toString() ??
+          data['REJECTED_BY']?.toString() ??
+          'Not Approved',
     );
   }
 

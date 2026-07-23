@@ -10,6 +10,7 @@ class SaleByCashSheetExcelService {
     required List<Map<String, dynamic>> dataRows,
     required Map<String, double> columnTotals,
     required List<String> executiveStaffNames,
+    String? customFileName,
   }) async {
     try {
       final xlsio.Workbook workbook = xlsio.Workbook();
@@ -274,13 +275,13 @@ class SaleByCashSheetExcelService {
         final url = html.Url.createObjectUrlFromBlob(blob);
         html.AnchorElement()
           ..href = url
-          ..setAttribute("download", "Sale_By_Cash_Sheet_$dateText.xlsx")
+          ..setAttribute("download", customFileName ?? "Sale_By_Cash_Sheet_$dateText.xlsx")
           ..click();
         html.Url.revokeObjectUrl(url);
       } else {
         final directory = await getApplicationDocumentsDirectory();
         final file = File(
-          "${directory.path}/Sale_By_Cash_Sheet_$dateText.xlsx",
+          "${directory.path}/${customFileName ?? "Sale_By_Cash_Sheet_$dateText.xlsx"}",
         );
         await file.writeAsBytes(bytes);
         print("Excel Saved at: ${file.path}");

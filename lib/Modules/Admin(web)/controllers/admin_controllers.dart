@@ -19157,17 +19157,18 @@ List<String> locationNamesTo=[];
   ///search customers
 
   static final SearchClient _client = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: 'f164031d32ef57a50209bebddca37df1',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
+    // apiKey: '13fdeb93b2b30e33cafb6ddaf1aca83b',
   );
   static final SearchClient _staff = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: 'b0a95d704430d7df9e154265557d347f',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
 
   static final SearchClient _service = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: 'd0a20899f1be38ea6ce4d1e6fb5b2d2a',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
   Map<String, List<String>> customerStatusSearchMap = {
     'Residence Customer': [
@@ -19360,7 +19361,7 @@ List<String> locationNamesTo=[];
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
       final searchParams = SearchForHits(
-        indexName: 'staff_details',
+        indexName: 'staff details in admin',
         query: (queryText != null && queryText.trim().isNotEmpty)
             ? queryText.trim()
             : "",
@@ -19374,13 +19375,15 @@ List<String> locationNamesTo=[];
             "⚠️ No filters and no queryText — skipping Algolia staff request.");
         return [];
       }
-
+print(searchParams);
       final response = await _staff.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
+      print(response);
 
       final result = response.results.first;
       final hits = result['hits'] as List;
+      print("🎯 Algolia staff search returned ${hits.length} hits (nbHits: ${result['nbHits']}) with filters: $filters");
 
       if (!isForExcel) {
         staffDocCount = result['nbHits'] ?? hits.length;
@@ -19728,6 +19731,119 @@ List<String> locationNamesTo=[];
   //     return [];
   //   }
   // }
+  Future<void> selectAllCustomersIdApi({
+    String? fromWhere,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? routeNumber,
+    String? dsrBottlesQuery,
+    String? building,
+    String? buildingNumber,
+    String? location,
+    String? salesManQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? foc,
+    String? mFoc,
+    String? staffId,
+    String? productQuery,
+    String? customerPrice,
+    String? customerStatus,
+    String? customerVatCategory,
+    String? customerCategory,
+    String? customerType,
+    String? customerLocation,
+    String? customerBuildingName,
+    String? customerBuildingNumber,
+    String? staffTypeQuery,
+    String? section,
+  }) async {
+    try {
+      selectedBulkCustomerListIndex.clear();
+      isSelectAllBulkCustomer = true;
+      notifyListeners();
+
+      final uri = Uri.parse('$backendUrl/api/select-all-customers-id');
+
+      final body = {
+        'fromWhere': fromWhere,
+        'fromPetBottle': fromPetBottle,
+        'fromPetBottleFoc': fromPetBottleFoc,
+        'queryText': queryText,
+        'regionQuery': regionQuery,
+        'salesExecutiveQuery': salesExecutiveQuery,
+        'customerTypeQuery': customerTypeQuery,
+        'serviceDayQuery': serviceDayQuery,
+        'statusQuery': statusQuery,
+        'routeNumber': routeNumber,
+        'dsrBottlesQuery': dsrBottlesQuery,
+        'building': building,
+        'buildingNumber': buildingNumber,
+        'location': location,
+        'salesManQuery': salesManQuery,
+        'fromDate': fromDate?.toIso8601String(),
+        'toDate': toDate?.toIso8601String(),
+        'foc': foc,
+        'mFoc': mFoc,
+        'staffId': staffId,
+        'productQuery': productQuery,
+        'customerPrice': customerPrice,
+        'customerStatus': customerStatus,
+        'customerVatCategory': customerVatCategory,
+        'customerCategory': customerCategory,
+        'customerType': customerType,
+        'customerLocation': customerLocation,
+        'customerBuildingName': customerBuildingName,
+        'customerBuildingNumber': customerBuildingNumber,
+        'staffTypeQuery': staffTypeQuery,
+        'section': section,
+      };
+
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      );
+
+      if (response.statusCode != 200) {
+        debugPrint('selectAllCustomersId failed: ${response.statusCode} ${response.body}');
+        isSelectAllBulkCustomer = false;
+        notifyListeners();
+        return;
+      }
+
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+
+      if (decoded['success'] != true) {
+        debugPrint('selectAllCustomersId error: ${decoded['error']}');
+        isSelectAllBulkCustomer = false;
+        notifyListeners();
+        return;
+      }
+
+      final List<dynamic> ids = decoded['selectedBulkCustomerListIndex'] ?? [];
+      selectedBulkCustomerListIndex.addAll(ids.map((e) => e.toString()));
+
+      totalPossibleDocCount =
+          decoded['totalPossibleDocCount'] ?? selectedBulkCustomerListIndex.length;
+
+      print('=======${selectedBulkCustomerListIndex.length} customer selected');
+
+      isSelectAllBulkCustomer = false;
+      notifyListeners();
+    } catch (e, st) {
+      isSelectAllBulkCustomer = false;
+      notifyListeners();
+      print(e);
+      print(st);
+    }
+  }
   void selectAllCustomersId({
     String? fromWhere,
     String? fromPetBottle,
@@ -23190,6 +23306,7 @@ print(uri);
         customerLocation: selectedCustomerLocation,
         customerBuildingName: selectedBuilding,
         customerBuildingNumber: selectedBuildingNumber,
+        customIndexName: 'customers search in update agreement admin',
       );
       print(results);
       print("results");
@@ -23290,6 +23407,7 @@ print(uri);
     int? hitsPerPageLimit,
     bool isForExcel = false,
     String? serviceDay,
+    String? customIndexName,
   })
   async {
     final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
@@ -23331,6 +23449,7 @@ print(uri);
         page: page,
         hitsPerPageLimit: hitsPerPageLimit,
         isForExcel: isForExcel,
+        customIndexName: customIndexName,
       );
     }
 
@@ -23410,6 +23529,7 @@ print(uri);
     required int page,
     int? hitsPerPageLimit,
     bool isForExcel = false,
+    String? customIndexName,
   })
   async {
     debugPrint('Search algolia');
@@ -23603,22 +23723,21 @@ print(uri);
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
       final searchParams = SearchForHits(
-        indexName: 'admin customer care advanced search',
+        indexName: customIndexName ?? 'customers search in customers tab in admin',
         query: queryText.trim(),
         hitsPerPage: hitsPerPageLimit ?? customersPageSize,
         page: page,
         filters: filters,
       );
-print("------------------------filters--------------------------");
-print(filters);
-      debugPrint("Query: '${queryText.trim()}'");
-      debugPrint("Filters: $filters");
+
+      print("🔎 Querying Customer Algolia index: '${searchParams.indexName}' | query: '$queryText' | filters: $filters");
       final response = await _client.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
 
       final result = response.results.first;
       final hits = result['hits'] as List;
+      print("🎯 Customer Algolia response => hits: ${hits.length}, nbHits: ${result['nbHits']}, nbPages: ${result['nbPages']}");
 
       if (hits.isNotEmpty) {
         if (!isForExcel) {
@@ -24413,7 +24532,8 @@ print(filters);
         customerLocation: customerLocation,
         buildingNumber: customerBuildingNumber,
         building: customerBuildingName,
-          serviceDayQuery: serviceDay
+        serviceDayQuery: serviceDay,
+        customIndexName: 'customers search in update agreement admin',
       );
 
       assignSerialNumbers(
@@ -25209,6 +25329,12 @@ print(filters);
 
   void onRegionNewEnquiryChanged(String region) {
     selectedRegionForCustomerReport = region;
+    if (allCouponsListForReport.isEmpty) {
+      fetchCouponNamesForReport();
+    }
+
+    // Reset selected coupon filter to default when region changes
+    selectedCouponNameForReport = 'Coupon Name';
     fetchAndAddSalesExecutiveAndSalesmanNames();
     notifyListeners();
     print('$selectedRegionForCustomerReport regionnnn');
@@ -27364,7 +27490,7 @@ print(filters);
       }
 
       final searchParams = SearchForHits(
-        indexName: 'customer care advanced search',
+        indexName: 'customers search in customers tab in admin',
         query: (queryText != null && queryText.trim().isNotEmpty)
             ? queryText.trim()
             : "",
@@ -41422,7 +41548,53 @@ print('-------');
   TextEditingController bulkToFocCtlr = TextEditingController();
   TextEditingController bulkToMfocCtlr = TextEditingController();
   TextEditingController bulkSerachController = TextEditingController();
+  Future<void> downloadBulkChangeReportAsExcelApi({
+    required String region,
+  }) async {
+    print('downloadBulkChangeReportFromServer called');
+    try {
+      // Build query params
+      final uri = Uri.parse(
+        '$backendUrl/api/bulk-change/report/bulk-change/excel-direct',
+      ).replace(queryParameters: {
+        'region': region,
+      });
 
+      print('Calling: $uri');
+
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        debugPrint('Excel download failed: ${response.statusCode} ${response.body}');
+        return;
+      }
+
+      final bytes = response.bodyBytes;
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        html.AnchorElement(href: url)
+          ..setAttribute('download', 'Bulk Change Report.xlsx')
+          ..click();
+
+        html.Url.revokeObjectUrl(url);
+      } else {
+        // Mobile/Desktop: save to device storage
+
+        // Optional: open the file automatically
+        // await OpenFile.open(filePath);
+      }
+    } catch (e, stackTrace) {
+      debugPrint('Excel Download Error: $e');
+      debugPrintStack(stackTrace: stackTrace);
+    }
+  }
   Future<void> downloadBulkChangeReportAsExcel(
       List<BulkChangeModel> filteredList) async {
     print('downloadBulkChangeReportAsExcel called');

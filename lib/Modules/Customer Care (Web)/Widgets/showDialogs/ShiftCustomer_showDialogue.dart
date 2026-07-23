@@ -1036,10 +1036,6 @@ class _ShiftCustomer_showDialogueState extends State<ShiftCustomer_showDialogue>
                                                 onFieldSubmitted();
                                               },
                                               onChanged: (value) {
-                                                provider
-                                                    .buildingNameShiftCustomerController
-                                                    .text = value;
-
                                                 provider.selectedBuilding =
                                                     null;
                                               },
@@ -1241,10 +1237,6 @@ class _ShiftCustomer_showDialogueState extends State<ShiftCustomer_showDialogue>
                                                       onFieldSubmitted();
                                                     },
                                                     onChanged: (value) {
-                                                      provider
-                                                          .buildingNumberShiftCustomerController
-                                                          .text = value;
-
                                                       provider.selectedBuilding =
                                                           null;
                                                     },

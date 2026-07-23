@@ -649,11 +649,13 @@ class CustomerCareWebProvider with ChangeNotifier {
         fiveGallonBottle: fiveGallonBottleData,
         dsrBottle: data["DSR_BOTTLES"] ?? 0,
         requiredBottle: data["REQUIRED_BOTTLES"] ?? 0, serialNumber: 1,
-        remark: data["CANCELLED_REMARKS"] as String? ?? "",
-        addedByPhone: data['ADDED_BY_PHONE']as String? ?? "",
-        serviceDay: data['DELIVERY_DAY']as String? ?? "",
-        streetName: data['STREET']as String? ?? "",
-        addedByType: data['ADDED_ADMIN_TYPE']as String? ?? "",
+        remark: data["CANCELLED_REMARKS"]?.toString() ?? "",
+        addedByPhone: data['ADDED_BY_PHONE']?.toString() ?? "",
+        serviceDay: data['DELIVERY_DAY'] is List
+            ? (data['DELIVERY_DAY'] as List).join(', ')
+            : data['DELIVERY_DAY']?.toString() ?? "",
+        streetName: data['STREET']?.toString() ?? "",
+        addedByType: data['ADDED_ADMIN_TYPE']?.toString() ?? "",
       ));
     }
 

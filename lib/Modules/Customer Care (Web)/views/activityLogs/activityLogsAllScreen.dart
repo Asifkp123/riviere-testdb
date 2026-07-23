@@ -394,9 +394,20 @@ class ActivityLogsAllScreen extends StatelessWidget {
       case 'SHIFT_LOCATION':
         return activity.otherCallStatus;
       case 'PRODUCT RETURN':
-        return activity.returnStatus.toUpperCase().trim() == "PENDING"
+      case 'RETURN PRODUCT':
+      case 'RETURN_PRODUCT':
+        final retStatus = activity.returnStatus.toUpperCase().trim();
+        return retStatus == "PENDING"
             ? "Pending"
-            : "Completed";
+            : (retStatus == "CANCELLED" || retStatus == "CANCELED")
+                ? "Cancelled"
+                : (retStatus == "RESCHEDULED" || retStatus == "RESCHEDULE")
+                    ? "Rescheduled"
+                    : retStatus == "COMPLETED"
+                        ? "Completed"
+                        : activity.returnStatus.isEmpty
+                            ? "Pending"
+                            : activity.returnStatus;
       case 'OTHERCALL':
         return activity.otherCallStatus;
       case 'NEW_CONNECTION':

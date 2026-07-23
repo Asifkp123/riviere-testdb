@@ -44,6 +44,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
     double vatAmount;
     int focBottles;
     int mfocBottles;
+    int petBottleFocCount;
     final List<Map<String, dynamic>> couponDetails;
     String addedByName;
     double petBottleTotalAmount;
@@ -88,6 +89,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
       this.vatAmount = 0,
       this.focBottles = 0,
       this.mfocBottles = 0,
+      this.petBottleFocCount = 0,
       required this.couponDetails,
       required this.addedByName,
       this.petBottleTotalAmount = 0,
@@ -293,6 +295,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
         vatAmount: (map["VAT_AMOUNT"] ?? 0).toDouble(),
         focBottles: (map["FOC_BOTTLES"] ?? 0).toInt() ,
         mfocBottles: (map["M_FOC_BOTTLES"] ?? 0).toInt() ,
+        petBottleFocCount: (map["PET_BOTTLE_FOC_COUNT"] ?? 0).toInt() ,
         couponDetails: couponDetailsList,
         addedByName: map["ADDED_BY_NAME"] ?? "",
         petBottleTotalAmount: (map["PETBOTTLE_TOTAL_AMOUNT"] ?? 0).toDouble(),

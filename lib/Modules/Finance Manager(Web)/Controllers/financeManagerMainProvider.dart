@@ -17,7 +17,7 @@ import '../../Head Cashier/model/CorpurateCustomerListModel.dart';
 import '../../Head Cashier/model/modelClass.dart';
 import '../../Sales Executive/models/salesReportModelForSe.dart';
 import '../../SalesManager/modalClass/staffModel.dart';
-import '../model/modelClass.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/model/modelClass.dart';
 import 'package:pdf/widgets.dart' as pw;
 // import 'package:universal_html/html.dart' as html;
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as excel;
@@ -15628,13 +15628,63 @@ print("clikedroute,,,,,,,,,,,,,,,,");
     }
   }
 
+  Future<void> downloadGeneralManagerHomeDetailsExcel(BuildContext context) async {
+    try {
+      isExcelLoadingFM = true;
+      safeNotifyListeners();
+      
+      final regionId = selectedRegionId;
+      if (regionId == null || regionId.isEmpty || regionId == 'All') {
+        isExcelLoadingFM = false;
+        safeNotifyListeners();
+        return;
+      }
+
+      final data = await _prepareGeneralManagerHomeDetailsData(context, regionId);
+
+      if (data != null) {
+        final dashScreenPro = Provider.of<DashboardScreenProvider>(context, listen: false);
+        final dateStr = DateFormat('dd-MM-yyyy').format(dashScreenPro.selectedDate);
+        await HeadCashierHomeDetailsExcelService()
+            .generateHeadCashierHomeDetailsExcel(
+          dateText: data['dateText'],
+          priceHeaders: data['priceHeaders'],
+          couponHeaders: data['couponHeaders'],
+          couponBookHeaders: data['couponBookHeaders'],
+          focHeaders: data['focHeaders'],
+          productHeaders: data['productHeaders'],
+          dataRows: data['dataRows'],
+          columnTotals: data['columnTotals'],
+          customFileName: "General_Manager_Total_Sales_$dateStr.xlsx",
+        );
+      }
+    } catch (e) {
+      print("Error downloading General Manager Home Details Excel: $e");
+    } finally {
+      isExcelLoadingFM = false;
+      safeNotifyListeners();
+    }
+  }
+
   Future<Map<String, dynamic>?> _prepareFinanceManagerHomeDetailsData(
       BuildContext context, String regionId) async {
-    try {
-      final dashScreenPro = Provider.of<DashboardScreenProvider>(context, listen: false);
-      DateTime start = dashScreenPro.startCreditHeadDate ?? dashScreenPro.selectedDate;
-      DateTime end = dashScreenPro.endCreditHeadDate ?? start;
+    final dashScreenPro = Provider.of<DashboardScreenProvider>(context, listen: false);
+    DateTime start = dashScreenPro.startCreditHeadDate ?? dashScreenPro.selectedDate;
+    DateTime end = dashScreenPro.endCreditHeadDate ?? start;
+    return _prepareHomeDetailsDataInternal(context, regionId, start, end);
+  }
 
+  Future<Map<String, dynamic>?> _prepareGeneralManagerHomeDetailsData(
+      BuildContext context, String regionId) async {
+    final dashScreenPro = Provider.of<DashboardScreenProvider>(context, listen: false);
+    DateTime start = dashScreenPro.selectedDate;
+    DateTime end = start;
+    return _prepareHomeDetailsDataInternal(context, regionId, start, end);
+  }
+
+  Future<Map<String, dynamic>?> _prepareHomeDetailsDataInternal(
+      BuildContext context, String regionId, DateTime start, DateTime end) async {
+    try {
       start = DateTime(start.year, start.month, start.day, 0, 0, 0);
       end = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
 
@@ -16331,13 +16381,67 @@ print("clikedroute,,,,,,,,,,,,,,,,");
     }
   }
 
+  Future<void> downloadGeneralManagerSaleByCashSheetExcel(BuildContext context) async {
+    try {
+      isCashSheetExcelLoadingFM = true;
+      safeNotifyListeners();
+
+      final regionId = selectedRegionId;
+      if (regionId == null || regionId.isEmpty || regionId == 'All') {
+        isCashSheetExcelLoadingFM = false;
+        safeNotifyListeners();
+        return;
+      }
+
+      await _prepareGeneralManagerSalesCashSheetSummaryData(context, regionId);
+
+      if (fmRegionSalesCashSheetSummaryRows.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("No data found to export Excel")));
+        return;
+      }
+
+      final dashScreenPro = Provider.of<DashboardScreenProvider>(context, listen: false);
+      DateTime selectedDate = dashScreenPro.selectedDate;
+      String dateText =
+          "${DateFormat('dd/MM/yyyy').format(selectedDate)} - ${DateFormat('dd/MM/yyyy').format(selectedDate)}";
+
+      final dateStr = DateFormat('dd-MM-yyyy').format(selectedDate);
+      final service = SaleByCashSheetExcelService();
+      await service.generateSaleByCashSheetExcel(
+        dateText: dateText,
+        dataRows: fmRegionSalesCashSheetSummaryRows,
+        columnTotals: fmRegionSalesCashSheetSummaryTotals,
+        executiveStaffNames: fmRegionSalesCashSheetExecutiveStaffNames,
+        customFileName: "General_Manager_Sale_By_Cash_Sheet_$dateStr.xlsx",
+      );
+    } catch (e) {
+      print("Error downloading General Manager Sale By Cash Sheet Excel: $e");
+    } finally {
+      isCashSheetExcelLoadingFM = false;
+      safeNotifyListeners();
+    }
+  }
+
   Future<void> _prepareFinanceManagerSalesCashSheetSummaryData(
       BuildContext context, String regionId) async {
-    try {
-      final dashScreenPro = Provider.of<DashboardScreenProvider>(context, listen: false);
-      DateTime start = dashScreenPro.startCreditHeadDate ?? dashScreenPro.selectedDate;
-      DateTime end = dashScreenPro.endCreditHeadDate ?? start;
+    final dashScreenPro = Provider.of<DashboardScreenProvider>(context, listen: false);
+    DateTime start = dashScreenPro.startCreditHeadDate ?? dashScreenPro.selectedDate;
+    DateTime end = dashScreenPro.endCreditHeadDate ?? start;
+    await _prepareSalesCashSheetSummaryDataInternal(context, regionId, start, end);
+  }
 
+  Future<void> _prepareGeneralManagerSalesCashSheetSummaryData(
+      BuildContext context, String regionId) async {
+    final dashScreenPro = Provider.of<DashboardScreenProvider>(context, listen: false);
+    DateTime start = dashScreenPro.selectedDate;
+    DateTime end = start;
+    await _prepareSalesCashSheetSummaryDataInternal(context, regionId, start, end);
+  }
+
+  Future<void> _prepareSalesCashSheetSummaryDataInternal(
+      BuildContext context, String regionId, DateTime start, DateTime end) async {
+    try {
       start = DateTime(start.year, start.month, start.day, 0, 0, 0);
       end = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
 
