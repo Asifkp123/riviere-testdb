@@ -65,8 +65,8 @@ class ReportsProvider with ChangeNotifier {
   }
 
   static final SearchClient _missingAdjustmentClient = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: 'a4a74ccf07dedd80cf6644c1bea31f34',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
 
   int missingAdjustmentPageSize = 50;
@@ -450,7 +450,7 @@ class ReportsProvider with ChangeNotifier {
       debugPrint("📌 Final Filters sent to Missing Adjustment Algolia: $filters");
 
       final searchParams = SearchForHits(
-        indexName: 'missing adjustment report search',
+        indexName: 'company adjustment report in report admin',
         query: queryText.trim(),
         hitsPerPage: 1000,
         page: 0,
