@@ -677,12 +677,12 @@ class PriceRequestReportBM extends StatelessWidget {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
 
-    // Auto-fetch once on open
+    // Auto-fetch routes on open, but do not auto-fetch report until Search is clicked
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
           Provider.of<BranchManagerProvider>(context, listen: false);
       if (provider.priceReqRouteList.isEmpty) provider.fetchBMRoutes();
-      if (!provider.isLoadingPriceRequests) provider.fetchPriceRequestReport();
+      provider.clearPriceRequestFilters();
     });
 
     return Scaffold(
@@ -723,6 +723,22 @@ class PriceRequestReportBM extends StatelessWidget {
                       padding: EdgeInsets.all(48),
                       child:
                           CircularProgressIndicator(color: Color(0xFF3F9DFF)),
+                    ),
+                  );
+                }
+
+                if (!provider.isPriceRequestFetched) {
+                  return const Padding(
+                    padding: EdgeInsets.all(32.0),
+                    child: Center(
+                      child: Text(
+                        'Apply filters and click Search to load report data.',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          color: grey5454,
+                        ),
+                      ),
                     ),
                   );
                 }
@@ -857,7 +873,6 @@ class PriceRequestReportBM extends StatelessWidget {
             selected: provider.priceRequestType,
             onChanged: (val) {
               provider.setPriceRequestType(val);
-              provider.fetchPriceRequestReport();
             },
           ),
           const SizedBox(width: 12),
@@ -893,7 +908,6 @@ class PriceRequestReportBM extends StatelessWidget {
                 hint: 'Select Route',
                 onChanged: (val) {
                   p.setPriceReqRoute(val);
-                  p.fetchPriceRequestReport();
                 },
               ),
             ),
@@ -926,7 +940,6 @@ class PriceRequestReportBM extends StatelessWidget {
           InkWell(
             onTap: () {
               provider.clearPriceRequestFilters();
-              provider.fetchPriceRequestReport();
             },
             child: Container(
               height: 46,
@@ -1039,7 +1052,6 @@ class PriceRequestReportBM extends StatelessWidget {
             child: InkWell(
               onTap: () {
                 provider.setPriceRequestStatus(tab);
-                provider.fetchPriceRequestReport();
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),

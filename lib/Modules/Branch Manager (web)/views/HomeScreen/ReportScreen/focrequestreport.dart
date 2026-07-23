@@ -28,7 +28,7 @@ class _FOCReportBMState extends State<FOCReportBM> {
       final provider =
           Provider.of<BranchManagerProvider>(context, listen: false);
       if (provider.focReqRouteList.isEmpty) provider.fetchBMRoutes();
-      if (!provider.isLoadingFOCReport) provider.fetchFOCReport();
+      provider.clearFOCRFilters();
     });
   }
 
@@ -95,6 +95,22 @@ class _FOCReportBMState extends State<FOCReportBM> {
                       padding: EdgeInsets.all(48),
                       child:
                           CircularProgressIndicator(color: Color(0xFF3F9DFF)),
+                    ),
+                  );
+                }
+
+                if (!provider.isFocReportFetched) {
+                  return const Padding(
+                    padding: EdgeInsets.all(32.0),
+                    child: Center(
+                      child: Text(
+                        'Apply filters and click Search to load report data.',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          color: grey5454,
+                        ),
+                      ),
                     ),
                   );
                 }
@@ -218,7 +234,6 @@ class _FOCReportBMState extends State<FOCReportBM> {
             selected: provider.focRequestType,
             onChanged: (val) {
               provider.setFOCRRequestType(val);
-              provider.fetchFOCReport();
             },
           ),
           const SizedBox(width: 12),
@@ -249,12 +264,11 @@ class _FOCReportBMState extends State<FOCReportBM> {
           Expanded(
             child: Consumer<BranchManagerProvider>(
               builder: (context, p, _) => _buildSimpleDropdown(
-                value: p.focReqRoute ?? 'All',
+                value: p.focReqRoute,
                 options: ['All', ...p.focReqRouteList],
                 hint: 'Select Route',
                 onChanged: (val) {
                   p.setFOCRRequestRoute(val);
-                  p.fetchFOCReport();
                 },
               ),
             ),
@@ -287,7 +301,6 @@ class _FOCReportBMState extends State<FOCReportBM> {
           InkWell(
             onTap: () {
               provider.clearFOCRFilters();
-              provider.fetchFOCReport();
             },
             child: Container(
               height: 46,
@@ -396,7 +409,6 @@ class _FOCReportBMState extends State<FOCReportBM> {
             child: InkWell(
               onTap: () {
                 provider.setFOCRRequestStatus(tab);
-                provider.fetchFOCReport(); // ✅ re-fetch with new status
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
