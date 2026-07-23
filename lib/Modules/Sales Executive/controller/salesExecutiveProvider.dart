@@ -4372,11 +4372,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     final userData = await getUserData();
     if (fromWhere == "NEW") {
       enquiryId = docId;
-      String newCode = docId.replaceFirst("EN", "");
+      String newCode = docId.replaceFirst("CCE", "").replaceFirst("EN", "").replaceFirst("CT", "");
       customerId = "CT$newCode";
     } else {
       enquiryId = docId;
-      String newCode = docId.replaceFirst("EN", "");
+      String newCode = docId.replaceFirst("CCE", "").replaceFirst("EN", "").replaceFirst("CT", "");
       customerId = "CT$newCode";
     }
 
@@ -4720,11 +4720,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     final userData = await getUserData();
     if (fromWhere == "NEW") {
       enquiryId = docId;
-      String newCode = docId.replaceFirst("EN", "");
+      String newCode = docId.replaceFirst("CCE", "").replaceFirst("EN", "").replaceFirst("CT", "");
       customerId = "CT$newCode";
     } else {
       enquiryId = docId;
-      String newCode = docId.replaceFirst("EN", "");
+      String newCode = docId.replaceFirst("CCE", "").replaceFirst("EN", "").replaceFirst("CT", "");
       customerId = "CT$newCode";
     }
     String enquiryStatus = "";
@@ -6064,7 +6064,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     print("cliked........");
     HashMap<String, Object> enquiryMap = HashMap();
     Map<String, dynamic> productsMap = {};
-    String newCode = key.replaceFirst("EN", "");
+    String newCode = key.replaceFirst("CCE", "").replaceFirst("EN", "").replaceFirst("CT", "");
     customerId = "CT$newCode";
     enquiryMap["SALE_DATE"] = DateTime.now();
     enquiryMap["SALE_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;

@@ -1746,7 +1746,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                       customerId = "CT${DateTime.now().millisecondsSinceEpoch}";
                                     } else {
                                       key = enquiryId;
-                                      String newCode = enquiryId.replaceFirst("EN", "");
+                                      String newCode = enquiryId.replaceFirst("CCE", "").replaceFirst("EN", "").replaceFirst("CT", "");
                                       customerId = "CT$newCode";
                                     }
                                     value3.isEnquiryLoaderOn();
@@ -2352,7 +2352,7 @@ Future<void> processSave(
     customerId = "CT${DateTime.now().millisecondsSinceEpoch}";
   } else {
     key = enquiryId;
-    String newCode = enquiryId.replaceFirst("EN", "");
+    String newCode = enquiryId.replaceFirst("CCE", "").replaceFirst("EN", "").replaceFirst("CT", "");
     customerId = "CT$newCode";
   }
 
