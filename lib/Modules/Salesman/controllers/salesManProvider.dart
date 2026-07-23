@@ -16657,7 +16657,41 @@ class SalesManProvider extends ChangeNotifier {
         DateTime? parsedTarget = parseDate(rescheduledTargetDateStr);
         DateTime? parsedToday = parseDate(todayDate);
 
-        if (status == "Pending") {
+        DateTime? parsedEffectiveDate;
+        if (data['EFFECTIVE_DATE'] != null) {
+          var effRaw = data['EFFECTIVE_DATE'];
+          if (effRaw is Timestamp) {
+            parsedEffectiveDate = effRaw.toDate();
+          } else if (effRaw is String) {
+            parsedEffectiveDate = parseDate(effRaw.trim());
+          }
+        }
+
+        if (parsedEffectiveDate != null) {
+          if (status == "Pending") {
+            if (parsedToday != null) {
+              shouldAdd = parsedEffectiveDate.year == parsedToday.year &&
+                  parsedEffectiveDate.month == parsedToday.month &&
+                  parsedEffectiveDate.day == parsedToday.day;
+            }
+          } else if (status == "Rescheduled") {
+            if (isRescheduledTask) {
+              if (parsedToday != null) {
+                final bool isEffectiveToday =
+                    parsedEffectiveDate.year == parsedToday.year &&
+                        parsedEffectiveDate.month == parsedToday.month &&
+                        parsedEffectiveDate.day == parsedToday.day;
+                bool isTargetToday = false;
+                if (parsedTarget != null) {
+                  isTargetToday = parsedTarget.year == parsedToday.year &&
+                      parsedTarget.month == parsedToday.month &&
+                      parsedTarget.day == parsedToday.day;
+                }
+                shouldAdd = isEffectiveToday && !isTargetToday;
+              }
+            }
+          }
+        } else if (status == "Pending") {
           if (isRescheduledTask) {
             // Rescheduled task shows in Pending on the target rescheduled date
             if (parsedTarget != null && parsedToday != null) {
