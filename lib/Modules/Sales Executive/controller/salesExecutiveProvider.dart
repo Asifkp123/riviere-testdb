@@ -35,7 +35,7 @@ import '../../Driver/Provider/Driver_provider.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../SalesManager/modalClass/discountProductModelClass.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
-import '../../Salesman/models/selectedCoupon_model.dart';
+import 'package:riviere/Modules/Salesman/models/selectedCoupon_model.dart';
 import '../../Salesman/models/ticketPendingModel.dart';
 import '../../Store Operator/modals/class.dart';
 import '../../store manager (Web)/modal/modalClass.dart';
@@ -10419,6 +10419,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   /// Pet Bottle FOC
   String petBottleFocRequestStatus = "";
   Map<String, dynamic>? petBottleFocProducts;
+  Map<String, dynamic>? petBottleDiscountProducts;
   StreamSubscription? petBottleFocSubscription;
 
   // Lists for Recent Requests
@@ -10540,19 +10541,53 @@ class SalesExecutiveProvider with ChangeNotifier {
   //   });
   //   await completer.future;
   // }
-  Future<void> fetchPetBottleFocStatus(String customerId) async {
+  Future<void> fetchPetBottleFocStatus(String customerId,
+      {String? enquiryId}) async {
     petBottleFocSubscription?.cancel();
     final completer = Completer<void>();
-    petBottleFocSubscription = db
-        .collection("PETBOTTLE_FOC_REQUESTS")
-        .where("CUSTOMER_ID", isEqualTo: customerId)
-        .orderBy("ADDED_DATE", descending: true)
-        .snapshots()
-        .listen((querySnapshot) {
-      if (querySnapshot.docs.isNotEmpty) {
-        final Map<String, dynamic> map = querySnapshot.docs.first.data();
-        petBottleFocRequestStatus = map["STATUS"] ?? "";
 
+    Query query = db.collection("PETBOTTLE_FOC_REQUESTS");
+    if (customerId.isNotEmpty) {
+      query = query.where("CUSTOMER_ID", isEqualTo: customerId);
+    } else if (enquiryId != null && enquiryId.isNotEmpty) {
+      query = query.where("ENQUIRY_ID", isEqualTo: enquiryId);
+    } else {
+      petBottleFocRequestStatus = "";
+      petBottleFocProducts = null;
+      notifyListeners();
+      return;
+    }
+
+    petBottleFocSubscription = query.snapshots().listen((querySnapshot) async {
+      List<DocumentSnapshot> docs = querySnapshot.docs.toList();
+
+      if (docs.isEmpty &&
+          enquiryId != null &&
+          enquiryId.isNotEmpty &&
+          customerId.isNotEmpty) {
+        try {
+          final fallbackSnap = await db
+              .collection("PETBOTTLE_FOC_REQUESTS")
+              .where("ENQUIRY_ID", isEqualTo: enquiryId)
+              .get();
+          docs = fallbackSnap.docs.toList();
+        } catch (e) {
+          print("Error in fallback pet bottle FOC query: $e");
+        }
+      }
+
+      if (docs.isNotEmpty) {
+        docs.sort((a, b) {
+          final aData = a.data() as Map<String, dynamic>;
+          final bData = b.data() as Map<String, dynamic>;
+          final aMilli = aData["ADDED_DATE_MILLI"] as num? ?? 0;
+          final bMilli = bData["ADDED_DATE_MILLI"] as num? ?? 0;
+          return bMilli.compareTo(aMilli);
+        });
+
+        final Map<String, dynamic> map =
+            docs.first.data() as Map<String, dynamic>;
+        petBottleFocRequestStatus = map["STATUS"] ?? "";
         petBottleFocProducts =
             map["PET_BOTTLE_PRODUCTS"] as Map<String, dynamic>?;
       } else {
@@ -10562,6 +10597,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
       if (!completer.isCompleted) completer.complete();
     }, onError: (e) {
+      print("Error listening to Pet Bottle FOC request status: $e");
       petBottleFocRequestStatus = "";
       petBottleFocProducts = null;
       notifyListeners();
@@ -10580,16 +10616,16 @@ class SalesExecutiveProvider with ChangeNotifier {
           .get();
 
       if (snapshot.docs.isEmpty) {
-        petBottleFocProducts = null;
+        petBottleDiscountProducts = null;
         notifyListeners();
         return;
       }
 
       final map = snapshot.docs.first.data();
-      petBottleFocProducts = map["PRODUCTS"] as Map<String, dynamic>?;
+      petBottleDiscountProducts = map["PRODUCTS"] as Map<String, dynamic>?;
       notifyListeners();
     } catch (e) {
-      petBottleFocProducts = null;
+      petBottleDiscountProducts = null;
       notifyListeners();
       debugPrint("fetchPetBottleDiscountProducts error: $e");
     }

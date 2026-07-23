@@ -529,11 +529,12 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
             Consumer<SalesExecutiveProvider>(
               builder: (context, salesExePro, child) {
                 // Show "Recent Requests" heading only if there's at least one request across any category
+                final petDiscountMap = salesExePro.petBottleDiscountProducts ??
+                    salesExePro.petBottleFocProducts;
                 if (salesExePro.focRequestsList.isEmpty &&
                     salesExePro.marketingFocRequestsList.isEmpty &&
                     salesExePro.priceApprovalRequestsList.isEmpty &&
-                    (salesExePro.petBottleFocProducts == null ||
-                        salesExePro.petBottleFocProducts!.isEmpty)) {
+                    (petDiscountMap == null || petDiscountMap.isEmpty)) {
                   return const SizedBox();
                 }
 
@@ -571,8 +572,8 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
 
                         )),
 
-                    if (salesExePro.petBottleFocProducts != null)
-                      ...salesExePro.petBottleFocProducts!.entries.map((entry) {
+                    if (petDiscountMap != null)
+                      ...petDiscountMap.entries.map((entry) {
                         final product = entry.value as Map<String, dynamic>;
                         return _buildRequestCardPet(
                           title: "Pet Bottle - ${product['PRODUCT_NAME'] ?? ''}",
