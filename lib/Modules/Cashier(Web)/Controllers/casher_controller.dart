@@ -20544,8 +20544,16 @@ print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
       String key = item['particular'] ?? 'Unknown';
 
       if (!groupedMap.containsKey(key)) {
+        String transferType = 'Unknown';
+        if (item['jobRole'] == 'Store Manager') {
+          transferType = 'Warehouse';
+        } else if (item['transferToStaffType'] != null && item['transferToStaffType'].toString().isNotEmpty) {
+          transferType = item['transferToStaffType'];
+        }
+
         groupedMap[key] = {
           'particular': item['particular'],
+          'transferType': transferType,
           'coupons': <String, dynamic>{}
         };
       }
@@ -20731,7 +20739,7 @@ print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
       ..cellStyle.bold = true;
     row += 2;
 
-    int totalColumns = couponColumns.length + 2;
+    int totalColumns = couponColumns.length + (selectedReportTab == 'All' ? 3 : 2);
 
     final headerRange = sheet.getRangeByIndex(row, 1, row, totalColumns);
     headerRange.merge();
@@ -20752,13 +20760,23 @@ print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
       ..cellStyle.bold = true
       ..cellStyle.hAlign = xlsio.HAlignType.center;
 
-    sheet.getRangeByIndex(row, 2)
+    int colIdx = 2;
+    if (selectedReportTab == 'All') {
+      sheet.getRangeByIndex(row, colIdx)
+        ..setText("Transfer Type")
+        ..cellStyle.bold = true
+        ..cellStyle.hAlign = xlsio.HAlignType.center;
+      colIdx++;
+    }
+
+    sheet.getRangeByIndex(row, colIdx)
       ..setText("Staff Name")
       ..cellStyle.bold = true
       ..cellStyle.hAlign = xlsio.HAlignType.center;
+    colIdx++;
 
     for (int i = 0; i < couponColumns.length; i++) {
-      final cell = sheet.getRangeByIndex(row, i + 3);
+      final cell = sheet.getRangeByIndex(row, colIdx + i);
       cell.setText(couponColumns[i]);
       cell.cellStyle.bold = true;
       cell.cellStyle.hAlign = xlsio.HAlignType.center;
@@ -20773,7 +20791,14 @@ print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
         ..setNumber(sl.toDouble())
         ..cellStyle.hAlign = xlsio.HAlignType.center;
 
-      sheet.getRangeByIndex(row, 2).setText(reportItem['particular'] ?? 'N/A');
+      int dataColIdx = 2;
+      if (selectedReportTab == 'All') {
+        sheet.getRangeByIndex(row, dataColIdx).setText(reportItem['transferType'] ?? 'N/A');
+        dataColIdx++;
+      }
+
+      sheet.getRangeByIndex(row, dataColIdx).setText(reportItem['particular'] ?? 'N/A');
+      dataColIdx++;
 
       for (int i = 0; i < couponColumns.length; i++) {
         var coupon = reportCouponList.firstWhere(
@@ -20786,7 +20811,7 @@ print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
             reportItem['coupons'][couponId] != null) {
           count = double.tryParse(reportItem['coupons'][couponId].toString()) ?? 0;
         }
-        sheet.getRangeByIndex(row, i + 3)
+        sheet.getRangeByIndex(row, dataColIdx + i)
           ..setNumber(count)
           ..cellStyle.hAlign = xlsio.HAlignType.center;
       }
@@ -20795,12 +20820,16 @@ print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
     }
 
     // Total row
-    sheet.getRangeByIndex(row, 2)
+    int totalColIdx = 2;
+    if (selectedReportTab == 'All') {
+      totalColIdx++;
+    }
+    sheet.getRangeByIndex(row, totalColIdx)
       ..setText("TOTAL")
       ..cellStyle.bold = true;
 
     for (int i = 0; i < couponColumns.length; i++) {
-      sheet.getRangeByIndex(row, i + 3)
+      sheet.getRangeByIndex(row, totalColIdx + 1 + i)
         ..setNumber(columnTotals[couponColumns[i]]!.toDouble())
         ..cellStyle.bold = true
         ..cellStyle.hAlign = xlsio.HAlignType.center;
@@ -20811,9 +20840,15 @@ print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
     fullTableRange.cellStyle.borders.all.lineStyle = xlsio.LineStyle.thin;
 
     sheet.getRangeByIndex(1, 1).columnWidth = 6;
-    sheet.getRangeByIndex(1, 2).columnWidth = 25;
+    int widthColIdx = 2;
+    if (selectedReportTab == 'All') {
+      sheet.getRangeByIndex(1, widthColIdx).columnWidth = 15;
+      widthColIdx++;
+    }
+    sheet.getRangeByIndex(1, widthColIdx).columnWidth = 25;
+    widthColIdx++;
     for (int i = 0; i < couponColumns.length; i++) {
-      sheet.getRangeByIndex(1, i + 3).columnWidth = 15;
+      sheet.getRangeByIndex(1, widthColIdx + i).columnWidth = 15;
     }
 
     final List<int> bytes = workbook.saveAsStream();
@@ -20903,10 +20938,17 @@ print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
     Map<int, pw.TableColumnWidth> buildColumnWidths() {
       Map<int, pw.TableColumnWidth> widths = {};
       widths[0] = const pw.FlexColumnWidth(1); // Sl
-      widths[1] = const pw.FlexColumnWidth(3); // Staff Name
-
-      for (int i = 0; i < couponColumns.length; i++) {
-        widths[i + 2] = const pw.FlexColumnWidth(2);
+      if (selectedReportTab == 'All') {
+        widths[1] = const pw.FlexColumnWidth(2); // Transfer Type
+        widths[2] = const pw.FlexColumnWidth(3); // Staff Name
+        for (int i = 0; i < couponColumns.length; i++) {
+          widths[i + 3] = const pw.FlexColumnWidth(2);
+        }
+      } else {
+        widths[1] = const pw.FlexColumnWidth(3); // Staff Name
+        for (int i = 0; i < couponColumns.length; i++) {
+          widths[i + 2] = const pw.FlexColumnWidth(2);
+        }
       }
       return widths;
     }
@@ -20963,6 +21005,8 @@ print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
                 decoration: const pw.BoxDecoration(color: PdfColors.grey200),
                 children: [
                   tableCell("Sl", boldFont, isBold: true),
+                  if (selectedReportTab == 'All')
+                    tableCell("Transfer Type", boldFont, isBold: true),
                   tableCell("Staff Name", boldFont, isBold: true, isCenter: false),
                   ...couponColumns.map((col) => tableCell(col, boldFont, isBold: true)),
                 ],
@@ -20974,6 +21018,8 @@ print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
                 return pw.TableRow(
                   children: [
                     tableCell("${idx + 1}", normalFont),
+                    if (selectedReportTab == 'All')
+                      tableCell(reportItem['transferType'] ?? 'N/A', normalFont),
                     tableCell(reportItem['particular'] ?? 'N/A', normalFont, isCenter: false),
                     ...couponColumns.map((col) {
                       var coupon = reportCouponList.firstWhere(
@@ -20996,6 +21042,8 @@ print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
                 decoration: const pw.BoxDecoration(color: PdfColors.grey100),
                 children: [
                   tableCell("", boldFont),
+                  if (selectedReportTab == 'All')
+                    tableCell("", boldFont),
                   tableCell("TOTAL", boldFont, isBold: true, isCenter: false),
                   ...couponColumns.map((col) => tableCell("${columnTotals[col]}", boldFont, isBold: true)),
                 ],
