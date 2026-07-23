@@ -794,6 +794,17 @@ class _CashierCouponTransferReportPageState
                     ),
                   ),
                 ),
+                if (provider.selectedReportTab == 'All')
+                  DataColumn(
+                    label: Text(
+                      'Transfer Type',
+                      style: GoogleFonts.poppins(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: black1111,
+                      ),
+                    ),
+                  ),
                 DataColumn(
                   label: Text(
                     'Staff Name',
@@ -835,6 +846,16 @@ class _CashierCouponTransferReportPageState
                           style: GoogleFonts.poppins(fontSize: 13),
                         ),
                       ),
+                      if (provider.selectedReportTab == 'All')
+                        DataCell(
+                          Text(
+                            reportItem['transferType'] ?? 'N/A',
+                            style: GoogleFonts.poppins(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
                       // Staff Name Cell
                       DataCell(
                         Text(
@@ -901,6 +922,8 @@ class _CashierCouponTransferReportPageState
                   cells: [
                     // Empty cell for Sl
                     DataCell(const SizedBox.shrink()),
+                    if (provider.selectedReportTab == 'All')
+                      DataCell(const SizedBox.shrink()),
                     // Staff Name Column says TOTAL
                     DataCell(
                       Text(
