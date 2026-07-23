@@ -15298,6 +15298,7 @@ class BranchManagerProvider extends ChangeNotifier {
   bool _isLoadingPriceRequests = false;
   bool _isFetchingMorePriceRequests = false;
   bool _hasMorePriceRequests = true;
+  bool _isPriceRequestFetched = false;
   List<String> _priceReqRouteList = [];
 
   // Pagination cursors for price requests
@@ -15317,17 +15318,28 @@ class BranchManagerProvider extends ChangeNotifier {
   bool get isLoadingPriceRequests => _isLoadingPriceRequests;
   bool get isFetchingMorePriceRequests => _isFetchingMorePriceRequests;
   bool get hasMorePriceRequests => _hasMorePriceRequests;
+  bool get isPriceRequestFetched => _isPriceRequestFetched;
   List<String> get priceReqRouteList => _priceReqRouteList;
 
   // Setters
   void setPriceRequestType(String type) {
+    if (_priceRequestType == type) return;
     _priceRequestType = type;
-    notifyListeners();
+    if (_isPriceRequestFetched) {
+      fetchPriceRequestReport();
+    } else {
+      notifyListeners();
+    }
   }
 
   void setPriceRequestStatus(String status) {
+    if (_priceRequestStatus == status) return;
     _priceRequestStatus = status;
-    notifyListeners();
+    if (_isPriceRequestFetched) {
+      fetchPriceRequestReport();
+    } else {
+      notifyListeners();
+    }
   }
 
   void setPriceReqSearchText(String text) {
@@ -15337,17 +15349,29 @@ class BranchManagerProvider extends ChangeNotifier {
 
   void setPriceReqFromDate(DateTime? date) {
     _priceReqFromDate = date;
-    notifyListeners();
+    if (_isPriceRequestFetched) {
+      fetchPriceRequestReport();
+    } else {
+      notifyListeners();
+    }
   }
 
   void setPriceReqToDate(DateTime? date) {
     _priceReqToDate = date;
-    notifyListeners();
+    if (_isPriceRequestFetched) {
+      fetchPriceRequestReport();
+    } else {
+      notifyListeners();
+    }
   }
 
   void setPriceReqRoute(String route) {
     _priceReqRoute = route;
-    notifyListeners();
+    if (_isPriceRequestFetched) {
+      fetchPriceRequestReport();
+    } else {
+      notifyListeners();
+    }
   }
 
   void clearPriceRequestFilters() {
@@ -15359,6 +15383,9 @@ class BranchManagerProvider extends ChangeNotifier {
     _lastWaterPriceDoc = null;
     _lastPetBottlePriceDoc = null;
     _hasMorePriceRequests = true;
+    _isPriceRequestFetched = false;
+    waterPriceRequestList.clear();
+    petBottleRequestList.clear();
     notifyListeners();
   }
 
@@ -15371,6 +15398,7 @@ class BranchManagerProvider extends ChangeNotifier {
   bool _isLoadingFOCReport = false;
   bool _isFetchingMoreFOC = false;
   bool _hasMoreFOC = true;
+  bool _isFocReportFetched = false;
 
   // Pagination cursors for FOC
   DocumentSnapshot? _lastFOCDoc;
@@ -15390,32 +15418,55 @@ class BranchManagerProvider extends ChangeNotifier {
   bool get isLoadingFOCReport => _isLoadingFOCReport;
   bool get isFetchingMoreFOC => _isFetchingMoreFOC;
   bool get hasMoreFOC => _hasMoreFOC;
+  bool get isFocReportFetched => _isFocReportFetched;
   List<String> get focReqRouteList => _priceReqRouteList;
 
   // Setters
   void setFOCRRequestType(String type) {
+    if (_focRequestType == type) return;
     _focRequestType = type;
-    notifyListeners();
+    if (_isFocReportFetched) {
+      fetchFOCReport();
+    } else {
+      notifyListeners();
+    }
   }
 
   void setFOCRRequestStatus(String status) {
+    if (_focRequestStatus == status) return;
     _focRequestStatus = status;
-    notifyListeners();
+    if (_isFocReportFetched) {
+      fetchFOCReport();
+    } else {
+      notifyListeners();
+    }
   }
 
   void setFOCRRequestFromDate(DateTime? date) {
     _focReqFromDate = date;
-    notifyListeners();
+    if (_isFocReportFetched) {
+      fetchFOCReport();
+    } else {
+      notifyListeners();
+    }
   }
 
   void setFOCRRequestToDate(DateTime? date) {
     _focReqToDate = date;
-    notifyListeners();
+    if (_isFocReportFetched) {
+      fetchFOCReport();
+    } else {
+      notifyListeners();
+    }
   }
 
   void setFOCRRequestRoute(String route) {
     _focReqRoute = route;
-    notifyListeners();
+    if (_isFocReportFetched) {
+      fetchFOCReport();
+    } else {
+      notifyListeners();
+    }
   }
 
   void clearFOCRFilters() {
@@ -15427,6 +15478,7 @@ class BranchManagerProvider extends ChangeNotifier {
     _lastMarketingFOCDoc = null;
     _lastPetBottleFOCDoc = null;
     _hasMoreFOC = true;
+    _isFocReportFetched = false;
     focRequestList.clear();
     marketingFOCList.clear();
     petBottleFOCList.clear();
@@ -15437,6 +15489,7 @@ class BranchManagerProvider extends ChangeNotifier {
   Future<void> fetchFOCReport() async {
     try {
       _isLoadingFOCReport = true;
+      _isFocReportFetched = true;
       _hasMoreFOC = true;
       _lastFOCDoc = null;
       _lastMarketingFOCDoc = null;
@@ -15632,6 +15685,7 @@ class BranchManagerProvider extends ChangeNotifier {
   Future<void> fetchPriceRequestReport() async {
     try {
       _isLoadingPriceRequests = true;
+      _isPriceRequestFetched = true;
       _hasMorePriceRequests = true;
       _lastWaterPriceDoc = null;
       _lastPetBottlePriceDoc = null;

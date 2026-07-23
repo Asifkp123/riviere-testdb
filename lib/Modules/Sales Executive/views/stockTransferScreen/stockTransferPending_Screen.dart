@@ -1,3 +1,4 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -622,73 +623,201 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                     ),
                     sizedBoxWT10,
 
+                    // Expanded(
+                    //   child: PrimaryButton_Widget(
+                    //     text: "Ok",
+                    //     onPressed: () async {
+                    //       final isBackendOk = await exeProv.checkBackendConnection();
+                    //       if (!isBackendOk) {
+                    //         showSnackbar(context, "Server unavailable. Please try again.");
+                    //         return;
+                    //       }
+                    //       if (exeProv.isApprovingDriverToExecutive) return;
+                    //
+                    //       try {
+                    //         exeProv.isApprovingDriverToExecutive = true;
+                    //         exeProv.notifyListeners();
+                    //
+                    //         if (item.addedByType == "Driver") {
+                    //           await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, item.routeId.first);
+                    //           await exeProv.incrementInStockExecutive(
+                    //             routeId: item.routeId.first,
+                    //             driverId: item.addedById,
+                    //             routeNumber: item.routeNumber.first,
+                    //             regionId: item.regionId,
+                    //             from: "driver",
+                    //             transferDocId: item.docId,
+                    //             executiveId: '',
+                    //             transferToExecutiveId: item.transferToExecutiveId,
+                    //           );
+                    //         } else if (item.addedByType == "Sales Executive") {
+                    //           await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, '', senderExecutiveId: item.addedById);
+                    //           await exeProv.incrementInStockExecutive(
+                    //             executiveId: item.addedById,
+                    //             from: "executive",
+                    //             transferDocId: item.docId,
+                    //             transferToExecutiveId: '',
+                    //             regionId: item.regionId,
+                    //             routeNumber: '',
+                    //             routeId: '',
+                    //             driverId: '',
+                    //
+                    //           );
+                    //         } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                    //           await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, '');
+                    //           print("executiveId for increment stock : ${item.transferId}");
+                    //           await exeProv.incrementInStockExecutive(
+                    //             executiveId: item.transferToExecutiveId,
+                    //             regionId: item.regionId,
+                    //             from: "region",
+                    //             transferDocId: item.docId,
+                    //             driverId: '',
+                    //             routeId: item.regionId,
+                    //             routeNumber: '',
+                    //             transferToExecutiveId: '',
+                    //           );
+                    //         }
+                    //
+                    //         if (!context.mounted) return;
+                    //         Navigator.pop(context);
+                    //
+                    //       } catch (e, stackTrace) {
+                    //         print("🔴 [DEBUG] ERROR: $e");
+                    //         print("🔴 [DEBUG] StackTrace: $stackTrace");
+                    //
+                    //         if (!context.mounted) return;
+                    //         Navigator.pop(context);
+                    //
+                    //         HoverSnackbar.show(
+                    //           "Transfer Failed",
+                    //           "Something went wrong. Please try again.",
+                    //           icon: Icons.error_outline_rounded,
+                    //           backgroundColor: Colors.red.shade700,
+                    //           duration: const Duration(seconds: 4),
+                    //         );
+                    //
+                    //       } finally {
+                    //         exeProv.isApprovingDriverToExecutive = false;
+                    //         exeProv.notifyListeners();
+                    //       }
+                    //     },
+                    //   ),
+                    // ),
                     Expanded(
                       child: PrimaryButton_Widget(
                         text: "Ok",
                         onPressed: () async {
                           if (exeProv.isApprovingDriverToExecutive) return;
 
+                          bool hasNetwork = await checkNetworkBeforeAction(context);
+                          if (!hasNetwork) {
+                            return;
+                          }
+
                           try {
                             exeProv.isApprovingDriverToExecutive = true;
                             exeProv.notifyListeners();
 
-                            if (item.addedByType == "Driver") {
-                              await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, item.routeId.first);
-                              await exeProv.incrementInStockExecutive(
-                                routeId: item.routeId.first,
-                                driverId: item.addedById,
-                                routeNumber: item.routeNumber.first,
-                                regionId: item.regionId,
-                                from: "driver",
-                                transferDocId: item.docId,
-                                executiveId: '',
-                                transferToExecutiveId: item.transferToExecutiveId,
-                              );
-                            } else if (item.addedByType == "Sales Executive") {
-                              await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, '', senderExecutiveId: item.addedById);
-                              await exeProv.incrementInStockExecutive(
-                                executiveId: item.addedById,
-                                from: "executive",
-                                transferDocId: item.docId,
-                                transferToExecutiveId: '',
-                                regionId: item.regionId,
-                                routeNumber: '',
-                                routeId: '',
-                                driverId: '',
+                            bool networkLost = false;
+                            final connectSub = Connectivity().onConnectivityChanged.listen((results) {
+                              if (results.every((r) => r == ConnectivityResult.none)) {
+                                networkLost = true;
+                              }
+                            });
 
-                              );
-                            } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
-                              await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, '');
-                              print("executiveId for increment stock : ${item.transferId}");
-                              await exeProv.incrementInStockExecutive(
-                                executiveId: item.transferToExecutiveId,
-                                regionId: item.regionId,
-                                from: "region",
-                                transferDocId: item.docId,
-                                driverId: '',
-                                routeId: item.regionId,
-                                routeNumber: '',
-                                transferToExecutiveId: '',
-                              );
+                            Future<void> networkWatcher() async {
+                              while (!networkLost) {
+                                await Future.delayed(const Duration(milliseconds: 500));
+                              }
+                              throw Exception("Network lost during transfer.");
                             }
 
-                            if (!context.mounted) return;
-                            Navigator.pop(context);
+                            await Future.any([
+                              Future(() async {
+                                if (item.addedByType == "Driver") {
+                                  await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, item.routeId.first);
+                                  await exeProv.incrementInStockExecutive(
+                                    routeId: item.routeId.first,
+                                    driverId: item.addedById,
+                                    routeNumber: item.routeNumber.first,
+                                    regionId: item.regionId,
+                                    from: "driver",
+                                    transferDocId: item.docId,
+                                    executiveId: '',
+                                    transferToExecutiveId: item.transferToExecutiveId,
+                                  );
+                                } else if (item.addedByType == "Sales Executive") {
+                                  await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, '', senderExecutiveId: item.addedById);
+                                  await exeProv.incrementInStockExecutive(
+                                    executiveId: item.addedById,
+                                    from: "executive",
+                                    transferDocId: item.docId,
+                                    transferToExecutiveId: '',
+                                    regionId: item.regionId,
+                                    routeNumber: '',
+                                    routeId: '',
+                                    driverId: '',
+                                  );
+                                } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                                  await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, '');
+                                  print("executiveId for increment stock : ${item.transferId}");
+                                  await exeProv.incrementInStockExecutive(
+                                    executiveId: item.transferToExecutiveId,
+                                    regionId: item.regionId,
+                                    from: "region",
+                                    transferDocId: item.docId,
+                                    driverId: '',
+                                    routeId: item.regionId,
+                                    routeNumber: '',
+                                    transferToExecutiveId: '',
+                                  );
+                                }
+                              }),
+                              networkWatcher(), // fires immediately when net cuts
+                            ]);
 
-                          } catch (e, stackTrace) {
-                            print("🔴 [DEBUG] ERROR: $e");
-                            print("🔴 [DEBUG] StackTrace: $stackTrace");
+                            await connectSub.cancel();
+
+                            print("🟢 [DEBUG] All operations completed successfully");
 
                             if (!context.mounted) return;
                             Navigator.pop(context);
 
                             HoverSnackbar.show(
-                              "Transfer Failed",
-                              "Something went wrong. Please try again.",
+                              "Transfer Success",
+                              "Stock updated successfully.",
+                              icon: Icons.check_circle_outline_rounded,
+                              backgroundColor: Colors.green.shade700,
+                              duration: const Duration(seconds: 3),
+                            );
+
+                          } catch (e, stackTrace) {
+                            print("🔴 [DEBUG] ERROR: $e");
+                            print("🔴 [DEBUG] StackTrace: $stackTrace");
+                            exeProv.isApprovingDriverToExecutive = false;
+                            exeProv.notifyListeners();
+
+                            final isUnknownState = e.toString().contains("TIMEOUT_UNKNOWN_STATE");
+
+                            if (!context.mounted) return;
+                            Navigator.pop(context);
+
+                            HoverSnackbar.show(
+                              isUnknownState ? "Status Unclear" : "Transfer Failed",
+                              isUnknownState
+                                  ? "Request timed out. Please pull to refresh and check stock before retrying."
+                                  : "Something went wrong or network lost. Please try again.",
                               icon: Icons.error_outline_rounded,
-                              backgroundColor: Colors.red.shade700,
+                              backgroundColor: isUnknownState ? Colors.orange.shade700 : Colors.red.shade700,
                               duration: const Duration(seconds: 4),
                             );
+
+                            if (!isUnknownState) {
+                              await Future.delayed(const Duration(milliseconds: 500));
+                              await exeProv.revertTransferToPending(item.docId);
+
+                              if (!context.mounted) return;
+                            }
 
                           } finally {
                             exeProv.isApprovingDriverToExecutive = false;
