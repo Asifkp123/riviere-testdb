@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -7,6 +7,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Widgets/calendarWidgets/app_date_button.dart';
 
 class FOCReportBM extends StatefulWidget {
   const FOCReportBM({super.key});
@@ -222,41 +223,23 @@ class _FOCReportBMState extends State<FOCReportBM> {
           ),
           const SizedBox(width: 12),
 
-          // From date
+          // Date Range
           Expanded(
-            child: _buildDateButton(
-              context: context,
-              label: provider.focReqFromDate != null
-                  ? DateFormat('dd-MM-yyyy').format(provider.focReqFromDate!)
-                  : 'From Date',
-              onTap: () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: provider.focReqFromDate ?? DateTime.now(),
-                  firstDate: DateTime(2020),
-                  lastDate: DateTime(2030),
-                );
-                if (picked != null) provider.setFOCRRequestFromDate(picked);
+            child: AppDateButton(
+              fromDate: provider.focReqFromDate,
+              toDate: provider.focReqToDate,
+              onDateRangeSelected: (start, end) {
+                if (start == null && end == null) {
+                  provider.setFOCRRequestFromDate(null);
+                  provider.setFOCRRequestToDate(null);
+                } else {
+                  provider.setFOCRRequestFromDate(start);
+                  provider.setFOCRRequestToDate(end ?? start);
+                }
               },
-            ),
-          ),
-          const SizedBox(width: 10),
-
-          // To date
-          Expanded(
-            child: _buildDateButton(
-              context: context,
-              label: provider.focReqToDate != null
-                  ? DateFormat('dd-MM-yyyy').format(provider.focReqToDate!)
-                  : 'To Date',
-              onTap: () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: provider.focReqToDate ?? DateTime.now(),
-                  firstDate: DateTime(2020),
-                  lastDate: DateTime(2030),
-                );
-                if (picked != null) provider.setFOCRRequestToDate(picked);
+              onClear: () {
+                provider.setFOCRRequestFromDate(null);
+                provider.setFOCRRequestToDate(null);
               },
             ),
           ),
@@ -366,31 +349,34 @@ class _FOCReportBMState extends State<FOCReportBM> {
   }) {
     final safeValue = options.contains(value) ? value : options.first;
     return Container(
+      height: 46,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: whiteFFFF,
         borderRadius: BorderRadius.circular(26),
         border: Border.all(color: grey9B9B),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.grey.withOpacity(0.4),
-              spreadRadius: 1,
-              blurRadius: 2,
-              offset: const Offset(0, 1)),
-        ],
+       boxShadow: [
+      BoxShadow(
+        color: Colors.grey.withOpacity(0.4),
+        spreadRadius: 1,
+        blurRadius: 2,
       ),
-      child: DropdownButton<String>(
-        value: safeValue,
-        isExpanded: true,
-        underline: const SizedBox(),
-        style: const TextStyle(color: Colors.black, fontSize: 13),
-        icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
-        items: options
-            .map((o) => DropdownMenuItem(value: o, child: Text(o)))
-            .toList(),
-        onChanged: (v) {
-          if (v != null) onChanged(v);
-        },
+    ],
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: safeValue,
+          isExpanded: true,
+          isDense: true,
+          style: const TextStyle(color: Colors.black, fontSize: 13),
+          icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
+          items: options
+              .map((o) => DropdownMenuItem(value: o, child: Text(o)))
+              .toList(),
+          onChanged: (v) {
+            if (v != null) onChanged(v);
+          },
+        ),
       ),
     );
   }
