@@ -31126,7 +31126,7 @@ return [];
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
       final searchParams = SearchForHits(
-        indexName: 'service agreement advanced search',
+        indexName: 'service agreement in report admin',
         query: queryText.trim(),
         hitsPerPage: serviceAgreementPageSize,
         page: page,
@@ -31159,27 +31159,7 @@ return [];
       debugPrint("❌ Algolia service agreement search error: $e\n$st");
     }
 
-    // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
-    // failed or returned 0 hits while queryText was set.
-    try {
-      return _searchServiceAgreementsFirestoreCursorPaginated(
-        regionQuery: regionQuery,
-        salesManQuery: salesManQuery,
-        customerTypeQuery: customerTypeQuery,
-        serviceDayQuery: serviceDayQuery,
-        productName: productName,
-        routeNumber: routeNumber,
-        staffType: staffType,
-        fromDate: fromDate,
-        toDate: toDate,
-        serviceAgreementType: serviceAgreementType,
-        page: page,
-        isFromExcel: isFromExcel,
-      );
-    } catch (e, st) {
-      debugPrint("❌ Firestore fallback search error (ServiceAgreements): $e\n$st");
-      return [];
-    }
+   return [];
   }
 
   DateTime? _extractAddedByDate(Map<String, dynamic> data) {
