@@ -20606,26 +20606,7 @@ print(searchParams);
       debugPrint("❌ Algolia Enquiry search error: $e\n$st");
     }
 
-    // FALLBACK — Algolia failed or returned 0 hits. Delegate to Path B
-    // (structured filters + cursor pagination). queryText is intentionally
-    // dropped: Algolia already tried the text search and came up empty.
-    debugPrint("🔍 Algolia returned 0 hits or failed. Falling back to structured-filter Firestore search (queryText ignored)...");
-    return _searchNewEnquiryFirestoreCursorPaginated(
-      fromPetBottle: fromPetBottle,
-      fromPetBottleFoc: fromPetBottleFoc,
-      regionQuery: regionQuery,
-      salesExecutiveQuery: salesExecutiveQuery,
-      customerTypeQuery: customerTypeQuery,
-      routeNumber: routeNumber,
-      staffType: staffType,
-      fromDate: fromDate,
-      toDate: toDate,
-      foc: foc,
-      mFoc: mFoc,
-      page: page,
-      locationQuery: locationQuery,
-      customerNameQuery: customerNameQuery,
-    );
+    return [];
   }
   List<String> _staffTypeVariants(String staffType) {
     switch (staffType) {
@@ -21608,26 +21589,7 @@ print(uri);
     } catch (e, st) {
       debugPrint("❌ Algolia ShiftedCustomer search error: $e\n$st");
     }
-
-    // FALLBACK — Algolia failed or returned 0 hits. Delegate to Path B
-    // (structured filters + cursor pagination). queryText is intentionally
-    // dropped: Algolia already tried the text search and came up empty.
-    debugPrint("🔍 Algolia returned 0 hits or failed. Falling back to structured-filter Firestore search (queryText ignored)...");
-    return _searchShiftedCustomerFirestoreCursorPaginated(
-      callType: callType,
-      regionQuery: regionQuery,
-      shiftedRegionQuery: shiftedRegionQuery,
-      customerTypeQuery: customerTypeQuery,
-      routeNumber: routeNumber,
-      shiftedRouteNumber: shiftedRouteNumber,
-      fromDate: fromDate,
-      toDate: toDate,
-      staffType: staffType,
-      salesExecutiveQuery: salesExecutiveQuery,
-      customerNameQuery: customerNameQuery,
-      page: page,
-      isFromExcel: isFromExcel,
-    );
+return [];
   }
 
 // ==================================================================
@@ -23306,7 +23268,7 @@ print(uri);
         customerLocation: selectedCustomerLocation,
         customerBuildingName: selectedBuilding,
         customerBuildingNumber: selectedBuildingNumber,
-        customIndexName: 'customers search in update agreement admin',
+        customIndexName: 'customers search in customers tab in admin',
       );
       print(results);
       print("results");
@@ -23756,48 +23718,7 @@ print(uri);
 
     // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
     // failed or returned 0 hits while queryText was set.
-    try {
-      debugPrint(
-          "🔍 Algolia returned 0 hits or failed. Querying Firestore CUSTOMERS directly...");
-      return _searchAllCustomersFirestoreCursorPaginated(
-        fromWhere: fromWhere,
-        fromPetBottle: fromPetBottle,
-        fromPetBottleFoc: fromPetBottleFoc,
-        regionQuery: regionQuery,
-        salesExecutiveQuery: salesExecutiveQuery,
-        customerTypeQuery: customerTypeQuery,
-        serviceDayQuery: serviceDayQuery,
-        statusQuery: statusQuery,
-        routeNumber: routeNumber,
-        dsrBottlesQuery: dsrBottlesQuery,
-        building: building,
-        buildingNumber: buildingNumber,
-        location: location,
-        salesManQuery: salesManQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-        foc: foc,
-        mFoc: mFoc,
-        staffId: staffId,
-        productQuery: productQuery,
-        customerPrice: customerPrice,
-        customerStatus: customerStatus,
-        customerVatCategory: customerVatCategory,
-        customerCategory: customerCategory,
-        customerType: customerType,
-        customerLocation: customerLocation,
-        customerBuildingName: customerBuildingName,
-        customerBuildingNumber: customerBuildingNumber,
-        staffTypeQuery: staffTypeQuery,
-        section: section,
-        page: page,
-        hitsPerPage: hitsPerPageLimit,
-        isForExcel: isForExcel,
-      );
-    } catch (e, st) {
-      debugPrint("❌ Firestore fallback search error (Customers): $e\n$st");
-      return [];
-    }
+   return [];
   }
 
 // ==================================================================
@@ -24533,7 +24454,7 @@ print(uri);
         buildingNumber: customerBuildingNumber,
         building: customerBuildingName,
         serviceDayQuery: serviceDay,
-        customIndexName: 'customers search in update agreement admin',
+        customIndexName: 'customers search in customers tab in admin',
       );
 
       assignSerialNumbers(
@@ -34043,22 +33964,7 @@ print(uri);
     } catch (e, st) {
       debugPrint("❌ Algolia complaintReport search error: $e\n$st");
     }
-
-    // FALLBACK — Algolia failed or returned 0 hits. Delegate to Path B
-    // (structured filters + cursor pagination). queryText is intentionally
-    // dropped: Algolia already tried the text search and came up empty.
-    debugPrint("🔍 Algolia returned 0 hits or failed. Falling back to structured-filter Firestore search (queryText ignored)...");
-    return _searchComplaintReportFirestoreCursorPaginated(
-      regionQuery: regionQuery,
-      routeQuery: routeQuery,
-      customerTypeQuery: customerTypeQuery,
-      complaintType: complaintType,
-      staffType: staffType,
-      customerName: customerName,
-      fromDate: fromDate,
-      toDate: toDate,
-      page: page,
-    );
+return [];
   }
 
 // ==================================================================
@@ -35242,32 +35148,7 @@ print('-------');
       debugPrint("❌ Algolia CustomerConsumptionReport search error: $e\n$st");
     }
 
-    // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
-    // failed or returned 0 hits while queryText was set.
-    try {
-      debugPrint("🔍 Algolia returned 0 hits or failed. Querying Firestore BILLS directly...");
-      return _searchConsumptionFirestoreCursorPaginated(
-        regionQuery: regionQuery,
-        fromPetBottle: fromPetBottle,
-        fromPetBottleFoc: fromPetBottleFoc,
-        routeQuery: routeQuery,
-        customerTypeQuery: customerTypeQuery,
-        serviceDay: serviceDay,
-        foc: foc,
-        mFoc: mFoc,
-        productCategory: productCategory,
-        fromDate: fromDate,
-        toDate: toDate,
-        consumptionStatus: consumptionStatus,
-        staffType: staffType,
-        staffName: staffName,
-        page: page,
-        isForExcel: isForExcel,
-      );
-    } catch (e, st) {
-      debugPrint("❌ Firestore fallback search error (CustomerConsumption): $e\n$st");
-      return [];
-    }
+   return [];
   }
 
 // ==================================================================
@@ -36570,34 +36451,7 @@ print('-------');
     } catch (e, st) {
       debugPrint("❌ Algolia DepositReport search error: $e\n$st");
     }
-
-
-
-// FALLBACK TO FIRESTORE — only reached if Algolia failed or returned 0
-// hits while queryText was set. Uses the SAME cursor-based pagination as
-// Path B (structured filters pushed to Firestore via _buildDepositBaseQuery),
-// with queryText applied as an in-memory leftover filter using the
-// overfetch-until-page-full pattern — since text matching can shrink a
-// raw batch below the target page size.
-    try {
-      debugPrint("🔍 Algolia returned 0 hits or failed. Querying Firestore BILLS with cursor pagination (text match applied in-memory)...");
-      return _searchDepositFirestoreCursorPaginated(
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        customerTypeQuery: customerTypeQuery,
-        serviceDay: serviceDay,
-        buildingNameQuery: buildingNameQuery,
-        buildingNumberQuery: buildingNumberQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-        staffType: staffType,
-        staffName: staffName,
-        page: page,
-      );
-    } catch (e, st) {
-      debugPrint("❌ Firestore fallback search error (DepositReport): $e\n$st");
-      return [];
-    }
+return [];
   }
 
 // ==================================================================
@@ -38769,20 +38623,7 @@ print('-------');
     } catch (e, st) {
       debugPrint("❌ Error in Coupon Issue Algolia Search: $e\n$st");
     }
-
-    // FALLBACK — Algolia failed, returned 0 hits, or all hits were filtered
-    // out by totalQuantity==0. Delegate to Path B (structured filters +
-    // cursor pagination). queryText is intentionally dropped.
-    debugPrint("🔍 Algolia returned 0 usable hits or failed. Falling back to structured-filter Firestore search (queryText ignored)...");
-    return _searchCouponIssueReportFirestoreCursorPaginated(
-      regionQuery: regionQuery,
-      routeQuery: routeQuery,
-      staffQuery: staffQuery,
-      staffType: staffType,
-      fromDate: fromDate,
-      toDate: toDate,
-      page: page,
-    );
+return [];
   }
 
 // ==================================================================
