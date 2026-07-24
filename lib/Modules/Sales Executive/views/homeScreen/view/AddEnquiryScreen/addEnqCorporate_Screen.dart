@@ -15,6 +15,7 @@ import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeS
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/salesDetailsScreen_AddEnquirySE.dart';
 import 'package:riviere/Widgets/enableSwitch_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
+import 'package:riviere/Widgets/textformfieldWidgets/emailDomainDropdown.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/customizedFormField2.dart';
 import 'package:riviere/Widgets/locationTextfield_Widget.dart';
@@ -32,7 +33,7 @@ import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../../Widgets/showBottomSheerCustom.dart';
 import '../../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../../../Salesman/controllers/salesManProvider.dart';
-import '../../../../controller/salesExecutiveProvider.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Widgets/DeliveryDaySelection_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 
@@ -519,6 +520,9 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                 showMandatoryIcon: !provider.isOneTimeCustomer,
                 title: "Email",
                 keyboardType: TextInputType.emailAddress,
+                suffixIcon: EmailDomainDropdown(
+                  controller: provider.enquiryCustomerEmailCt,
+                ),
                 validator: (value) {
                   if (!provider.isOneTimeCustomer &&
                       (value == null || value.isEmpty)) {

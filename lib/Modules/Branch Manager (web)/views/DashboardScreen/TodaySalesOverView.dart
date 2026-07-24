@@ -19,6 +19,8 @@ import '../../../SalesManager/controllers/Route_Controllers.dart';
 import '../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../../SalesManager/views/homeScreen.dart/home_screen.dart';
+import '../../../SalesManager/views/homeScreen.dart/route_Screen.dart';
+import '../../Branch Controller/authProviderForBM.dart';
 import '../../Branch Controller/dashboardScreenProviderforBM.dart';
 
 class SalesOverviewBM extends StatelessWidget {
@@ -170,21 +172,45 @@ class SalesOverviewBM extends StatelessWidget {
                     sizedBoxHT50,
                     Consumer<SalesManagerHomeScreenProvider>(
                         builder: (context58, mainPro, _) {
-                      return Container(
-                        width: width,
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: blue3F9D,
-                          image: const DecorationImage(
-                              image: AssetImage(
-                                  "assets/images/sales_percentage_bg.png"),
-                              fit: BoxFit.cover),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            // Header
+                      return InkWell(
+                        onTap: () {
+                          DateTime day = mainPro.selectedDateForHome ?? DateTime.now();
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = firstDate.add(const Duration(
+                              hours: 23, seconds: 59, minutes: 59, milliseconds: 999));
+                          mainPro.fetchTodayDeliveriesCountProgress(
+                              addedRegion, firstDate, endDate);
+                          final authPro =
+                              Provider.of<AuthProviderForBM>(context, listen: false);
+                          final addedById = authPro.bmDetails?.id ?? "";
+                          final addedByName = authPro.bmDetails?.name ?? "";
+                          final addedByPhone = authPro.bmDetails?.phoneNumber ?? "";
+                          callNext(
+                              SalesManagerRouteScreen(
+                                addedById: addedById,
+                                addedByName: addedByName,
+                                addedByPhone: addedByPhone,
+                                addedRegion: addedRegion,
+                                addedRegionId: addedRegion,
+                              ),
+                              context);
+                        },
+                        borderRadius: BorderRadius.circular(16),
+                        child: Container(
+                          width: width,
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: blue3F9D,
+                            image: const DecorationImage(
+                                image: AssetImage(
+                                    "assets/images/sales_percentage_bg.png"),
+                                fit: BoxFit.cover),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // Header
                             InkWell(
                               // onTap: () {
                               //   DateTime? day =mainPro.selectedDateForHome;
@@ -277,85 +303,86 @@ class SalesOverviewBM extends StatelessWidget {
                                     }),
                                   ],
                                 ),
+                                ),
+                              ), // Gauge
+                              const SizedBox(height: 5),
+                              SizedBox(
+                                width: width / 2.1,
+                                child: const Divider(
+                                  color: whiteF7F7,
+                                  height: 1,
+                                ),
                               ),
-                            ), // Gauge
-                            const SizedBox(height: 5),
-                            SizedBox(
-                              width: width / 2.1,
-                              child: const Divider(
-                                color: whiteF7F7,
-                                height: 1,
+                              const SizedBox(height: 16),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                children: [
+                                  Flexible(
+                                    flex: 1,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        // icons
+                                        Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.end,
+                                          children: [
+                                            const SizedBox(height: 19),
+                                            Image.asset(
+                                                "assets/images/user-group.png",
+                                                scale: 4.2),
+                                            const SizedBox(height: 5),
+                                            Image.asset(
+                                                "assets/images/water-gallon.png",
+                                                scale: 4.2),
+                                          ],
+                                        ),
+                                        StatsColumn(
+                                          label: 'Total',
+                                          first: (p) => p.totalCustomersCount,
+                                          second: (p) =>
+                                              p.totalBottlesCount.toInt(),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Flexible(
+                                    flex: 1,
+                                    child: StatsColumn(
+                                      label: 'Completed',
+                                      first: (p) => p.completedCustomersCount,
+                                      second: (p) =>
+                                          p.totalCompletedBottlesCount.toInt(),
+                                    ),
+                                  ),
+                                  Flexible(
+                                    flex: 1,
+                                    child: StatsColumn(
+                                      label: 'Pending',
+                                      first: (p) {
+                                        final val = p.totalCustomersCount -
+                                            (p.completedCustomersCount +
+                                                p.cancelledCustomersCount);
+                                        return val < 0 ? 0 : val;
+                                      },
+                                      second: (p) =>
+                                          p.totalPendingBottlesCount.toInt(),
+                                    ),
+                                  ),
+                                  Flexible(
+                                    flex: 1,
+                                    child: StatsColumn(
+                                      label: 'Cancelled',
+                                      first: (p) => p.cancelledCustomersCount,
+                                      second: (p) =>
+                                          p.totalCancelledBottlesCount.toInt(),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                            const SizedBox(height: 16),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceAround,
-                              children: [
-                                Flexible(
-                                  flex: 1,
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      // icons
-                                      Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.end,
-                                        children: [
-                                          const SizedBox(height: 19),
-                                          Image.asset(
-                                              "assets/images/user-group.png",
-                                              scale: 4.2),
-                                          const SizedBox(height: 5),
-                                          Image.asset(
-                                              "assets/images/water-gallon.png",
-                                              scale: 4.2),
-                                        ],
-                                      ),
-                                      StatsColumn(
-                                        label: 'Total',
-                                        first: (p) => p.totalCustomersCount,
-                                        second: (p) =>
-                                            p.totalBottlesCount.toInt(),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Flexible(
-                                  flex: 1,
-                                  child: StatsColumn(
-                                    label: 'Completed',
-                                    first: (p) => p.completedCustomersCount,
-                                    second: (p) =>
-                                        p.totalCompletedBottlesCount.toInt(),
-                                  ),
-                                ),
-                                Flexible(
-                                  flex: 1,
-                                  child: StatsColumn(
-                                    label: 'Pending',
-                                    first: (p) {
-                                      final val = p.totalCustomersCount -
-                                          (p.completedCustomersCount +
-                                              p.cancelledCustomersCount);
-                                      return val < 0 ? 0 : val;
-                                    },
-                                    second: (p) =>
-                                        p.totalPendingBottlesCount.toInt(),
-                                  ),
-                                ),
-                                Flexible(
-                                  flex: 1,
-                                  child: StatsColumn(
-                                    label: 'Cancelled',
-                                    first: (p) => p.cancelledCustomersCount,
-                                    second: (p) =>
-                                        p.totalCancelledBottlesCount.toInt(),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       );
                     }),
