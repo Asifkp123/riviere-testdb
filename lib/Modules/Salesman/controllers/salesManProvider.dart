@@ -16234,13 +16234,9 @@ class SalesManProvider extends ChangeNotifier {
             serviceController.clearPendingServiceRequests();
           }
         } else if (status == "Rescheduled") {
-          if (isTargetToday) {
-            serviceController.clearPendingServiceRequests();
-          } else {
-            await serviceController.fetchRescheduledServiceRequests(
-                routeNumber, regionId,
-                filterDate: targetDate);
-          }
+          await serviceController.fetchRescheduledServiceRequests(
+              routeNumber, regionId,
+              filterDate: targetDate);
         }
       }
     } catch (e) {
@@ -16397,11 +16393,7 @@ class SalesManProvider extends ChangeNotifier {
             snapshots = await Future.wait([q1, q2]);
           }
         } else {
-          if (status == "Rescheduled" && isToday) {
-            snapshots = [];
-          } else {
-            snapshots = await Future.wait([q1, q2]);
-          }
+          snapshots = await Future.wait([q1, q2]);
         }
 
         print("Snapshots retrieved: ${snapshots.length}");
@@ -16676,18 +16668,10 @@ class SalesManProvider extends ChangeNotifier {
             }
           } else if (status == "Rescheduled") {
             if (isRescheduledTask) {
-              if (parsedToday != null) {
-                final bool isEffectiveToday =
-                    parsedEffectiveDate.year == parsedToday.year &&
-                        parsedEffectiveDate.month == parsedToday.month &&
-                        parsedEffectiveDate.day == parsedToday.day;
-                bool isTargetToday = false;
-                if (parsedTarget != null) {
-                  isTargetToday = parsedTarget.year == parsedToday.year &&
-                      parsedTarget.month == parsedToday.month &&
-                      parsedTarget.day == parsedToday.day;
-                }
-                shouldAdd = isEffectiveToday && !isTargetToday;
+              if (parsedToday != null && parsedTarget != null) {
+                shouldAdd = parsedTarget.year == parsedToday.year &&
+                    parsedTarget.month == parsedToday.month &&
+                    parsedTarget.day == parsedToday.day;
               }
             }
           }
@@ -16709,20 +16693,10 @@ class SalesManProvider extends ChangeNotifier {
           }
         } else if (status == "Rescheduled") {
           if (isRescheduledTask) {
-            // Rescheduled task shows in Rescheduled on the creation/added-by date
-            // IF it is not rescheduled for today (rescheduled target date is not today)
-            if (parsedCreation != null && parsedToday != null) {
-              final bool isCreationToday =
-                  parsedCreation.year == parsedToday.year &&
-                      parsedCreation.month == parsedToday.month &&
-                      parsedCreation.day == parsedToday.day;
-              bool isTargetToday = false;
-              if (parsedTarget != null) {
-                isTargetToday = parsedTarget.year == parsedToday.year &&
-                    parsedTarget.month == parsedToday.month &&
-                    parsedTarget.day == parsedToday.day;
-              }
-              shouldAdd = isCreationToday && !isTargetToday;
+            if (parsedToday != null && parsedTarget != null) {
+              shouldAdd = parsedTarget.year == parsedToday.year &&
+                  parsedTarget.month == parsedToday.month &&
+                  parsedTarget.day == parsedToday.day;
             }
           }
         }
