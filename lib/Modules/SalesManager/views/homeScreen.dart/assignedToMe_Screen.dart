@@ -810,11 +810,7 @@ print("assssssssssssssssssssss");
                                 ],
                               ),
                             ),
-                          task.callType == "LostAdjustment" ||
-                                  task.callType == "LostAgreement" ||
-                                  task.callType == "Replacement" ||
-                                  task.callType == "Quality" ||
-                                  task.callType == "CancelAgreement"
+                          task.customerName.isNotEmpty && task.customerName != '-'
                               ? Padding(
                                   padding: const EdgeInsets.only(bottom: 10),
                                   child: Row(

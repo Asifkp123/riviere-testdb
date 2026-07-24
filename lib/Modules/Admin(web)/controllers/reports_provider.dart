@@ -65,8 +65,8 @@ class ReportsProvider with ChangeNotifier {
   }
 
   static final SearchClient _missingAdjustmentClient = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: 'a4a74ccf07dedd80cf6644c1bea31f34',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
 
   int missingAdjustmentPageSize = 50;
@@ -450,7 +450,7 @@ class ReportsProvider with ChangeNotifier {
       debugPrint("📌 Final Filters sent to Missing Adjustment Algolia: $filters");
 
       final searchParams = SearchForHits(
-        indexName: 'missing adjustment report search',
+        indexName: 'company adjustment report in report admin',
         query: queryText.trim(),
         hitsPerPage: 1000,
         page: 0,
@@ -481,29 +481,8 @@ class ReportsProvider with ChangeNotifier {
     } catch (e, st) {
       debugPrint("❌ Algolia MissingAdjustment search error: $e\n$st");
     }
+return [];
 
-    // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
-    // failed or returned 0 usable hits while queryText was set.
-    try {
-      debugPrint(
-          "🔍 Algolia returned 0 hits or failed. Querying Firestore SHORTAGE_OR_EXCESS directly...");
-      return _searchMissingAdjustmentsFirestore(
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        productCategory: productCategory,
-        quantity: quantity,
-        staff: staff,
-        staffType: staffType,
-        status: status,
-        approvalStatus: approvalStatus,
-        fromDate: fromDate,
-        toDate: toDate,
-        page: page,
-      );
-    } catch (e, st) {
-      debugPrint("❌ Firestore fallback search error (MissingAdjustments): $e\n$st");
-      return [];
-    }
   }
 
 // ==================================================================
@@ -1057,26 +1036,14 @@ print(page);
         }
 
         return _finalizeCouponCustomerList(rawList, page);
+      }else{
+        return [];
       }
     } catch (e, st) {
       debugPrint("❌ Algolia coupon customers search error: $e\n$st");
     }
 
-    // FALLBACK — Algolia failed or returned 0 hits. Delegate to Path B
-    // (structured filters + cursor pagination). queryText is intentionally
-    // dropped: Algolia already tried the text search and came up empty.
-    debugPrint("🔍 Algolia returned 0 hits or failed. Falling back to structured-filter Firestore search (queryText ignored)...");
-    return _searchCouponCustomersFirestoreCursorPaginated(
-      regionQuery: regionQuery,
-      routeQuery: routeQuery,
-      customerCategoryQuery: customerCategoryQuery,
-      serviceDayQuery: serviceDayQuery,
-      fromDate: fromDate,
-      toDate: toDate,
-      staffType: staffType,
-      customerName: customerName,
-      page: page,
-    );
+   return [];
   }
   // NEW: client-side replacement for the removed COUPON_COUNT > 0 filter.
   bool _billHasCoupons(Map<String, dynamic> data) {
@@ -3364,29 +3331,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
     } catch (e, st) {
       debugPrint("❌ Algolia LostAdjustment search error: $e\n$st");
     }
-
-    // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
-    // failed, or returned 0 hits / no non-empty LOST_PRODUCTS_NOT_GIVEN hits,
-    // while queryText was set.
-    try {
-      debugPrint(
-          "🔍 Algolia returned 0 usable hits or failed. Querying Firestore CUSTOMER_CARE_LOGS directly...");
-      return _searchLostAdjustmentFirestoreCursorPaginated(
-        regionQuery: regionQuery,
-        customerTypeQuery: customerTypeQuery,
-        routeNumber: routeNumber,
-        deliveryDay: deliveryDay,
-        staff: staff,
-        fromDate: fromDate,
-        toDate: toDate,
-        staffType: staffType,
-        page: page,
-        hitsPerPage: hitsPerPage,
-      );
-    } catch (e, st) {
-      debugPrint("❌ Firestore fallback search error (LostAdjustment): $e\n$st");
-      return [];
-    }
+return [];
   }
 
 // ==================================================================
@@ -4471,18 +4416,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
     } catch (e, st) {
       debugPrint("❌ Algolia search error dsr clearance: $e\n$st");
     }
-
-    // FALLBACK — Algolia failed or returned 0 hits. Delegate to Path B
-    // (structured filters + cursor pagination). queryText is intentionally
-    // dropped: Algolia already tried the text search and came up empty.
-    debugPrint("🔍 Algolia returned 0 hits or failed. Falling back to structured-filter Firestore search (queryText ignored)...");
-    return _searchDsrClearanceFirestoreCursorPaginated(
-      regionQuery: regionQuery,
-      statusQuery: statusQuery,
-      fromDate: fromDate,
-      toDate: toDate,
-      page: page,
-    );
+return [];
   }
 
 // ==================================================================
@@ -5561,21 +5495,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
     } catch (e, st) {
       debugPrint("❌ Algolia search error for CouponRedemptionReport: $e\n$st");
     }
-
-    // FALLBACK — Algolia failed, returned 0 hits, or all hits were filtered
-    // out by totalCouponCount==0. Delegate to Path B (structured filters +
-    // cursor pagination). queryText is intentionally dropped.
-    debugPrint("🔍 Algolia returned 0 usable hits or failed. Falling back to structured-filter Firestore search (queryText ignored)...");
-    return _searchCouponRedemptionReportFirestoreCursorPaginated(
-      regionQuery: regionQuery,
-      routeQuery: routeQuery,
-      customerCategory: customerCategory,
-      fromDate: fromDate,
-      toDate: toDate,
-      staffType: staffType,
-      customerName: customerName,
-      page: page,
-    );
+return [];
   }
 
 // ==================================================================
@@ -6165,28 +6085,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
     } catch (e, st) {
       debugPrint("❌ Algolia CancelledDsr search error: $e\n$st");
     }
-
-    // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
-    // failed or returned 0 hits while queryText was set.
-    try {
-      debugPrint(
-          "🔍 Algolia returned 0 hits or failed. Querying Firestore CANCELLED_DSR directly...");
-      return _searchFirestoreCursorPaginated(
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        customerTypeQuery: customerTypeQuery,
-        serviceDayQuery: serviceDayQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-        staff: staff,
-        staffType: staffType,
-        page: page,
-        hitsPerPage: hitsPerPage,
-      );
-    } catch (e, st) {
-      debugPrint("❌ Firestore fallback search error: $e\n$st");
-      return [];
-    }
+return [];
   }
 
   // ==================================================================

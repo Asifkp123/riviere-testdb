@@ -1305,14 +1305,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                         nValue.setBuildingNameSelection(
                                             selection.buildingName);
                                         nValue.setSectionNo(selection.section);
-                                        nValue.setBuildingRoute(
-                                            selection.buildingRoute);
 
-                                        nValue.setRouteByRouteNumber(
-                                            selection.buildingRoute,
-                                            selection.regionId);
-                                        await nValue.getLocationByRoutesCC(
-                                            context, selection.buildingRoute);
 
                                         // Use buildingId directly from BuildingModel, fallback to map lookup by name
                                         String buildingId = selection
@@ -1587,14 +1580,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                         nValue.setBuildingNumberSelection(
                                             selection.buildingNumber);
                                         nValue.setSectionNo(selection.section);
-                                        nValue.setBuildingRoute(
-                                            selection.buildingRoute);
 
-                                        nValue.setRouteByRouteNumber(
-                                            selection.buildingRoute,
-                                            selection.regionId);
-                                        await nValue.getLocationByRoutesCC(
-                                            context, selection.buildingRoute);
 
                                         // Use buildingId directly from BuildingModel, fallback to map lookup by name
                                         String buildingId = selection

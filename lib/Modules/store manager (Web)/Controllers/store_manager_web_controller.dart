@@ -4337,14 +4337,14 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       final regionId = currentStaffDetails!.staffRegionId;
-      final now = DateTime.now();
-      final firstDate =
-          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
-      final endDate =
-          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
+      final startOfDay =
+          "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')} 00:00:00";
+      final endOfDay =
+          "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')} 23:59:59";
       Query routesQuery = FirebaseFirestore.instance
           .collection('ROUTES')
-          .where('REGION_ID', isEqualTo: regionId);
+          .where('REGION_ID', isEqualTo: regionId)
+          .orderBy('ROUTE_NO');
 
       // Fetch all data in parallel
       final futures = await Future.wait([
@@ -4357,42 +4357,31 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where("REGION_ID", isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('TRANSFER_STATUS', isEqualTo: "Approved")
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
             .get(),
-
-        // // [2] STOCK_TRANSFER - Unloaded
-        // FirebaseFirestore.instance
-        //     .collection('STOCK_TRANSFER')
-        //     .where("REGION_ID", isEqualTo: regionId)
-        //     .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-        //     .where('TRANSFER_STATUS', isEqualTo: "Approved")
-        //     .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-        //     .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-        //     .get(),
 
         // [2] SERVICE_AGREEMENTS - RETURN
         FirebaseFirestore.instance
             .collection('SERVICE_AGREEMENTS')
             .where("REGION_ID", isEqualTo: regionId)
             .where('AGREEMENT_TYPE', isEqualTo: 'RETURN')
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
             .get(),
 
         // [3] BILLS
         FirebaseFirestore.instance
             .collection('BILLS')
             .where("REGION_ID", isEqualTo: regionId)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
             .get(),
       ]);
 
       // Cast snapshots once
       final routesSnapshot = futures[0];
       final loadedSnapshot = futures[1];
-      // final unloadedSnapshot = futures[2];
       final returnAgreementsSnapshot = futures[2];
       final billsSnapshot = futures[3];
 
@@ -4402,10 +4391,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       // From loaded transfers (with filtering)
       for (final doc in loadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-
-        // Filter by designation
-        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        // if (designation == 'SALES EXECUTIVE') continue;
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
 
         final otherProducts = data['OTHER_PRODUCTS'];
         if (otherProducts is List) {
@@ -4423,32 +4412,14 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // From unloaded transfers (with filtering)
-      // for (final doc in unloadedSnapshot.docs) {
-      //   final data = doc.data() as Map<String, dynamic>;
-      //
-      //   // Filter by designation
-      //   // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-      //   // if (designation == 'SALES EXECUTIVE') continue;
-      //
-      //   final otherProducts = data['OTHER_PRODUCTS'];
-      //   if (otherProducts is List) {
-      //     for (final product in otherProducts) {
-      //       final category = product['productCategory']?.toString() ?? '';
-      //       if (category == 'Accessories' ||
-      //           category == 'Others' ||
-      //           category == 'Pet Bottles') {
-      //         final productName = product['productName']?.toString() ?? '';
-      //         if (productName.isNotEmpty) {
-      //           uniqueProducts.add(productName);
-      //         }
-      //       }
-      //     }
-      //   }
-      // }
       // From SERVICE_AGREEMENTS returns
       for (final doc in returnAgreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
+
         final products = data['PRODUCTS'];
         if (products is Map) {
           for (final productEntry in products.values) {
@@ -4472,10 +4443,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       // From bills (with filtering)
       for (final doc in billsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-
-        // Filter by designation
-        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        // if (designation == 'SALES EXECUTIVE') continue;
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
 
         final products = data['PRODUCTS'];
         if (products is Map) {
@@ -4502,16 +4473,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         routeDataMap[routeNumber] = {
           'routeName': routeNumber,
-          ...Map.fromIterable(
-            productNames,
-            key: (p) => 'issued_$p',
-            value: (p) => 0,
-          ),
-          ...Map.fromIterable(
-            productNames,
-            key: (p) => 'return_$p',
-            value: (p) => 0,
-          ),
+          ...{for (var p in productNames) 'issued_$p': 0},
+          ...{for (var p in productNames) 'return_$p': 0},
           ...Map.fromIterable(
             productNames,
             key: (p) => 'sales_$p',
@@ -4533,10 +4496,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process loaded transfers (with filtering)
       for (final doc in loadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-
-        // Filter by designation
-        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        // if (designation == 'SALES EXECUTIVE') continue;
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
 
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
         if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
@@ -4562,41 +4525,14 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // // Process unloaded transfers (with filtering)
-      // for (final doc in unloadedSnapshot.docs) {
-      //   final data = doc.data() as Map<String, dynamic>;
-      //
-      //   // Filter by designation
-      //   // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-      //   // if (designation == 'SALES EXECUTIVE') continue;
-      //
-      //   final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-      //   if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
-      //     continue;
-      //
-      //   final otherProducts = data['OTHER_PRODUCTS'];
-      //   if (otherProducts is List) {
-      //     for (final product in otherProducts) {
-      //       final category = product['productCategory']?.toString() ?? '';
-      //       if (category == 'Accessories' ||
-      //           category == 'Others' ||
-      //           category == 'Pet Bottles') {
-      //         final productName = product['productName']?.toString() ?? '';
-      //         final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
-      //
-      //         if (productName.isNotEmpty) {
-      //           final key = 'return_$productName';
-      //           routeDataMap[routeNumber]![key] =
-      //               (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
-      //         }
-      //       }
-      //     }
-      //   }
-      // }
-
       // Process SERVICE_AGREEMENTS returns
       for (final doc in returnAgreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
+
         final routeNumber = data['ROUTE_NUMBER']?.toString();
         if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
           continue;
@@ -4629,10 +4565,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process bills (with filtering)
       for (final doc in billsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-
-        // Filter by designation
-        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        // if (designation == 'SALES EXECUTIVE') continue;
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
 
         final routeNumber = data['ROUTE_NUMBER']?.toString();
         if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
@@ -4647,6 +4583,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             final amount = (productEntry['PRODUCT_VAT_AMOUNT_TOTAL'] as num?)
                     ?.toDouble() ??
                 0.0;
+            final int foc = (productEntry['FOC_QUANTITY'] ?? 0).toInt();
 
             if (name.isEmpty || !productNames.contains(name)) continue;
 
@@ -4658,12 +4595,27 @@ class StoreManagerWebProvider with ChangeNotifier {
                   (routeDataMap[routeNumber]!['amount_$name'] as double? ??
                           0.0) +
                       amount;
-            }
-
-            if (plan == "Facility") {
               routeDataMap[routeNumber]!['facility_$name'] =
                   (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) +
+                      foc;
+            } else if (plan == "Facility") {
+              routeDataMap[routeNumber]!['facility_$name'] =
+                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) +
+                      (quantity + foc);
+            } else {
+              //  Any other plan → treat like normal + FOC to facility
+              routeDataMap[routeNumber]!['sales_$name'] =
+                  (routeDataMap[routeNumber]!['sales_$name'] as int? ?? 0) +
                       quantity;
+
+              routeDataMap[routeNumber]!['facility_$name'] =
+                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) +
+                      foc;
+
+              routeDataMap[routeNumber]!['amount_$name'] =
+                  (routeDataMap[routeNumber]!['amount_$name'] as double? ??
+                          0.0) +
+                      amount;
             }
           }
         }
@@ -4863,37 +4815,60 @@ class StoreManagerWebProvider with ChangeNotifier {
     var excel = excelLib.Excel.createExcel();
     excelLib.Sheet sheet = excel['Sheet1'];
 
-    //  Filter products where BOTH issued & return are zero
-    List<String> filteredProducts = productNames.where((product) {
-      for (final route in exportProductDataList) {
-        int issued = route['issued_$product'] ?? 0;
-        int returned = route['return_$product'] ?? 0;
+    // 1. Filter exportProductDataList based on UI filters
+    List<Map<String, dynamic>> filteredRouteData = exportProductDataList;
+    if (selectedRouteForCurrentReport != null &&
+        selectedRouteForCurrentReport!.isNotEmpty &&
+        selectedRouteForCurrentReport != 'No assigned routes') {
+      filteredRouteData = exportProductDataList.where((route) {
+        String routeName = route['routeName']?.toString() ?? '';
+        return routeName == selectedRouteForCurrentReport;
+      }).toList();
+    }
 
-        // If ANY route has value → keep product
-        if (issued != 0 || returned != 0) {
-          return true;
-        }
-      }
-      return false; // all routes had 0 & 0
-    }).toList();
+    bool isExecutiveFilterActive = selectedSalesExecutiveIds.isNotEmpty;
+    if (isExecutiveFilterActive) {
+      filteredRouteData = filteredRouteData.where((route) {
+        String routeName = route['routeName']?.toString() ?? '';
+        return selectedSalesExecutiveIds
+            .any((id) => executiveRoutesMap[id]?.contains(routeName) ?? false);
+      }).toList();
+    }
+
+    // 2. Filter display products based on UI filters
+    final selectedFilters = selectedProductFilters;
+    final List<String> displayProducts = selectedFilters.isEmpty
+        ? productNames
+        : productNames.where((p) => selectedFilters.contains(p)).toList();
 
     // If nothing to show
-    if (filteredProducts.isEmpty) {
+    if (displayProducts.isEmpty) {
       print("No data available");
       return;
     }
 
-    // Headers
-    List<String> headers = ['Route'];
+    // 3. Define headers matching UI columns exactly
+    List<String> headers = [
+      'SL',
+      'Route',
+      if (isExecutiveFilterActive) 'Executive',
+    ];
 
-    for (final product in filteredProducts) {
-      headers.addAll([
-        'Issued ($product)',
-        'Return ($product)',
-        'Sales ($product)',
-        'Facility ($product)',
-        'Amount ($product)',
-      ]);
+    for (final product in displayProducts) {
+      if (product == 'Service Cooler') {
+        headers.addAll([
+          'Issued ($product)',
+          'Return ($product)',
+        ]);
+      } else {
+        headers.addAll([
+          'Issued ($product)',
+          'Return ($product)',
+          'Sales ($product)',
+          'Facility ($product)',
+          'Amount ($product)',
+        ]);
+      }
     }
 
     sheet.appendRow(headers);
@@ -4913,35 +4888,98 @@ class StoreManagerWebProvider with ChangeNotifier {
       );
     }
 
-    // Route rows
-    for (var route in exportProductDataList) {
-      List<dynamic> row = [];
-      row.add(route['routeName'] ?? '');
+    // 4. Populate rows matching UI row content
+    for (int index = 0; index < filteredRouteData.length; index++) {
+      var route = filteredRouteData[index];
+      String routeName = route['routeName']?.toString() ?? '';
 
-      for (final product in filteredProducts) {
-        row.add(route['issued_$product'] ?? 0);
-        row.add(route['return_$product'] ?? 0);
-        row.add(route['sales_$product'] ?? 0);
-        row.add(route['facility_$product'] ?? 0);
-        row.add(route['amount_$product'] ?? 0.0);
+      List<dynamic> row = [
+        index + 1, // SL
+        routeName, // Route
+      ];
+
+      if (isExecutiveFilterActive) {
+        List<String> matchedNames = [];
+        for (String id in selectedSalesExecutiveIds) {
+          if (executiveRoutesMap[id]?.contains(routeName) ?? false) {
+            int idx = salesExecutiveIds.indexOf(id);
+            if (idx != -1 && idx < salesExecutiveNames.length) {
+              matchedNames.add(salesExecutiveNames[idx]);
+            }
+          }
+        }
+        row.add(matchedNames.join(', '));
+      }
+
+      for (final product in displayProducts) {
+        if (product == 'Service Cooler') {
+          row.addAll([
+            route['issued_$product'] ?? 0,
+            route['return_$product'] ?? 0,
+          ]);
+        } else {
+          row.addAll([
+            route['issued_$product'] ?? 0,
+            route['return_$product'] ?? 0,
+            route['sales_$product'] ?? 0,
+            route['facility_$product'] ?? 0,
+            route['amount_$product'] ?? 0.0,
+          ]);
+        }
       }
 
       sheet.appendRow(row);
     }
 
-    // Total row
-    if (exportProductTotalRow != null) {
+    // 5. Populate total row matching UI total row layout
+    if (filteredRouteData.isNotEmpty) {
       int totalRowIndex = sheet.maxRows;
 
-      List<dynamic> totalRow = [];
-      totalRow.add('Total');
+      Map<String, dynamic> calculatedTotalRow = {'routeName': 'Total'};
 
-      for (final product in filteredProducts) {
-        totalRow.add(exportProductTotalRow!['issued_$product'] ?? 0);
-        totalRow.add(exportProductTotalRow!['return_$product'] ?? 0);
-        totalRow.add(exportProductTotalRow!['sales_$product'] ?? 0);
-        totalRow.add(exportProductTotalRow!['facility_$product'] ?? 0);
-        totalRow.add(exportProductTotalRow!['amount_$product'] ?? 0.0);
+      for (String product in displayProducts) {
+        int issuedTotal = 0;
+        int returnTotal = 0;
+        int sales = 0;
+        int facility = 0;
+        double amount = 0.0;
+
+        for (var routeData in filteredRouteData) {
+          issuedTotal += routeData['issued_$product'] as int? ?? 0;
+          returnTotal += routeData['return_$product'] as int? ?? 0;
+          sales += routeData['sales_$product'] as int? ?? 0;
+          facility += routeData['facility_$product'] as int? ?? 0;
+          amount += (routeData['amount_$product'] as num? ?? 0.0).toDouble();
+        }
+
+        calculatedTotalRow['issued_$product'] = issuedTotal;
+        calculatedTotalRow['return_$product'] = returnTotal;
+        calculatedTotalRow['sales_$product'] = sales;
+        calculatedTotalRow['facility_$product'] = facility;
+        calculatedTotalRow['amount_$product'] = amount;
+      }
+
+      List<dynamic> totalRow = [
+        '', // SL column empty for total row
+        'Total', // Route column shows 'Total'
+        if (isExecutiveFilterActive) '', // Executive column empty
+      ];
+
+      for (final product in displayProducts) {
+        if (product == 'Service Cooler') {
+          totalRow.addAll([
+            calculatedTotalRow['issued_$product'] ?? 0,
+            calculatedTotalRow['return_$product'] ?? 0,
+          ]);
+        } else {
+          totalRow.addAll([
+            calculatedTotalRow['issued_$product'] ?? 0,
+            calculatedTotalRow['return_$product'] ?? 0,
+            calculatedTotalRow['sales_$product'] ?? 0,
+            calculatedTotalRow['facility_$product'] ?? 0,
+            calculatedTotalRow['amount_$product'] ?? 0.0,
+          ]);
+        }
       }
 
       sheet.appendRow(totalRow);
