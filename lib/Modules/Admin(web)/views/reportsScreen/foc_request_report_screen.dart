@@ -7,6 +7,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Branch Manager (web)/Providers/branch_manager_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/app_date_button.dart';
+import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 
 class FocRequestReportScreen extends StatefulWidget {
   const FocRequestReportScreen({super.key});
@@ -239,6 +240,7 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
 
           // Date Range
           Expanded(
+            flex: 1,
             child: AppDateButton(
               fromDate: provider.focReqFromDate,
               toDate: provider.focReqToDate,
@@ -261,14 +263,47 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
 
           // Route dropdown
           Expanded(
+            flex: 1,
             child: Consumer<BranchManagerProvider>(
-              builder: (context, p, _) => _buildSimpleDropdown(
-                value: p.focReqRoute,
-                options: ['All', ...p.focReqRouteList],
-                hint: 'Select Route',
-                onChanged: (val) {
-                  p.setFOCRRequestRoute(val);
-                },
+              builder: (context, p, _) => Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(30),
+                  boxShadow: [
+                    BoxShadow(
+                        color: Colors.grey.withOpacity(0.4),
+                        spreadRadius: 1,
+                        blurRadius: 2,
+                        offset: const Offset(0, 1)),
+                  ],
+                ),
+                child: CustomAutocomplete(
+                  showTitle: false,
+                  onChanged: (v) {
+                    if (v.isNotEmpty) {
+                      p.setFOCRRequestRoute(v);
+                    } else {
+                      p.setFOCRRequestRoute('All');
+                    }
+                  },
+                  title: "",
+                  hintText: "Routes",
+                  hintTextSize: 14,
+                  hintTextColor: black1111,
+                  options: ['All', ...p.focReqRouteList],
+                  onSelected: (String? selection) {
+                    if (selection != null) {
+                      p.setFOCRRequestRoute(selection);
+                    }
+                  },
+                  borderRadius: 30,
+                  borderColor: grey9B9B,
+                  showShadow: false,
+                  titleStyle: const TextStyle(
+                    color: black1111,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                  ),
+                ),
               ),
             ),
           ),

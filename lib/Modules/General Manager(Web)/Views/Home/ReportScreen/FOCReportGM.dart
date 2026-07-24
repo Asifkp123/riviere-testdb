@@ -740,6 +740,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontroller.dart';
 import 'package:riviere/Widgets/calendarWidgets/app_date_button.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 
 class FOCReportGM extends StatefulWidget {
   const FOCReportGM({super.key});
@@ -971,6 +972,7 @@ class _FOCReportGMState extends State<FOCReportGM> {
 
           // Region — uses gmFocReqRegion, triggers fetchGMFocRoutes
           Expanded(
+            flex: 1,
             child: _buildSimpleDropdown(
               value: provider.gmFocReqRegion,
               options: ['Region', ...provider.gmRegionList],
@@ -984,6 +986,7 @@ class _FOCReportGMState extends State<FOCReportGM> {
 
           // Date Range
           Expanded(
+            flex: 1,
             child: AppDateButton(
               fromDate: provider.gmFocReqFromDate,
               toDate: provider.gmFocReqToDate,
@@ -1007,10 +1010,49 @@ class _FOCReportGMState extends State<FOCReportGM> {
 
           // Route — uses gmFocReqRouteList (now separate from Price Request)
           Expanded(
-            child: _buildSimpleDropdown(
-              value: provider.gmFocReqRoute,
-              options: ['Route', ...provider.gmFocReqRouteList],
-              onChanged: provider.setGMFocReqRoute,
+            flex: 1,
+            child: Consumer<GeneralProvider>(
+              builder: (context, p, _) => Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(30),
+                  boxShadow: [
+                    BoxShadow(
+                        color: Colors.grey.withOpacity(0.4),
+                        spreadRadius: 1,
+                        blurRadius: 2,
+                        offset: const Offset(0, 1)),
+                  ],
+                ),
+                child: CustomAutocomplete(
+                  key: ValueKey(p.gmFocReqRegion),
+                  showTitle: false,
+                  onChanged: (v) {
+                    if (v.isNotEmpty) {
+                      p.setGMFocReqRoute(v);
+                    } else {
+                      p.setGMFocReqRoute('Route');
+                    }
+                  },
+                  title: "",
+                  hintText: "Routes",
+                  hintTextSize: 14,
+                  hintTextColor: black1111,
+                  options: ['Route', ...p.gmFocReqRouteList],
+                  onSelected: (String? selection) {
+                    if (selection != null) {
+                      p.setGMFocReqRoute(selection);
+                    }
+                  },
+                  borderRadius: 30,
+                  borderColor: grey9B9B,
+                  showShadow: false,
+                  titleStyle: const TextStyle(
+                    color: black1111,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 12),

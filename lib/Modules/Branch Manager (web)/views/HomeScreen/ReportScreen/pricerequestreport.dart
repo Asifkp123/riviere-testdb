@@ -668,6 +668,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/app_date_button.dart';
+import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 
 class PriceRequestReportBM extends StatelessWidget {
   const PriceRequestReportBM({super.key});
@@ -879,6 +880,7 @@ class PriceRequestReportBM extends StatelessWidget {
 
           // Date Range
           Expanded(
+            flex: 1,
             child: AppDateButton(
               fromDate: provider.priceReqFromDate,
               toDate: provider.priceReqToDate,
@@ -901,14 +903,47 @@ class PriceRequestReportBM extends StatelessWidget {
 
           // Route dropdown
           Expanded(
+            flex: 1,
             child: Consumer<BranchManagerProvider>(
-              builder: (context, p, _) => _buildSimpleDropdown(
-                value: p.priceReqRoute,
-                options: ['Route', ...p.priceReqRouteList],
-                hint: 'Select Route',
-                onChanged: (val) {
-                  p.setPriceReqRoute(val);
-                },
+              builder: (context, p, _) => Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(30),
+                  boxShadow: [
+                    BoxShadow(
+                        color: Colors.grey.withOpacity(0.4),
+                        spreadRadius: 1,
+                        blurRadius: 2,
+                        offset: const Offset(0, 1)),
+                  ],
+                ),
+                child: CustomAutocomplete(
+                  showTitle: false,
+                  onChanged: (v) {
+                    if (v.isNotEmpty) {
+                      p.setPriceReqRoute(v);
+                    } else {
+                      p.setPriceReqRoute('Route');
+                    }
+                  },
+                  title: "",
+                  hintText: "Routes",
+                  hintTextSize: 14,
+                  hintTextColor: black1111,
+                  options: ['Route', ...p.priceReqRouteList],
+                  onSelected: (String? selection) {
+                    if (selection != null) {
+                      p.setPriceReqRoute(selection);
+                    }
+                  },
+                  borderRadius: 30,
+                  borderColor: grey9B9B,
+                  showShadow: false,
+                  titleStyle: const TextStyle(
+                    color: black1111,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                  ),
+                ),
               ),
             ),
           ),
