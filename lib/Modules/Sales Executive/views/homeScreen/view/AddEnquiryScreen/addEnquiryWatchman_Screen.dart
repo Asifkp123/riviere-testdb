@@ -15,6 +15,7 @@ import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/home_Screen.d
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/salesDetailsScreen_AddEnquirySE.dart';
 import 'package:riviere/Widgets/enableSwitch_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
+import 'package:riviere/Widgets/textformfieldWidgets/emailDomainDropdown.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
@@ -37,7 +38,7 @@ import '../../../../../Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/models/customerDetailsModel.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showAddOtherProductsDialog.dart';
 import 'petBottleSelectionDialog.dart';
-import '../../../../controller/salesExecutiveProvider.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Widgets/DeliveryDaySelection_Widget.dart';
 
 class AddEnquiryWatchman_Screen extends StatelessWidget {
@@ -512,6 +513,9 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                 showMandatoryIcon: !provider.isOneTimeCustomer,
                 title: "Email",
                 keyboardType: TextInputType.emailAddress,
+                suffixIcon: EmailDomainDropdown(
+                  controller: provider.enquiryCustomerEmailCt,
+                ),
                 validator: (value) {
                   if (!provider.isOneTimeCustomer &&(value == null || value.isEmpty)) {
                     return 'Please enter email';

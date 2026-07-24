@@ -12,6 +12,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/locationTextfield_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
+import 'package:riviere/Widgets/textformfieldWidgets/emailDomainDropdown.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/customizedFormField2.dart';
 
 import '../../../../../Constants/my_functions.dart';
@@ -202,6 +203,9 @@ class AddShopEnquiryDetailscreenSalesManager extends StatelessWidget {
                       TextFormField_Widget(
                         title: "Email",
                         keyboardType: TextInputType.emailAddress,
+                        suffixIcon: EmailDomainDropdown(
+                          controller: salesVal.customerEmail,
+                        ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Please enter your email';

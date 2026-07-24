@@ -413,16 +413,39 @@ class SharedBuildingTile extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              "${building.buildingNumber} -",
-                              style: const TextStyle(color: Colors.white, fontSize: 14),
+                            Row(
+                              children: [
+                                Text(
+                                  "${building.buildingNumber} -",
+                                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                                ),
+                                sizedBoxWT10,
+                                Text(
+                                  building.name,
+                                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                                ),
+                              ],
                             ),
-                            sizedBoxWT10,
-                            Text(
-                              building.name,
-                              style: const TextStyle(color: Colors.white, fontSize: 14),
-                            ),
+                            if (building.location.isNotEmpty) ...[
+                              Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.location_on_outlined,
+                                      color: Colors.white70,
+                                      size: 13,
+                                    ),
+                                    const SizedBox(width: 3),
+                                    Text(
+                                      building.location,
+                                      style: const TextStyle(
+                                        color: Colors.white70,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),])],
                           ],
                         ),
                         const SizedBox(height: 10),
