@@ -54,20 +54,8 @@ class PetBottleSelectionDialog extends StatelessWidget {
                             var item = provider.petBottleList[index];
                             bool newProduct = item.approvalStatus != "APPROVED";
                             return InkWell(
-                              onTap: () async {
-
-                                final selectedId = await PrefsHelper.getSelectedId();
-                                if (selectedId.isEmpty) {
-                                  showWarningSnackBar(
-                                      context, '⚠️ Route ID not found');
-                                  return;
-                                }
-                                int stock = await provider.checkPetBottleStock(item.productId, selectedId);
-                                if (stock <= 0) {
-                                  showToast('⚠️ No stock available for this item');
-                                  return;
-                                }
-                                if(newProduct) {
+                              onTap: () {
+                                if (newProduct) {
                                   if (item.isSelected) {
                                     provider.unselectPetBottles(
                                         item.productName);

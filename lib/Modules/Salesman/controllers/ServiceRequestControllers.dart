@@ -2896,20 +2896,6 @@ class Servicerequestcontrollers extends ChangeNotifier {
     print("Fetching rescheduled service requests for route $servicetechroute");
     final DateTime targetDate = filterDate ?? DateTime.now();
     final String targetDateStr = DateFormat('yyyy-MM-dd').format(targetDate);
-    final DateTime now = DateTime.now();
-    final bool isTargetToday = targetDate.year == now.year &&
-        targetDate.month == now.month &&
-        targetDate.day == now.day;
-
-    if (isTargetToday) {
-      _pendingserviceRequests = [];
-      _pendingServiceRequestsCount = 0;
-      _isLoading = false;
-      notifyListeners();
-      print("Cleared rescheduled service requests for today (listed in Pending instead)");
-      return;
-    }
-
     try {
       _isLoading = true;
       _error = null;

@@ -87,6 +87,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
           Provider.of<SalesExecutiveProvider>(context, listen: false);
 
       // await salesmanPro.fetchCouponsStaff(widget.addedById);
+      await salesExecutivePro.fetchPetBottlesAndAccessories(widget.customerData.region);
       salesmanPro.fetchPetBottlesAndTissue();
       salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.products, clearFirst: true);
         salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.petBottleProducts, clearFirst: false);

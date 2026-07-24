@@ -163,10 +163,33 @@ class BuildingTile extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          // "${building.routeNumber} ${building.section.replaceFirst('Section ', '')} - "+building.name,
-                          "${building.buildingNumber} ${building.section.replaceFirst('Section ', '')} - ${building.name}",
-                          style: const TextStyle(color: Colors.white, fontSize: 14),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              // "${building.routeNumber} ${building.section.replaceFirst('Section ', '')} - "+building.name,
+                              "${building.buildingNumber} ${building.section.replaceFirst('Section ', '')} - ${building.name}",
+                              style: const TextStyle(color: Colors.white, fontSize: 14),
+                            ),
+                            if (building.location.isNotEmpty) ...[
+                              Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.location_on_outlined,
+                                      color: Colors.white70,
+                                      size: 13,
+                                    ),
+                                    const SizedBox(width: 3),
+                                    Text(
+                                      building.location,
+                                      style: const TextStyle(
+                                        color: Colors.white70,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),])],
+                          ],
                         ),
                         const SizedBox(height: 10),
                         Row(

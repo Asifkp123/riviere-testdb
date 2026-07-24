@@ -927,35 +927,36 @@ void showRegisterComplaintDialog(
 
             Widget buildWaterQualityOption(String issue, {String docId = '', String categoryName = ''}) {
               bool isSelected = selectedWaterQualityIssue == issue;
-              return Container(
-                width: width,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text_Widget(
-                      text: issue,
-                      fontSize: 14,
-                      fontweight: wt400,
-                      color: black1111,
-                    ),
-                    const SizedBox(width: 8),
-                    GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          selectedWaterQualityIssue = issue;
-                          selectedSubIssue = issue;
-                          selectedDamageProductId = docId;
-                          selectedDamageProductCategory = categoryName;
-                        });
-                      },
-                      child: Container(
+              return InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () {
+                  setState(() {
+                    selectedWaterQualityIssue = issue;
+                    selectedSubIssue = issue;
+                    selectedDamageProductId = docId;
+                    selectedDamageProductCategory = categoryName;
+                  });
+                },
+                child: Container(
+                  width: width,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: whiteFFFF,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text_Widget(
+                        text: issue,
+                        fontSize: 14,
+                        fontweight: wt400,
+                        color: black1111,
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
                         width: 16,
                         height: 16,
                         decoration: BoxDecoration(
@@ -964,43 +965,44 @@ void showRegisterComplaintDialog(
                           color: isSelected ? blue3F9D : Colors.transparent,
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               );
             }
 
             Widget buildBottleQualityOption(String issue, {String docId = '', String categoryName = ''}) {
               bool isSelected = selectedBottleQualityIssue == issue;
-              return Container(
-                width: width,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text_Widget(
-                      text: issue,
-                      fontSize: 14,
-                      fontweight: wt400,
-                      color: black1111,
-                    ),
-                    const SizedBox(width: 8),
-                    GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          selectedBottleQualityIssue = issue;
-                          selectedSubIssue = issue;
-                          selectedDamageProductId = docId;
-                          selectedDamageProductCategory = categoryName;
-                        });
-                      },
-                      child: Container(
+              return InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () {
+                  setState(() {
+                    selectedBottleQualityIssue = issue;
+                    selectedSubIssue = issue;
+                    selectedDamageProductId = docId;
+                    selectedDamageProductCategory = categoryName;
+                  });
+                },
+                child: Container(
+                  width: width,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: whiteFFFF,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text_Widget(
+                        text: issue,
+                        fontSize: 14,
+                        fontweight: wt400,
+                        color: black1111,
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
                         width: 16,
                         height: 16,
                         decoration: BoxDecoration(
@@ -1009,41 +1011,42 @@ void showRegisterComplaintDialog(
                           color: isSelected ? blue3F9D : Colors.transparent,
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               );
             }
 
             Widget buildDeliveryProblemOption(String issue) {
               bool isSelected = selectedDeliveryProblem == issue;
-              return Container(
-                width: width,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text_Widget(
-                      text: issue,
-                      fontSize: 14,
-                      fontweight: wt400,
-                      color: black1111,
-                    ),
-                    const SizedBox(width: 8),
-                    GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          selectedDeliveryProblem = issue;
-                          selectedSubIssue = issue;
-                        });
-                      },
-                      child: Container(
+              return InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () {
+                  setState(() {
+                    selectedDeliveryProblem = issue;
+                    selectedSubIssue = issue;
+                  });
+                },
+                child: Container(
+                  width: width,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: whiteFFFF,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text_Widget(
+                        text: issue,
+                        fontSize: 14,
+                        fontweight: wt400,
+                        color: black1111,
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
                         width: 16,
                         height: 16,
                         decoration: BoxDecoration(
@@ -1052,41 +1055,42 @@ void showRegisterComplaintDialog(
                           color: isSelected ? blue3F9D : Colors.transparent,
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               );
             }
 
             Widget buildSubscriptionIssueOption(String issue) {
               bool isSelected = selectedSubscriptionIssue == issue;
-              return Container(
-                width: width,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text_Widget(
-                      text: issue,
-                      fontSize: 14,
-                      fontweight: wt400,
-                      color: black1111,
-                    ),
-                    const SizedBox(width: 8),
-                    GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          selectedSubscriptionIssue = issue;
-                          selectedSubIssue = issue;
-                        });
-                      },
-                      child: Container(
+              return InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () {
+                  setState(() {
+                    selectedSubscriptionIssue = issue;
+                    selectedSubIssue = issue;
+                  });
+                },
+                child: Container(
+                  width: width,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: whiteFFFF,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text_Widget(
+                        text: issue,
+                        fontSize: 14,
+                        fontweight: wt400,
+                        color: black1111,
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
                         width: 16,
                         height: 16,
                         decoration: BoxDecoration(
@@ -1095,8 +1099,8 @@ void showRegisterComplaintDialog(
                           color: isSelected ? blue3F9D : Colors.transparent,
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               );
             }

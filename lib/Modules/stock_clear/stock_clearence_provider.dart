@@ -1,6 +1,11 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_database/firebase_database.dart' hide Query;
+import 'package:file_picker/file_picker.dart';
+import 'package:http/http.dart' as http;
 import 'package:riviere/Modules/stock_clear/stock_clearence_service.dart';
+import 'package:riviere/utils/api_urls.dart';
 
 class StockClearProvider with ChangeNotifier {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -20,6 +25,21 @@ class StockClearProvider with ChangeNotifier {
   double _clearanceProgress = 0.0;
   String _clearanceStatus = "";
 
+  // Fixed OTP Properties
+  final TextEditingController fixedOtpMobileController = TextEditingController();
+  final TextEditingController fixedOtpValueController = TextEditingController();
+  String _fixedOtpMobile = "";
+  String _fixedOtpValue = "";
+
+  // For Excel Upload Tab
+  PlatformFile? _pickedExcelFile;
+  PlatformFile? get pickedExcelFile => _pickedExcelFile;
+
+  String _importSection = "Section A";
+  String get importSection => _importSection;
+
+  final TextEditingController importStreetNameController = TextEditingController();
+
   StockClearProvider() {
     fetchRegions();
   }
@@ -37,6 +57,10 @@ class StockClearProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
   double get clearanceProgress => _clearanceProgress;
   String get clearanceStatus => _clearanceStatus;
+
+  // Fixed OTP Getters
+  String get fixedOtpMobile => _fixedOtpMobile;
+  String get fixedOtpValue => _fixedOtpValue;
 
 
   Future<void> fetchRegions() async {
@@ -371,4 +395,149 @@ class StockClearProvider with ChangeNotifier {
     print("✅ Deleted from $collectionName: $totalDeleted");
   }
 
+  void setFixedOtpMobile(String val) {
+    _fixedOtpMobile = val;
+    notifyListeners();
+  }
+
+  void setFixedOtpValue(String val) {
+    _fixedOtpValue = val;
+    notifyListeners();
+  }
+
+  Future<void> submitFixedOtp(BuildContext context) async {
+    if (_fixedOtpMobile.isEmpty || _fixedOtpValue.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Mobile number and OTP cannot be empty")),
+      );
+      return;
+    }
+
+    _isLoading = true;
+    _clearanceProgress = 0.0;
+    _clearanceStatus = "Setting Fixed OTP...";
+    notifyListeners();
+
+    try {
+      final DatabaseReference dbRef = FirebaseDatabase.instance.ref();
+      await dbRef.child("FIXED_OTP").child(_fixedOtpMobile).set(_fixedOtpValue);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Fixed OTP set successfully for $_fixedOtpMobile")),
+        );
+      }
+
+      fixedOtpMobileController.clear();
+      fixedOtpValueController.clear();
+      _fixedOtpMobile = "";
+      _fixedOtpValue = "";
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Failed to set Fixed OTP: $e")),
+        );
+      }
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void setImportSection(String section) {
+    _importSection = section;
+    notifyListeners();
+  }
+
+  Future<void> pickExcelFile() async {
+    try {
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['xlsx', 'xls'],
+        withData: true,
+      );
+      if (result != null && result.files.isNotEmpty) {
+        _pickedExcelFile = result.files.first;
+        notifyListeners();
+      }
+    } catch (e) {
+      debugPrint("Error picking file: $e");
+    }
+  }
+
+  Future<void> executeExcelImport(BuildContext context) async {
+    if (_pickedExcelFile == null || _pickedExcelFile!.bytes == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please pick a valid Excel sheet first.")),
+      );
+      return;
+    }
+    if (_selectedRegionId == null || _selectedRouteId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please select region and route.")),
+      );
+      return;
+    }
+
+    _isLoading = true;
+    _clearanceProgress = 0.0;
+    _clearanceStatus = "Uploading Excel and executing database import...";
+    notifyListeners();
+
+    try {
+      final region = _regionsList.firstWhere((r) => r['id'] == _selectedRegionId);
+      final regionName = region['name'].toString();
+      final routeNumber = _selectedRouteName ?? "";
+
+      final uri = Uri.parse("$backendUrl/api/import");
+      final request = http.MultipartRequest("POST", uri);
+
+      request.fields['regionId'] = _selectedRegionId!;
+      request.fields['regionName'] = regionName;
+      request.fields['routeNumber'] = routeNumber;
+      request.fields['routeId'] = _selectedRouteId!;
+      request.fields['section'] = _importSection;
+      request.fields['streetName'] = importStreetNameController.text.trim();
+
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'excelFile',
+          _pickedExcelFile!.bytes!,
+          filename: _pickedExcelFile!.name,
+        ),
+      );
+
+      final streamedResponse = await request.send();
+      final response = await http.Response.fromStream(streamedResponse);
+
+      final data = jsonDecode(response.body);
+      if (response.statusCode == 200 && data['success'] == true) {
+        final summary = data['summary'];
+        _clearanceStatus = "🎉 Import Successful!\n\n"
+            "🏢 Buildings Created: ${summary['buildingsImported']}\n"
+            "📍 Locations Created: ${summary['locationsImported']}\n"
+            "👥 Staff Created: ${summary['staffImported']}\n"
+            "👥 Customers: ${summary['customersImported']}";
+        
+        // Reset file
+        _pickedExcelFile = null;
+        importStreetNameController.clear();
+      } else {
+        _clearanceStatus = "❌ Import Failed: ${data['error'] ?? 'Backend error'}";
+      }
+    } catch (e) {
+      _clearanceStatus = "❌ Connection failed: $e";
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  @override
+  void dispose() {
+    fixedOtpMobileController.dispose();
+    fixedOtpValueController.dispose();
+    importStreetNameController.dispose();
+    super.dispose();
+  }
 }

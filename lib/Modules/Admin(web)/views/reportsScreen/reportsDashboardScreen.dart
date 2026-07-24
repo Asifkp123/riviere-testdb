@@ -3,9 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Admin(web)/views/companyAdjustmentScreen/lostAdjustmentTabScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/DSRClearanceReportScreen.dart';
-import 'package:riviere/Modules/Admin(web)/views/reportsScreen/accessoriesTrackingReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/allCustomersScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/companyAdjustmentReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/complaintsReportScreen.dart';
@@ -16,20 +14,17 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/customerConsumpti
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/dailySalesReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/depositReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/newEnquiriesReportScreen.dart';
-import 'package:riviere/Modules/Admin(web)/views/reportsScreen/newReferalsReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/shiftedCustomersReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/storeReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 
-import '../../../../Constants/comingSoon_view.dart';
-import '../../controllers/admin_controllers.dart';
-import '../companyAdjustmentScreen/companyAdjustmentScreen.dart';
 import 'existing_customers_screen.dart';
+import 'foc_request_report_screen.dart';
 import 'lost_adjustment_report_screen.dart';
-import '../../../../Modules/Branch Manager (web)/views/HomeScreen/ReportScreen/pricerequestreport.dart';
-import '../../../../Modules/Branch Manager (web)/views/HomeScreen/ReportScreen/focrequestreport.dart';
+import 'price_request_report_screen.dart';
+
 import 'dsrCancelledReportScreen.dart';
 
 class ReportsDashboardScreen extends StatelessWidget {
@@ -49,7 +44,6 @@ class ReportsDashboardScreen extends StatelessWidget {
     // NewReferalsReportScreen(),
     // ComingSoonScreen(),
     // ComingSoonScreen(),
-
     ServiceReportScreen(),
     ComplaintsReportScreen(),
     // AccessoriesTrackingReportScreen(),
@@ -60,15 +54,15 @@ class ReportsDashboardScreen extends StatelessWidget {
     // ComingSoonScreen(),
     // ComingSoonScreen(),
     // ComingSoonScreen(),
-
     CouponRedemptionReport(),
     CouponIssueReport(),
     DSRClearanceReportScreen(),
     StoreReportScreen(),
     LostAdjustmentReportScreen(),
-    PriceRequestReportBM(),
-    FOCReportBM(),
+    PriceRequestReportScreen(),
+    FocRequestReportScreen(),
     DsrCancelledReportScreen(),
+    //replenishment report pending
     // ComingSoonScreen(),
     // ComingSoonScreen(),
     // ComingSoonScreen(),

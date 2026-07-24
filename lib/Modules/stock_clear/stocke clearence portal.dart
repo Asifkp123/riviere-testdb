@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/stock_clear/stock_clearence_provider.dart';
@@ -11,7 +12,7 @@ class StockClearPortal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 3,
+      length: 5,
       child: Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
@@ -20,7 +21,7 @@ class StockClearPortal extends StatelessWidget {
               "assets/images/Logo.png",
               scale: 3,
             ),
-            SizedBox(
+            const SizedBox(
               width: 30,
             )
           ],
@@ -33,7 +34,7 @@ class StockClearPortal extends StatelessWidget {
             labelStyle: GoogleFonts.poppins(
                 fontWeight: FontWeight.w500, color: blue3F9D),
             indicatorColor: blue3F9D,
-            tabs: [
+            tabs: const [
               Tab(
                 text: "Stock Clear",
               ),
@@ -42,6 +43,12 @@ class StockClearPortal extends StatelessWidget {
               ),
               Tab(
                 text: "Customer Clear",
+              ),
+              Tab(
+                text: "Fixed OTP",
+              ),
+              Tab(
+                text: "Excel Import",
               )
             ],
           ),
@@ -50,6 +57,8 @@ class StockClearPortal extends StatelessWidget {
           ClearanceForm(tabIndex: 0),
           ClearanceForm(tabIndex: 1),
           ClearanceForm(tabIndex: 2),
+          ClearanceForm(tabIndex: 3),
+          ClearanceForm(tabIndex: 4),
         ]),
       ),
     );
@@ -70,8 +79,26 @@ class ClearanceForm extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                /// ✅ CUSTOMER CLEAR (ONLY ROUTE + BUTTON)
-                if (tabIndex == 2) ...[
+                if (tabIndex == 3) ...[
+                  _buildLabel("Mobile Number"),
+                  _buildTextField(
+                    controller: prov.fixedOtpMobileController,
+                    hint: "Enter Mobile Number",
+                    onChanged: (val) => prov.setFixedOtpMobile(val),
+                    isPhone: true,
+                  ),
+                  const SizedBox(height: 20),
+                  _buildLabel("Fixed OTP"),
+                  _buildTextField(
+                    controller: prov.fixedOtpValueController,
+                    hint: "Enter 6-digit OTP",
+                    onChanged: (val) => prov.setFixedOtpValue(val),
+                    isPhone: true,
+                    maxLength: 6,
+                  ),
+                  const SizedBox(height: 40),
+                  _buildSubmitFixedOtpButton(context, prov),
+                ] else if (tabIndex == 2) ...[
                   _buildLabel("Region"),
                   _buildDropdown(
                     hint: "Select Region",
@@ -99,6 +126,97 @@ class ClearanceForm extends StatelessWidget {
                   ),
                   const SizedBox(height: 40),
                   _buildSubmitButton(context, prov, "customers"),
+                ] else if (tabIndex == 4) ...[
+                  _buildLabel("Region"),
+                  _buildDropdown(
+                    hint: "Select Region",
+                    value: prov.selectedRegionId,
+                    items: prov.regionsList
+                        .map((e) => {
+                              'id': e['id'].toString(),
+                              'name': e['name'].toString()
+                            })
+                        .toList(),
+                    onChanged: (val) => prov.setRegion(val),
+                  ),
+                  const SizedBox(height: 20),
+                  _buildLabel("Route"),
+                  _buildDropdown(
+                    hint: "Select Route",
+                    value: prov.selectedRouteId,
+                    items: prov.routesList
+                        .map((e) => {
+                              'id': e['id'].toString(),
+                              'name': e['name'].toString()
+                            })
+                        .toList(),
+                    onChanged: (val) => prov.setRoute(val),
+                  ),
+                  const SizedBox(height: 20),
+                  _buildLabel("Default Section"),
+                  _buildDropdown(
+                    hint: "Select Section",
+                    value: prov.importSection,
+                    items: const [
+                      {'id': 'Section A', 'name': 'Section A'},
+                      {'id': 'Section B', 'name': 'Section B'},
+                    ],
+                    onChanged: (val) => prov.setImportSection(val ?? 'Section A'),
+                  ),
+                  const SizedBox(height: 20),
+                  _buildLabel("Street Name (Optional)"),
+                  _buildTextField(
+                    controller: prov.importStreetNameController,
+                    hint: "Enter Street Name",
+                    onChanged: (val) {},
+                    isPhone: false,
+                  ),
+                  const SizedBox(height: 30),
+                  InkWell(
+                    onTap: () => prov.pickExcelFile(),
+                    child: Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.grey.shade300),
+                        borderRadius: BorderRadius.circular(8),
+                        color: Colors.grey.shade50,
+                      ),
+                      child: Center(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.file_upload, color: blue3F9D),
+                            const SizedBox(width: 10),
+                            Text(
+                              prov.pickedExcelFile == null
+                                  ? "Pick Excel Sheet (.xlsx)"
+                                  : "Selected: ${prov.pickedExcelFile!.name}",
+                              style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 40),
+                  Center(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: (prov.selectedRouteId != null && prov.pickedExcelFile != null)
+                            ? blue3F9D
+                            : Colors.grey.shade400,
+                        minimumSize: const Size(200, 50),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                      ),
+                      onPressed: (prov.selectedRouteId != null && prov.pickedExcelFile != null)
+                          ? () => prov.executeExcelImport(context)
+                          : null,
+                      child: Text(
+                        "Import Excel Data",
+                        style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                  ),
                 ]
 
                 /// ✅ STOCK & SALE CLEAR (EXISTING UI)
@@ -357,6 +475,69 @@ class ClearanceForm extends StatelessWidget {
             isSelectionMade ? () => _confirm(context, prov, tabName) : null,
         child: Text(
           "Confirm clearance",
+          style: GoogleFonts.poppins(
+            color: Colors.white,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String hint,
+    required Function(String) onChanged,
+    bool isPhone = false,
+    int? maxLength,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: TextField(
+        controller: controller,
+        onChanged: onChanged,
+        textAlign: TextAlign.left,
+        textDirection: TextDirection.ltr,
+        keyboardType: isPhone ? TextInputType.number : TextInputType.text,
+        inputFormatters: isPhone ? [
+          FilteringTextInputFormatter.digitsOnly,
+        ] : null,
+        maxLength: maxLength,
+        decoration: InputDecoration(
+          counterText: "",
+          hintText: hint,
+          hintStyle: GoogleFonts.poppins(
+            color: Colors.grey,
+            fontSize: 13,
+          ),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          border: InputBorder.none,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSubmitFixedOtpButton(
+      BuildContext context, StockClearProvider prov) {
+    bool isReady =
+        prov.fixedOtpMobile.isNotEmpty && prov.fixedOtpValue.isNotEmpty;
+
+    return Center(
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: isReady ? blue3F9D : Colors.grey.shade400,
+          minimumSize: const Size(200, 50),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+        ),
+        onPressed: isReady ? () => prov.submitFixedOtp(context) : null,
+        child: Text(
+          "Set Fixed OTP",
           style: GoogleFonts.poppins(
             color: Colors.white,
             fontWeight: FontWeight.w500,

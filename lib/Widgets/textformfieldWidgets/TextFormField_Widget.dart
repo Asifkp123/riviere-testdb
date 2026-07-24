@@ -22,6 +22,7 @@ class TextFormField_Widget extends StatelessWidget {
   final bool? enabled;
   final VoidCallback? onPressed;
   final FocusNode? focusNode;
+  final Widget? suffixIcon;
 
   const TextFormField_Widget({
     super.key,
@@ -41,6 +42,7 @@ class TextFormField_Widget extends StatelessWidget {
     this.enabled = false,
     this.onPressed,
     this.focusNode,
+    this.suffixIcon,
   });
 
   @override
@@ -109,7 +111,11 @@ class TextFormField_Widget extends StatelessWidget {
                   ),
                 ),
                 floatingLabelBehavior: FloatingLabelBehavior.always,
-
+                suffixIcon: suffixIcon,
+                suffixIconConstraints: const BoxConstraints(
+                  minWidth: 30,
+                  minHeight: 30,
+                ),
                 border: const OutlineInputBorder(
                   borderSide: BorderSide.none,
                 ),

@@ -9,6 +9,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/locationTextfield_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
+import 'package:riviere/Widgets/textformfieldWidgets/emailDomainDropdown.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/customizedFormField2.dart';
 
 import '../../../../../Constants/SizedBox.dart';
@@ -210,6 +211,9 @@ class _AddCorparateenquirydetailscreenSalesManagerState
                       TextFormField_Widget(
                         title: "Email",
                         keyboardType: TextInputType.emailAddress,
+                        suffixIcon: EmailDomainDropdown(
+                          controller: salesVal.customerEmail,
+                        ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Please enter your email';
