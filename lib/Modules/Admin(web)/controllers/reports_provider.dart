@@ -2924,7 +2924,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
   bool isLoadingLostAdjustment = false;
 
   static final SearchClient _lostAdjustmentClient = SearchClient(
-      appId: 'Z1LKBOALVV', apiKey: 'a636b6e723c7180ead590d0fc1ef3bc9');
+      appId: 'XV2UFU1W8C', apiKey: '468a3d4be710482f82903645428056b7');
 
   bool hasLostAdjustmentActiveFilters({
     String? queryText,
@@ -3290,7 +3290,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
       final finalHitsPerPage = hitsPerPage ?? lostAdjustmentPageSize;
 
       final params = SearchForHits(
-        indexName: 'shifted customer report search',
+        indexName: 'lost adjustment report in report admin',
         query: queryText.trim(),
         hitsPerPage: finalHitsPerPage,
         page: page,
@@ -4277,8 +4277,8 @@ return [];
   }
 
   static final SearchClient _dsrClearanceClient = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: '3bcd351950942b0e9a651040b7cb2a11',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
   // ---------------- SHARED HELPERS ----------------
 
@@ -4390,7 +4390,7 @@ return [];
       debugPrint("📌 DSR Clearance Algolia Filters: $filters");
 
       final searchParams = SearchForHits(
-        indexName: 'dsrclearance',
+        indexName: 'dsr clearance report in report admin',
         query: queryText.trim(),
         hitsPerPage: dsrClearanceReportPageSize,
         page: page,
@@ -5908,8 +5908,8 @@ return [];
   }
 
   static final SearchClient _cancelledDsrClient = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: '2892b1a8200c1d1940f26be9561846f2',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
 
 
@@ -6054,7 +6054,7 @@ return [];
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
       final searchParams = SearchForHits(
-        indexName: 'cancel dsr',
+        indexName: 'cancelled dsr in report admin',
         query: queryText.trim(),
         hitsPerPage: hitsPerPage ?? cancelledDsrReportPageSize,
         page: page,
