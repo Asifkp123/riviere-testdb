@@ -71,6 +71,7 @@ class BuildingsData {
       String section = floorsMap.values.first.first.section;
       String routeNumber = floorsMap.values.first.first.route;
       int sortNumbers = floorsMap.values.first.first.sortNumber;
+      String location = floorsMap.values.first.first.location;
 
       bool hasYes = buildingIdsWithYesStatus.contains(buildingId);
       List<String> selectedIds = selectedIdsByBuilding[buildingId] ?? [];
@@ -89,6 +90,7 @@ class BuildingsData {
         buildingNumber: buildingNumber,
         selectedCustomerIds: selectedIds,
         shareType: shareType,
+        location: location,
       );
     });
 
@@ -172,6 +174,7 @@ class Building {
   final bool isExpanded;
   final Map<String, Floor> floors;
   final String buildingNumber;
+  final String location;
 
   // ⭐ NEW FIELDS
   final List<String> selectedCustomerIds;
@@ -190,6 +193,7 @@ class Building {
     required this.buildingNumber,
     required this.selectedCustomerIds,
     required this.shareType,
+    required this.location,
   });
 
   int get totalBottles =>
@@ -223,6 +227,7 @@ class Building {
     String? buildingNumber,
     List<String>? selectedCustomerIds,
     String? shareType,
+    String? location,
   }) {
     return Building(
       key: key??this.key,
@@ -239,6 +244,7 @@ class Building {
       // ⭐ NEW
       selectedCustomerIds: selectedCustomerIds ?? this.selectedCustomerIds,
       shareType: shareType ?? this.shareType,
+      location: location ?? this.location,
     );
   }
 }
