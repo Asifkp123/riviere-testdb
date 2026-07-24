@@ -5288,7 +5288,8 @@ class SalesManProvider extends ChangeNotifier {
             final pendingQuery = await db
                 .collection("PHONE_ORDERS")
                 .where("REGION_ID", isEqualTo: regionId)
-                .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+                .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                // .where("ASSIGNED_STAFF_ID", arrayContains: userId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
                 .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
                 .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -5298,7 +5299,8 @@ class SalesManProvider extends ChangeNotifier {
             final rescheduledQuery = await db
                 .collection("PHONE_ORDERS")
                 .where("REGION_ID", isEqualTo: regionId)
-                .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+                .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                // .where("ASSIGNED_STAFF_ID", arrayContains: userId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: "Rescheduled")
                 .where('PHONE_ORDER_DELIVERY_DATE',
                     isGreaterThanOrEqualTo: firstDate)
@@ -5316,6 +5318,7 @@ class SalesManProvider extends ChangeNotifier {
                 "Fetching PENDING and Rescheduled orders for non-Sales Executive");
             final snapshot = await db
                 .collection("PHONE_ORDERS")
+                .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                 // .where("ORDER_BY_ID", isEqualTo: userId)
@@ -5326,6 +5329,7 @@ class SalesManProvider extends ChangeNotifier {
                 .get();
             final rescheduleSnapshot = await db
                 .collection("PHONE_ORDERS")
+                .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                 // .where("ORDER_BY_ID", isEqualTo: userId)
@@ -5345,7 +5349,8 @@ class SalesManProvider extends ChangeNotifier {
             final snapshot = await db
                 .collection("PHONE_ORDERS")
                 .where("REGION_ID", isEqualTo: regionId)
-                .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+                .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                // .where("ASSIGNED_STAFF_ID", arrayContains: userId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
                 .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
                 .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate)
@@ -5355,6 +5360,7 @@ class SalesManProvider extends ChangeNotifier {
           } else {
             final snapshot = await db
                 .collection("PHONE_ORDERS")
+                .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
                 .where("REGION_ID", isEqualTo: regionId)
                 // .where("ORDER_BY_ID", isEqualTo: userId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
@@ -5371,7 +5377,8 @@ class SalesManProvider extends ChangeNotifier {
             final snapshot = await db
                 .collection("PHONE_ORDERS")
                 .where("REGION_ID", isEqualTo: regionId)
-                .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+                .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                // .where("ASSIGNED_STAFF_ID", arrayContains: userId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
                 .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
                 .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -5381,6 +5388,7 @@ class SalesManProvider extends ChangeNotifier {
           } else {
             final snapshot = await db
                 .collection("PHONE_ORDERS")
+                .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                 // .where("ORDER_BY_ID", isEqualTo: userId)
@@ -5396,7 +5404,8 @@ class SalesManProvider extends ChangeNotifier {
           if (jobRole == "Sales Executive") {
             final snapshot = await db
                 .collection("PHONE_ORDERS")
-                .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+                .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                // .where("ASSIGNED_STAFF_ID", arrayContains: userId)
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
                 .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -5407,6 +5416,7 @@ class SalesManProvider extends ChangeNotifier {
           } else {
             final snapshot = await db
                 .collection("PHONE_ORDERS")
+                .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                 .where("REGION_ID", isEqualTo: regionId)
                 // .where("ORDER_BY_ID", isEqualTo: userId)
@@ -5638,7 +5648,8 @@ class SalesManProvider extends ChangeNotifier {
     return db
         .collection("PHONE_ORDERS")
         .where("REGION_ID", isEqualTo: regionId)
-        .where("ASSIGNED_STAFF_ID", arrayContains: currentUserId)
+        .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+        // .where("ASSIGNED_STAFF_ID", arrayContains: currentUserId)
         .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -5678,6 +5689,7 @@ class SalesManProvider extends ChangeNotifier {
 
     return db
         .collection("PHONE_ORDERS")
+        .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
         .where("REGION_ID", isEqualTo: regionId)
         .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
         .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
@@ -16905,12 +16917,13 @@ class SalesManProvider extends ChangeNotifier {
             "NEW_CONNECTION",
             "ENQUIRY",
             "Other",
+            "Quality",
             "EXISTING CUSTOMER",
             "EXISTING_CUSTOMER"
           ])
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-          .where("CALLED_STATUS", isEqualTo: "Completed")
+          .where("CALLED_STATUS", whereIn: ["Completed","COMPLETED"])
           .where("COMPLETED_DATE",
               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
           .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
@@ -17083,12 +17096,13 @@ class SalesManProvider extends ChangeNotifier {
             "NEW_CONNECTION",
             "ENQUIRY",
             "Other",
+            "Quality",
             "EXISTING CUSTOMER",
             "EXISTING_CUSTOMER"
           ])
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
-          .where("CALLED_STATUS", isEqualTo: "Completed")
+          .where("CALLED_STATUS", whereIn: ["Completed","COMPLETED"])
           .where("COMPLETED_DATE",
               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
           .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
@@ -18579,6 +18593,7 @@ class SalesManProvider extends ChangeNotifier {
         } else {
           final snapshot = await db
               .collection("PHONE_ORDERS")
+              .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
               .where("REGION_ID", isEqualTo: regionId)
               .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
               .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
@@ -18588,6 +18603,7 @@ class SalesManProvider extends ChangeNotifier {
               .get();
           final rescheduleSnapshot = await db
               .collection("PHONE_ORDERS")
+              .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
               .where("REGION_ID", isEqualTo: regionId)
               .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
               .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
@@ -18616,6 +18632,7 @@ class SalesManProvider extends ChangeNotifier {
         } else {
           final snapshot = await db
               .collection("PHONE_ORDERS")
+              .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
               .where("REGION_ID", isEqualTo: regionId)
               .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
               .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
@@ -18641,6 +18658,7 @@ class SalesManProvider extends ChangeNotifier {
         } else {
           final snapshot = await db
               .collection("PHONE_ORDERS")
+              .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
               .where("REGION_ID", isEqualTo: regionId)
               .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
               .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
@@ -18666,6 +18684,7 @@ class SalesManProvider extends ChangeNotifier {
         } else {
           final snapshot = await db
               .collection("PHONE_ORDERS")
+              .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
               .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
               .where("REGION_ID", isEqualTo: regionId)
               .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
@@ -19212,6 +19231,7 @@ class SalesManProvider extends ChangeNotifier {
           'REPLACED_BY_ID': userId,
           'CALLED_STATUS': "Completed",
           'CALL_TYPE_STATUS': "COMPLETED",
+          'COMPLETED_DATE': DateTime.now(),
         }, SetOptions(merge: true));
       }
 
@@ -19222,12 +19242,14 @@ class SalesManProvider extends ChangeNotifier {
           'REPLACED_BY_ID': userId,
           'CALLED_STATUS': "Completed",
           'CALL_TYPE_STATUS': "COMPLETED",
+          'COMPLETED_DATE': DateTime.now(),
         }, SetOptions(merge: true));
 
         await db.collection('CUSTOMER_LOGS').doc(docId).set({
           'REPLACED_BY_ID': userId,
           'CALLED_STATUS': "Completed",
           'CALL_TYPE_STATUS': "COMPLETED",
+          'COMPLETED_DATE': DateTime.now(),
         }, SetOptions(merge: true));
       }
     } catch (e) {
