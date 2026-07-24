@@ -144,33 +144,22 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                 final DateTime targetDate =
                                     salesManProvider.selectedTaskDate ??
                                         DateTime.now();
-                                final String targetDateStr =
-                                    DateFormat('yyyy-MM-dd').format(targetDate);
-                                final String currentSystemDateStr =
-                                    DateFormat('yyyy-MM-dd')
-                                        .format(DateTime.now());
-                                final bool isTargetToday =
-                                    targetDateStr == currentSystemDateStr;
-                                if (isTargetToday) {
-                                  serviceController.clearPendingServiceRequests();
-                                }
-                                final List<Future<dynamic>> futures = [];
-                                if (!isTargetToday) {
-                                  futures.add(serviceController
+                                final List<Future<dynamic>> futures = [
+                                  serviceController
                                       .fetchRescheduledServiceRequests(
                                     addedRoute,
                                     regionId,
                                     filterDate: targetDate,
-                                  ).catchError((e) => debugPrint("Error: $e")));
-                                }
-                                futures.add(salesManProvider
-                                    .fetchAssignedPendingTasks(
-                                  regionId,
-                                  addedRoute,
-                                  fromWhere,
-                                  addedById,
-                                  status: "Rescheduled",
-                                ).catchError((e) => debugPrint("Error: $e")));
+                                  ).catchError((e) => debugPrint("Error: $e")),
+                                  salesManProvider
+                                      .fetchAssignedPendingTasks(
+                                    regionId,
+                                    addedRoute,
+                                    fromWhere,
+                                    addedById,
+                                    status: "Rescheduled",
+                                  ).catchError((e) => debugPrint("Error: $e")),
+                                ];
                                 if (fromWhere == "SE") {
                                   futures.add(salesExecutiveProvider
                                       .fetchDeliveriesCount(
