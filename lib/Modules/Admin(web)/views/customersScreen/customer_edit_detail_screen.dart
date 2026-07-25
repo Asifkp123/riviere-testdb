@@ -1349,7 +1349,93 @@ class CustomerEditDetailScreen extends StatelessWidget {
                         ),
                       ),
 
-                      /// LOCATION NAME
+                      /// FOC
+                      SizedBox(
+                        width: 350,
+                        child: _buildField(
+                          label: "FOC",
+                          fieldKey: "APPROVED_FOC_BOTTLES",
+                          provider: provider,
+                          currentValue:
+                              editData["APPROVED_FOC_BOTTLES"]?.toString() ??
+                                  editData["EXTRA_APPROVED_FOC_COUNT"]?.toString() ??
+                                  "0",
+                          editWidget: SizedBox(
+                            height: 45,
+                            child: TextFormField(
+                              initialValue:
+                                  editData["APPROVED_FOC_BOTTLES"]?.toString() ??
+                                      editData["EXTRA_APPROVED_FOC_COUNT"]?.toString(),
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                              ],
+                              onChanged: (val) {
+                                editData["APPROVED_FOC_BOTTLES"] = val;
+                                editData["EXTRA_APPROVED_FOC_COUNT"] = val;
+                              },
+                              decoration: InputDecoration(
+                                contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                suffixIcon: IconButton(
+                                  icon: const Icon(Icons.check,
+                                      color: Colors.green, size: 18),
+                                  onPressed: () {
+                                    provider.stopEditing("APPROVED_FOC_BOTTLES");
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      /// MFOC
+                      SizedBox(
+                        width: 350,
+                        child: _buildField(
+                          label: "MFOC",
+                          fieldKey: "APPROVED_MARKETING_FOC_BOTTLES",
+                          provider: provider,
+                          currentValue:
+                              editData["APPROVED_MARKETING_FOC_BOTTLES"]?.toString() ??
+                                  editData["NUMBER_OF_MARKETING_FOC_BOTTLES"]?.toString() ??
+                                  "0",
+                          editWidget: SizedBox(
+                            height: 45,
+                            child: TextFormField(
+                              initialValue:
+                                  editData["APPROVED_MARKETING_FOC_BOTTLES"]?.toString() ??
+                                      editData["NUMBER_OF_MARKETING_FOC_BOTTLES"]?.toString(),
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                              ],
+                              onChanged: (val) {
+                                editData["APPROVED_MARKETING_FOC_BOTTLES"] = val;
+                                editData["NUMBER_OF_MARKETING_FOC_BOTTLES"] = val;
+                              },
+                              decoration: InputDecoration(
+                                contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                suffixIcon: IconButton(
+                                  icon: const Icon(Icons.check,
+                                      color: Colors.green, size: 18),
+                                  onPressed: () {
+                                    provider.stopEditing("APPROVED_MARKETING_FOC_BOTTLES");
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
 
                       /// REMARKS
                       SizedBox(
@@ -1621,6 +1707,12 @@ class CustomerEditDetailScreen extends StatelessWidget {
       buildingLocation: editData["BUILDING_LOCATION"]?.toString().trim() ?? "",
       creditCustomer: editData["CREDIT_CUSTOMER"]?.toString().trim() ?? "NO",
       oldCreditCustomer: customer.creditCustomer,
+      foc: editData["APPROVED_FOC_BOTTLES"]?.toString().trim() ??
+          editData["EXTRA_APPROVED_FOC_COUNT"]?.toString().trim() ??
+          "0",
+      mfoc: editData["APPROVED_MARKETING_FOC_BOTTLES"]?.toString().trim() ??
+          editData["NUMBER_OF_MARKETING_FOC_BOTTLES"]?.toString().trim() ??
+          "0",
     );
     provider.updateCustomerLocally(
       oldCustomer: customer,

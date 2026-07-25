@@ -1104,6 +1104,8 @@ class CustomerReportModel {
     DateTime? joinedDate,
     String? buildingLocation,
     String? creditCustomer,
+    String? foc,
+    String? mFoc,
   }) {
     return CustomerReportModel(
       enquiryId,
@@ -1160,8 +1162,8 @@ class CustomerReportModel {
       petBottleCustomer,
       oneTimeCustomer,
       creditCustomer ?? this.creditCustomer,
-      foc,
-      mFoc,
+      foc ?? this.foc,
+      mFoc ?? this.mFoc,
       inactiveDate: inactiveDate ?? this.inactiveDate,
       joinedDate: joinedDate ?? this.joinedDate,
       buildingLocation: buildingLocation ?? this.buildingLocation,
@@ -1232,8 +1234,8 @@ class CustomerReportModel {
         _parseString(map["PET_BOTTLE_CUSTOMER"]),
         _parseString(map["ONE_TIME_CUSTOMER"]),
         _parseString(map["CREDIT_CUSTOMER"]),
-        _parseString(map["EXTRA_APPROVED_FOC_COUNT"]),
-        _parseString(map["NUMBER_OF_MARKETING_FOC_BOTTLES"]),
+        _parseString(map["APPROVED_FOC_BOTTLES"] ?? map["EXTRA_APPROVED_FOC_COUNT"]),
+        _parseString(map["APPROVED_MARKETING_FOC_BOTTLES"] ?? map["NUMBER_OF_MARKETING_FOC_BOTTLES"]),
         inactiveDate: map["INACTIVE_DATE"] != null ? _parseDate(map["INACTIVE_DATE"]) : null,
         joinedDate: map["ADDED_BY_DATE_MILLIS"] != null
             ? _parseDate(map["ADDED_BY_DATE_MILLIS"])

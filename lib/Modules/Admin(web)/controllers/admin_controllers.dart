@@ -18670,6 +18670,10 @@ List<String> locationNamesTo=[];
     editData["ADDED_BY_NAME"] = customer.salesman;
     editData["ADDED_ADMIN_TYPE"] = customer.addedType;
     editData["REMARKS"] = customer.remark;
+    editData["EXTRA_APPROVED_FOC_COUNT"] = customer.foc.isEmpty ? "0" : customer.foc;
+    editData["NUMBER_OF_MARKETING_FOC_BOTTLES"] = customer.mFoc.isEmpty ? "0" : customer.mFoc;
+    editData["APPROVED_FOC_BOTTLES"] = customer.foc.isEmpty ? "0" : customer.foc;
+    editData["APPROVED_MARKETING_FOC_BOTTLES"] = customer.mFoc.isEmpty ? "0" : customer.mFoc;
 
     /// clear existing alternate controllers
     customerPhoneControllers.clear();
@@ -18743,6 +18747,12 @@ List<String> locationNamesTo=[];
       location: editData["LOCATION"]?.toString() ?? "",
       buildingLocation: editData["BUILDING_LOCATION"]?.toString() ?? "",
       creditCustomer: editData["CREDIT_CUSTOMER"]?.toString() ?? "",
+      foc: editData["APPROVED_FOC_BOTTLES"]?.toString() ??
+          editData["EXTRA_APPROVED_FOC_COUNT"]?.toString() ??
+          "0",
+      mFoc: editData["APPROVED_MARKETING_FOC_BOTTLES"]?.toString() ??
+          editData["NUMBER_OF_MARKETING_FOC_BOTTLES"]?.toString() ??
+          "0",
       inactiveDate: effectiveCustomerStatus == "INACTIVE"
           ? (oldCustomer.inactiveDate ?? DateTime.now())
           : null,
@@ -18897,6 +18907,8 @@ List<String> locationNamesTo=[];
     required DateTime? inactiveDate,
     required String creditCustomer,
     required String oldCreditCustomer,
+    required String foc,
+    required String mfoc,
   }) async {
     try {
       isUpdatingCustomer = true;
@@ -18929,6 +18941,10 @@ List<String> locationNamesTo=[];
         "REQUIRED_BOTTLES": requiredBottles,
         "DSR_BOTTLES": dsrBottles,
         "VAT_AMOUNT": vatAmount,
+        "APPROVED_FOC_BOTTLES": int.tryParse(foc) ?? 0,
+        "APPROVED_MARKETING_FOC_BOTTLES": int.tryParse(mfoc) ?? 0,
+        "EXTRA_APPROVED_FOC_COUNT": int.tryParse(foc) ?? 0,
+        "NUMBER_OF_MARKETING_FOC_BOTTLES": int.tryParse(mfoc) ?? 0,
         "ADDED_BY_NAME": salesman,
         "ADDED_ADMIN_TYPE": addedType,
         "REMARKS": remark,
@@ -23504,7 +23520,7 @@ print(uri);
     String? customIndexName,
   })
   async {
-    print("jhfvbgjegb"+fromWhere!);
+   // print("jhfvbgjegb"+fromWhere!);
 
     debugPrint('Search algolia');
     String? mappedStatusQuery = statusQuery;
