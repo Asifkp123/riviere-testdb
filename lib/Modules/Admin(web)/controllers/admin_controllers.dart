@@ -23494,6 +23494,8 @@ return [];
     String? customIndexName,
   })
   async {
+    print("jhfvbgjegb"+fromWhere!);
+
     debugPrint('Search algolia');
     String? mappedStatusQuery = statusQuery;
     if (statusQuery != null) {
@@ -23571,8 +23573,9 @@ return [];
             : staffTypeQuery,
       };
       List<String> filtersList = [];
-
       if (fromWhere == "Existing") {
+        // filtersList.add('EXISTING_CUSTOMER:"YES"');
+
         filtersList.add('CALL_TYPE:"EXISTING CUSTOMER"');
       }
       if (fromPetBottle == "Yes") {
