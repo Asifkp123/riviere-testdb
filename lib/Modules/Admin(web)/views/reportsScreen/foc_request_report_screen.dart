@@ -3,11 +3,12 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Branch Manager (web)/Providers/branch_manager_provider.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/app_date_button.dart';
-import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
+import 'package:riviere/Constants/report_section_widgets.dart';
 
 class FocRequestReportScreen extends StatefulWidget {
   const FocRequestReportScreen({super.key});
@@ -25,10 +26,15 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
     _scrollController.addListener(_onScroll);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider =
-          Provider.of<BranchManagerProvider>(context, listen: false);
-      if (provider.focReqRouteList.isEmpty) provider.fetchBMRoutes();
-      provider.clearFOCRFilters();
+      final adPro = Provider.of<AdminProvider>(context, listen: false);
+      final reportsPro = Provider.of<ReportsProvider>(context, listen: false);
+      if (adPro.regionListForRepost.length <= 1) {
+        adPro.fetchRegionsFromFirestore();
+      }
+      if (reportsPro.adminPriceReqRegionList.isEmpty) {
+        reportsPro.fetchAdminRegions();
+      }
+      reportsPro.clearAdminFOCRFilters();
     });
   }
 
@@ -42,10 +48,14 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
   void _onScroll() {
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 200) {
-      final provider =
-          Provider.of<BranchManagerProvider>(context, listen: false);
-      if (provider.hasMoreFOC && !provider.isFetchingMoreFOC) {
-        provider.fetchMoreFOC();
+      final reportsPro =
+          Provider.of<ReportsProvider>(context, listen: false);
+      if (reportsPro.hasMoreAdminFOC && !reportsPro.isFetchingMoreAdminFOC) {
+        final adPro = Provider.of<AdminProvider>(context, listen: false);
+        reportsPro.fetchMoreAdminFOCReport(
+          region: adPro.selectedRegionForCustomerReport,
+          route: adPro.selectedRouteNoForReport,
+        );
       }
     }
   }
@@ -68,16 +78,16 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
                 topRight: Radius.circular(12),
               ),
             ),
-            child: Consumer<BranchManagerProvider>(
-              builder: (context, provider, _) {
+            child: Consumer2<ReportsProvider, AdminProvider>(
+              builder: (context, reportsPro, adPro, _) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _buildTitleBar(context, sidebarProvider),
                     sizedBoxHT10,
-                    _buildFiltersRow(context, provider),
+                    _buildFiltersRow(context, reportsPro, adPro),
                     sizedBoxHT10,
-                    _buildStatusTabs(context, provider),
+                    _buildStatusTabs(context, reportsPro, adPro),
                     sizedBoxHT10,
                   ],
                 );
@@ -87,9 +97,9 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
 
           // ── Scrollable table area ─────────────────────────
           Expanded(
-            child: Consumer<BranchManagerProvider>(
-              builder: (context, provider, _) {
-                if (provider.isLoadingFOCReport) {
+            child: Consumer2<ReportsProvider, AdminProvider>(
+              builder: (context, reportsPro, adPro, _) {
+                if (reportsPro.isLoadingAdminFOCReport) {
                   return const Center(
                     child: Padding(
                       padding: EdgeInsets.all(48),
@@ -99,7 +109,7 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
                   );
                 }
 
-                if (!provider.isFocReportFetched) {
+                if (!reportsPro.isAdminFocReportFetched) {
                   return const Padding(
                     padding: EdgeInsets.all(32.0),
                     child: Center(
@@ -116,16 +126,16 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
                 }
 
                 // Current active list length
-                final int count = provider.focRequestType == 'FOC'
-                    ? provider.focRequestList.length
-                    : provider.focRequestType == 'MARKETING_FOC'
-                        ? provider.marketingFOCList.length
-                        : provider.petBottleFOCList.length;
+                final int count = reportsPro.adminFocRequestType == 'FOC'
+                    ? reportsPro.adminFocRequestList.length
+                    : reportsPro.adminFocRequestType == 'MARKETING_FOC'
+                        ? reportsPro.adminMarketingFOCList.length
+                        : reportsPro.adminPetBottleFOCList.length;
 
                 if (count == 0) {
                   return Center(
                     child: Text(
-                      'No ${_typeLabel(provider.focRequestType)} requests found',
+                      'No ${_typeLabel(reportsPro.adminFocRequestType)} requests found',
                       style: const TextStyle(fontSize: 16, color: Colors.grey),
                     ),
                   );
@@ -137,17 +147,17 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
                     children: [
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: provider.focRequestType == 'FOC'
-                            ? _FOCTable(list: provider.focRequestList)
-                            : provider.focRequestType == 'MARKETING_FOC'
+                        child: reportsPro.adminFocRequestType == 'FOC'
+                            ? _FOCTable(list: reportsPro.adminFocRequestList)
+                            : reportsPro.adminFocRequestType == 'MARKETING_FOC'
                                 ? _MarketingFOCTable(
-                                    list: provider.marketingFOCList)
+                                    list: reportsPro.adminMarketingFOCList)
                                 : _PetBottleFOCTable(
-                                    list: provider.petBottleFOCList),
+                                    list: reportsPro.adminPetBottleFOCList),
                       ),
 
                       // ── Load-more indicator ──────────────
-                      if (provider.isFetchingMoreFOC)
+                      if (reportsPro.isFetchingMoreAdminFOC)
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 16),
                           child: CircularProgressIndicator(
@@ -155,7 +165,7 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
                         ),
 
                       // ── End of list message ──────────────
-                      if (!provider.hasMoreFOC && count > 0)
+                      if (!reportsPro.hasMoreAdminFOC && count > 0)
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 16),
                           child: Text(
@@ -224,17 +234,40 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
   // ─── FILTERS ROW ─────────────────────────────────────────
 
   Widget _buildFiltersRow(
-      BuildContext context, BranchManagerProvider provider) {
+      BuildContext context, ReportsProvider reportsPro, AdminProvider adPro) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           // Type toggle
           _TypeToggle(
-            selected: provider.focRequestType,
+            selected: reportsPro.adminFocRequestType,
             onChanged: (val) {
-              provider.setFOCRRequestType(val);
+              reportsPro.setAdminFocRequestType(val);
+              if (reportsPro.isAdminFocReportFetched) {
+                reportsPro.fetchAdminFOCReport(
+                  region: adPro.selectedRegionForCustomerReport,
+                  route: adPro.selectedRouteNoForReport,
+                );
+              }
             },
+          ),
+          const SizedBox(width: 12),
+
+          // Region dropdown
+          Expanded(
+            flex: 1,
+            child: Consumer<ReportsProvider>(
+              builder: (context, p, _) => _buildSimpleDropdown(
+                value: p.adminPriceReqRegion,
+                options: ['Region', ...p.adminPriceReqRegionList],
+                hint: 'Select Region',
+                onChanged: (val) {
+                  p.setAdminPriceReqRegion(val);
+                  adPro.selectedRegionForCustomerReport = val;
+                },
+              ),
+            ),
           ),
           const SizedBox(width: 12),
 
@@ -242,76 +275,53 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
           Expanded(
             flex: 1,
             child: AppDateButton(
-              fromDate: provider.focReqFromDate,
-              toDate: provider.focReqToDate,
+              fromDate: reportsPro.adminFocReqFromDate,
+              toDate: reportsPro.adminFocReqToDate,
               onDateRangeSelected: (start, end) {
                 if (start == null && end == null) {
-                  provider.setFOCRRequestFromDate(null);
-                  provider.setFOCRRequestToDate(null);
+                  reportsPro.setAdminFocReqFromDate(null);
+                  reportsPro.setAdminFocReqToDate(null);
                 } else {
-                  provider.setFOCRRequestFromDate(start);
-                  provider.setFOCRRequestToDate(end ?? start);
+                  reportsPro.setAdminFocReqFromDate(start);
+                  reportsPro.setAdminFocReqToDate(end ?? start);
                 }
               },
               onClear: () {
-                provider.setFOCRRequestFromDate(null);
-                provider.setFOCRRequestToDate(null);
+                reportsPro.setAdminFocReqFromDate(null);
+                reportsPro.setAdminFocReqToDate(null);
               },
             ),
           ),
           const SizedBox(width: 12),
 
-          // Route dropdown
+          // Route Dropdown
           Expanded(
             flex: 1,
-            child: Consumer<BranchManagerProvider>(
-              builder: (context, p, _) => Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(30),
-                  boxShadow: [
-                    BoxShadow(
-                        color: Colors.grey.withOpacity(0.4),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: const Offset(0, 1)),
-                  ],
-                ),
-                child: CustomAutocomplete(
-                  showTitle: false,
-                  onChanged: (v) {
-                    if (v.isNotEmpty) {
-                      p.setFOCRRequestRoute(v);
-                    } else {
-                      p.setFOCRRequestRoute('All');
-                    }
-                  },
-                  title: "",
-                  hintText: "Routes",
-                  hintTextSize: 14,
-                  hintTextColor: black1111,
-                  options: ['All', ...p.focReqRouteList],
-                  onSelected: (String? selection) {
-                    if (selection != null) {
-                      p.setFOCRRequestRoute(selection);
-                    }
-                  },
-                  borderRadius: 30,
-                  borderColor: grey9B9B,
-                  showShadow: false,
-                  titleStyle: const TextStyle(
-                    color: black1111,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
+            child: CustomDropdownButton(
+              width: double.infinity,
+              key: ValueKey(adPro.selectedRegionForCustomerReport),
+              onChanged: (v) =>
+                  adPro.setSelectedRouteForCustomerReport(v),
+              hintText: "Route",
+              options: adPro.getRoutesByRegion(
+                  context, adPro.selectedRegionForCustomerReport),
+              onSelected: (String? selection) {
+                if (selection != null) {
+                  adPro.setSelectedRouteForCustomerReport(selection);
+                }
+              },
             ),
           ),
           const SizedBox(width: 12),
 
           // Search button
           InkWell(
-            onTap: provider.fetchFOCReport,
+            onTap: () {
+              reportsPro.fetchAdminFOCReport(
+                region: adPro.selectedRegionForCustomerReport,
+                route: adPro.selectedRouteNoForReport,
+              );
+            },
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
               decoration: BoxDecoration(
@@ -334,7 +344,9 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
           // Reset button
           InkWell(
             onTap: () {
-              provider.clearFOCRFilters();
+              adPro.selectedRegionForCustomerReport = 'Region';
+              adPro.setSelectedRouteForCustomerReport('Route');
+              reportsPro.clearAdminFOCRFilters();
             },
             child: Container(
               height: 46,
@@ -351,8 +363,7 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
       ),
     );
   }
-
-  Widget _buildSimpleDropdown({
+ Widget _buildSimpleDropdown({
     required String value,
     required List<String> options,
     required ValueChanged<String> onChanged,
@@ -391,22 +402,27 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
       ),
     );
   }
-
   // ─── STATUS TABS ─────────────────────────────────────────
 
   Widget _buildStatusTabs(
-      BuildContext context, BranchManagerProvider provider) {
+      BuildContext context, ReportsProvider reportsPro, AdminProvider adPro) {
     const tabs = ['PENDING', 'APPROVED', 'REJECTED'];
     return Padding(
       padding: const EdgeInsets.only(left: 16, bottom: 4, right: 16),
       child: Row(
         children: tabs.map((tab) {
-          final isSelected = provider.focRequestStatus == tab;
+          final isSelected = reportsPro.adminFocRequestStatus == tab;
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: InkWell(
               onTap: () {
-                provider.setFOCRRequestStatus(tab);
+                reportsPro.setAdminFocRequestStatus(tab);
+                if (reportsPro.isAdminFocReportFetched) {
+                  reportsPro.fetchAdminFOCReport(
+                    region: adPro.selectedRegionForCustomerReport,
+                    route: adPro.selectedRouteNoForReport,
+                  );
+                }
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
@@ -573,6 +589,7 @@ class _FOCTable extends StatelessWidget {
             DataColumn(label: _HeaderCell('SL')),
             DataColumn(label: _HeaderCell('Customer')),
             DataColumn(label: _HeaderCell('Phone')),
+            DataColumn(label: _HeaderCell('Region')),
             DataColumn(label: _HeaderCell('Route')),
             DataColumn(label: _HeaderCell('Bottles')),
             DataColumn(label: _HeaderCell('Added By')),
@@ -588,6 +605,7 @@ class _FOCTable extends StatelessWidget {
                 DataCell(_DataText('${i + 1}')),
                 DataCell(_DataText(item.customerName ?? '')),
                 DataCell(_DataText(item.customerPhone ?? '')),
+                DataCell(_DataText(item.region ?? '')),
                 DataCell(_DataText(item.routeNumber ?? '')),
                 DataCell(_DataText(item.numberOfBottles?.toString() ?? '0')),
                 DataCell(_DataText(item.addedByName ?? '')),
@@ -623,6 +641,7 @@ class _MarketingFOCTable extends StatelessWidget {
             DataColumn(label: _HeaderCell('SL')),
             DataColumn(label: _HeaderCell('Customer')),
             DataColumn(label: _HeaderCell('Phone')),
+            DataColumn(label: _HeaderCell('Region')),
             DataColumn(label: _HeaderCell('Route')),
             DataColumn(label: _HeaderCell('Bottles')),
             DataColumn(label: _HeaderCell('Added By')),
@@ -638,6 +657,7 @@ class _MarketingFOCTable extends StatelessWidget {
                 DataCell(_DataText('${i + 1}')),
                 DataCell(_DataText(item.customerName ?? '')),
                 DataCell(_DataText(item.customerPhone ?? '')),
+                DataCell(_DataText(item.region ?? '')),
                 DataCell(_DataText(item.routeNumber ?? '')),
                 DataCell(_DataText(item.numberOfBottles?.toString() ?? '0')),
                 DataCell(_DataText(item.addedByName ?? '')),
@@ -673,6 +693,7 @@ class _PetBottleFOCTable extends StatelessWidget {
             DataColumn(label: _HeaderCell('SL')),
             DataColumn(label: _HeaderCell('Customer')),
             DataColumn(label: _HeaderCell('Phone')),
+            DataColumn(label: _HeaderCell('Region')),
             DataColumn(label: _HeaderCell('Route')),
             DataColumn(label: _HeaderCell('Product')),
             DataColumn(label: _HeaderCell('FOC Qty')),
@@ -703,6 +724,7 @@ class _PetBottleFOCTable extends StatelessWidget {
                 DataCell(_DataText('${i + 1}')),
                 DataCell(_DataText(item.customerName ?? '')),
                 DataCell(_DataText(item.customerPhone ?? '')),
+                DataCell(_DataText(item.region ?? '')),
                 DataCell(_DataText(item.routeNumber ?? '')),
                 DataCell(_DataText(productNames)),
                 DataCell(_DataText('$totalFocQty')),
