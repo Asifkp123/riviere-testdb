@@ -1043,17 +1043,17 @@ class ReportSidebarForAdmin extends StatelessWidget {
                 selected: sidebarProvider.selectedReportIndex == 17,
                 onTap: () {
                   sidebarProvider.setSelectedReportIndex(17);
-                  //reportsPro.refreshAdminPriceRequestReport(adminPro);
+
                 },
               ),
-              // ReportSidebarItemForAdmin(
-              //   label: 'FOC Request Report',
-              //   selected: sidebarProvider.selectedReportIndex == 18,
-              //   onTap: () {
-              //     sidebarProvider.setSelectedReportIndex(18);
-              //     context.read<BranchManagerProvider>().clearFOCRFilters();
-              //   },
-              // ),
+              ReportSidebarItemForAdmin(
+                label: 'FOC Request Report',
+                selected: sidebarProvider.selectedReportIndex == 18,
+                onTap: () {
+                  sidebarProvider.setSelectedReportIndex(18);
+                  
+                },
+              ),
             ],
             ReportSidebarItemForAdmin(
               label: 'Cancelled DSR Report',

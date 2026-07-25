@@ -23,6 +23,8 @@ class ProgressBarItemRoute {
   int flex3;
   String routeNumber;
   int total;
+  String regionName;
+  String regionId;
 
   ProgressBarItemRoute({
     required this.deliveredCount,
@@ -33,6 +35,8 @@ class ProgressBarItemRoute {
     required this.flex3,
     required this.routeNumber,
     required this.total,
+    this.regionName = '',
+    this.regionId = '',
   });
 }
 

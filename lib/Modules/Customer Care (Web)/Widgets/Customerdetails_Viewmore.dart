@@ -1596,6 +1596,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
             'id': value.getCustomerValue("CUSTOMER_CODE", "-"),
             'code': value.getCustomerValue("CUSTOMER_CODE", "-"),
             'status': value.getCustomerStatus(),
+            'STATUS': value.getCustomerValue("STATUS", "-", key1: "status"),
             'route': value.getCustomerValue("ROUTE_NUMBER", "-"),
             'location': loc,
             'bldgLoc': bldgLoc,
@@ -1891,11 +1892,22 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
   }
 
   Widget _buildStatusColumn(Map<String, dynamic> data, BuildContext context) {
-    String status = data['status']?.toString() ?? "-";
+
+    /// dbstatus = cancelled customer status
+    String customerStatus = data['status']?.toString() ?? "-";
+    String dbStatus = data['STATUS']?.toString() ?? "-";
+
+    String displayStatus = customerStatus;
+    if (dbStatus.toUpperCase() == "CANCEL" &&
+        customerStatus.toUpperCase() == "INACTIVE") {
+      displayStatus = "CANCEL";
+    } else if (customerStatus.toUpperCase() == "INACTIVE") {
+      displayStatus = "INACTIVE";
+    }
 
     Color statusColor;
 
-    switch (status.toUpperCase()) {
+    switch (displayStatus.toUpperCase()) {
       case 'PENDING':
         statusColor = const Color(0xFFFFA726);
         break;
@@ -1905,6 +1917,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         break;
 
       case 'CANCELLED':
+      case 'CANCEL':
       case 'INACTIVE':
         statusColor = const Color(0xFFC62828);
         break;
@@ -1928,14 +1941,14 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
             ),
             sizedBoxWT5,
             Text_Widget(
-              text: status,
+              text: displayStatus,
               fontSize: font11,
               fontweight: wt700,
               color: statusColor,
             ),
-            if (status != "-")
+            if (displayStatus != "-")
               buildCopyIcon(
-                textToCopy: status,
+                textToCopy: displayStatus,
                 context: context,
               ),
           ],

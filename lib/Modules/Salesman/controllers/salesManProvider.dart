@@ -4764,6 +4764,7 @@ class SalesManProvider extends ChangeNotifier {
     String addedByPhone,
     String fromWhere,
   ) async {
+
     print(fromWhere);
     print("fromWhere");
     HashMap<String, Object> phoneMap = HashMap();
@@ -4995,6 +4996,16 @@ class SalesManProvider extends ChangeNotifier {
     // await db.collection("CUSTOMER_CARE_LOGS").doc(key).set(phoneMap, SetOptions(merge: true));
     // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap, SetOptions(merge: true));
     // await db.collection("CUSTOMER_ACTIVITY_LOGS").doc(key).set(phoneMap, SetOptions(merge: true));
+
+    // Update customer status to ACTIVE and empty the STATUS field
+    try {
+      await db.collection("CUSTOMERS").doc(customerData.customerId).set({
+        "CUSTOMER_STATUS": "ACTIVE",
+        "STATUS": "",
+      }, SetOptions(merge: true));
+    } catch (e) {
+      print("Error updating customer status: $e");
+    }
 
     notifyListeners();
   }
@@ -8356,11 +8367,36 @@ class SalesManProvider extends ChangeNotifier {
       salesMap["REGION"] = regionNameForBill;
 
       salesMap["ROUTE_NUMBER"] = routeNumberForBill;
+
+      ///
+      // String newCustomerStatus = customerData.customerStatus ?? "INACTIVE";
+      // if (newCustomerStatus != "ACTIVE") {
+      //   newCustomerStatus = "ACTIVE";
+      //   print(
+      //       "✅ Customer status changed to ACTIVE for customer: ${customerData.customerId}");
+      // }
+      print("📌 cancelAgreementMap: $cancelAgreementMap");
+
       String newCustomerStatus = customerData.customerStatus ?? "INACTIVE";
-      if (newCustomerStatus != "ACTIVE") {
-        newCustomerStatus = "ACTIVE";
-        print(
-            "✅ Customer status changed to ACTIVE for customer: ${customerData.customerId}");
+
+      if (cancelAgreementMap.isEmpty) {
+        // Map is empty
+        if (newCustomerStatus != "ACTIVE") {
+          newCustomerStatus = "ACTIVE";
+
+          print(
+            "✅ Customer status changed to ACTIVE: ${customerData.customerId}",
+          );
+        }
+      } else {
+        // Map is not empty
+        if (customerData.customerStatus == "ACTIVE") {
+          newCustomerStatus = "INACTIVE";
+
+          print(
+            "✅ Customer was INACTIVE, changed to ACTIVE: ${customerData.customerId}",
+          );
+        }
       }
       salesMap["CUSTOMER_STATUS"] = newCustomerStatus;
       // Ensure M_FOC_BOTTLES is set before saving (final check)
@@ -9537,13 +9573,25 @@ class SalesManProvider extends ChangeNotifier {
           customerData.customerId.toLowerCase(),
         ),
       });
+      print("DFNBVJWRBV "+customerData.customerId);
+      final customerRef =
+      db.collection("CUSTOMERS").doc(customerData.customerId);
 
-      await db.collection("CUSTOMERS").doc(customerData.customerId).update({
-        "STATUS": "CANCEL",
-        "CUSTOMER_STATUS": "CANCEL",
-        "CANCELLED_REMARKS": cancelRemarkController.text,
-        "ACTIVE_ACCESSORIES": activeProductsMap,
-      });
+      await customerRef.set(
+        {
+          "STATUS": "CANCEL",
+          "CUSTOMER_STATUS": "INACTIVE",
+          "CANCELLED_REMARKS": cancelRemarkController.text,
+          "ACTIVE_ACCESSORIES": activeProductsMap,
+        },
+        SetOptions(merge: true),
+      );
+
+      print("Customer updated: ${customerData.customerId}");
+
+      final updatedDoc = await customerRef.get();
+
+
 
       await db
           .collection("SERVICE_AGREEMENTS")
