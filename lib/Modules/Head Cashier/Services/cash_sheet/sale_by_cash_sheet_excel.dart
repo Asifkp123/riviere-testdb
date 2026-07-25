@@ -9,7 +9,7 @@ class SaleByCashSheetExcelService {
     required String dateText,
     required List<Map<String, dynamic>> dataRows,
     required Map<String, double> columnTotals,
-    required List<String> executiveStaffNames,
+    required List<Map<String, dynamic>> executiveStaffRows,
     String? customFileName,
   }) async {
     try {
@@ -40,7 +40,7 @@ class SaleByCashSheetExcelService {
       totalStyle.backColor = '#E0E0E0';
       totalStyle.borders.all.lineStyle = xlsio.LineStyle.thin;
 
-      int totalCols = 32;
+      int totalCols = 33;
 
       // ------------------ TITLE & HEADER ------------------
       sheet.getRangeByIndex(1, 1, 1, totalCols).merge();
@@ -167,9 +167,13 @@ class SaleByCashSheetExcelService {
       sheet.getRangeByIndex(rowIndex, 31, rowIndex + 2, 31).merge();
       sheet.getRangeByIndex(rowIndex, 31).setText('Liquid Cash from Salesman');
 
-      // Excess and Short
+      // Excess
       sheet.getRangeByIndex(rowIndex, 32, rowIndex + 2, 32).merge();
-      sheet.getRangeByIndex(rowIndex, 32).setText('Excess and Short');
+      sheet.getRangeByIndex(rowIndex, 32).setText('Excess');
+
+      // Shortage
+      sheet.getRangeByIndex(rowIndex, 33, rowIndex + 2, 33).merge();
+      sheet.getRangeByIndex(rowIndex, 33).setText('Shortage');
 
       // Apply style to all header cells
       for (int r = rowIndex; r <= rowIndex + 2; r++) {
@@ -196,17 +200,12 @@ class SaleByCashSheetExcelService {
       }
 
       // ------------------ STAFF ROWS (SEPARATE SECTION AT BOTTOM) ------------------
-      for (var staffRaw in executiveStaffNames) {
-        final parts = staffRaw.split('|||');
-        final staffName = parts.length > 1 ? parts[1] : parts[0];
+      for (var staffRow in executiveStaffRows) {
+        final staffName = (staffRow['name'] ?? '').toString();
 
         sheet.getRangeByIndex(rowIndex, 1).setText('$globalSlNo');
         sheet.getRangeByIndex(rowIndex, 2).setText(staffName);
-        
-        // Zero/Empty metrics for staff rows
-        for (int j = 3; j <= totalCols; j++) {
-          sheet.getRangeByIndex(rowIndex, j).setNumber(0.0);
-        }
+        _setRowNumber(sheet, rowIndex, staffRow);
         
         for (int j = 1; j <= totalCols; j++) {
           sheet.getRangeByIndex(rowIndex, j).cellStyle = dataStyle;
@@ -250,7 +249,8 @@ class SaleByCashSheetExcelService {
         'CARD_SALES',
         'TOTAL_CASH',
         'LIQUID_CASH',
-        'EXCESS_SHORT',
+        'EXCESS',
+        'SHORTAGE',
       ];
 
       int footerCol = 3;
@@ -322,7 +322,8 @@ class SaleByCashSheetExcelService {
       'CARD_SALES',
       'TOTAL_CASH',
       'LIQUID_CASH',
-      'EXCESS_SHORT',
+      'EXCESS',
+      'SHORTAGE',
     ];
 
     int col = 3;
