@@ -81,11 +81,15 @@ class _GMRouteScreenState extends State<GMRouteScreen> {
     var width = MediaQuery.of(context).size.width;
     var isWeb = width > 600;
 
+    final provider = Provider.of<SalesManagerHomeScreenProvider>(context);
+    DateTime selectedDate = provider.selectedDateForHome ?? DateTime.now();
+    String formattedDate = DateFormat('dd-MMM-yyyy').format(selectedDate);
+
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: "All Regions Routes Overview",
-        fontSize: 16,
+        title: "All Regions Routes Overview ($formattedDate)",
+        fontSize: 15,
         fontWeight: wt500,
         onBackPressed: () {
           Navigator.pop(context);
@@ -95,9 +99,12 @@ class _GMRouteScreenState extends State<GMRouteScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            // Search bars section: Route Search & Region Search
+            // Search bars section: Route Search & Region Search + Clear Filters button
             Consumer<SalesManagerHomeScreenProvider>(
                 builder: (context, provider, _) {
+              final bool hasFilter = _routeSearchController.text.isNotEmpty ||
+                  _regionSearchController.text.isNotEmpty;
+
               return isWeb
                   ? Row(
                       children: [
@@ -108,6 +115,12 @@ class _GMRouteScreenState extends State<GMRouteScreen> {
                             icon: Icons.search,
                             onChanged: (val) {
                               provider.searchGmRoutes(routeQuery: val);
+                              setState(() {});
+                            },
+                            onClear: () {
+                              _routeSearchController.clear();
+                              provider.searchGmRoutes(routeQuery: '');
+                              setState(() {});
                             },
                           ),
                         ),
@@ -119,20 +132,114 @@ class _GMRouteScreenState extends State<GMRouteScreen> {
                             icon: Icons.location_on_outlined,
                             onChanged: (val) {
                               provider.searchGmRoutes(regionQuery: val);
+                              setState(() {});
+                            },
+                            onClear: () {
+                              _regionSearchController.clear();
+                              provider.searchGmRoutes(regionQuery: '');
+                              setState(() {});
                             },
                           ),
                         ),
+                        if (hasFilter) ...[
+                          const SizedBox(width: 12),
+                          InkWell(
+                            onTap: () {
+                              _routeSearchController.clear();
+                              _regionSearchController.clear();
+                              provider.searchGmRoutes(
+                                  routeQuery: '', regionQuery: '');
+                              setState(() {});
+                            },
+                            child: Container(
+                              height: 44,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 14),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFEBEB),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                    color: const Color(0xFFFFB3B3)),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.filter_alt_off_outlined,
+                                      color: Colors.red, size: 18),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    "Clear Filters",
+                                    style: GoogleFonts.inter(
+                                      color: Colors.red,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ]
                       ],
                     )
                   : Column(
                       children: [
-                        _buildSearchField(
-                          controller: _routeSearchController,
-                          hintText: "Search Route",
-                          icon: Icons.search,
-                          onChanged: (val) {
-                            provider.searchGmRoutes(routeQuery: val);
-                          },
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildSearchField(
+                                controller: _routeSearchController,
+                                hintText: "Search Route",
+                                icon: Icons.search,
+                                onChanged: (val) {
+                                  provider.searchGmRoutes(routeQuery: val);
+                                  setState(() {});
+                                },
+                                onClear: () {
+                                  _routeSearchController.clear();
+                                  provider.searchGmRoutes(routeQuery: '');
+                                  setState(() {});
+                                },
+                              ),
+                            ),
+                            if (hasFilter) ...[
+                              const SizedBox(width: 8),
+                              InkWell(
+                                onTap: () {
+                                  _routeSearchController.clear();
+                                  _regionSearchController.clear();
+                                  provider.searchGmRoutes(
+                                      routeQuery: '', regionQuery: '');
+                                  setState(() {});
+                                },
+                                child: Container(
+                                  height: 44,
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFFFEBEB),
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                        color: const Color(0xFFFFB3B3)),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(Icons.filter_alt_off_outlined,
+                                          color: Colors.red, size: 16),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        "Clear",
+                                        style: GoogleFonts.inter(
+                                          color: Colors.red,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ]
+                          ],
                         ),
                         const SizedBox(height: 10),
                         _buildSearchField(
@@ -141,6 +248,12 @@ class _GMRouteScreenState extends State<GMRouteScreen> {
                           icon: Icons.location_on_outlined,
                           onChanged: (val) {
                             provider.searchGmRoutes(regionQuery: val);
+                            setState(() {});
+                          },
+                          onClear: () {
+                            _regionSearchController.clear();
+                            provider.searchGmRoutes(regionQuery: '');
+                            setState(() {});
                           },
                         ),
                       ],
@@ -148,18 +261,50 @@ class _GMRouteScreenState extends State<GMRouteScreen> {
             }),
             const SizedBox(height: 16),
 
-            // Legend indicators
-            Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                const SizedBox(width: 10),
-                _buildLegendItem(color: green34C7, label: "Delivered"),
-                const SizedBox(width: 10),
-                _buildLegendItem(color: blue32AD, label: "Pending"),
-                const SizedBox(width: 10),
-                _buildLegendItem(color: redFF3B30, label: "Cancelled"),
-              ],
-            ),
+            // Legend indicators & Right-side Clear Button (Secondary)
+            Consumer<SalesManagerHomeScreenProvider>(
+                builder: (context, provider, _) {
+              final bool hasFilter = _routeSearchController.text.isNotEmpty ||
+                  _regionSearchController.text.isNotEmpty;
+
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      const SizedBox(width: 10),
+                      _buildLegendItem(color: green34C7, label: "Delivered"),
+                      const SizedBox(width: 10),
+                      _buildLegendItem(color: blue32AD, label: "Pending"),
+                      const SizedBox(width: 10),
+                      _buildLegendItem(color: redFF3B30, label: "Cancelled"),
+                    ],
+                  ),
+                  if (hasFilter)
+                    InkWell(
+                      onTap: () {
+                        _routeSearchController.clear();
+                        _regionSearchController.clear();
+                        provider.searchGmRoutes(
+                            routeQuery: '', regionQuery: '');
+                        setState(() {});
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: Text(
+                          "Reset All",
+                          style: GoogleFonts.inter(
+                            color: Colors.red,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            }),
             const SizedBox(height: 12),
 
             // Route cards list
@@ -442,6 +587,7 @@ class _GMRouteScreenState extends State<GMRouteScreen> {
     required String hintText,
     required IconData icon,
     required ValueChanged<String> onChanged,
+    VoidCallback? onClear,
   }) {
     return Container(
       height: 44,
@@ -459,7 +605,17 @@ class _GMRouteScreenState extends State<GMRouteScreen> {
             color: grey5454,
             size: 22,
           ),
-          contentPadding: const EdgeInsets.only(bottom: 8, left: 10),
+          suffixIcon: controller.text.isNotEmpty
+              ? GestureDetector(
+                  onTap: onClear,
+                  child: const Icon(
+                    Icons.clear,
+                    color: grey5454,
+                    size: 18,
+                  ),
+                )
+              : null,
+          contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
           hintText: hintText,
           hintStyle: GoogleFonts.inter(
             fontWeight: FontWeight.w400,

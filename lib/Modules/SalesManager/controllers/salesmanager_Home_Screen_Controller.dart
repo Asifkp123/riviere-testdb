@@ -1888,9 +1888,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   String _gmRouteSearchQuery = '';
   String _gmRegionSearchQuery = '';
 
-  List<Map<String, dynamic>> _gmCachedRawCustomers = [];
-  List<Map<String, dynamic>> _gmCachedFilteredCustomers = [];
-  List<Map<String, dynamic>> _gmCachedCancelFilteredCustomers = [];
+  Map<String, int> _gmRouteCustCountMap = {};
+  Map<String, int> _gmRouteDeliveredCountMap = {};
+  Map<String, int> _gmRouteCancelledCountMap = {};
 
   void setGmRouteProgressLoading(bool value) {
     isGmRouteProgressLoading = value;
@@ -1920,7 +1920,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }).toList();
     notifyListeners();
 
-    // Query Firestore for un-fetched matching routes
+    // Query Firestore for un-fetched matching routes if user searched
     try {
       FirebaseFirestore db = FirebaseFirestore.instance;
       QuerySnapshot searchSnap = await db.collection('ROUTES').get();
@@ -1972,12 +1972,17 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     setGmRouteProgressLoading(true);
     _gmRouteProgressBarsCount.clear();
     _filteredGmRouteProgressBars.clear();
+    _gmRouteCustCountMap.clear();
+    _gmRouteDeliveredCountMap.clear();
+    _gmRouteCancelledCountMap.clear();
     _lastGmRouteDoc = null;
     hasMoreGmRoutes = true;
     _gmRouteSearchQuery = '';
     _gmRegionSearchQuery = '';
 
     String today = DateFormat('EEEE').format(startDate);
+    DateTime startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+    DateTime endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
     final startDateStr =
         "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
     final endDateStr =
@@ -1985,38 +1990,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     FirebaseFirestore db = FirebaseFirestore.instance;
 
     try {
-      final results = await Future.wait([
-        // Query 0: Get active customers for today (across all regions)
-        db
-            .collection('CUSTOMERS')
-            .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-            .where("DELIVERY_DAY", arrayContains: today)
-            .get(),
-
-        // Query 1: Get completed bills for date range (across all regions)
-        db
-            .collection("BILLS")
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
-            .where("STATUS", isEqualTo: "COMPLETED")
-            .get(),
-
-        // Query 2: Get cancelled bills (across all regions)
-        db
-            .collection("BILLS")
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
-            .where("STATUS", isEqualTo: "CANCELLED")
-            .get(),
-
-        // Query 3: Initial batch of 50 routes across all regions
-        db.collection('ROUTES').limit(50).get(),
-      ]);
-
-      final querySnapshot = results[0] as QuerySnapshot;
-      final billQuerySnapshot = results[1] as QuerySnapshot;
-      final cancelBillQuerySnapshot = results[2] as QuerySnapshot;
-      final routesSnapshot = results[3] as QuerySnapshot;
+      // 1. Fetch only initial batch of 50 routes
+      final routesSnapshot = await db.collection('ROUTES').limit(50).get();
 
       if (routesSnapshot.docs.length < 50) {
         hasMoreGmRoutes = false;
@@ -2025,38 +2000,15 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         _lastGmRouteDoc = routesSnapshot.docs.last;
       }
 
-      // Process customers data
-      _gmCachedRawCustomers = querySnapshot.docs.map((doc) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        data['id'] = doc.id;
-        return data;
-      }).toList();
-
-      List<String> billCustomerIds = billQuerySnapshot.docs
-          .map((doc) =>
-              (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString() ??
-              "")
-          .where((id) => id.isNotEmpty)
-          .toList();
-
-      _gmCachedFilteredCustomers = _gmCachedRawCustomers
-          .where((customerData) =>
-              billCustomerIds.contains(customerData["id"]?.toString()))
-          .toList();
-
-      List<String> cancelBillCustomerIds = cancelBillQuerySnapshot.docs
-          .map((doc) =>
-              (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString() ??
-              "")
-          .where((id) => id.isNotEmpty && !billCustomerIds.contains(id))
-          .toList();
-
-      _gmCachedCancelFilteredCustomers = _gmCachedRawCustomers
-          .where((customerData) =>
-              cancelBillCustomerIds.contains(customerData["id"]?.toString()))
-          .toList();
-
-      _processGmRoutesBatch(routesSnapshot.docs);
+      // 2. Fetch customer and bill stats scoped strictly to these 50 routes
+      await _fetchAndProcessGmRoutesData(
+        routesSnapshot.docs,
+        today,
+        startOfDay,
+        endOfDay,
+        startDateStr,
+        endDateStr,
+      );
 
       _filteredGmRouteProgressBars = List.from(_gmRouteProgressBarsCount);
       setGmRouteProgressLoading(false);
@@ -2066,12 +2018,148 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
   }
 
+  Future<void> _fetchAndProcessGmRoutesData(
+      List<QueryDocumentSnapshot> routeDocs,
+      String today,
+      DateTime startOfDay,
+      DateTime endOfDay,
+      String startDateStr,
+      String endDateStr) async {
+    FirebaseFirestore db = FirebaseFirestore.instance;
+
+    List<String> routeNumbers = routeDocs.map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      return (data['ROUTE_NO'] ?? data['ROUTE_NUMBER'] ?? '').toString();
+    }).where((r) => r.isNotEmpty).toList();
+
+    if (routeNumbers.isEmpty) {
+      _processGmRoutesBatch(routeDocs);
+      return;
+    }
+
+    try {
+      // Fetch active customers for these specific routes in chunks of 30
+      List<QueryDocumentSnapshot> custDocs = [];
+      for (int i = 0; i < routeNumbers.length; i += 30) {
+        final chunk = routeNumbers.sublist(
+            i, i + 30 > routeNumbers.length ? routeNumbers.length : i + 30);
+        final snap = await db
+            .collection('CUSTOMERS')
+            .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+            .where("DELIVERY_DAY", arrayContains: today)
+            .where("ROUTE_NUMBER", whereIn: chunk)
+            .get();
+        custDocs.addAll(snap.docs);
+      }
+
+      // Fetch bills for these specific routes in chunks of 30
+      Set<String> billCustomerIds = {};
+      Set<String> cancelBillCustomerIds = {};
+
+      for (int i = 0; i < routeNumbers.length; i += 30) {
+        final chunk = routeNumbers.sublist(
+            i, i + 30 > routeNumbers.length ? routeNumbers.length : i + 30);
+
+        final billResults = await Future.wait([
+          db
+              .collection("BILLS")
+              .where("ROUTE_NUMBER", whereIn: chunk)
+              .where('ADDED_BY_DATE',
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              .where('ADDED_BY_DATE',
+                  isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+              .where("STATUS", isEqualTo: "COMPLETED")
+              .get(),
+          db
+              .collection("BILLS")
+              .where("ROUTE_NUMBER", whereIn: chunk)
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
+              .where("STATUS", isEqualTo: "COMPLETED")
+              .get(),
+          db
+              .collection("BILLS")
+              .where("ROUTE_NUMBER", whereIn: chunk)
+              .where('ADDED_BY_DATE',
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              .where('ADDED_BY_DATE',
+                  isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+              .where("STATUS", isEqualTo: "CANCELLED")
+              .get(),
+          db
+              .collection("BILLS")
+              .where("ROUTE_NUMBER", whereIn: chunk)
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
+              .where("STATUS", isEqualTo: "CANCELLED")
+              .get(),
+        ]);
+
+        for (var doc in (billResults[0] as QuerySnapshot).docs) {
+          final id =
+              (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString();
+          if (id != null && id.isNotEmpty) billCustomerIds.add(id);
+        }
+        for (var doc in (billResults[1] as QuerySnapshot).docs) {
+          final id =
+              (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString();
+          if (id != null && id.isNotEmpty) billCustomerIds.add(id);
+        }
+        for (var doc in (billResults[2] as QuerySnapshot).docs) {
+          final id =
+              (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString();
+          if (id != null && id.isNotEmpty && !billCustomerIds.contains(id)) {
+            cancelBillCustomerIds.add(id);
+          }
+        }
+        for (var doc in (billResults[3] as QuerySnapshot).docs) {
+          final id =
+              (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString();
+          if (id != null && id.isNotEmpty && !billCustomerIds.contains(id)) {
+            cancelBillCustomerIds.add(id);
+          }
+        }
+      }
+
+      // Aggregate counts per route
+      for (var doc in custDocs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final routeNo = data['ROUTE_NUMBER']?.toString() ?? '';
+        final custId = doc.id;
+
+        if (routeNo.isNotEmpty) {
+          _gmRouteCustCountMap[routeNo] =
+              (_gmRouteCustCountMap[routeNo] ?? 0) + 1;
+          if (billCustomerIds.contains(custId)) {
+            _gmRouteDeliveredCountMap[routeNo] =
+                (_gmRouteDeliveredCountMap[routeNo] ?? 0) + 1;
+          } else if (cancelBillCustomerIds.contains(custId)) {
+            _gmRouteCancelledCountMap[routeNo] =
+                (_gmRouteCancelledCountMap[routeNo] ?? 0) + 1;
+          }
+        }
+      }
+    } catch (e) {
+      print('Error processing route batch data: $e');
+    }
+
+    _processGmRoutesBatch(routeDocs);
+  }
+
   Future<void> fetchMoreGMRoutes(DateTime startDate, DateTime endDate) async {
     if (isGmRouteLoadingMore || !hasMoreGmRoutes || _lastGmRouteDoc == null) {
       return;
     }
     isGmRouteLoadingMore = true;
     notifyListeners();
+
+    String today = DateFormat('EEEE').format(startDate);
+    DateTime startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+    DateTime endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
+    final startDateStr =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endDateStr =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
     try {
       FirebaseFirestore db = FirebaseFirestore.instance;
@@ -2086,7 +2174,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
       if (nextRoutesSnapshot.docs.isNotEmpty) {
         _lastGmRouteDoc = nextRoutesSnapshot.docs.last;
-        _processGmRoutesBatch(nextRoutesSnapshot.docs);
+        await _fetchAndProcessGmRoutesData(
+          nextRoutesSnapshot.docs,
+          today,
+          startOfDay,
+          endOfDay,
+          startDateStr,
+          endDateStr,
+        );
       }
 
       searchGmRoutes();
@@ -2112,21 +2207,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       if (routeNumber.isEmpty) continue;
 
-      List<Map<String, dynamic>> routeCustomers = _gmCachedRawCustomers
-          .where(
-              (customer) => customer['ROUTE_NUMBER']?.toString() == routeNumber)
-          .toList();
-
-      int totalRouteCustomers = routeCustomers.length;
-      int deliveredCount = _gmCachedFilteredCustomers
-          .where(
-              (customer) => customer['ROUTE_NUMBER']?.toString() == routeNumber)
-          .length;
-
-      int cancelledCount = _gmCachedCancelFilteredCustomers
-          .where(
-              (customer) => customer['ROUTE_NUMBER']?.toString() == routeNumber)
-          .length;
+      int totalRouteCustomers = _gmRouteCustCountMap[routeNumber] ?? 0;
+      int deliveredCount = _gmRouteDeliveredCountMap[routeNumber] ?? 0;
+      int cancelledCount = _gmRouteCancelledCountMap[routeNumber] ?? 0;
       int pendingCount =
           totalRouteCustomers - (deliveredCount + cancelledCount);
       if (pendingCount < 0) pendingCount = 0;
