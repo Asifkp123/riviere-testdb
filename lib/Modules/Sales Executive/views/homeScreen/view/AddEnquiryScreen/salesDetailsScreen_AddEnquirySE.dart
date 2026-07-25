@@ -32,8 +32,8 @@ import '../../../../../../Constants/myAlerts.dart';
 import '../../../../../../Models/couponModel.dart';
 import '../../../../../../Services/PrefsHelper.dart';
 import '../../../../../Salesman/controllers/authProviderForSalesMan.dart';
-import '../../../../../Salesman/models/CouponListModel.dart';
-import '../../../../../Salesman/models/selectedCoupon_model.dart';
+import 'package:riviere/Modules/Salesman/models/CouponListModel.dart';
+import 'package:riviere/Modules/Salesman/models/selectedCoupon_model.dart';
 import '../../../../../Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
 import '../../../../controller/serviceAgreementControllerForSE.dart';
 
@@ -1571,58 +1571,26 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                         TextAlign.center,
                                                     keyboardType:
                                                         TextInputType.number,
-                                                    onChanged: (value) async {
+                                                    onChanged: (value) {
                                                       if (value.isEmpty) {
                                                         value = '0';
                                                       }
-                                          
+
                                                       final newCount =
                                                           int.tryParse(value);
-                                          
+
                                                       if (newCount == null ||
                                                           newCount < 0) {
                                                         return;
                                                       }
-                                          
-                                                      final selectedId =
-                                                          await PrefsHelper
-                                                              .getSelectedId();
-                                                      if (selectedId ==
-                                                              null ||
-                                                          selectedId
-                                                              .isEmpty) {
-                                                        showWarningSnackBar(
-                                                            context,
-                                                            '⚠️ Route ID not found');
-                                                        return;
-                                                      }
-                                          
-                                                      final int stockCount =
-                                                          await salesExePro
-                                                              .getStockCount(
-                                                        selectedId,
-                                                        item.productId,
-                                                      );
-                                          
-                                                      if (newCount <=
-                                                          stockCount) {
-                                                        item.salesCount =
-                                                            newCount;
-                                                        salesExePro
-                                                            .calculateOrderTotal(
-                                                                context);
-                                                        salesExePro
-                                                            .clearPaymentSelections();
-                                                      } else {
-                                                        salesExePro
-                                                            .updateValidatedCount(
-                                                                item,
-                                                                stockCount);
-                                                        showWarningSnackBar(
-                                                          context,
-                                                          '⚠️ Only $stockCount items available in stock',
-                                                        );
-                                                      }
+
+                                                      item.salesCount =
+                                                          newCount;
+                                                      salesExePro
+                                                          .calculateOrderTotal(
+                                                              context);
+                                                      salesExePro
+                                                          .clearPaymentSelections();
                                                     },
                                                     decoration:
                                                         const InputDecoration(

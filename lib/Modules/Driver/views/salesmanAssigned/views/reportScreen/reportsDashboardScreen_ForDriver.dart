@@ -26,6 +26,7 @@ import '../../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/corporateCustomersScreen.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/coupon_book_sale_screen.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/depositReturned_screen.dart';
+import '../../../../../Salesman/views/salesReportScreen.dart/focMfocReportScreen.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/penaltyScreen.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/salesByCardScreen.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/salesByCreditScreen.dart';
@@ -264,6 +265,124 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                         paymentData: "${amountFormat(reportPro.totalSalesByCashAmount)}AED",
                         countData: reportPro.totalSalesByCashAmountCount.toString(),
                         textColor: orange770A),
+                  );
+                }
+            ),
+            Consumer<SaleReportScreenProvider>(
+                builder: (context22,reportPro,child) {
+                  return InkWell(
+                    onTap: (){
+                      DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(reportPro.dashboardDateCt.text);
+                      DateTime firstDate = DateTime(parsedDate.year, parsedDate.month, parsedDate.day);
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      reportPro.setSalesByFocDefault(parsedDate);
+                      reportPro.paymentByFocListCollapse();
+                      reportPro.fetchSalesByFocForSalesman(userId, firstDate, endDate);
+                      callNext(FocMfocReportScreen(userId: userId,), context);
+                    },
+                    child: Container(
+                      height: 115,
+                      width: width,
+                      margin: const EdgeInsets.only(top: 16, left: 15, right: 15),
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(15),
+                          color: whiteFFFF,
+                          boxShadow: [
+                            BoxShadow(
+                              color: grey.withOpacity(0.3),
+                              spreadRadius: 0.6,
+                              blurRadius: 2,
+                              offset: const Offset(0, 1),
+                            ),
+                          ]),
+                      child: Column(
+                        children: [
+                          Container(
+                            height: 45,
+                            width: width,
+                            decoration: BoxDecoration(
+                              borderRadius: const BorderRadius.only(
+                                  topRight: Radius.circular(15), topLeft: Radius.circular(15)),
+                              color: Colors.cyan.withValues(alpha: 0.1),
+                            ),
+                            child: Center(
+                              child: Text_Widget(
+                                text: 'FOC / MFOC / PET FOC',
+                                fontSize: font14,
+                                fontweight: wt600,
+                                color: grey5454,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(
+                            height: 12,
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Column(
+                                children: [
+                                  Text_Widget(
+                                    text: 'FOC',
+                                    fontSize: font14,
+                                    color: grey5454,
+                                  ),
+                                  Text_Widget(
+                                    text: reportPro.totalFocBottlesCount.toString(),
+                                    fontSize: font14,
+                                    fontweight: wt800,
+                                    color: Colors.cyan,
+                                  ),
+                                ],
+                              ),
+                              Container(
+                                margin: const EdgeInsets.only(top: 10, bottom: 10),
+                                width: 1,
+                                height: 25,
+                                color: greyB2B2,
+                              ),
+                              Column(
+                                children: [
+                                  Text_Widget(
+                                    text: 'M-FOC',
+                                    fontSize: font14,
+                                    color: grey5454,
+                                  ),
+                                  Text_Widget(
+                                    text: reportPro.totalMFocBottlesCount.toString(),
+                                    fontSize: font14,
+                                    fontweight: wt800,
+                                    color: Colors.cyan,
+                                  ),
+                                ],
+                              ),
+                              Container(
+                                margin: const EdgeInsets.only(top: 10, bottom: 10),
+                                width: 1,
+                                height: 25,
+                                color: greyB2B2,
+                              ),
+                              Column(
+                                children: [
+                                  Text_Widget(
+                                    text: 'PET FOC',
+                                    fontSize: font14,
+                                    color: grey5454,
+                                  ),
+                                  Text_Widget(
+                                    text: reportPro.totalPetBottleFocCount.toString(),
+                                    fontSize: font14,
+                                    fontweight: wt800,
+                                    color: Colors.cyan,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
                   );
                 }
             ),

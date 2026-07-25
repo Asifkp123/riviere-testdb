@@ -63,9 +63,9 @@ class _CashierCouponTransferReportPageState
                           SizedBox(width: 10),
                         Expanded(flex: 1,child: _buildCouponDropdown(provider)),
                         SizedBox(width: 10),
-                        Row(crossAxisAlignment: CrossAxisAlignment.end,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-
                             InkWell(
                               onTap: () async {
                                 final String dateRangeStr = "${DateFormat("dd-MM-yyyy").format(provider.startCashierTransferDate!)} to ${DateFormat("dd-MM-yyyy").format(provider.endCashierTransferDate!)}";
@@ -807,20 +807,94 @@ class _CashierCouponTransferReportPageState
                 color: black1111,
               ),
             ),
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: blue3F9D.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(
-                '${provider.filteredReportData.length} Records',
-                style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: blue3F9D,
+            Row(
+              children: [
+                // Cashier Coupon Stock Report Export Buttons
+                Text(
+                  'Cashier Coupon Stock Report: ',
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: grey5454,
+                  ),
                 ),
-              ),
+                const SizedBox(width: 5),
+                InkWell(
+                  onTap: () async {
+                    await provider.downloadCashierCouponStockPDF(
+                        context, widget.cashierId, widget.regionId);
+                  },
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: greyEBEB),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          offset: const Offset(0, 2),
+                          blurRadius: 4,
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: Image.asset(
+                        "assets/images/vscode-icons_file-type-pdf2.png",
+                        scale: 5,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                InkWell(
+                  onTap: () async {
+                    await provider.downloadCashierCouponStockExcel(
+                        context, widget.cashierId, widget.regionId);
+                  },
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: greyEBEB),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          offset: const Offset(0, 2),
+                          blurRadius: 4,
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: Image.asset(
+                        "assets/images/vscode-icons_file-type-excel.png",
+                        scale: 5,
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(width: 20),
+                // Records Badge
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: blue3F9D.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    '${provider.filteredReportData.length} Records',
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: blue3F9D,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -854,17 +928,16 @@ class _CashierCouponTransferReportPageState
                     ),
                   ),
                 ),
-                if (provider.selectedReportTab == 'All')
-                  DataColumn(
-                    label: Text(
-                      'Transfer Type',
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                        color: black1111,
-                      ),
+                DataColumn(
+                  label: Text(
+                    'Transfer Type',
+                    style: GoogleFonts.poppins(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: black1111,
                     ),
                   ),
+                ),
                 DataColumn(
                   label: Text(
                     'Staff Name',
@@ -906,16 +979,15 @@ class _CashierCouponTransferReportPageState
                           style: GoogleFonts.poppins(fontSize: 13),
                         ),
                       ),
-                      if (provider.selectedReportTab == 'All')
-                        DataCell(
-                          Text(
-                            reportItem['transferType'] ?? 'N/A',
-                            style: GoogleFonts.poppins(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                            ),
+                      DataCell(
+                        Text(
+                          reportItem['transferType'] ?? 'N/A',
+                          style: GoogleFonts.poppins(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
+                      ),
                       // Staff Name Cell
                       DataCell(
                         Text(
@@ -982,8 +1054,7 @@ class _CashierCouponTransferReportPageState
                   cells: [
                     // Empty cell for Sl
                     DataCell(const SizedBox.shrink()),
-                    if (provider.selectedReportTab == 'All')
-                      DataCell(const SizedBox.shrink()),
+                    DataCell(const SizedBox.shrink()),
                     // Staff Name Column says TOTAL
                     DataCell(
                       Text(
@@ -1049,7 +1120,7 @@ class _CashierCouponTransferReportPageState
     }
     couponColumns.sort();
 
-    final isAllTab = provider.selectedReportTab == 'All';
+    final isAllTab = true;
 
     // 1. Generate HTML representation with styling (light blue header, borders, fonts)
     final sb = StringBuffer();
