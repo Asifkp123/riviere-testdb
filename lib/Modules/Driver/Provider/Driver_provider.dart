@@ -33,7 +33,7 @@ class DriverProvider with ChangeNotifier {
       _isLoading = false;
       // notifyListeners();
     });
-    // getAllProducts();
+    getAllProducts();
     // getStockTransferPending();
     // getStockTransferApproved();
     getAllProductsNameForReport();

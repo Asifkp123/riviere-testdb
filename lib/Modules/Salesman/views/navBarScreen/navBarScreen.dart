@@ -285,10 +285,11 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                       provider.setCategory('Pending');
                       SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
                       // salesmanPro.addProduct();
-
+                      DriverProvider driver= Provider.of<DriverProvider>(context,listen: false);
                       salesmanPro.fetchAssignedPendingTasks(widget.regionId,widget.route,'SALESMAN',widget.userId);
                       salesmanPro.fetchAssignedShiftedLocationTasks(widget.userId);
                       provider.fetchPendingServiceRequests(widget.route,widget.regionId,);
+                      driver.fetchBottleProductIds();
                       // provider.fetchReturnProductTask(widget.regionId,widget.route);
                       callNext(PendingTaskScreenForSalesMan(
                         addedById: widget.userId,
