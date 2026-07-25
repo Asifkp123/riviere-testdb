@@ -362,15 +362,15 @@ class ServiceAgreementSubscreen extends StatelessWidget {
       builder: (context33,provider,salesmanPro,child) {
         return InkWell(
           onTap: ()  {
-            if (fromWhere == "PHONE_ORDER" &&
-                (category == "Return" || category == "Lost" || category == "Cancel")) {
-              showToast("This tab is blocked for Phone Orders");
-              return;
-            }
-            if (newfrom == "SALES_EXECUTIVE" && category != "Extra") {
-              showToast("Sales Executive can't add this agreement",);
-              return;
-            }
+            // if (fromWhere == "PHONE_ORDER" &&
+            //     (category == "Return" || category == "Lost" || category == "Cancel")) {
+            //   showToast("This tab is blocked for Phone Orders");
+            //   return;
+            // }
+            // if (newfrom == "SALES_EXECUTIVE" && category != "Extra") {
+            //   showToast("Sales Executive can't add this agreement",);
+            //   return;
+            // }
             provider.onCategorySelected(category);
             switch(provider.serviceAgreementCategory){
               case "Extra":
