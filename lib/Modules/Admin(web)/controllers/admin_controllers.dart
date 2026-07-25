@@ -20103,8 +20103,8 @@ print(searchParams);
   bool isLoadingEnquiry = false;
 
   static final SearchClient _enquiry = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: 'd015ad1a7b7ac9600a1cb621c8b83fb9',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
 
   bool hasNewEnquiryActiveFilters({
@@ -20579,7 +20579,7 @@ print(searchParams);
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
       final searchParams = SearchForHits(
-        indexName: 'new enquiry reports filter base',
+        indexName: 'new enquiries report in report admin',
         query: queryText.trim(),
         hitsPerPage: newEnquiryPageSize,
         page: page,
@@ -21249,8 +21249,8 @@ print(uri);
   }
 
   static final SearchClient _shifted = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: 'a636b6e723c7180ead590d0fc1ef3bc9',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
 
   bool hasShiftedCustomerActiveFilters({
@@ -21446,7 +21446,7 @@ print(uri);
 // DISPATCHER
 // ==================================================================
   Future<List<ShiftedCustomerReportModel>> searchShiftedCustomer({
-    String? callType,
+   required String callType,
     String? queryText,
     String? regionQuery,
     String? shiftedRegionQuery,
@@ -21505,7 +21505,7 @@ print(uri);
 // pagination), queryText dropped.
 // ==================================================================
   Future<List<ShiftedCustomerReportModel>> _searchShiftedCustomerWithAlgolia({
-    String? callType,
+    required String callType,
     required String queryText,
     String? regionQuery,
     String? shiftedRegionQuery,
@@ -21522,7 +21522,7 @@ print(uri);
   }) async {
     try {
       final filterableFields = <String, dynamic?>{
-        'CALL_TYPE': callType!,
+        'CALL_TYPE': callType,
         'CALLED_STATUS': "Completed",
         'REGION': (regionQuery != null && regionQuery != "Region") ? regionQuery : null,
         'SHIFTED_REGION':
@@ -21545,11 +21545,17 @@ print(uri);
             customerNameQuery != "Customer Name")
             ? customerNameQuery
             : null,
+        // TODO: confirm actual Algolia attribute name for sales executive
+        'SALES_EXECUTIVE': (salesExecutiveQuery != null &&
+            salesExecutiveQuery.trim().isNotEmpty &&
+            salesExecutiveQuery != "Sales Executive")
+            ? salesExecutiveQuery
+            : null,
       };
 
       List<String> filtersList = [];
       filterableFields.forEach((key, value) {
-        if (value != null && value.trim().isNotEmpty) {
+        if (value != null && value.toString().trim().isNotEmpty) {
           filtersList.add('$key:"$value"');
         }
       });
@@ -21559,10 +21565,12 @@ print(uri);
         final to = toDate.millisecondsSinceEpoch;
         filtersList.add('CREATED_AT >= $from AND CREATED_AT <= $to');
       }
-      final filters = filtersList.join(' AND ');
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+      debugPrint('Shifted filters: $filters');
 
       final searchParams = SearchForHits(
-        indexName: 'shifted customer report search',
+        indexName: 'lost adjustment report in report admin',
         query: queryText.trim(),
         hitsPerPage: shiftedCustomerPageSize,
         page: page,
@@ -21575,7 +21583,8 @@ print(uri);
 
       final result = response.results.first;
       final hits = result['hits'] as List;
-
+      print(result);
+      print(hits);
       if (hits.isNotEmpty) {
         if (!isFromExcel) {
           shiftedCustomerDocCount = result['nbHits'] ?? hits.length;
@@ -21587,9 +21596,10 @@ print(uri);
             .toList();
       }
     } catch (e, st) {
-      debugPrint("❌ Algolia ShiftedCustomer search error: $e\n$st");
+      debugPrint("❌ Algolia ShiftedCustomer search error: $e");
+      debugPrint(st.toString());
     }
-return [];
+    return [];
   }
 
 // ==================================================================
@@ -21776,7 +21786,7 @@ return [];
   }
 
   Future<List<ShiftedCustomerReportModel>> getAllFilteredShiftedCustomers({
-    String? callType,
+    required String callType,
     String? queryText,
     String? regionQuery,
     String? shiftedRegionQuery,
@@ -33759,8 +33769,8 @@ return [];
   }
 
   static final SearchClient _complaintReport = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: 'a636b6e723c7180ead590d0fc1ef3bc9',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
   // ---------------- SHARED HELPERS ----------------
 
@@ -33921,7 +33931,7 @@ return [];
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
       final searchParams = SearchForHits(
-        indexName: 'shifted customer report search',
+        indexName: 'lost adjustment report in report admin',
         query: queryText.trim(),
         hitsPerPage: complaintReportPageSize,
         page: page,
@@ -34853,8 +34863,8 @@ print('-------');
   }
 
   static final SearchClient _customerConsumptionReport = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: '4bcd5ec652fc2609c660fb3117e3cb7f',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
 // ---------------- SHARED HELPERS ----------------
 
@@ -35102,7 +35112,7 @@ print('-------');
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
       final searchParams = SearchForHits(
-        indexName: 'bills filter',
+        indexName: 'deposit report in report admin',
         query: queryText.trim(),
         hitsPerPage: customerConsumptionReportPageSize,
         page: page,
@@ -36269,8 +36279,8 @@ print('-------');
   }
 
   static final SearchClient _depositReport = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: '4bcd5ec652fc2609c660fb3117e3cb7f',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
 // ---------------- SHARED HELPERS ----------------
 
@@ -36408,7 +36418,7 @@ print('-------');
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
       final searchParams = SearchForHits(
-        indexName: 'bills filter',
+        indexName: 'deposit report in report admin',
         query: queryText.trim(),
         hitsPerPage: depositReportPageSize,
         page: page,
@@ -38455,8 +38465,8 @@ return [];
   }
 
   static final SearchClient _couponIssueClient = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: '3852d20cc44049dec712715245540108',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
 // ---------------- SHARED HELPERS ----------------
 
@@ -38569,7 +38579,7 @@ return [];
       debugPrint("📌 Filters Sent: $filters");
 
       final searchParams = SearchForHits(
-        indexName: 'stock transfer',
+        indexName: 'coupon issue report in report admin',
         query: queryText.trim(),
         hitsPerPage: couponIssueReportPageSize,
         page: page,

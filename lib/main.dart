@@ -121,6 +121,7 @@ import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/Store Operator/Provider/DbProviderForStoreOperator.dart';
 import 'Modules/Store Operator/Provider/StoreOperator_provider.dart';
 import 'Modules/Store Operator/Provider/damageController.dart';
+import 'Modules/stock_clear/stocke clearence portal.dart';
 import 'Modules/store manager (Web)/Controllers/StoreManagerNotificationController.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
@@ -616,13 +617,13 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForFinanceManager(),
             //  home: SplashScreenForGM(),
             // home: LoginScreen(),.
-            home: SplashScreenForRiviere(),
+            // home: SplashScreenForRiviere(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const StockClearPortal(),
             // home: SplashScreenForAdmin(),
-            // home:  const LoopScreen(),
+            home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForAdmin(),

@@ -14,6 +14,7 @@ import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/stoc
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../Driver/Provider/Driver_provider.dart';
 import '../../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../../Salesman/controllers/salesManProvider.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
@@ -158,10 +159,12 @@ class BottomNavigation extends StatelessWidget {
                               // callNext(TaskScreenForSe(), context);
 
                               SalesExecutiveProvider saleExPro= Provider.of<SalesExecutiveProvider>(context,listen: false);
+                              DriverProvider driver= Provider.of<DriverProvider>(context,listen: false);
                              await saleExPro.fetchDeliveriesCount(regionId,'PENDING');
                               SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
                               salesmanPro.fetchAssignedPendingTasks(regionId,'','SALES_EXECUTIVE',userId);
                               salesmanPro.fetchAssignedShiftedLocationTasks(userId);
+                              driver.fetchBottleProductIds();
                               provider.setCategory('Pending');
 
                               // provider.fetchPendingServiceRequests(route);

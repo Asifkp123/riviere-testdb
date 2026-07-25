@@ -22,6 +22,7 @@ import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/widgets/petBottleEnquiry_Widget.dart';
 import 'package:riviere/Modules/Sales%20Executive/widgets/petBottleCheckbox_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
+import 'package:riviere/Widgets/textformfieldWidgets/emailDomainDropdown.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
@@ -37,7 +38,7 @@ import '../../../../../../GoogleMapLocation/locationPicker.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/showBottomSheerCustom.dart';
 import 'package:riviere/Modules/Sales%20Executive/models/customerDetailsModel.dart';
-import '../../../../controller/salesExecutiveProvider.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Widgets/DeliveryDaySelection_Widget.dart';
 
 class AddEnquiryResidence_Screen extends StatefulWidget {
@@ -649,6 +650,10 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                 showMandatoryIcon: !provider.isOneTimeCustomer,
                 title: "Email",
                 keyboardType: TextInputType.emailAddress,
+                suffixIcon: EmailDomainDropdown(
+                  controller: provider.enquiryCustomerEmailCt,
+                  focusNode: emailFocusNode,
+                ),
                 validator: (value) {
                   if (!provider.isOneTimeCustomer &&(value == null || value.isEmpty)) {
                     return 'Please enter email';

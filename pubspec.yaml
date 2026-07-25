@@ -43,7 +43,7 @@ dependencies:
   csv: ^6.0.0
   cupertino_icons: ^1.0.6
   date_picker_plus: ^2.1.0
-  dio: ^5.8.0+1
+  dio: 5.9.0
   dotted_border: ^2.0.0
   dropdown_button2: ^2.3.9
   dropdown_search: ^5.0.1
