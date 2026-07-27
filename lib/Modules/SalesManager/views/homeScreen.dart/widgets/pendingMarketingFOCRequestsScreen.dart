@@ -511,7 +511,7 @@ class _MarketingFOCRequestedPendingDetailCardState
   void initState() {
     super.initState();
     _buildingConsumptionFuture =
-        _fetchBuildingBottleConsumptionLast45Days(widget.customerType);
+        _fetchBuildingBottleConsumptionLast7Days(widget.customerType);
   }
 
   @override
@@ -524,11 +524,11 @@ class _MarketingFOCRequestedPendingDetailCardState
             widget.customerType.buildingNumber ||
         oldWidget.customerType.customerId != widget.customerType.customerId) {
       _buildingConsumptionFuture =
-          _fetchBuildingBottleConsumptionLast45Days(widget.customerType);
+          _fetchBuildingBottleConsumptionLast7Days(widget.customerType);
     }
   }
 
-  Future<int> _fetchBuildingBottleConsumptionLast45Days(
+  Future<int> _fetchBuildingBottleConsumptionLast7Days(
       FOCCombinedModel customerType) async {
     try {
       final buildingName = customerType.buildingName?.trim() ?? '';
@@ -536,7 +536,7 @@ class _MarketingFOCRequestedPendingDetailCardState
       final customerId = customerType.customerId?.trim() ?? '';
 
       DateTime now = DateTime.now();
-      DateTime last45Days = now.subtract(const Duration(days: 45));
+      DateTime last7Days = now.subtract(const Duration(days: 7));
 
       final db = FirebaseFirestore.instance;
       Set<String> targetCustomerIds = {};
@@ -639,7 +639,7 @@ class _MarketingFOCRequestedPendingDetailCardState
             docDate = DateTime.tryParse(rawDate);
           }
 
-          if (docDate != null && docDate.isBefore(last45Days)) {
+          if (docDate != null && docDate.isBefore(last7Days)) {
             continue;
           }
 
@@ -660,7 +660,7 @@ class _MarketingFOCRequestedPendingDetailCardState
 
       return totalBottles;
     } catch (e) {
-      print("Error calculating 45 days building bottle consumption: $e");
+      print("Error calculating 7 days building bottle consumption: $e");
       return 0;
     }
   }
@@ -856,7 +856,7 @@ class _MarketingFOCRequestedPendingDetailCardState
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
-                              text: "Building Consumed (Last 45 Days)",
+                              text: "Building Consumed (Last 7 Days)",
                               fontSize: font12,
                               fontweight: wt600,
                               color: black0000,

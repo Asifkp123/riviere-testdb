@@ -11237,6 +11237,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         default:
           final nameSnapshot = await db
               .collection('CUSTOMERS')
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ROUTE_NUMBER", isEqualTo: route)
               .where('BUILDING_NAME_SEARCH',
                   isGreaterThanOrEqualTo: query.toLowerCase())
               .where('BUILDING_NAME_SEARCH',
@@ -11245,6 +11247,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
           final numberSnapshot = await db
               .collection('CUSTOMERS')
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ROUTE_NUMBER", isEqualTo: route)
               .where('BUILDING_NUMBER', isGreaterThanOrEqualTo: query)
               .where('BUILDING_NUMBER', isLessThanOrEqualTo: '$query\uf8ff')
               .get();
