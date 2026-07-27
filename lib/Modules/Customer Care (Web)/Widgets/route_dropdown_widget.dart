@@ -1,14 +1,12 @@
-import 'package:ant_design_flutter/ant_design_flutter.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../Admin(web)/widgets/keyboardAutoCompleteTextField.dart';
-import '../../Store Operator/modals/staffDetails.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
-import '../views/AdvancedSearch.dart';
-import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 
 class RouteSelector extends StatelessWidget {
   final FocusNode? routeFocusNode;
@@ -31,6 +29,59 @@ class RouteSelector extends StatelessWidget {
         return FutureBuilder<List<String>>(
           future: routeValue.getRoutesByRegionCC(context, selectedRegion),
           builder: (context, snapshot) {
+            final bool isFetching = routeValue.routesLoading ||
+                (selectedRegion.isNotEmpty &&
+                    snapshot.connectionState == ConnectionState.waiting);
+
+            if (isFetching) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "  Route",
+                    style: TextStyle(
+                      fontSize: font10,
+                      fontWeight: wt400,
+                      color: grey9B9B,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Container(
+                    width: width / 4,
+                    height: 35,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: greyDADA.withOpacity(0.5)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: const [
+                        Text(
+                          "Fetching routes...",
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w300,
+                            color: grey5454,
+                            fontFamily: 'Poppins',
+                          ),
+                        ),
+                        SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: blue8ED0,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            }
+
             List<String> availableRoutes = [];
             if (snapshot.hasData) {
               availableRoutes = snapshot.data!;
@@ -41,31 +92,35 @@ class RouteSelector extends StatelessWidget {
               options: availableRoutes,
               title: 'Route',
               hintText: 'Select Routes',
-              hintStyle:const TextStyle(
+              hintStyle: const TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w300,
                 color: grey5454,
                 fontFamily: 'Poppins',
               ),
-
               dropdownHeight: 250,
               focusNode: routeFocusNode,
               nextFocusNode: locationFocusNode,
               autofocus: false,
-
-              titleStyle: TextStyle(fontSize: font10,
-                fontWeight:wt400 ,
-                color: grey9B9B,),
+              titleStyle: TextStyle(
+                fontSize: font10,
+                fontWeight: wt400,
+                color: grey9B9B,
+              ),
               controller: routeValue.routeController,
               onOptionSelected: (String selection) async {
-                routeValue.setRoute(selection,routeValue.routeID);
+                routeValue.setRoute(selection, routeValue.routeID);
                 routeValue.setRouteSelection(selection);
 
                 print("Selected route: $selection");
-                List<String> routesLocation = await routeValue.getLocationByRoutesCC(context, selection);
-                print("Selected route: $selection, Available Locations: $routesLocation");
+                List<String> routesLocation =
+                    await routeValue.getLocationByRoutesCC(context, selection);
+                print(
+                    "Selected route: $selection, Available Locations: $routesLocation");
                 try {
-                  final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                  final salesExPro = Provider.of<SalesExecutiveProvider>(
+                      context,
+                      listen: false);
                   if (selectedRegion.isNotEmpty) {
                     salesExPro.fetchLocation(selection, selectedRegion);
                   }
