@@ -31,7 +31,8 @@ class RegionSalesReportCashSheetPdfService {
     40, // 21: Card sales from Salesman
     40, // 22: Total Cash Collection
     40, // 23: Liquid Cash from Salesman
-    40, // 24: Excess and Short
+    30, // 24: Excess
+    30, // 25: Shortage
   ];
 
   Future<void> generateRegionSalesReportCashSheetPDF({
@@ -108,7 +109,8 @@ class RegionSalesReportCashSheetPdfService {
                 'CARD_SALES': 0.0,
                 'TOTAL_CASH': 0.0,
                 'LIQUID_CASH': 0.0,
-                'EXCESS_SHORT': 0.0,
+                'EXCESS': 0.0,
+                'SHORTAGE': 0.0,
               };
             }
             final agg = executiveAggregates[name]!;
@@ -118,7 +120,7 @@ class RegionSalesReportCashSheetPdfService {
               'BOTTLE_DEPOSIT', 'LOSS_CHARGE', 'COOLER_SALE', 'PUMP_AMNT',
               'DISPENSER_AMNT', 'COUPON_BOOK_SALE', 'PET_TISSUE_AMNT',
               'TOTAL_CASH_NO_VAT', 'VAT_COLLECTED', 'ROUND_OFF', 'CARD_SALES',
-              'TOTAL_CASH', 'LIQUID_CASH', 'EXCESS_SHORT'
+              'TOTAL_CASH', 'LIQUID_CASH', 'EXCESS', 'SHORTAGE'
             ];
             for (var key in keys) {
               agg[key] = (agg[key] as double) + ((row[key] ?? 0.0) as num).toDouble();
@@ -198,7 +200,9 @@ class RegionSalesReportCashSheetPdfService {
                 height: 35, size: 5),
             _cell('Liquid\nCash from\nSalesman', columnWidths[23], boldFont,
                 height: 35, size: 4.5),
-            _cell('Excess and\nShort', columnWidths[24], boldFont,
+            _cell('Excess', columnWidths[24], boldFont,
+                height: 35, size: 5),
+            _cell('Shortage', columnWidths[25], boldFont,
                 height: 35, size: 5),
           ],
         ),
@@ -251,7 +255,8 @@ class RegionSalesReportCashSheetPdfService {
         _cell(_format(row['TOTAL_CASH']), columnWidths[22], font),
         _cell(_format(row['LIQUID_CASH']), columnWidths[23], font,
             isBold: true),
-        _cell(_format(row['EXCESS_SHORT']), columnWidths[24], font),
+        _cell(_format(row['EXCESS']), columnWidths[24], font),
+        _cell(_format(row['SHORTAGE']), columnWidths[25], font),
       ],
     );
   }
@@ -285,7 +290,8 @@ class RegionSalesReportCashSheetPdfService {
         _cell(_format(row['TOTAL_CASH']), columnWidths[22], font),
         _cell(_format(row['LIQUID_CASH']), columnWidths[23], font,
             isBold: true),
-        _cell(_format(row['EXCESS_SHORT']), columnWidths[24], font),
+        _cell(_format(row['EXCESS']), columnWidths[24], font),
+        _cell(_format(row['SHORTAGE']), columnWidths[25], font),
       ],
     );
   }
@@ -319,7 +325,8 @@ class RegionSalesReportCashSheetPdfService {
           _cell(_format(totals['CARD_SALES']), columnWidths[21], font),
           _cell(_format(totals['TOTAL_CASH']), columnWidths[22], font),
           _cell(_format(totals['LIQUID_CASH']), columnWidths[23], font),
-          _cell(_format(totals['EXCESS_SHORT']), columnWidths[24], font),
+          _cell(_format(totals['EXCESS']), columnWidths[24], font),
+          _cell(_format(totals['SHORTAGE']), columnWidths[25], font),
         ],
       ),
     );
