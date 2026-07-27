@@ -94,10 +94,8 @@ class _CashierCouponTransferReportPageState
                                     )),
                               ),
                             ),
-
-                            const SizedBox(width: 15),
-
-                            InkWell(
+                           const SizedBox(width: 15),
+                          InkWell(
                               onTap: () async {
                                 final String dateRangeStr = "${DateFormat("dd-MM-yyyy").format(provider.startCashierTransferDate!)} to ${DateFormat("dd-MM-yyyy").format(provider.endCashierTransferDate!)}";
                                 await provider.generateCouponDistributionExcel(widget.regionId, dateRangeStr);
@@ -124,10 +122,8 @@ class _CashierCouponTransferReportPageState
                                       scale: 4,
                                     )
                             ))),
-
-                            const SizedBox(width: 15),
-
-                            InkWell(
+                                const SizedBox(width: 15),
+                          InkWell(
                               onTap: () {
                                 try {
                                   if (provider.filteredReportData.isEmpty) {
@@ -139,8 +135,7 @@ class _CashierCouponTransferReportPageState
                                     );
                                     return;
                                   }
-
-                                  _copyReportTableToClipboard(provider);
+                                 _copyReportTableToClipboard(provider);
 
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(

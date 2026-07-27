@@ -12154,6 +12154,12 @@ class SalesManProvider extends ChangeNotifier {
       String key = DateTime.now().microsecondsSinceEpoch.toString();
       notifyAgreementPdf(true);
       print("entered to verifyAgreementFixedOtp");
+      try {
+        Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false)
+            .onCategorySelected(agreementType);
+      } catch (e) {
+        print("Error updating agreement category provider: $e");
+      }
       switch (agreementType) {
         case "Cancel":
           notifyCancelAgreement();
@@ -12245,6 +12251,12 @@ class SalesManProvider extends ChangeNotifier {
     print("calltypepased$callType");
     notifyAgreementPdf(true);
     print("entered to verifyAgreementFixedOtp");
+    try {
+      Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false)
+          .onCategorySelected(agreementType);
+    } catch (e) {
+      print("Error updating agreement category provider: $e");
+    }
     String key = DateTime.now().microsecondsSinceEpoch.toString();
     switch (agreementType) {
       case "Cancel":
