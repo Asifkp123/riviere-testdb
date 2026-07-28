@@ -23520,7 +23520,7 @@ print(uri);
     String? customIndexName,
   })
   async {
-   // print("jhfvbgjegb"+fromWhere!);
+    // print("jhfvbgjegb"+fromWhere!);
 
     debugPrint('Search algolia');
     String? mappedStatusQuery = statusQuery;
@@ -23719,6 +23719,7 @@ print(uri);
         hitsPerPage: hitsPerPageLimit ?? customersPageSize,
         page: page,
         filters: filters,
+        disableTypoToleranceOnAttributes: const ['CUSTOMER_CODE'],
       );
 
       print("🔎 Querying Customer Algolia index: '${searchParams.indexName}' | query: '$queryText' | filters: $filters");
@@ -23747,7 +23748,7 @@ print(uri);
 
     // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
     // failed or returned 0 hits while queryText was set.
-   return [];
+    return [];
   }
 
 // ==================================================================
