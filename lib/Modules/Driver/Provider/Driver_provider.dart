@@ -11360,7 +11360,8 @@ class DriverProvider with ChangeNotifier {
     String staffId,
     int totalFilledCount,
     int totalEmptyCount,
-  ) async {
+  )
+  async {
     try {
       List<Map<String, dynamic>> stockErrors = [];
 
@@ -11403,6 +11404,7 @@ class DriverProvider with ChangeNotifier {
       }
 
       if (stockErrors.isNotEmpty) {
+        Navigator.pop(context);
         showStockErrorDialog(context, stockErrors);
         return false;
       }

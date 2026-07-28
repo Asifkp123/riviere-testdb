@@ -1403,21 +1403,21 @@ class _HomeScreen_DriverState extends State<HomeScreen_Driver> {
                           }
                       ),
                       sizedBoxHT25,
-                      const SpecialOrderSection(),
-                      const SizedBox(
-                        height: 13,
-                      ),
-                      // SpecialOrderDialog
-                      InkWell(
-                          onTap: () {
-                            driver.loadingFiveGallonBottleController.clear();
-                            driver.loadedEmptyFiveGallonBottleController.clear();
-                            callNext(const specialOrderRequest(), context);
-                          },
-                          child: const ButtonContainer(
-                              ButtonName: 'Special Order Request')
-                      ),
-                      sizedBoxHT15,
+                      // const SpecialOrderSection(),
+                      // const SizedBox(
+                      //   height: 13,
+                      // ),
+                      // // SpecialOrderDialog
+                      // InkWell(
+                      //     onTap: () {
+                      //       driver.loadingFiveGallonBottleController.clear();
+                      //       driver.loadedEmptyFiveGallonBottleController.clear();
+                      //       callNext(const specialOrderRequest(), context);
+                      //     },
+                      //     child: const ButtonContainer(
+                      //         ButtonName: 'Special Order Request')
+                      // ),
+                      // sizedBoxHT15,
 
                       InkWell(
                           onTap: () {
