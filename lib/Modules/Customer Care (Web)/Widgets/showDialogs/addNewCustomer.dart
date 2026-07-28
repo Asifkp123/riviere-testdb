@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:fl_country_code_picker/fl_country_code_picker.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -74,6 +75,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   //   });
   // }
 
+  // Effective Date controller & focus node
+  final TextEditingController _effectiveDateController = TextEditingController();
+  final FocusNode _effectiveDateFocusNode = FocusNode();
+
   // Order date
   DateTime _orderDate = DateTime.now();
   @override
@@ -138,6 +143,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     // Remove building name listener
     // final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     // provider.buildingNameController.removeListener(_handleBuildingNameChange);
+    _effectiveDateController.dispose();
+    _effectiveDateFocusNode.dispose();
     _customerFormData.dispose();
     super.dispose();
   }
@@ -2918,16 +2925,64 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
                             // Weekly consumption and bottle price
 
-                            // Do not disturb toggle
-
-                            // Remarks
-                            buildFormField(
-                                controller: log.remarkController,
-                                label: "Remarks",
-                                hint: "Enter any additional notes",
-                                focusNode: _customerFormData.remarkFocus,
-                                nextFocus: null,
-                                isRequired: false),
+                            // Effective Date & Remarks Row
+                             Row(
+                               crossAxisAlignment: CrossAxisAlignment.start,
+                               children: [
+                                 Expanded(
+                                   child: Consumer<CustomerCareWebMainProvider>(
+                                     builder: (context, log, child) {
+                                       if (_effectiveDateController.text.isEmpty) {
+                                         _effectiveDateController.text =
+                                             DateFormat('dd-MM-yyyy')
+                                                 .format(log.selectedDeliveryDate);
+                                       }
+                                       return buildFormField(
+                                         controller: _effectiveDateController,
+                                         label: "Effective Date",
+                                         hint: "Select Effective Date",
+                                         focusNode: _effectiveDateFocusNode,
+                                         isRequired: true,
+                                         readOnly: true,
+                                         onTap: () async {
+                                           final DateTime? pickedDate =
+                                               await showDatePicker(
+                                             context: context,
+                                             initialDate:
+                                                 log.selectedDeliveryDate,
+                                             firstDate: DateTime(2000),
+                                             lastDate: DateTime(2100),
+                                           );
+                                           if (pickedDate != null) {
+                                             log.setDeliveryDate(pickedDate);
+                                             _effectiveDateController.text =
+                                                 DateFormat('dd-MM-yyyy')
+                                                     .format(pickedDate);
+                                           }
+                                         },
+                                         suffix: const Icon(
+                                           Icons.calendar_month,
+                                           color: Color(0xFF3F9DD1),
+                                           size: 18,
+                                         ),
+                                       );
+                                     },
+                                   ),
+                                 ),
+                                 const SizedBox(width: 16),
+                                 Expanded(
+                                   child: buildFormField(
+                                       controller: log.remarkController,
+                                       label: "Remarks",
+                                       hint: "Enter any additional notes",
+                                       focusNode: _customerFormData.remarkFocus,
+                                       nextFocus: null,
+                                       isRequired: false),
+                                 ),
+                                 const SizedBox(width: 16),
+                                 const Expanded(child: SizedBox()),
+                               ],
+                             ), 
                             // const SizedBox(height: 10),
                             ///commented on 27/10/2025(from qa )
                             //                  Text_Widget(
