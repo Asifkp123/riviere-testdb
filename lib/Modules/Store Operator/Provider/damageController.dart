@@ -147,8 +147,8 @@ class Damagecontroller with ChangeNotifier {
     _selectedCategory = category;
     fetchDamageData();
   }
-  DateTime? startDate;
-  DateTime? endDate;
+  DateTime? startDate = DateTime.now();
+  DateTime? endDate = DateTime.now();
   void setSelectedDate(DateTime? date) {
     _selectedDate = date;
     fetchDamageData();
@@ -160,8 +160,8 @@ class Damagecontroller with ChangeNotifier {
     _selectedCategory = 'All';
     _selectedDate = null;
     selectedReason = null;
-    startDate=null;
-    endDate=null;
+    startDate = DateTime.now();
+    endDate = DateTime.now();
     notifyListeners();
     fetchDamageData();
   }  void clearFiltersRRRR() {
@@ -170,8 +170,8 @@ class Damagecontroller with ChangeNotifier {
     _selectedCategory = 'All';
     _selectedDate = null;
     selectedReason = null;
-    startDate=null;
-    endDate=null;
+    startDate = DateTime.now();
+    endDate = DateTime.now();
     notifyListeners();
     // fetchDamageData();
   }
@@ -306,7 +306,7 @@ class Damagecontroller with ChangeNotifier {
       query = query.where('ADDED_BY_TYPE', isEqualTo: 'Sales Executive');
     }
 
-    if (_selectedDate != null) {
+    if (startDate != null && endDate != null) {
       String startOfDay = "${startDate!.year}-${startDate!.month.toString().padLeft(2, '0')}-${startDate!.day.toString().padLeft(2, '0')} 00:00:00";
 
       String endOfDay = "${endDate!.year}-${endDate!.month.toString().padLeft(2, '0')}-${endDate!.day.toString().padLeft(2, '0')} 23:59:59";
@@ -566,6 +566,32 @@ class Damagecontroller with ChangeNotifier {
     // html.Url.revokeObjectUrl(url);
   }
 
+  Map<String, bool> isSavingRemarkMap = {};
+
+  Future<void> updateDamageRemark(String docId, String remark) async {
+    isSavingRemarkMap[docId] = true;
+    notifyListeners();
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String operatorName = prefs.getString('operatorName') ?? '';
+      final remarkDateStr = DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now());
+
+      await db.collection('MARK_DAMAGE').doc(docId).update({
+        'STORE_OPERATOR_NAME': operatorName,
+        'REMARK_ADDED_BY_NAME': operatorName,
+        'DAMAGE_REMARK': remark,
+        'REMARK_ADDED_DATE': remarkDateStr,
+      });
+
+      await fetchDamageData();
+    } catch (e) {
+      debugPrint('Error updating damage remark: $e');
+    } finally {
+      isSavingRemarkMap[docId] = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> initialize() async {
 
     await fetchRoutes();
@@ -573,7 +599,4 @@ class Damagecontroller with ChangeNotifier {
     await fetchComplaintReasonProducts();
     await fetchDamageData();
   }
-
-
-
 }

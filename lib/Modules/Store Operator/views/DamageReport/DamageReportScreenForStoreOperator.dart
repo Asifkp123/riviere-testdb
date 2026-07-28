@@ -22,6 +22,48 @@ class DamageReportStoreOperatorScreen extends StatefulWidget {
 
 class _DamageReportStoreOperatorScreenState
     extends State<DamageReportStoreOperatorScreen> {
+  bool _showMoreFilters = false;
+  final Map<String, TextEditingController> _remarkControllers = {};
+
+  @override
+  void dispose() {
+    for (var controller in _remarkControllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  Widget _buildViewMoreLessButton() {
+    return TextButton.icon(
+      onPressed: () {
+        setState(() {
+          _showMoreFilters = !_showMoreFilters;
+        });
+      },
+      icon: Icon(
+        _showMoreFilters ? Icons.expand_less : Icons.expand_more,
+        color: const Color(0xFF3F9DBF),
+        size: 20,
+      ),
+      label: Text(
+        _showMoreFilters ? 'View Less' : 'View More',
+        style: const TextStyle(
+          color: Color(0xFF3F9DBF),
+          fontWeight: FontWeight.w600,
+          fontSize: 14,
+        ),
+      ),
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: BorderSide(color: const Color(0xFF3F9DBF).withOpacity(0.5)),
+        ),
+        backgroundColor: const Color(0xFF3F9DBF).withOpacity(0.05),
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -46,11 +88,10 @@ class _DamageReportStoreOperatorScreenState
               },
             ),
             body: Padding(
-              padding: const EdgeInsets.all(20.0),
+              padding: const EdgeInsets.only(bottom: 20.0,left: 20.0,right: 20.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(height: 20),
                   _buildCustomTabBar(provider),
                   SizedBox(height: 20),
                   _buildFilters(provider),
@@ -173,84 +214,108 @@ class _DamageReportStoreOperatorScreenState
   }
 
   Widget _buildDesktopFilters(Damagecontroller provider) {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          flex: 1,
-          child: provider.selectedTabIndex == 0
-              ? _buildRouteDropdown(provider)
-              : _buildStaffDropdown(provider),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              flex: 3,
+              child: provider.selectedTabIndex == 0
+                  ? _buildRouteDropdown(provider)
+                  : _buildStaffDropdown(provider),
+            ),
+            const SizedBox(width: 16),
+            _buildClearButton(provider),
+            const SizedBox(width: 16),
+
+            _buildViewMoreLessButton(),
+          ],
         ),
-        SizedBox(width: 16),
-        Expanded(child: _buildCategoryDropdown(provider)),
-        SizedBox(width: 16),
-        Expanded(child: _buildReasonDropdown(provider)),
-        SizedBox(width: 16),
-        Expanded(child: _buildDatePicker(provider)),
-        SizedBox(width: 16),
-        _buildExcelButton(provider),
-        SizedBox(width: 16),
-        _buildPdfButton(provider),
-        SizedBox(width: 16),
-        _buildClearButton(provider),
+        if (_showMoreFilters) ...[
+          const SizedBox(height: 16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(child: _buildCategoryDropdown(provider)),
+              const SizedBox(width: 16),
+              Expanded(child: _buildReasonDropdown(provider)),
+              const SizedBox(width: 16),
+              Expanded(child: _buildDatePicker(provider)),
+            ],
+          ),
+        ],
       ],
     );
   }
 
   Widget _buildTabletFilters(Damagecontroller provider) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Expanded(
+              flex: 3,
               child: provider.selectedTabIndex == 0
                   ? _buildRouteDropdown(provider)
                   : _buildStaffDropdown(provider),
             ),
-            SizedBox(width: 12),
-            Expanded(child: _buildCategoryDropdown(provider)),
-            SizedBox(width: 12),
-            Expanded(child: _buildReasonDropdown(provider)),
-          ],
-        ),
-        SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(child: _buildDatePicker(provider)),
-            SizedBox(width: 12),
-            _buildExcelButton(provider),
-            SizedBox(width: 12),
-            _buildPdfButton(provider),
-            SizedBox(width: 12),
+            const SizedBox(width: 12),
             _buildClearButton(provider),
+            const SizedBox(width: 12),
+            _buildViewMoreLessButton(),
+
           ],
         ),
+        if (_showMoreFilters) ...[
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(child: _buildCategoryDropdown(provider)),
+              const SizedBox(width: 12),
+              Expanded(child: _buildReasonDropdown(provider)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(child: _buildDatePicker(provider)),
+            ],
+          ),
+        ],
       ],
     );
   }
 
   Widget _buildMobileFilters(Damagecontroller provider) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         provider.selectedTabIndex == 0
             ? _buildRouteDropdown(provider)
             : _buildStaffDropdown(provider),
-        SizedBox(height: 12),
-        _buildCategoryDropdown(provider),
-        SizedBox(height: 12),
-        _buildReasonDropdown(provider),
-        SizedBox(height: 12),
-        _buildDatePicker(provider),
-        SizedBox(height: 12),
+        const SizedBox(height: 12),
         Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _buildExcelButton(provider),
-            SizedBox(width: 12),
-            _buildPdfButton(provider),
-            Spacer(),
             _buildClearButton(provider),
+            _buildViewMoreLessButton(),
+
           ],
         ),
+        if (_showMoreFilters) ...[
+          const SizedBox(height: 12),
+          _buildCategoryDropdown(provider),
+          const SizedBox(height: 12),
+          _buildReasonDropdown(provider),
+          const SizedBox(height: 12),
+          _buildDatePicker(provider),
+        ],
       ],
     );
   }
@@ -892,6 +957,14 @@ class _DamageReportStoreOperatorScreenState
                               fontWeight: FontWeight.bold, fontSize: 14),
                         ),
                       ),
+                      SizedBox(
+                        width: 300,
+                        child: Text(
+                          'Remark',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 14),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -913,6 +986,7 @@ class _DamageReportStoreOperatorScreenState
                     startIndex,
                     entry.value,
                     provider.selectedTabIndex,
+                    provider,
                   );
                 }).toList(),
               ],
@@ -1011,13 +1085,17 @@ class _DamageReportStoreOperatorScreenState
               }).toList(),
             ),
           ),
+          SizedBox(
+            width: 300,
+            child: _buildRemarkCell(damage.id, damage.damageRemark, provider),
+          ),
         ],
       ),
     );
   }
 
   Widget _buildCustomerDamageRow(
-      int slNo, CustomerDamageModel damage, int tabIndex) {
+      int slNo, CustomerDamageModel damage, int tabIndex, Damagecontroller provider) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
@@ -1094,8 +1172,103 @@ class _DamageReportStoreOperatorScreenState
             child: Text(damage.filledFiveGallonBottle.toString(),
                 style: TextStyle(fontSize: 14)),
           ),
+          SizedBox(
+            width: 300,
+            child: _buildRemarkCell(damage.id, damage.damageRemark, provider),
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _buildRemarkCell(String docId, String? existingRemark, Damagecontroller provider) {
+    if (existingRemark != null && existingRemark.trim().isNotEmpty) {
+      return Text(
+        existingRemark,
+        style: const TextStyle(
+          fontSize: 14,
+          color: Colors.black87,
+          fontWeight: FontWeight.w400,
+        ),
+      );
+    }
+
+    final controller = _remarkControllers.putIfAbsent(
+      docId,
+      () => TextEditingController(text: existingRemark ?? ''),
+    );
+
+    return Row(
+      children: [
+        Expanded(
+          child: TextField(
+            controller: controller,
+            onChanged: (value) {
+              setState(() {});
+            },
+            decoration: InputDecoration(
+              hintText: 'Enter remark...',
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(6),
+                borderSide: BorderSide(color: Colors.grey[300]!),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(6),
+                borderSide: const BorderSide(color: Color(0xFF3F9DBF)),
+              ),
+            ),
+            style: const TextStyle(fontSize: 13),
+          ),
+        ),
+        if (controller.text.isNotEmpty) ...[
+          const SizedBox(width: 8),
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(6),
+              onTap: provider.isSavingRemarkMap[docId] == true
+                  ? null
+                  : () async {
+                print("docid"+docId);
+                      await provider.updateDamageRemark(docId, controller.text);
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Remark saved successfully'),
+                            duration: Duration(seconds: 2),
+                          ),
+                        );
+                      }
+                    },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF3F9DBF),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: provider.isSavingRemarkMap[docId] == true
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text(
+                        'Save',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
