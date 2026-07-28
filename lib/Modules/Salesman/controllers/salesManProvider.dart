@@ -40,6 +40,7 @@ import '../models/CouponListModel.dart';
 import '../models/InformationModel.dart';
 import '../models/SalesManPhoneOrderModel.dart';
 import '../models/advanceSearchModel.dart';
+import '../models/algolia_model.dart';
 import '../models/buildingDataModel.dart';
 import '../models/salesDetailsModel.dart';
 import '../models/selectedCoupon_model.dart';
@@ -536,8 +537,6 @@ class SalesManProvider extends ChangeNotifier {
   TextEditingController searchPhoneOrderCt = TextEditingController();
   bool isLocationSearch = false;
   void searchCustomerOrBuildings(String searchQuery) {
-    print('$searchQuery FKJNRFRF ');
-    print('$isLocationSearch FKJNsdasdasdasdasdFRF ');
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 200), () {
       print(' RFJRIF ');
@@ -20830,8 +20829,8 @@ class SalesManProvider extends ChangeNotifier {
     serviceDayCt.text = type;
     notifyListeners();
   }
-
-  static final SearchClient _client = SearchClient(
+String _indexName="";
+    SearchClient _client = SearchClient(
     appId: 'Z1LKBOALVV',
     apiKey: 'f164031d32ef57a50209bebddca37df1',
   );
@@ -20924,7 +20923,7 @@ class SalesManProvider extends ChangeNotifier {
 
       // Step 3: Build request
       final searchParams = SearchForHits(
-        indexName: 'customer care advanced search',
+        indexName: _indexName,
         query: searchQuery, // Using location for fuzzy search
         hitsPerPage: customersPageSize,
         page: page,
@@ -20933,7 +20932,7 @@ class SalesManProvider extends ChangeNotifier {
 
       final response = await _client.search(
           searchMethodParams: SearchMethodParams(requests: [searchParams]));
-
+print(response);
       final result = response.results.first;
       final hits = result['hits'] as List;
 
@@ -21022,7 +21021,7 @@ class SalesManProvider extends ChangeNotifier {
       print("📌 Final Filters sent to Algolia: $filters");
 
       final searchParams = SearchForHits(
-        indexName: 'customer care advanced search',
+        indexName:_indexName,
         query: searchQuery,
         hitsPerPage: customersPageSize,
         page: page,
@@ -22806,5 +22805,27 @@ class SalesManProvider extends ChangeNotifier {
     }
     isFetchingComplaintProducts = false;
     notifyListeners();
+  }
+  Future<void> fetchAlgoliaConfig(String docId) async {
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('Algolia')
+          .doc('CUSTOMERS')
+          .get();
+
+      if (!snapshot.exists || snapshot.data() == null) {
+        return null;
+      }
+
+      AlgoliaConfigModel config=AlgoliaConfigModel.fromMap(snapshot.data()!);
+
+      _client = SearchClient(
+        appId: config.appId,
+        apiKey: config.apiKey,
+      );
+      _indexName = config.index;
+    } catch (e) {
+      throw Exception('Failed to fetch Algolia config: $e');
+    }
   }
 }
