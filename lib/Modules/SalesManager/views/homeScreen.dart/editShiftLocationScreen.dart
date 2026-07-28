@@ -344,28 +344,58 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
   String? _lastCheckedNumber;
 
   Future<bool> _checkIfBuildingExistsInDb(String name, String number) async {
-    if (name.isEmpty) return true;
-    try {
-      final querySnapshot = await FirebaseFirestore.instance
-          .collection('BUILDINGS')
-          .where('BUILDING_NAME', isEqualTo: name)
-          .where('BUILDING_NUMBER', isEqualTo: number)
-          .limit(1)
-          .get();
+    final cleanName = name.trim();
+    final cleanNumber = number.trim();
 
-      if (querySnapshot.docs.isNotEmpty) {
-        return true;
+    if (cleanName.isEmpty && cleanNumber.isEmpty) return false;
+
+    // Check local buildingList in provider first
+    try {
+      final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      bool existsInList = provider.buildingList.any((b) =>
+          b.buildingName.trim().toLowerCase() == cleanName.toLowerCase() &&
+          b.buildingNumber.trim().toLowerCase() == cleanNumber.toLowerCase());
+      if (existsInList) return true;
+    } catch (_) {}
+
+    try {
+      if (cleanName.isNotEmpty && cleanNumber.isNotEmpty) {
+        final querySnapshot = await FirebaseFirestore.instance
+            .collection('BUILDINGS')
+            .where('BUILDING_NAME', isEqualTo: cleanName)
+            .where('BUILDING_NUMBER', isEqualTo: cleanNumber)
+            .limit(1)
+            .get();
+
+        if (querySnapshot.docs.isNotEmpty) {
+          return true;
+        }
       }
       
-      final queryByName = await FirebaseFirestore.instance
-          .collection('BUILDINGS')
-          .where('BUILDING_NAME', isEqualTo: name)
-          .get();
-      for (var doc in queryByName.docs) {
-        final data = doc.data();
-        if ((data['BUILDING_NAME']?.toString().toLowerCase().trim() == name.toLowerCase().trim()) &&
-            (data['BUILDING_NUMBER']?.toString().toLowerCase().trim() == number.toLowerCase().trim())) {
-          return true;
+      if (cleanName.isNotEmpty) {
+        final queryByName = await FirebaseFirestore.instance
+            .collection('BUILDINGS')
+            .where('BUILDING_NAME', isEqualTo: cleanName)
+            .get();
+        for (var doc in queryByName.docs) {
+          final data = doc.data();
+          final dbName = data['BUILDING_NAME']?.toString().toLowerCase().trim() ?? '';
+          final dbNumber = data['BUILDING_NUMBER']?.toString().toLowerCase().trim() ?? '';
+          if (dbName == cleanName.toLowerCase() && (cleanNumber.isEmpty || dbNumber == cleanNumber.toLowerCase())) {
+            return true;
+          }
+        }
+      } else if (cleanNumber.isNotEmpty) {
+        final queryByNumber = await FirebaseFirestore.instance
+            .collection('BUILDINGS')
+            .where('BUILDING_NUMBER', isEqualTo: cleanNumber)
+            .get();
+        for (var doc in queryByNumber.docs) {
+          final data = doc.data();
+          final dbNumber = data['BUILDING_NUMBER']?.toString().toLowerCase().trim() ?? '';
+          if (dbNumber == cleanNumber.toLowerCase()) {
+            return true;
+          }
         }
       }
       
@@ -659,7 +689,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                     ),
                                                     style: textFieldStyle,
                                                     validator: (value) {
-                                                      if (value == null || value.isEmpty) {
+                                                      if (value == null || value.trim().isEmpty) {
                                                         return 'Please select or type Location';
                                                       }
                                                       return null;
@@ -745,6 +775,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                           child: TextFormField(
                                             controller: provider.buildingNameShiftCustomerController,
                                             onChanged: (val) {
+                                              _invalidateBuildingCheckCache();
                                               setState(() {});
                                             },
                                             decoration: textFieldDecoration.copyWith(
@@ -756,6 +787,12 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                             ),
                                             style: textFieldStyle,
                                             readOnly: false,
+                                            validator: (value) {
+                                              if (value == null || value.trim().isEmpty) {
+                                                return 'Please select or type Building Name';
+                                              }
+                                              return null;
+                                            },
                                           ),
                                         ),
                                         sizedBoxHT10,
@@ -776,6 +813,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                           child: TextFormField(
                                             controller: provider.buildingNumberShiftCustomerController,
                                             onChanged: (val) {
+                                              _invalidateBuildingCheckCache();
                                               setState(() {});
                                             },
                                             decoration: textFieldDecoration.copyWith(
@@ -787,6 +825,12 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                             ),
                                             style: textFieldStyle,
                                             readOnly: false,
+                                            validator: (value) {
+                                              if (value == null || value.trim().isEmpty) {
+                                                return 'Please select or type Building Number';
+                                              }
+                                              return null;
+                                            },
                                           ),
                                         ),
                                         if (provider.buildingNameShiftCustomerController.text.isNotEmpty)
@@ -1472,7 +1516,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                       ),
                                                       style: textFieldStyle,
                                                       validator: (value) {
-                                                        if (value == null || value.isEmpty) {
+                                                        if (value == null || value.trim().isEmpty) {
                                                           return 'Please select or type Location';
                                                         }
                                                         return null;
@@ -1728,6 +1772,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                       child: TextFormField(
                                                         controller: provider.buildingNameShiftCustomerController,
                                                         onChanged: (val) {
+                                                          _invalidateBuildingCheckCache();
                                                           setState(() {});
                                                         },
                                                         decoration: textFieldDecoration.copyWith(
@@ -1739,6 +1784,12 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                         ),
                                                         style: textFieldStyle,
                                                         readOnly: false,
+                                                        validator: (value) {
+                                                          if (value == null || value.trim().isEmpty) {
+                                                            return 'Please select or type Building Name';
+                                                          }
+                                                          return null;
+                                                        },
                                                       ),
                                                     ),
                                                   ),
@@ -1753,6 +1804,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                       child: TextFormField(
                                                         controller: provider.buildingNumberShiftCustomerController,
                                                         onChanged: (val) {
+                                                          _invalidateBuildingCheckCache();
                                                           setState(() {});
                                                         },
                                                         decoration: textFieldDecoration.copyWith(
@@ -1764,6 +1816,12 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                         ),
                                                         style: textFieldStyle,
                                                         readOnly: false,
+                                                        validator: (value) {
+                                                          if (value == null || value.trim().isEmpty) {
+                                                            return 'Please select or type Building Number';
+                                                          }
+                                                          return null;
+                                                        },
                                                       ),
                                                     ),
                                                   ),
@@ -2236,6 +2294,71 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                   ScaffoldMessenger.of(context).showSnackBar(
                                                     const SnackBar(
                                                       content: Text("Please select a region"),
+                                                      backgroundColor: Colors.red,
+                                                    ),
+                                                  );
+                                                  return;
+                                                }
+
+                                                // Validate Location (Must be registered)
+                                                final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                                                final selectedRegionStr = value10.regionName.isNotEmpty
+                                                    ? value10.regionName
+                                                    : (widget.taskData.shiftedRegion ?? widget.taskData.region ?? "");
+                                                final selectedRouteStr = value10.routeController.text.isNotEmpty 
+                                                    ? value10.routeController.text 
+                                                    : (value10.routeNo ?? widget.taskData.shiftedRoute ?? widget.taskData.routeNumber ?? "");
+
+                                                final locText = salesExPro.enquiryCustomerLocationCt.text.trim();
+                                                if (locText.isEmpty) {
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                    const SnackBar(
+                                                      content: Text("Please select or enter Location"),
+                                                      backgroundColor: Colors.red,
+                                                    ),
+                                                  );
+                                                  return;
+                                                }
+
+                                                if (salesExPro.locationList.isEmpty) {
+                                                  await salesExPro.fetchLocation(selectedRouteStr, selectedRegionStr);
+                                                  if (!mounted) return;
+                                                }
+
+                                                bool isLocationRegistered = salesExPro.locationList.any((loc) =>
+                                                    loc.locationName.trim().toLowerCase() == locText.toLowerCase());
+
+                                                if (!isLocationRegistered) {
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                    SnackBar(
+                                                      content: Text("Location '$locText' is not registered. Please select or add a registered location."),
+                                                      backgroundColor: Colors.red,
+                                                    ),
+                                                  );
+                                                  return;
+                                                }
+
+                                                // Validate Building Name and Building Number (Must be registered)
+                                                final bName = value10.buildingNameShiftCustomerController.text.trim();
+                                                final bNumber = value10.buildingNumberShiftCustomerController.text.trim();
+
+                                                if (bName.isEmpty && bNumber.isEmpty) {
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                    const SnackBar(
+                                                      content: Text("Please select or enter Building Name and Building Number"),
+                                                      backgroundColor: Colors.red,
+                                                    ),
+                                                  );
+                                                  return;
+                                                }
+
+                                                bool isBuildingRegistered = await _getBuildingCheckFuture(bName, bNumber);
+                                                if (!mounted) return;
+
+                                                if (!isBuildingRegistered) {
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                    SnackBar(
+                                                      content: Text("Building '$bName' (No: $bNumber) is not registered. Please select or add a registered building."),
                                                       backgroundColor: Colors.red,
                                                     ),
                                                   );

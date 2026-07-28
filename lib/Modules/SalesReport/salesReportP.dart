@@ -3,6 +3,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'; // for Clipboard
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 // =========================================================================
 // SIMPLE DATA MODELS
 // =========================================================================
@@ -839,13 +842,450 @@ class _StockSalesReportPageState extends State<StockSalesReportPage> {
     }
   }
 
-  // =======================================================================
-  // BUILD
-  // =======================================================================
+// =========================================================================
+// PDF EXPORT — FULL REPLACEMENT VERSION (v2)
+// This REPLACES all the PDF methods you pasted earlier
+// (_downloadPdfReport, _pdfStockTransferTable, _pdfSalesTables,
+// _pdfDamageTable, _pdfFinalStockTable, _pdfTable).
+//
+// WHAT'S NEW vs the last version:
+//   - Doc ID now shown for every stock-transfer row (same as on screen:
+//     "STORE OPERATOR SHJ-AJN (Store Operator) - 1784040377076")
+//   - Colored status badges for Type (green = Loaded/Received,
+//     orange = Unloaded, blue = Sent) — same colors as your app UI
+//   - Branded header bar + info box (Title, Region, Route/Executive, Dates)
+//   - Zebra-striped rows, colored table headers, section color bars
+//   - Footer with generated date/time + page number
+//   - Direct download via Printing.sharePdf (no print dialog)
+//
+// HOW TO APPLY:
+//   1) In your file, DELETE the old block starting at
+//      `Future<void> _downloadPdfReport() async {`
+//      and ending at the closing `}` of `_pdfTable(...)`.
+//   2) Paste everything below in its place (inside
+//      `_StockSalesReportPageState`).
+//   3) Imports (top of file) stay the same as before:
+//        import 'package:pdf/pdf.dart';
+//        import 'package:pdf/widgets.dart' as pw;
+//        import 'package:printing/printing.dart';
+// =========================================================================
+
+// ---- Brand colors used across the whole PDF ----
+  final PdfColor _brandDark = PdfColor.fromInt(0xFF0F4C81);   // deep blue header
+  final PdfColor _brandLight = PdfColor.fromInt(0xFFEAF1FB);  // light blue box
+  final PdfColor _rowAlt = PdfColor.fromInt(0xFFF5F7FA);      // zebra stripe
+  final PdfColor _borderGrey = PdfColor.fromInt(0xFFD0D5DD);
+
+// type -> badge colors (background, text) — matches your app's UI colors
+  Map<String, List<PdfColor>> get _typeBadgeColors => {
+    'Loaded / Received': [PdfColor.fromInt(0xFFE6F4EA), PdfColor.fromInt(0xFF1E7B34)],
+    'Unloaded': [PdfColor.fromInt(0xFFFFF1E0), PdfColor.fromInt(0xFFB25E00)],
+    'Sent': [PdfColor.fromInt(0xFFE3F0FF), PdfColor.fromInt(0xFF0B5FCC)],
+  };
+
+  Future<void> _downloadPdfReport() async {
+    if (!_hasReportData()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No report data to export.')),
+      );
+      return;
+    }
+
+    final pdf = pw.Document();
+
+    String fmt(DateTime d) =>
+        "${_twoDigits(d.day)}-${_twoDigits(d.month)}-${d.year}";
+
+    final regionName = _selectedRegion?.name ?? '-';
+    final targetLabel = _selectedTab == 'route' ? 'Route' : 'Executive';
+    final targetName = _selectedTab == 'route'
+        ? (_selectedRoute?.routeNo ?? '-')
+        : (_selectedExecutive?.name ?? '-');
+
+    final generatedAt = getUaeNow();
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.fromLTRB(28, 28, 28, 36),
+        header: (context) {
+          if (context.pageNumber != 1) return pw.SizedBox();
+          return pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              // ---- Branded title bar ----
+              pw.Container(
+                width: double.infinity,
+                padding: const pw.EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: pw.BoxDecoration(
+                  color: _brandDark,
+                  borderRadius: pw.BorderRadius.circular(6),
+                ),
+                child: pw.Text(
+                  'Stock & Sales Report',
+                  style: pw.TextStyle(
+                    color: PdfColors.white,
+                    fontSize: 20,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
+                ),
+              ),
+              pw.SizedBox(height: 10),
+              // ---- Info box: Region / Route-Executive / Dates ----
+              pw.Container(
+                width: double.infinity,
+                padding: const pw.EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: pw.BoxDecoration(
+                  color: _brandLight,
+                  borderRadius: pw.BorderRadius.circular(6),
+                  border: pw.Border.all(color: _borderGrey, width: 0.6),
+                ),
+                child: pw.Row(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Expanded(
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          _infoLine('Region', regionName),
+                          pw.SizedBox(height: 3),
+                          _infoLine(targetLabel, targetName),
+                        ],
+                      ),
+                    ),
+                    pw.Expanded(
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          _infoLine('From', fmt(_fromDate)),
+                          pw.SizedBox(height: 3),
+                          _infoLine('To', fmt(_toDate)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              pw.SizedBox(height: 14),
+            ],
+          );
+        },
+        footer: (context) => pw.Container(
+          alignment: pw.Alignment.centerRight,
+          margin: const pw.EdgeInsets.only(top: 8),
+          child: pw.Text(
+            'Generated: ${fmt(generatedAt)} ${formatAddedDate("2000-01-01 ${_twoDigits(generatedAt.hour)}:${_twoDigits(generatedAt.minute)}:00").time}   •   Page ${context.pageNumber} of ${context.pagesCount}',
+            style: pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
+          ),
+        ),
+        build: (context) => [
+          _sectionHeader('1. Stock transfer'),
+          pw.SizedBox(height: 6),
+          _pdfStockTransferTable(),
+
+          pw.SizedBox(height: 18),
+          _sectionHeader('2. Sales'),
+          pw.SizedBox(height: 6),
+          ..._pdfSalesTables(),
+
+          pw.SizedBox(height: 18),
+          _sectionHeader('3. Damage'),
+          pw.SizedBox(height: 6),
+          _pdfDamageTable(),
+
+          pw.SizedBox(height: 18),
+          _sectionHeader('4. Final stock calculation'),
+          pw.SizedBox(height: 6),
+          _pdfFinalStockTable(),
+        ],
+      ),
+    );
+
+    final bytes = await pdf.save();
+    await Printing.sharePdf(
+      bytes: bytes,
+      filename: 'stock_sales_report.pdf',
+    );
+  }
+
+// ---- small helper: "Label: Value" line used in the info box ----
+  pw.Widget _infoLine(String label, String value) {
+    return pw.RichText(
+      text: pw.TextSpan(
+        children: [
+          pw.TextSpan(
+            text: '$label: ',
+            style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: _brandDark),
+          ),
+          pw.TextSpan(
+            text: value,
+            style: const pw.TextStyle(fontSize: 10, color: PdfColors.black),
+          ),
+        ],
+      ),
+    );
+  }
+
+// ---- colored section title bar (e.g. "1. Stock transfer") ----
+  pw.Widget _sectionHeader(String text) {
+    return pw.Container(
+      width: double.infinity,
+      padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: pw.BoxDecoration(
+        color: _brandDark,
+        borderRadius: pw.BorderRadius.circular(4),
+      ),
+      child: pw.Text(
+        text,
+        style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold, color: PdfColors.white),
+      ),
+    );
+  }
+
+// ---- colored status badge (Loaded/Received, Unloaded, Sent) ----
+  pw.Widget _typeBadge(String type) {
+    final colors = _typeBadgeColors[type] ?? [PdfColors.grey200, PdfColors.grey800];
+    return pw.Container(
+      padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      decoration: pw.BoxDecoration(
+        color: colors[0],
+        borderRadius: pw.BorderRadius.circular(4),
+      ),
+      child: pw.Text(
+        type,
+        style: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold, color: colors[1]),
+      ),
+    );
+  }
+
+// ---- PDF TABLE 1: stock transfer ----
+// Same card layout as the screen: ONE header line per document
+// (Sl, Date • Time, colored Type badge, Added By - DocId / From→To),
+// then every product listed below it (name left, qty right) — the
+// header is NOT repeated per product.
+  pw.Widget _pdfStockTransferTable() {
+    if (_stockRows.isEmpty) {
+      return _emptyPdfHint('No Stock transfer data.');
+    }
+
+    return pw.Column(
+      children: List.generate(_stockRows.length, (i) {
+        final row = _stockRows[i];
+        final dt = formatAddedDate(row.addedDate);
+        final addedByLine = (row.type == 'Sent' && row.toName.isNotEmpty)
+            ? 'From: ${row.addedByName}  ->  To: ${row.toName}'
+            : '${row.addedByName} (${row.addedByType}) - ${row.docId}';
+
+        return pw.Container(
+          margin: const pw.EdgeInsets.only(bottom: 8),
+          decoration: pw.BoxDecoration(
+            border: pw.Border.all(color: _borderGrey, width: 0.6),
+            borderRadius: pw.BorderRadius.circular(4),
+          ),
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              // ---- ONE header row for this document ----
+              pw.Container(
+                width: double.infinity,
+                padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                decoration: const pw.BoxDecoration(color: PdfColors.grey100),
+                child: pw.Wrap(
+                  spacing: 10,
+                  runSpacing: 4,
+                  crossAxisAlignment: pw.WrapCrossAlignment.center,
+                  children: [
+                    pw.Text('Sl ${i + 1}',
+                        style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold)),
+                    pw.Text('${dt.date}  -  ${dt.time}', style: const pw.TextStyle(fontSize: 9)),
+                    _typeBadge(row.type),
+                    pw.Text(addedByLine,
+                        style: pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
+                  ],
+                ),
+              ),
+              // ---- product lines below the single header ----
+              if (row.products.isEmpty)
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(8),
+                  child: pw.Text('No products', style: const pw.TextStyle(fontSize: 8.5, color: PdfColors.grey500)),
+                )
+              else
+                pw.Padding(
+                  padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  child: pw.Column(
+                    children: row.products.map((p) {
+                      return pw.Padding(
+                        padding: const pw.EdgeInsets.symmetric(vertical: 2),
+                        child: pw.Row(
+                          children: [
+                            pw.Expanded(child: pw.Text(p.name, style: const pw.TextStyle(fontSize: 9))),
+                            pw.Container(
+                              padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: pw.BoxDecoration(
+                                color: PdfColors.grey100,
+                                borderRadius: pw.BorderRadius.circular(3),
+                              ),
+                              child: pw.Text('${p.qty}',
+                                  style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold)),
+                            ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+            ],
+          ),
+        );
+      }),
+    );
+  }
+
+// ---- PDF TABLE 2: sales (summary + product-wise + coupons) ----
+  List<pw.Widget> _pdfSalesTables() {
+    final widgets = <pw.Widget>[];
+    final hasData = _salesProductQty.isNotEmpty ||
+        _salesFilledSold != 0 ||
+        _salesReturnBottles != 0;
+
+    if (!hasData) {
+      widgets.add(_emptyPdfHint('No Sales data.'));
+      return widgets;
+    }
+
+    final totalCouponRedeemed = _couponRedeemedCount.values.fold(0, (a, b) => a + b);
+
+    widgets.add(_pdfTable(
+      ['Product', 'Sold (incl. Redeemed)', 'FOC', 'M-FOC', 'Redeemed', 'Total'],
+      [
+        [
+          'Filled 5 Gallon Bottle',
+          '$_salesFilledSold',
+          '$_salesFocOnly',
+          '$_salesMFocOnly',
+          '$totalCouponRedeemed',
+          '${_salesFilledSold + _salesFocOnly + _salesMFocOnly}',
+        ],
+        ['Return Bottle', '$_salesReturnBottles', '-', '-', '-', '$_salesReturnBottles'],
+      ],
+    ));
+    widgets.add(pw.SizedBox(height: 10));
+
+    final sortedProducts = _salesProductQty.keys.toList()..sort();
+    widgets.add(_pdfTable(
+      ['Product', 'Sold qty - (FOC included)', 'FOC'],
+      sortedProducts
+          .map((name) => [name, '${_salesProductQty[name]}', '${_salesProductFocQty[name] ?? 0}'])
+          .toList(),
+    ));
+
+    final sortedCoupons = _couponRedeemedCount.keys.toList()..sort();
+    if (sortedCoupons.isNotEmpty) {
+      widgets.add(pw.SizedBox(height: 10));
+      widgets.add(_pdfTable(
+        ['Coupon', 'Redeemed'],
+        sortedCoupons.map((name) => [name, '${_couponRedeemedCount[name]}']).toList(),
+      ));
+    }
+
+    return widgets;
+  }
+
+// ---- PDF TABLE 3: damage ----
+  pw.Widget _pdfDamageTable() {
+    if (_damageRows.isEmpty) {
+      return _emptyPdfHint('No Damage data.');
+    }
+    return _pdfTable(
+      ['Date', 'Time', 'Filled damaged', 'Empty damaged'],
+      _damageRows.map((row) {
+        final dt = formatAddedDate(row.addedDate);
+        return [dt.date, dt.time, '${row.filledDamaged}', '${row.emptyDamaged}'];
+      }).toList(),
+    );
+  }
+
+// ---- PDF TABLE 4: final stock calculation ----
+  pw.Widget _pdfFinalStockTable() {
+    if (_finalStockRows.isEmpty) {
+      return _emptyPdfHint('No Stock calculation.');
+    }
+    return _pdfTable(
+      ['Product', 'Loaded', 'Sold', 'Unloaded', 'Sent', 'Damage', 'Final'],
+      _finalStockRows
+          .map((r) => [
+        r.productName,
+        '${r.loaded}',
+        '${r.sold}',
+        '${r.unloaded}',
+        '${r.sent}',
+        '${r.damaged}',
+        '${r.finalStock}',
+      ])
+          .toList(),
+      boldLastColumn: true,
+    );
+  }
+
+// ---- shared PDF table builder: colored header + zebra rows ----
+  pw.Widget _pdfTable(List<String> headers, List<List<String>> rows, {bool boldLastColumn = false}) {
+    return pw.Table(
+      border: pw.TableBorder.all(color: _borderGrey, width: 0.5),
+      children: [
+        pw.TableRow(
+          decoration: pw.BoxDecoration(color: _brandDark),
+          children: headers
+              .map((h) => pw.Padding(
+            padding: const pw.EdgeInsets.all(5),
+            child: pw.Text(h,
+                style: pw.TextStyle(
+                    fontSize: 9, fontWeight: pw.FontWeight.bold, color: PdfColors.white)),
+          ))
+              .toList(),
+        ),
+        ...List.generate(rows.length, (i) {
+          final row = rows[i];
+          final bg = i.isEven ? PdfColors.white : _rowAlt;
+          return pw.TableRow(
+            decoration: pw.BoxDecoration(color: bg),
+            children: List.generate(row.length, (j) {
+              final isLast = boldLastColumn && j == row.length - 1;
+              return pw.Padding(
+                padding: const pw.EdgeInsets.all(5),
+                child: pw.Text(
+                  row[j],
+                  style: pw.TextStyle(
+                    fontSize: 9,
+                    fontWeight: isLast ? pw.FontWeight.bold : pw.FontWeight.normal,
+                    color: isLast ? _brandDark : PdfColors.black,
+                  ),
+                ),
+              );
+            }),
+          );
+        }),
+      ],
+    );
+  }
+
+  pw.Widget _emptyPdfHint(String text) => pw.Padding(
+    padding: const pw.EdgeInsets.symmetric(vertical: 6),
+    child: pw.Text(text, style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600)),
+  );
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Stock & sales report')),
+      appBar: AppBar(
+        title: const Text('Stock & sales report'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.picture_as_pdf),
+            tooltip: 'Download PDF',
+            onPressed: _hasReportData() ? _downloadPdfReport : null,
+          ),
+        ],
+      ),
       // Full page scrollable + responsive (works on phone & tablet widths).
       body: SafeArea(
         child: RefreshIndicator(
