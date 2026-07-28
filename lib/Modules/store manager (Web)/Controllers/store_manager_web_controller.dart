@@ -8872,22 +8872,32 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     for (var data in docs) {
       DateTime addedDate;
-
       final rawDate = data['ADDED_DATE'];
-
       if (rawDate is String) {
-        addedDate = DateTime.parse(rawDate);
+        addedDate = DateTime.tryParse(rawDate) ?? DateTime.now();
       } else if (rawDate is Timestamp) {
         addedDate = rawDate.toDate();
       } else {
         addedDate = DateTime.now();
       }
 
+      DateTime? approvedDate;
+      final rawApproved = data['APPROVED_DATE'];
+      if (rawApproved != null && rawApproved != '') {
+        if (rawApproved is String) {
+          approvedDate = DateTime.tryParse(rawApproved);
+        } else if (rawApproved is Timestamp) {
+          approvedDate = rawApproved.toDate();
+        }
+      }
+
       docIndex++;
 
       String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
-
       String formattedTime = DateFormat('hh:mm a').format(addedDate);
+      String approvedDateTimeStr = approvedDate != null 
+          ? DateFormat('yyyy/MM/dd hh:mm a').format(approvedDate) 
+          : '';
 
       String routeNumber = '';
 
@@ -8919,6 +8929,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         rows.add([
           formattedDate,
           formattedTime,
+          approvedDateTimeStr,
           routeNumber,
           "Filled 5 Gallon Bottle",
           transferType == 'LOADED' ? filled.toString() : '0',
@@ -8938,6 +8949,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         rows.add([
           formattedDate,
           formattedTime,
+          approvedDateTimeStr,
           routeNumber,
           "Empty 5 Gallon Bottle",
           transferType == 'LOADED' ? empty.toString() : '0',
@@ -8969,6 +8981,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           rows.add([
             formattedDate,
             formattedTime,
+            approvedDateTimeStr,
             routeNumber,
             productName,
             productTransferType == 'LOADED' ? quantity.toString() : '0',
@@ -9472,9 +9485,22 @@ class StoreManagerWebProvider with ChangeNotifier {
             ? (data['ADDED_DATE'] as Timestamp).toDate()
             : DateTime.tryParse(data['ADDED_DATE']?.toString() ?? DateTime.now().toString()) ?? DateTime.now();
 
+        DateTime? approvedDate;
+        final rawApproved = data['APPROVED_DATE'];
+        if (rawApproved != null && rawApproved != '') {
+          if (rawApproved is String) {
+            approvedDate = DateTime.tryParse(rawApproved);
+          } else if (rawApproved is Timestamp) {
+            approvedDate = rawApproved.toDate();
+          }
+        }
+
         final timeFormatter = DateFormat('hh:mm a');
         String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
         String formattedTime = timeFormatter.format(addedDate);
+        String approvedDateTimeStr = approvedDate != null 
+            ? DateFormat('yyyy/MM/dd hh:mm a').format(approvedDate) 
+            : '';
         String executiveName = data['APPROVED_BY_NAME'] ?? '';
         String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
 
@@ -9486,6 +9512,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             rows.add([
               formattedDate,
               formattedTime,
+              approvedDateTimeStr,
               executiveName,
               "Filled 5 Gallon Bottle",
               transferType.toUpperCase() == 'LOADED' ? loadedFiveGallonBottle.toString() : '0',
@@ -9500,6 +9527,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             rows.add([
               formattedDate,
               formattedTime,
+              approvedDateTimeStr,
               executiveName,
               "Empty 5 Gallon Bottle",
               transferType.toUpperCase() == 'LOADED' ? emptyFiveGallonBottle.toString() : '0',
@@ -9523,6 +9551,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             rows.add([
               formattedDate,
               formattedTime,
+              approvedDateTimeStr,
               executiveName,
               productName,
               pTransferType.toUpperCase() == 'LOADED' ? quantity.toString() : '0',
@@ -9758,10 +9787,23 @@ class StoreManagerWebProvider with ChangeNotifier {
             ? (data['ADDED_DATE'] as Timestamp).toDate()
             : DateTime.tryParse(data['ADDED_DATE']?.toString() ?? DateTime.now().toString()) ?? DateTime.now();
 
+        DateTime? approvedDate;
+        final rawApproved = data['APPROVED_DATE'];
+        if (rawApproved != null && rawApproved != '') {
+          if (rawApproved is String) {
+            approvedDate = DateTime.tryParse(rawApproved);
+          } else if (rawApproved is Timestamp) {
+            approvedDate = rawApproved.toDate();
+          }
+        }
+
         String transferTo = data['TRANSFER_TO'] ?? '';
         final timeFormatter = DateFormat('hh:mm a');
         String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
         String formattedTime = timeFormatter.format(addedDate);
+        String approvedDateTimeStr = approvedDate != null 
+            ? DateFormat('yyyy/MM/dd hh:mm a').format(approvedDate) 
+            : '';
 
         int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
         int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
@@ -9771,6 +9813,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             newRows.add([
               formattedDate,
               formattedTime,
+              approvedDateTimeStr,
               transferTo,
               "Filled 5 Gallon Bottle",
               loadedFiveGallonBottle.toString(),
@@ -9784,6 +9827,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             newRows.add([
               formattedDate,
               formattedTime,
+              approvedDateTimeStr,
               transferTo,
               "Empty 5 Gallon Bottle",
               emptyFiveGallonBottle.toString(),
@@ -9810,6 +9854,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               newRows.add([
                 formattedDate,
                 formattedTime,
+                approvedDateTimeStr,
                 transferTo,
                 productName,
                 transferType == 'LOADED' ? quantity.toString() : '0',
@@ -9822,16 +9867,20 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         // Show coupons in Warehouse report
-        if ((productId == null || productId == 'All') && data['COUPONS'] != null) {
+        if (data['COUPONS'] != null) {
           List coupons = data['COUPONS'];
           String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
           for (var coupon in coupons) {
             String couponName = coupon['couponName'] ?? 'Unknown Coupon';
             int quantity = coupon['quantity'] ?? 0;
+            if (productId != null && productId != 'All' && productId != couponName) {
+              continue;
+            }
             if (quantity > 0) {
               newRows.add([
                 formattedDate,
                 formattedTime,
+                approvedDateTimeStr,
                 transferTo,
                 couponName,
                 transferType == 'LOADED' ? quantity.toString() : '0',
@@ -10180,6 +10229,35 @@ class StoreManagerWebProvider with ChangeNotifier {
           allProducts.add(product);
         }
       }
+
+      // Fetch coupons and add them to the product list
+      var couponData = await FirebaseFirestore.instance.collection("COUPONS").get();
+      if (couponData.docs.isNotEmpty) {
+        for (var doc in couponData.docs) {
+          Map<String, dynamic> couponMap = doc.data() as Map<String, dynamic>;
+          String couponName = couponMap['NAME'] ?? '';
+          if (couponName.isNotEmpty) {
+            bool exists = allProducts.any((p) => p.productName == couponName);
+            if (!exists) {
+              ProductClass couponProduct = ProductClass(
+                couponName,
+                doc.id,
+                couponName,
+                'Coupons',
+                'Coupons',
+                couponMap['COUPON_IMAGE'] ?? '',
+                couponMap['DESCRIPTION'] ?? '',
+                '',
+                '',
+                DateTime.now(),
+                {},
+              );
+              allProducts.add(couponProduct);
+            }
+          }
+        }
+      }
+
       notifyListeners();
     } catch (error) {
       print("Error fetching products: $error");
