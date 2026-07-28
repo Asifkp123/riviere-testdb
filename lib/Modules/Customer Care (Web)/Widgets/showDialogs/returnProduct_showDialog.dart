@@ -738,7 +738,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                   // }
 
                   await provider.fetchSalesExecitiveDataByRegion(
-                      '', context, region ?? '');
+                      '', context, region, regionName: region.isNotEmpty ? region : provider.regionName);
                   hideLoader(context);
                   selectStaffListPhoneOrderSalesExecutive(context, '');
                 } else {
