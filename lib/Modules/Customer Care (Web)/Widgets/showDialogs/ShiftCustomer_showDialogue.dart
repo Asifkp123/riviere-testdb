@@ -2857,14 +2857,19 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
                       'Route') {
                     // Fetch routes from ROUTES collection
                     await provider.fetchRoutesData(context);
+                    if (provider.routeController.text.trim().isNotEmpty) {
+                      provider.selectedPhoneOrderRouteId =
+                          provider.routeController.text.trim();
+                    }
                     // Show route selection alert
                     hideLoader(context);
                     showRouteSelectionAlertForShiftCustomer(context, provider);
                   } else if (provider
                           .fetchShiftLocationJobRolesList[index].jobRollName ==
                       'Sales Manager') {
+                    final selectedRegionStr = provider.regionName;
                     await provider.fetchSalesMangerData(
-                        '', context, value.selectedCustomerRouteId);
+                        '', context, value.selectedCustomerRouteId, region: selectedRegionStr);
                     print("im seletceddddddd ");
                     hideLoader(context);
                     selectStaffListShiftLocation(context, '');
@@ -2898,10 +2903,21 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
 
 void showRouteSelectionAlertForShiftCustomer(
     BuildContext context, CustomerCareWebMainProvider provider) {
+  if ((provider.selectedPhoneOrderRouteId == null ||
+          provider.selectedPhoneOrderRouteId!.isEmpty) &&
+      provider.routeController.text.trim().isNotEmpty) {
+    provider.selectedPhoneOrderRouteId = provider.routeController.text.trim();
+  }
+
+  final String initialSearch =
+      provider.selectedPhoneOrderRouteId ?? provider.routeController.text.trim();
+  final TextEditingController searchController =
+      TextEditingController(text: initialSearch);
+
   showDialog(
     context: context,
     builder: (context) {
-      String searchQuery = '';
+      String searchQuery = initialSearch;
 
       return StatefulBuilder(
         builder: (context, setState) {
@@ -2909,7 +2925,10 @@ void showRouteSelectionAlertForShiftCustomer(
           final filteredRoutes = provider.phoneOrderRoutesList.where((route) {
             final routeNumber =
                 route['routeNumber']?.toString().toLowerCase() ?? '';
-            return routeNumber.contains(searchQuery.toLowerCase());
+            final routeName =
+                route['routeName']?.toString().toLowerCase() ?? '';
+            final query = searchQuery.toLowerCase();
+            return routeNumber.contains(query) || routeName.contains(query);
           }).toList();
 
           return AlertDialog(
@@ -2921,6 +2940,7 @@ void showRouteSelectionAlertForShiftCustomer(
                 children: [
                   // Search TextField
                   TextField(
+                    controller: searchController,
                     decoration: InputDecoration(
                       hintText: 'Search route...',
                       prefixIcon: const Icon(Icons.search),
@@ -2949,9 +2969,24 @@ void showRouteSelectionAlertForShiftCustomer(
                                   final route = filteredRoutes[index];
                                   final routeNumber =
                                       route['routeNumber']?.toString() ?? 'N/A';
+                                  final routeName =
+                                      route['routeName']?.toString() ?? '';
+                                  final routeId =
+                                      route['routeId']?.toString() ?? '';
+
                                   final isSelected =
                                       provider.selectedPhoneOrderRouteId ==
-                                          routeNumber;
+                                              routeNumber ||
+                                          provider.selectedPhoneOrderRouteId ==
+                                              routeName ||
+                                          provider.selectedPhoneOrderRouteId ==
+                                              routeId ||
+                                          provider.routeController.text
+                                                  .trim() ==
+                                              routeNumber ||
+                                          provider.routeController.text
+                                                  .trim() ==
+                                              routeName;
 
                                   return Container(
                                     margin:

@@ -2490,6 +2490,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     selectedProductsForCC.clear();
     couponSelections.clear();
     _isDoNotDisturb = 'no';
+    _selectedDeliveryDate = DateTime.now();
     notifyListeners(); // Notify widgets of the state change
   }
 
@@ -4422,7 +4423,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["TIME"] = formattedTime;
       map["SECTION"] = sectionNo ?? "";
       map["CREATED_AT"] = getUAETimestamp();
-      map["EFFECTIVE_DATE"] = getUAETimestamp();
+      map["EFFECTIVE_DATE"] = selectedDeliveryDate ;
       map["DATE"] = getUAETimestamp();
       map["ADDED_BY_DATE"] = now;
       map["ADDED_DATE"] = now;
@@ -20805,6 +20806,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
       }
 
+      final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+      updatedData['SHIFTED_LOCATION'] = salesExPro.enquiryCustomerLocationCt.text.trim();
+
       // Always save all shift details, even if empty (set to "" or 0)
       updatedData['SHIFTED_STREET_NAME'] =
           streetNameForShiftCustomerController.text.trim();
@@ -22698,8 +22702,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // }
 
   Future<void> fetchSalesMangerData(
-      String query, BuildContext context, String routeId) async {
-    print("Fetching Sales Manager for Route ID: $routeId");
+      String query, BuildContext context, String routeId, {String region = ''}) async {
+    print("Fetching Sales Manager for Route ID: $routeId, region: $region");
 
     try {
       isLoadingAgents = true;
@@ -22708,13 +22712,34 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Manager')
-          // .where('STAFF_ROUTE_ID', arrayContains: routeId)
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
-        print("hehasjdasd");
+        final regTrim = region.trim().toLowerCase();
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          if (regTrim.isNotEmpty) {
+            final staffRegion = data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
+            final staffRegionId = data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
+
+            bool regionMatches = false;
+            if (data['STAFF_REGION'] is List) {
+              final list = data['STAFF_REGION'] as List;
+              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == regTrim);
+            } else if (data['STAFF_REGION_ID'] is List) {
+              final list = data['STAFF_REGION_ID'] as List;
+              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == regTrim);
+            } else {
+              regionMatches = (staffRegion == regTrim ||
+                  staffRegionId == regTrim ||
+                  staffRegion.contains(regTrim) ||
+                  (staffRegion.isNotEmpty && regTrim.contains(staffRegion)));
+            }
+
+            if (!regionMatches) continue;
+          }
+
           salesAgentList.add(
             Callbackmodel(
               agentName: data['STAFF_NAME'] ?? '',
@@ -22736,9 +22761,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchSalesExecitiveData(String query, BuildContext context,
-      String routeId, String routeNO) async {
+      String routeId, String routeNO, {String region = ''}) async {
     print(
-        "Fetching Sales Executive for Route ID: $routeId, Route NO: $routeNO");
+        "Fetching Sales Executive for Route ID: $routeId, Route NO: $routeNO, Region: $region");
 
     try {
       isLoadingExecutive = true;
@@ -22817,8 +22842,31 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       if (querySnapshot != null && querySnapshot.docs.isNotEmpty) {
         print("Fetched ${querySnapshot.docs.length} Sales Executives");
+        final targetRegion = region.trim().toLowerCase();
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          if (targetRegion.isNotEmpty) {
+            final staffRegion = data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
+            final staffRegionId = data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
+
+            bool regionMatches = false;
+            if (data['STAFF_REGION'] is List) {
+              final list = data['STAFF_REGION'] as List;
+              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegion);
+            } else if (data['STAFF_REGION_ID'] is List) {
+              final list = data['STAFF_REGION_ID'] as List;
+              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegion);
+            } else {
+              regionMatches = (staffRegion == targetRegion ||
+                  staffRegionId == targetRegion ||
+                  staffRegion.contains(targetRegion) ||
+                  (staffRegion.isNotEmpty && targetRegion.contains(staffRegion)));
+            }
+
+            if (!regionMatches) continue;
+          }
+
           salesExecutiveList.add(
             Callbackmodel(
               agentName: data['STAFF_NAME'] ?? '',
@@ -22841,8 +22889,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchSalesExecitiveDataByRegion(
-      String query, BuildContext context, String regionId) async {
-    print("Fetching Sales Executive for Region ID: $regionId");
+      String query, BuildContext context, String regionId, {String regionName = ''}) async {
+    print("Fetching Sales Executive for Region ID: $regionId, Region Name: $regionName");
 
     try {
       isLoadingExecutive = true;
@@ -22863,7 +22911,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
-      // Fallback: Fetch all Sales Executives
+      // Fallback: Fetch all Sales Executives to filter by region
       if (querySnapshot == null || querySnapshot.docs.isEmpty) {
         try {
           querySnapshot = await db
@@ -22878,8 +22926,31 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (querySnapshot != null && querySnapshot.docs.isNotEmpty) {
         print(
             "Fetched ${querySnapshot.docs.length} Sales Executives by Region/Fallback");
+        final targetRegion = (regionName.isNotEmpty ? regionName : regionId).trim().toLowerCase();
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          if (targetRegion.isNotEmpty) {
+            final staffRegion = data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
+            final staffRegionId = data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
+
+            bool regionMatches = false;
+            if (data['STAFF_REGION'] is List) {
+              final list = data['STAFF_REGION'] as List;
+              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegion);
+            } else if (data['STAFF_REGION_ID'] is List) {
+              final list = data['STAFF_REGION_ID'] as List;
+              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegion);
+            } else {
+              regionMatches = (staffRegion == targetRegion ||
+                  staffRegionId == targetRegion ||
+                  staffRegion.contains(targetRegion) ||
+                  (staffRegion.isNotEmpty && targetRegion.contains(staffRegion)));
+            }
+
+            if (!regionMatches) continue;
+          }
+
           salesExecutiveList.add(
             Callbackmodel(
               agentName: data['STAFF_NAME'] ?? '',
@@ -27749,8 +27820,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<void> fetchSalesExecitiveAddCustomer(
     String query,
-    BuildContext context,
-  ) async {
+    BuildContext context, {
+    String region = '',
+  }) async {
     try {
       isLoadingExecutive = true;
       salesExecutiveList.clear();
@@ -27762,8 +27834,31 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       if (querySnapshot.docs.isNotEmpty) {
         print("hehasjdassadasdasdasd");
+        final targetRegion = region.trim().toLowerCase();
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          if (targetRegion.isNotEmpty) {
+            final staffRegion = data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
+            final staffRegionId = data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
+
+            bool regionMatches = false;
+            if (data['STAFF_REGION'] is List) {
+              final list = data['STAFF_REGION'] as List;
+              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegion);
+            } else if (data['STAFF_REGION_ID'] is List) {
+              final list = data['STAFF_REGION_ID'] as List;
+              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegion);
+            } else {
+              regionMatches = (staffRegion == targetRegion ||
+                  staffRegionId == targetRegion ||
+                  staffRegion.contains(targetRegion) ||
+                  (staffRegion.isNotEmpty && targetRegion.contains(staffRegion)));
+            }
+
+            if (!regionMatches) continue;
+          }
+
           salesExecutiveList.add(
             Callbackmodel(
               agentName: data['STAFF_NAME'] ?? '',

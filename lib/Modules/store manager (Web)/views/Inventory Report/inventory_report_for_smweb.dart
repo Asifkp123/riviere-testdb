@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/store_manager_web_controller.dart';
+import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -18,6 +20,8 @@ class InventoryReportForSMWeb extends StatefulWidget {
 
 class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
   final ScrollController _scrollController = ScrollController();
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
 
   @override
   void initState() {
@@ -28,6 +32,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
   @override
   void dispose() {
     _scrollController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -101,35 +106,25 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
   }
 
   List<String> allColumns = [
-    'Date',
     'Time',
+    'Date',
     'Particulars',
     'Inventory In',
     'Inventory Out',
     // 'Balance'
   ];
-  List<List<String>> allRows = [
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-  ];
+  List<List<String>> allRows = [];
   List<String> inventoryInColumns = [
-    'Date',
     'Time',
+    'Date',
     'Particulars',
     'Products',
     'Count',
     // 'Balance'
   ];
   List<String> inventoryOutColumns = [
-    'Date',
     'Time',
+    'Date',
     'Particulars',
     'Products',
     'Count',
@@ -138,6 +133,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
   List<String> routeColumns = [
     'Date',
     'Time',
+    'Approved Date & Time',
     'Routes',
     'Products',
     'Loaded',
@@ -148,6 +144,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
   List<String> executiveColumns = [
     'Date',
     'Time',
+    'Approved Date & Time',
     'Executive',
     'Products',
     'Loaded',
@@ -158,6 +155,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
   List<String> wareHouseColumns = [
     'Date',
     'Time',
+    'Approved Date & Time',
     'Particulars',
     'Products',
     'Loaded',
@@ -228,7 +226,9 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                     final rowLength = currentRow.length;
 
                     String docIndex = '';
-                    if (rowLength > 7) {
+                    if (rowLength > 8) {
+                      docIndex = currentRow[8];
+                    } else if (rowLength > 7) {
                       docIndex = currentRow[7];
                     } else if (rowLength > 6) {
                       docIndex = currentRow[6];
@@ -242,7 +242,9 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                     if (index > 0 && docIndex.isNotEmpty) {
                       final previousRow = sortedRows[index - 1];
                       String previousDocIndex = '';
-                      if (previousRow.length > 7) {
+                      if (previousRow.length > 8) {
+                        previousDocIndex = previousRow[8];
+                      } else if (previousRow.length > 7) {
                         previousDocIndex = previousRow[7];
                       } else if (previousRow.length > 6) {
                         previousDocIndex = previousRow[6];
@@ -270,6 +272,8 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                             cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 0 ? currentRow[0] : '';
                           } else if (colIndex == 1) {
                             cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 1 ? currentRow[1] : '';
+                          } else if (colIndex == 2 && columns[2] == 'Approved Date & Time') {
+                            cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 2 ? currentRow[2] : '';
                           } else if (colIndex < rowLength) {
                             cellValue = currentRow[colIndex];
                           } else {
@@ -297,19 +301,28 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
 
   Widget _getTableForFilter(String filter, BuildContext context) {
     final value = Provider.of<StoreManagerWebProvider>(context, listen: false);
+
+    List<List<String>> getFilteredRows(List<List<String>> rows) {
+      if (_searchQuery.isEmpty) return rows;
+      return rows.where((row) {
+        if (row.length <= 2) return false;
+        return row[2].toLowerCase().contains(_searchQuery.toLowerCase());
+      }).toList();
+    }
+
     switch (filter) {
       case 'Inventory In':
-        return _buildDataTable(inventoryInColumns, value.inventoryInRows, context, isAllSection: false);
+        return _buildDataTable(inventoryInColumns, getFilteredRows(value.inventoryInRows), context, isAllSection: false);
       case 'Inventory Out':
-        return _buildDataTable(inventoryOutColumns, value.inventoryOutRows, context, isAllSection: false);
+        return _buildDataTable(inventoryOutColumns, getFilteredRows(value.inventoryOutRows), context, isAllSection: false);
       case 'Route':
-        return _buildDataTable(routeColumns, value.filteredRouteRows, context, isAllSection: false);
+        return _buildDataTable(routeColumns, getFilteredRows(value.filteredRouteRows), context, isAllSection: false);
       case 'SalesExecutive':
-        return _buildDataTable(executiveColumns, value.filteredExecutiveRows, context, isAllSection: false);
+        return _buildDataTable(executiveColumns, getFilteredRows(value.filteredExecutiveRows), context, isAllSection: false);
       case 'Warehouse':
-        return _buildDataTable(wareHouseColumns, value.wareHouseRow, context, isAllSection: false);
+        return _buildDataTable(wareHouseColumns, getFilteredRows(value.wareHouseRow), context, isAllSection: false);
       default:
-        return _buildDataTable(allColumns, allRows, context, isAllSection: false);
+        return _buildDataTable(allColumns, getFilteredRows(allRows), context, isAllSection: false);
     }
   }
 
@@ -353,6 +366,10 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                             padding: const EdgeInsets.symmetric(horizontal: 4),
                             child: InkWell(
                               onTap: () {
+                                _searchController.clear();
+                                setState(() {
+                                  _searchQuery = '';
+                                });
                                 final value = Provider.of<StoreManagerWebProvider>(context, listen: false);
                                     value.clearDateFiltersCurrentReportInventoryIn();
                                     value.clearDateFiltersCurrentReportInventoryOut();
@@ -513,13 +530,8 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                               //   ),
                               // ],
                                 SizedBox(
-                                  width: 164,
-                                  child: _buildDateFieldCurrentReport('From Date', true, context),
-                                ),
-                                sizedBoxWT10,
-                                SizedBox(
-                                  width: 164,
-                                  child: _buildDateFieldCurrentReport('To Date', false, context),
+                                  width: 200,
+                                  child: _buildDateRangeFieldCurrentReport('Select Date Range', context),
                                 ),
                               sizedBoxWT30,
 
@@ -535,8 +547,59 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                 ),
                               sizedBoxWT10,
 
+                              SizedBox(
+                                width: 250,
+                                height: 50,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(color: Colors.grey.shade300),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.05),
+                                        blurRadius: 4,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: TextField(
+                                    controller: _searchController,
+                                    style: const TextStyle(fontSize: 14),
+                                    decoration: InputDecoration(
+                                      hintText: 'Search Particulars/Route/Executive',
+                                      hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 13),
+                                      prefixIcon: const Icon(Icons.search, size: 20, color: Colors.grey),
+                                      suffixIcon: _searchController.text.isNotEmpty
+                                          ? GestureDetector(
+                                              onTap: () {
+                                                _searchController.clear();
+                                                setState(() {
+                                                  _searchQuery = '';
+                                                });
+                                              },
+                                              child: const Icon(Icons.clear, size: 18, color: Colors.grey),
+                                            )
+                                          : null,
+                                      border: InputBorder.none,
+                                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                                    ),
+                                    onChanged: (val) {
+                                      setState(() {
+                                        _searchQuery = val;
+                                      });
+                                    },
+                                  ),
+                                ),
+                              ),
+                              sizedBoxWT10,
+
                               InkWell(
                                 onTap: () {
+                                  _searchController.clear();
+                                  setState(() {
+                                    _searchQuery = '';
+                                  });
                                   final productProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
                                   final dateProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
                                   dateProvider.clearDateFiltersCurrentReportInventoryIn();
@@ -652,297 +715,493 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
 
 
 
-  Widget _buildDateFieldCurrentReport(String label, bool isFromDate, BuildContext context) {
+  Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
     return GestureDetector(
       onTap: () async {
-        final dateProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-        final productProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+        final dateProvider =
+            Provider.of<StoreManagerWebProvider>(context, listen: false);
+        final productProvider =
+            Provider.of<StoreManagerWebProvider>(context, listen: false);
 
-        DateTime initialDate;
-        DateTime finalDate;
-        DateTime firstDate = DateTime(2000);
-        DateTime lastDate = DateTime.now();
+        DateTime? currentFrom;
+        DateTime? currentTo;
 
-        print(productProvider.selectedFilter+' KFJERFERKF ');
-        // Handle initialDate based on the currently selected filter
         if (productProvider.selectedFilter == "SalesExecutive") {
-          if (isFromDate) {
-            initialDate = dateProvider.fromDateExecutiveReport ?? DateTime.now();
-          } else {
-            initialDate = dateProvider.toDateExecutiveReport ?? DateTime.now();
-          }
-        }
-        else if (productProvider.selectedFilter == "Warehouse") {
-          if (isFromDate) {
-            initialDate = dateProvider.fromDateCurrentReportWareHouse ?? DateTime.now();
-          } else {
-            initialDate = dateProvider.toDateCurrentReportWareHouse ?? DateTime.now();
-          }
-        }
-        else if (productProvider.selectedFilter == "Route") {
-          if (isFromDate) {
-            initialDate = dateProvider.fromDateCurrentReportRoute ?? DateTime.now();
-          } else {
-            initialDate = dateProvider.toDateCurrentReportRoute ?? DateTime.now();
-          }
-        }
-        else if (productProvider.selectedFilter == "Inventory In") {
-          if (isFromDate) {
-            initialDate = dateProvider.fromDateCurrentReportInventoryIn ?? DateTime.now();
-          } else {
-            initialDate = dateProvider.toDateCurrentReportInventoryIn ?? DateTime.now();
-          }
-        }
-        else if (productProvider.selectedFilter == "Inventory Out") {
-          if (isFromDate) {
-            initialDate = dateProvider.fromDateCurrentReportInventoryOut ?? DateTime.now();
-          } else {
-            initialDate = dateProvider.toDateCurrentReportInventoryOut ?? DateTime.now();
-          }
-        }
-        else {
-          initialDate = DateTime.now();
-        }
-        if (!isFromDate) {
-          DateTime? fromDate;
-          if (productProvider.selectedFilter == "SalesExecutive") {
-            fromDate = dateProvider.fromDateExecutiveReport;
-          } else if (productProvider.selectedFilter == "Warehouse") {
-            fromDate = dateProvider.fromDateCurrentReportWareHouse;
-          } else if (productProvider.selectedFilter == "Route") {
-            fromDate = dateProvider.fromDateCurrentReportRoute;
-          } else if (productProvider.selectedFilter == "Inventory In") {
-            fromDate = dateProvider.fromDateCurrentReportInventoryIn;
-          } else if (productProvider.selectedFilter == "Inventory Out") {
-            fromDate = dateProvider.fromDateCurrentReportInventoryOut;
-          }
-
-          if (fromDate != null) {
-            firstDate = fromDate;
-          }
-        }
-
-
-        if (initialDate.isAfter(lastDate)) {
-          initialDate = lastDate;
-        }
-        if (initialDate.isBefore(firstDate)) {
-          initialDate = firstDate;
-        }
-
-        DateTime? selectedDate = await showDatePicker(
-          context: context,
-          initialDate: initialDate,
-          firstDate: firstDate,
-          lastDate: lastDate,
-        );
-
-        if (selectedDate != null) {
-          if (productProvider.selectedFilter == "SalesExecutive") {
-            if (isFromDate) {
-              dateProvider.setFromDateExecutiveReport(selectedDate);
-            } else {
-              dateProvider.setToDateExecutiveReport(selectedDate);
-              if (dateProvider.fromDateExecutiveReport != null &&
-                  dateProvider.toDateExecutiveReport != null) {
-                dateProvider.calculateTotalPagesExecutiveReports(
-                  executive: dateProvider.selectedExecutiveForCurrentReport,
-                  fromDate: dateProvider.fromDateExecutiveReport,
-                  toDate: selectedDate,
-                );
-                await dateProvider.getExecutiveTransferReports(
-                  page: 1,
-                  isInitial: true,
-                  executive: dateProvider.selectedExecutiveForCurrentReport,
-                  productId: dateProvider.selectedSalesExecutiveProduct,
-                  fromDate: dateProvider.fromDateExecutiveReport,
-                  toDate: dateProvider.toDateExecutiveReport,
-                );
-              }
-            }
+          currentFrom = dateProvider.fromDateExecutiveReport;
+          currentTo = dateProvider.toDateExecutiveReport;
         } else if (productProvider.selectedFilter == "Warehouse") {
-            if (isFromDate) {
-              dateProvider.setFromDateCurrentReportWareHouse(selectedDate);
-            } else {
-              dateProvider.setToDateCurrentReportWareHouse(selectedDate);
-              if (dateProvider.fromDateCurrentReportWareHouse != null &&
-                  dateProvider.toDateCurrentReportWareHouse != null) {
-                await dateProvider.getWareHouseTransferReports(
-                  productId: dateProvider.selectedWarehouseProduct,
-                  fromDate: dateProvider.fromDateCurrentReportWareHouse,
-                  toDate: dateProvider.toDateCurrentReportWareHouse,
-                );
-              }
-            }
-          } else if (productProvider.selectedFilter == "Route") {
-            if (isFromDate) {
-              dateProvider.setFromDateCurrentReportRoute(selectedDate);
-            } else {
-              dateProvider.setToDateCurrentReportRoute(selectedDate);
-              if (dateProvider.fromDateCurrentReportRoute != null &&
-                  dateProvider.toDateCurrentReportRoute != null) {
-
-                dateProvider.calculateTotalPagesRouteReports(
-                  productId: dateProvider.selectedRouteProduct,
-                  route: dateProvider.selectedRoute,
-                  fromDate: dateProvider.fromDateCurrentReportRoute??DateTime.now(),
-                  toDate: dateProvider.toDateCurrentReportRoute??DateTime.now(),);
-                await dateProvider.getRouteTransferReports(
-                  isRefresh: true,
-                  page: 1,
-                  route: dateProvider.selectedRoute,
-                  productId: dateProvider.selectedRouteProduct,
-                  fromDate: dateProvider.fromDateCurrentReportRoute??DateTime.now(),
-                  toDate: selectedDate??DateTime.now(),
-                );
-              }
-            }
-          } else if (productProvider.selectedFilter == "Inventory In") {
-            if (isFromDate) {
-              dateProvider.setFromDateCurrentReport(selectedDate);
-            } else {
-              dateProvider.setToDateCurrentReportInventoryIn(selectedDate);
-              if (dateProvider.fromDateCurrentReportInventoryIn != null &&
-                  dateProvider.toDateCurrentReportInventoryIn != null) {
-                dateProvider.calculateTotalPagesInventory('Inventory In',
-                  fromDate: dateProvider.fromDateCurrentReportInventoryIn,
-                  toDate: dateProvider.toDateCurrentReportInventoryIn,
-                );
-                await dateProvider.getInventoryInOutReports(
-                  page: 1,
-                  isInitial: true,
-                  'Inventory In',
-                  productId: dateProvider.selectedProductInventoryIn,
-                  fromDate: dateProvider.fromDateCurrentReportInventoryIn,
-                  toDate: dateProvider.toDateCurrentReportInventoryIn,
-                );
-              }
-            }
-          } else if (productProvider.selectedFilter == "Inventory Out") {
-            if (isFromDate) {
-              dateProvider.setFromDateCurrentReportInventoryOut(selectedDate);
-
-            } else {
-              dateProvider.setToDateCurrentReportInventoryOut(selectedDate);
-              if (dateProvider.fromDateCurrentReportInventoryOut != null &&
-                  dateProvider.toDateCurrentReportInventoryOut != null) {
-                dateProvider.calculateTotalPagesInventory('OUT',
-                  fromDate: dateProvider.fromDateCurrentReportInventoryOut,
-                  toDate: dateProvider.toDateCurrentReportInventoryOut,
-                );
-                await dateProvider.getInventoryInOutReports(
-                  page: 1,
-                  isInitial: true,
-                  'OUT',
-                  productId: dateProvider.selectedProductInventoryOut,
-                  fromDate: dateProvider.fromDateCurrentReportInventoryOut,
-                  toDate: selectedDate,
-                );
-              }
-            }
-          } else if (productProvider.selectedFilter == "All") {
-            if (isFromDate) {
-              dateProvider.setAllTransferFromDate(selectedDate);
-            } else {
-              dateProvider.setAllTransferToDate(selectedDate);
-            }
-          }
-
-
-          if (productProvider.selectedFilter == "SalesExecutive") {
-            print("herer11");
-            if (dateProvider.fromDateExecutiveReport != null && dateProvider.toDateExecutiveReport != null) {
-              dateProvider.calculateTotalPagesExecutiveReports(
-                executive: dateProvider.selectedExecutiveForCurrentReport,
-                fromDate: dateProvider.fromDateExecutiveReport,
-                toDate: dateProvider.toDateExecutiveReport,
-              );
-              await dateProvider.getExecutiveTransferReports(
-                page: 1,
-                isInitial: true,
-                executive: dateProvider.selectedExecutiveForCurrentReport,
-                productId: dateProvider.selectedSalesExecutiveProduct,
-                fromDate: dateProvider.fromDateExecutiveReport,
-                toDate: dateProvider.toDateExecutiveReport,
-              );
-              // dateProvider.applyExecutiveReportFilters();
-            }
-          } else if (productProvider.selectedFilter == "Route") {
-            if (dateProvider.fromDateCurrentReportRoute != null && dateProvider.toDateCurrentReportRoute != null) {
-              dateProvider.applyRouteReportFilters();
-            }
-          } else {
-            dateProvider.applyAllFilters();
-          }
+          currentFrom = dateProvider.fromDateCurrentReportWareHouse;
+          currentTo = dateProvider.toDateCurrentReportWareHouse;
+        } else if (productProvider.selectedFilter == "Route") {
+          currentFrom = dateProvider.fromDateCurrentReportRoute;
+          currentTo = dateProvider.toDateCurrentReportRoute;
+        } else if (productProvider.selectedFilter == "Inventory In") {
+          currentFrom = dateProvider.fromDateCurrentReportInventoryIn;
+          currentTo = dateProvider.toDateCurrentReportInventoryIn;
+        } else if (productProvider.selectedFilter == "Inventory Out") {
+          currentFrom = dateProvider.fromDateCurrentReportInventoryOut;
+          currentTo = dateProvider.toDateCurrentReportInventoryOut;
+        } else if (productProvider.selectedFilter == "All") {
+          currentFrom = dateProvider.transferAlReporFromDate;
+          currentTo = dateProvider.transferAlReporToDate;
         }
+
+        PickerDateRange? pickedRange;
+
+        await showDialog(
+          barrierDismissible: false,
+          context: context,
+          builder: (dialogContext) {
+            bool isManual = false;
+
+            final startController = TextEditingController(
+              text: currentFrom != null
+                  ? "${currentFrom.day.toString().padLeft(2, '0')}/${currentFrom.month.toString().padLeft(2, '0')}/${currentFrom.year}"
+                  : "",
+            );
+            final endController = TextEditingController(
+              text: currentTo != null
+                  ? "${currentTo.day.toString().padLeft(2, '0')}/${currentTo.month.toString().padLeft(2, '0')}/${currentTo.year}"
+                  : "",
+            );
+
+            String? startError;
+            String? endError;
+
+            return StatefulBuilder(
+              builder: (context, setDialogState) {
+                void autoFormat(TextEditingController controller, String value) {
+                  String digits = value.replaceAll('/', '');
+                  if (digits.length > 8) digits = digits.substring(0, 8);
+
+                  String formatted = '';
+                  for (int i = 0; i < digits.length; i++) {
+                    if (i == 2 || i == 4) formatted += '/';
+                    formatted += digits[i];
+                  }
+
+                  if (formatted != controller.text) {
+                    controller.value = TextEditingValue(
+                      text: formatted,
+                      selection:
+                          TextSelection.collapsed(offset: formatted.length),
+                    );
+                  }
+                }
+
+                DateTime? parseDate(String text) {
+                  try {
+                    final parts = text.trim().split('/');
+                    if (parts.length != 3) return null;
+                    final day = int.parse(parts[0]);
+                    final month = int.parse(parts[1]);
+                    final year = int.parse(parts[2]);
+                    if (month < 1 || month > 12) return null;
+                    if (day < 1 || day > 31) return null;
+                    if (year < 2000 || year > 2100) return null;
+                    return DateTime(year, month, day);
+                  } catch (_) {
+                    return null;
+                  }
+                }
+
+                return AlertDialog(
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20)),
+                  title: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        isManual ? "Enter Dates" : "Select Date Range",
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                      IconButton(
+                        icon: Icon(
+                          isManual ? Icons.calendar_month : Icons.edit,
+                          color: Colors.blue,
+                        ),
+                        onPressed: () {
+                          setDialogState(() {
+                            isManual = !isManual;
+                            startError = null;
+                            endError = null;
+                          });
+                        },
+                      ),
+                    ],
+                  ),
+                  content: SizedBox(
+                    height: 300,
+                    width: 320,
+                    child: isManual
+                        ? Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const SizedBox(height: 20),
+                              TextField(
+                                controller: startController,
+                                keyboardType: TextInputType.number,
+                                decoration: InputDecoration(
+                                  labelText: "From Date (DD/MM/YYYY)",
+                                  hintText: "01/01/2025",
+                                  errorText: startError,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                onChanged: (value) {
+                                  autoFormat(startController, value);
+                                  setDialogState(() => startError = null);
+                                },
+                              ),
+                              const SizedBox(height: 20),
+                              TextField(
+                                controller: endController,
+                                keyboardType: TextInputType.number,
+                                decoration: InputDecoration(
+                                  labelText: "To Date (DD/MM/YYYY)",
+                                  hintText: "30/01/2025",
+                                  errorText: endError,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                onChanged: (value) {
+                                  autoFormat(endController, value);
+                                  setDialogState(() => endError = null);
+                                },
+                              ),
+                            ],
+                          )
+                        : SfDateRangePicker(
+                            selectionMode: DateRangePickerSelectionMode.range,
+                            initialSelectedRange: currentFrom != null && currentTo != null
+                                ? PickerDateRange(currentFrom, currentTo)
+                                : null,
+                            minDate: DateTime(2020),
+                            maxDate: DateTime.now(),
+                            onSelectionChanged:
+                                (DateRangePickerSelectionChangedArgs args) {
+                              setDialogState(() {
+                                pickedRange = args.value;
+                              });
+                            },
+                          ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      child: const Text("Cancel"),
+                    ),
+                    ElevatedButton(
+                      onPressed: () async {
+                        DateTime? selectedStart;
+                        DateTime? selectedEnd;
+
+                        if (isManual) {
+                          final start = parseDate(startController.text);
+                          final end = parseDate(endController.text);
+
+                          bool hasError = false;
+
+                          if (start == null) {
+                            setDialogState(
+                                () => startError = "Invalid date (DD/MM/YYYY)");
+                            hasError = true;
+                          }
+                          if (end == null) {
+                            setDialogState(
+                                () => endError = "Invalid date (DD/MM/YYYY)");
+                            hasError = true;
+                          }
+                          if (!hasError && end!.isBefore(start!)) {
+                            setDialogState(() =>
+                                endError = "End date must be after start date");
+                            hasError = true;
+                          }
+                          if (!hasError && start!.isAfter(DateTime.now())) {
+                            setDialogState(() =>
+                                startError = "Start date cannot be future date");
+                            hasError = true;
+                          }
+
+                          if (hasError) return;
+
+                          selectedStart = start;
+                          selectedEnd = end;
+                        } else {
+                          if (pickedRange != null &&
+                              pickedRange!.startDate != null) {
+                            selectedStart = pickedRange!.startDate!;
+                            selectedEnd = pickedRange!.endDate ?? selectedStart;
+                          }
+                        }
+
+                        if (selectedStart != null && selectedEnd != null) {
+                          Navigator.pop(dialogContext);
+
+                          final filter = productProvider.selectedFilter;
+                          if (filter == "SalesExecutive") {
+                            dateProvider.setFromDateExecutiveReport(selectedStart);
+                            dateProvider.setToDateExecutiveReport(selectedEnd);
+                            dateProvider.calculateTotalPagesExecutiveReports(
+                              executive: dateProvider.selectedExecutiveForCurrentReport,
+                              fromDate: selectedStart,
+                              toDate: selectedEnd,
+                            );
+                            await dateProvider.getExecutiveTransferReports(
+                              page: 1,
+                              isInitial: true,
+                              executive: dateProvider.selectedExecutiveForCurrentReport,
+                              productId: dateProvider.selectedSalesExecutiveProduct,
+                              fromDate: selectedStart,
+                              toDate: selectedEnd,
+                            );
+                          } else if (filter == "Warehouse") {
+                            dateProvider.setFromDateCurrentReportWareHouse(selectedStart);
+                            dateProvider.setToDateCurrentReportWareHouse(selectedEnd);
+                            await dateProvider.getWareHouseTransferReports(
+                              productId: dateProvider.selectedWarehouseProduct,
+                              fromDate: selectedStart,
+                              toDate: selectedEnd,
+                            );
+                          } else if (filter == "Route") {
+                            dateProvider.setFromDateCurrentReportRoute(selectedStart);
+                            dateProvider.setToDateCurrentReportRoute(selectedEnd);
+                            dateProvider.calculateTotalPagesRouteReports(
+                              productId: dateProvider.selectedRouteProduct,
+                              route: dateProvider.selectedRoute,
+                              fromDate: selectedStart,
+                              toDate: selectedEnd,
+                            );
+                            await dateProvider.getRouteTransferReports(
+                              isRefresh: true,
+                              page: 1,
+                              route: dateProvider.selectedRoute,
+                              productId: dateProvider.selectedRouteProduct,
+                              fromDate: selectedStart,
+                              toDate: selectedEnd,
+                            );
+                          } else if (filter == "Inventory In") {
+                            dateProvider.setFromDateCurrentReport(selectedStart);
+                            dateProvider.setToDateCurrentReportInventoryIn(selectedEnd);
+                            dateProvider.calculateTotalPagesInventory('Inventory In',
+                              fromDate: selectedStart,
+                              toDate: selectedEnd,
+                            );
+                            await dateProvider.getInventoryInOutReports(
+                              page: 1,
+                              isInitial: true,
+                              'Inventory In',
+                              productId: dateProvider.selectedProductInventoryIn,
+                              fromDate: selectedStart,
+                              toDate: selectedEnd,
+                            );
+                          } else if (filter == "Inventory Out") {
+                            dateProvider.setFromDateCurrentReportInventoryOut(selectedStart);
+                            dateProvider.setToDateCurrentReportInventoryOut(selectedEnd);
+                            dateProvider.calculateTotalPagesInventory('OUT',
+                              fromDate: selectedStart,
+                              toDate: selectedEnd,
+                            );
+                            await dateProvider.getInventoryInOutReports(
+                              page: 1,
+                              isInitial: true,
+                              'OUT',
+                              productId: dateProvider.selectedProductInventoryOut,
+                              fromDate: selectedStart,
+                              toDate: selectedEnd,
+                            );
+                          } else if (filter == "All") {
+                            dateProvider.setAllTransferFromDate(selectedStart);
+                            dateProvider.setAllTransferToDate(selectedEnd);
+                          }
+
+                          if (filter == "SalesExecutive") {
+                            dateProvider.calculateTotalPagesExecutiveReports(
+                              executive: dateProvider.selectedExecutiveForCurrentReport,
+                              fromDate: dateProvider.fromDateExecutiveReport,
+                              toDate: dateProvider.toDateExecutiveReport,
+                            );
+                            await dateProvider.getExecutiveTransferReports(
+                              page: 1,
+                              isInitial: true,
+                              executive: dateProvider.selectedExecutiveForCurrentReport,
+                              productId: dateProvider.selectedSalesExecutiveProduct,
+                              fromDate: dateProvider.fromDateExecutiveReport,
+                              toDate: dateProvider.toDateExecutiveReport,
+                            );
+                          } else if (filter == "Route") {
+                            dateProvider.applyRouteReportFilters();
+                          } else {
+                            dateProvider.applyAllFilters();
+                          }
+                        }
+                      },
+                      child: const Text("OK"),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+        );
       },
       child: Consumer<StoreManagerWebProvider>(
         builder: (context, dateProvider, child) {
-          String displayText = label;
-          final dateFormatter = DateFormat('dd/MM/yyyy');
-          final productProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+          final productProvider =
+              Provider.of<StoreManagerWebProvider>(context, listen: false);
 
-          // Display the appropriate date based on the selected filter
+          DateTime? currentFrom;
+          DateTime? currentTo;
+
           if (productProvider.selectedFilter == "SalesExecutive") {
-            if (isFromDate && dateProvider.fromDateExecutiveReport != null) {
-              displayText = dateFormatter.format(dateProvider.fromDateExecutiveReport!);
-            } else if (!isFromDate && dateProvider.toDateExecutiveReport != null) {
-              displayText = dateFormatter.format(dateProvider.toDateExecutiveReport!);
-            }
+            currentFrom = dateProvider.fromDateExecutiveReport;
+            currentTo = dateProvider.toDateExecutiveReport;
           } else if (productProvider.selectedFilter == "Warehouse") {
-            if (isFromDate && dateProvider.fromDateCurrentReportWareHouse != null) {
-              displayText = dateFormatter.format(dateProvider.fromDateCurrentReportWareHouse!);
-            } else if (!isFromDate && dateProvider.toDateCurrentReportWareHouse != null) {
-              displayText = dateFormatter.format(dateProvider.toDateCurrentReportWareHouse!);
-            }
+            currentFrom = dateProvider.fromDateCurrentReportWareHouse;
+            currentTo = dateProvider.toDateCurrentReportWareHouse;
           } else if (productProvider.selectedFilter == "Route") {
-            if (isFromDate && dateProvider.fromDateCurrentReportRoute != null) {
-              displayText = dateFormatter.format(dateProvider.fromDateCurrentReportRoute!);
-            } else if (!isFromDate && dateProvider.toDateCurrentReportRoute != null) {
-              displayText = dateFormatter.format(dateProvider.toDateCurrentReportRoute!);
-            }
+            currentFrom = dateProvider.fromDateCurrentReportRoute;
+            currentTo = dateProvider.toDateCurrentReportRoute;
           } else if (productProvider.selectedFilter == "Inventory In") {
-            if (isFromDate && dateProvider.fromDateCurrentReportInventoryIn != null) {
-              displayText = dateFormatter.format(dateProvider.fromDateCurrentReportInventoryIn!);
-            } else if (!isFromDate && dateProvider.toDateCurrentReportInventoryIn != null) {
-              displayText = dateFormatter.format(dateProvider.toDateCurrentReportInventoryIn!);
-            }
+            currentFrom = dateProvider.fromDateCurrentReportInventoryIn;
+            currentTo = dateProvider.toDateCurrentReportInventoryIn;
           } else if (productProvider.selectedFilter == "Inventory Out") {
-            if (isFromDate && dateProvider.fromDateCurrentReportInventoryOut != null) {
-              displayText = dateFormatter.format(dateProvider.fromDateCurrentReportInventoryOut!);
-            } else if (!isFromDate && dateProvider.toDateCurrentReportInventoryOut != null) {
-              displayText = dateFormatter.format(dateProvider.toDateCurrentReportInventoryOut!);
-            }
+            currentFrom = dateProvider.fromDateCurrentReportInventoryOut;
+            currentTo = dateProvider.toDateCurrentReportInventoryOut;
           } else if (productProvider.selectedFilter == "All") {
-            if (isFromDate && dateProvider.transferAlReporFromDate != null) {
-              displayText = dateFormatter.format(dateProvider.transferAlReporFromDate!);
-            } else if (!isFromDate && dateProvider.transferAlReporToDate != null) {
-              displayText = dateFormatter.format(dateProvider.transferAlReporToDate!);
-            }
+            currentFrom = dateProvider.transferAlReporFromDate;
+            currentTo = dateProvider.transferAlReporToDate;
+          }
+
+          final dateFormatter = DateFormat('dd/MM/yy');
+          String displayText = label;
+          if (currentFrom != null) {
+            String start = dateFormatter.format(currentFrom);
+            String end = currentTo != null
+                ? dateFormatter.format(currentTo)
+                : start;
+            displayText = '$start - $end';
           }
 
           return Container(
+            height: 50,
             decoration: BoxDecoration(
               border: Border.all(color: Colors.grey.shade300),
               borderRadius: BorderRadius.circular(8),
+              color: Colors.white,
             ),
             child: Stack(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(40, 12, 12, 12),
+                  padding: const EdgeInsets.fromLTRB(40, 12, 40, 12),
                   child: Text(
                     displayText,
                     style: TextStyle(
-                      color: Colors.grey.shade600,
-                      fontSize: 14,
+                      color: currentFrom != null
+                          ? Colors.black
+                          : Colors.grey.shade600,
+                      fontSize: 13,
                     ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 const Positioned(
                   left: 12,
                   top: 12,
-                  child: Icon(Icons.calendar_month_outlined, size: 20, color: Colors.black),
+                  child: Icon(Icons.calendar_month_outlined,
+                      size: 20, color: Colors.black),
                 ),
+                if (currentFrom != null)
+                  Positioned(
+                    right: 12,
+                    top: 12,
+                    child: GestureDetector(
+                      onTap: () async {
+                        final filter = productProvider.selectedFilter;
+                        if (filter == "SalesExecutive") {
+                          dateProvider.clearDateFiltersExecutiveReport();
+                          dateProvider.calculateTotalPagesExecutiveReports(
+                            executive: dateProvider.selectedExecutiveForCurrentReport,
+                            fromDate: null,
+                            toDate: null,
+                          );
+                          await dateProvider.getExecutiveTransferReports(
+                            page: 1,
+                            isInitial: true,
+                            executive: dateProvider.selectedExecutiveForCurrentReport,
+                            productId: dateProvider.selectedSalesExecutiveProduct,
+                            fromDate: null,
+                            toDate: null,
+                          );
+                        } else if (filter == "Warehouse") {
+                          dateProvider.clearDateFiltersCurrentReportWareHouse();
+                          await dateProvider.getWareHouseTransferReports(
+                            productId: dateProvider.selectedWarehouseProduct,
+                            fromDate: null,
+                            toDate: null,
+                          );
+                        } else if (filter == "Route") {
+                          dateProvider.clearDateFiltersCurrentReportRoute();
+                          dateProvider.calculateTotalPagesRouteReports(
+                            productId: dateProvider.selectedRouteProduct,
+                            route: dateProvider.selectedRoute,
+                            fromDate: null,
+                            toDate: null,
+                          );
+                          await dateProvider.getRouteTransferReports(
+                            isRefresh: true,
+                            page: 1,
+                            route: dateProvider.selectedRoute,
+                            productId: dateProvider.selectedRouteProduct,
+                            fromDate: null,
+                            toDate: null,
+                          );
+                        } else if (filter == "Inventory In") {
+                          dateProvider.clearDateFiltersCurrentReportInventoryIn();
+                          dateProvider.calculateTotalPagesInventory('Inventory In',
+                            fromDate: null,
+                            toDate: null,
+                          );
+                          await dateProvider.getInventoryInOutReports(
+                            page: 1,
+                            isInitial: true,
+                            'Inventory In',
+                            productId: dateProvider.selectedProductInventoryIn,
+                            fromDate: null,
+                            toDate: null,
+                          );
+                        } else if (filter == "Inventory Out") {
+                          dateProvider.clearDateFiltersCurrentReportInventoryOut();
+                          dateProvider.calculateTotalPagesInventory('OUT',
+                            fromDate: null,
+                            toDate: null,
+                          );
+                          await dateProvider.getInventoryInOutReports(
+                            page: 1,
+                            isInitial: true,
+                            'OUT',
+                            productId: dateProvider.selectedProductInventoryOut,
+                            fromDate: null,
+                            toDate: null,
+                          );
+                        } else if (filter == "All") {
+                          dateProvider.clearAllTransferDateFilters();
+                        }
+
+                        if (filter == "SalesExecutive") {
+                          // ...
+                        } else if (filter == "Route") {
+                          dateProvider.applyRouteReportFilters();
+                        } else {
+                          dateProvider.applyAllFilters();
+                        }
+                      },
+                      child:
+                          const Icon(Icons.clear, size: 20, color: Colors.grey),
+                    ),
+                  ),
               ],
             ),
           );
@@ -960,75 +1219,77 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
   Widget _buildExecutiveDropdown(String hint, BuildContext context) {
     return Consumer<StoreManagerWebProvider>(
       builder: (context, provider, child) {
-
-        final uniqueExecutives =
-        provider.salesExecutiveNames.toSet().toList();
+        final uniqueExecutives = provider.salesExecutiveNames.toSet().toList();
+        final selectedExec = provider.selectedExecutiveForCurrentReport ?? '';
 
         return Container(
           height: 50,
           decoration: BoxDecoration(
             border: Border.all(color: Colors.grey.shade300),
             borderRadius: BorderRadius.circular(8),
+            color: Colors.white,
           ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: uniqueExecutives.contains(
-                  provider.selectedExecutiveForCurrentReport)
-                  ? provider.selectedExecutiveForCurrentReport
-                  : null,
-
-              hint: Padding(
-                padding: const EdgeInsets.only(left: 12),
-                child: Text(
-                  hint,
-                  style: TextStyle(
+          child: Autocomplete<String>(
+            key: ValueKey('exec_$selectedExec'),
+            initialValue: TextEditingValue(text: selectedExec),
+            optionsBuilder: (TextEditingValue textEditingValue) {
+              return uniqueExecutives.where((String exec) => exec
+                  .toLowerCase()
+                  .contains(textEditingValue.text.toLowerCase()));
+            },
+            displayStringForOption: (String option) => option,
+            fieldViewBuilder: (BuildContext context,
+                TextEditingController fieldTextEditingController,
+                FocusNode fieldFocusNode,
+                VoidCallback onFieldSubmitted) {
+              return TextField(
+                controller: fieldTextEditingController,
+                focusNode: fieldFocusNode,
+                textAlignVertical: TextAlignVertical.center,
+                decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                  border: InputBorder.none,
+                  hintText: hint,
+                  hintStyle: TextStyle(
                     color: Colors.grey.shade600,
                     fontSize: 14,
                   ),
+                  suffixIcon: fieldTextEditingController.text.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear, size: 18),
+                          onPressed: () {
+                            fieldTextEditingController.clear();
+                            _handleExecutiveSelection('', provider);
+                          },
+                        )
+                      : const Icon(Icons.search, size: 18),
                 ),
-              ),
-
-              items: uniqueExecutives.map((executive) {
-                return DropdownMenuItem<String>(
-                  value: executive,
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 12),
-                    child: Text(executive),
-                  ),
-                );
-              }).toList(),
-
-              onChanged: (value) {
-                provider.setSelectedForCurrentExecutiveReport(value!);
-                // provider.applyExecutiveReportFilters();
-                provider.calculateTotalPagesExecutiveReports(
-                  executive: provider.selectedExecutiveForCurrentReport,
-                  fromDate: provider.fromDateExecutiveReport,
-                  toDate: provider.toDateExecutiveReport,
-                );
-                provider.getExecutiveTransferReports(
-                  page: 1,
-                  isInitial: true,
-                  executive: provider.selectedExecutiveForCurrentReport,
-                  productId: provider.selectedSalesExecutiveProduct,
-                  fromDate: provider.fromDateExecutiveReport,
-                  toDate: provider.toDateExecutiveReport,
-                );
-              },
-
-              isExpanded: true,
-
-              icon: const Padding(
-                padding: EdgeInsets.only(right: 12),
-                child: Icon(
-                  Icons.keyboard_arrow_down,
-                  color: Colors.grey,
-                ),
-              ),
-            ),
+                style: const TextStyle(fontSize: 14),
+              );
+            },
+            onSelected: (String selection) {
+              _handleExecutiveSelection(selection, provider);
+            },
           ),
         );
       },
+    );
+  }
+
+  void _handleExecutiveSelection(String val, StoreManagerWebProvider provider) {
+    provider.setSelectedForCurrentExecutiveReport(val);
+    provider.calculateTotalPagesExecutiveReports(
+      executive: val.isEmpty ? null : val,
+      fromDate: provider.fromDateExecutiveReport,
+      toDate: provider.toDateExecutiveReport,
+    );
+    provider.getExecutiveTransferReports(
+      page: 1,
+      isInitial: true,
+      executive: val.isEmpty ? null : val,
+      productId: provider.selectedSalesExecutiveProduct,
+      fromDate: provider.fromDateExecutiveReport,
+      toDate: provider.toDateExecutiveReport,
     );
   }
 
@@ -1177,47 +1438,43 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
         String? selectedValue;
         switch (productProvider.selectedFilter) {
           case 'Inventory In':
-            selectedValue = productProvider.selectedProductInventoryIn;
+            selectedValue = productProvider.selectedProductInventoryIn ?? 'All';
             break;
           case 'Inventory Out':
-            selectedValue = productProvider.selectedProductInventoryOut;
+            selectedValue = productProvider.selectedProductInventoryOut ?? 'All';
             break;
           case 'Route':
-            selectedValue = productProvider.selectedRouteProduct;
+            selectedValue = productProvider.selectedRouteProduct ?? 'All';
             break;
           case 'SalesExecutive':
-            selectedValue = productProvider.selectedSalesExecutiveProduct;
+            selectedValue = productProvider.selectedSalesExecutiveProduct ?? 'All';
             break;
           case 'Warehouse':
-            selectedValue = productProvider.selectedWarehouseProduct;
+            selectedValue = productProvider.selectedWarehouseProduct ?? 'All';
             break;
           case 'All':
-            selectedValue = productProvider.selectedProductAllTransfer;
+            selectedValue = productProvider.selectedProductAllTransfer ?? 'All';
             break;
           default:
-            selectedValue = null;
+            selectedValue = 'All';
         }
 
+        // Get matching product name for selectedValue
+        String selectedName = 'All';
+        if (selectedValue != 'All') {
+          final matched = productProvider.allProducts.firstWhere(
+            (p) => p.productId == selectedValue,
+            orElse: () => ProductClass('', '', '', '', '', '', '', '', '', DateTime.now(), {}),
+          );
+          if (matched.productName.isNotEmpty) {
+            selectedName = matched.productName;
+          }
+        }
 
-        List<DropdownMenuItem<String>> dropdownItems = [
-          DropdownMenuItem<String>(
-            value: "All",
-            child: Padding(
-              padding: const EdgeInsets.only(left: 12),
-              child: Text("All"),
-            ),
-          ),
-          // Add all products
-          ...productProvider.allProducts.map((product) {
-            print('selected Product for filtter: ${product.productName}, ID: ${product.productId}');
-            return DropdownMenuItem<String>(
-              value: product.productId,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 12),
-                child: Text(product.productName),
-              ),
-            );
-          }).toList(),
+        // Options: 'All' + all product names
+        final List<String> allOptions = [
+          'All',
+          ...productProvider.allProducts.map((p) => p.productName).toSet().toList()
         ];
 
         return Container(
@@ -1225,207 +1482,198 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
           decoration: BoxDecoration(
             border: Border.all(color: Colors.grey.shade300),
             borderRadius: BorderRadius.circular(8),
+            color: Colors.white,
           ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: selectedValue,
-              hint: Padding(
-                padding: const EdgeInsets.only(left: 12),
-                child: Text(
-                  hint,
-                  style: TextStyle(
+          child: Autocomplete<String>(
+            key: ValueKey('${productProvider.selectedFilter}_$selectedName'),
+            initialValue: TextEditingValue(text: selectedName == 'All' ? '' : selectedName),
+            optionsBuilder: (TextEditingValue textEditingValue) {
+              return allOptions.where((String option) => option
+                  .toLowerCase()
+                  .contains(textEditingValue.text.toLowerCase()));
+            },
+            displayStringForOption: (String option) => option,
+            fieldViewBuilder: (BuildContext context,
+                TextEditingController fieldTextEditingController,
+                FocusNode fieldFocusNode,
+                VoidCallback onFieldSubmitted) {
+              return TextField(
+                controller: fieldTextEditingController,
+                focusNode: fieldFocusNode,
+                textAlignVertical: TextAlignVertical.center,
+                decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                  border: InputBorder.none,
+                  hintText: hint,
+                  hintStyle: TextStyle(
                     color: Colors.grey.shade600,
                     fontSize: 14,
                   ),
+                  suffixIcon: fieldTextEditingController.text.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear, size: 18),
+                          onPressed: () {
+                            fieldTextEditingController.clear();
+                            _handleProductSelection('All', productProvider);
+                          },
+                        )
+                      : const Icon(Icons.search, size: 18),
                 ),
-              ),
-              items: dropdownItems,
-              onChanged: (value) async {
-
-                if (value == "All") {
-                  productProvider.clearDropdownSelection();
-                  if(productProvider.selectedFilter=='Inventory In'){
-                    productProvider.calculateTotalPagesInventory('Inventory In',
-                      fromDate: productProvider.fromDateCurrentReportInventoryIn,
-                      toDate: productProvider.toDateCurrentReportInventoryIn,
-                    );
-                    productProvider.getInventoryInOutReports("Inventory In",page: 1,
-                      fromDate: productProvider.fromDateCurrentReportInventoryIn,
-                      toDate: productProvider.toDateCurrentReportInventoryIn,
-                      isInitial: true,);
-                  }else if(productProvider.selectedFilter=="Inventory Out"){
-                    productProvider.calculateTotalPagesInventory('OUT',
-                      fromDate: productProvider.fromDateCurrentReportInventoryOut,
-                      toDate: productProvider.toDateCurrentReportInventoryOut,
-                    );
-                    productProvider.getInventoryInOutReports("OUT",page: 1,
-                      fromDate: productProvider.fromDateCurrentReportInventoryOut,
-                      toDate: productProvider.toDateCurrentReportInventoryOut,
-                      isInitial: true,);
-                  }else if(productProvider.selectedFilter=="SalesExecutive"){
-                    productProvider.calculateTotalPagesExecutiveReports(
-                      executive: productProvider.selectedExecutiveForCurrentReport,
-                      fromDate: productProvider.fromDateExecutiveReport,
-                      toDate: productProvider.toDateExecutiveReport,
-                    );
-                    productProvider.getExecutiveTransferReports(
-                      page: 1,
-                      isInitial: true,
-                      executive: productProvider.selectedExecutiveForCurrentReport,
-                      fromDate: productProvider.fromDateExecutiveReport,
-                      toDate: productProvider.toDateExecutiveReport,
-                    );
-                  }else if(productProvider.selectedFilter=='Route'){
-                    productProvider.calculateTotalPagesRouteReports(
-                      route: productProvider.selectedRoute,
-                      fromDate: productProvider.fromDateCurrentReportRoute??DateTime.now(),
-                      toDate: productProvider.toDateCurrentReportRoute??DateTime.now(),);
-                    productProvider.getRouteTransferReports(isRefresh:true,page: 1,
-                      route: productProvider.selectedRoute,
-                      fromDate: productProvider.fromDateCurrentReportRoute??DateTime.now(),
-                      toDate: productProvider.toDateCurrentReportRoute??DateTime.now(),);
-                  }else{
-                    productProvider.getWareHouseTransferReports(
-                      fromDate: productProvider.fromDateCurrentReportWareHouse,
-                      toDate: productProvider.toDateCurrentReportWareHouse,
-                    );
-                  }
-                  return;
+                style: const TextStyle(fontSize: 14),
+              );
+            },
+            onSelected: (String selection) {
+              // Find matching productId
+              String productId = 'All';
+              if (selection != 'All') {
+                final matched = productProvider.allProducts.firstWhere(
+                  (p) => p.productName == selection,
+                  orElse: () => ProductClass('', '', '', '', '', '', '', '', '', DateTime.now(), {}),
+                );
+                if (matched.productId.isNotEmpty) {
+                  productId = matched.productId;
                 }
-
-                // Handle individual product selection based on current filter
-                switch (productProvider.selectedFilter) {
-                  case 'Inventory In':
-                    productProvider.setSelectedProductInventoryIn(value!);
-                    productProvider.calculateTotalPagesInventory('Inventory In',
-                      productId: value,
-                      fromDate: productProvider.fromDateCurrentReportInventoryIn,
-                      toDate: productProvider.toDateCurrentReportInventoryIn,
-                    );
-                    productProvider.getInventoryInOutReports('Inventory In',
-                      productId: value,
-                      page: 1,
-                      isInitial: true,
-                      fromDate: productProvider.fromDateCurrentReportInventoryIn,
-                      toDate: productProvider.toDateCurrentReportInventoryIn,
-                    );
-                    break;
-                  case 'Inventory Out':
-                    productProvider.setSelectedProductInventoryOut(value!);
-                    productProvider.calculateTotalPagesInventory('OUT',
-                      productId: value,
-                      fromDate: productProvider.fromDateCurrentReportInventoryOut,
-                      toDate: productProvider.toDateCurrentReportInventoryOut,
-                    );
-                    productProvider.getInventoryInOutReports('OUT',
-                      productId: value,
-                      page: 1,
-                      isInitial: true,
-                      fromDate: productProvider.fromDateCurrentReportInventoryOut,
-                      toDate: productProvider.toDateCurrentReportInventoryOut,);
-                    break;
-                  case 'Route':
-                    productProvider.setSelectedRouteProduct(value!);
-                    // if (productProvider.routeRows.isNotEmpty) {
-                    productProvider.calculateTotalPagesRouteReports(
-                      productId: value,
-                      route: productProvider.selectedRoute,
-                      fromDate: productProvider.fromDateCurrentReportRoute??DateTime.now(),
-                      toDate: productProvider.toDateCurrentReportRoute??DateTime.now(),);
-                       productProvider.getRouteTransferReports(
-                        isRefresh:true,
-                        page: 1,
-                        productId: value,
-                        route: productProvider.selectedRoute,
-                        fromDate: productProvider.fromDateCurrentReportRoute??DateTime.now(),
-                        toDate: productProvider.toDateCurrentReportRoute??DateTime.now(),
-                      );
-                    // } else {
-                    //   productProvider.applyRouteReportFilters();
-                    // }
-                    break;
-                  case 'SalesExecutive':
-                    productProvider.setSelectedSalesExecutiveProduct(value!);
-                    productProvider.calculateTotalPagesExecutiveReports(
-                      productId: value,
-                      executive: productProvider.selectedExecutiveForCurrentReport,
-                      fromDate: productProvider.fromDateExecutiveReport,
-                      toDate: productProvider.toDateExecutiveReport,
-                    );
-                    productProvider.getExecutiveTransferReports(
-                      page: 1,
-                      isInitial: true,
-                      executive: productProvider.selectedExecutiveForCurrentReport,
-                      productId: value,
-                      fromDate: productProvider.fromDateExecutiveReport,
-                      toDate: productProvider.toDateExecutiveReport,
-                    );
-                    // productProvider.applyExecutiveReportFilters();
-                    break;
-                  case 'Warehouse':
-                    productProvider.setSelectedWarehouseProduct(value!);
-                    productProvider.getWareHouseTransferReports(
-                        productId: value,
-                        fromDate: productProvider.
-                        fromDateCurrentReportWareHouse,
-                        toDate: productProvider.toDateCurrentReportWareHouse);
-                    break;
-                  case 'All':
-                    final selectedProduct = productProvider.allProducts.firstWhere(
-                          (product) => product.productId == value,
-                    );
-                    productProvider.setSelectedAllTransfer(value!);
-                    await productProvider.fetchAllStoreTransferReportByProduct(value, selectedProduct.productName);
-                    productProvider.notifyListeners();
-                    break;
-                }
-              },
-              isExpanded: true,
-              icon: const Padding(
-                padding: EdgeInsets.only(right: 12),
-                child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
-              ),
-              selectedItemBuilder: (BuildContext context) {
-                // Create selected item builder with "All" option
-                List<Widget> selectedItems = [
-                  // "All" option
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 12),
-                      child: Text(
-                        "All",
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ),
-                  // All products
-                  ...productProvider.allProducts.map((product) {
-                    return Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 12),
-                        child: Text(
-                          product.productName,
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ];
-                return selectedItems;
-              },
-            ),
+              }
+              _handleProductSelection(productId, productProvider);
+            },
           ),
         );
       },
     );
+  }
+
+  void _handleProductSelection(String productId, StoreManagerWebProvider productProvider) async {
+    if (productId == "All") {
+      productProvider.clearDropdownSelection();
+      if(productProvider.selectedFilter=='Inventory In'){
+        productProvider.calculateTotalPagesInventory('Inventory In',
+          fromDate: productProvider.fromDateCurrentReportInventoryIn,
+          toDate: productProvider.toDateCurrentReportInventoryIn,
+        );
+        productProvider.getInventoryInOutReports("Inventory In",page: 1,
+          fromDate: productProvider.fromDateCurrentReportInventoryIn,
+          toDate: productProvider.toDateCurrentReportInventoryIn,
+          isInitial: true,);
+      }else if(productProvider.selectedFilter=="Inventory Out"){
+        productProvider.calculateTotalPagesInventory('OUT',
+          fromDate: productProvider.fromDateCurrentReportInventoryOut,
+          toDate: productProvider.toDateCurrentReportInventoryOut,
+        );
+        productProvider.getInventoryInOutReports("OUT",page: 1,
+          fromDate: productProvider.fromDateCurrentReportInventoryOut,
+          toDate: productProvider.toDateCurrentReportInventoryOut,
+          isInitial: true,);
+      }else if(productProvider.selectedFilter=="SalesExecutive"){
+        productProvider.calculateTotalPagesExecutiveReports(
+          executive: productProvider.selectedExecutiveForCurrentReport,
+          fromDate: productProvider.fromDateExecutiveReport,
+          toDate: productProvider.toDateExecutiveReport,
+        );
+        productProvider.getExecutiveTransferReports(
+          page: 1,
+          isInitial: true,
+          executive: productProvider.selectedExecutiveForCurrentReport,
+          fromDate: productProvider.fromDateExecutiveReport,
+          toDate: productProvider.toDateExecutiveReport,
+        );
+      }else if(productProvider.selectedFilter=='Route'){
+        productProvider.calculateTotalPagesRouteReports(
+          route: productProvider.selectedRoute,
+          fromDate: productProvider.fromDateCurrentReportRoute??DateTime.now(),
+          toDate: productProvider.toDateCurrentReportRoute??DateTime.now(),);
+        productProvider.getRouteTransferReports(isRefresh:true,page: 1,
+          route: productProvider.selectedRoute,
+          fromDate: productProvider.fromDateCurrentReportRoute??DateTime.now(),
+          toDate: productProvider.toDateCurrentReportRoute??DateTime.now(),);
+      }else{
+        productProvider.getWareHouseTransferReports(
+          fromDate: productProvider.fromDateCurrentReportWareHouse,
+          toDate: productProvider.toDateCurrentReportWareHouse,
+        );
+      }
+      return;
+    }
+
+    // Handle individual product selection based on current filter
+    switch (productProvider.selectedFilter) {
+      case 'Inventory In':
+        productProvider.setSelectedProductInventoryIn(productId);
+        productProvider.calculateTotalPagesInventory('Inventory In',
+          productId: productId,
+          fromDate: productProvider.fromDateCurrentReportInventoryIn,
+          toDate: productProvider.toDateCurrentReportInventoryIn,
+        );
+        productProvider.getInventoryInOutReports('Inventory In',
+          productId: productId,
+          page: 1,
+          isInitial: true,
+          fromDate: productProvider.fromDateCurrentReportInventoryIn,
+          toDate: productProvider.toDateCurrentReportInventoryIn,
+        );
+        break;
+      case 'Inventory Out':
+        productProvider.setSelectedProductInventoryOut(productId);
+        productProvider.calculateTotalPagesInventory('OUT',
+          productId: productId,
+          fromDate: productProvider.fromDateCurrentReportInventoryOut,
+          toDate: productProvider.toDateCurrentReportInventoryOut,
+        );
+        productProvider.getInventoryInOutReports('OUT',
+          productId: productId,
+          page: 1,
+          isInitial: true,
+          fromDate: productProvider.fromDateCurrentReportInventoryOut,
+          toDate: productProvider.toDateCurrentReportInventoryOut,);
+        break;
+      case 'Route':
+        productProvider.setSelectedRouteProduct(productId);
+        productProvider.calculateTotalPagesRouteReports(
+          productId: productId,
+          route: productProvider.selectedRoute,
+          fromDate: productProvider.fromDateCurrentReportRoute??DateTime.now(),
+          toDate: productProvider.toDateCurrentReportRoute??DateTime.now(),);
+        productProvider.getRouteTransferReports(
+          isRefresh:true,
+          page: 1,
+          productId: productId,
+          route: productProvider.selectedRoute,
+          fromDate: productProvider.fromDateCurrentReportRoute??DateTime.now(),
+          toDate: productProvider.toDateCurrentReportRoute??DateTime.now(),
+        );
+        break;
+      case 'SalesExecutive':
+        productProvider.setSelectedSalesExecutiveProduct(productId);
+        productProvider.calculateTotalPagesExecutiveReports(
+          productId: productId,
+          executive: productProvider.selectedExecutiveForCurrentReport,
+          fromDate: productProvider.fromDateExecutiveReport,
+          toDate: productProvider.toDateExecutiveReport,
+        );
+        productProvider.getExecutiveTransferReports(
+          page: 1,
+          isInitial: true,
+          executive: productProvider.selectedExecutiveForCurrentReport,
+          productId: productId,
+          fromDate: productProvider.fromDateExecutiveReport,
+          toDate: productProvider.toDateExecutiveReport,
+        );
+        break;
+      case 'Warehouse':
+        productProvider.setSelectedWarehouseProduct(productId);
+        productProvider.getWareHouseTransferReports(
+            productId: productId,
+            fromDate: productProvider.fromDateCurrentReportWareHouse,
+            toDate: productProvider.toDateCurrentReportWareHouse);
+        break;
+      case 'All':
+        final selectedProduct = productProvider.allProducts.firstWhere(
+              (product) => product.productId == productId,
+        );
+        productProvider.setSelectedAllTransfer(productId);
+        await productProvider.fetchAllStoreTransferReportByProduct(productId, selectedProduct.productName);
+        productProvider.notifyListeners();
+        break;
+    }
   }
 
 
