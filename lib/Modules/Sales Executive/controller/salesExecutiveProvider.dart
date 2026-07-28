@@ -24350,6 +24350,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       if (stockErrors.isNotEmpty) {
         isValidating = false;
+        Navigator.of(context, rootNavigator: true).pop();
         notifyListeners();
         showStockErrorDialog(context, stockErrors);
         return false;
@@ -24695,7 +24696,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     String staffId,
     int totalFilledCount,
     int totalEmptyCount,
-  ) async {
+  )
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'validateDamageStockBeforeSubmit',
       screenName: 'Stock & Inventory Screen',
@@ -24744,6 +24746,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
 
       if (stockErrors.isNotEmpty) {
+        Navigator.of(context, rootNavigator: true).pop();
         showStockErrorDialog(context, stockErrors);
         return false;
       }
