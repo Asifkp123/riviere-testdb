@@ -1788,9 +1788,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       totalCompletedBottlesCount =
           billCompletedBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
       cancelledCustomersCount = cancelFilteredCustomers.length;
-      
+
       // Calculate cancelled bottles count excluding completed customers
-      totalCancelledBottlesCount = cancelBillQuerySnapshot.docs.fold<double>(0.0, (p, doc) {
+      totalCancelledBottlesCount =
+          cancelBillQuerySnapshot.docs.fold<double>(0.0, (p, doc) {
         final data = doc.data() as Map<String, dynamic>?;
         final customerId = data?['CUSTOMER_ID'] as String? ?? '';
         if (customerId.isNotEmpty && billCustomerIds.contains(customerId)) {
@@ -1798,7 +1799,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         }
         final value = data?['DSR_BOTTLES'] ?? 0;
         double amt = 0.0;
-        if (value is num) amt = value.toDouble();
+        if (value is num)
+          amt = value.toDouble();
         else if (value is String) amt = double.tryParse(value) ?? 0.0;
         return p + amt;
       });
@@ -1869,6 +1871,369 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
   }
 
+  // ===================== GM ROUTE OVERVIEW (ALL REGIONS LAZY FETCH) =====================
+  List<ProgressBarItemRoute> _gmRouteProgressBarsCount = [];
+  List<ProgressBarItemRoute> get gmRouteProgressBarsCount =>
+      _gmRouteProgressBarsCount;
+
+  List<ProgressBarItemRoute> _filteredGmRouteProgressBars = [];
+  List<ProgressBarItemRoute> get filteredGmRouteProgressBarsCount =>
+      _filteredGmRouteProgressBars;
+
+  bool isGmRouteProgressLoading = false;
+  bool isGmRouteLoadingMore = false;
+  bool hasMoreGmRoutes = true;
+  DocumentSnapshot? _lastGmRouteDoc;
+
+  String _gmRouteSearchQuery = '';
+  String _gmRegionSearchQuery = '';
+
+  Map<String, int> _gmRouteCustCountMap = {};
+  Map<String, int> _gmRouteDeliveredCountMap = {};
+  Map<String, int> _gmRouteCancelledCountMap = {};
+
+  void setGmRouteProgressLoading(bool value) {
+    isGmRouteProgressLoading = value;
+    notifyListeners();
+  }
+
+  Future<void> searchGmRoutes({String? routeQuery, String? regionQuery}) async {
+    if (routeQuery != null)
+      _gmRouteSearchQuery = routeQuery.trim().toLowerCase();
+    if (regionQuery != null)
+      _gmRegionSearchQuery = regionQuery.trim().toLowerCase();
+
+    if (_gmRouteSearchQuery.isEmpty && _gmRegionSearchQuery.isEmpty) {
+      _filteredGmRouteProgressBars = List.from(_gmRouteProgressBarsCount);
+      notifyListeners();
+      return;
+    }
+
+    // First filter locally in already loaded routes
+    _filteredGmRouteProgressBars = _gmRouteProgressBarsCount.where((item) {
+      final matchesRoute = _gmRouteSearchQuery.isEmpty ||
+          item.routeNumber.toLowerCase().contains(_gmRouteSearchQuery);
+      final matchesRegion = _gmRegionSearchQuery.isEmpty ||
+          item.regionName.toLowerCase().contains(_gmRegionSearchQuery) ||
+          item.regionId.toLowerCase().contains(_gmRegionSearchQuery);
+      return matchesRoute && matchesRegion;
+    }).toList();
+    notifyListeners();
+
+    // Query Firestore for un-fetched matching routes if user searched
+    try {
+      FirebaseFirestore db = FirebaseFirestore.instance;
+      QuerySnapshot searchSnap = await db.collection('ROUTES').get();
+
+      List<QueryDocumentSnapshot> matchingDocs = searchSnap.docs.where((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        final routeNo = (data['ROUTE_NO'] ?? data['ROUTE_NUMBER'] ?? '')
+            .toString()
+            .toLowerCase();
+        final regName = (data['REGION_NAME'] ?? data['REGION'] ?? '')
+            .toString()
+            .toLowerCase();
+        final regId = (data['REGION_ID'] ?? '').toString().toLowerCase();
+
+        final matchesR = _gmRouteSearchQuery.isEmpty ||
+            routeNo.contains(_gmRouteSearchQuery);
+        final matchesReg = _gmRegionSearchQuery.isEmpty ||
+            regName.contains(_gmRegionSearchQuery) ||
+            regId.contains(_gmRegionSearchQuery);
+        return matchesR && matchesReg;
+      }).toList();
+
+      List<QueryDocumentSnapshot> newDocs = matchingDocs.where((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        final rNo = (data['ROUTE_NO'] ?? data['ROUTE_NUMBER'] ?? '').toString();
+        return !_gmRouteProgressBarsCount
+            .any((item) => item.routeNumber == rNo);
+      }).toList();
+
+      if (newDocs.isNotEmpty) {
+        _processGmRoutesBatch(newDocs);
+        _filteredGmRouteProgressBars = _gmRouteProgressBarsCount.where((item) {
+          final matchesRoute = _gmRouteSearchQuery.isEmpty ||
+              item.routeNumber.toLowerCase().contains(_gmRouteSearchQuery);
+          final matchesRegion = _gmRegionSearchQuery.isEmpty ||
+              item.regionName.toLowerCase().contains(_gmRegionSearchQuery) ||
+              item.regionId.toLowerCase().contains(_gmRegionSearchQuery);
+          return matchesRoute && matchesRegion;
+        }).toList();
+        notifyListeners();
+      }
+    } catch (e) {
+      print('Error querying Firestore for search: $e');
+    }
+  }
+
+  Future<void> fetchGMDeliveriesCountProgress(
+      DateTime startDate, DateTime endDate) async {
+    setGmRouteProgressLoading(true);
+    _gmRouteProgressBarsCount.clear();
+    _filteredGmRouteProgressBars.clear();
+    _gmRouteCustCountMap.clear();
+    _gmRouteDeliveredCountMap.clear();
+    _gmRouteCancelledCountMap.clear();
+    _lastGmRouteDoc = null;
+    hasMoreGmRoutes = true;
+    _gmRouteSearchQuery = '';
+    _gmRegionSearchQuery = '';
+
+    String today = DateFormat('EEEE').format(startDate);
+    DateTime startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+    DateTime endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
+    final startDateStr =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endDateStr =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+    FirebaseFirestore db = FirebaseFirestore.instance;
+
+    try {
+      // 1. Fetch only initial batch of 50 routes
+      final routesSnapshot = await db.collection('ROUTES').limit(50).get();
+
+      if (routesSnapshot.docs.length < 50) {
+        hasMoreGmRoutes = false;
+      }
+      if (routesSnapshot.docs.isNotEmpty) {
+        _lastGmRouteDoc = routesSnapshot.docs.last;
+      }
+
+      // 2. Fetch customer and bill stats scoped strictly to these 50 routes
+      await _fetchAndProcessGmRoutesData(
+        routesSnapshot.docs,
+        today,
+        startOfDay,
+        endOfDay,
+        startDateStr,
+        endDateStr,
+      );
+
+      _filteredGmRouteProgressBars = List.from(_gmRouteProgressBarsCount);
+      setGmRouteProgressLoading(false);
+    } catch (e) {
+      setGmRouteProgressLoading(false);
+      print('Error fetching GM route progress: $e');
+    }
+  }
+
+  Future<void> _fetchAndProcessGmRoutesData(
+      List<QueryDocumentSnapshot> routeDocs,
+      String today,
+      DateTime startOfDay,
+      DateTime endOfDay,
+      String startDateStr,
+      String endDateStr) async {
+    FirebaseFirestore db = FirebaseFirestore.instance;
+
+    List<String> routeNumbers = routeDocs.map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      return (data['ROUTE_NO'] ?? data['ROUTE_NUMBER'] ?? '').toString();
+    }).where((r) => r.isNotEmpty).toList();
+
+    if (routeNumbers.isEmpty) {
+      _processGmRoutesBatch(routeDocs);
+      return;
+    }
+
+    try {
+      // Fetch active customers for these specific routes in chunks of 30
+      List<QueryDocumentSnapshot> custDocs = [];
+      for (int i = 0; i < routeNumbers.length; i += 30) {
+        final chunk = routeNumbers.sublist(
+            i, i + 30 > routeNumbers.length ? routeNumbers.length : i + 30);
+        final snap = await db
+            .collection('CUSTOMERS')
+            .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+            .where("DELIVERY_DAY", arrayContains: today)
+            .where("ROUTE_NUMBER", whereIn: chunk)
+            .get();
+        custDocs.addAll(snap.docs);
+      }
+
+      // Fetch bills for these specific routes in chunks of 30
+      Set<String> billCustomerIds = {};
+      Set<String> cancelBillCustomerIds = {};
+
+      for (int i = 0; i < routeNumbers.length; i += 30) {
+        final chunk = routeNumbers.sublist(
+            i, i + 30 > routeNumbers.length ? routeNumbers.length : i + 30);
+
+        final billResults = await Future.wait([
+          db
+              .collection("BILLS")
+              .where("ROUTE_NUMBER", whereIn: chunk)
+              .where('ADDED_BY_DATE',
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              .where('ADDED_BY_DATE',
+                  isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+              .where("STATUS", isEqualTo: "COMPLETED")
+              .get(),
+          db
+              .collection("BILLS")
+              .where("ROUTE_NUMBER", whereIn: chunk)
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
+              .where("STATUS", isEqualTo: "COMPLETED")
+              .get(),
+          db
+              .collection("BILLS")
+              .where("ROUTE_NUMBER", whereIn: chunk)
+              .where('ADDED_BY_DATE',
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              .where('ADDED_BY_DATE',
+                  isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+              .where("STATUS", isEqualTo: "CANCELLED")
+              .get(),
+          db
+              .collection("BILLS")
+              .where("ROUTE_NUMBER", whereIn: chunk)
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
+              .where("STATUS", isEqualTo: "CANCELLED")
+              .get(),
+        ]);
+
+        for (var doc in (billResults[0] as QuerySnapshot).docs) {
+          final id =
+              (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString();
+          if (id != null && id.isNotEmpty) billCustomerIds.add(id);
+        }
+        for (var doc in (billResults[1] as QuerySnapshot).docs) {
+          final id =
+              (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString();
+          if (id != null && id.isNotEmpty) billCustomerIds.add(id);
+        }
+        for (var doc in (billResults[2] as QuerySnapshot).docs) {
+          final id =
+              (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString();
+          if (id != null && id.isNotEmpty && !billCustomerIds.contains(id)) {
+            cancelBillCustomerIds.add(id);
+          }
+        }
+        for (var doc in (billResults[3] as QuerySnapshot).docs) {
+          final id =
+              (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString();
+          if (id != null && id.isNotEmpty && !billCustomerIds.contains(id)) {
+            cancelBillCustomerIds.add(id);
+          }
+        }
+      }
+
+      // Aggregate counts per route
+      for (var doc in custDocs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final routeNo = data['ROUTE_NUMBER']?.toString() ?? '';
+        final custId = doc.id;
+
+        if (routeNo.isNotEmpty) {
+          _gmRouteCustCountMap[routeNo] =
+              (_gmRouteCustCountMap[routeNo] ?? 0) + 1;
+          if (billCustomerIds.contains(custId)) {
+            _gmRouteDeliveredCountMap[routeNo] =
+                (_gmRouteDeliveredCountMap[routeNo] ?? 0) + 1;
+          } else if (cancelBillCustomerIds.contains(custId)) {
+            _gmRouteCancelledCountMap[routeNo] =
+                (_gmRouteCancelledCountMap[routeNo] ?? 0) + 1;
+          }
+        }
+      }
+    } catch (e) {
+      print('Error processing route batch data: $e');
+    }
+
+    _processGmRoutesBatch(routeDocs);
+  }
+
+  Future<void> fetchMoreGMRoutes(DateTime startDate, DateTime endDate) async {
+    if (isGmRouteLoadingMore || !hasMoreGmRoutes || _lastGmRouteDoc == null) {
+      return;
+    }
+    isGmRouteLoadingMore = true;
+    notifyListeners();
+
+    String today = DateFormat('EEEE').format(startDate);
+    DateTime startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+    DateTime endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
+    final startDateStr =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endDateStr =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
+    try {
+      FirebaseFirestore db = FirebaseFirestore.instance;
+      QuerySnapshot nextRoutesSnapshot = await db
+          .collection('ROUTES')
+          .startAfterDocument(_lastGmRouteDoc!)
+          .limit(50)
+          .get();
+
+      if (nextRoutesSnapshot.docs.length < 50) {
+        hasMoreGmRoutes = false;
+      }
+      if (nextRoutesSnapshot.docs.isNotEmpty) {
+        _lastGmRouteDoc = nextRoutesSnapshot.docs.last;
+        await _fetchAndProcessGmRoutesData(
+          nextRoutesSnapshot.docs,
+          today,
+          startOfDay,
+          endOfDay,
+          startDateStr,
+          endDateStr,
+        );
+      }
+
+      searchGmRoutes();
+    } catch (e) {
+      print('Error fetching more GM routes: $e');
+    } finally {
+      isGmRouteLoadingMore = false;
+      notifyListeners();
+    }
+  }
+
+  void _processGmRoutesBatch(List<QueryDocumentSnapshot> routeDocs) {
+    for (var routeDoc in routeDocs) {
+      Map<String, dynamic> data = routeDoc.data() as Map<String, dynamic>;
+      String routeNumber = data['ROUTE_NO']?.toString() ??
+          data['ROUTE_NUMBER']?.toString() ??
+          '';
+      String regionName = data['REGION_NAME']?.toString() ??
+          data['REGION']?.toString() ??
+          data['REGION_ID']?.toString() ??
+          '';
+      String regionId = data['REGION_ID']?.toString() ?? '';
+
+      if (routeNumber.isEmpty) continue;
+
+      int totalRouteCustomers = _gmRouteCustCountMap[routeNumber] ?? 0;
+      int deliveredCount = _gmRouteDeliveredCountMap[routeNumber] ?? 0;
+      int cancelledCount = _gmRouteCancelledCountMap[routeNumber] ?? 0;
+      int pendingCount =
+          totalRouteCustomers - (deliveredCount + cancelledCount);
+      if (pendingCount < 0) pendingCount = 0;
+
+      int totalCount = deliveredCount + cancelledCount + pendingCount;
+      int flex1 = totalCount > 0 ? (deliveredCount * 100 ~/ totalCount) : 0;
+      int flex2 = totalCount > 0 ? (cancelledCount * 100 ~/ totalCount) : 0;
+      int flex3 = totalCount > 0 ? (pendingCount * 100 ~/ totalCount) : 0;
+
+      _gmRouteProgressBarsCount.add(ProgressBarItemRoute(
+        deliveredCount: deliveredCount,
+        cancelledCount: cancelledCount,
+        pendingCount: pendingCount,
+        flex1: flex1,
+        flex2: flex2,
+        flex3: flex3,
+        routeNumber: routeNumber,
+        total: totalRouteCustomers,
+        regionName: regionName,
+        regionId: regionId,
+      ));
+    }
+  }
+
   bool isLoadingCounts = false;
   setLoadingCounts(bool value) {
     isLoadingCounts = value;
@@ -1877,10 +2242,21 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   bool isPhoneOrderDoc(Map<String, dynamic>? data) {
     if (data == null) return false;
-    final fromWhere = (data['FROM_WHERE'] ?? data['fromWhere'] ?? '').toString().toUpperCase();
-    final phoneOrderId = (data['PHONE_ORDER_ID'] ?? data['phoneOrderId'] ?? data['PHONEORDER_ID'] ?? '').toString();
-    final orderType = (data['ORDER_TYPE'] ?? data['orderType'] ?? data['TYPE'] ?? '').toString().toUpperCase();
-    final isPhoneOrder = data['IS_PHONE_ORDER'] ?? data['isPhoneOrder'] ?? data['is_phone_order'];
+    final fromWhere = (data['FROM_WHERE'] ?? data['fromWhere'] ?? '')
+        .toString()
+        .toUpperCase();
+    final phoneOrderId = (data['PHONE_ORDER_ID'] ??
+            data['phoneOrderId'] ??
+            data['PHONEORDER_ID'] ??
+            '')
+        .toString();
+    final orderType =
+        (data['ORDER_TYPE'] ?? data['orderType'] ?? data['TYPE'] ?? '')
+            .toString()
+            .toUpperCase();
+    final isPhoneOrder = data['IS_PHONE_ORDER'] ??
+        data['isPhoneOrder'] ??
+        data['is_phone_order'];
 
     return fromWhere.contains("PHONE") ||
         fromWhere.contains("CARE") ||
@@ -2056,22 +2432,28 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             if (data == null) return p;
             int val = 0;
             if (field == 'FILLED_FIVE_GALLON_BOTTLE') {
-              final mainVal = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+              final mainVal =
+                  data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
               final focVal = data['FOC_BOTTLES'] ?? 0;
               final mfocVal = data['M_FOC_BOTTLES'] ?? 0;
 
-              if (mainVal is num) val += mainVal.toInt();
+              if (mainVal is num)
+                val += mainVal.toInt();
               else if (mainVal is String) val += int.tryParse(mainVal) ?? 0;
 
-              if (focVal is num) val += focVal.toInt();
+              if (focVal is num)
+                val += focVal.toInt();
               else if (focVal is String) val += int.tryParse(focVal) ?? 0;
 
-              if (mfocVal is num) val += mfocVal.toInt();
+              if (mfocVal is num)
+                val += mfocVal.toInt();
               else if (mfocVal is String) val += int.tryParse(mfocVal) ?? 0;
             } else {
               final value = data[field];
-              if (value is int) val = value;
-              else if (value is double) val = value.toInt();
+              if (value is int)
+                val = value;
+              else if (value is double)
+                val = value.toInt();
               else if (value is String) val = int.tryParse(value) ?? 0;
             }
             return p + val;
@@ -2208,11 +2590,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         if (data == null) continue;
         final customerId = (data['CUSTOMER_ID'] ?? '').toString();
         if (customerId.isEmpty) continue;
-        final value = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+        final value =
+            data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
         double amt = 0.0;
-        if (value is num) amt = value.toDouble();
+        if (value is num)
+          amt = value.toDouble();
         else if (value is String) amt = double.tryParse(value) ?? 0.0;
-        customerDeliveredBottles[customerId] = (customerDeliveredBottles[customerId] ?? 0.0) + amt;
+        customerDeliveredBottles[customerId] =
+            (customerDeliveredBottles[customerId] ?? 0.0) + amt;
       }
 
       int pendingBottles = 0;
@@ -2222,8 +2607,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
         int dsrBottles = 0;
         final value = e['DSR_BOTTLES'];
-        if (value is int) dsrBottles = value;
-        else if (value is double) dsrBottles = value.toInt();
+        if (value is int)
+          dsrBottles = value;
+        else if (value is double)
+          dsrBottles = value.toInt();
         else if (value is String) dsrBottles = int.tryParse(value) ?? 0;
 
         if (completedCustIds.contains(custId)) {
@@ -2503,22 +2890,28 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           if (data == null) return p;
           int val = 0;
           if (field == 'FILLED_FIVE_GALLON_BOTTLE') {
-            final mainVal = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+            final mainVal =
+                data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
             final focVal = data['FOC_BOTTLES'] ?? 0;
             final mfocVal = data['M_FOC_BOTTLES'] ?? 0;
 
-            if (mainVal is num) val += mainVal.toInt();
+            if (mainVal is num)
+              val += mainVal.toInt();
             else if (mainVal is String) val += int.tryParse(mainVal) ?? 0;
 
-            if (focVal is num) val += focVal.toInt();
+            if (focVal is num)
+              val += focVal.toInt();
             else if (focVal is String) val += int.tryParse(focVal) ?? 0;
 
-            if (mfocVal is num) val += mfocVal.toInt();
+            if (mfocVal is num)
+              val += mfocVal.toInt();
             else if (mfocVal is String) val += int.tryParse(mfocVal) ?? 0;
           } else {
             final value = data[field];
-            if (value is int) val = value;
-            else if (value is double) val = value.toInt();
+            if (value is int)
+              val = value;
+            else if (value is double)
+              val = value.toInt();
             else if (value is String) val = int.tryParse(value) ?? 0;
           }
           return p + val;
@@ -2551,7 +2944,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }).toList();
 
     final completedCustIds = completedBills
-        .map((b) => ((b.data() as Map<String, dynamic>?)?['CUSTOMER_ID'] as String?) ?? '')
+        .map((b) =>
+            ((b.data() as Map<String, dynamic>?)?['CUSTOMER_ID'] as String?) ??
+            '')
         .where((id) => id.isNotEmpty)
         .toSet();
 
@@ -2564,7 +2959,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }).toList();
 
     final cancelledCustIds = cancelledBills
-        .map((b) => ((b.data() as Map<String, dynamic>?)?['CUSTOMER_ID'] as String?) ?? '')
+        .map((b) =>
+            ((b.data() as Map<String, dynamic>?)?['CUSTOMER_ID'] as String?) ??
+            '')
         .where((id) => id.isNotEmpty)
         .toSet();
 
@@ -2575,7 +2972,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     completedCustomersCount =
         custById.keys.where(completedCustIds.contains).length;
-    totalCompletedBottlesCount = sum(allCompletedBills, 'FILLED_FIVE_GALLON_BOTTLE').toDouble();
+    totalCompletedBottlesCount =
+        sum(allCompletedBills, 'FILLED_FIVE_GALLON_BOTTLE').toDouble();
 
     cancelledCustomersCount =
         custById.keys.where(cancelledCustIds.contains).length;
@@ -2807,7 +3205,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       for (var billData in allCompletedBillsGM) {
         try {
-          final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"] ?? billData["DSR_BOTTLES"];
+          final bottleData =
+              billData["FILLED_FIVE_GALLON_BOTTLE"] ?? billData["DSR_BOTTLES"];
           int bottleCount = 0;
           if (bottleData is int)
             bottleCount = bottleData;
@@ -2834,7 +3233,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           else if (mfocBottleData is String)
             mfocBottleCount = int.tryParse(mfocBottleData) ?? 0;
 
-          totalCompletedBottlesCount += (bottleCount + focBottleCount + mfocBottleCount);
+          totalCompletedBottlesCount +=
+              (bottleCount + focBottleCount + mfocBottleCount);
         } catch (e) {
           print("Error calculating completed bottles: $e");
         }
@@ -2845,7 +3245,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       totalCancelledBottlesCount = 0;
       for (var billData in cancelledBillsData) {
         try {
-          final bottleData = billData["DSR_BOTTLES"] ?? billData["FILLED_FIVE_GALLON_BOTTLE"];
+          final bottleData =
+              billData["DSR_BOTTLES"] ?? billData["FILLED_FIVE_GALLON_BOTTLE"];
           int bottleCount = 0;
           if (bottleData is int)
             bottleCount = bottleData;
@@ -3000,15 +3401,19 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     for (final doc in allCompletedMap.values) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
-      final mainVal = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+      final mainVal =
+          data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
       final focVal = data['FOC_BOTTLES'] ?? 0;
       final mfocVal = data['M_FOC_BOTTLES'] ?? 0;
       double amt = 0.0;
-      if (mainVal is num) amt += mainVal.toDouble();
+      if (mainVal is num)
+        amt += mainVal.toDouble();
       else if (mainVal is String) amt += double.tryParse(mainVal) ?? 0.0;
-      if (focVal is num) amt += focVal.toDouble();
+      if (focVal is num)
+        amt += focVal.toDouble();
       else if (focVal is String) amt += double.tryParse(focVal) ?? 0.0;
-      if (mfocVal is num) amt += mfocVal.toDouble();
+      if (mfocVal is num)
+        amt += mfocVal.toDouble();
       else if (mfocVal is String) amt += double.tryParse(mfocVal) ?? 0.0;
       totalCompletedBottles += amt;
     }
@@ -3174,18 +3579,22 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       completedPhoneOrders,
       0
     ];
-    final pendingCustomersVal = totalCustomersCount - (completedCustomersCount + cancelledCustomersCount);
+    final pendingCustomersVal = totalCustomersCount -
+        (completedCustomersCount + cancelledCustomersCount);
     final Map<String, double> customerDeliveredBottles = {};
     for (final doc in completedDocs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
       final customerId = (data['CUSTOMER_ID'] ?? '').toString();
       if (customerId.isEmpty) continue;
-      final value = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+      final value =
+          data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
       double amt = 0.0;
-      if (value is num) amt = value.toDouble();
+      if (value is num)
+        amt = value.toDouble();
       else if (value is String) amt = double.tryParse(value) ?? 0.0;
-      customerDeliveredBottles[customerId] = (customerDeliveredBottles[customerId] ?? 0.0) + amt;
+      customerDeliveredBottles[customerId] =
+          (customerDeliveredBottles[customerId] ?? 0.0) + amt;
     }
 
     int pendingBottlesVal = 0;
@@ -3195,8 +3604,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       int dsrBottles = 0;
       final value = e['DSR_BOTTLES'];
-      if (value is int) dsrBottles = value;
-      else if (value is double) dsrBottles = value.toInt();
+      if (value is int)
+        dsrBottles = value;
+      else if (value is double)
+        dsrBottles = value.toInt();
       else if (value is String) dsrBottles = int.tryParse(value) ?? 0;
 
       if (completedCustomerIds.contains(custId)) {
@@ -3209,9 +3620,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
     }
     totalPendingBottlesCount = pendingBottlesVal.toDouble();
-    totalBottlesCount = totalCompletedBottlesCount + totalPendingBottlesCount + totalCancelledBottlesCount;
+    totalBottlesCount = totalCompletedBottlesCount +
+        totalPendingBottlesCount +
+        totalCancelledBottlesCount;
     totalProgressItems[1] = totalBottlesCount.toInt();
-    final pendingPhoneOrdersVal = totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders);
+    final pendingPhoneOrdersVal =
+        totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders);
 
     pendingProgressItems = [
       pendingCustomersVal < 0 ? 0 : pendingCustomersVal,
@@ -3328,16 +3742,19 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       0
     ];
 
-    final pendingCustomersVal = totalCustomersCount - (completedCustomersCount + cancelledCustomersCount);
+    final pendingCustomersVal = totalCustomersCount -
+        (completedCustomersCount + cancelledCustomersCount);
     final Map<String, double> customerDeliveredBottles = {};
     for (final doc in completedDocs) {
       final customerId = (doc['CUSTOMER_ID'] ?? '').toString();
       if (customerId.isEmpty) continue;
       final value = doc['FILLED_FIVE_GALLON_BOTTLE'] ?? doc['DSR_BOTTLES'] ?? 0;
       double amt = 0.0;
-      if (value is num) amt = value.toDouble();
+      if (value is num)
+        amt = value.toDouble();
       else if (value is String) amt = double.tryParse(value) ?? 0.0;
-      customerDeliveredBottles[customerId] = (customerDeliveredBottles[customerId] ?? 0.0) + amt;
+      customerDeliveredBottles[customerId] =
+          (customerDeliveredBottles[customerId] ?? 0.0) + amt;
     }
 
     int pendingBottlesVal = 0;
@@ -3351,8 +3768,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       int dsrBottles = 0;
       final value = data['DSR_BOTTLES'];
-      if (value is int) dsrBottles = value;
-      else if (value is double) dsrBottles = value.toInt();
+      if (value is int)
+        dsrBottles = value;
+      else if (value is double)
+        dsrBottles = value.toInt();
       else if (value is String) dsrBottles = int.tryParse(value) ?? 0;
 
       if (completedCustomerIds.contains(custId)) {
@@ -3361,13 +3780,16 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           pendingBottlesVal += (dsrBottles - delivered);
         }
       } else if (!cancelledCustomerIds.contains(custId)) {
-          pendingBottlesVal += dsrBottles;
+        pendingBottlesVal += dsrBottles;
       }
     }
     totalPendingBottlesCount = pendingBottlesVal.toDouble();
-    totalBottlesCount = totalCompletedBottlesCount + totalPendingBottlesCount + totalCancelledBottlesCount;
+    totalBottlesCount = totalCompletedBottlesCount +
+        totalPendingBottlesCount +
+        totalCancelledBottlesCount;
     totalProgressItems[1] = totalBottlesCount.toInt();
-    final pendingPhoneOrdersVal = totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders);
+    final pendingPhoneOrdersVal =
+        totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders);
 
     pendingProgressItems = [
       pendingCustomersVal < 0 ? 0 : pendingCustomersVal,
@@ -4029,13 +4451,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         }
 
         if (resolvedDate != null) {
-          if (resolvedDate.isBefore(firstDate) || resolvedDate.isAfter(endDate)) {
+          if (resolvedDate.isBefore(firstDate) ||
+              resolvedDate.isAfter(endDate)) {
             shouldAdd = false;
           }
         } else {
           shouldAdd = false;
         }
-
 
         if (shouldAdd) {
           final callType = data["CALL_TYPE"] as String?;
@@ -4960,22 +5382,28 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           if (data == null) return p;
           int val = 0;
           if (field == 'FILLED_FIVE_GALLON_BOTTLE') {
-            final mainVal = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+            final mainVal =
+                data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
             final focVal = data['FOC_BOTTLES'] ?? 0;
             final mfocVal = data['M_FOC_BOTTLES'] ?? 0;
 
-            if (mainVal is num) val += mainVal.toInt();
+            if (mainVal is num)
+              val += mainVal.toInt();
             else if (mainVal is String) val += int.tryParse(mainVal) ?? 0;
 
-            if (focVal is num) val += focVal.toInt();
+            if (focVal is num)
+              val += focVal.toInt();
             else if (focVal is String) val += int.tryParse(focVal) ?? 0;
 
-            if (mfocVal is num) val += mfocVal.toInt();
+            if (mfocVal is num)
+              val += mfocVal.toInt();
             else if (mfocVal is String) val += int.tryParse(mfocVal) ?? 0;
           } else {
             final value = data[field];
-            if (value is int) val = value;
-            else if (value is double) val = value.toInt();
+            if (value is int)
+              val = value;
+            else if (value is double)
+              val = value.toInt();
             else if (value is String) val = int.tryParse(value) ?? 0;
           }
           return p + val;
@@ -5022,7 +5450,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     completedCustomersCount =
         custById.keys.where(completedCustIds.contains).length;
-    totalCompletedBottlesCount = sum(completedBills, 'FILLED_FIVE_GALLON_BOTTLE').toDouble();
+    totalCompletedBottlesCount =
+        sum(completedBills, 'FILLED_FIVE_GALLON_BOTTLE').toDouble();
 
     cancelledCustomersCount =
         custById.keys.where(cancelledCustIds.contains).length;
@@ -5275,18 +5704,22 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       completedPhoneOrders,
       0
     ];
-    final pendingCustomersVal = totalCustomersCount - (completedCustomersCount + cancelledCustomersCount);
+    final pendingCustomersVal = totalCustomersCount -
+        (completedCustomersCount + cancelledCustomersCount);
     final Map<String, double> customerDeliveredBottles = {};
     for (final doc in completedDocs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
       final customerId = (data['CUSTOMER_ID'] ?? '').toString();
       if (customerId.isEmpty) continue;
-      final value = data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
+      final value =
+          data['FILLED_FIVE_GALLON_BOTTLE'] ?? data['DSR_BOTTLES'] ?? 0;
       double amt = 0.0;
-      if (value is num) amt = value.toDouble();
+      if (value is num)
+        amt = value.toDouble();
       else if (value is String) amt = double.tryParse(value) ?? 0.0;
-      customerDeliveredBottles[customerId] = (customerDeliveredBottles[customerId] ?? 0.0) + amt;
+      customerDeliveredBottles[customerId] =
+          (customerDeliveredBottles[customerId] ?? 0.0) + amt;
     }
 
     int pendingBottlesVal = 0;
@@ -5296,8 +5729,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       int dsrBottles = 0;
       final value = e['DSR_BOTTLES'];
-      if (value is int) dsrBottles = value;
-      else if (value is double) dsrBottles = value.toInt();
+      if (value is int)
+        dsrBottles = value;
+      else if (value is double)
+        dsrBottles = value.toInt();
       else if (value is String) dsrBottles = int.tryParse(value) ?? 0;
 
       if (completedCustomerIds.contains(custId)) {
@@ -5310,9 +5745,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
     }
     totalPendingBottlesCount = pendingBottlesVal.toDouble();
-    totalBottlesCount = totalCompletedBottlesCount + totalPendingBottlesCount + totalCancelledBottlesCount;
+    totalBottlesCount = totalCompletedBottlesCount +
+        totalPendingBottlesCount +
+        totalCancelledBottlesCount;
     totalProgressItems[1] = totalBottlesCount.toInt();
-    final pendingPhoneOrdersVal = totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders);
+    final pendingPhoneOrdersVal =
+        totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders);
 
     pendingProgressItems = [
       pendingCustomersVal < 0 ? 0 : pendingCustomersVal,

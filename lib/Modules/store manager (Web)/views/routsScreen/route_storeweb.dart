@@ -1962,8 +1962,8 @@ class ExecutiveListManager extends StatelessWidget {
                                                       "Selected Executive Name: $executiveName");
                                                   print(
                                                       "Selected Executive Id: $executiveId");
-                                                  if (item.dailyClosingStatus ==
-                                                      "YES") {
+                                                  if (displayStatus ==
+                                                      "Closed") {
                                                     provider
                                                         .fetchDailyFinalClosingCountsExecutive(
                                                       executive:

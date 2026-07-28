@@ -211,16 +211,7 @@ class SalesOverviewBM extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               // Header
-                            InkWell(
-                              // onTap: () {
-                              //   DateTime? day =mainPro.selectedDateForHome;
-                              //   DateTime firstDate = DateTime(day!.year, day.month, day.day);
-                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                              //   // mainPro.fetchTodayDeliveriesCount(regionId,firstDate,endDate);
-                              //   mainPro.fetchTodayDeliveriesCountProgress(addedRegion,firstDate,endDate);
-                              //   callNext( SalesManagerRouteScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion: addedRegion, addedRegionId: addedRegion,), context);
-                              // },
-                              child: SizedBox(
+                              SizedBox(
                                 // height: height / 8,
                                 child: Row(
                                   mainAxisAlignment:
@@ -284,7 +275,7 @@ class SalesOverviewBM extends StatelessWidget {
                                             text: TextSpan(children: [
                                           TextSpan(
                                               text:
-                                                  "${outputDateFormat1.format(smMainPro.selectedDateForHome!)}\n",
+                                                  "${outputDateFormat1.format(smMainPro.selectedDateForHome ?? DateTime.now())}\n",
                                               style: GoogleFonts.inter(
                                                 color: whiteFFFF,
                                                 fontWeight: FontWeight.w400,
@@ -302,7 +293,6 @@ class SalesOverviewBM extends StatelessWidget {
                                       );
                                     }),
                                   ],
-                                ),
                                 ),
                               ), // Gauge
                               const SizedBox(height: 5),
@@ -1367,7 +1357,31 @@ class SalesOverviewGM extends StatelessWidget {
                       sizedBoxHT50,
                       Consumer<SalesManagerHomeScreenProvider>(
                           builder: (context58, mainPro, _) {
-                        return Container(
+                        return InkWell(
+                          onTap: () {
+                            DateTime day = mainPro.selectedDateForHome ?? DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = firstDate.add(const Duration(
+                                hours: 23, seconds: 59, minutes: 59, milliseconds: 999));
+                            mainPro.fetchTodayDeliveriesCountProgress(
+                                mainPro.selectedRegionNameForSalesOverview, firstDate, endDate);
+                            final authPro =
+                                Provider.of<AuthProviderForBM>(context, listen: false);
+                            final addedById = authPro.bmDetails?.id ?? "";
+                            final addedByName = authPro.bmDetails?.name ?? "";
+                            final addedByPhone = authPro.bmDetails?.phoneNumber ?? "";
+                            callNext(
+                                SalesManagerRouteScreen(
+                                  addedById: addedById,
+                                  addedByName: addedByName,
+                                  addedByPhone: addedByPhone,
+                                  addedRegion: mainPro.selectedRegionNameForSalesOverview,
+                                  addedRegionId: mainPro.selectedRegionIdForSalesOverview,
+                                ),
+                                context);
+                          },
+                          borderRadius: BorderRadius.circular(16),
+                          child: Container(
                           width: width,
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
@@ -1382,18 +1396,9 @@ class SalesOverviewGM extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               // Header
-                              InkWell(
-                                // onTap: () {
-                                //   DateTime? day =mainPro.selectedDateForHome;
-                                //   DateTime firstDate = DateTime(day!.year, day.month, day.day);
-                                //   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                //   // mainPro.fetchTodayDeliveriesCount(regionId,firstDate,endDate);
-                                //   mainPro.fetchTodayDeliveriesCountProgress(addedRegion,firstDate,endDate);
-                                //   callNext( SalesManagerRouteScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion: addedRegion, addedRegionId: addedRegion,), context);
-                                // },
-                                child: SizedBox(
-                                  // height: height / 8,
-                                  child: Row(
+                              SizedBox(
+                                // height: height / 8,
+                                child: Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     crossAxisAlignment:
@@ -1482,8 +1487,7 @@ class SalesOverviewGM extends StatelessWidget {
                                       }),
                                     ],
                                   ),
-                                ),
-                              ), // Gauge
+                                ), // Gauge
                               const SizedBox(height: 5),
                               SizedBox(
                                 width: width / 2.1,
@@ -1563,8 +1567,9 @@ class SalesOverviewGM extends StatelessWidget {
                               ),
                             ],
                           ),
-                        );
-                      }),
+                        ),
+                      );
+                    }),
 
                       const SizedBox(height: 16),
                       Align(

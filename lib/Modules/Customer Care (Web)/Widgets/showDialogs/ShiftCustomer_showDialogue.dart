@@ -920,8 +920,13 @@ class _ShiftCustomer_showDialogueState extends State<ShiftCustomer_showDialogue>
                                               BorderRadius.circular(12),
                                         ),
                                         child: Autocomplete<BuildingNewModel>(
-                                          focusNode: buildingNameFocusNode,
-                                          textEditingController: provider.buildingNameShiftCustomerController,
+                                          // focusNode: buildingNameFocusNode,
+                                          // textEditingController: provider.buildingNameShiftCustomerController,
+                                          initialValue: TextEditingValue(
+                                            text: provider
+                                                .buildingNameShiftCustomerController
+                                                .text,
+                                          ),
                                           displayStringForOption: (option) =>
                                               option.buildingName,
                                           optionsBuilder:
@@ -1105,8 +1110,13 @@ class _ShiftCustomer_showDialogueState extends State<ShiftCustomer_showDialogue>
                                                     BorderRadius.circular(12),
                                               ),
                                               child: Autocomplete<BuildingNewModel>(
-                                                focusNode: buildingNumberFocusNode,
-                                                textEditingController: provider.buildingNumberShiftCustomerController,
+                                                // focusNode: buildingNumberFocusNode,
+                                                // textEditingController: provider.buildingNumberShiftCustomerController,
+                                                initialValue: TextEditingValue(
+                                                  text: provider
+                                                      .buildingNameShiftCustomerController
+                                                      .text,
+                                                ),
                                                 displayStringForOption:
                                                     (option) =>
                                                         option.buildingNumber,

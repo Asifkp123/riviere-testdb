@@ -1657,7 +1657,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
                       // syncCouponsToRegions("1764238712236000");
 
-                      // clearStockById("Route1771395583386");
+                      clearStockById("1756893124480");
                       // syncCouponsToProducts("1757318619480000");
                       // syncCouponsToStaffProducts("1739871714485000","1775884288277");
                       // syncCouponsToAllStaffInRegion("1739871723728000",);
@@ -1679,7 +1679,9 @@ class _LoopScreenState extends State<LoopScreen> {
                       // copyFiveGallonToStocks();
                       // copyFiveGallonToStocks();
 
-                       deleteCustomersWhereKottappadi();
+                       // deleteCustomersWhereKottappadi();
+                      // cleanupTestRegionCouponTransfers();
+                      // storeClearance();
                        // deleteCustomersWhereKottappadiService();
                        //
                        //
@@ -4546,4 +4548,133 @@ Future<void> syncCouponsToStaffProducts(String regionId, String staffId) async {
     print("Error during staff coupon sync: $e");
     print("Stack trace: $stackTrace");
   }
+}
+
+
+
+Future<void> cleanupTestRegionCouponTransfers() async {
+  final firestore = FirebaseFirestore.instance;
+  final staffTypes = ['Salesman', 'Driver', 'Cashier', 'Sales Executive'];
+
+  // ====================== 1. MAIN COLLECTION - STOCK_TRANFER ======================
+  print('🧹 Deleting from STOCK_TRANFER (Test Region + COUPON_TRANSFER)...');
+
+  final mainSnap = await firestore
+      .collection('STOCK_TRANFER')
+      .where('REGION_NAME', isEqualTo: 'Test Region')
+      .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+      .get();
+
+  for (final doc in mainSnap.docs) {
+    await doc.reference.delete();
+  }
+  print('✅ STOCK_TRANFER-ൽ നിന്ന് ${mainSnap.docs.length} documents delete ചെയ്തു.');
+
+  // ====================== 2. STOCKS COLLECTION ======================
+  print('🧹 Processing STOCKS collection...');
+
+  final stocksSnap = await firestore
+      .collection('STOCKS')
+      .where('TYPE', whereIn: staffTypes)
+      .where('REGION_NAME', isEqualTo: 'Test Region')
+      .get();
+
+  int totalTransfersDeleted = 0;
+  int totalStocksReset = 0;
+
+  for (final staffDoc in stocksSnap.docs) {
+    final staffId = staffDoc.id;
+    final staffType = staffDoc.data()['TYPE'] ?? 'Unknown';
+
+    // 2a. STOCK_TRANSFER sub-collection → delete COUPON_TRANSFER
+    final subTransferSnap = await staffDoc.reference
+        .collection('STOCK_TRANSFER')
+        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+        .get();
+
+    for (final t in subTransferSnap.docs) {
+      await t.reference.delete();
+      totalTransfersDeleted++;
+    }
+
+
+    final productsSnap = await staffDoc.reference
+        .collection('PRODUCTS')
+        .get();
+
+    for (final p in productsSnap.docs) {
+      final data = p.data();
+
+
+      if (data.containsKey('COUPON_ID') && data['COUPON_ID'] != null) {
+        await p.reference.update({'STOCK': 0});
+        totalStocksReset++;
+      }
+    }
+
+    print('   → $staffId ($staffType) : ${subTransferSnap.docs.length} transfers deleted, $totalStocksReset coupons reset');
+  }
+
+  print('\n🎉 Cleanup Completed!');
+  print('   Total Transfers Deleted : $totalTransfersDeleted');
+  print('   Total Coupon Stocks Reset to 0 : $totalStocksReset');
+}
+
+
+
+/// Store Clearance - INVENTORY + WAREHOUSE Cleanup
+Future<void> storeClearance() async {
+  final firestore = FirebaseFirestore.instance;
+
+  print('🚀 Starting Store Clearance for Test Region...');
+
+  // ====================== 1. INVENTORY CLEARANCE ======================
+  final inventorySnap = await firestore
+      .collection('STOCK_TRANSFER')
+      .where('REGION_NAME', isEqualTo: 'Test Region')
+      .where('INVENTORY_STATUS', isEqualTo: 'Inventory In')
+      .get();
+
+  int inventoryDeleted = 0;
+
+  for (final invDoc in inventorySnap.docs) {
+    final data = invDoc.data();
+    final coupons = data['COUPONS'] as List<dynamic>?;
+
+
+    if (coupons != null && coupons.isNotEmpty) {
+      await invDoc.reference.delete();
+      inventoryDeleted++;
+    }
+  }
+  print('✅ INVENTORY (Inventory In + has COUPONS) deleted: $inventoryDeleted');
+
+  // ====================== 2. WAREHOUSE STOCK RESET ======================
+  final warehouseSnap = await firestore
+      .collection('STOCKS')
+      .where('TYPE', isEqualTo: 'WAREHOUSE')
+      .where('REGION_NAME', isEqualTo: 'Test Region')
+      .get();
+
+  int warehouseStocksReset = 0;
+
+  for (final whDoc in warehouseSnap.docs) {
+    final productsSnap = await whDoc.reference.collection('PRODUCTS').get();
+
+    for (final p in productsSnap.docs) {
+      final data = p.data();
+
+      // COUPON_ID ഉള്ള documents മാത്രം
+      if (data.containsKey('COUPON_ID') && data['COUPON_ID'] != null) {
+        await p.reference.update({'STOCK': 0});
+        warehouseStocksReset++;
+      }
+    }
+  }
+  print('✅ WAREHOUSE STOCKS reset to 0: $warehouseStocksReset');
+
+  // ====================== SUMMARY ======================
+  print('\n🎉 Store Clearance Finished Successfully!');
+  print('   Inventory Documents Deleted : $inventoryDeleted');
+  print('   Warehouse Stocks Reset      : $warehouseStocksReset');
 }

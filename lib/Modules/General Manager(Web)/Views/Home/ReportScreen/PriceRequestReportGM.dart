@@ -655,6 +655,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontroller.dart';
 import 'package:riviere/Widgets/calendarWidgets/app_date_button.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 
 class PriceRequestReportGM extends StatefulWidget {
   const PriceRequestReportGM({super.key});
@@ -863,6 +864,7 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
 
           // Region
           Expanded(
+            flex: 1,
             child: _buildSimpleDropdown(
               value: provider.gmPriceReqRegion,
               options: ['Region', ...provider.gmRegionList],
@@ -876,6 +878,7 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
 
           // Date Range
           Expanded(
+            flex: 1,
             child: AppDateButton(
               fromDate: provider.gmPriceReqFromDate,
               toDate: provider.gmPriceReqToDate,
@@ -899,10 +902,49 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
 
           // Route
           Expanded(
-            child: _buildSimpleDropdown(
-              value: provider.gmPriceReqRoute,
-              options: ['Route', ...provider.gmPriceReqRouteList],
-              onChanged: provider.setGMPriceReqRoute,
+            flex: 1,
+            child: Consumer<GeneralProvider>(
+              builder: (context, p, _) => Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(30),
+                  boxShadow: [
+                    BoxShadow(
+                        color: Colors.grey.withOpacity(0.4),
+                        spreadRadius: 1,
+                        blurRadius: 2,
+                        offset: const Offset(0, 1)),
+                  ],
+                ),
+                child: CustomAutocomplete(
+                  key: ValueKey(p.gmPriceReqRegion),
+                  showTitle: false,
+                  onChanged: (v) {
+                    if (v.isNotEmpty) {
+                      p.setGMPriceReqRoute(v);
+                    } else {
+                      p.setGMPriceReqRoute('Route');
+                    }
+                  },
+                  title: "",
+                  hintText: "Routes",
+                  hintTextSize: 14,
+                  hintTextColor: black1111,
+                  options: ['Route', ...p.gmPriceReqRouteList],
+                  onSelected: (String? selection) {
+                    if (selection != null) {
+                      p.setGMPriceReqRoute(selection);
+                    }
+                  },
+                  borderRadius: 30,
+                  borderColor: grey9B9B,
+                  showShadow: false,
+                  titleStyle: const TextStyle(
+                    color: black1111,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 12),

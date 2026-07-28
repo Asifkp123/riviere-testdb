@@ -2490,6 +2490,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     selectedProductsForCC.clear();
     couponSelections.clear();
     _isDoNotDisturb = 'no';
+    _selectedDeliveryDate = DateTime.now();
     notifyListeners(); // Notify widgets of the state change
   }
 
@@ -4422,7 +4423,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["TIME"] = formattedTime;
       map["SECTION"] = sectionNo ?? "";
       map["CREATED_AT"] = getUAETimestamp();
-      map["EFFECTIVE_DATE"] = getUAETimestamp();
+      map["EFFECTIVE_DATE"] = selectedDeliveryDate ;
       map["DATE"] = getUAETimestamp();
       map["ADDED_BY_DATE"] = now;
       map["ADDED_DATE"] = now;
@@ -20804,6 +20805,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         updatedData['SHIFTING_LOCATION'] =
             '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
       }
+
+      final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+      updatedData['SHIFTED_LOCATION'] = salesExPro.enquiryCustomerLocationCt.text.trim();
 
       // Always save all shift details, even if empty (set to "" or 0)
       updatedData['SHIFTED_STREET_NAME'] =
