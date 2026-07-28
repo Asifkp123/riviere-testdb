@@ -111,6 +111,7 @@ class RouteSelector extends StatelessWidget {
               onOptionSelected: (String selection) async {
                 routeValue.setRoute(selection, routeValue.routeID);
                 routeValue.setRouteSelection(selection);
+                routeValue.changeRoutId(selection);
 
                 print("Selected route: $selection");
                 List<String> routesLocation =
