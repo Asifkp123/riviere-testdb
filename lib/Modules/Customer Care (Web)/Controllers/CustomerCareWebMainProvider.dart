@@ -11973,19 +11973,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
         String shiftedDate = "-";
-        if (map["SHIFTING_DATE"] != null) {
-          if (map["SHIFTING_DATE"] is Timestamp) {
+        dynamic shiftDateVal = map["EFFECTIVE_DATE"] ?? map["SHIFTING_DATE"];
+        if (shiftDateVal != null) {
+          if (shiftDateVal is Timestamp) {
             shiftedDate = DateFormat('dd-MM-yyyy')
-                .format((map["SHIFTING_DATE"] as Timestamp).toDate());
-          } else if (map["SHIFTING_DATE"] is String) {
+                .format((shiftDateVal as Timestamp).toDate());
+          } else if (shiftDateVal is DateTime) {
+            shiftedDate = DateFormat('dd-MM-yyyy').format(shiftDateVal);
+          } else if (shiftDateVal is String) {
             try {
-              DateTime parsedDate = DateTime.parse(map["SHIFTING_DATE"]);
+              DateTime parsedDate = DateTime.parse(shiftDateVal);
               shiftedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
             } catch (e) {
-              shiftedDate = map["SHIFTING_DATE"]; // Fallback if parsing fails
+              shiftedDate = shiftDateVal; // Fallback if parsing fails
             }
           }
         }
+
 
         String deliveryDate = "-";
         if (map["DELIVARY_DATE"] != null) {

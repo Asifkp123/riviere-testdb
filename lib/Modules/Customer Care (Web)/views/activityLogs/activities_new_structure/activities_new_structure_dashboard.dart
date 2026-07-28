@@ -4504,6 +4504,25 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
   }
 
   Widget _buildLocationShiftedDetailsCard(ActivityModel activity) {
+    String deliveryDayText = "-";
+    if (activity.shiftingDelivery != null && activity.shiftingDelivery!.isNotEmpty) {
+      deliveryDayText = activity.shiftingDelivery!.join(', ');
+    } else if (activity.deliveryDays != null && activity.deliveryDays.isNotEmpty) {
+      deliveryDayText = activity.deliveryDays.join(', ');
+    } else if (activity.deliveryDay != null) {
+      if (activity.deliveryDay is List && (activity.deliveryDay as List).isNotEmpty) {
+        deliveryDayText = (activity.deliveryDay as List).join(', ');
+      } else if (activity.deliveryDay is String && (activity.deliveryDay as String).isNotEmpty && activity.deliveryDay != "-") {
+        deliveryDayText = activity.deliveryDay as String;
+      }
+    }
+
+    String shiftDateText = activity.shiftedDate.isNotEmpty && activity.shiftedDate != "-"
+        ? activity.shiftedDate
+        : (activity.effectiveDate.year != 1970
+            ? DateFormat('dd-MM-yyyy').format(activity.effectiveDate)
+            : "-");
+
     return Container(
       padding: const EdgeInsets.only(bottom: 16),
       decoration: const BoxDecoration(
@@ -4524,7 +4543,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // First Row: Region, Route, Building Location, Building Name, Floor Number
+          // First Row: Region, Route, Building Location, Building Name, Building Number
           Row(
             children: [
               Expanded(
@@ -4538,35 +4557,67 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                   child: _buildDetailItem(
                       'Building Name', activity.shiftedBuildingName)),
               Expanded(
-                  child:
-                      _buildDetailItem('Floor Number', activity.shiftedFloor)),
+                  child: _buildDetailItem(
+                      'Building Number',
+                      activity.shiftedBuildingNumber.isNotEmpty
+                          ? activity.shiftedBuildingNumber
+                          : '-')),
             ],
           ),
           const SizedBox(height: 16),
 
-          // Second Row: Room Number, Bottles Carried During Shift, Landmark, Shifting Date, Bottle needed in new location
+          // Second Row: Floor Number, Room Number, Street Name, Landmark, Delivery Day
           Row(
             children: [
+              Expanded(
+                  child:
+                      _buildDetailItem('Floor Number', activity.shiftedFloor)),
               Expanded(
                   child:
                       _buildDetailItem('Room Number', activity.shiftedRoomNo)),
               Expanded(
                   child: _buildDetailItem(
-                      'Bottles Carried During Shift', activity.dsrShift)),
+                      'Street Name',
+                      activity.shiftedStreet.isNotEmpty
+                          ? activity.shiftedStreet
+                          : '-')),
               Expanded(
                   child:
                       _buildDetailItem('Landmark', activity.shiftedLandmark)),
               Expanded(
-                  child:
-                      _buildDetailItem('Shifting Date', activity.shiftedDate)),
-              Expanded(
-                  child: _buildDetailItem('Bottle needed in new location',
-                      activity.requiredBottles.toString())),
+                  child: _buildDetailItem('Delivery Day', deliveryDayText)),
             ],
           ),
           const SizedBox(height: 16),
 
-          // Third Row: Added Agent, Assigned to, Sales Manager (from assignedTo if it contains names)
+          // Third Row: Shifting Date, Bottles Carried During Shift, Bottle needed in new location, Customer, Customer Phone
+          Row(
+            children: [
+              Expanded(
+                  child: _buildDetailItem('Shifting Date', shiftDateText)),
+              Expanded(
+                  child: _buildDetailItem(
+                      'Bottles Carried During Shift', activity.dsrShift)),
+              Expanded(
+                  child: _buildDetailItem('Bottle needed in new location',
+                      activity.requiredBottles.toString())),
+              Expanded(
+                  child: _buildDetailItem(
+                      'Customer',
+                      activity.customerName.isNotEmpty
+                          ? activity.customerName
+                          : '-')),
+              Expanded(
+                  child: _buildDetailItem(
+                      'Customer Phone',
+                      activity.customerMainPhoneNumber.isNotEmpty
+                          ? activity.customerMainPhoneNumber
+                          : '-')),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // Fourth Row: Booking Agent, Booking Date, Assigned To, Sales Manager, Rescheduled Date
           Row(
             children: [
               Expanded(
