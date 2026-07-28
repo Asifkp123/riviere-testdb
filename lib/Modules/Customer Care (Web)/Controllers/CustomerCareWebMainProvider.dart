@@ -20805,6 +20805,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
       }
 
+      final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+      updatedData['SHIFTED_LOCATION'] = salesExPro.enquiryCustomerLocationCt.text.trim();
+
       // Always save all shift details, even if empty (set to "" or 0)
       updatedData['SHIFTED_STREET_NAME'] =
           streetNameForShiftCustomerController.text.trim();
