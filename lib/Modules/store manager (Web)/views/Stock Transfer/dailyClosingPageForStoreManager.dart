@@ -2101,6 +2101,17 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
                               ? 'Loading...'
                               : dbprovider.returnAgreementCount.toString()),
                       _buildDataRow(
+                          'Cancel Agreement',
+                          dbprovider.isLoadingDailyClosingRoute
+                              ? 'Loading...'
+                              : dbprovider.cancelAgreementCount.toString()),
+
+                      _buildDataRow(
+                          'Loss Agreement',
+                          dbprovider.isLoadingDailyClosingRoute
+                              ? 'Loading...'
+                              : dbprovider.lostAgreementCount.toString()),
+                      _buildDataRow(
                           'Deposit Bottles',
                           dbprovider.isLoadingDailyClosingRoute
                               ? 'Loading...'
