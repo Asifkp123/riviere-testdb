@@ -102,7 +102,8 @@ class RegionSalesReportCashSheetExcelService {
       'Card Sale Qty from Salesman',
       'Total Cash Collection',
       'Liquid Cash from Salesman',
-      'Excess and Short',
+      'Excess',
+      'Shortage',
     ];
 
     List<String> subHeaders = [
@@ -119,7 +120,7 @@ class RegionSalesReportCashSheetExcelService {
     ];
 
     // Padding empty strings for remaining columns
-    subHeaders.addAll(List.generate(15, (index) => ''));
+    subHeaders.addAll(List.generate(16, (index) => ''));
 
     sheetObject.appendRow(topHeaders);
     var topHeaderRowIdx = sheetObject.maxRows - 1;
@@ -199,7 +200,8 @@ class RegionSalesReportCashSheetExcelService {
         _format(row['CARD_SALES']),
         _format(row['TOTAL_CASH']),
         _format(row['LIQUID_CASH']),
-        _format(row['EXCESS_SHORT']),
+        _format(row['EXCESS']),
+        _format(row['SHORTAGE']),
       ];
       sheetObject.appendRow(rowData);
       var currentRowIdx = sheetObject.maxRows - 1;
@@ -251,7 +253,8 @@ class RegionSalesReportCashSheetExcelService {
           'CARD_SALES': 0.0,
           'TOTAL_CASH': 0.0,
           'LIQUID_CASH': 0.0,
-          'EXCESS_SHORT': 0.0,
+          'EXCESS': 0.0,
+          'SHORTAGE': 0.0,
         };
       }
       final agg = executiveAggregates[name]!;
@@ -278,7 +281,8 @@ class RegionSalesReportCashSheetExcelService {
         'CARD_SALES',
         'TOTAL_CASH',
         'LIQUID_CASH',
-        'EXCESS_SHORT',
+        'EXCESS',
+        'SHORTAGE',
       ];
       for (var key in keys) {
         agg[key] = (agg[key] as double) + ((row[key] ?? 0.0) as num).toDouble();
@@ -314,7 +318,8 @@ class RegionSalesReportCashSheetExcelService {
         _format(agg['CARD_SALES']),
         _format(agg['TOTAL_CASH']),
         _format(agg['LIQUID_CASH']),
-        _format(agg['EXCESS_SHORT']),
+        _format(agg['EXCESS']),
+        _format(agg['SHORTAGE']),
       ];
 
       sheetObject.appendRow(nameRowData);
@@ -362,7 +367,8 @@ class RegionSalesReportCashSheetExcelService {
       _format(columnTotals['CARD_SALES']),
       _format(columnTotals['TOTAL_CASH']),
       _format(columnTotals['LIQUID_CASH']),
-      _format(columnTotals['EXCESS_SHORT']),
+      _format(columnTotals['EXCESS']),
+      _format(columnTotals['SHORTAGE']),
     ];
 
     sheetObject.appendRow(totalRowData);

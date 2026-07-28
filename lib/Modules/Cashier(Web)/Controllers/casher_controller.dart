@@ -24183,12 +24183,35 @@ print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
       final List<dynamic> rawRows = data['dataRows'] ?? [];
       final Map<String, dynamic> rawTotals = data['columnTotals'] ?? {};
 
-      regionSalesCashSheetSummaryRows = List<Map<String, dynamic>>.from(rawRows);
+      regionSalesCashSheetSummaryRows = rawRows.map((row) {
+        final Map<String, dynamic> rowMap = Map<String, dynamic>.from(row);
+        final double val = ((rowMap['EXCESS_SHORT'] ?? 0.0) as num).toDouble();
+        if (val > 0) {
+          rowMap['EXCESS'] = val;
+          rowMap['SHORTAGE'] = 0.0;
+        } else if (val < 0) {
+          rowMap['EXCESS'] = 0.0;
+          rowMap['SHORTAGE'] = val.abs();
+        } else {
+          rowMap['EXCESS'] = 0.0;
+          rowMap['SHORTAGE'] = 0.0;
+        }
+        return rowMap;
+      }).toList();
 
       // Convert rawTotals to Map<String, double>
       regionSalesCashSheetSummaryTotals = rawTotals.map(
             (key, value) => MapEntry(key, (value as num).toDouble()),
       );
+      
+      double totalExcess = 0.0;
+      double totalShortage = 0.0;
+      for (var row in regionSalesCashSheetSummaryRows) {
+        totalExcess += (row['EXCESS'] ?? 0.0) as double;
+        totalShortage += (row['SHORTAGE'] ?? 0.0) as double;
+      }
+      regionSalesCashSheetSummaryTotals['EXCESS'] = totalExcess;
+      regionSalesCashSheetSummaryTotals['SHORTAGE'] = totalShortage;
 
       // If you also need to display or store executiveRows:
       // regionSalesCashSheetExecutiveRows = List<Map<String, dynamic>>.from(data['executiveRows'] ?? []);
