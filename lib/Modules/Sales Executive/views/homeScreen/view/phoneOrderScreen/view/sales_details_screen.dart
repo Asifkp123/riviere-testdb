@@ -375,7 +375,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: 'Sales Details',
+        title: 'Sales Detailssss',
         fontSize: font16,
         fontWeight: wt600,
         onBackPressed: () {

@@ -19,7 +19,6 @@ import '../../../controllers/salesManProvider.dart';
 
     @override
     Widget build(BuildContext context) {
-      print("adsssssssssssssssssssssssssss");
       var height = MediaQuery.of(context).size.height;
       var width = MediaQuery.of(context).size.width;
       return Padding(
@@ -85,7 +84,9 @@ import '../../../controllers/salesManProvider.dart';
                       (item.fiveGallonBottle.deposit != 0 || item.fiveGallonBottle.facility != 0
                           || item.fiveGallonBottle.mFocExtra != 0
                           || item.fiveGallonBottle.focExtra != 0
-                      )
+                      ) ||
+                      item.focBottles != 0 ||
+                      item.mfocBottles != 0
                   )
                       .toList();
                   return filteredItems.isNotEmpty?
@@ -627,8 +628,14 @@ class ServiceAgreementForDriver extends StatelessWidget {
               builder: (context57, provider, child) {
                 var filteredItems = provider.serviceAgreementsBySalesMan
                     .where((item) =>
-                item.products.values.any((e) => e.productCategory == "Accessories" && (e.plans == "Facility" || e.plans == "Sale")) ||
-                    (item.fiveGallonBottle.deposit != 0 || item.fiveGallonBottle.facility != 0)
+                item.products.values.any((e) => e.productCategory == "Pet Bottles") ||
+                    item.products.values.any((e) => e.productCategory == "Accessories" && (e.plans == "Facility" || e.plans == "Sale")) ||
+                    (item.fiveGallonBottle.deposit != 0 || item.fiveGallonBottle.facility != 0
+                        || item.fiveGallonBottle.mFocExtra != 0
+                        || item.fiveGallonBottle.focExtra != 0
+                    ) ||
+                    item.focBottles != 0 ||
+                    item.mfocBottles != 0
                 )
                     .toList();
                 return filteredItems.isNotEmpty?
