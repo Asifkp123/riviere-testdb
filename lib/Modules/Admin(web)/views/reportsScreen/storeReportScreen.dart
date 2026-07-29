@@ -307,7 +307,7 @@ class StoreReportScreen extends StatelessWidget {
                       break;
                   }
                   if (hasMore) {
-                    debugPrint('🔔 Bottom reached! Calling _loadMoreData');
+                    debugPrint(' Bottom reached! Calling _loadMoreData');
                     _loadMoreData(context);
                   }
                 }
