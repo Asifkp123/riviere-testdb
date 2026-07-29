@@ -9116,6 +9116,13 @@ class SalesManProvider extends ChangeNotifier {
       salesMap["AGREEMENTS_ID"] = ["Ex$key"];
 
       print("DEBUG: Calling createAgreement for Extra record.");
+      updateFiveGallonBottle(
+        updateExtraFiveGallonBottleMap,
+        extraFiveGallonDepositQty,
+        extraFiveGallonFacilityQty,
+        extraAgreementGrandTotal,
+        true,
+      );
       await createAgreement(
           salesMap,
           extraAgreementMap,
@@ -9153,6 +9160,8 @@ class SalesManProvider extends ChangeNotifier {
     });
     print(
         "DEBUG: processExtraAgreement finished. Products: ${extraProductsMap.keys}");
+    print(
+        "DEBUG: processExtraAgreement finished. updateExtraFiveGallonBottleMap: $updateExtraFiveGallonBottleMap");
   }
 
   Future<void> processReturnAgreement(
@@ -9921,6 +9930,24 @@ class SalesManProvider extends ChangeNotifier {
   //   }
   // }
 
+  Map<String, dynamic> expandDottedMap(Map<String, dynamic> source) {
+    Map<String, dynamic> result = {};
+    source.forEach((key, value) {
+      if (key.contains('.')) {
+        final parts = key.split('.');
+        Map<String, dynamic> current = result;
+        for (int i = 0; i < parts.length - 1; i++) {
+          current = current.putIfAbsent(parts[i], () => <String, dynamic>{})
+              as Map<String, dynamic>;
+        }
+        current[parts.last] = value;
+      } else {
+        result[key] = value;
+      }
+    });
+    return result;
+  }
+
   void updateFiveGallonBottle(
     Map<String, dynamic> updateMap,
     int deposit,
@@ -10509,8 +10536,9 @@ class SalesManProvider extends ChangeNotifier {
     //     .collection("CUSTOMERS")
     //     .doc(customerData.customerId)
     //     .update({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap});
+    final expandedFiveGallonMap = expandDottedMap(updateFiveGallonMap);
     await db.collection("CUSTOMERS").doc(customerData.customerId).set(
-        {...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap},
+        {...expandedFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap},
         SetOptions(merge: true));
     await db
         .collection("SERVICE_AGREEMENTS")
@@ -10636,8 +10664,10 @@ class SalesManProvider extends ChangeNotifier {
       "RETURN_AMOUNT": 0,
     });
 
-    await db.collection("CUSTOMERS").doc(customerData.customerId).update(
-        {...updateFiveGallonMap, "ACTIVE_ACCESSORIES": lostProductsMap});
+    final expandedFiveGallonMap = expandDottedMap(updateFiveGallonMap);
+    await db.collection("CUSTOMERS").doc(customerData.customerId).set(
+        {...expandedFiveGallonMap, "ACTIVE_ACCESSORIES": lostProductsMap},
+        SetOptions(merge: true));
 
     await db
         .collection("SERVICE_AGREEMENTS")
