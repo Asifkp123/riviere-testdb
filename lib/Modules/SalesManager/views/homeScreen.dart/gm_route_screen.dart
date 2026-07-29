@@ -55,6 +55,7 @@ class _GMRouteScreenState extends State<GMRouteScreen> {
 
       if (smPro.regions.isEmpty) {
         await smPro.fetchRegionsForGM();
+        if (!mounted) return;
       }
 
       if (widget.addedRegion.isNotEmpty &&
@@ -71,6 +72,7 @@ class _GMRouteScreenState extends State<GMRouteScreen> {
         final DateTime endDate = firstDate.add(const Duration(
             hours: 23, seconds: 59, minutes: 59, milliseconds: 999));
         await provider.fetchGMDeliveriesCountProgress(firstDate, endDate);
+        if (!mounted) return;
         if (widget.addedRegion.isNotEmpty &&
             widget.addedRegion.toLowerCase() != 'all') {
           provider.searchGmRoutes(regionQuery: widget.addedRegion);
@@ -80,6 +82,7 @@ class _GMRouteScreenState extends State<GMRouteScreen> {
   }
 
   void _onScroll() {
+    if (!_scrollController.hasClients) return;
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 200) {
       final provider =
@@ -279,7 +282,7 @@ class _SearchSection extends StatelessWidget {
   }
 }
 
-/// Modern floating dropdown component for selecting region filter.
+/// Modern floating dropdown & editable input field component for selecting/typing region filter.
 class _RegionDropdownField extends StatefulWidget {
   final TextEditingController controller;
   final String hintText;
@@ -309,6 +312,7 @@ class _RegionDropdownFieldState extends State<_RegionDropdownField> {
   }
 
   void _openDropdown() {
+    if (_isOpen) return;
     final renderBox = context.findRenderObject() as RenderBox?;
     if (renderBox == null) return;
     final size = renderBox.size;
@@ -338,6 +342,10 @@ class _RegionDropdownFieldState extends State<_RegionDropdownField> {
                   onSelect: (selectedRegion) {
                     widget.controller.text =
                         selectedRegion == "All Regions" ? "" : selectedRegion;
+                    final provider = Provider.of<SalesManagerHomeScreenProvider>(
+                        context,
+                        listen: false);
+                    provider.searchGmRoutes(regionQuery: widget.controller.text);
                     _closeDropdown();
                   },
                 ),
@@ -355,8 +363,12 @@ class _RegionDropdownFieldState extends State<_RegionDropdownField> {
   }
 
   void _closeDropdown() {
-    _overlayEntry?.remove();
-    _overlayEntry = null;
+    if (_overlayEntry != null) {
+      try {
+        _overlayEntry?.remove();
+      } catch (_) {}
+      _overlayEntry = null;
+    }
     if (mounted) {
       setState(() {
         _isOpen = false;
@@ -366,7 +378,12 @@ class _RegionDropdownFieldState extends State<_RegionDropdownField> {
 
   @override
   void dispose() {
-    _closeDropdown();
+    if (_overlayEntry != null) {
+      try {
+        _overlayEntry?.remove();
+      } catch (_) {}
+      _overlayEntry = null;
+    }
     super.dispose();
   }
 
@@ -374,70 +391,100 @@ class _RegionDropdownFieldState extends State<_RegionDropdownField> {
   Widget build(BuildContext context) {
     return CompositedTransformTarget(
       link: _layerLink,
-      child: GestureDetector(
-        onTap: _toggleDropdown,
-        child: Container(
-          height: 44,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: whiteFFFF,
-            border: Border.all(
-              color: _isOpen ? blue3F9D : Colors.transparent,
-              width: 1.5,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.03),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              )
-            ],
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          color: whiteFFFF,
+          border: Border.all(
+            color: _isOpen ? blue3F9D : Colors.transparent,
+            width: 1.5,
           ),
-          child: ValueListenableBuilder<TextEditingValue>(
-            valueListenable: widget.controller,
-            builder: (context, value, _) {
-              final String currentText = value.text.trim();
-              final bool hasValue = currentText.isNotEmpty &&
-                  currentText.toLowerCase() != 'all' &&
-                  currentText != 'All Regions';
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            )
+          ],
+        ),
+        child: ValueListenableBuilder<TextEditingValue>(
+          valueListenable: widget.controller,
+          builder: (context, value, _) {
+            final String currentText = value.text.trim();
+            final bool hasValue = currentText.isNotEmpty &&
+                currentText.toLowerCase() != 'all' &&
+                currentText != 'All Regions';
 
-              final String displayText = hasValue ? currentText : widget.hintText;
-
-              return Row(
-                children: [
-                  Icon(
-                    widget.icon,
-                    color: hasValue ? blue3F9D : grey5454,
-                    size: 22,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      displayText,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
-                        fontWeight: hasValue ? FontWeight.w600 : FontWeight.w400,
+            return Row(
+              children: [
+                Icon(
+                  widget.icon,
+                  color: hasValue ? blue3F9D : grey5454,
+                  size: 22,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextFormField(
+                    controller: widget.controller,
+                    onTap: () {
+                      if (!_isOpen) _openDropdown();
+                    },
+                    onChanged: (val) {
+                      if (!_isOpen) _openDropdown();
+                      final provider = Provider.of<SalesManagerHomeScreenProvider>(
+                          context,
+                          listen: false);
+                      provider.searchGmRoutes(regionQuery: val);
+                    },
+                    onFieldSubmitted: (val) {
+                      final provider = Provider.of<SalesManagerHomeScreenProvider>(
+                          context,
+                          listen: false);
+                      provider.searchGmRoutes(regionQuery: val);
+                      _closeDropdown();
+                    },
+                    cursorColor: grey9B9B,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                      hintText: widget.hintText,
+                      hintStyle: GoogleFonts.inter(
+                        fontWeight: FontWeight.w400,
                         fontSize: 13,
-                        color: hasValue ? black1111 : grey9B9B,
+                        color: grey9B9B,
+                      ),
+                      border: InputBorder.none,
+                    ),
+                    style: GoogleFonts.inter(
+                      fontWeight: hasValue ? FontWeight.w600 : FontWeight.w400,
+                      fontSize: 13,
+                      color: black1111,
+                    ),
+                  ),
+                ),
+                if (hasValue)
+                  GestureDetector(
+                    onTap: () {
+                      widget.controller.clear();
+                      final provider = Provider.of<SalesManagerHomeScreenProvider>(
+                          context,
+                          listen: false);
+                      provider.searchGmRoutes(regionQuery: '');
+                    },
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 4),
+                      child: Icon(
+                        Icons.clear,
+                        color: grey5454,
+                        size: 18,
                       ),
                     ),
                   ),
-                  if (hasValue)
-                    GestureDetector(
-                      onTap: () {
-                        widget.controller.clear();
-                      },
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 4),
-                        child: Icon(
-                          Icons.clear,
-                          color: grey5454,
-                          size: 18,
-                        ),
-                      ),
-                    ),
-                  AnimatedRotation(
+                GestureDetector(
+                  onTap: _toggleDropdown,
+                  child: AnimatedRotation(
                     turns: _isOpen ? 0.5 : 0.0,
                     duration: const Duration(milliseconds: 200),
                     child: const Icon(
@@ -446,10 +493,10 @@ class _RegionDropdownFieldState extends State<_RegionDropdownField> {
                       size: 22,
                     ),
                   ),
-                ],
-              );
-            },
-          ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -468,103 +515,135 @@ class _RegionDropdownMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<SalesManagerMainProvider>(
-      builder: (context, smPro, _) {
-        final List<Map<String, String>> rawRegions = smPro.regions;
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: controller,
+      builder: (context, value, _) {
+        return Consumer<SalesManagerMainProvider>(
+          builder: (context, smPro, _) {
+            final List<Map<String, String>> rawRegions = smPro.regions;
 
-        final List<String> regionOptions = ["All Regions"];
-        for (var reg in rawRegions) {
-          final String name = (reg["name"] ?? "").trim();
-          if (name.isNotEmpty &&
-              name.toLowerCase() != "all" &&
-              !regionOptions.any((opt) => opt.toLowerCase() == name.toLowerCase())) {
-            regionOptions.add(name);
-          }
-        }
+            final List<String> allOptions = ["All Regions"];
+            for (var reg in rawRegions) {
+              final String name = (reg["name"] ?? "").trim();
+              if (name.isNotEmpty &&
+                  name.toLowerCase() != "all" &&
+                  !allOptions.any((opt) => opt.toLowerCase() == name.toLowerCase())) {
+                allOptions.add(name);
+              }
+            }
 
-        final String currentText = controller.text.trim();
-        String selectedOption = "All Regions";
-        if (currentText.isNotEmpty &&
-            currentText.toLowerCase() != 'all' &&
-            currentText != 'All Regions') {
-          final String match = regionOptions.firstWhere(
-            (opt) => opt.toLowerCase() == currentText.toLowerCase(),
-            orElse: () => '',
-          );
-          if (match.isNotEmpty) {
-            selectedOption = match;
-          } else {
-            regionOptions.add(currentText);
-            selectedOption = currentText;
-          }
-        }
+            final String query = value.text.trim().toLowerCase();
+            final List<String> regionOptions = allOptions.where((opt) {
+              if (query.isEmpty || query == 'all' || query == 'all regions') return true;
+              return opt.toLowerCase().contains(query);
+            }).toList();
 
-        return Container(
-          constraints: const BoxConstraints(maxHeight: 220),
-          decoration: BoxDecoration(
-            color: whiteFFFF,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.12),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              )
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
-              shrinkWrap: true,
-              itemCount: regionOptions.length,
-              itemBuilder: (context, index) {
-                final String item = regionOptions[index];
-                final bool isSelected =
-                    item.toLowerCase() == selectedOption.toLowerCase();
+            final String currentText = value.text.trim();
+            String selectedOption = "All Regions";
+            if (currentText.isNotEmpty &&
+                currentText.toLowerCase() != 'all' &&
+                currentText != 'All Regions') {
+              final String match = allOptions.firstWhere(
+                (opt) => opt.toLowerCase() == currentText.toLowerCase(),
+                orElse: () => '',
+              );
+              if (match.isNotEmpty) {
+                selectedOption = match;
+              } else {
+                selectedOption = currentText;
+              }
+            }
 
-                return InkWell(
-                  onTap: () => onSelect(item),
-                  borderRadius: BorderRadius.circular(10),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 10),
-                    margin: const EdgeInsets.symmetric(vertical: 2),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? blue3F9D.withValues(alpha: 0.1)
-                          : Colors.transparent,
+            if (regionOptions.isEmpty) {
+              return Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.12),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    )
+                  ],
+                ),
+                child: Text(
+                  "No region found",
+                  style: GoogleFonts.inter(fontSize: 13, color: grey5454),
+                  textAlign: TextAlign.center,
+                ),
+              );
+            }
+
+            return Container(
+              constraints: const BoxConstraints(maxHeight: 220),
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.12),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  )
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: ListView.builder(
+                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
+                  shrinkWrap: true,
+                  itemCount: regionOptions.length,
+                  itemBuilder: (context, index) {
+                    final String item = regionOptions[index];
+                    final bool isSelected =
+                        item.toLowerCase() == selectedOption.toLowerCase();
+
+                    return InkWell(
+                      onTap: () => onSelect(item),
                       borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            item,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.inter(
-                              fontWeight: isSelected
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                              fontSize: 13,
-                              color: isSelected ? blue3F9D : black1111,
-                            ),
-                          ),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
+                        margin: const EdgeInsets.symmetric(vertical: 2),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? blue3F9D.withValues(alpha: 0.1)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        if (isSelected)
-                          const Icon(
-                            Icons.check_circle_rounded,
-                            color: blue3F9D,
-                            size: 18,
-                          ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                item,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.inter(
+                                  fontWeight: isSelected
+                                      ? FontWeight.w600
+                                      : FontWeight.w400,
+                                  fontSize: 13,
+                                  color: isSelected ? blue3F9D : black1111,
+                                ),
+                              ),
+                            ),
+                            if (isSelected)
+                              const Icon(
+                                Icons.check_circle_rounded,
+                                color: blue3F9D,
+                                size: 18,
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            );
+          },
         );
       },
     );

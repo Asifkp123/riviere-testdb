@@ -16,10 +16,10 @@ import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
 import 'package:riviere/Constants/navigator_key.dart';
 import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.dart';
+import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/NewAgreementOtpScreenForSales_screen.dart';
@@ -60,6 +60,7 @@ class SalesManProvider extends ChangeNotifier {
     searchCountryCode = code;
     notifyListeners();
   }
+
   static Set<String> coolerCouponIds = {};
   TextEditingController depositTextController = TextEditingController();
 
@@ -2424,8 +2425,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<List<CustomerDetailsModel>> searchPhoneOrCustomerIdForDetails(
-      String fromWhere, String route, String regionId, String query)
-  async {
+      String fromWhere, String route, String regionId, String query) async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> routes = prefs.getStringList('routeString') ?? [];
 
@@ -3568,8 +3568,7 @@ class SalesManProvider extends ChangeNotifier {
     String productID,
     CustomerDetailsModel customerData,
     BuildContext context,
-  )
-  async {
+  ) async {
     // 🔒 Prevent multiple calls while loading
     if (isDecrementSaleLoading) return;
 
@@ -3590,14 +3589,17 @@ class SalesManProvider extends ChangeNotifier {
           : List<AgreementType>.from(agreementInput);
 
       if (dsrSaleCount <= extraQty) {
-        showWarningSnackBar(context, '⚠️ Extra bottle cannot be returned from here!');
-        print('⚠️ Only Extra remains — decrement blocked. dsrSaleCount=$dsrSaleCount, extraQty=$extraQty');
+        showWarningSnackBar(
+            context, '⚠️ Extra bottle cannot be returned from here!');
+        print(
+            '⚠️ Only Extra remains — decrement blocked. dsrSaleCount=$dsrSaleCount, extraQty=$extraQty');
         isDecrementSaleLoading = false;
         return;
       }
       // 🆕 NEW LOGIC: Block decrement if only Extra count remains
       if (dsrSaleCount == 0 && extraQty > 0) {
-        showWarningSnackBar(context, '⚠️ Extra bottle cannot be returned from here!');
+        showWarningSnackBar(
+            context, '⚠️ Extra bottle cannot be returned from here!');
         print('⚠️ Only Extra remains — decrement blocked. extraQty=$extraQty');
         isDecrementSaleLoading = false;
         return;
@@ -4763,7 +4765,6 @@ class SalesManProvider extends ChangeNotifier {
     String addedByPhone,
     String fromWhere,
   ) async {
-
     print(fromWhere);
     print("fromWhere");
     HashMap<String, Object> phoneMap = HashMap();
@@ -5328,7 +5329,8 @@ class SalesManProvider extends ChangeNotifier {
                 "Fetching PENDING and Rescheduled orders for non-Sales Executive");
             final snapshot = await db
                 .collection("PHONE_ORDERS")
-                .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+                .where("FROM_WHERE",
+                    whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                 // .where("ORDER_BY_ID", isEqualTo: userId)
@@ -5339,7 +5341,8 @@ class SalesManProvider extends ChangeNotifier {
                 .get();
             final rescheduleSnapshot = await db
                 .collection("PHONE_ORDERS")
-                .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+                .where("FROM_WHERE",
+                    whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                 // .where("ORDER_BY_ID", isEqualTo: userId)
@@ -5370,7 +5373,8 @@ class SalesManProvider extends ChangeNotifier {
           } else {
             final snapshot = await db
                 .collection("PHONE_ORDERS")
-                .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+                .where("FROM_WHERE",
+                    whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
                 .where("REGION_ID", isEqualTo: regionId)
                 // .where("ORDER_BY_ID", isEqualTo: userId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
@@ -5398,7 +5402,8 @@ class SalesManProvider extends ChangeNotifier {
           } else {
             final snapshot = await db
                 .collection("PHONE_ORDERS")
-                .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+                .where("FROM_WHERE",
+                    whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                 // .where("ORDER_BY_ID", isEqualTo: userId)
@@ -5426,7 +5431,8 @@ class SalesManProvider extends ChangeNotifier {
           } else {
             final snapshot = await db
                 .collection("PHONE_ORDERS")
-                .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+                .where("FROM_WHERE",
+                    whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                 .where("REGION_ID", isEqualTo: regionId)
                 // .where("ORDER_BY_ID", isEqualTo: userId)
@@ -5707,29 +5713,29 @@ class SalesManProvider extends ChangeNotifier {
         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
         .snapshots()
         .map((snapshot) {
-      int notViewedCount = 0;
+          int notViewedCount = 0;
 
-      for (int i = 0; i < snapshot.docs.length; i++) {
-        var doc = snapshot.docs[i];
-        Map<String, dynamic> data = doc.data();
-        List<dynamic> viewedBy = data['VIEWED_BY'] ?? [];
+          for (int i = 0; i < snapshot.docs.length; i++) {
+            var doc = snapshot.docs[i];
+            Map<String, dynamic> data = doc.data();
+            List<dynamic> viewedBy = data['VIEWED_BY'] ?? [];
 
-        bool foundCurrentUser = false;
+            bool foundCurrentUser = false;
 
-        for (int j = 0; j < viewedBy.length; j++) {
-          if (viewedBy[j].toString() == currentUserId) {
-            foundCurrentUser = true;
-            break;
+            for (int j = 0; j < viewedBy.length; j++) {
+              if (viewedBy[j].toString() == currentUserId) {
+                foundCurrentUser = true;
+                break;
+              }
+            }
+
+            if (!foundCurrentUser) {
+              notViewedCount++;
+            }
           }
-        }
 
-        if (!foundCurrentUser) {
-          notViewedCount++;
-        }
-      }
-
-      return notViewedCount;
-    });
+          return notViewedCount;
+        });
   }
 
   Future<void> markOrdersAsViewed(String userId) async {
@@ -9572,9 +9578,9 @@ class SalesManProvider extends ChangeNotifier {
           customerData.customerId.toLowerCase(),
         ),
       });
-      print("DFNBVJWRBV "+customerData.customerId);
+      print("DFNBVJWRBV " + customerData.customerId);
       final customerRef =
-      db.collection("CUSTOMERS").doc(customerData.customerId);
+          db.collection("CUSTOMERS").doc(customerData.customerId);
 
       await customerRef.set(
         {
@@ -9589,8 +9595,6 @@ class SalesManProvider extends ChangeNotifier {
       print("Customer updated: ${customerData.customerId}");
 
       final updatedDoc = await customerRef.get();
-
-
 
       await db
           .collection("SERVICE_AGREEMENTS")
@@ -9987,8 +9991,7 @@ class SalesManProvider extends ChangeNotifier {
   Future<void> updateCustomerProducts(
     CustomerDetailsModel customerData,
     String key,
-  )
-  async {
+  ) async {
     try {
       // Use Firestore transaction for atomicity
       await db.runTransaction((transaction) async {
@@ -16242,13 +16245,15 @@ class SalesManProvider extends ChangeNotifier {
 
       if (fromWhere == "SE") {
         try {
-          final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+          final salesExPro =
+              Provider.of<SalesExecutiveProvider>(context, listen: false);
           String responseStatus = status == "Pending"
               ? "PENDING"
               : (status == "Rescheduled" ? "RESCHEDULED" : "COMPLETED");
           await salesExPro.fetchDeliveriesCount(regionId, responseStatus);
         } catch (e) {
-          debugPrint("Error fetching deliveries count in selectTaskFilterDate: $e");
+          debugPrint(
+              "Error fetching deliveries count in selectTaskFilterDate: $e");
         }
       }
     }
@@ -16982,7 +16987,7 @@ class SalesManProvider extends ChangeNotifier {
           ])
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-          .where("CALLED_STATUS", whereIn: ["Completed","COMPLETED"])
+          .where("CALLED_STATUS", whereIn: ["Completed", "COMPLETED"])
           .where("COMPLETED_DATE",
               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
           .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
@@ -17161,7 +17166,7 @@ class SalesManProvider extends ChangeNotifier {
           ])
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
-          .where("CALLED_STATUS", whereIn: ["Completed","COMPLETED"])
+          .where("CALLED_STATUS", whereIn: ["Completed", "COMPLETED"])
           .where("COMPLETED_DATE",
               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
           .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
@@ -18652,7 +18657,8 @@ class SalesManProvider extends ChangeNotifier {
         } else {
           final snapshot = await db
               .collection("PHONE_ORDERS")
-              .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+              .where("FROM_WHERE",
+                  whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
               .where("REGION_ID", isEqualTo: regionId)
               .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
               .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
@@ -18662,7 +18668,8 @@ class SalesManProvider extends ChangeNotifier {
               .get();
           final rescheduleSnapshot = await db
               .collection("PHONE_ORDERS")
-              .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+              .where("FROM_WHERE",
+                  whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
               .where("REGION_ID", isEqualTo: regionId)
               .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
               .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
@@ -18691,7 +18698,8 @@ class SalesManProvider extends ChangeNotifier {
         } else {
           final snapshot = await db
               .collection("PHONE_ORDERS")
-              .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+              .where("FROM_WHERE",
+                  whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
               .where("REGION_ID", isEqualTo: regionId)
               .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
               .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
@@ -18717,7 +18725,8 @@ class SalesManProvider extends ChangeNotifier {
         } else {
           final snapshot = await db
               .collection("PHONE_ORDERS")
-              .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+              .where("FROM_WHERE",
+                  whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
               .where("REGION_ID", isEqualTo: regionId)
               .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
               .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
@@ -18743,7 +18752,8 @@ class SalesManProvider extends ChangeNotifier {
         } else {
           final snapshot = await db
               .collection("PHONE_ORDERS")
-              .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+              .where("FROM_WHERE",
+                  whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
               .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
               .where("REGION_ID", isEqualTo: regionId)
               .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
@@ -20889,8 +20899,9 @@ class SalesManProvider extends ChangeNotifier {
     serviceDayCt.text = type;
     notifyListeners();
   }
-String _indexName="";
-    SearchClient _client = SearchClient(
+
+  String _indexName = "";
+  SearchClient _client = SearchClient(
     appId: 'Z1LKBOALVV',
     apiKey: 'f164031d32ef57a50209bebddca37df1',
   );
@@ -20992,7 +21003,7 @@ String _indexName="";
 
       final response = await _client.search(
           searchMethodParams: SearchMethodParams(requests: [searchParams]));
-print(response);
+      print(response);
       final result = response.results.first;
       final hits = result['hits'] as List;
 
@@ -21081,7 +21092,7 @@ print(response);
       print("📌 Final Filters sent to Algolia: $filters");
 
       final searchParams = SearchForHits(
-        indexName:_indexName,
+        indexName: _indexName,
         query: searchQuery,
         hitsPerPage: customersPageSize,
         page: page,
@@ -22866,6 +22877,7 @@ print(response);
     isFetchingComplaintProducts = false;
     notifyListeners();
   }
+
   Future<void> fetchAlgoliaConfig(String docId) async {
     try {
       final snapshot = await FirebaseFirestore.instance
@@ -22877,7 +22889,7 @@ print(response);
         return null;
       }
 
-      AlgoliaConfigModel config=AlgoliaConfigModel.fromMap(snapshot.data()!);
+      AlgoliaConfigModel config = AlgoliaConfigModel.fromMap(snapshot.data()!);
 
       _client = SearchClient(
         appId: config.appId,
