@@ -12145,19 +12145,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
         String shiftedDate = "-";
-        if (map["SHIFTING_DATE"] != null) {
-          if (map["SHIFTING_DATE"] is Timestamp) {
+        dynamic shiftDateVal = map["EFFECTIVE_DATE"] ?? map["SHIFTING_DATE"];
+        if (shiftDateVal != null) {
+          if (shiftDateVal is Timestamp) {
             shiftedDate = DateFormat('dd-MM-yyyy')
-                .format((map["SHIFTING_DATE"] as Timestamp).toDate());
-          } else if (map["SHIFTING_DATE"] is String) {
+                .format((shiftDateVal as Timestamp).toDate());
+          } else if (shiftDateVal is DateTime) {
+            shiftedDate = DateFormat('dd-MM-yyyy').format(shiftDateVal);
+          } else if (shiftDateVal is String) {
             try {
-              DateTime parsedDate = DateTime.parse(map["SHIFTING_DATE"]);
+              DateTime parsedDate = DateTime.parse(shiftDateVal);
               shiftedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
             } catch (e) {
-              shiftedDate = map["SHIFTING_DATE"]; // Fallback if parsing fails
+              shiftedDate = shiftDateVal; // Fallback if parsing fails
             }
           }
         }
+
 
         String deliveryDate = "-";
         if (map["DELIVARY_DATE"] != null) {
@@ -12786,6 +12790,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 : (map["ASSIGNED_EXECUTIVE_STAFF_NAME"] != null
                     ? [map["ASSIGNED_EXECUTIVE_STAFF_NAME"].toString()]
                     : []);
+        activityObj.customerCode =
+            (map["CUSTOMER_CODE"] ?? map["CUSTOMER_CODE"])?.toString() ?? "";
         activityList.add(activityObj);
       } catch (e, stacktrace) {
         print(
@@ -20303,6 +20309,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'ORDER_NUMBER': generateShortOrderNumber('SL'),
       'CUSTOMER_MESSAGE': messageController.text,
       'CUSTOMER_ID': pro.selectedCustomerID,
+      'CUSTOMER_CODE': customerData['CUSTOMER_CODE'] ?? '',
       'CUSTOMER_ADDED_BY_ID': customerData['ADDED_BY_ID'] ?? '',
       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
       'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
@@ -20453,6 +20460,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("DSR_IN_SHIFT: ${ticketData['DSR_IN_SHIFT']}");
     print("REQUIRED_BOTTLES: ${ticketData['REQUIRED_BOTTLES']}");
     print("---------------------------------------");
+   // print()
 
     final writes = <Future>[];
     if (designationID == selectedJobRoll.jobRollID) {
@@ -23266,6 +23274,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
         'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+      
+
         'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '',
@@ -23310,7 +23320,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       activityLogsPro.fetchLastThreeActivityLogs(customerId);
 
-      print(key);
+      print(ticketData);
       print("keykeykeykeykey");
       // // }else{
       // db.collection("CUSTOMER_CARE_LOGS").doc(key).set(
