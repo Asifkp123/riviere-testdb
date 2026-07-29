@@ -1,3 +1,4 @@
+import 'package:riviere/Services/firestore_logger.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -449,6 +450,11 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
 
   Future<void> fetchServiceAgreementsForSalesManager(String addedByRegion,
       String agreementType, DateTime startDate, DateTime endDate) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'fetchServiceAgreementsForSalesManager',
+          moduleName: 'AdminWeb',
+          screenName: 'Admin Dashboard Screen',
+        );
     try {
       // Fetch routes for the region
       regionRoutes = await fetchRoutesForRegion(addedByRegion);
@@ -464,6 +470,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
+          session.trackRead('SERVICE_AGREEMENTS', 'query', billQuerySnapshot.docs.length);
 
       if (billQuerySnapshot.docs.isNotEmpty) {
         serviceAgreementsBySalesManager.clear();
@@ -550,6 +557,8 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
       regionRoutes = ['Error Fetching Routes'];
       selectedRoute = null;
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -586,6 +595,11 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
   }
 
   fetchTodayOverView(String route, DateTime startDate, DateTime endDate) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchTodayOverView',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Dashboard Screen',
+    );
     totalCancelledBottles = 0;
     totalBuildings = 0;
     totalCancelledBuildings = 0;
@@ -619,6 +633,10 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     final customersQuery = results[0];
     final completedBillsQuery = results[1];
     final cancelledBillsQuery = results[2];
+
+    session.trackRead('CUSTOMERS', 'query', customersQuery.docs.length);
+    session.trackRead('BILLS', 'query', completedBillsQuery.docs.length);
+    session.trackRead('BILLS', 'query', cancelledBillsQuery.docs.length);
 
     final Set<String> uniqueBuildings = {};
 
@@ -704,10 +722,16 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     ];
 
     notifyListeners();
+    session.end();
   }
 
   int totalPetBottles = 0;
   fetchPetBottlesOverview(String route) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchPetBottlesOverview',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Dashboard Screen',
+    );
     totalPetBottles = 0;
     final String today = DateFormat('EEEE').format(DateTime.now());
     final querySnap = await db
@@ -716,6 +740,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
         .where('DELIVERY_DAY', arrayContains: today)
         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
         .get();
+    session.trackRead('CUSTOMERS', 'query', querySnap.docs.length);
     if (querySnap.docs.isEmpty) return 0;
     for (final doc in querySnap.docs) {
       final productsRaw = doc.data()['PRODUCTS'];
@@ -730,10 +755,16 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     }
 
     notifyListeners();
+    session.end();
   }
 
   Future<void> fetchTodayDeliveriesCount(
       String rote, DateTime startDate, DateTime endDate) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'fetchTodayDeliveriesCount',
+          moduleName: 'AdminWeb',
+          screenName: 'Admin Dashboard Screen',
+        );
     print("DEBUG: Route=$rote, StartDate=$startDate, EndDate=$endDate");
 
     totalCustomersCount = 0;
@@ -841,6 +872,16 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     final phoneSnapTS = results[7] as QuerySnapshot;
     final phoneSnapStr = results[8] as QuerySnapshot;
 
+    session.trackRead('CUSTOMERS', 'query', customersCount.count ?? 0);
+    session.trackRead('CUSTOMERS', 'query', totalBottleQuery.count ?? 0 );
+    session.trackRead('CUSTOMERS', 'query', querySnapshot.docs.length);
+    session.trackRead('CUSTOMERS', 'query', billQuerySnapshot.docs.length);
+    session.trackRead('CUSTOMERS', 'query', billCompletedBottleQuery.count ?? 0);
+    session.trackRead('CUSTOMERS', 'query', cancelBillQuerySnapshot.docs.length);
+    session.trackRead('CUSTOMERS', 'query', cancelBillCancelledBottleQuery.count ?? 0);
+    session.trackRead('CUSTOMERS', 'query', phoneSnapTS.docs.length);
+    session.trackRead('CUSTOMERS', 'query', phoneSnapStr.docs.length);
+
     final Map<String, QueryDocumentSnapshot> phoneDocsMap = {};
     for (final doc in phoneSnapTS.docs) {
       phoneDocsMap[doc.id] = doc;
@@ -925,6 +966,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     await fetchPetBottlesOverview(rote);
 
     notifyListeners();
+    session.end();
   }
 
   /// home screen all tabs count
@@ -945,6 +987,11 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     String routeNumber,
     String addedRegion,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllTabsCount',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Dashboard Screen',
+    );
     print("jjjjj" + regionId);
     print("jjjxxxxjj" + addedRegion);
     DateTime day = DateTime.now();
@@ -960,6 +1007,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
           .where("CUSTOMER_STATUS", isNotEqualTo: "ASSIGNED")
           .count()
           .get();
+          session.trackRead('CUSTOMER_CARE_LOGS', 'query', 1);
 
       taskCount = aggregateQuery.count!;
       print("Phone order task count: $taskCount");
@@ -973,6 +1021,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .count()
           .get();
+          session.trackRead('CUSTOMER_CARE_LOGS', 'query', 1);
 
       cancelledDRSCount = aggregateQueryCancel.count!;
       print("bill count: $cancelledDRSCount");
@@ -989,6 +1038,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
       }
 
       final countSnapshot = await query.count().get();
+      session.trackRead('CUSTOMER_CARE_LOGS', 'query', 1);
       MissingExcessCount = countSnapshot.count ?? 0;
 
       final aggregateQueryfoc = await db
@@ -999,6 +1049,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
           .where("REQUEST_DATE", isLessThanOrEqualTo: endDate)
           .count()
           .get();
+          session.trackRead('CUSTOMER_CARE_LOGS', 'query', 1);
 
       focRequestCount = aggregateQueryfoc.count!;
       print(" foc count: $focRequestCount");
@@ -1011,6 +1062,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .count()
           .get();
+          session.trackRead('CUSTOMER_CARE_LOGS', 'query', 1);
 
       NewEnquiryCount = aggregateQueryEnquiry.count!;
       print(" new enquiry count: $NewEnquiryCount");
@@ -1028,6 +1080,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
       }
 
       final aggregateQuerySnapshot = await query2.count().get();
+      session.trackRead('CUSTOMER_CARE_LOGS', 'query', 1);
 
       dSRClearenceRequestCount = aggregateQuerySnapshot.count ?? 0;
 
@@ -1042,6 +1095,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
 
       final aggregateSnapshot = await query3.count().get();
+      session.trackRead('CUSTOMER_CARE_LOGS', 'query', 1);
 
       serviceAgreementCount = aggregateSnapshot.count ?? 0;
       print(" Service Agreement Count: $serviceAgreementCount");
@@ -1049,6 +1103,8 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("Error fetching phone order task count: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -1075,6 +1131,11 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     String regionId,
     String routeNumber,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAdminRouteWiseEnquiryCount',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Dashboard Screen',
+    );
     try {
       print('Admin Route Wise: regionId: $regionId, routeNumber: $routeNumber');
 
@@ -1085,6 +1146,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
           .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
           .count()
           .get();
+          session.trackRead('ENQUIRIES', 'query', 1);
 
       NewEnquiryCount = aggregateQueryEnquiry.count!;
       print("Admin route wise enquiry count: $NewEnquiryCount");
@@ -1093,6 +1155,8 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
       notifyListeners();
     } catch (e, st) {
       print('Error fetching admin route wise enquiry count: $e\n$st');
+    } finally {
+      session.end();
     }
   }
 
@@ -1105,6 +1169,11 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
   };
 
   Future<void> getDashBoardCountAdmin(String routeNo, String regionID) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getDashBoardCountAdmin',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Dashboard Screen',
+    );
     try {
       print('ADMIN REGION ID: $regionID');
       print('ADMIN ROUTE NO: $routeNo');
@@ -1129,6 +1198,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
           .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where('RECENTLY_ADDED', isEqualTo: 'YES')
           .get();
+          session.trackRead('CUSTOMERS', 'query', 1);
 
       print('ENQUIRY Query - REGION_ID: $regionID, ROUTE_NUMBER: $routeNo');
       print('ENQUIRY Query - Date range: $startOfDay to $endOfDay');
@@ -1140,6 +1210,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
           .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
           .get();
+          session.trackRead('CUSTOMERS', 'query', 1);
 
       final testResult = await testEnquiryFuture;
       print(
@@ -1162,6 +1233,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
               isLessThanOrEqualTo:
                   DateTime(now.year, now.month, now.day, 23, 59, 59))
           .get();
+          session.trackRead('CUSTOMERS', 'query', 1);
       // final now = DateTime.now();
       final startOfDayStr =
           "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
@@ -1175,6 +1247,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
           .where('REGION_ID', isEqualTo: regionID)
           .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .get();
+          session.trackRead('CUSTOMERS', 'query', 1);
 
       final shortageExcessFuture = db
           .collection('SHORTAGE_OR_EXCESS')
@@ -1183,6 +1256,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
           .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
           .where('TYPE', whereIn: ['Shortage', 'Excess']).get();
+          session.trackRead('CUSTOMERS', 'query', 1);
 
       final billsBaseQuery = db
           .collection('BILLS')
@@ -1195,6 +1269,9 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
         billsBaseQuery.aggregate(sum('LOST_AMOUNT')).get(),
         billsBaseQuery.aggregate(sum('DEPOSIT_TOTAL')).get(),
       ]);
+        session.trackRead('CUSTOMERS', 'query', 1);
+        session.trackRead('CUSTOMERS', 'query', 1);
+        session.trackRead('CUSTOMERS', 'query', 1);
       final totalSalesAmount =
           billAggregations[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
       final totalLostAmount = billAggregations[1].getSum('LOST_AMOUNT') ?? 0.0;
@@ -1247,6 +1324,8 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print(' Error in getDashBoardCount: $e');
+    } finally {
+      session.end();
     }
   }
 }

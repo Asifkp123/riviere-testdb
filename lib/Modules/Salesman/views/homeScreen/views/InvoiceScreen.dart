@@ -1177,9 +1177,9 @@ class ServiceAgreementContainer extends StatelessWidget {
                   children: [
                     Consumer<ServiceAgreementProviderForSalesMan>(
                         builder: (context32, agreementPro, child) {
-                      final String category = userDesignation == "Sales Executive"
-                          ? provider.selectedCategoryy
-                          : agreementPro.serviceAgreementCategory;
+                      final String category = (userDesignation.toLowerCase() == "salesman")
+                          ? agreementPro.serviceAgreementCategory
+                          : provider.selectedCategoryy;
                       return Column(
                         children: [
                           Text(
@@ -1346,9 +1346,9 @@ class ServiceAgreementContainer extends StatelessWidget {
               child: Consumer2<SalesManProvider,
                       ServiceAgreementProviderForSalesMan>(
                   builder: (context11, salesManPro, agreementPro, child) {
-                final String category = userDesignation == "Sales Executive"
-                    ? provider.selectedCategoryy
-                    : agreementPro.serviceAgreementCategory;
+                final String category = (userDesignation.toLowerCase() == "salesman")
+                    ? agreementPro.serviceAgreementCategory
+                    : provider.selectedCategoryy;
                 List<SalesTableItem> tableItems = [];
                 if (salesManPro.extraFiveGallonDepositQty != 0) {
                   tableItems.add(

@@ -148,6 +148,9 @@ class ActivityModel {
   List<String> assignedExecutiveStaffName = [];
   String statusActionDateTime = "-";
   String stringEffective = "-";
+  String customerCode = "";
+
+  
 
   ActivityModel(
     this.sl,
@@ -440,21 +443,28 @@ class ActivityModel {
       }
     }
 
-    // Handle SHIFTING_DATE
+    // Handle SHIFTING_DATE / EFFECTIVE_DATE
     String shiftedDate = "-";
-    if (map["SHIFTING_DATE"] != null) {
-      if (map["SHIFTING_DATE"] is Timestamp) {
+    dynamic shiftDateVal = map["EFFECTIVE_DATE"] ?? map["SHIFTING_DATE"];
+    if (shiftDateVal != null) {
+      if (shiftDateVal is Timestamp) {
         shiftedDate = DateFormat('dd-MM-yyyy')
-            .format((map["SHIFTING_DATE"] as Timestamp).toDate());
-      } else if (map["SHIFTING_DATE"] is String) {
+            .format((shiftDateVal as Timestamp).toDate());
+      } else if (shiftDateVal is DateTime) {
+        shiftedDate = DateFormat('dd-MM-yyyy').format(shiftDateVal);
+      } else if (shiftDateVal is String) {
         try {
-          DateTime parsedDate = DateTime.parse(map["SHIFTING_DATE"]);
+          DateTime parsedDate = DateTime.parse(shiftDateVal);
           shiftedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
         } catch (e) {
-          shiftedDate = map["SHIFTING_DATE"];
+          shiftedDate = shiftDateVal;
         }
       }
     }
+    if (shiftedDate == "-" && effectiveDate.year != 1970) {
+      shiftedDate = DateFormat('dd-MM-yyyy').format(effectiveDate);
+    }
+
 
     // Handle VACATION_NEXT_DELIVERY_DATE
     String formattedNextDeliveryDate = "-";
@@ -1027,6 +1037,8 @@ class ActivityModel {
     activity.assignedExecutiveStaffName = map["ASSIGNED_EXECUTIVE_STAFF_NAME"] is List
         ? List<String>.from(map["ASSIGNED_EXECUTIVE_STAFF_NAME"])
         : (map["ASSIGNED_EXECUTIVE_STAFF_NAME"] != null ? [map["ASSIGNED_EXECUTIVE_STAFF_NAME"].toString()] : []);
+    activity.customerCode =
+        (map["CUSTOMER_CODE"] ?? map["CUSTOMER_CODE"])?.toString() ?? "";
     return activity;
   }
 

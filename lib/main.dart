@@ -584,6 +584,7 @@ class _MyAppState extends State<MyApp> {
               colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
               useMaterial3: true,
             ),
+
             //storeoperator
             //salesexecutive
             //salesmanl
@@ -616,7 +617,7 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForHeadCashier(),
             // home: SplashScreenForFinanceManager(),
             //  home: SplashScreenForGM(),
-            // home: LoginScreen(),
+            // home: LoginScreen(),.
             home: SplashScreenForRiviere(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),

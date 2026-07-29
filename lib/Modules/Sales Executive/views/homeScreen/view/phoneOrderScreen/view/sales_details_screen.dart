@@ -92,6 +92,10 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.products, clearFirst: true);
         salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.petBottleProducts, clearFirst: false);
       salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
+      salesmanPro.setApprovedFocCount(
+          (widget.customerData.extraRequestedCount ?? 0));
+      salesmanPro.setMFocDetails(
+          (widget.customerData.extraRequestedMFOCCount ?? 0));
 // salesmanPro.initialFilterProductItem();
       salesExecutivePro.fetchPetBottleFocStatus(widget.customerData.customerId);
       print(widget.ticketData);
@@ -712,13 +716,18 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                             print('$stockId  stock id ');
                                           }
 
-                                          final int newCount =
-                                              int.tryParse(value) ?? 0;
-                                          final int prevCount =
-                                              salesManPro.dsrReturnCount +
-                                                  salesManPro.soldFocBottles;
+                                           final int newCount =
+                                               int.tryParse(value) ?? 0;
+                                           final int extra = widget.customerData.extraRequestedCount ?? 0;
+                                           final int mFocCount = widget.customerData.extraRequestedMFOCCount ?? 0;
+                                           final int result = (salesManPro.dsrReturnCount +
+                                                   salesManPro.soldFocBottles +
+                                                   salesManPro.soldMFocBottles) -
+                                               extra -
+                                               mFocCount;
+                                           final int prevCount = result < 0 ? 0 : result;
 
-                                          if (newCount == prevCount) return;
+                                           if (newCount == prevCount) return;
 
                                           // ─────────────────────────────────────────
                                           // 🔴 ZERO: reset DSR + Sale only, keep FOC minimum

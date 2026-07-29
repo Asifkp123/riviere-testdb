@@ -44,16 +44,18 @@ class InHandProductForSalesman extends StatelessWidget {
                  ):
                    customerPro.inHandProductData.isNotEmpty? Column(
                    children: [
-                     if (customerPro.inHandProductData.containsKey('fiveGallonBottle'))
-                       FiveGallonDisplayWidget(
-                         productName: "Five Gallon Bottle",
-                         imageAsset: "assets/Bottle.png",
-                         facilityData: customerPro.inHandProductData['fiveGallonBottle']['facility'],
-                         secondRowData: customerPro.inHandProductData['fiveGallonBottle']['deposit'],
-                         secondRowLabel: "Deposit",
-                         total: customerPro.inHandProductData['fiveGallonBottle']['total'].toDouble(),
-                         fromWhere: 'Five Gallon Bottle',
-                       ),
+                      if (customerPro.inHandProductData.containsKey('fiveGallonBottle'))
+                        FiveGallonDisplayWidget(
+                          productName: "Five Gallon Bottle",
+                          imageAsset: "assets/Bottle.png",
+                          facilityData: customerPro.inHandProductData['fiveGallonBottle']['facility'] ?? const {'issued': 0.0, 'return': 0.0, 'net': 0.0},
+                          secondRowData: customerPro.inHandProductData['fiveGallonBottle']['deposit'] ?? const {'issued': 0.0, 'return': 0.0, 'net': 0.0},
+                          focData: customerPro.inHandProductData['fiveGallonBottle']['foc'] ?? const {'issued': 0.0, 'return': 0.0, 'net': 0.0},
+                          mfocData: customerPro.inHandProductData['fiveGallonBottle']['mfoc'] ?? const {'issued': 0.0, 'return': 0.0, 'net': 0.0},
+                          secondRowLabel: "Deposit",
+                          total: (customerPro.inHandProductData['fiveGallonBottle']['total'] ?? 0.0).toDouble(),
+                          fromWhere: 'Five Gallon Bottle',
+                        ),
        
                      sizedBoxHT5,
        
@@ -95,6 +97,8 @@ class FiveGallonDisplayWidget extends StatelessWidget {
   final Map<String, dynamic> facilityData;
   final Map<String, dynamic> secondRowData;
   final String secondRowLabel;
+  final Map<String, dynamic> focData;
+  final Map<String, dynamic> mfocData;
   final double total;
   final String fromWhere;
 
@@ -105,6 +109,8 @@ class FiveGallonDisplayWidget extends StatelessWidget {
     required this.facilityData,
     required this.secondRowData,
     required this.secondRowLabel,
+    required this.focData,
+    required this.mfocData,
     required this.total,
     required this.fromWhere,
   }) : super(key: key);
@@ -340,6 +346,14 @@ class FiveGallonDisplayWidget extends StatelessWidget {
                           buildDataRow(secondRowLabel, secondRowData,context),
                           sizedBoxHT3,
                           buildDataRow("Facility", facilityData,context),
+                          if ((focData['issued'] ?? 0.0) != 0.0 || (focData['return'] ?? 0.0) != 0.0 || (focData['net'] ?? 0.0) != 0.0) ...[
+                            sizedBoxHT3,
+                            buildDataRow("FOC", focData,context),
+                          ],
+                          if ((mfocData['issued'] ?? 0.0) != 0.0 || (mfocData['return'] ?? 0.0) != 0.0 || (mfocData['net'] ?? 0.0) != 0.0) ...[
+                            sizedBoxHT3,
+                            buildDataRow("MFOC", mfocData,context),
+                          ],
                         ],
                       ),
                     ),
