@@ -5522,7 +5522,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                 ),
             Expanded(
                 child: _buildDetailItem(
-                    'Customer Codesss', activity.customerCode)
+                    'Customer Code', activity.customerCode)
                 ),
             Expanded(
                 child: _buildDetailItem(

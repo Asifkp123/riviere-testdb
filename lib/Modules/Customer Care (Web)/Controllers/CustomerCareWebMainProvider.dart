@@ -12618,6 +12618,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 : (map["ASSIGNED_EXECUTIVE_STAFF_NAME"] != null
                     ? [map["ASSIGNED_EXECUTIVE_STAFF_NAME"].toString()]
                     : []);
+        activityObj.customerCode =
+            (map["CUSTOMER_CODE"] ?? map["CUSTOMER_CODE"])?.toString() ?? "";
         activityList.add(activityObj);
       } catch (e, stacktrace) {
         print(
