@@ -5518,7 +5518,12 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         Row(
           children: [
             Expanded(
-                child: _buildDetailItem('Customer ID', activity.customerId)),
+                child: _buildDetailItem('Customer ID', activity.customerId)
+                ),
+            Expanded(
+                child: _buildDetailItem(
+                    'Customer Codesss', activity.customerCode)
+                ),
             Expanded(
                 child: _buildDetailItem(
                     'Mobile Number', activity.customerMainPhoneNumber)),
@@ -6364,11 +6369,13 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            value is List
-                ? _getSafeListAsString(value).toShortDays()
-                : value.isNotEmpty
-                    ? value.toString().toShortDays()
-                    : '-',
+            value == null
+                ? '-'
+                : (value is List
+                    ? _getSafeListAsString(value).toShortDays()
+                    : (value.toString().isNotEmpty
+                        ? value.toString().toShortDays()
+                        : '-')),
             style: GoogleFonts.poppins(
               color: isClickable ? const Color(0xff3F9DD1) : black1111,
               fontWeight: FontWeight.w500,

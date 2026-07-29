@@ -20135,6 +20135,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'ORDER_NUMBER': generateShortOrderNumber('SL'),
       'CUSTOMER_MESSAGE': messageController.text,
       'CUSTOMER_ID': pro.selectedCustomerID,
+      'CUSTOMER_CODE': customerData['CUSTOMER_CODE'] ?? '',
       'CUSTOMER_ADDED_BY_ID': customerData['ADDED_BY_ID'] ?? '',
       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
       'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
@@ -20285,6 +20286,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("DSR_IN_SHIFT: ${ticketData['DSR_IN_SHIFT']}");
     print("REQUIRED_BOTTLES: ${ticketData['REQUIRED_BOTTLES']}");
     print("---------------------------------------");
+   // print()
 
     final writes = <Future>[];
     if (designationID == selectedJobRoll.jobRollID) {
@@ -23098,6 +23100,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
         'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+      
+
         'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '',
@@ -23142,7 +23146,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       activityLogsPro.fetchLastThreeActivityLogs(customerId);
 
-      print(key);
+      print(ticketData);
       print("keykeykeykeykey");
       // // }else{
       // db.collection("CUSTOMER_CARE_LOGS").doc(key).set(

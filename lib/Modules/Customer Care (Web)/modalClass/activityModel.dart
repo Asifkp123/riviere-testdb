@@ -148,6 +148,9 @@ class ActivityModel {
   List<String> assignedExecutiveStaffName = [];
   String statusActionDateTime = "-";
   String stringEffective = "-";
+  String customerCode = "";
+
+  
 
   ActivityModel(
     this.sl,
@@ -1034,6 +1037,8 @@ class ActivityModel {
     activity.assignedExecutiveStaffName = map["ASSIGNED_EXECUTIVE_STAFF_NAME"] is List
         ? List<String>.from(map["ASSIGNED_EXECUTIVE_STAFF_NAME"])
         : (map["ASSIGNED_EXECUTIVE_STAFF_NAME"] != null ? [map["ASSIGNED_EXECUTIVE_STAFF_NAME"].toString()] : []);
+    activity.customerCode =
+        (map["CUSTOMER_CODE"] ?? map["CUSTOMER_CODE"])?.toString() ?? "";
     return activity;
   }
 
