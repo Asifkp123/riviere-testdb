@@ -1836,6 +1836,9 @@ class damageDialog extends StatelessWidget {
     final damageList = value.unloadedList
         .where((item) => item.productCategory == category)
         .toList();
+    for (var item in value.unloadedList) {
+      print("DEBUG ITEM => name: '${item.productName}' | category: '${item.productCategory}' | length: ${item.productCategory.length}");
+    }
 
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
@@ -2045,66 +2048,85 @@ class MarkDamagePage extends StatefulWidget {
   @override
   State<MarkDamagePage> createState() => _MarkDamagePageState();
 }
-class _MarkDamagePageState extends State<MarkDamagePage> {
+class _MarkDamagePageState extends State<MarkDamagePage> with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+
+  @override
   void initState() {
     super.initState();
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   final provider = Provider.of<DriverProvider>(context, listen: false);
-    //   provider.loadTodayDamageData();
-    // });
+
+    _tabController = TabController(length: 2, vsync: this);
+
+    _tabController.addListener(() {
+      if (_tabController.indexIsChanging) {
+        final provider = Provider.of<DriverProvider>(context, listen: false);
+
+
+        for (var item in provider.unloadedList) {
+          item.controller.clear();
+          if (item.additionalController != null) {
+            item.additionalController!.clear();
+          }
+        }
+
+        setState(() {});
+      }
+    });
+  }
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
   }
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        backgroundColor: whiteFFFF,
-        appBar: Appbar_Widget(
-          title: 'Mark Damage',
-          fontSize: font16,
-          fontWeight: wt600,
-          onBackPressed: () => Navigator.pop(context),
-        ),
+    return Scaffold(              // 👈 DefaultTabController wrapper വേണ്ട, remove ചെയ്യുക
+      backgroundColor: whiteFFFF,
+      appBar: Appbar_Widget(
+        title: 'Mark Damage',
+        fontSize: font16,
+        fontWeight: wt600,
+        onBackPressed: () => Navigator.pop(context),
+      ),
+      body: SafeArea(
+        child: Consumer<DriverProvider>(
+          builder: (context, value, child) {
+            return Column(
+              children: [
+                Container(
+                  color: whiteFFFF,
+                  child: TabBar(
+                    controller: _tabController,   // 👈 add this
+                    indicatorColor: Colors.black,
+                    labelColor: Colors.black,
+                    unselectedLabelColor: Colors.blue,
+                    tabs: const [
+                      Tab(text: "Filled Gallon"),
+                      Tab(text: "Empty Gallon"),
+                    ],
+                  ),
+                ),
 
-        body: SafeArea(
-          child: Consumer<DriverProvider>(
-            builder: (context, value, child) {
-              return Column(
-                children: [
-          
-                  Container(
-                    color: whiteFFFF,
-                    child: const TabBar(
-                      indicatorColor: Colors.black,
-                      labelColor: Colors.black,
-                      unselectedLabelColor: Colors.blue,
-                      tabs: [
-                        Tab(text: "Filled Gallon"),
-                        Tab(text: "Empty Gallon"),
-                      ],
-                    ),
-                  ),
-          
-                  sizedBoxHT10,
-                  Expanded(
-                    child: TabBarView(
-                      children: [
-                        _KeepAliveWrapper(
-                          child: _buildDamageList(
-                            value: value,
-                            category: "Five Gallon Filled Damage Bottle",
-                          ),
+                sizedBoxHT10,
+                Expanded(
+                  child: TabBarView(
+                    controller: _tabController,   // 👈 add this
+                    children: [
+                      _KeepAliveWrapper(
+                        child: _buildDamageList(
+                          value: value,
+                          category: "Five Gallon Filled Damage Bottle",
                         ),
-                        _KeepAliveWrapper(
-                          child: _buildDamageList(
-                            value: value,
-                            category: "Empty Gallon Damage Bottle",
-                          ),
+                      ),
+                      _KeepAliveWrapper(
+                        child: _buildDamageList(
+                          value: value,
+                          category: "Empty Gallon Damage Bottle",
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-          
+                ),
           
                   Container(
                     padding: const EdgeInsets.all(16),
@@ -2181,25 +2203,104 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
                                   );
                                   return;
                                 }
-          
-                                bool isStockValid = await value.validateDamageStockBeforeSubmit(
-                                  context,
-                                  driverId,
-                                  totalFilledCount,
-                                  totalEmptyCount,
+
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (BuildContext context) {
+                                    return const Center(child: CircularProgressIndicator());
+                                  },
                                 );
-          
-                                if (!isStockValid) {
-                                  return;
-                                }
-          
+
+                                bool isStockValid = await value.validateDamageStockBeforeSubmit(
+                                  context, driverId, totalFilledCount, totalEmptyCount,
+                                );
+
+
+
+                                if (!isStockValid) return;
+
+                                Navigator.pop(context);
                                 bool? confirm = await showDialog<bool>(
                                   context: context,
                                   barrierDismissible: false,
                                   builder: (BuildContext context) {
                                     return AlertDialog(
-                                      title: const Text("Confirm Submit"),
-                                      content: const Text("Are you sure you want to submit the damage item?"),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      title: const Text(
+                                        "Confirm Submit",
+                                        style: TextStyle(fontWeight: FontWeight.w600),
+                                      ),
+                                      content: SingleChildScrollView(
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            const Text("Are you sure you want to submit the damage item?"),
+                                            const SizedBox(height: 16),
+
+                                            ...value.unloadedList
+                                                .where((item) => (int.tryParse(item.controller.text) ?? 0) > 0)
+                                                .map((item) {
+                                              int qty = int.tryParse(item.controller.text) ?? 0;
+                                              return Padding(
+                                                padding: const EdgeInsets.symmetric(vertical: 3),
+                                                child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    Expanded(
+                                                      child: Text(
+                                                        item.productName,
+                                                        style: const TextStyle(fontSize: 14),
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      "$qty",
+                                                      style: const TextStyle(fontWeight: FontWeight.bold),
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            }),
+
+                                            const Divider(height: 20),
+
+                                            if (totalFilledCount > 0)
+                                              Padding(
+                                                padding: const EdgeInsets.symmetric(vertical: 4),
+                                                child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    const Text("Total Filled Gallon:",
+                                                        style: TextStyle(fontWeight: FontWeight.w600)),
+                                                    Text(
+                                                      "$totalFilledCount",
+                                                      style: const TextStyle(fontWeight: FontWeight.bold),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+
+                                            if (totalEmptyCount > 0)
+                                              Padding(
+                                                padding: const EdgeInsets.symmetric(vertical: 4),
+                                                child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    const Text("Total Empty Gallon:",
+                                                        style: TextStyle(fontWeight: FontWeight.w600)),
+                                                    Text(
+                                                      "$totalEmptyCount",
+                                                      style: const TextStyle(fontWeight: FontWeight.bold),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
                                       actions: [
                                         TextButton(
                                           onPressed: () => Navigator.pop(context, false),
@@ -2276,7 +2377,6 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
             },
           ),
         ),
-      ),
     );
   }
 

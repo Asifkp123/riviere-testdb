@@ -1129,7 +1129,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
 
                   final selectedRegionStr = (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.isNotEmpty)
                       ? provider.selectedPhoneOrderRegionName!
-                      : provider.regionName;
+                      : (value.selectedCustomerRegion.isNotEmpty ? value.selectedCustomerRegion : provider.regionName);
                   await provider.fetchSalesExecitiveDataByRegion(
                       '', context, regionId ?? '', regionName: selectedRegionStr);
                   hideLoader(context);

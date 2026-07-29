@@ -22897,55 +22897,55 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       salesExecutiveList.clear();
       notifyListeners();
 
-      QuerySnapshot? querySnapshot;
+      QuerySnapshot querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          .get();
 
-      if (regionId.isNotEmpty) {
-        try {
-          querySnapshot = await db
-              .collection('STAFF_DETAILS')
-              .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-              .where('STAFF_REGION_ID', isEqualTo: regionId)
-              .get();
-        } catch (e) {
-          print("Query Sales Executive by regionId failed: $e");
-        }
-      }
+      if (querySnapshot.docs.isNotEmpty) {
+        print("Fetched ${querySnapshot.docs.length} Sales Executives, filtering by region: '$regionName' / '$regionId'");
+        final targetRegionName = regionName.trim().toLowerCase();
+        final targetRegionId = regionId.trim().toLowerCase();
 
-      // Fallback: Fetch all Sales Executives to filter by region
-      if (querySnapshot == null || querySnapshot.docs.isEmpty) {
-        try {
-          querySnapshot = await db
-              .collection('STAFF_DETAILS')
-              .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-              .get();
-        } catch (e) {
-          print("Query Fallback (All Sales Executives) failed: $e");
-        }
-      }
-
-      if (querySnapshot != null && querySnapshot.docs.isNotEmpty) {
-        print(
-            "Fetched ${querySnapshot.docs.length} Sales Executives by Region/Fallback");
-        final targetRegion = (regionName.isNotEmpty ? regionName : regionId).trim().toLowerCase();
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-          if (targetRegion.isNotEmpty) {
+          if (targetRegionName.isNotEmpty || targetRegionId.isNotEmpty) {
             final staffRegion = data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
             final staffRegionId = data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
 
             bool regionMatches = false;
-            if (data['STAFF_REGION'] is List) {
-              final list = data['STAFF_REGION'] as List;
-              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegion);
-            } else if (data['STAFF_REGION_ID'] is List) {
-              final list = data['STAFF_REGION_ID'] as List;
-              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegion);
-            } else {
-              regionMatches = (staffRegion == targetRegion ||
-                  staffRegionId == targetRegion ||
-                  staffRegion.contains(targetRegion) ||
-                  (staffRegion.isNotEmpty && targetRegion.contains(staffRegion)));
+
+            // Check against targetRegionName first
+            if (targetRegionName.isNotEmpty) {
+              if (data['STAFF_REGION'] is List) {
+                final list = data['STAFF_REGION'] as List;
+                regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegionName);
+              } else if (data['STAFF_REGION_ID'] is List) {
+                final list = data['STAFF_REGION_ID'] as List;
+                regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegionName);
+              } else {
+                regionMatches = (staffRegion == targetRegionName ||
+                    staffRegionId == targetRegionName ||
+                    staffRegion.contains(targetRegionName) ||
+                    (staffRegion.isNotEmpty && targetRegionName.contains(staffRegion)));
+              }
+            }
+
+            // If not matched yet, check against targetRegionId
+            if (!regionMatches && targetRegionId.isNotEmpty) {
+              if (data['STAFF_REGION'] is List) {
+                final list = data['STAFF_REGION'] as List;
+                regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegionId);
+              } else if (data['STAFF_REGION_ID'] is List) {
+                final list = data['STAFF_REGION'] as List;
+                regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegionId);
+              } else {
+                regionMatches = (staffRegion == targetRegionId ||
+                    staffRegionId == targetRegionId ||
+                    staffRegionId.contains(targetRegionId) ||
+                    (staffRegionId.isNotEmpty && targetRegionId.contains(staffRegionId)));
+              }
             }
 
             if (!regionMatches) continue;
