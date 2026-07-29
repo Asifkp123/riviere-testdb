@@ -1788,89 +1788,99 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                   ),
                 ),
               ),
-            Approvedservicerequestlist(
-              addedByName: addedbyName,
-              addedByPhone: addedbyPhone,
-              addedById: addedById,
-              addedRoute: addedRoute,
-              regionId: regionId,
+            Consumer2<Servicerequestcontrollers, SalesManProvider>(
+              builder: (context, serviceCtrl, sPro, child) {
+                if (serviceCtrl.isLoading || sPro.isLoadingCompletedTasks) {
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: 40),
+                      child: CircularProgressIndicator(),
+                    ),
+                  );
+                }
+                final hasLostCases = sPro.completedAssignedTasksList.any((t) =>
+                    t.callType == "LostAdjustment" ||
+                    t.callType == "LostAgreement");
+
+                final tasksToShow = hasLostCases
+                    ? sPro.completedAssignedTasksList
+                        .fold<Map<String, TicketModelSm>>({}, (map, item) {
+                          if (item.callType == "LostAdjustment" ||
+                              item.callType == "LostAgreement") {
+                            String uniqueKey =
+                                "${item.customerId}_${item.callType}";
+                            map[uniqueKey] = item;
+                          } else {
+                            map[item.docId] = item;
+                          }
+                          return map;
+                        })
+                        .values
+                        .toList()
+                    : sPro.completedAssignedTasksList;
+
+                return Column(
+                  children: [
+                    Approvedservicerequestlist(
+                      addedByName: addedbyName,
+                      addedByPhone: addedbyPhone,
+                      addedById: addedById,
+                      addedRoute: addedRoute,
+                      regionId: regionId,
+                    ),
+                    tasksToShow.isNotEmpty
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: 10),
+                            child: ListView.builder(
+                                shrinkWrap: true,
+                                padding: const EdgeInsets.only(
+                                    left: 10, right: 10, bottom: 15),
+                                itemCount: tasksToShow.length,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemBuilder: (BuildContext context52, int index) {
+                                  var myTicketModelSm = tasksToShow[index];
+                                  return InkWell(
+                                    onTap: () async {
+                                      switch (myTicketModelSm.callType) {
+                                        case "NEW_CONNECTION" ||
+                                              "NEW CUSTOMER" ||
+                                              "EXISTING CUSTOMER" ||
+                                              "EXISTING_CUSTOMER":
+                                          break;
+                                        case "SHIFT_LOCATION":
+                                          break;
+                                        case "PRODUCT RETURN":
+                                          DateTime day = DateTime.now();
+                                          String formattedDate =
+                                              DateFormat('dd-MM-yyyy').format(day);
+                                          salesmanPro.updateHomeDate(
+                                              formattedDate, day);
+                                          await salesmanPro
+                                              .fetchCompletedReturnProductDetails(
+                                                  context,
+                                                  myTicketModelSm.docId,
+                                                  myTicketModelSm.customerId,
+                                                  addedbyPhone,
+                                                  addedById,
+                                                  addedbyName,
+                                                  'PENDING_TASK');
+                                          break;
+                                        default:
+                                          break;
+                                      }
+                                    },
+                                    child: TicketCard(
+                                      ticket: myTicketModelSm,
+                                      width: MediaQuery.of(context).size.width,
+                                    ),
+                                  );
+                                }),
+                          )
+                        : const SizedBox.shrink(),
+                  ],
+                );
+              },
             ),
-            Consumer<SalesManProvider>(builder: (
-              context3,
-              sPro,
-              child,
-            ) {
-              final hasLostCases = sPro.completedAssignedTasksList.any((t) =>
-                  t.callType == "LostAdjustment" ||
-                  t.callType == "LostAgreement");
-
-              final tasksToShow = hasLostCases
-                  ? sPro.completedAssignedTasksList
-                      .fold<Map<String, TicketModelSm>>({}, (map, item) {
-                        if (item.callType == "LostAdjustment" ||
-                            item.callType == "LostAgreement") {
-                          String uniqueKey =
-                              "${item.customerId}_${item.callType}";
-                          map[uniqueKey] = item;
-                        } else {
-                          map[item.docId] = item;
-                        }
-                        return map;
-                      })
-                      .values
-                      .toList()
-                  : sPro.completedAssignedTasksList;
-
-              return tasksToShow.isNotEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.only(top: 10),
-                      child: ListView.builder(
-                          shrinkWrap: true,
-                          padding: const EdgeInsets.only(
-                              left: 10, right: 10, bottom: 15),
-                          itemCount: tasksToShow.length,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemBuilder: (BuildContext context52, int index) {
-                            var myTicketModelSm = tasksToShow[index];
-                            return InkWell(
-                              onTap: () async {
-                                switch (myTicketModelSm.callType) {
-                                  case "NEW_CONNECTION" ||
-                                        "NEW CUSTOMER" ||
-                                        "EXISTING CUSTOMER" ||
-                                        "EXISTING_CUSTOMER":
-                                    break;
-                                  case "SHIFT_LOCATION":
-                                    break;
-                                  case "PRODUCT RETURN":
-                                    DateTime day = DateTime.now();
-                                    String formattedDate =
-                                        DateFormat('dd-MM-yyyy').format(day);
-                                    salesmanPro.updateHomeDate(
-                                        formattedDate, day);
-                                    await salesmanPro
-                                        .fetchCompletedReturnProductDetails(
-                                            context,
-                                            myTicketModelSm.docId,
-                                            myTicketModelSm.customerId,
-                                            addedbyPhone,
-                                            addedById,
-                                            addedbyName,
-                                            'PENDING_TASK');
-                                    break;
-                                  default:
-                                    break;
-                                }
-                              },
-                              child: TicketCard(
-                                ticket: myTicketModelSm,
-                                width: MediaQuery.of(context).size.width,
-                              ),
-                            );
-                          }),
-                    )
-                  : const SizedBox.shrink();
-            }),
           ],
         );
       default:

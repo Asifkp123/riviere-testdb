@@ -2279,10 +2279,12 @@ class TaskListItem extends StatelessWidget {
         ? task.location
         : (task.customerRegion.isNotEmpty && task.customerRegion != "-"
             ? task.customerRegion
-            : (task.shiftingLocation.isNotEmpty &&
-                    task.shiftingLocation != "No Location selected"
-                ? task.shiftingLocation
-                : "-"));
+            : (task.shiftedLocation.isNotEmpty && task.shiftedLocation != "-"
+                ? task.shiftedLocation
+                : (task.shiftingLocation.isNotEmpty &&
+                        task.shiftingLocation != "No Location selected"
+                    ? task.shiftingLocation
+                    : "-")));
 
     String buildingStr = "";
     if (task.customerBuildingName.isNotEmpty &&
@@ -4504,6 +4506,38 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
   }
 
   Widget _buildLocationShiftedDetailsCard(ActivityModel activity) {
+    String deliveryDayText = "-";
+    if (activity.shiftingDelivery != null && activity.shiftingDelivery!.isNotEmpty) {
+      deliveryDayText = activity.shiftingDelivery!.join(', ');
+    } else if (activity.deliveryDays != null && activity.deliveryDays.isNotEmpty) {
+      deliveryDayText = activity.deliveryDays.join(', ');
+    } else if (activity.deliveryDay != null) {
+      if (activity.deliveryDay is List && (activity.deliveryDay as List).isNotEmpty) {
+        deliveryDayText = (activity.deliveryDay as List).join(', ');
+      } else if (activity.deliveryDay is String && (activity.deliveryDay as String).isNotEmpty && activity.deliveryDay != "-") {
+        deliveryDayText = activity.deliveryDay as String;
+      }
+    }
+
+    String shiftDateText = activity.shiftedDate.isNotEmpty && activity.shiftedDate != "-"
+        ? activity.shiftedDate
+        : (activity.effectiveDate.year != 1970
+            ? DateFormat('dd-MM-yyyy').format(activity.effectiveDate)
+            : "-");
+
+    String buildingLocationText = activity.shiftingLocation.isNotEmpty &&
+            activity.shiftingLocation != "No Location selected" &&
+            activity.shiftingLocation != "-"
+        ? activity.shiftingLocation
+        : (activity.buildingLocation.isNotEmpty && activity.buildingLocation != "-"
+            ? activity.buildingLocation
+            : "-");
+
+    String shiftedLocationText = activity.shiftedLocation.isNotEmpty &&
+            activity.shiftedLocation != "-"
+        ? activity.shiftedLocation
+        : "-";
+
     return Container(
       padding: const EdgeInsets.only(bottom: 16),
       decoration: const BoxDecoration(
@@ -4524,7 +4558,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // First Row: Region, Route, Building Location, Building Name, Floor Number
+          // First Row: Region, Route, Building Location, Shifted Location, Building Name
           Row(
             children: [
               Expanded(
@@ -4532,43 +4566,79 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(child: _buildDetailItem('Route', activity.shiftedRoute)),
               Expanded(
                   child: _buildDetailItem(
-                      'Building Location', activity.shiftingLocation,
+                      'Building Location', buildingLocationText,
+                      isClickable: true)),
+              Expanded(
+                  child: _buildDetailItem(
+                      'Shifted Location', shiftedLocationText,
                       isClickable: true)),
               Expanded(
                   child: _buildDetailItem(
                       'Building Name', activity.shiftedBuildingName)),
-              Expanded(
-                  child:
-                      _buildDetailItem('Floor Number', activity.shiftedFloor)),
             ],
           ),
           const SizedBox(height: 16),
 
-          // Second Row: Room Number, Bottles Carried During Shift, Landmark, Shifting Date, Bottle needed in new location
+          // Second Row: Building Number, Floor Number, Room Number, Street Name, Landmark
           Row(
             children: [
+              Expanded(
+                  child: _buildDetailItem(
+                      'Building Number',
+                      activity.shiftedBuildingNumber.isNotEmpty
+                          ? activity.shiftedBuildingNumber
+                          : '-')),
+              Expanded(
+                  child:
+                      _buildDetailItem('Floor Number', activity.shiftedFloor)),
               Expanded(
                   child:
                       _buildDetailItem('Room Number', activity.shiftedRoomNo)),
               Expanded(
                   child: _buildDetailItem(
-                      'Bottles Carried During Shift', activity.dsrShift)),
+                      'Street Name',
+                      activity.shiftedStreet.isNotEmpty
+                          ? activity.shiftedStreet
+                          : '-')),
               Expanded(
                   child:
                       _buildDetailItem('Landmark', activity.shiftedLandmark)),
-              Expanded(
-                  child:
-                      _buildDetailItem('Shifting Date', activity.shiftedDate)),
-              Expanded(
-                  child: _buildDetailItem('Bottle needed in new location',
-                      activity.requiredBottles.toString())),
             ],
           ),
           const SizedBox(height: 16),
 
-          // Third Row: Added Agent, Assigned to, Sales Manager (from assignedTo if it contains names)
+          // Third Row: Delivery Day, Shifting Date, Bottles Carried During Shift, Bottle needed in new location, Customer
           Row(
             children: [
+              Expanded(
+                  child: _buildDetailItem('Delivery Day', deliveryDayText)),
+              Expanded(
+                  child: _buildDetailItem('Shifting Date', shiftDateText)),
+              Expanded(
+                  child: _buildDetailItem(
+                      'Bottles Carried During Shift', activity.dsrShift)),
+              Expanded(
+                  child: _buildDetailItem('Bottle needed in new location',
+                      activity.requiredBottles.toString())),
+              Expanded(
+                  child: _buildDetailItem(
+                      'Customer',
+                      activity.customerName.isNotEmpty
+                          ? activity.customerName
+                          : '-')),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // Fourth Row: Customer Phone, Booking Agent, Booking Date, Assigned To, Sales Manager
+          Row(
+            children: [
+              Expanded(
+                  child: _buildDetailItem(
+                      'Customer Phone',
+                      activity.customerMainPhoneNumber.isNotEmpty
+                          ? activity.customerMainPhoneNumber
+                          : '-')),
               Expanded(
                   child: _buildDetailItem('Booking Agent', activity.agentName)),
               Expanded(
@@ -4581,11 +4651,22 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                       activity.assignedStaffName.isNotEmpty
                           ? activity.assignedStaffName.join(', ')
                           : '-')),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // Fifth Row: Rescheduled Date
+          Row(
+            children: [
               Expanded(
                   child: _buildDetailItem(
                 'Rescheduled Date',
                 activity.rescheduledDate,
               )),
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
             ],
           ),
         ],
@@ -5437,7 +5518,14 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         Row(
           children: [
             Expanded(
-                child: _buildDetailItem('Customer ID', activity.customerId)),
+                child: _buildDetailItem(
+                    (activity.customerCode == null || activity.customerCode.isEmpty)
+                        ? "Customer ID"
+                        : "Customer Code",
+                    (activity.customerCode == null || activity.customerCode.isEmpty)
+                        ? activity.customerId
+                        : activity.customerCode)),
+           
             Expanded(
                 child: _buildDetailItem(
                     'Mobile Number', activity.customerMainPhoneNumber)),
@@ -6283,11 +6371,13 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            value is List
-                ? _getSafeListAsString(value).toShortDays()
-                : value.isNotEmpty
-                    ? value.toString().toShortDays()
-                    : '-',
+            value == null
+                ? '-'
+                : (value is List
+                    ? _getSafeListAsString(value).toShortDays()
+                    : (value.toString().isNotEmpty
+                        ? value.toString().toShortDays()
+                        : '-')),
             style: GoogleFonts.poppins(
               color: isClickable ? const Color(0xff3F9DD1) : black1111,
               fontWeight: FontWeight.w500,
