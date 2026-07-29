@@ -11,6 +11,7 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../utils/api_urls.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
 
@@ -351,7 +352,9 @@ class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
                                            final fromStr = "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
                                            final toStr = "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
 
-                                           String downloadUrl = "http://192.168.0.167:8080/api/delivery-order-report/excel-direct?regionId=$regionId&fromDate=$fromStr&toDate=$toStr";
+                                           // String downloadUrl = "http://192.168.0.167:8080/api/delivery-order-report/excel-direct?regionId=$regionId&fromDate=$fromStr&toDate=$toStr";
+                                           String downloadUrl =
+                                               "$backendUrl/api/delivery-order-report/excel-direct?regionId=$regionId&fromDate=$fromStr&toDate=$toStr";
                                            if (storeManagerPro.selectedForStock.isNotEmpty) {
                                              downloadUrl += "&selectedRoute=${Uri.encodeComponent(storeManagerPro.selectedForStock)}";
                                            }

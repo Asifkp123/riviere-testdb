@@ -2741,7 +2741,9 @@ class StoreManagerWebProvider with ChangeNotifier {
           "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
 
       // Localhost IP for testing (change port if backend server runs on a different port like 8080 or 5000)
-      const String nodeBackendBaseUrl = "http://192.168.0.167:8080";
+      // const String nodeBackendBaseUrl = "http://192.168.0.167:8080";
+      const String nodeBackendBaseUrl =
+          "https://riviere-clound-functions-286707382981.us-central1.run.app";
 
       String queryParams = "regionId=$regionId&fromDate=$fromStr&toDate=$toStr&page=1&limit=10";
       if (selectedForStock.isNotEmpty) {
@@ -4520,8 +4522,9 @@ class StoreManagerWebProvider with ChangeNotifier {
           "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
 
       final nextPage = currentDeliveryReportPage + 1;
-      const String nodeBackendBaseUrl = "http://192.168.0.167:8080";
-
+      // const String nodeBackendBaseUrl = "http://192.168.0.167:8080";
+      const String nodeBackendBaseUrl =
+          "https://riviere-clound-functions-286707382981.us-central1.run.app";
       String queryParams = "regionId=$regionId&fromDate=$fromStr&toDate=$toStr&page=$nextPage&limit=10";
       if (selectedForStock.isNotEmpty) {
         queryParams += "&selectedRoute=${Uri.encodeComponent(selectedForStock)}";
