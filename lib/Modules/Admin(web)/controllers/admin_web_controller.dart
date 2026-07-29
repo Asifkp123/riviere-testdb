@@ -1,3 +1,4 @@
+import 'package:riviere/Services/firestore_logger.dart';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -134,11 +135,17 @@ class AdminWebProvider with ChangeNotifier {
   }
 
   Future<void> fetchDeliveryDays() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchDeliveryDays',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Management Screen',
+    );
     try {
       final doc = await FirebaseFirestore.instance
           .collection("DEFAULTS")
           .doc("DELIVERY_DAYS")
           .get();
+          session.trackRead('DEFAULTS', 'query', 1);
 
       if (doc.exists) {
         deliveryDayList.clear();
@@ -159,6 +166,8 @@ class AdminWebProvider with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("Error fetching DELIVERY_DAYS: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -166,6 +175,11 @@ class AdminWebProvider with ChangeNotifier {
 
   bool isLoadingEnquiry = false;
   Future<void> fetchAndAssignEnquiryData(String enquiryId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAndAssignEnquiryData',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Enquiries Screen',
+    );
     isLoadingEnquiry = true;
     notifyListeners();
 
@@ -173,6 +187,7 @@ class AdminWebProvider with ChangeNotifier {
         .collection("ENQUIRIES")
         .doc(enquiryId)
         .get();
+        session.trackRead('ENQUIRIES', 'query', 1);
 
     if (!doc.exists) {
       print("No enquiry found for ID: $enquiryId");
@@ -247,6 +262,7 @@ class AdminWebProvider with ChangeNotifier {
     print("dsvhbjvdjhvdj");
     isLoadingEnquiry = false;
     notifyListeners();
+    session.end();
   }
 
   void setFollowUpDate(DateTime date) {
@@ -378,6 +394,11 @@ class AdminWebProvider with ChangeNotifier {
   List<String> executiveList = [];
 
   Future<void> fetchExecutivesByRegion(String region, String role) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchExecutivesByRegion',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Staff Management Screen',
+    );
     var query = FirebaseFirestore.instance
         .collection('STAFF_DETAILS')
         .where('STAFF_JOB_ROLE', isEqualTo: role);
@@ -387,14 +408,22 @@ class AdminWebProvider with ChangeNotifier {
     }
 
     final snapshot = await query.get();
+    session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
     executiveList =
         snapshot.docs.map((doc) => doc['STAFF_NAME'] as String).toList();
     notifyListeners();
+    session.end();
   }
 
   Future<void> fetchExecutivesByRegionRoute(
       String region, String role, String routeNo) async {
     print('Fetching executives for $region | $role | $routeNo');
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchExecutivesByRegionRoute',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Staff Management Screen',
+    );
 
     var query = FirebaseFirestore.instance
         .collection('STAFF_DETAILS')
@@ -402,10 +431,12 @@ class AdminWebProvider with ChangeNotifier {
         .where('STAFF_ROUTE', arrayContains: routeNo);
 
     final snapshot = await query.get();
+    session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
     executiveList =
         snapshot.docs.map((doc) => doc['STAFF_NAME'] as String).toList();
 
     notifyListeners();
+    session.end();
   }
 
   Future<void> setSelectedCity(String city) async {
@@ -447,6 +478,11 @@ class AdminWebProvider with ChangeNotifier {
   }
 
   Future<void> fetchBuildingsRegionWise(String region, {String? location}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchBuildingsRegionWise',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Management Screen',
+    );
     try {
       print("fetchBuildingsRegionWise called with region: '$region', location: '$location'");
       enquiryBuildingNameList.clear();
@@ -479,6 +515,7 @@ class AdminWebProvider with ChangeNotifier {
             .collection("REGIONS")
             .where("REGION_NAME", whereIn: regionVariants)
             .get();
+            session.trackRead('REGIONS', 'query', regionSnapshot.docs.length);
         if (regionSnapshot.docs.isNotEmpty) {
           regionId = regionSnapshot.docs.first.id;
           print("Found regionId: '$regionId' for region name: '$region'");
@@ -488,6 +525,7 @@ class AdminWebProvider with ChangeNotifier {
 
         // Diagnostic: print first 5 buildings in the collection to inspect field names
         final QuerySnapshot diagSnapshot = await db.collection("BUILDINGS").limit(5).get();
+        session.trackRead('REGIONS', 'query', diagSnapshot.docs.length);
         print("Diagnostic: Printing first 5 buildings from collection 'BUILDINGS':");
         for (var doc in diagSnapshot.docs) {
           print("Doc ${doc.id}: ${doc.data()}");
@@ -498,6 +536,7 @@ class AdminWebProvider with ChangeNotifier {
           query = query.where("LOCATION", isEqualTo: location);
         }
         querySnapshot = await query.get();
+        session.trackRead('REGIONS', 'query', 1);
         print("Query by REGION returned ${querySnapshot.docs.length} buildings.");
 
         if (querySnapshot.docs.isEmpty && regionId != null) {
@@ -506,6 +545,7 @@ class AdminWebProvider with ChangeNotifier {
             query2 = query2.where("LOCATION", isEqualTo: location);
           }
           querySnapshot = await query2.get();
+          session.trackRead('REGIONS', 'query', 1);
           print("Query by REGION_ID (String) returned ${querySnapshot.docs.length} buildings.");
         }
 
@@ -517,6 +557,7 @@ class AdminWebProvider with ChangeNotifier {
               query3 = query3.where("LOCATION", isEqualTo: location);
             }
             querySnapshot = await query3.get();
+            session.trackRead('REGIONS', 'query', 1);
             print("Query by REGION_ID (int) returned ${querySnapshot.docs.length} buildings.");
           }
         }
@@ -526,6 +567,7 @@ class AdminWebProvider with ChangeNotifier {
             .collection("BUILDINGS")
             .where("LOCATION", isEqualTo: location)
             .get();
+            session.trackRead('REGIONS', 'query', 1);
         print("Query by LOCATION returned ${querySnapshot.docs.length} buildings.");
       }
 
@@ -554,6 +596,8 @@ class AdminWebProvider with ChangeNotifier {
     } catch (e, st) {
       print("Error fetching buildings region/location wise: $e");
       print(st);
+    } finally {
+      session.end();
     }
   }
 
@@ -1389,6 +1433,11 @@ class AdminWebProvider with ChangeNotifier {
   bool editLoader = false;
   Future<void> saveEditedEnquiry(
       BuildContext context, AdminEnquiryModel enquiry) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'saveEditedEnquiry',
+          moduleName: 'AdminWeb',
+          screenName: 'Admin Enquiries Screen',
+        );
     print(customerTypeController.text);
     print('customerTypeController');
     editLoader = true;
@@ -1453,6 +1502,7 @@ class AdminWebProvider with ChangeNotifier {
           .collection('ENQUIRIES')
           .doc(docID)
           .update(dataToUpdate);
+          session.trackUpdate('ENQUIRIES', 'doc');
       debugPrint('Enquiry $docID updated successfully.');
       // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Enquiry updated successfully")));
       final index =
@@ -1524,6 +1574,8 @@ class AdminWebProvider with ChangeNotifier {
     } catch (e) {
       print('Error updating enquiry: $e');
       // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to update enquiry")));
+    } finally {
+      session.end();
     }
   }
 
@@ -1553,6 +1605,11 @@ class AdminWebProvider with ChangeNotifier {
     bool isNewQuery = false,
     bool isLazy = false,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSavedEnquiriesForRegionAndRoute',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Management Screen',
+    );
     if (isFetchingEnquiries || (isLazy && !hasMoreEnquiries)) {
       print('⏳ Fetch already in progress or no more data, ignoring call.');
       return;
@@ -1621,6 +1678,7 @@ class AdminWebProvider with ChangeNotifier {
 
       query = query.limit(pageSize);
       final snap = await query.get();
+      session.trackRead('ENQUIRIES', 'query', snap.docs.length);
 
       print('Fetched ${snap.docs.length} docs for page $pageIndex');
 
@@ -1722,6 +1780,7 @@ class AdminWebProvider with ChangeNotifier {
       isFetchingEnquiries = false;
       isFetchingNextPage = false;
       notifyListeners();
+      session.end();
     }
   }
   // Future<void> fetchEnquiries(String enquiryStatus, DateTime startDate, DateTime endDate) async {
@@ -3621,6 +3680,11 @@ class AdminWebProvider with ChangeNotifier {
 
   Future<void> getRoutesByRegionCCForRoute(
       BuildContext context, String region) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'getRoutesByRegionCCForRoute',
+          moduleName: 'AdminWeb',
+          screenName: 'Admin Management Screen',
+        );
     try {
       toggleRoutesLoading(true);
       print("Fetching routes for region: $region");
@@ -3629,6 +3693,7 @@ class AdminWebProvider with ChangeNotifier {
           .collection("ROUTES")
           .where("REGION_NAME", isEqualTo: region) // Use region, not regionName
           .get();
+          session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
 
       print("Found ${querySnapshot.docs.length} routes for region $region");
 
@@ -3646,6 +3711,8 @@ class AdminWebProvider with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("Error fetching routes by region: $e");
+    } finally{
+      session.end();
     }
     notifyListeners();
   }
@@ -4332,6 +4399,11 @@ class AdminProviderTwo with ChangeNotifier {
   StaffDetailsClass? currentStaffDetails;
 
   Future<void> fetchSalesExecutives() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSalesExecutives',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Database Screen',
+    );
     try {
       _isLoading = true;
       notifyListeners();
@@ -4360,6 +4432,7 @@ class AdminProviderTwo with ChangeNotifier {
         print("Showing all executives (no region filter)");
       }
       var snapshot = await query.get();
+      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
 
       print("Query returned ${snapshot.docs.length} documents");
 
@@ -4385,6 +4458,7 @@ class AdminProviderTwo with ChangeNotifier {
     } finally {
       _isLoading = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -4509,6 +4583,11 @@ class AdminProviderTwo with ChangeNotifier {
   }
 
   Future<void> calculateTotalPages({String? regionId}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'calculateTotalPages',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Management Screen',
+    );
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
     String? filterRegionId = regionId ?? selectedRegionId ?? staffRegionId;
@@ -4533,6 +4612,7 @@ class AdminProviderTwo with ChangeNotifier {
       }
 
       final countSnapshot = await query.count().get();
+      session.trackRead('STOCK_TRANSFER', 'query', 1);
 
       int? totalDocs = countSnapshot.count;
       totalPageStoremanager = (totalDocs! / perPageLimit).ceil();
@@ -4541,11 +4621,18 @@ class AdminProviderTwo with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print('Error getting document count: $e');
+    }finally{
+      session.end();
     }
   }
 
   /// get routes ...
   Future<void> getRoutes(String regionId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getRoutes',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Management Screen',
+    );
     try {
       // print("Clicked getRoutes()");
       // print("REGION ID USED: $regionId");
@@ -4554,6 +4641,7 @@ class AdminProviderTwo with ChangeNotifier {
           .collection('ROUTES')
           // .where('REGION_ID', isEqualTo: regionId)
           .get();
+          session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
 
       // print("ROUTES QUERY DOCUMENTS COUNT: ${querySnapshot.docs.length}");
 
@@ -4577,6 +4665,8 @@ class AdminProviderTwo with ChangeNotifier {
       print('Error fetching routes from Firebase: $e');
       assignedRoutes = ['Error loading routes'];
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -4742,9 +4832,15 @@ class AdminProviderTwo with ChangeNotifier {
   }
 
   Future<void> fetchProductionUnits() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchProductionUnits',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Management Screen',
+    );
     try {
       QuerySnapshot snapshot =
           await FirebaseFirestore.instance.collection("PRODUCTION_UNIT").get();
+          session.trackRead('PRODUCTION_UNIT', 'query', 1);
 
       _productionUnits = snapshot.docs
           .map((doc) => UnitModel.fromMap(doc.data() as Map<String, dynamic>))
@@ -4753,6 +4849,8 @@ class AdminProviderTwo with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("Error fetching production units: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -4898,6 +4996,11 @@ class AdminProviderTwo with ChangeNotifier {
   //   }
   // }
   Future<void> getAllProductsForCurrentReport() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getAllProductsForCurrentReport',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Reports Screen',
+    );
     if (allProducts.isNotEmpty) return;
     try {
       allProducts.clear();
@@ -4905,6 +5008,7 @@ class AdminProviderTwo with ChangeNotifier {
       // Fetch Products
       var productData =
           await FirebaseFirestore.instance.collection("PRODUCTS").get();
+          session.trackRead('PRODUCTS', 'query', productData.docs.length);
 
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
@@ -4931,6 +5035,7 @@ class AdminProviderTwo with ChangeNotifier {
       // Fetch Coupons and add into allProducts
       var couponData =
           await FirebaseFirestore.instance.collection("COUPONS").get();
+          session.trackRead('PRODUCTS', 'query', couponData.docs.length);
 
       if (couponData.docs.isNotEmpty) {
         for (var doc in couponData.docs) {
@@ -4957,6 +5062,8 @@ class AdminProviderTwo with ChangeNotifier {
       notifyListeners();
     } catch (error) {
       print("Error fetching products/coupons: $error");
+    } finally {
+      session.end();
     }
   }
 
@@ -4969,6 +5076,11 @@ class AdminProviderTwo with ChangeNotifier {
     String? regionId,
   }) async {
     if (loaderBool || !hasMore) return;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllStoreTransferReport',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Reports Screen',
+    );
 
     loaderBool = true;
     int serialNumber = 1;
@@ -5045,9 +5157,11 @@ class AdminProviderTwo with ChangeNotifier {
     try {
       final snapshot = await query.get();
       final docs = snapshot.docs;
+      session.trackRead('STOCK_TRANSFER', 'query', docs.length);
 
       final inventorySnapshot = await inventoryQuery.get();
       final inventoryDocs = inventorySnapshot.docs;
+      session.trackRead('STOCK_TRANSFER', 'query', inventoryDocs.length);
 
       print('${docs.length} documents fetched for product filter');
 
@@ -5388,6 +5502,7 @@ class AdminProviderTwo with ChangeNotifier {
       print('Error fetching store transfers: $e');
     } finally {
       loaderBool = false;
+      session.end();
     }
   }
 
@@ -5396,11 +5511,17 @@ class AdminProviderTwo with ChangeNotifier {
   List<RegionModel> get regionsList => _regionsList;
 
   Future<void> fetchRegions() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRegions',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Management Screen',
+    );
     try {
       final QuerySnapshot snapshot = await db
           .collection("REGIONS")
           .orderBy("ADDED_DATE", descending: true)
           .get();
+          session.trackRead('REGIONS', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
         _regionsList.clear();
@@ -5418,6 +5539,8 @@ class AdminProviderTwo with ChangeNotifier {
       print('Error fetching regions: $e');
       _regionsList = [];
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -5681,6 +5804,11 @@ class AdminProviderTwo with ChangeNotifier {
   }
 
   Future<void> allStoretransferWithDateFilter() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'allStoretransferWithDateFilter',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Stock Management Screen',
+    );
     print('Fetching Store Transfer Reports...');
     allStoreTransferList.clear();
     allRows.clear();
@@ -5720,6 +5848,7 @@ class AdminProviderTwo with ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .orderBy('ADDED_DATE', descending: true)
           .get();
+      session.trackRead('STOCK_TRANSFER', 'query', value.docs.length);
 
       if (value.docs.isNotEmpty) {
         for (var element in value.docs) {
@@ -5817,10 +5946,17 @@ class AdminProviderTwo with ChangeNotifier {
       }
     } catch (error) {
       print('Error fetching store transfers: $error');
+    } finally {
+      session.end();
     }
   }
 
   Future<void> routeWiseFilterStoreTrasnferData(String RoutID) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'routeWiseFilterStoreTrasnferData',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Management Screen',
+    );
     print('Fetching Store Transfer Reports...');
     allStoreTransferList.clear();
     allRows.clear();
@@ -5838,6 +5974,7 @@ class AdminProviderTwo with ChangeNotifier {
         .limit(20)
         .get()
         .then((value) {
+        session.trackRead('STOCK_TRANSFER', 'query', value.docs.length);
       if (value.docs.isNotEmpty) {
         for (var element in value.docs) {
           Map<String, dynamic> dataMap = element.data() as Map<String, dynamic>;
@@ -5898,6 +6035,8 @@ class AdminProviderTwo with ChangeNotifier {
       }
     }).catchError((error) {
       print('Error fetching store transfers: $error');
+    }).then((value) {
+      session.end();
     });
   }
 
@@ -6492,6 +6631,11 @@ class AdminProviderTwo with ChangeNotifier {
     // DateTime? toDate,
     // String? productId,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+    functionName: 'calculateTotalPagesWareHouseReports',
+    moduleName: 'AdminWeb',
+    screenName: 'Admin Reports Screen',
+    );
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
     String? filterRegionId = regionId ?? selectedRegionId ?? staffRegionId;
@@ -6530,6 +6674,7 @@ class AdminProviderTwo with ChangeNotifier {
 
       AggregateQuerySnapshot countSnapshot = await query.count().get();
       int? totalDocs = countSnapshot.count;
+      session.trackRead('STOCK_TRANSFER', 'query', 1);
 
       totalPageWareHouse = (totalDocs! / pageSize).ceil();
       isWareHousePaginationReady = true;
@@ -6539,6 +6684,8 @@ class AdminProviderTwo with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print('❌ Error counting warehouse reports: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -6563,6 +6710,11 @@ class AdminProviderTwo with ChangeNotifier {
     if (productId == 'All') {
       productId = null;
     }
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getRouteTransferReports',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Management Screen',
+    );  
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
     String? filterRegionId = regionId ?? selectedRegionId ?? staffRegionId;
@@ -6611,6 +6763,7 @@ class AdminProviderTwo with ChangeNotifier {
 
       QuerySnapshot snapshot = await query.get();
       final docs = snapshot.docs;
+      session.trackRead('STOCK_TRANSFER', 'query', docs.length);
 
       if (docs.isNotEmpty) {
         lastRouteDoc = docs.last;
@@ -6866,6 +7019,7 @@ class AdminProviderTwo with ChangeNotifier {
       return [];
     } finally {
       isLoadingRouteReports = false;
+      session.end();
     }
   }
 
@@ -6923,6 +7077,11 @@ class AdminProviderTwo with ChangeNotifier {
     DateTime? toDate,
     String? productId,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+    functionName: 'calculateTotalPagesRouteReports',
+    moduleName: 'AdminWeb',
+    screenName: 'Admin Reports Screen',
+    );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffRegionId = prefs.getString('staffRegionId');
@@ -6958,6 +7117,7 @@ class AdminProviderTwo with ChangeNotifier {
       }
 
       AggregateQuerySnapshot countSnapshot = await query.count().get();
+      session.trackRead('QUERY', 'query', 1);
 
       final int? totalDocs = countSnapshot.count;
       totalPageRoute = (totalDocs! / pageSizeRoute).ceil();
@@ -6975,6 +7135,8 @@ class AdminProviderTwo with ChangeNotifier {
       // totalPageRoute = 1;
       isRoutePaginationReady = true;
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -7203,6 +7365,11 @@ class AdminProviderTwo with ChangeNotifier {
     DateTime? toDate,
     String? productId,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+    functionName: 'calculateTotalPagesExecutiveReports',
+    moduleName: 'AdminWeb',
+    screenName: 'Admin Reports Screen',
+    );
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
     String? filterRegionId = regionId ?? selectedRegionId ?? staffRegionId;
@@ -7238,6 +7405,7 @@ class AdminProviderTwo with ChangeNotifier {
       }
 
       AggregateQuerySnapshot countSnapshot = await query.count().get();
+      session.trackRead('QUERY', 'query', 1);
 
       final int? totalDocs = countSnapshot.count;
       totalPageExecutive = (totalDocs! / pageSizeExecutive).ceil();
@@ -7253,6 +7421,8 @@ class AdminProviderTwo with ChangeNotifier {
 
       isExecutivePaginationReady = true;
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -7859,6 +8029,11 @@ class AdminProviderTwo with ChangeNotifier {
     String? productionUnitId,
     bool isFilterChange = false,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getInventoryInOutReports',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Reports Screen',
+    );
     try {
       isLoadingInventoryReports = true;
 
@@ -7927,6 +8102,7 @@ class AdminProviderTwo with ChangeNotifier {
 
       QuerySnapshot querySnapshot = await query.get();
       final docs = querySnapshot.docs;
+      session.trackRead('QUERY', 'query', docs.length);
 
       if (docs.isEmpty) {
         hasMoreInventoryReports = false;
@@ -8411,6 +8587,12 @@ class AdminProviderTwo with ChangeNotifier {
   Future<List<List<String>>> _fetchAllTransferRows() async {
     List<List<String>> tempRows = [];
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_fetchAllTransferRows',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Reports Screen',
+    );
+
     try {
       DateTime day = DateTime.now();
       DateTime queryFromDate =
@@ -8443,6 +8625,8 @@ class AdminProviderTwo with ChangeNotifier {
 
       final transferSnapshot = await transferQuery.get();
       final inventorySnapshot = await inventoryQuery.get();
+      session.trackRead('STOCK_TRANSFER', 'query', transferSnapshot.docs.length);
+      session.trackRead('STOCK_TRANSFER', 'query', inventorySnapshot.docs.length);
 
       String? selectedProductName;
       bool isFiveGallonBottleProduct = false;
@@ -8629,6 +8813,8 @@ class AdminProviderTwo with ChangeNotifier {
       print('✅ Fetched ${tempRows.length} total rows for Excel (All filter)');
     } catch (e) {
       print('❌ Error fetching all transfer rows: $e');
+    } finally {
+      session.end();
     }
 
     return tempRows;
@@ -8637,6 +8823,12 @@ class AdminProviderTwo with ChangeNotifier {
   /// Fetch ALL inventory in rows - NO PAGINATION
   Future<List<List<String>>> _fetchAllInventoryInRows() async {
     List<List<String>> tempRows = [];
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_fetchAllInventoryInRows',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Reports Screen',
+    );
 
     try {
       // DateTime day = DateTime.now();
@@ -8675,6 +8867,7 @@ class AdminProviderTwo with ChangeNotifier {
           .orderBy('ADDED_DATE', descending: true);
 
       final snapshot = await query.get();
+      session.trackRead('STOCK_TRANSFER', 'query', snapshot.docs.length);
 
       for (var element in snapshot.docs) {
         Map<String, dynamic> dataMap = element.data() as Map<String, dynamic>;
@@ -8759,6 +8952,8 @@ class AdminProviderTwo with ChangeNotifier {
       print('✅ Fetched ${tempRows.length} Inventory In rows for Excel');
     } catch (e) {
       print('❌ Error fetching inventory in rows: $e');
+    } finally {
+      session.end();
     }
 
     return tempRows;
@@ -8767,6 +8962,12 @@ class AdminProviderTwo with ChangeNotifier {
   /// Fetch ALL inventory out rows - NO PAGINATION
   Future<List<List<String>>> _fetchAllInventoryOutRows() async {
     List<List<String>> tempRows = [];
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_fetchAllInventoryOutRows',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Reports Screen',
+    );
 
     try {
       // DateTime day = DateTime.now();
@@ -8806,6 +9007,7 @@ class AdminProviderTwo with ChangeNotifier {
               descending: true);
 
       final snapshot = await query.get();
+      session.trackRead('STOCK_TRANSFER', 'query', snapshot.docs.length);
 
       for (var element in snapshot.docs) {
         Map<String, dynamic> dataMap = element.data() as Map<String, dynamic>;
@@ -8865,6 +9067,8 @@ class AdminProviderTwo with ChangeNotifier {
       print('✅ Fetched ${tempRows.length} Inventory Out rows for Excel');
     } catch (e) {
       print('❌ Error fetching inventory out rows: $e');
+    } finally {
+      session.end();
     }
 
     return tempRows;
@@ -9000,6 +9204,12 @@ class AdminProviderTwo with ChangeNotifier {
   Future<List<List<String>>> _fetchAllExecutiveRows() async {
     List<List<String>> tempRows = [];
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_fetchAllExecutiveRows',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Reports Screen',
+    );
+
     try {
       DateTime day = DateTime.now();
 
@@ -9032,6 +9242,7 @@ class AdminProviderTwo with ChangeNotifier {
 
       query = query.orderBy('ADDED_DATE', descending: true);
       final snapshot = await query.get();
+      session.trackRead('STOCK_TRANSFER', 'query', snapshot.docs.length);
       for (var element in snapshot.docs) {
         Map<String, dynamic> dataMap = element.data() as Map<String, dynamic>;
 
@@ -9109,6 +9320,8 @@ class AdminProviderTwo with ChangeNotifier {
       print('✅ Fetched ${tempRows.length} Executive rows for Excel');
     } catch (e) {
       print('❌ Error fetching executive rows: $e');
+    } finally {
+      session.end();
     }
 
     return tempRows;
@@ -9117,6 +9330,12 @@ class AdminProviderTwo with ChangeNotifier {
   /// Fetch ALL warehouse rows - NO PAGINATION
   Future<List<List<String>>> _fetchAllWarehouseRows() async {
     List<List<String>> tempRows = [];
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_fetchAllWarehouseRows',
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Reports Screen',
+    );
 
     try {
       // DateTime day = DateTime.now();
@@ -9167,6 +9386,7 @@ class AdminProviderTwo with ChangeNotifier {
       query.orderBy('ADDED_DATE', descending: true);
 
       final snapshot = await query.get();
+      session.trackRead('STOCK_TRANSFER', 'query', snapshot.docs.length);
 
       for (var element in snapshot.docs) {
         Map<String, dynamic> dataMap = element.data() as Map<String, dynamic>;
@@ -9248,6 +9468,8 @@ class AdminProviderTwo with ChangeNotifier {
       print('✅ Fetched ${tempRows.length} Warehouse rows for Excel');
     } catch (e) {
       print('❌ Error fetching warehouse rows: $e');
+    } finally {
+      session.end();
     }
 
     return tempRows;
