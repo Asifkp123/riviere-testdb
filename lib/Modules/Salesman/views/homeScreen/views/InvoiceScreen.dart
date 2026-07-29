@@ -508,6 +508,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                           totalAmount: widget.totalAmount,
                                           userPhone: widget.userPhone,
                                           billId: widget.billId,
+                                          userDesignation: widget.userDesignation,
                                         ),
                                 ],
                               )
@@ -1076,16 +1077,19 @@ class ServiceAgreementContainer extends StatelessWidget {
   final double totalAmount;
   String userPhone;
   String billId;
+  final String userDesignation;
   ServiceAgreementContainer(
       {super.key,
       required this.customerData,
       required this.totalAmount,
       required this.userPhone,
-      required this.billId});
+      required this.billId,
+      required this.userDesignation});
 
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
+    final provider = Provider.of<ServiceAgreementProviderForSE>(context);
     // Note: This is a StatelessWidget, so use customerData directly, not widget.customerData
 
     return Container(
@@ -1173,11 +1177,13 @@ class ServiceAgreementContainer extends StatelessWidget {
                   children: [
                     Consumer<ServiceAgreementProviderForSalesMan>(
                         builder: (context32, agreementPro, child) {
+                      final String category = (userDesignation.toLowerCase() == "salesman")
+                          ? agreementPro.serviceAgreementCategory
+                          : provider.selectedCategoryy;
                       return Column(
                         children: [
                           Text(
-                            // "${agreementPro.serviceAgreementCategory} Agreement",
-                            "${agreementPro.serviceAgreementCategory} Agreement",
+                            "$category Agreement",
                             style: GoogleFonts.inter(
                               fontSize: 13,
                               color: Colors.black,
@@ -1185,7 +1191,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            "${getShortCategory(agreementPro.serviceAgreementCategory) + billId}",
+                            "${getShortCategory(category) + billId}",
                             style: GoogleFonts.inter(
                               fontSize: 11,
                               color: Colors.black,
@@ -1340,6 +1346,9 @@ class ServiceAgreementContainer extends StatelessWidget {
               child: Consumer2<SalesManProvider,
                       ServiceAgreementProviderForSalesMan>(
                   builder: (context11, salesManPro, agreementPro, child) {
+                final String category = (userDesignation.toLowerCase() == "salesman")
+                    ? agreementPro.serviceAgreementCategory
+                    : provider.selectedCategoryy;
                 List<SalesTableItem> tableItems = [];
                 if (salesManPro.extraFiveGallonDepositQty != 0) {
                   tableItems.add(
@@ -1390,7 +1399,7 @@ class ServiceAgreementContainer extends StatelessWidget {
 
                 for (var item in salesManPro.getSelectedExtraAgreementItems(
                     isForInvoice: false).where((item) => item.productStatus != "COUPON_PRODUCT" || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
-                  if (agreementPro.serviceAgreementCategory == "Extra") {
+                  if (category == "Extra") {
                     tableItems.add(
                       SalesTableItem(
                         itemName: item.productName,

@@ -73,6 +73,10 @@ class VehicleDamageModel {
   final String transferId;
   final String unloaded;
   final TicketModelSm customerData;
+  final String? damageRemark;
+  final String? storeOperatorName;
+  final String? remarkAddedName;
+  final String? remarkAddedDate;
 
   VehicleDamageModel({
     required this.id,
@@ -90,6 +94,10 @@ class VehicleDamageModel {
     required this.transferId,
     required this.unloaded,
     required this.customerData,
+    this.damageRemark,
+    this.storeOperatorName,
+    this.remarkAddedName,
+    this.remarkAddedDate,
   });
 
   factory VehicleDamageModel.fromJson(Map<String, dynamic> json) {
@@ -131,6 +139,10 @@ class VehicleDamageModel {
           : [],
       transferId: json['TRANSFER_ID'] ?? '',
       unloaded: json['UNLOADED'] ?? '',
+      damageRemark: json['DAMAGE_REMARK'],
+      storeOperatorName: json['STORE_OPERATOR_NAME'],
+      remarkAddedName: json['REMARK_ADDED_NAME'],
+      remarkAddedDate: json['REMARK_ADDED_DATE'],
       customerData: json['CUSTOMER_DATA'] != null
           ? TicketModelSm.fromMap(
         Map<String, dynamic>.from(json['CUSTOMER_DATA']),json['CUSTOMER_DATA']['DOC_ID']
@@ -188,6 +200,11 @@ class CustomerDamageModel {
   final String? addedByName;
   final TicketModelSm customerData;
   final List<Map<String, dynamic>> damageItems;
+  final String? damageRemark;
+  final String? storeOperatorName;
+  final String? remarkAddedName;
+  final String? remarkAddedDate;
+
   CustomerDamageModel({
     required this.id,
     required this.addedBy,
@@ -203,6 +220,10 @@ class CustomerDamageModel {
     this.addedByName,
     required this.customerData,
     required this.damageItems,
+    this.damageRemark,
+    this.storeOperatorName,
+    this.remarkAddedName,
+    this.remarkAddedDate,
   });
 
   factory CustomerDamageModel.fromJson(Map<String, dynamic> json) {
@@ -230,6 +251,10 @@ class CustomerDamageModel {
       transferId: json['TRANSFER_ID'] ?? '',
       unloaded: json['UNLOADED'] ?? '',
       addedByName: json['ADDED_BY_NAME'],
+      damageRemark: json['DAMAGE_REMARK'],
+      storeOperatorName: json['STORE_OPERATOR_NAME'],
+      remarkAddedName: json['REMARK_ADDED_NAME'],
+      remarkAddedDate: json['REMARK_ADDED_DATE'],
       customerData: json['CUSTOMER_DATA'] != null
           ? TicketModelSm.fromMap(
           Map<String, dynamic>.from(json['CUSTOMER_DATA']),json['CUSTOMER_DATA']['DOC_ID']

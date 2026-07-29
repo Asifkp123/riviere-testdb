@@ -132,6 +132,7 @@ class AgreementContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final agreementPro = Provider.of<ServiceAgreementProviderForSalesMan>(context);
     return AspectRatio(
       aspectRatio: 1 / 1.41,
       child: Container(
@@ -174,7 +175,7 @@ class AgreementContainer extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      "Return Agreement ",
+                      "${agreementPro.serviceAgreementCategory} Agreement ",
                       style: GoogleFonts.inter(
                         fontSize: 8,
                         color: Colors.black,

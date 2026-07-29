@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Cashier(Web)/Controllers/casher_controller.dart';
+import '../Services/cashier_sales_excel_helper.dart';
 
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
@@ -14,7 +15,8 @@ import '../../Finance Manager(Web)/Controllers/dashboardScreenController.dart';
 import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
-import '../models/searchRoute_Model.dart';
+import 'package:riviere/Modules/Cashier(Web)/models/searchRoute_Model.dart';
+import '../Services/deposit_return_excel_service.dart';
 
 class SalesByCashForCashier extends StatelessWidget {
   String fromWhere;
@@ -68,6 +70,75 @@ class SalesByCashForCashier extends StatelessWidget {
                         fontSize: 16,
                         fontweight: wt600,
                         color: black1111,
+                      ),
+                      const Spacer(),
+                      InkWell(
+                        onTap: () {
+                          final List<Map<String, dynamic>> listData;
+                          if (fromWhere == "FINANCE" ||
+                              fromWhere == "BM" ||
+                              fromWhere == "GM") {
+                            listData = Provider.of<FinanaceManagerMainProvider>(
+                                    context,
+                                    listen: false)
+                                .customersByPaymentTypeList;
+                          } else if (fromWhere == "sale") {
+                            listData = Provider.of<HeadCashierMainProvider>(
+                                    context,
+                                    listen: false)
+                                .customersByPaymentTypeList;
+                          } else {
+                            final cashierPro = Provider.of<CashierProvider>(
+                                context,
+                                listen: false);
+                            listData = [
+                              ...cashierPro.customersByPaymentTypeList,
+                              ...cashierPro.couponReceivedList,
+                            ];
+                          }
+                          CashierSalesExcelHelper.exportSalesByCashExcel(
+                              listData);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xff238D3E)),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.05),
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Image.asset(
+                                "assets/web/images/excel icon.png",
+                                height: 20,
+                                width: 20,
+                                color: const Color(0xff238D3E),
+                                errorBuilder: (context, error, stackTrace) {
+                                  return const Icon(
+                                    Icons.download,
+                                    color: Color(0xff238D3E),
+                                    size: 20,
+                                  );
+                                },
+                              ),
+                              sizedBoxWT5,
+                              Text_Widget(
+                                text: "Download Excel",
+                                fontSize: 14,
+                                fontweight: wt600,
+                                color: const Color(0xff238D3E),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -780,6 +851,8 @@ class DepositReturn extends StatelessWidget {
                           fontweight: wt600,
                           color: black1111,
                         ),
+                        const Spacer(),
+                        _buildDownloadExcelButton(context),
                       ],
                     ),
                     sizedBoxHT10,
@@ -1280,5 +1353,105 @@ class DepositReturn extends StatelessWidget {
     );
   }
 
+  Widget _buildDownloadExcelButton(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        List<Map<String, dynamic>> list = [];
+        String countInfo = '0';
+        String totalAmountInfo = '0';
+        String staffName = '';
+        String staffType = '';
+        String routeName = '';
 
+        if (fromWhere == "FINANCE" ||
+            fromWhere == "BM" ||
+            fromWhere == "GM") {
+          final financePro =
+              Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+          list = financePro.depositReturnList;
+          countInfo = '${financePro.totalDepositReturnCount}';
+          totalAmountInfo = amountFormat(financePro.depositReturnedAmount);
+        } else if (fromWhere == "HC" || fromWhere == "sale") {
+          final hcPro =
+              Provider.of<HeadCashierMainProvider>(context, listen: false);
+          final cashierPro =
+              Provider.of<CashierProvider>(context, listen: false);
+          list = cashierPro.depositReturnList;
+          countInfo = '${hcPro.depositReturnedCount}';
+          totalAmountInfo = amountFormat(hcPro.depositReturnedAmount);
+          staffName = hcPro.selectedStaffName ?? '';
+          staffType = hcPro.isSearchingExecutive
+              ? 'Sales Executive'
+              : hcPro.isSearchingSalesman
+                  ? 'Salesman'
+                  : hcPro.isSearchingDriver
+                      ? 'Driver'
+                      : hcPro.searchText;
+          routeName = cashierPro.searchStaffRoute.join(',');
+        } else {
+          final cashierPro =
+              Provider.of<CashierProvider>(context, listen: false);
+          list = cashierPro.depositReturnList;
+          countInfo = '${cashierPro.totalDepositReturnCount}';
+          totalAmountInfo = amountFormat(cashierPro.depositReturnedAmount);
+          staffName = cashierPro.searchStaffName ?? '';
+          staffType = cashierPro.searchStaffType;
+          routeName = cashierPro.searchStaffRoute.join(',');
+        }
+
+        if (list.isEmpty) {
+          showToast("No Data found to export");
+          return;
+        }
+
+        DepositReturnExcelService.exportDepositReturnExcel(
+          depositReturnList: list,
+          routeName: routeName,
+          staffName: staffName,
+          staffType: staffType,
+          countInfo: countInfo,
+          totalAmountInfo: totalAmountInfo,
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: const Color(0xff238D3E)),
+          borderRadius: BorderRadius.circular(8),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              "assets/images/vscode-icons_file-type-excel.png",
+              height: 20,
+              width: 20,
+              errorBuilder: (context, error, stackTrace) {
+                return const Icon(
+                  Icons.download,
+                  color: Color(0xff238D3E),
+                  size: 20,
+                );
+              },
+            ),
+            const SizedBox(width: 6),
+            Text_Widget(
+              text: "Download Excel",
+              fontSize: 14,
+              fontweight: wt600,
+              color: const Color(0xff238D3E),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

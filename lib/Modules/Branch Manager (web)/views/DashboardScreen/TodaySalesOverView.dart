@@ -179,15 +179,15 @@ class SalesOverviewBM extends StatelessWidget {
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(
                               hours: 23, seconds: 59, minutes: 59, milliseconds: 999));
-                          mainPro.fetchGMDeliveriesCountProgress(
-                              firstDate, endDate);
+                          mainPro.fetchTodayDeliveriesCountProgress(
+                              addedRegion, firstDate, endDate);
                           final authPro =
                               Provider.of<AuthProviderForBM>(context, listen: false);
                           final addedById = authPro.bmDetails?.id ?? "";
                           final addedByName = authPro.bmDetails?.name ?? "";
                           final addedByPhone = authPro.bmDetails?.phoneNumber ?? "";
                           callNext(
-                              GMRouteScreen(
+                              SalesManagerRouteScreen(
                                 addedById: addedById,
                                 addedByName: addedByName,
                                 addedByPhone: addedByPhone,
@@ -1364,8 +1364,8 @@ class SalesOverviewGM extends StatelessWidget {
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(
                                 hours: 23, seconds: 59, minutes: 59, milliseconds: 999));
-                            mainPro.fetchGMDeliveriesCountProgress(
-                                firstDate, endDate);
+                            mainPro.fetchTodayDeliveriesCountProgress(
+                                mainPro.selectedRegionNameForSalesOverview, firstDate, endDate);
                             final authPro =
                                 Provider.of<AuthProviderForBM>(context, listen: false);
                             final addedById = authPro.bmDetails?.id ?? "";

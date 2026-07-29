@@ -40,6 +40,7 @@ import '../models/CouponListModel.dart';
 import '../models/InformationModel.dart';
 import '../models/SalesManPhoneOrderModel.dart';
 import '../models/advanceSearchModel.dart';
+import '../models/algolia_model.dart';
 import '../models/buildingDataModel.dart';
 import '../models/salesDetailsModel.dart';
 import '../models/selectedCoupon_model.dart';
@@ -536,8 +537,6 @@ class SalesManProvider extends ChangeNotifier {
   TextEditingController searchPhoneOrderCt = TextEditingController();
   bool isLocationSearch = false;
   void searchCustomerOrBuildings(String searchQuery) {
-    print('$searchQuery FKJNRFRF ');
-    print('$isLocationSearch FKJNsdasdasdasdasdFRF ');
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 200), () {
       print(' RFJRIF ');
@@ -9117,6 +9116,13 @@ class SalesManProvider extends ChangeNotifier {
       salesMap["AGREEMENTS_ID"] = ["Ex$key"];
 
       print("DEBUG: Calling createAgreement for Extra record.");
+      updateFiveGallonBottle(
+        updateExtraFiveGallonBottleMap,
+        extraFiveGallonDepositQty,
+        extraFiveGallonFacilityQty,
+        extraAgreementGrandTotal,
+        true,
+      );
       await createAgreement(
           salesMap,
           extraAgreementMap,
@@ -9154,6 +9160,8 @@ class SalesManProvider extends ChangeNotifier {
     });
     print(
         "DEBUG: processExtraAgreement finished. Products: ${extraProductsMap.keys}");
+    print(
+        "DEBUG: processExtraAgreement finished. updateExtraFiveGallonBottleMap: $updateExtraFiveGallonBottleMap");
   }
 
   Future<void> processReturnAgreement(
@@ -9922,6 +9930,24 @@ class SalesManProvider extends ChangeNotifier {
   //   }
   // }
 
+  Map<String, dynamic> expandDottedMap(Map<String, dynamic> source) {
+    Map<String, dynamic> result = {};
+    source.forEach((key, value) {
+      if (key.contains('.')) {
+        final parts = key.split('.');
+        Map<String, dynamic> current = result;
+        for (int i = 0; i < parts.length - 1; i++) {
+          current = current.putIfAbsent(parts[i], () => <String, dynamic>{})
+              as Map<String, dynamic>;
+        }
+        current[parts.last] = value;
+      } else {
+        result[key] = value;
+      }
+    });
+    return result;
+  }
+
   void updateFiveGallonBottle(
     Map<String, dynamic> updateMap,
     int deposit,
@@ -10510,8 +10536,9 @@ class SalesManProvider extends ChangeNotifier {
     //     .collection("CUSTOMERS")
     //     .doc(customerData.customerId)
     //     .update({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap});
+    final expandedFiveGallonMap = expandDottedMap(updateFiveGallonMap);
     await db.collection("CUSTOMERS").doc(customerData.customerId).set(
-        {...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap},
+        {...expandedFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap},
         SetOptions(merge: true));
     await db
         .collection("SERVICE_AGREEMENTS")
@@ -10637,8 +10664,10 @@ class SalesManProvider extends ChangeNotifier {
       "RETURN_AMOUNT": 0,
     });
 
-    await db.collection("CUSTOMERS").doc(customerData.customerId).update(
-        {...updateFiveGallonMap, "ACTIVE_ACCESSORIES": lostProductsMap});
+    final expandedFiveGallonMap = expandDottedMap(updateFiveGallonMap);
+    await db.collection("CUSTOMERS").doc(customerData.customerId).set(
+        {...expandedFiveGallonMap, "ACTIVE_ACCESSORIES": lostProductsMap},
+        SetOptions(merge: true));
 
     await db
         .collection("SERVICE_AGREEMENTS")
@@ -12154,6 +12183,12 @@ class SalesManProvider extends ChangeNotifier {
       String key = DateTime.now().microsecondsSinceEpoch.toString();
       notifyAgreementPdf(true);
       print("entered to verifyAgreementFixedOtp");
+      try {
+        Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false)
+            .onCategorySelected(agreementType);
+      } catch (e) {
+        print("Error updating agreement category provider: $e");
+      }
       switch (agreementType) {
         case "Cancel":
           notifyCancelAgreement();
@@ -12245,6 +12280,12 @@ class SalesManProvider extends ChangeNotifier {
     print("calltypepased$callType");
     notifyAgreementPdf(true);
     print("entered to verifyAgreementFixedOtp");
+    try {
+      Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false)
+          .onCategorySelected(agreementType);
+    } catch (e) {
+      print("Error updating agreement category provider: $e");
+    }
     String key = DateTime.now().microsecondsSinceEpoch.toString();
     switch (agreementType) {
       case "Cancel":
@@ -20878,8 +20919,8 @@ class SalesManProvider extends ChangeNotifier {
     serviceDayCt.text = type;
     notifyListeners();
   }
-
-  static final SearchClient _client = SearchClient(
+String _indexName="";
+    SearchClient _client = SearchClient(
     appId: 'Z1LKBOALVV',
     apiKey: 'f164031d32ef57a50209bebddca37df1',
   );
@@ -20972,7 +21013,7 @@ class SalesManProvider extends ChangeNotifier {
 
       // Step 3: Build request
       final searchParams = SearchForHits(
-        indexName: 'customer care advanced search',
+        indexName: _indexName,
         query: searchQuery, // Using location for fuzzy search
         hitsPerPage: customersPageSize,
         page: page,
@@ -20981,7 +21022,7 @@ class SalesManProvider extends ChangeNotifier {
 
       final response = await _client.search(
           searchMethodParams: SearchMethodParams(requests: [searchParams]));
-
+print(response);
       final result = response.results.first;
       final hits = result['hits'] as List;
 
@@ -21070,7 +21111,7 @@ class SalesManProvider extends ChangeNotifier {
       print("📌 Final Filters sent to Algolia: $filters");
 
       final searchParams = SearchForHits(
-        indexName: 'customer care advanced search',
+        indexName:_indexName,
         query: searchQuery,
         hitsPerPage: customersPageSize,
         page: page,
@@ -22854,5 +22895,27 @@ class SalesManProvider extends ChangeNotifier {
     }
     isFetchingComplaintProducts = false;
     notifyListeners();
+  }
+  Future<void> fetchAlgoliaConfig(String docId) async {
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('Algolia')
+          .doc('CUSTOMERS')
+          .get();
+
+      if (!snapshot.exists || snapshot.data() == null) {
+        return null;
+      }
+
+      AlgoliaConfigModel config=AlgoliaConfigModel.fromMap(snapshot.data()!);
+
+      _client = SearchClient(
+        appId: config.appId,
+        apiKey: config.apiKey,
+      );
+      _indexName = config.index;
+    } catch (e) {
+      throw Exception('Failed to fetch Algolia config: $e');
+    }
   }
 }

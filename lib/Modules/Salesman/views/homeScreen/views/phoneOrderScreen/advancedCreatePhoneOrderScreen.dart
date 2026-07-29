@@ -23,6 +23,7 @@ import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/report_section_widgets.dart';
 import '../../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../../models/advanceSearchModel.dart';
+import '../../../../models/algolia_model.dart';
 
 class AdvancedCreatePhoneOrderScreen extends StatefulWidget {
   final String addedById;
@@ -55,11 +56,13 @@ class _AdvancedCreatePhoneOrderScreenState
   bool isFilterOpen = true;
 
   @override
-  void initState() {
+  void initState()  {
     super.initState();
+    final pro = context.read<SalesManProvider>();
+     pro.fetchAlgoliaConfig('CUSTOMERS');
 
     _scrollController.addListener(() {
-      final pro = context.read<SalesManProvider>();
+
 
       // Show scroll-to-top button
       if (_scrollController.offset > 200 && !showScrollTopButton) {
@@ -325,7 +328,7 @@ Widget _buildFilterSection(BuildContext context, String fromWhere,double width,
             controller: salesPro.locationSearchCt,
             hint: "Select Location",
             label: "Select Location",
-            onChanged: (_) => onChanged(),
+            // onChanged: (_) => onChanged(),
             onSelected: (o) {
               salesPro.locationSearchCt.text = o.location;
               onChanged();
@@ -342,7 +345,7 @@ Widget _buildFilterSection(BuildContext context, String fromWhere,double width,
             controller: salesPro.buildingSearchCt,
             hint: "Select Building Name",
             label: "Select Building Name",
-            onChanged: (_) => onChanged(),
+            // onChanged: (_) => onChanged(),
             onSelected: (o) {
               salesPro.filterBuildingFloors(o.buildingId);
               salesPro.filterBuildingNumbers(o.buildingId);
@@ -364,7 +367,7 @@ Widget _buildFilterSection(BuildContext context, String fromWhere,double width,
                   controller: salesPro.buildingNumberSearchCt,
                   hint: "Select Building Number",
                   label: "Select Building Number",
-                  onChanged: (_) => onChanged(),
+                  // onChanged: (_) => onChanged(),
                   onSelected: (o) {
                     salesPro.filterBuildingFloors(o.buildingId);
                     salesPro.buildingNumberSearchCt.text = o.buildingNumber;
@@ -395,7 +398,7 @@ Widget _buildFilterSection(BuildContext context, String fromWhere,double width,
                       .serviceDayCt, // create this controller in provider
                   hint: "Select Service Day",
                   label: "Service Day",
-                  onChanged: (_) => onChanged(),
+                  // onChanged: (_) => onChanged(),
                   onSelected: (day) {
                     salesPro.setSelectedServiceDayForCustomerReport(day);
                     salesPro.serviceDayCt.text = day;
@@ -420,7 +423,7 @@ Widget _buildFilterSection(BuildContext context, String fromWhere,double width,
                   controller: salesPro.floorSearchCt,
                   hint: "Select Floor",
                   label: "Select Floor",
-                  onChanged: (_) => onChanged(),
+                  // onChanged: (_) => onChanged(),
                   onSelected: (o) {
                     salesPro.filterBuildingRooms(o.buildingId, o.floor);
                     salesPro.floorSearchCt.text = o.floor;
@@ -442,7 +445,7 @@ Widget _buildFilterSection(BuildContext context, String fromWhere,double width,
                   controller: salesPro.roomSearchCt,
                   hint: "Select Room",
                   label: "Select Room",
-                   onChanged: (_) => onChanged(),
+                   // onChanged: (_) => onChanged(),
                   onSelected: (o) {
                     salesPro.roomSearchCt.text = o.roomNumber;
                     onChanged();
