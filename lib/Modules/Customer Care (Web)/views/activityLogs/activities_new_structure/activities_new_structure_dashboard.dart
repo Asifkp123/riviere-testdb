@@ -5518,12 +5518,14 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         Row(
           children: [
             Expanded(
-                child: _buildDetailItem('Customer ID', activity.customerId)
-                ),
-            Expanded(
                 child: _buildDetailItem(
-                    'Customer Code', activity.customerCode)
-                ),
+                    (activity.customerCode == null || activity.customerCode.isEmpty)
+                        ? "Customer ID"
+                        : "Customer Code",
+                    (activity.customerCode == null || activity.customerCode.isEmpty)
+                        ? activity.customerId
+                        : activity.customerCode)),
+           
             Expanded(
                 child: _buildDetailItem(
                     'Mobile Number', activity.customerMainPhoneNumber)),
