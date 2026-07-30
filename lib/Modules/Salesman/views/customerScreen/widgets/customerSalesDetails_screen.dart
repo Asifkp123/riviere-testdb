@@ -2724,6 +2724,7 @@ class _CustomerSalesDetailsScreenState
                                   buildPaymentCheckbox(context, 'Cash'),
                                   buildPaymentCheckbox(context, 'Card'),
                                   buildPaymentCheckbox(context, 'Coupon'),
+                                  buildPaymentCheckbox(context, 'Online'),
                                 ],
                               ),
                               if (value1.salesPaymentType.length > 1 ||
@@ -4248,4 +4249,169 @@ void showEditPriceDialog(
   ).then((_) {
     provider.clearNewPriceController();
   });
+}
+Future<void> showBankTransferDialogExecutive(
+    BuildContext context,
+    SalesExecutiveProvider provider,
+    ) {
+  final List<String> bankTypes = ['Payment Link', 'Insta Shop', 'Bank Transfer'];
+  String? selectedType = provider.bankTransferTypeNew;
+
+  final Map<String, IconData> bankTypeIcons = {
+    'Payment Link': Icons.link,
+    'Insta Shop': Icons.storefront,
+    'Bank Transfer': Icons.account_balance,
+  };
+
+  return showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (dialogCtx) {
+      return StatefulBuilder(
+        builder: (dialogCtx, setState) {
+          return Dialog(
+            backgroundColor: Colors.transparent,
+            insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(28),
+                gradient: const LinearGradient(
+                  colors: [
+                    Color(0xff1E3C72),
+                    Color(0xff2A5298),
+                    Color(0xff4A90E2),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.blue.withOpacity(0.35),
+                    blurRadius: 18,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Title
+                    Text_Widget(
+                      text: 'Online',
+                      fontSize: font16,
+                      fontweight: wt600,
+                      color: Colors.white, // for visibility on gradient
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Content
+                    Text_Widget(
+                      text: 'Select Payment Method',
+                      fontSize: font14,
+                      fontweight: wt600,
+                      color: Colors.white70,
+                    ),
+                    const SizedBox(height: 10),
+
+                    ...bankTypes.map((t) {
+                      final bool isSelected = selectedType == t;
+                      return GestureDetector(
+                        onTap: () => setState(() => selectedType = t),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 150),
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: isSelected
+                                ? Colors.white.withOpacity(0.18)
+                                : Colors.white.withOpacity(0.10),
+                            border: Border.all(
+                              color: isSelected ? Colors.white : Colors.white30,
+                              width: 1.2,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? Colors.white.withOpacity(0.25)
+                                      : Colors.white.withOpacity(0.12),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  bankTypeIcons[t],
+                                  size: 18,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  t,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                              if (isSelected)
+                                const Icon(Icons.check_circle, color: Colors.white, size: 18),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+
+                    const SizedBox(height: 16),
+
+                    // Actions
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: () {
+                            provider.setSelectedPaymentType('Online');
+                            Navigator.pop(dialogCtx);
+                          },
+                          child: const Text(
+                            'Cancel',
+                            style: TextStyle(color: Colors.white70),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: const Color(0xff1E3C72),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            elevation: 0,
+                          ),
+                          onPressed: () {
+                            if (selectedType == null) return;
+                            provider.bankTransferTypeNew = selectedType;
+                            provider.checkGrandTotalAmount('Online', context);
+                            Navigator.pop(dialogCtx);
+                          },
+                          child: const Text('OK'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      );
+    },
+  );
 }

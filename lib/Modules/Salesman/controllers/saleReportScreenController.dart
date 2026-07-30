@@ -95,7 +95,17 @@ for(var element in filterSalesByCardList){
   int totalFocBottlesCount = 0;
   int totalMFocBottlesCount = 0;
   int totalPetBottleFocCount = 0;
+  double totalSalesByOnlineAmount = 0;
+  int totalCountByOnline = 0;
 
+  double totalOnlinePayments = 0;
+  int totalOnlinePaymentsCount = 0;
+
+  List<SalesReportModelForSe> salesByOnlineList = [];
+  List<SalesReportModelForSe> filterSalesByOnlineList = [];
+  List<Map<String, dynamic>> aggregatedOnlineProductsList = [];
+  bool isLoadingOnlinePayments = false;
+  TextEditingController salesByOnlineDateCt = TextEditingController();
   List<SalesReportModelForSe> petBottleSalesList = [];
   List<SalesReportModelForSe> filterPetBottleSalesList = [];
   List<Map<String, dynamic>> aggregatedPetBottleProductsList = [];
@@ -155,6 +165,8 @@ for(var element in filterSalesByCardList){
       totalFocBottlesCount = 0;
       totalMFocBottlesCount = 0;
       totalPetBottleFocCount = 0;
+      totalSalesByOnlineAmount = 0;
+      totalCountByOnline = 0;
       String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
       String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
       /// 🔎 BASE QUERY
@@ -236,6 +248,8 @@ print("dsssssssssssssssssssssssssss");
         billsBaseQuery.aggregate(sum('FOC_BOTTLES')).get(),
         billsBaseQuery.aggregate(sum('M_FOC_BOTTLES')).get(),
         billsBaseQuery.aggregate(sum('PET_BOTTLE_FOC_COUNT')).get(),
+        billsBaseQuery.aggregate(sum('BANK_AMOUNT')).get(),
+        billsBaseQuery.where("BANK_AMOUNT", isGreaterThan: 0).count().get(),
       ]);
 
       /// 🎟 COUPON REDEEM CALCULATION
@@ -320,7 +334,9 @@ print("dsssssssssssssssssssssssssss");
           (results[24].getSum('M_FOC_BOTTLES') ?? 0).toInt();
       totalPetBottleFocCount =
           (results[25].getSum('PET_BOTTLE_FOC_COUNT') ?? 0).toInt();
-
+      totalSalesByOnlineAmount =
+          (results[26].getSum('BANK_AMOUNT') ?? 0).toDouble();
+      totalCountByOnline = results[27].count ?? 0;
       log("totalPetBottleCount = $totalPetBottleCount");
       log("totalFocBottlesCount = $totalFocBottlesCount");
       log("totalMFocBottlesCount = $totalMFocBottlesCount");
@@ -2773,6 +2789,81 @@ for(var item in filterCorporateReportList){
 
   int getCouponSoldQuantity(String couponId) {
     return couponSalesQuantityMap[couponId] ?? 0;
+  }
+
+
+  void setSalesByOnlineDefault(DateTime date) {
+    salesByOnlineDateCt.text = DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+
+  void paymentByOnlineListCollapse() {
+    for (var element in filterSalesByOnlineList) {
+      element.isExpandedList = false;
+    }
+    notifyListeners();
+  }
+
+  Future<void> fetchSalesByOnlineForSalesman(
+      String userId,
+      DateTime startDate,
+      DateTime endDate,
+      )
+  async {
+    try {
+      aggregatedOnlineProductsList.clear();
+      isLoadingOnlinePayments = true;
+      notifyListeners();
+
+      filterSalesByOnlineList.clear();
+      salesByOnlineList.clear();
+      totalOnlinePayments = 0;
+      totalOnlinePaymentsCount = 0;
+
+      String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
+      final salesAmount = await db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
+          .aggregate(sum('BANK_AMOUNT'))
+          .get();
+
+      totalOnlinePayments = salesAmount.getSum('BANK_AMOUNT') ?? 0;
+
+      final salesCount = await db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
+          .where("BANK_AMOUNT", isGreaterThan: 0)
+          .count()
+          .get();
+
+      totalOnlinePaymentsCount = salesCount.count ?? 0;
+      notifyListeners();
+
+      final snapshot = await db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
+          .where("BANK_AMOUNT", isGreaterThan: 0)
+          .orderBy('ADDED_BY_DATE', descending: true)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var element in snapshot.docs) {
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          salesByOnlineList.add(SalesReportModelForSe.fromMap(map));
+        }
+        filterSalesByOnlineList = List.from(salesByOnlineList);
+      }
+    } catch (e) {
+      print("Error fetching online sales: $e");
+    } finally {
+      isLoadingOnlinePayments = false;
+      notifyListeners();
+    }
   }
 
 }

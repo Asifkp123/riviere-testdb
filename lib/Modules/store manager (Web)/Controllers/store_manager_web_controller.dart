@@ -13678,6 +13678,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       DateTime date;
       if (addedDateValue is int) {
         date = DateTime.fromMillisecondsSinceEpoch(addedDateValue);
+      } else if (addedDateValue is Timestamp) {
+        date = addedDateValue.toDate();
+      } else if (addedDateValue is String) {
+        date = DateTime.tryParse(addedDateValue) ?? DateTime.now();
       } else {
         date = DateTime.now();
       }
@@ -14080,9 +14084,15 @@ class StoreManagerWebProvider with ChangeNotifier {
         for (var element in value.docs) {
           print('${element.id} KFMLERMFR ');
           final dataMap = element.data();
-          final DateTime date = dataMap['ADDED_DATE'] != null
-              ? (dataMap['ADDED_DATE'] as Timestamp).toDate()
-              : DateTime.now();
+          DateTime date;
+          final addedDateVal = dataMap['ADDED_DATE'];
+          if (addedDateVal is Timestamp) {
+            date = addedDateVal.toDate();
+          } else if (addedDateVal is String) {
+            date = DateTime.tryParse(addedDateVal) ?? DateTime.now();
+          } else {
+            date = DateTime.now();
+          }
           final String addedByType = dataMap['ADDED_BY_TYPE'] ?? '';
           final String transferType = dataMap['TRANSFER_TYPE'] ?? '';
 
@@ -14308,7 +14318,9 @@ class StoreManagerWebProvider with ChangeNotifier {
             AllStoreDetailModel(
                 element.id,
                 dataMap['ADDED_DATE'] != null
-                    ? (dataMap['ADDED_DATE'] as Timestamp).toDate()
+                    ? (dataMap['ADDED_DATE'] is Timestamp
+                        ? (dataMap['ADDED_DATE'] as Timestamp).toDate()
+                        : DateTime.tryParse(dataMap['ADDED_DATE'].toString()) ?? DateTime.now())
                     : DateTime.now(),
                 dataMap['ADDED_BY_TYPE'] ?? '',
                 dataMap['TRANSFER_TYPE'] ?? '',

@@ -53,6 +53,9 @@ import '../models/stockTransferModel.dart';
 import '../views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
 
 class SalesExecutiveProvider with ChangeNotifier {
+
+  double bankTransferAmountNew = 0.0;
+  String? bankTransferTypeNew;
   TextEditingController searchCountryCode = TextEditingController();
   List<String> locallyAddedLocations = [];
   List<Map<String, String>> locallyAddedBuildings = [];
@@ -2763,6 +2766,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   String? errorText1;
   String? errorText2;
   String? errorText3;
+  String? errorText4;
   bool checkGrandAmountEqual = false;
   int numberOfCoupons = 0;
 
@@ -2791,9 +2795,13 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     double cardAmount =
         double.tryParse(salesPaymentControllers["Card"]?.text ?? "0") ?? 0.0;
+    double bankAmountNew = salesPaymentType.length == 1 && salesPaymentType.contains("Online")
+        ? saleGrandTotalAmount
+        : double.tryParse(salesPaymentControllers["Online"]?.text ?? "0") ?? 0.0;
+    bankTransferAmountNew = bankAmountNew;
 
-    double userEnteredAmount = cashAmount + cardAmount;
-
+    // double userEnteredAmount = cashAmount + cardAmount;
+    double userEnteredAmount = cashAmount + cardAmount + bankAmountNew;
     // ---------------------------------------
     // 2️⃣ MULTI–COUPON COUNT
     // ---------------------------------------
@@ -2815,6 +2823,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     errorText1 = null;
     errorText2 = null;
     errorText3 = null;
+    errorText4 = null;
     checkGrandAmountEqual = false;
 
     // ---------------------------------------
@@ -2843,6 +2852,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         errorText2 = "Amount must equal Total";
       } else if (field.contains("COUPON")) {
         errorText3 = "Coupon mismatch";
+      } else if (field == "Online") {
+        errorText4 = "Amount must equal Total";
       }
 
       checkGrandAmountEqual = true;
@@ -3047,7 +3058,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     String logId,
     bool isFromTask,
     bool isFromCustReq,
-  ) async {
+  )
+  async {
     isEnquiryLoaderOn();
     try {
       log("Document Id : $docId");
@@ -6128,7 +6140,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   addEnquiryFromContinue(
-      String key, String customerId, BuildContext context) async {
+      String key, String customerId, BuildContext context)
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addEnquiryFromContinue',
       screenName: 'Add Enquiry Screen',
@@ -6545,7 +6558,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       String taskId,
       List<SelectedCouponModel> selectedCoupons, // <-- new
       String enquiryId,
-      BuildContext context) async {
+      BuildContext context)
+  async {
     print("enquiryToBillsFromContinue called ${selectedCoupons.length}");
     print("enquiryToBillsFromContinue called11111111111");
 
@@ -6796,15 +6810,26 @@ class SalesExecutiveProvider with ChangeNotifier {
             salesMap["COUPON_TOTAL_UNITS"] = totalCouponUnits;
             salesMap["COUPON_COUNT"] = totalCouponUnits;
             salesMap["COUPON_TOTAL_AMOUNT"] = couponValue;
+          } else if (paymentType == "Online") {
+            // handled separately below
           } else {
             salesMap[paymentType.toUpperCase()] = parsedValue;
           }
           if (parsedValue > 0 &&
               !salesPaymentType.contains(paymentType.toUpperCase())) {
-            // salesPaymentType.add(paymentType.toUpperCase());
-            paymentTypeListNew.add(paymentType.toUpperCase());
-          }
-        }
+            if (paymentType != "Online") {
+              paymentTypeListNew.add(paymentType.toUpperCase());
+            }
+          //   salesMap["COUPON_TOTAL_AMOUNT"] = couponValue;
+          // } else {
+          //   salesMap[paymentType.toUpperCase()] = parsedValue;
+          // }
+          // if (parsedValue > 0 &&
+          //     !salesPaymentType.contains(paymentType.toUpperCase())) {
+          //   // salesPaymentType.add(paymentType.toUpperCase());
+          //   paymentTypeListNew.add(paymentType.toUpperCase());
+          // }
+        }}
       } else if (salesPaymentType.isNotEmpty && salesPaymentType.length == 1) {
         // salesPaymentType.length == 1 - Safe to access first element
         print("333333333");
@@ -6863,6 +6888,18 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
     }
 
+    // paymentTypeListNew = paymentTypeListNew.toSet().toList();
+    // salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
+    if (salesPaymentType.contains("Online")) {                          // ★ NEW BLOCK
+      double bankAmt = salesPaymentType.length == 1
+          ? saleGrandTotalAmount
+          : (double.tryParse(salesPaymentControllers["Online"]?.text ?? "0") ?? 0.0);
+      salesMap["BANK_AMOUNT"] = bankAmt;
+      salesMap["BANK_TYPE"] = {"TYPE": bankTransferTypeNew ?? ""};
+      if (!paymentTypeListNew.contains("ONLINE")) {
+        paymentTypeListNew.add("ONLINE");
+      }
+    }
     paymentTypeListNew = paymentTypeListNew.toSet().toList();
     salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
     final int couponCount =
@@ -10939,9 +10976,11 @@ class SalesExecutiveProvider with ChangeNotifier {
   int noOfCouponsInBills = 0;
   double cashInBills = 0;
   double cardInBills = 0;
-
+  double bankAmountInBills = 0;
+  String bankTypeInBills = '';
   Future<void> getCouponWiseSaleDetails(String customerID,
-      {String enquiryId = ""}) async {
+      {String enquiryId = ""})
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCouponWiseSaleDetails',
       screenName: 'Coupon Screen',
@@ -10958,6 +10997,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         noOfCouponsInBills = 0;
         cashInBills = 0;
         cardInBills = 0;
+        bankAmountInBills = 0;
+        bankTypeInBills = '';
         notifyListeners();
         return;
       }
@@ -10988,6 +11029,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       int totalCouponsUsed = 0;
       double totalCash = 0;
       double totalCard = 0;
+      double totalBank = 0;
+      String totalBankType = '';
 
       final data = targetDoc.data() as Map<String, dynamic>;
 
@@ -10999,6 +11042,14 @@ class SalesExecutiveProvider with ChangeNotifier {
       var cardRaw = data['CARD'];
       totalCard = _safeToDouble(cardRaw);
 
+
+      var bankRaw = data['BANK_AMOUNT'];
+      totalBank = _safeToDouble(bankRaw);
+
+      var bankTypeRaw = data['BANK_TYPE'];
+      totalBankType = (bankTypeRaw is Map) ? (bankTypeRaw['TYPE'] ?? '').toString() : '';
+
+
       // Coupon details
       final List<dynamic> couponDetails = data["COUPON_DETAILS"] ?? [];
       for (var item in couponDetails) {
@@ -11008,6 +11059,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       noOfCouponsInBills = totalCouponsUsed;
       cashInBills = totalCash;
       cardInBills = totalCard;
+      bankAmountInBills = totalBank;
+      bankTypeInBills = totalBankType;
 
       notifyListeners();
     } catch (e) {
@@ -11016,6 +11069,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       noOfCouponsInBills = 0;
       cashInBills = 0;
       cardInBills = 0;
+      bankAmountInBills = 0;
+      bankTypeInBills = '';
       notifyListeners();
     } finally {
       session.end();
