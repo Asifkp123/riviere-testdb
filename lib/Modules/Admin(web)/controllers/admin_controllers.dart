@@ -19172,10 +19172,9 @@ List<String> locationNamesTo=[];
 
   ///search customers
 
-  static final SearchClient _client = SearchClient(
-    appId: 'XV2UFU1W8C',
-    apiKey: '468a3d4be710482f82903645428056b7',
-    // apiKey: '13fdeb93b2b30e33cafb6ddaf1aca83b',
+  static final SearchClient                                                                                                                                                                                                                                             _client = SearchClient(
+    appId: 'KAB6856A75',
+    apiKey: 'bb2ba37e0cdad2bfdfc672867a895a65',
   );
   static final SearchClient _staff = SearchClient(
     appId: 'XV2UFU1W8C',
@@ -21367,8 +21366,6 @@ print(uri);
           customerNameQuery: customerNameQuery,
           page: 0,
         );
-        print(results);
-        print("results");
         assignShiftedCustomerSerialNumbers(results,
             start:
                 shiftedCustomerCurrentPageIndex * shiftedCustomerPageSize + 1);
@@ -21538,7 +21535,7 @@ print(uri);
   }) async {
     try {
       final filterableFields = <String, dynamic?>{
-        'CALL_TYPE': callType,
+        // 'CALL_TYPE': callType,
         'CALLED_STATUS': "Completed",
         'REGION': (regionQuery != null && regionQuery != "Region") ? regionQuery : null,
         'SHIFTED_REGION':
@@ -21591,15 +21588,13 @@ print(uri);
         hitsPerPage: shiftedCustomerPageSize,
         page: page,
         filters: filters,
-      );
-
-      final response = await _shifted.search(
+      );        final response = await _shifted.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
 
       final result = response.results.first;
       final hits = result['hits'] as List;
-      print(result);
+      print(response);
       print(hits);
       if (hits.isNotEmpty) {
         if (!isFromExcel) {
@@ -23714,7 +23709,7 @@ print(uri);
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
       final searchParams = SearchForHits(
-        indexName: customIndexName ?? 'customers search in customers tab in admin',
+        indexName: customIndexName ?? 'customers search in admin',
         query: queryText.trim(),
         hitsPerPage: hitsPerPageLimit ?? customersPageSize,
         page: page,
@@ -27441,7 +27436,7 @@ print(uri);
       }
 
       final searchParams = SearchForHits(
-        indexName: 'customers search in customers tab in admin',
+        indexName: 'customers search in admin',
         query: (queryText != null && queryText.trim().isNotEmpty)
             ? queryText.trim()
             : "",
@@ -33946,7 +33941,7 @@ print(uri);
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-
+print('filter1:$filters');
       final searchParams = SearchForHits(
         indexName: 'lost adjustment report in report admin',
         query: queryText.trim(),
@@ -35087,24 +35082,16 @@ print('-------');
       if (fromPetBottle == "Yes") {
         filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
       }
-      if (foc != null && foc != "FOC") {
-        if (foc == "All") {
+      if (foc == 'FOC' && foc != "All") {
           filtersList.add('FOC_BOTTLES > 0');
-        } else {
-          filtersList.add('FOC_BOTTLES:"$foc"');
-        }
       }
       if (fromPetBottleFoc != null && fromPetBottleFoc != "") {
         if (fromPetBottleFoc == "All") {
           filtersList.add('PET_BOTTLE_FOC_COUNT > 0');
         }
       }
-      if (mFoc != null && mFoc != "MFOC") {
-        if (mFoc == "All") {
+      if (mFoc == "MFOC" && mFoc != "All") {
           filtersList.add('M_FOC_BOTTLES > 0');
-        } else {
-          filtersList.add('M_FOC_BOTTLES:"$mFoc"');
-        }
       }
       if (productCategory != null && productCategory != "Product") {
         if (productCategory == "All") {
@@ -35127,7 +35114,6 @@ print('-------');
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-
       final searchParams = SearchForHits(
         indexName: 'deposit report in report admin',
         query: queryText.trim(),
@@ -35142,7 +35128,7 @@ print('-------');
 
       final result = response.results.first;
       final hits = result['hits'] as List;
-
+      debugPrint("Consumption nbHits: ${result['nbHits']}");
       if (hits.isNotEmpty) {
         if (!isForExcel) {
           customerConsumptionReportDocCount = result['nbHits'] ?? hits.length;

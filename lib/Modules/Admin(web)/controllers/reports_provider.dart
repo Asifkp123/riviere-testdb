@@ -3288,7 +3288,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
 
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-
+print('filtereer:$filters');
       final finalHitsPerPage = hitsPerPage ?? lostAdjustmentPageSize;
 
       final params = SearchForHits(
