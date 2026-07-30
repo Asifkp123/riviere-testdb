@@ -141,7 +141,7 @@ class VehicleDamageModel {
       unloaded: json['UNLOADED'] ?? '',
       damageRemark: json['DAMAGE_REMARK'],
       storeOperatorName: json['STORE_OPERATOR_NAME'],
-      remarkAddedName: json['REMARK_ADDED_NAME'],
+      remarkAddedName: json['REMARK_ADDED_BY_NAME'] ?? json['REMARK_ADDED_NAME'],
       remarkAddedDate: json['REMARK_ADDED_DATE'],
       customerData: json['CUSTOMER_DATA'] != null
           ? TicketModelSm.fromMap(
@@ -253,7 +253,7 @@ class CustomerDamageModel {
       addedByName: json['ADDED_BY_NAME'],
       damageRemark: json['DAMAGE_REMARK'],
       storeOperatorName: json['STORE_OPERATOR_NAME'],
-      remarkAddedName: json['REMARK_ADDED_NAME'],
+      remarkAddedName: json['REMARK_ADDED_BY_NAME'] ?? json['REMARK_ADDED_NAME'],
       remarkAddedDate: json['REMARK_ADDED_DATE'],
       customerData: json['CUSTOMER_DATA'] != null
           ? TicketModelSm.fromMap(

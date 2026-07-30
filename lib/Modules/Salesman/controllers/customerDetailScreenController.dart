@@ -624,6 +624,19 @@ class CustomerDetailsProvider with ChangeNotifier {
   }
 
   Future<Map<String, dynamic>> fetchInHandProducts(String customerId) async {
+    double approvedFoc = 0.0;
+    double approvedMfoc = 0.0;
+    try {
+      final customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+      if (customerDoc.exists) {
+        final custData = customerDoc.data() as Map<String, dynamic>;
+        approvedFoc = (custData["APPROVED_FOC_BOTTLES"] ?? custData["NUMBER_OF_FOC_BOTTLES"] ?? 0).toDouble();
+        approvedMfoc = (custData["APPROVED_MARKETING_FOC_BOTTLES"] ?? custData["NUMBER_OF_MARKETING_FOC_BOTTLES"] ?? 0).toDouble();
+      }
+    } catch (e) {
+      debugPrint("Error fetching customer FOC/MFOC: $e");
+    }
+
     final billQuerySnapshot = await db
         .collection("SERVICE_AGREEMENTS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
@@ -633,6 +646,8 @@ class CustomerDetailsProvider with ChangeNotifier {
       'fiveGallonBottle': {
         'deposit': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
         'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+        'foc': {'issued': approvedFoc, 'return': 0.0, 'net': approvedFoc, 'total': 0.0},
+        'mfoc': {'issued': approvedMfoc, 'return': 0.0, 'net': approvedMfoc, 'total': 0.0},
         'total': 0.0,
         'image': '',
         'totalFiveGallon': 0.0,
@@ -642,12 +657,17 @@ class CustomerDetailsProvider with ChangeNotifier {
       'productsCount': 0.0
     };
 
-    if (billQuerySnapshot.docs.isEmpty) return results;
+    if (billQuerySnapshot.docs.isEmpty) {
+      results['fiveGallonBottle']['totalFiveGallon'] = approvedFoc + approvedMfoc;
+      return results;
+    }
 
     double depositIssuedCount = 0.0;
     double depositReturnCount = 0.0;
     double facilityIssuedCount = 0.0;
     double facilityReturnCount = 0.0;
+    double focReturnCount = 0.0;
+    double mfocReturnCount = 0.0;
     double depositPricePerUnit = 0.0;
     String productImage = "";
 
@@ -663,6 +683,7 @@ class CustomerDetailsProvider with ChangeNotifier {
 
         final deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
         final facility = (bottleData["FACILITY"] ?? 0).toDouble();
+        final agreementReturnFoc = (bottleData["RETURN_FOC"] ?? map["CANCEL_FOC_BOTTLES"] ?? 0).toDouble();
         productImage = (bottleData["PRODUCT_IMAGE"] ?? "").toString();
         depositPricePerUnit = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
 
@@ -680,6 +701,7 @@ class CustomerDetailsProvider with ChangeNotifier {
           } else if (agreementType == "RETURN" || agreementType == "CANCEL") {
             depositReturnCount += deposit;
             facilityReturnCount += facility;
+            focReturnCount += agreementReturnFoc;
           }
         }
       }
@@ -843,7 +865,11 @@ class CustomerDetailsProvider with ChangeNotifier {
     // ---- Final calculations ----
     final depositNet = depositIssuedCount - depositReturnCount;
     final facilityNet = facilityIssuedCount - facilityReturnCount;
-    final totalFiveGallon = depositNet + facilityNet;
+    final focNet = approvedFoc;
+    final mfocNet = approvedMfoc;
+    final focIssuedCount = approvedFoc + focReturnCount;
+    final mfocIssuedCount = approvedMfoc + mfocReturnCount;
+    final totalFiveGallon = depositNet + facilityNet + focNet + mfocNet;
 
     results['fiveGallonBottle']['deposit'] = {
       'issued': depositIssuedCount,
@@ -857,6 +883,22 @@ class CustomerDetailsProvider with ChangeNotifier {
       'issued': facilityIssuedCount,
       'return': facilityReturnCount,
       'net': facilityNet,
+      'total': 0.0,
+      'image': productImage,
+    };
+
+    results['fiveGallonBottle']['foc'] = {
+      'issued': focIssuedCount,
+      'return': focReturnCount,
+      'net': focNet,
+      'total': 0.0,
+      'image': productImage,
+    };
+
+    results['fiveGallonBottle']['mfoc'] = {
+      'issued': mfocIssuedCount,
+      'return': mfocReturnCount,
+      'net': mfocNet,
       'total': 0.0,
       'image': productImage,
     };

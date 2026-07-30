@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
@@ -240,8 +241,32 @@ class AuthProviderForRiviere with ChangeNotifier {
     }
     print("hhajsdasodaod");
     if (!context.mounted) return;
-    final staffData = staffSnapshot.docs.first.data();
+    final staffDoc = staffSnapshot.docs.first;
+    final staffData = staffDoc.data();
     final jobRole = staffData["STAFF_JOB_ROLE"] ?? "";
+
+    List<String> mobileRoles = [
+      "Salesman",
+      "Driver",
+      "Sales Executive",
+      "Sales Manager",
+      "Store Operator"
+    ];
+
+    if (mobileRoles.contains(jobRole)) {
+      try {
+        String? fcmToken = await FirebaseMessaging.instance.getToken();
+        if (fcmToken != null && fcmToken.isNotEmpty) {
+          await db.collection("STAFF_DETAILS").doc(staffDoc.id).update({
+            "FCM_ID": fcmToken,
+            "FCM_ID_UPDATED_AT": DateTime.now(),
+          });
+          print("FCM Token updated successfully for $phoneNumber: $fcmToken");
+        }
+      } catch (e) {
+        print("Failed to update FCM ID in STAFF_DETAILS: $e");
+      }
+    }
 
     switch (jobRole) {
       case "Salesman":
