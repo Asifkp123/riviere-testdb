@@ -312,18 +312,22 @@ class FirestoreLogger {
     localBuilding = building ?? localBuilding;
   }
 
+  /// Set Active Screen Name (call in initState of pages/views)
+  void setScreenName(String screenName) {
+    localScreenName = screenName;
+  }
+
   /// Start a new logging session for a function.
   /// Standard invocation: `final session = FirestoreLogger.I.startSession(functionName: 'xyz');`
   LogSession startSession({
     required String functionName,
-    String? moduleName,
-    String? screenName,
     String? customTag,
   }) {
     final entry = FirestoreLogEntry(
       id: '${DateTime.now().millisecondsSinceEpoch}_${functionName.hashCode.abs()}',
       functionName: functionName,
-      moduleName: moduleName ?? localModuleName,
+      moduleName: localModuleName,
+      screenName: localScreenName,
       startTime: DateTime.now(),
       userId: globalUserId,
       userName: globalUserName,
@@ -336,7 +340,6 @@ class FirestoreLogger {
       platform: platform,
       appVersion: globalAppVersion,
       deviceInfo: globalDeviceInfo,
-      screenName: screenName ?? localScreenName,
       customTag: customTag,
     );
 

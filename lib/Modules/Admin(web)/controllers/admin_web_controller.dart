@@ -137,8 +137,6 @@ class AdminWebProvider with ChangeNotifier {
   Future<void> fetchDeliveryDays() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchDeliveryDays',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       final doc = await FirebaseFirestore.instance
@@ -177,8 +175,6 @@ class AdminWebProvider with ChangeNotifier {
   Future<void> fetchAndAssignEnquiryData(String enquiryId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAndAssignEnquiryData',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Enquiries Screen',
     );
     isLoadingEnquiry = true;
     notifyListeners();
@@ -396,8 +392,6 @@ class AdminWebProvider with ChangeNotifier {
   Future<void> fetchExecutivesByRegion(String region, String role) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchExecutivesByRegion',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Staff Management Screen',
     );
     var query = FirebaseFirestore.instance
         .collection('STAFF_DETAILS')
@@ -421,8 +415,6 @@ class AdminWebProvider with ChangeNotifier {
 
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchExecutivesByRegionRoute',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Staff Management Screen',
     );
 
     var query = FirebaseFirestore.instance
@@ -480,8 +472,6 @@ class AdminWebProvider with ChangeNotifier {
   Future<void> fetchBuildingsRegionWise(String region, {String? location}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBuildingsRegionWise',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       print("fetchBuildingsRegionWise called with region: '$region', location: '$location'");
@@ -1435,8 +1425,6 @@ class AdminWebProvider with ChangeNotifier {
       BuildContext context, AdminEnquiryModel enquiry) async {
         final session = FirestoreLogger.I.startSession(
           functionName: 'saveEditedEnquiry',
-          moduleName: 'AdminWeb',
-          screenName: 'Admin Enquiries Screen',
         );
     print(customerTypeController.text);
     print('customerTypeController');
@@ -1607,8 +1595,6 @@ class AdminWebProvider with ChangeNotifier {
   }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSavedEnquiriesForRegionAndRoute',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     if (isFetchingEnquiries || (isLazy && !hasMoreEnquiries)) {
       print('⏳ Fetch already in progress or no more data, ignoring call.');
@@ -3682,8 +3668,6 @@ class AdminWebProvider with ChangeNotifier {
       BuildContext context, String region) async {
         final session = FirestoreLogger.I.startSession(
           functionName: 'getRoutesByRegionCCForRoute',
-          moduleName: 'AdminWeb',
-          screenName: 'Admin Management Screen',
         );
     try {
       toggleRoutesLoading(true);
@@ -4401,8 +4385,6 @@ class AdminProviderTwo with ChangeNotifier {
   Future<void> fetchSalesExecutives() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSalesExecutives',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Database Screen',
     );
     try {
       _isLoading = true;
@@ -4585,8 +4567,6 @@ class AdminProviderTwo with ChangeNotifier {
   Future<void> calculateTotalPages({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'calculateTotalPages',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
@@ -4630,8 +4610,6 @@ class AdminProviderTwo with ChangeNotifier {
   Future<void> getRoutes(String regionId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getRoutes',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       // print("Clicked getRoutes()");
@@ -4834,8 +4812,6 @@ class AdminProviderTwo with ChangeNotifier {
   Future<void> fetchProductionUnits() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchProductionUnits',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       QuerySnapshot snapshot =
@@ -4998,8 +4974,6 @@ class AdminProviderTwo with ChangeNotifier {
   Future<void> getAllProductsForCurrentReport() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getAllProductsForCurrentReport',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Reports Screen',
     );
     if (allProducts.isNotEmpty) return;
     try {
@@ -5078,8 +5052,6 @@ class AdminProviderTwo with ChangeNotifier {
     if (loaderBool || !hasMore) return;
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAllStoreTransferReport',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Reports Screen',
     );
 
     loaderBool = true;
@@ -5513,8 +5485,6 @@ class AdminProviderTwo with ChangeNotifier {
   Future<void> fetchRegions() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRegions',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       final QuerySnapshot snapshot = await db
@@ -5806,8 +5776,6 @@ class AdminProviderTwo with ChangeNotifier {
   Future<void> allStoretransferWithDateFilter() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'allStoretransferWithDateFilter',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Stock Management Screen',
     );
     print('Fetching Store Transfer Reports...');
     allStoreTransferList.clear();
@@ -5954,8 +5922,6 @@ class AdminProviderTwo with ChangeNotifier {
   Future<void> routeWiseFilterStoreTrasnferData(String RoutID) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'routeWiseFilterStoreTrasnferData',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     print('Fetching Store Transfer Reports...');
     allStoreTransferList.clear();
@@ -6633,8 +6599,6 @@ class AdminProviderTwo with ChangeNotifier {
   }) async {
     final session = FirestoreLogger.I.startSession(
     functionName: 'calculateTotalPagesWareHouseReports',
-    moduleName: 'AdminWeb',
-    screenName: 'Admin Reports Screen',
     );
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
@@ -6712,8 +6676,6 @@ class AdminProviderTwo with ChangeNotifier {
     }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getRouteTransferReports',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );  
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
@@ -7079,8 +7041,6 @@ class AdminProviderTwo with ChangeNotifier {
   }) async {
     final session = FirestoreLogger.I.startSession(
     functionName: 'calculateTotalPagesRouteReports',
-    moduleName: 'AdminWeb',
-    screenName: 'Admin Reports Screen',
     );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -7367,8 +7327,6 @@ class AdminProviderTwo with ChangeNotifier {
   }) async {
     final session = FirestoreLogger.I.startSession(
     functionName: 'calculateTotalPagesExecutiveReports',
-    moduleName: 'AdminWeb',
-    screenName: 'Admin Reports Screen',
     );
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
@@ -8031,8 +7989,6 @@ class AdminProviderTwo with ChangeNotifier {
   }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getInventoryInOutReports',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Reports Screen',
     );
     try {
       isLoadingInventoryReports = true;
@@ -8589,8 +8545,6 @@ class AdminProviderTwo with ChangeNotifier {
 
     final session = FirestoreLogger.I.startSession(
       functionName: '_fetchAllTransferRows',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Reports Screen',
     );
 
     try {
@@ -8826,8 +8780,6 @@ class AdminProviderTwo with ChangeNotifier {
 
     final session = FirestoreLogger.I.startSession(
       functionName: '_fetchAllInventoryInRows',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Reports Screen',
     );
 
     try {
@@ -8965,8 +8917,6 @@ class AdminProviderTwo with ChangeNotifier {
 
     final session = FirestoreLogger.I.startSession(
       functionName: '_fetchAllInventoryOutRows',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Reports Screen',
     );
 
     try {
@@ -9206,8 +9156,6 @@ class AdminProviderTwo with ChangeNotifier {
 
     final session = FirestoreLogger.I.startSession(
       functionName: '_fetchAllExecutiveRows',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Reports Screen',
     );
 
     try {
@@ -9333,8 +9281,6 @@ class AdminProviderTwo with ChangeNotifier {
 
     final session = FirestoreLogger.I.startSession(
       functionName: '_fetchAllWarehouseRows',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Reports Screen',
     );
 
     try {

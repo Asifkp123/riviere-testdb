@@ -1317,10 +1317,14 @@ class _FOCTable extends StatelessWidget {
             DataColumn(label: _HeaderCell('Bottles')),
             DataColumn(label: _HeaderCell('Added By')),
             DataColumn(label: _HeaderCell('Date')),
+            DataColumn(label: _HeaderCell('Approved Price')),
+            DataColumn(label: _HeaderCell('Approved Staff Name')),
+            DataColumn(label: _HeaderCell('Approved Date & Time')),
             DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
             final item = list[i];
+            final status = (item.status ?? 'PENDING').toString().toUpperCase();
             return DataRow(
               color: MaterialStateProperty.all(
                   i.isEven ? Colors.white : const Color(0xFFF5F5F5)),
@@ -1333,6 +1337,11 @@ class _FOCTable extends StatelessWidget {
                 DataCell(_DataText(item.numberOfBottles?.toString() ?? '0')),
                 DataCell(_DataText(item.addedByName ?? '')),
                 DataCell(_DataText(item.addedDate ?? '')),
+                DataCell(_DataText(status == 'APPROVED'
+                    ? (item.approvedPrice != null && item.approvedPrice.toString().isNotEmpty ? item.approvedPrice.toString() : '0.00')
+                    : (status == 'REJECTED' ? '0.00' : '—'))),
+                DataCell(_DataText(item.approvedByName ?? '—')),
+                DataCell(_DataText(item.approvedDate ?? '—')),
                 DataCell(_StatusBadge(status: item.status ?? 'PENDING')),
               ],
             );
@@ -1371,10 +1380,14 @@ class _MarketingFOCTable extends StatelessWidget {
             DataColumn(label: _HeaderCell('Bottles')),
             DataColumn(label: _HeaderCell('Added By')),
             DataColumn(label: _HeaderCell('Date')),
+            DataColumn(label: _HeaderCell('Approved Price')),
+            DataColumn(label: _HeaderCell('Approved Staff Name')),
+            DataColumn(label: _HeaderCell('Approved Date & Time')),
             DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
             final item = list[i];
+            final status = (item.status ?? 'PENDING').toString().toUpperCase();
             return DataRow(
               color: MaterialStateProperty.all(
                   i.isEven ? Colors.white : const Color(0xFFF5F5F5)),
@@ -1387,6 +1400,11 @@ class _MarketingFOCTable extends StatelessWidget {
                 DataCell(_DataText(item.numberOfBottles?.toString() ?? '0')),
                 DataCell(_DataText(item.addedByName ?? '')),
                 DataCell(_DataText(item.addedDate ?? '')),
+                DataCell(_DataText(status == 'APPROVED'
+                    ? (item.approvedPrice != null && item.approvedPrice.toString().isNotEmpty ? item.approvedPrice.toString() : '0.00')
+                    : (status == 'REJECTED' ? '0.00' : '—'))),
+                DataCell(_DataText(item.approvedByName ?? '—')),
+                DataCell(_DataText(item.approvedDate ?? '—')),
                 DataCell(_StatusBadge(status: item.status ?? 'PENDING')),
               ],
             );
@@ -1426,10 +1444,14 @@ class _PetBottleFOCTable extends StatelessWidget {
             DataColumn(label: _HeaderCell('FOC Qty')),
             DataColumn(label: _HeaderCell('Added By')),
             DataColumn(label: _HeaderCell('Date')),
+            DataColumn(label: _HeaderCell('Approved Price')),
+            DataColumn(label: _HeaderCell('Approved Staff Name')),
+            DataColumn(label: _HeaderCell('Approved Date & Time')),
             DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
             final item = list[i];
+            final status = (item.status ?? 'PENDING').toString().toUpperCase();
             final products = item.petBottleProducts as Map<String, dynamic>?;
             final productNames = products?.values
                     .map((p) => (p as Map<String, dynamic>?)?['NAME'] ?? '')
@@ -1457,6 +1479,11 @@ class _PetBottleFOCTable extends StatelessWidget {
                 DataCell(_DataText('$totalFocQty')),
                 DataCell(_DataText(item.addedByName ?? '')),
                 DataCell(_DataText(item.addedDate ?? '')),
+                DataCell(_DataText(status == 'APPROVED'
+                    ? (item.approvedPrice != null && item.approvedPrice.toString().isNotEmpty ? item.approvedPrice.toString() : '0.00')
+                    : (status == 'REJECTED' ? '0.00' : '—'))),
+                DataCell(_DataText(item.approvedByName ?? '—')),
+                DataCell(_DataText(item.approvedDate ?? '—')),
                 DataCell(_StatusBadge(status: item.status ?? 'PENDING')),
               ],
             );
