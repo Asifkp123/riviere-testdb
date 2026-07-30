@@ -31,6 +31,10 @@ class FOCCombinedModel {
   final String? requestFrom;
   final Map<String, dynamic>? petBottleProducts;
 
+  final String? approvedByName;
+  final String? approvedDate;
+  final String? approvedPrice;
+
   FOCCombinedModel({
     this.id,
     this.enquiryId,
@@ -59,6 +63,9 @@ class FOCCombinedModel {
     this.requestFrom,
     this.petBottleProducts,
     this.addedByType,
+    this.approvedByName,
+    this.approvedDate,
+    this.approvedPrice,
   });
 
   factory FOCCombinedModel.fromData({
@@ -84,6 +91,38 @@ class FOCCombinedModel {
         filteredProducts = rawProducts;
       }
     }
+
+    final String? appByName = _extractFirstNonEmpty([
+      focData['APPROVED_BY_NAME'],
+      focData['APPROVED_REJECTED_BY_NAME'],
+      focData['APPROVED_BY'],
+      focData['AUTHORITY_NAME'],
+      focData['REJECTED_BY_NAME'],
+      focData['REJECTED_BY'],
+    ]);
+
+    DateTime? rawAppDate;
+    final dateCandidates = [
+      focData['APPROVED_TIME'],
+      focData['APPROVED_DATE'],
+      focData['APPROVED_REJECTED_DATE'],
+      focData['APPROVED_REJECTED_DATE_MILLIS'],
+      focData['REJECTED_TIME'],
+      focData['REJECTED_DATE'],
+    ];
+    for (var candidate in dateCandidates) {
+      rawAppDate = _parseDateTime(candidate);
+      if (rawAppDate != null) break;
+    }
+
+    final String? appDateStr =
+        rawAppDate != null ? _formatDate(rawAppDate) : null;
+
+    final String? appPriceStr = focData['APPROVED_PRICE']?.toString() ??
+        focData['APPROVED_AMOUNT']?.toString() ??
+        focData['CUSTOMER_PRICE']?.toString() ??
+        focData['PRICE']?.toString();
+
     return FOCCombinedModel(
       id: id,
       enquiryId: focData['ENQUIRY_ID'] as String?,
@@ -110,23 +149,26 @@ class FOCCombinedModel {
                           (focData['ADDED_DATE'] as Timestamp).toDate())
                       : null,
       routeNumber: focData['ROUTE_NUMBER'] as String? ??
-          focData?['ROUTE_NUMBER'] as String?,
+          focData['ROUTE'] as String?,
       customerId: focData['CUSTOMER_ID'] as String?,
       status: focData['STATUS'] as String?,
-      buildingName: focData?['BUILDING_NAME'] as String?,
-      roomNumber: focData?['ROOM_NUMBER'] as String?,
-      customerName: focData?['CUSTOMER_NAME'] as String?,
-      customerPhone: focData?['WHATSAPP_NUMBER'] as String?,
-      price: focData?['CUSTOMER_PRICE']?.toString(),
-      floorNumber: focData?['FLOOR']?.toString(),
-      customerCategory: focData?['CUSTOMER_CATEGORY']?.toString(),
-      buildingNumber: focData?['BUILDING_NUMBER']?.toString(),
-      customerLat: focData?['LATITUDE']?.toString(),
-      customerLong: focData?['LONGITUDE']?.toString(),
-      focStatus: focData?['STATUS']?.toString(),
-      requestFrom: focData?['REQUEST_FROM']?.toString(),
+      buildingName: focData['BUILDING_NAME'] as String?,
+      roomNumber: focData['ROOM_NUMBER'] as String?,
+      customerName: focData['CUSTOMER_NAME'] as String?,
+      customerPhone: focData['WHATSAPP_NUMBER'] as String?,
+      price: focData['CUSTOMER_PRICE']?.toString(),
+      floorNumber: focData['FLOOR']?.toString(),
+      customerCategory: focData['CUSTOMER_CATEGORY']?.toString(),
+      buildingNumber: focData['BUILDING_NUMBER']?.toString(),
+      customerLat: focData['LATITUDE']?.toString(),
+      customerLong: focData['LONGITUDE']?.toString(),
+      focStatus: focData['STATUS']?.toString(),
+      requestFrom: focData['REQUEST_FROM']?.toString(),
       petBottleProducts: filteredProducts,
-      addedByType: focData?['ADDED_ADMIN_TYPE']?.toString(),
+      addedByType: focData['ADDED_ADMIN_TYPE']?.toString(),
+      approvedByName: appByName,
+      approvedDate: appDateStr,
+      approvedPrice: appPriceStr,
     );
   }
 
@@ -139,4 +181,26 @@ class FOCCombinedModel {
         '${date.month.toString().padLeft(2, '0')}/'
         '${date.year} ${hour.toString().padLeft(2, '0')}:$minute $period';
   }
+}
+
+String? _extractFirstNonEmpty(List<dynamic> values) {
+  for (var v in values) {
+    if (v != null) {
+      final str = v.toString().trim();
+      if (str.isNotEmpty && str != 'null') {
+        return str;
+      }
+    }
+  }
+  return null;
+}
+
+DateTime? _parseDateTime(dynamic val) {
+  if (val == null) return null;
+  if (val is Timestamp) return val.toDate();
+  if (val is int) return DateTime.fromMillisecondsSinceEpoch(val);
+  if (val is String && val.isNotEmpty && val != 'null') {
+    return DateTime.tryParse(val);
+  }
+  return null;
 }

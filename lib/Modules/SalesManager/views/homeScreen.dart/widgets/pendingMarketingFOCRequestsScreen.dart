@@ -2,26 +2,20 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../../../../../Constants/SearchableBottomSheetView.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/myColors.dart';
-import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../modalClass/Focrequest.dart';
 import '../../../modalClass/MissingAndExcessModel.dart';
 import '../focRequestsScreen.dart';
-import '../salesManager_Alert_Screen.dart';
 
 class PendingMarketingFocRequestsScreen extends StatelessWidget {
   final String addedById;
@@ -45,7 +39,7 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
-    var isWeb=width>600;
+    var isWeb = width > 600;
     return ListView(
       children: [
         sizedBoxHT10,
@@ -54,7 +48,7 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
           builder: (context32, salesManagerPro, child) {
             return Container(
               width: width,
-              height:isWeb?50:                     40,
+              height: isWeb ? 50 : 40,
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
               decoration: BoxDecoration(
                 color: Colors.white,
@@ -88,7 +82,7 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                     controller: controller,
                     focusNode: focusNode,
                     style: GoogleFonts.poppins(
-                      fontSize: isWeb?16:14,
+                      fontSize: isWeb ? 16 : 14,
                       color: Colors.black,
                     ),
                     // Prevent re-selection of the same route and clear focus
@@ -101,7 +95,7 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                       hintText: "Route/Staff",
                       hintStyle: GoogleFonts.poppins(
                         height: 1.4,
-                        fontSize:isWeb?16: 14,
+                        fontSize: isWeb ? 16 : 14,
                         color: Colors.black,
                       ),
                       border: InputBorder.none,
@@ -268,13 +262,13 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                               // } else {
                               salesManagerPro
                                   .fetchMarketingFOCStatusRouteWiseData(
-                                addedRegion,
-                                fromWhere.toUpperCase(),
-                                firstDate,
-                                endDate,
-                                salesManagerPro.selectedRoute,
-                                salesManagerPro.selectedType, context
-                              );
+                                      addedRegion,
+                                      fromWhere.toUpperCase(),
+                                      firstDate,
+                                      endDate,
+                                      salesManagerPro.selectedRoute,
+                                      salesManagerPro.selectedType,
+                                      context);
                               // }
                               // Refresh overview: fromDate + any active route/staff combined
                               salesManagerPro.fetchFOCRequestOverView(
@@ -310,7 +304,7 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                                   salesManagerPro.salesReportFromDate.isNotEmpty
                                       ? salesManagerPro.salesReportFromDate
                                       : "From Date",
-                              fontSize: isWeb?font15:font13,
+                              fontSize: isWeb ? font15 : font13,
                             ),
                             const SizedBox(width: 7),
                             const Icon(Icons.calendar_month_outlined,
@@ -363,14 +357,14 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                                 // } else {
                                 salesManagerPro
                                     .fetchMarketingFOCStatusRouteWiseData(
-                                  addedRegion,
-                                  fromWhere.toUpperCase(),
-                                  salesManagerPro.salesReportFromDateTime!,
-                                  endDate,
-                                  salesManagerPro.selectedRoute,
-                                  salesManagerPro.selectedType,
-                                    context
-                                );
+                                        addedRegion,
+                                        fromWhere.toUpperCase(),
+                                        salesManagerPro
+                                            .salesReportFromDateTime!,
+                                        endDate,
+                                        salesManagerPro.selectedRoute,
+                                        salesManagerPro.selectedType,
+                                        context);
                                 // }
                                 // Refresh overview: from + to + any active route/staff combined
                                 salesManagerPro.fetchFOCRequestOverView(
@@ -412,7 +406,7 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                               text: salesManagerPro.salesReportToDate.isNotEmpty
                                   ? salesManagerPro.salesReportToDate
                                   : "To Date",
-                              fontSize: isWeb?font15:font13,
+                              fontSize: isWeb ? font15 : font13,
                             ),
                             const SizedBox(width: 7),
                             const Icon(Icons.calendar_month_outlined,
@@ -707,7 +701,8 @@ class _MarketingFOCRequestedPendingDetailCardState
                   children: [
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 3),
-                      child: _buildCustomerIcon(widget.customerType.customerCategory),
+                      child: _buildCustomerIcon(
+                          widget.customerType.customerCategory),
                     ),
                     Padding(
                       padding:
@@ -888,7 +883,7 @@ class _MarketingFOCRequestedPendingDetailCardState
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text_Widget(
-                              text: "$bottleCount Bottles",
+                              text: "$bottleCount",
                               fontSize: font12,
                               fontweight: wt600,
                               color: whiteFFFF,
@@ -985,7 +980,7 @@ class _MarketingFOCRequestedPendingDetailCardState
 
                           if (shouldProceed != true) return;
                           DateTime day = DateTime.now();
-                          DateTime firstDate =
+                          DateTime firstDate = 
                               DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(
                               hours: 23, minutes: 59, seconds: 59));
@@ -1013,7 +1008,8 @@ class _MarketingFOCRequestedPendingDetailCardState
                         },
                         child: Consumer<SalesManagerHomeScreenProvider>(
                           builder: (context55, focProvider, child) {
-                            bool isApproved = focProvider.getApprovalStatus(widget.id);
+                            bool isApproved =
+                                focProvider.getApprovalStatus(widget.id);
                             final isPending = widget.status == 'PENDING';
 
                             return Ink(
@@ -1115,7 +1111,8 @@ class _MarketingFOCRequestedPendingDetailCardState
                         },
                         child: Consumer<SalesManagerHomeScreenProvider>(
                           builder: (context55, focProvider, child) {
-                            bool isApproved = focProvider.getApprovalStatus(widget.id);
+                            bool isApproved =
+                                focProvider.getApprovalStatus(widget.id);
                             final isPending = widget.status == 'PENDING';
 
                             return Ink(

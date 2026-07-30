@@ -1252,6 +1252,9 @@ class _WaterPriceTable extends StatelessWidget {
             DataColumn(label: _HeaderCell('Customer Name')),
             DataColumn(label: _HeaderCell('Phone')),
             DataColumn(label: _HeaderCell('Requested Price')),
+            DataColumn(label: _HeaderCell('Approved Price')),
+            DataColumn(label: _HeaderCell('Approved Staff Name')),
+            DataColumn(label: _HeaderCell('Approved Date & Time')),
             DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
@@ -1270,6 +1273,13 @@ class _WaterPriceTable extends StatelessWidget {
                 DataCell(_DataText(m.customerName)),
                 DataCell(_DataText(m.customerPhone)),
                 DataCell(_DataText(m.requestedPrice.toStringAsFixed(2))),
+                DataCell(_DataText(m.approvalStatus == 'APPROVED'
+                    ? m.approvedPrice.toStringAsFixed(2)
+                    : (m.approvalStatus == 'REJECTED' ? '0.00' : '—'))),
+                DataCell(_DataText(m.approvedByName.isEmpty ? '—' : m.approvedByName)),
+                DataCell(_DataText(m.approvedDate != null
+                    ? DateFormat('dd/MM/yyyy hh:mm a').format(m.approvedDate!)
+                    : '—')),
                 DataCell(_StatusBadge(status: m.approvalStatus)),
               ],
             );
@@ -1313,6 +1323,9 @@ class _PetBottleTable extends StatelessWidget {
             DataColumn(label: _HeaderCell('Phone')),
             DataColumn(label: _HeaderCell('Product')),
             DataColumn(label: _HeaderCell('Requested Price')),
+            DataColumn(label: _HeaderCell('Approved Price')),
+            DataColumn(label: _HeaderCell('Approved Staff Name')),
+            DataColumn(label: _HeaderCell('Approved Date & Time')),
             DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
@@ -1332,6 +1345,13 @@ class _PetBottleTable extends StatelessWidget {
                 DataCell(_DataText(m.customerPhone)),
                 DataCell(_DataText(m.productName)),
                 DataCell(_DataText(m.requestedPrice.toStringAsFixed(2))),
+                DataCell(_DataText(m.approvalStatus == 'APPROVED'
+                    ? m.approvedPrice.toStringAsFixed(2)
+                    : (m.approvalStatus == 'REJECTED' ? '0.00' : '—'))),
+                DataCell(_DataText(m.approvedByName.isEmpty ? '—' : m.approvedByName)),
+                DataCell(_DataText(m.approvedDate != null
+                    ? DateFormat('dd/MM/yyyy hh:mm a').format(m.approvedDate!)
+                    : '—')),
                 DataCell(_StatusBadge(status: m.approvalStatus)),
               ],
             );

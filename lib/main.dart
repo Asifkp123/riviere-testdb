@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:riviere/Services/fcm_notification_service.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
@@ -533,10 +534,18 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => AuthProviderForServiceTechnician(),
     ),
-    ChangeNotifierProvider(create: (context) => MapProvider(),),
-    ChangeNotifierProvider(create: (context) => Servicerequestcontrollers(),),
-    ChangeNotifierProvider(create: (context) => FinanaceManagerMainProvider(),),
-    ChangeNotifierProvider(create: (context) => StoreManagerNotificationProvider(),),
+    ChangeNotifierProvider(
+      create: (context) => MapProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => Servicerequestcontrollers(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => FinanaceManagerMainProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => StoreManagerNotificationProvider(),
+    ),
     ChangeNotifierProvider(create: (context) => ServiceTechnicianProvider()),
     ChangeNotifierProvider(create: (context) => ForTestProvider()),
     ChangeNotifierProvider(create: (context) => CallbackAlertProvider()),
@@ -560,6 +569,7 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
     ConnectivityService().listen();
+    FcmNotificationService().initNotificationListeners();
   }
 
   @override
@@ -584,6 +594,7 @@ class _MyAppState extends State<MyApp> {
               colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
               useMaterial3: true,
             ),
+
             //storeoperator
             //salesexecutive
             //salesmanl
@@ -606,7 +617,9 @@ class _MyAppState extends State<MyApp> {
             // home: const LoginScreenForSalesManagerWeb(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
-            // home: const SplashScreen(), /// CUSTOMER CARE
+            home: const SplashScreen(),
+
+            /// CUSTOMER CARE
             // home: const SplashScreenForSalesMan(),
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),

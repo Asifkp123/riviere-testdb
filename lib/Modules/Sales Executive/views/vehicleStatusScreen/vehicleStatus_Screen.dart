@@ -1656,50 +1656,82 @@ class MarkDamagePage extends StatefulWidget {
   State<MarkDamagePage> createState() => _MarkDamagePageState();
 }
 
-class _MarkDamagePageState extends State<MarkDamagePage> {
+class _MarkDamagePageState extends State<MarkDamagePage> with SingleTickerProviderStateMixin {
+
+  late TabController _tabController;
+  int _previousTabIndex = 0;
+
   @override
   void initState() {
     super.initState();
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
-    //   provider.loadTodayDamageData();
-    // });
+
+    _tabController = TabController(length: 2, vsync: this);
+
+    _tabController.animation!.addListener(() {
+      final newIndex = _tabController.animation!.value.round();
+
+      if (newIndex != _previousTabIndex) {
+        _previousTabIndex = newIndex;
+
+        final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+
+        print("TAB SWITCH TRIGGERED - clearing ${provider.unloadedList.length} items");
+
+        for (var item in provider.unloadedList) {
+          print("Clearing controller hash=${item.controller.hashCode} text='${item.controller.text}'");
+          item.controller.clear();
+          if (item.additionalController != null) {
+            item.additionalController!.clear();
+          }
+        }
+
+        setState(() {});
+      }
+    });
   }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        backgroundColor: whiteFFFF,
-        appBar: Appbar_Widget(
-          title: 'Mark Damage',
-          fontSize: font16,
-          fontWeight: wt600,
-          onBackPressed: () => Navigator.pop(context),
-        ),
+    return Scaffold(
+      backgroundColor: whiteFFFF,
+      appBar: Appbar_Widget(
+        title: 'Mark Damage',
+        fontSize: font16,
+        fontWeight: wt600,
+        onBackPressed: () => Navigator.pop(context),
+      ),
 
         body: SafeArea(
           child: Consumer<SalesExecutiveProvider>(
             builder: (context, value, child) {
               return Column(
                 children: [
-          
+
                   Container(
                     color: whiteFFFF,
-                    child: const TabBar(
+                    child: TabBar(
+                      controller: _tabController,
                       indicatorColor: Colors.black,
                       labelColor: Colors.black,
                       unselectedLabelColor: Colors.blue,
-                      tabs: [
+                      tabs: const [
                         Tab(text: "Filled Gallon"),
                         Tab(text: "Empty Gallon"),
                       ],
                     ),
                   ),
-          
+
+
                   sizedBoxHT10,
                   Expanded(
                     child: TabBarView(
+                      controller: _tabController,
                       children: [
                         _KeepAliveWrapper(
                           child: _buildDamageList(
@@ -1716,8 +1748,9 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
                       ],
                     ),
                   ),
-          
-          
+
+
+
                   Container(
                     padding: EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -1738,7 +1771,7 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
                             onPressed: () {
                               value.loadingFiveGallonBottleController.clear();
                               value.loadedEmptyFiveGallonBottleController.clear();
-          
+
                               for (var item in value.unloadedList) {
                                 item.controller.clear();
                                 if (item.additionalController != null) {
@@ -1751,7 +1784,7 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
                         ),
                         SizedBox(width: 10),
                         Expanded(
-                          child:PrimaryButton_Widget(
+                          child: PrimaryButton_Widget(
                             text: "Submit",
                             onPressed: () async {
                               bool hasValue = false;
@@ -1762,11 +1795,11 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
                                   break;
                                 }
                               }
-          
+
                               if (hasValue) {
                                 int totalFilledCount = 0;
                                 int totalEmptyCount = 0;
-          
+
                                 for (var item in value.unloadedList) {
                                   int quantity = int.tryParse(item.controller.text) ?? 0;
                                   if (quantity > 0) {
@@ -1777,53 +1810,152 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
                                     }
                                   }
                                 }
-          
-          
+
                                 SharedPreferences prefs = await SharedPreferences.getInstance();
                                 String? staffId = prefs.getString('userId');
-          
+
                                 if (staffId == null || staffId.isEmpty) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
+                                    const SnackBar(
                                       content: Text("Staff ID not found"),
                                       backgroundColor: Colors.red,
                                     ),
                                   );
                                   return;
                                 }
-          
-                                bool isStockValid = await value.validateDamageStockBeforeSubmit(
-                                  context,
-                                  staffId,
-                                  totalFilledCount,
-                                  totalEmptyCount,
+
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  useRootNavigator: true,
+                                  builder: (BuildContext context) {
+                                    return const Center(child: CircularProgressIndicator());
+                                  },
                                 );
-          
+
+                                bool isStockValid;
+                                try {
+                                  isStockValid = await value.validateDamageStockBeforeSubmit(
+                                    context,
+                                    staffId,
+                                    totalFilledCount,
+                                    totalEmptyCount,
+                                  );
+                                } catch (e) {
+                                  if (mounted) Navigator.of(context, rootNavigator: true).pop();
+                                  if (mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: const Text("Stock validation failed. Please try again."),
+                                        backgroundColor: Colors.red,
+                                        behavior: SnackBarBehavior.floating,
+                                        duration: const Duration(seconds: 2),
+                                      ),
+                                    );
+                                  }
+                                  print("validateDamageStockBeforeSubmit error: $e");
+                                  return;
+                                }
+
+
                                 if (!isStockValid) {
                                   return;
                                 }
-          
-                                bool? confirm = await showDialog(
+                                if (mounted) Navigator.of(context, rootNavigator: true).pop();
+                                bool? confirm = await showDialog<bool>(
                                   context: context,
                                   barrierDismissible: false,
                                   builder: (BuildContext context) {
                                     return AlertDialog(
-                                      title: Text("Confirm Submit"),
-                                      content: Text("Are you sure you want to submit the damage item?"),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      title: const Text(
+                                        "Confirm Submit",
+                                        style: TextStyle(fontWeight: FontWeight.w600),
+                                      ),
+                                      content: SingleChildScrollView(
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            const Text("Are you sure you want to submit the damage item?"),
+                                            const SizedBox(height: 16),
+
+                                            ...value.unloadedList
+                                                .where((item) => (int.tryParse(item.controller.text) ?? 0) > 0)
+                                                .map((item) {
+                                              int qty = int.tryParse(item.controller.text) ?? 0;
+                                              return Padding(
+                                                padding: const EdgeInsets.symmetric(vertical: 3),
+                                                child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    Expanded(
+                                                      child: Text(
+                                                        item.productName,
+                                                        style: const TextStyle(fontSize: 14),
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      "$qty",
+                                                      style: const TextStyle(fontWeight: FontWeight.bold),
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            }),
+
+                                            const Divider(height: 20),
+
+                                            if (totalFilledCount > 0)
+                                              Padding(
+                                                padding: const EdgeInsets.symmetric(vertical: 4),
+                                                child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    const Text("Total Filled Gallon:",
+                                                        style: TextStyle(fontWeight: FontWeight.w600)),
+                                                    Text(
+                                                      "$totalFilledCount",
+                                                      style: const TextStyle(fontWeight: FontWeight.bold),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+
+                                            if (totalEmptyCount > 0)
+                                              Padding(
+                                                padding: const EdgeInsets.symmetric(vertical: 4),
+                                                child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    const Text("Total Empty Gallon:",
+                                                        style: TextStyle(fontWeight: FontWeight.w600)),
+                                                    Text(
+                                                      "$totalEmptyCount",
+                                                      style: const TextStyle(fontWeight: FontWeight.bold),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
                                       actions: [
                                         TextButton(
                                           onPressed: () => Navigator.pop(context, false),
-                                          child: Text("Cancel"),
+                                          child: const Text("Cancel"),
                                         ),
                                         TextButton(
                                           onPressed: () => Navigator.pop(context, true),
-                                          child: Text("Submit"),
+                                          child: const Text("Submit"),
                                         ),
                                       ],
                                     );
                                   },
                                 );
-          
+
                                 if (confirm == true) {
                                   // Loading dialog
                                   showDialog(
@@ -1841,30 +1973,43 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
                                       );
                                     },
                                   );
-          
-                                  value.loadingFiveGallonBottleController.text =
-                                      totalFilledCount.toString();
-                                  value.loadedEmptyFiveGallonBottleController.text =
-                                      totalEmptyCount.toString();
-          
-                                  await value.submitDamageSeparately(
-                                    totalFilledCount: totalFilledCount,
-                                    totalEmptyCount: totalEmptyCount,
-                                  );
-          
-                                  for (var item in value.unloadedList) {
-                                    item.controller.clear();
-                                    if (item.additionalController != null) {
-                                      item.additionalController!.clear();
+
+                                  try {
+                                    value.loadingFiveGallonBottleController.text =
+                                        totalFilledCount.toString();
+                                    value.loadedEmptyFiveGallonBottleController.text =
+                                        totalEmptyCount.toString();
+
+                                    await value.submitDamageSeparately(
+                                      totalFilledCount: totalFilledCount,
+                                      totalEmptyCount: totalEmptyCount,
+                                    );
+
+                                    for (var item in value.unloadedList) {
+                                      item.controller.clear();
+                                      if (item.additionalController != null) {
+                                        item.additionalController!.clear();
+                                      }
                                     }
+
+                                    Navigator.pop(context); // Loading dialog close
+                                    back(context);
+                                  } catch (e) {
+                                    Navigator.pop(context); // Loading dialog close even on error
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: const Text("Submission failed. Please try again."),
+                                        backgroundColor: Colors.red,
+                                        behavior: SnackBarBehavior.floating,
+                                        duration: const Duration(seconds: 2),
+                                      ),
+                                    );
+                                    print("submitDamageSeparately error: $e");
                                   }
-          
-                                  Navigator.pop(context); // Loading dialog close
-                                  back(context);
                                 }
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
+                                  const SnackBar(
                                     content: Text("Please enter at least one product quantity"),
                                     backgroundColor: Colors.red,
                                     behavior: SnackBarBehavior.floating,
@@ -1887,8 +2032,7 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
             },
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildDamageList({

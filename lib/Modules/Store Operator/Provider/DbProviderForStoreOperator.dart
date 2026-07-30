@@ -23,22 +23,20 @@ class DbProviderForStoreOperator with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
   DbProviderForStoreOperator() {
-    // fetchSalesExecutives();
-    Future.wait([
+    _initData();
+  }
+
+  Future<void> _initData() async {
+    await loadSavedStaffDetails();
+    await Future.wait([
       getAssignedRoutesForReport(),
       getAllProducts(),
-      // getAllStaffDetails();
-      // getPendingData();
-      // getApprovedData();
       getAllProductsNameForReport(),
       reloadStockTransferDataLists(),
       getTransferReport(),
       loadProductNames(),
-      // initializeDamageReport(),
     ]);
-    // getNotification();
-    // getPendingData();
-    // getStockTranfer();
+    notifyListeners();
   }
   Future<void> resetAllStockValues() async {
     try {
@@ -3718,23 +3716,23 @@ class DbProviderForStoreOperator with ChangeNotifier {
       String? userId = prefs.getString('operatorId');
       String? regionId = prefs.getString('operatorRegionId');
 
-      print("🔔 getNotification() called");
-      print("🔔 userId: $userId");
-      print("🔔 regionId: $regionId");
+      print(" getNotification() called");
+      print(" userId: $userId");
+      print(" regionId: $regionId");
 
       if (userId == null || regionId == null || regionId.trim().isEmpty) {
-        print("🔔 EARLY RETURN - userId or regionId null/empty");
+        print(" EARLY RETURN - userId or regionId null/empty");
         return;
       }
 
       final String rid = regionId.trim();
-      print("🔔 rid: $rid");
+      print(" rid: $rid");
 
       notificationList.clear();
       notifyListeners();
 
       print(
-          "🔔 Starting Firestore listener with NOTIFICATION_REGION_ID arrayContainsAny: [$rid]");
+          " Starting Firestore listener with NOTIFICATION_REGION_ID arrayContainsAny: [$rid]");
 
       _notificationSubscription = db
           .collection("NOTIFICATIONS")
@@ -3743,7 +3741,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .listen((snapshot) {
             try {
               print(
-                  "🔔 Snapshot received - total docs: ${snapshot.docs.length}");
+                  " Snapshot received - total docs: ${snapshot.docs.length}");
 
               List<NotificationModel> newList = [];
               int unseenCount = 0;
@@ -3751,26 +3749,26 @@ class DbProviderForStoreOperator with ChangeNotifier {
               for (var doc in snapshot.docs) {
                 final data = doc.data();
 
-                print("🔔 Doc ID: ${doc.id}");
+                print(" Doc ID: ${doc.id}");
                 print(
-                    "🔔   NOTIFICATION_JOB_ROLE: ${data['NOTIFICATION_JOB_ROLE']}");
+                    "  NOTIFICATION_JOB_ROLE: ${data['NOTIFICATION_JOB_ROLE']}");
                 print(
-                    "🔔   NOTIFICATION_REGION_ID: ${data['NOTIFICATION_REGION_ID']}");
-                print("🔔   NOTIFICATION_TITLE: ${data['NOTIFICATION_TITLE']}");
+                    "   NOTIFICATION_REGION_ID: ${data['NOTIFICATION_REGION_ID']}");
+                print("   NOTIFICATION_TITLE: ${data['NOTIFICATION_TITLE']}");
 
                 // ✅ job role client-side check
                 final jobRoles =
                     List<String>.from(data["NOTIFICATION_JOB_ROLE"] ?? []);
                 final hasRole = jobRoles.contains("Store Operator") ||
                     jobRoles.contains("All");
-                print("🔔   jobRoles: $jobRoles | hasRole: $hasRole");
+                print("   jobRoles: $jobRoles | hasRole: $hasRole");
                 if (!hasRole) continue;
 
                 // ✅ region client-side check
                 final regions =
                     List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
                 final regionMatch = regions.any((r) => r.trim() == rid);
-                print("🔔   regionMatch: $regionMatch");
+                print("   regionMatch: $regionMatch");
                 if (!regionMatch) continue;
 
                 // ✅ parse timestamp
@@ -3782,12 +3780,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 } else if (tLegacy is Timestamp) {
                   added = tLegacy.toDate();
                 }
-                print("🔔   added time: $added");
+                print("  added time: $added");
 
                 final viewedBy = List<String>.from(data["VIEWED_BY"] ?? []);
                 final alreadyViewed = viewedBy.contains(userId);
                 print(
-                    "🔔   viewedBy: $viewedBy | alreadyViewed: $alreadyViewed");
+                    "   viewedBy: $viewedBy | alreadyViewed: $alreadyViewed");
 
                 newList.add(
                   NotificationModel(
@@ -3805,7 +3803,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               }
 
               print(
-                  "🔔 Final list count: ${newList.length}, unseenCount: $unseenCount");
+                  " Final list count: ${newList.length}, unseenCount: $unseenCount");
 
               newList.sort((a, b) => (b.time ?? DateTime.now())
                   .compareTo(a.time ?? DateTime.now()));
@@ -3814,12 +3812,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
               notificationCount = unseenCount;
               notifyListeners();
             } catch (e, st) {
-              print("🔔 Error processing notifications: $e");
+              print(" Error processing notifications: $e");
               print(st);
             }
           });
     } catch (e, st) {
-      print("🔔 Error setting up notification listener: $e");
+      print(" Error setting up notification listener: $e");
       print(st);
     }
   }
@@ -3829,11 +3827,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
     final String? userId = prefs.getString('operatorId');
     final String? regionId = prefs.getString('operatorRegionId');
 
-    print("🔔 userId: $userId");
-    print("🔔 regionId: $regionId");
+    print(" userId: $userId");
+    print(" regionId: $regionId");
 
     if (userId == null || regionId == null) {
-      print("🔔 RETURNING EARLY - userId or regionId is null");
+      print(" RETURNING EARLY - userId or regionId is null");
       return;
     }
 
@@ -3842,7 +3840,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "NOTIFICATION_JOB_ROLE",
           whereIn: ["Store Operator", "All"]).get();
 
-      print("🔔 Total docs fetched: ${querySnapshot.docs.length}");
+      print(" Total docs fetched: ${querySnapshot.docs.length}");
 
       final batch = db.batch();
       int updateCount = 0;
@@ -3853,13 +3851,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
         final regionIds =
             List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
         print(
-            "🔔 Doc regionIds: $regionIds  |  operatorRegionId: '$regionId'  |  match: ${regionIds.contains(regionId)}");
+            " Doc regionIds: $regionIds  |  operatorRegionId: '$regionId'  |  match: ${regionIds.contains(regionId)}");
 
         if (!regionIds.contains(regionId)) continue;
 
         final viewedBy = List<String>.from(data["VIEWED_BY"] ?? []);
         print(
-            "🔔 viewedBy: $viewedBy  |  alreadyViewed: ${viewedBy.contains(userId)}");
+            " viewedBy: $viewedBy  |  alreadyViewed: ${viewedBy.contains(userId)}");
 
         if (viewedBy.contains(userId)) continue;
 
@@ -3869,12 +3867,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
         updateCount++;
       }
 
-      print("🔔 Updating $updateCount docs");
+      print(" Updating $updateCount docs");
       await batch.commit();
       notificationCount = 0;
       notifyListeners();
     } catch (e) {
-      print("🔔 error marking notifications: $e");
+      print(" error marking notifications: $e");
     }
   }
 
@@ -4244,12 +4242,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
         }
       }
 
-      productNamesListForReport = uniqueProductNames.toList();
+      productNamesListForReport = ["All", ...uniqueProductNames];
 
       // Set default product if available
-      if (!isDefaultSet &&
-          productNamesListForReport.contains("Filled Five Gallon Bottle")) {
-        productController.text = "Filled Five Gallon Bottle";
+      if (!isDefaultSet) {
+        productController.text = "All";
+        selectedProduct = "";
         isDefaultSet = true;
       }
 
@@ -4261,6 +4259,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   void setSelectedProduct(String productName) {
     productController.text = productName;
+    selectedProduct = productName == "All" ? "" : productName;
     notifyListeners();
   }
 
@@ -4847,14 +4846,20 @@ class DbProviderForStoreOperator with ChangeNotifier {
     getTransferReport();
   }
 
+  void updateDatesWithoutFetch(DateTime from, DateTime to) {
+    _fromDateForReport = from;
+    _toDateForReport = to;
+    notifyListeners();
+  }
+
   Future<List<StockTransferClass>> getTransferReport() async {
     List<StockTransferClass> stockTransfers = [];
     try {
-      String startDate =
-          "${_fromDateForReport.year}-${_fromDateForReport.month.toString().padLeft(2, '0')}-${_fromDateForReport.day.toString().padLeft(2, '0')} 00:00:00";
+      DateTime from = activeFromDate ?? _fromDateForReport;
+      DateTime to = activeToDate ?? _toDateForReport;
 
-      String endDate =
-          "${_toDateForReport.year}-${_toDateForReport.month.toString().padLeft(2, '0')}-${_toDateForReport.day.toString().padLeft(2, '0')} 23:59:59";
+      String startDate = "${from.year}-${from.month.toString().padLeft(2, '0')}-${from.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${to.year}-${to.month.toString().padLeft(2, '0')}-${to.day.toString().padLeft(2, '0')} 23:59:59";
 
       // Timestamp startTimestamp = Timestamp.fromDate(startDate);
       // Timestamp endTimestamp = Timestamp.fromDate(endDate);
@@ -4920,11 +4925,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   List<List<String>> prepareRouteData(List<StockTransferClass> transfers) {
     List<List<String>> rows = [];
+    final routeFilter = activeRoute;
+    final productFilter = activeProduct;
     for (var transfer in transfers) {
       if (transfer.transferTo == "Route" &&
-          (selectedRouteForReport.isEmpty ||
-              transfer.routeNumber == selectedRouteForReport ||
-              transfer.transferToRouteNumber == selectedRouteForReport)) {
+          (routeFilter.isEmpty ||
+              transfer.routeNumber == routeFilter ||
+              transfer.transferToRouteNumber == routeFilter)) {
         final date = transfer.addedDate != null
             ? DateFormat('dd/MM/yyyy')
                 .format(DateTime.parse(transfer.addedDate!))
@@ -4943,8 +4950,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         if (transfer.transferType == "LOADED") {
           if (transfer.fiveGallonBottle != null &&
               transfer.fiveGallonBottle! > 0) {
-            if (selectedProduct.isEmpty ||
-                selectedProduct == fiveGallonProductName) {
+            if (productFilter.isEmpty ||
+                productFilter == fiveGallonProductName) {
               loadedValue = "${transfer.fiveGallonBottle}";
               rows.add([
                 date,
@@ -4958,8 +4965,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
           if (transfer.emptyFiveGallonBottle != null &&
               transfer.emptyFiveGallonBottle! > 0) {
-            if (selectedProduct.isEmpty ||
-                selectedProduct == emptyFiveGallonProductName) {
+            if (productFilter.isEmpty ||
+                productFilter == emptyFiveGallonProductName) {
               loadedValue = "${transfer.emptyFiveGallonBottle}";
               rows.add([
                 date,
@@ -4976,8 +4983,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             List<dynamic> products =
                 transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
             for (var product in products) {
-              if (selectedProduct.isEmpty ||
-                  selectedProduct == product['productName']) {
+              if (productFilter.isEmpty ||
+                  productFilter == product['productName']) {
                 loadedValue = "${product['quantity']}";
                 rows.add([
                   date,
@@ -4992,8 +4999,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         } else if (transfer.transferType == "UNLOADED") {
           if (transfer.fiveGallonBottle != null &&
               transfer.fiveGallonBottle! > 0) {
-            if (selectedProduct.isEmpty ||
-                selectedProduct == fiveGallonProductName) {
+            if (productFilter.isEmpty ||
+                productFilter == fiveGallonProductName) {
               unloadedValue = "${transfer.fiveGallonBottle}";
               rows.add([
                 date,
@@ -5007,8 +5014,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
           if (transfer.emptyFiveGallonBottle != null &&
               transfer.emptyFiveGallonBottle! > 0) {
-            if (selectedProduct.isEmpty ||
-                selectedProduct == emptyFiveGallonProductName) {
+            if (productFilter.isEmpty ||
+                productFilter == emptyFiveGallonProductName) {
               unloadedValue = "${transfer.emptyFiveGallonBottle}";
               rows.add([
                 date,
@@ -5025,8 +5032,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             List<dynamic> products =
                 transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
             for (var product in products) {
-              if (selectedProduct.isEmpty ||
-                  selectedProduct == product['productName']) {
+              if (productFilter.isEmpty ||
+                  productFilter == product['productName']) {
                 unloadedValue = "${product['quantity']}";
                 rows.add([
                   date,
@@ -5046,11 +5053,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   List<List<String>> prepareExecutiveData(List<StockTransferClass> transfers) {
     List<List<String>> rows = [];
+    final execFilter = activeExecutive;
+    final productFilter = activeProduct;
 
     for (var transfer in transfers) {
       if (transfer.transferTo == "Sales Executive" &&
-          (selectedExecutiveForStock.isEmpty ||
-              transfer.executiveName == selectedExecutiveForStock)) {
+          (execFilter.isEmpty ||
+              transfer.executiveName == execFilter)) {
         final date = transfer.addedDate != null
             ? DateFormat('dd/MM/yyyy')
                 .format(DateTime.parse(transfer.addedDate!))
@@ -5065,8 +5074,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         if (transfer.transferType == "LOADED") {
           if (transfer.fiveGallonBottle != null &&
               transfer.fiveGallonBottle! > 0) {
-            if (selectedProduct.isEmpty ||
-                selectedProduct == fiveGallonProductName) {
+            if (productFilter.isEmpty ||
+                productFilter == fiveGallonProductName) {
               loadedValue = "${transfer.fiveGallonBottle}";
               rows.add([
                 date,
@@ -5080,8 +5089,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
           if (transfer.emptyFiveGallonBottle != null &&
               transfer.emptyFiveGallonBottle! > 0) {
-            if (selectedProduct.isEmpty ||
-                selectedProduct == emptyFiveGallonProductName) {
+            if (productFilter.isEmpty ||
+                productFilter == emptyFiveGallonProductName) {
               loadedValue = "${transfer.emptyFiveGallonBottle}";
               rows.add([
                 date,
@@ -5098,8 +5107,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             List<dynamic> products =
                 transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
             for (var product in products) {
-              if (selectedProduct.isEmpty ||
-                  selectedProduct == product['productName']) {
+              if (productFilter.isEmpty ||
+                  productFilter == product['productName']) {
                 loadedValue = "${product['quantity']}";
                 rows.add([
                   date,
@@ -5114,8 +5123,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         } else if (transfer.transferType == "UNLOADED") {
           if (transfer.fiveGallonBottle != null &&
               transfer.fiveGallonBottle! > 0) {
-            if (selectedProduct.isEmpty ||
-                selectedProduct == fiveGallonProductName) {
+            if (productFilter.isEmpty ||
+                productFilter == fiveGallonProductName) {
               unloadedValue = "${transfer.fiveGallonBottle}";
               rows.add([
                 date,
@@ -5129,8 +5138,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
           if (transfer.emptyFiveGallonBottle != null &&
               transfer.emptyFiveGallonBottle! > 0) {
-            if (selectedProduct.isEmpty ||
-                selectedProduct == emptyFiveGallonProductName) {
+            if (productFilter.isEmpty ||
+                productFilter == emptyFiveGallonProductName) {
               unloadedValue = "${transfer.emptyFiveGallonBottle}";
               rows.add([
                 date,
@@ -5147,8 +5156,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             List<dynamic> products =
                 transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
             for (var product in products) {
-              if (selectedProduct.isEmpty ||
-                  selectedProduct == product['productName']) {
+              if (productFilter.isEmpty ||
+                  productFilter == product['productName']) {
                 unloadedValue = "${product['quantity']}";
                 rows.add([
                   date,
@@ -5164,6 +5173,23 @@ class DbProviderForStoreOperator with ChangeNotifier {
       }
     }
     return rows;
+  }
+
+  DateTime? activeFromDate;
+  DateTime? activeToDate;
+  String activeProduct = '';
+  String activeRoute = '';
+  String activeExecutive = '';
+  String activeOption = 'Routes';
+
+  void applySearchFilters() {
+    activeFromDate = _fromDateForReport;
+    activeToDate = _toDateForReport;
+    activeProduct = selectedProduct;
+    activeRoute = selectedRouteForReport;
+    activeExecutive = selectedExecutiveForStock;
+    activeOption = selectedOptionForReport.isEmpty ? 'Routes' : selectedOptionForReport;
+    notifyListeners();
   }
 
   String selectedRouteForReport = '';
@@ -5182,14 +5208,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   void setSelectedFilterAndResetProduct(String filter) {
     selectedFilter = filter;
-    selectedProduct = fiveGallonProductName;
-    productController.text = fiveGallonProductName;
+    selectedProduct = "";
+    productController.text = "All";
     notifyListeners();
   }
 
   void setSelectedProductFilter(String productName) {
     productController.text = productName;
-    selectedProduct = productName;
+    selectedProduct = productName == "All" ? "" : productName;
     notifyListeners();
   }
 
@@ -5280,8 +5306,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
       }
 
       if (fiveGallonProductName.isNotEmpty) {
-        selectedProduct = fiveGallonProductName;
-        productController.text = fiveGallonProductName;
+        selectedProduct = "";
+        productController.text = "All";
       }
 
       notifyListeners();

@@ -20,6 +20,7 @@ import '../../../SalesManager/controllers/salesManager/salesManagerMainProvider.
 import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../../SalesManager/views/homeScreen.dart/home_screen.dart';
 import '../../../SalesManager/views/homeScreen.dart/route_Screen.dart';
+import '../../../SalesManager/views/homeScreen.dart/gm_route_screen.dart';
 import '../../Branch Controller/authProviderForBM.dart';
 import '../../Branch Controller/dashboardScreenProviderforBM.dart';
 
@@ -363,10 +364,19 @@ class SalesOverviewBM extends StatelessWidget {
                                   Flexible(
                                     flex: 1,
                                     child: StatsColumn(
-                                      label: 'Cancelled',
-                                      first: (p) => p.cancelledCustomersCount,
+                                      label: 'Withdrew',
+                                      first: (p) => p.withdrewCustomersCount,
                                       second: (p) =>
-                                          p.totalCancelledBottlesCount.toInt(),
+                                          p.totalWithdrewBottlesCount.toInt(),
+                                    ),
+                                  ),
+                                  Flexible(
+                                    flex: 1,
+                                    child: StatsColumn(
+                                      label: 'Unavailable',
+                                      first: (p) => p.unavailableCustomersCount,
+                                      second: (p) =>
+                                          p.totalUnavailableBottlesCount.toInt(),
                                     ),
                                   ),
                                 ],
@@ -1371,7 +1381,7 @@ class SalesOverviewGM extends StatelessWidget {
                             final addedByName = authPro.bmDetails?.name ?? "";
                             final addedByPhone = authPro.bmDetails?.phoneNumber ?? "";
                             callNext(
-                                SalesManagerRouteScreen(
+                                GMRouteScreen(
                                   addedById: addedById,
                                   addedByName: addedByName,
                                   addedByPhone: addedByPhone,
@@ -1557,10 +1567,19 @@ class SalesOverviewGM extends StatelessWidget {
                                   Flexible(
                                     flex: 1,
                                     child: StatsColumn(
-                                      label: 'Cancelled',
-                                      first: (p) => p.cancelledCustomersCount,
+                                      label: 'Withdrew',
+                                      first: (p) => p.withdrewCustomersCount,
                                       second: (p) =>
-                                          p.totalCancelledBottlesCount.toInt(),
+                                          p.totalWithdrewBottlesCount.toInt(),
+                                    ),
+                                  ),
+                                  Flexible(
+                                    flex: 1,
+                                    child: StatsColumn(
+                                      label: 'Unavailable',
+                                      first: (p) => p.unavailableCustomersCount,
+                                      second: (p) =>
+                                          p.totalUnavailableBottlesCount.toInt(),
                                     ),
                                   ),
                                 ],

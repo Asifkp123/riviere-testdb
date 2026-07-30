@@ -1,3 +1,4 @@
+import 'package:riviere/Services/firestore_logger.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
@@ -1500,8 +1501,12 @@ class GeneralProvider extends ChangeNotifier {
   // ==================== FETCH ROUTES & REGIONS ====================
 
   Future<void> fetchGMRegions() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchGMRegions',
+    );
     try {
       final snapshot = await _db.collection('REGIONS').get();
+      session.trackRead('REGIONS', 'query', snapshot.docs.length);
       _gmRegionList = snapshot.docs
           .map((d) => d.data()['REGION_NAME']?.toString() ?? '')
           .where((r) => r.isNotEmpty)
@@ -1509,16 +1514,22 @@ class GeneralProvider extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       debugPrint('fetchGMRegions error: $e');
+    } finally {
+      session.end();
     }
   }
 
   Future<void> fetchGMRoutes({String region = 'Region'}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchGMRoutes',
+    );
     try {
       Query query = _db.collection('ROUTES');
       if (region != 'Region' && region != 'All') {
         query = query.where('REGION_NAME', isEqualTo: region);
       }
       final snapshot = await query.get();
+      session.trackRead('ROUTES', 'query', snapshot.docs.length);
       _gmPriceReqRouteList = snapshot.docs
           .map((d) =>
               (d.data() as Map<String, dynamic>?)?['ROUTE_NO']?.toString() ??
@@ -1528,16 +1539,22 @@ class GeneralProvider extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       debugPrint('fetchGMRoutes error: $e');
+    } finally {
+      session.end();
     }
   }
 
   Future<void> fetchGMFocRoutes({String region = 'Region'}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchGMFocRoutes',
+    );
     try {
       Query query = _db.collection('ROUTES');
       if (region != 'Region' && region != 'All') {
         query = query.where('REGION_NAME', isEqualTo: region);
       }
       final snapshot = await query.get();
+      session.trackRead('ROUTES', 'query', snapshot.docs.length);
       _gmFocReqRouteList = snapshot.docs
           .map((d) =>
               (d.data() as Map<String, dynamic>?)?['ROUTE_NO']?.toString() ??
@@ -1547,6 +1564,8 @@ class GeneralProvider extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       debugPrint('fetchGMFocRoutes error: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -1605,12 +1624,16 @@ class GeneralProvider extends ChangeNotifier {
 
   Future<void> _fetchGMRegularFOCRequests(DateTime? from, DateTime? to,
       {required bool isLoadMore}) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: '_fetchGMRegularFOCRequests',
+        );
     Query query =
         _buildFOCQuery('FOC_REQUESTS', from, to, 'REGION').limit(_pageSize);
     if (isLoadMore && _gmFocReqLastDoc != null)
       query = query.startAfterDocument(_gmFocReqLastDoc!);
 
     final snapshot = await query.get();
+    session.trackRead('QUERY', 'query', snapshot.docs.length);
     if (!isLoadMore) gmFocRequestList.clear();
     if (snapshot.docs.isNotEmpty) _gmFocReqLastDoc = snapshot.docs.last;
     if (snapshot.docs.length < _pageSize) _hasMoreGMFOCReport = false;
@@ -1626,16 +1649,21 @@ class GeneralProvider extends ChangeNotifier {
         gmFocRequestList.add(model);
       }
     }
+    session.end();
   }
 
   Future<void> _fetchGMMarketingFOCRequests(DateTime? from, DateTime? to,
       {required bool isLoadMore}) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: '_fetchGMMarketingFOCRequests',
+        );
     Query query = _buildFOCQuery('MARKETING_FOC_REQUESTS', from, to, 'REGION')
         .limit(_pageSize);
     if (isLoadMore && _gmFocReqLastDoc != null)
       query = query.startAfterDocument(_gmFocReqLastDoc!);
 
     final snapshot = await query.get();
+    session.trackRead('QUERY', 'query', snapshot.docs.length);
     if (!isLoadMore) gmMarketingFOCList.clear();
     if (snapshot.docs.isNotEmpty) _gmFocReqLastDoc = snapshot.docs.last;
     if (snapshot.docs.length < _pageSize) _hasMoreGMFOCReport = false;
@@ -1651,16 +1679,21 @@ class GeneralProvider extends ChangeNotifier {
         gmMarketingFOCList.add(model);
       }
     }
+    session.end();
   }
 
   Future<void> _fetchGMPetBottleFOCRequests(DateTime? from, DateTime? to,
       {required bool isLoadMore}) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: '_fetchGMPetBottleFOCRequests',
+        );
     Query query = _buildFOCQuery('PETBOTTLE_FOC_REQUESTS', from, to, 'REGION')
         .limit(_pageSize);
     if (isLoadMore && _gmFocReqLastDoc != null)
       query = query.startAfterDocument(_gmFocReqLastDoc!);
 
     final snapshot = await query.get();
+    session.trackRead('QUERY', 'query', snapshot.docs.length);
     if (!isLoadMore) gmPetBottleFOCList.clear();
     if (snapshot.docs.isNotEmpty) _gmFocReqLastDoc = snapshot.docs.last;
     if (snapshot.docs.length < _pageSize) _hasMoreGMFOCReport = false;
@@ -1675,6 +1708,7 @@ class GeneralProvider extends ChangeNotifier {
         gmPetBottleFOCList.add(model);
       }
     }
+    session.end();
   }
 
   // ==================== FETCH PRICE REQUEST REPORT LOGIC ====================
@@ -1711,6 +1745,9 @@ class GeneralProvider extends ChangeNotifier {
 
   Future<void> _fetchGMWaterPriceRequests(DateTime? from, DateTime? to,
       {required bool isLoadMore}) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: '_fetchGMWaterPriceRequests',
+        );
     try {
       Query query = _db.collection('WATER_PRICE_DISCOUNT_APPROVALS');
 
@@ -1754,6 +1791,7 @@ class GeneralProvider extends ChangeNotifier {
       query = query.limit(_pageSize);
 
       final snapshot = await query.get();
+      session.trackRead('WATER_PRICE_DISCOUNT_APPROVALS', 'query', snapshot.docs.length);
 
       if (!isLoadMore) {
         gmWaterPriceRequestList.clear();
@@ -1782,12 +1820,17 @@ class GeneralProvider extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint("GM Water Price Filter Error: $e");
+    } finally {
+      session.end();
     }
     notifyListeners();
   }
 
   Future<void> _fetchGMPetBottlePriceRequests(DateTime? from, DateTime? to,
       {required bool isLoadMore}) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: '_fetchGMPetBottlePriceRequests',
+        );
     try {
       Query query = _db.collection('PETBOTTLE_PRICE_DISCOUNT_APPROVALS');
 
@@ -1812,6 +1855,7 @@ class GeneralProvider extends ChangeNotifier {
 
       query = query.limit(_pageSize);
       final snapshot = await query.get();
+      session.trackRead('PETBOTTLE_PRICE_DISCOUNT_APPROVALS', 'query', snapshot.docs.length);
 
       if (!isLoadMore) {
         gmPetBottleRequestList.clear();
@@ -1865,6 +1909,8 @@ class GeneralProvider extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint("GM Pet Bottle Filter Error: $e");
+    } finally {
+      session.end();
     }
     notifyListeners();
   }

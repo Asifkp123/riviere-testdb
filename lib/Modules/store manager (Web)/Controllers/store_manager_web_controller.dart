@@ -1,8 +1,10 @@
 // ignore_for_file: avoid_print, unused_local_variable, unused_catch_stack
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:developer';
 
+import 'package:http/http.dart' as http;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:excel/excel.dart' as excelLib;
 import 'package:flutter/foundation.dart';
@@ -2710,15 +2712,18 @@ class StoreManagerWebProvider with ChangeNotifier {
   DateTime? fromDateProducts;
   DateTime? toDateProducts;
 
+  int currentDeliveryReportPage = 1;
+
   Future<void> getDeliveryOrder(DateTime fromDate, DateTime toDate) async {
     isLoadingTable = true;
     lastRouteDocument = null;
+    currentDeliveryReportPage = 1;
     hasMoreRoutes = true;
+    fromDateDelivery = fromDate;
+    toDateDelivery = toDate;
     notifyListeners();
 
     try {
-      debugPrint(
-          "Fetching data for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
       routeDataList.clear();
       totalRowData = null;
 
@@ -2730,570 +2735,43 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       final regionId = currentStaffDetails!.staffRegionId;
-      final startOfDay =
-          "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')} 00:00:00";
-      final endOfDay =
-          "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')} 23:59:59";
+      final fromStr =
+          "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+      final toStr =
+          "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
 
-      Query routesQuery = FirebaseFirestore.instance
-          .collection('ROUTES')
-          .where('REGION_ID', isEqualTo: regionId)
-          .orderBy('ROUTE_NO');
+      // Localhost IP for testing (change port if backend server runs on a different port like 8080 or 5000)
+      // const String nodeBackendBaseUrl = "http://192.168.0.167:8080";
+      const String nodeBackendBaseUrl =
+          "https://riviere-clound-functions-286707382981.us-central1.run.app";
 
+      String queryParams = "regionId=$regionId&fromDate=$fromStr&toDate=$toStr&page=1&limit=10";
       if (selectedForStock.isNotEmpty) {
-        routesQuery =
-            routesQuery.where('ROUTE_NO', isEqualTo: selectedForStock);
+        queryParams += "&selectedRoute=${Uri.encodeComponent(selectedForStock)}";
+      }
+      if (selectedSalesExecutiveIds.isNotEmpty) {
+        queryParams += "&executiveIds=${selectedSalesExecutiveIds.join(',')}";
+      }
+
+      final url = Uri.parse("$nodeBackendBaseUrl/api/delivery-order-report/data?$queryParams");
+      debugPrint("🚀 Fetching Delivery Order Report Page 1 from backend: $url");
+
+      final response = await http.get(url);
+
+      if (response.statusCode == 200) {
+        final decoded = json.decode(response.body);
+        if (decoded['success'] == true || decoded['routeDataList'] != null) {
+          routeDataList = List<Map<String, dynamic>>.from(decoded['routeDataList'] ?? []);
+          totalRowData = Map<String, dynamic>.from(decoded['totalRowData'] ?? {});
+          hasMoreRoutes = decoded['hasMore'] ?? false;
+          debugPrint("✅ Report page 1 loaded. Loaded routes: ${routeDataList.length}, hasMore: $hasMoreRoutes");
+        }
       } else {
-        routesQuery = routesQuery.limit(10);
+        debugPrint("❌ Backend API Error ${response.statusCode}: ${response.body}");
       }
-
-      // Fetch all data in parallel
-      final futures = await Future.wait([
-        // [0] Routes
-        routesQuery.get(),
-
-        // FirebaseFirestore.instance
-        //     .collection('STOCKS')
-        //     .where('REGION_ID', isEqualTo: regionId)
-        //     .where('TYPE', isEqualTo: 'Route')
-        //     .get(),
-
-        // [1] Balance from STOCKS
-        FirebaseFirestore.instance
-            .collection('STOCK_TRANSFER')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-            .where('TRANSFER_STATUS', isEqualTo: "Approved")
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
-            .get(),
-
-        // [2] Load & Empty from STOCK_TRANSFER (LOADED)
-        FirebaseFirestore.instance
-            .collection('STOCK_TRANSFER')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-            .where('TRANSFER_STATUS', isEqualTo: "Approved")
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
-            .get(),
-
-        // [3] Damage
-        FirebaseFirestore.instance
-            .collection('MARK_DAMAGE')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
-            .get(),
-
-        // [4] Sales (BILLS)
-        FirebaseFirestore.instance
-            .collection('BILLS')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('STATUS', isEqualTo: 'COMPLETED')
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
-            .get(),
-
-        // [5] Shortage
-        FirebaseFirestore.instance
-            .collection('SHORTAGE_OR_EXCESS')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('TYPE', isEqualTo: 'Shortage')
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
-            .get(),
-
-        // [6] Excess
-        FirebaseFirestore.instance
-            .collection('SHORTAGE_OR_EXCESS')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('TYPE', isEqualTo: 'Excess')
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
-            .get(),
-
-        // [7] Agreements
-        FirebaseFirestore.instance
-            .collection('SERVICE_AGREEMENTS')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
-            .get(),
-
-        // [8] Empty Unloaded from STOCK_TRANSFER
-        FirebaseFirestore.instance
-            .collection('STOCK_TRANSFER')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-            .where('TRANSFER_STATUS', isEqualTo: "Approved")
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
-            .get(),
-      ]);
-
-      // Cast snapshots once
-      final routesSnapshot = futures[0];
-      final stocksSnapshot = futures[1];
-      final loadedSnapshot = futures[2];
-      final damageSnapshot = futures[3];
-      final billsSnapshot = futures[4];
-      final shortageSnapshot = futures[5];
-      final excessSnapshot = futures[6];
-      final agreementsSnapshot = futures[7];
-      final unloadedSnapshot = futures[8];
-
-      // Update pagination state
-      hasMoreRoutes = routesSnapshot.docs.isNotEmpty;
-      if (hasMoreRoutes) {
-        lastRouteDocument = routesSnapshot.docs.last;
-      }
-
-      // Initialize route data map
-      final routeDataMap = <String, Map<String, dynamic>>{};
-      final routeIdToNumber = <String, String>{};
-
-      for (final doc in routesSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final routeNumber = data['ROUTE_NO']?.toString() ?? '';
-
-        if (routeNumber.isEmpty) continue;
-
-        final routeId = doc.id;
-        routeIdToNumber[routeId] = routeNumber;
-
-        routeDataMap[routeNumber] = {
-          'routeId': routeId,
-          'routeName': routeNumber,
-          'totalLoad': 0,
-          'balance': 0,
-          'damage': 0,
-          'totalSales': 0,
-          'totalSalesAmount': 0.0,
-          'depositCount': 0.0,
-          'depositAmount': 0.0,
-          'depositReturnCount': 0,
-          'depositReturnAmount': 0.0,
-          'empty': 0,
-          'emptyUnloaded': 0,
-          'newAgreements': 0,
-          'extraAgreements': 0,
-          'returnAgreements': 0,
-          'cancelAgreements': 0,
-          'lostAgreements': 0,
-          'missing': 0,
-          'excess': 0,
-        };
-      }
-
-      // Initialize totals
-      var totalBalance = 0;
-      var totalLoadSum = 0;
-      var totalEmpty = 0;
-      var damageSum = 0;
-      var totalSalesSum = 0;
-      var totalSalesAmountSum = 0.0;
-      var totalDepositCountSum = 0.0;
-      var totalDepositAmountSum = 0.0;
-      var depositReturnCountSum = 0;
-      var depositReturnAmountSum = 0.0;
-      var missingSum = 0;
-      var excessSum = 0;
-      var newAgreementsSum = 0;
-      var extraAgreementsSum = 0;
-      var returnAgreementsSum = 0;
-      var cancelAgreementsSum = 0;
-      var lostAgreementsSum = 0;
-      var emptyUnloadedSum = 0;
-
-      // Process STOCKS - Balance
-      // Process STOCKS - Balance
-      for (final doc in stocksSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
-        final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString() ?? '';
-        final balance =
-            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-
-        totalBalance += balance;
-
-        if (routeNumber.isNotEmpty && routeDataMap.containsKey(routeNumber)) {
-          routeDataMap[routeNumber]!['balance'] =
-              (routeDataMap[routeNumber]!['balance'] as int) + balance;
-        }
-      }
-
-      // Process STOCK_TRANSFER - Loaded (with filtering)
-      for (final doc in loadedSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-        // Filter by designation
-        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        // if (designation == 'SALES EXECUTIVE') continue;
-
-        final loadCount =
-            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-        final emptyCount =
-            (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-
-        totalLoadSum += loadCount;
-        totalEmpty += emptyCount;
-
-        final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-        if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
-          routeDataMap[routeNumber]!['totalLoad'] += loadCount;
-          routeDataMap[routeNumber]!['empty'] += emptyCount;
-        }
-      }
-
-      // Process MARK_DAMAGE (with filtering)
-      for (final doc in damageSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-        // Filter by type
-        // final addedByType = data['ADDED_BY_TYPE']?.toString();
-        // if (addedByType == 'Sales Executive') continue;
-
-        final damage =
-            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-        final damageEmpty =
-            (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-        final totalDamage = damage + damageEmpty;
-        damageSum += totalDamage;
-
-        String? routeNumber;
-        final routeNumberField = data['ROUTE_NUMBER'];
-        if (routeNumberField is List && routeNumberField.isNotEmpty) {
-          routeNumber = routeNumberField[0].toString();
-        }
-
-        if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
-          routeDataMap[routeNumber]!['damage'] += totalDamage;
-        }
-      }
-
-      // Process BILLS - Sales (with filtering)
-      for (final doc in billsSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
-        // Filter by designation
-        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        // if (designation == 'SALES EXECUTIVE') continue;
-
-        final int filled =
-            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-        final int couponCount = (data["COUPON_COUNT"] as num?)?.toInt() ?? 0;
-        final int foc = (data['FOC_BOTTLES'] as num?)?.toInt() ?? 0;
-        final int mfoc = (data['M_FOC_BOTTLES'] as num?)?.toInt() ?? 0;
-        final double waterPrice =
-            (data["CUSTOMER_PRICE"] as num?)?.toDouble() ?? 0.0;
-        final int netFilled = filled - couponCount;
-
-        double waterAmount = netFilled * waterPrice;
-
-        int totalQty = netFilled + foc + mfoc;
-
-        double couponAmount = 0.0;
-        int couponRedeemedQty = 0;
-
-        if (data["PAYMENT_TYPE"] != null &&
-            (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
-          final List<dynamic> couponDetailsList =
-              (data["COUPON_DETAILS"] as List<dynamic>?) ?? [];
-
-          for (var couponEntry in couponDetailsList) {
-            if (couponEntry is Map<String, dynamic>) {
-              final int redeemedCount =
-                  (couponEntry["redeemed_count"] ?? 0) as int;
-              final double entryAmount =
-                  (couponEntry["total_amount"] ?? 0).toDouble();
-
-              couponRedeemedQty += redeemedCount;
-              couponAmount += entryAmount;
-            }
-          }
-        }
-
-        // Add coupon qty into total
-        totalQty += couponRedeemedQty;
-
-        // Add coupon amount into total amount
-        double totalWaterAmount = waterAmount + couponAmount;
-
-        totalSalesSum += totalQty;
-        totalSalesAmountSum += totalWaterAmount;
-
-        final routeNumber = data['ROUTE_NUMBER']?.toString();
-
-        if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
-          routeDataMap[routeNumber]!['totalSales'] += totalQty;
-          routeDataMap[routeNumber]!['totalSalesAmount'] += totalWaterAmount;
-        }
-        // final totalSaleWithFoc = sales + foc;
-        //
-        // totalSalesSum += totalSaleWithFoc;
-        // totalSalesAmountSum += billAmount;
-        //
-        // final routeNumber = data['ROUTE_NUMBER']?.toString();
-        //
-        // if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
-        //   routeDataMap[routeNumber]!['totalSales'] += totalSaleWithFoc;
-        //   routeDataMap[routeNumber]!['totalSalesAmount'] += billAmount;
-        // }
-
-        // Process deposits
-        final bottleData = data["FIVE_GALLON_BOTTLE"];
-        if (bottleData is Map) {
-          final agreementType = data["AGREEMENT_TYPE"]?.toString() ?? "";
-
-          if (agreementType == "NEW" || agreementType == "EXTRA") {
-            final deposit = (bottleData["DEPOSIT"] as num?)?.toDouble() ?? 0.0;
-            final depositPrice =
-                (bottleData["DEPOSIT_PRICE"] as num?)?.toDouble() ?? 0.0;
-            final depositAmount = deposit * depositPrice;
-
-            totalDepositCountSum += deposit;
-            totalDepositAmountSum += depositAmount;
-
-            if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
-              routeDataMap[routeNumber]!['depositCount'] += deposit;
-              routeDataMap[routeNumber]!['depositAmount'] += depositAmount;
-            }
-          }
-        }
-      }
-
-      // Process SHORTAGE_OR_EXCESS - Shortage (with filtering)
-      for (final doc in shortageSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-        // Filter by type
-        // final addedByType = data['ADDED_BY_TYPE']?.toString();
-        // if (addedByType == 'Sales Executive') continue;
-
-        final missing =
-            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-        missingSum += missing;
-
-        String? routeNumber;
-        final routeNumberField = data['ROUTE_NUMBER'];
-        if (routeNumberField is List && routeNumberField.isNotEmpty) {
-          routeNumber = routeNumberField[0].toString();
-        }
-
-        if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
-          routeDataMap[routeNumber]!['missing'] += missing;
-        }
-      }
-
-      // Process SHORTAGE_OR_EXCESS - Excess (with filtering)
-      for (final doc in excessSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-        // Filter by type
-        // final addedByType = data['ADDED_BY_TYPE']?.toString();
-        // if (addedByType == 'Sales Executive') continue;
-
-        final excess =
-            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-        excessSum += excess;
-
-        String? routeNumber;
-        final routeNumberField = data['ROUTE_NUMBER'];
-        if (routeNumberField is List && routeNumberField.isNotEmpty) {
-          routeNumber = routeNumberField[0].toString();
-        }
-
-        if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
-          routeDataMap[routeNumber]!['excess'] += excess;
-        }
-      }
-
-      // Process SERVICE_AGREEMENTS (with filtering)
-      for (final doc in agreementsSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
-        // Filter by admin type
-        // final adminType = data['ADDED_ADMIN_TYPE']?.toString();
-        // if (adminType == 'SALES EXECUTIVE') continue;
-
-        final routeNumber = data['ROUTE_NUMBER']?.toString() ?? '';
-        final agreementType = data['AGREEMENT_TYPE']?.toString() ?? '';
-
-        var bottles = 0;
-        final bottleData = data['FIVE_GALLON_BOTTLE'];
-        if (bottleData is Map) {
-          bottles = (bottleData['TOTAL_COUNT'] as num?)?.toInt() ?? 0;
-        }
-
-        final returnAmount =
-            -((data['TOTAL_PRICE'] as num?)?.toDouble() ?? 0.0);
-
-        // Update totals
-        switch (agreementType) {
-          case 'NEW':
-            newAgreementsSum += bottles;
-            break;
-          case 'EXTRA':
-            extraAgreementsSum += bottles;
-            break;
-          case 'RETURN':
-            var facilityBottles = 0;
-            var depositReturnCount = 0;
-            var depositReturnAmount = 0.0;
-
-            if (bottleData is Map) {
-              facilityBottles = (bottleData['FACILITY'] as num?)?.toInt() ?? 0;
-
-              final deposit =
-                  (bottleData['DEPOSIT'] as num?)?.toDouble() ?? 0.0;
-              final depositPrice =
-                  (bottleData['DEPOSIT_PRICE'] as num?)?.toDouble() ?? 0.0;
-
-              depositReturnCount = deposit.toInt();
-              depositReturnAmount = deposit * depositPrice;
-            }
-
-            returnAgreementsSum += facilityBottles;
-            depositReturnCountSum += depositReturnCount;
-            depositReturnAmountSum += depositReturnAmount;
-            break;
-          case 'CANCEL':
-            cancelAgreementsSum += bottles;
-            depositReturnCountSum += bottles;
-            depositReturnAmountSum += returnAmount;
-            break;
-          case 'LOST':
-            lostAgreementsSum += bottles;
-            break;
-        }
-
-        // Update route-specific data
-        if (routeNumber.isNotEmpty && routeDataMap.containsKey(routeNumber)) {
-          switch (agreementType) {
-            case 'NEW':
-              routeDataMap[routeNumber]!['newAgreements'] += bottles;
-              break;
-            case 'EXTRA':
-              routeDataMap[routeNumber]!['extraAgreements'] += bottles;
-              break;
-            case 'RETURN':
-              var facilityBottles = 0;
-              var depositReturnCount = 0;
-              var depositReturnAmount = 0.0;
-
-              if (bottleData is Map) {
-                facilityBottles =
-                    (bottleData['FACILITY'] as num?)?.toInt() ?? 0;
-
-                final deposit =
-                    (bottleData['DEPOSIT'] as num?)?.toDouble() ?? 0.0;
-                final depositPrice =
-                    (bottleData['DEPOSIT_PRICE'] as num?)?.toDouble() ?? 0.0;
-
-                depositReturnCount = deposit.toInt();
-                depositReturnAmount = deposit * depositPrice;
-              }
-
-              routeDataMap[routeNumber]!['returnAgreements'] += facilityBottles;
-              routeDataMap[routeNumber]!['depositReturnCount'] +=
-                  depositReturnCount;
-              routeDataMap[routeNumber]!['depositReturnAmount'] +=
-                  depositReturnAmount;
-              break;
-            case 'CANCEL':
-              routeDataMap[routeNumber]!['cancelAgreements'] += bottles;
-              routeDataMap[routeNumber]!['depositReturnCount'] += bottles;
-              routeDataMap[routeNumber]!['depositReturnAmount'] += returnAmount;
-              break;
-            case 'LOST':
-              routeDataMap[routeNumber]!['lostAgreements'] += bottles;
-              break;
-          }
-        }
-      }
-
-      // Process STOCK_TRANSFER - Unloaded (with filtering)
-      for (final doc in unloadedSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-        // Filter by admin type
-        final adminType = data['ADDED_ADMIN_TYPE']?.toString();
-        if (adminType == 'SALESMAN') continue;
-
-        final emptyCount =
-            (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-        emptyUnloadedSum += emptyCount;
-
-        final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-        if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
-          routeDataMap[routeNumber]!['emptyUnloaded'] += emptyCount;
-        }
-      }
-
-      // Convert to list and set totals
-      routeDataList = routeDataMap.values.toList();
-
-      totalRowData = {
-        'routeName': 'Total',
-        'totalLoad': totalLoadSum,
-        'balance': totalBalance,
-        'damage': damageSum,
-        'totalSales': totalSalesSum,
-        'totalSalesAmount': totalSalesAmountSum,
-        'depositCount': totalDepositCountSum,
-        'depositAmount': totalDepositAmountSum,
-        'depositReturnCount': depositReturnCountSum,
-        'depositReturnAmount': depositReturnAmountSum,
-        'empty': totalEmpty,
-        'emptyUnloaded': emptyUnloadedSum,
-        'newAgreements': newAgreementsSum,
-        'extraAgreements': extraAgreementsSum,
-        'returnAgreements': returnAgreementsSum,
-        'cancelAgreements': cancelAgreementsSum,
-        'lostAgreements': lostAgreementsSum,
-        'missing': missingSum,
-        'excess': excessSum,
-      };
-
-      debugPrint("Processing complete. Routes: ${routeDataList.length}");
-
-      isLoadingTable = false;
-      notifyListeners();
     } catch (e) {
-      print("Error in getDeliveryOrder: $e");
+      debugPrint("❌ Error fetching delivery order report from backend: $e");
+    } finally {
       isLoadingTable = false;
       notifyListeners();
     }
@@ -5030,456 +4508,59 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   Future<void> loadMoreRoutesTable() async {
-    if (isLoadingMore || !hasMoreRoutes || lastRouteDocument == null) return;
-    if (selectedForStock.isNotEmpty) {
-      print("Load more disabled because route filter is active");
-      return;
-    }
+    if (isLoadingMore || !hasMoreRoutes) return;
     isLoadingMore = true;
     notifyListeners();
 
     try {
-      final now = DateTime.now();
-      final firstDate =
-          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
-      final endDate =
-          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
-      final regionId = currentStaffDetails!.staffRegionId;
+      final fromDate = fromDateDelivery ?? DateTime.now();
+      final toDate = toDateDelivery ?? DateTime.now();
+      final regionId = currentStaffDetails?.staffRegionId ?? '';
+      final fromStr =
+          "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+      final toStr =
+          "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
 
-      // Fetch more routes
-
-      Query moreRoutesQuery = FirebaseFirestore.instance
-          .collection('ROUTES')
-          .where('REGION_ID', isEqualTo: regionId)
-          .orderBy('ROUTE_NO');
-      // .orderBy('ROUTE_NO');
-
+      final nextPage = currentDeliveryReportPage + 1;
+      // const String nodeBackendBaseUrl = "http://192.168.0.167:8080";
+      const String nodeBackendBaseUrl =
+          "https://riviere-clound-functions-286707382981.us-central1.run.app";
+      String queryParams = "regionId=$regionId&fromDate=$fromStr&toDate=$toStr&page=$nextPage&limit=10";
       if (selectedForStock.isNotEmpty) {
-        moreRoutesQuery =
-            moreRoutesQuery.where('ROUTE_NO', isEqualTo: selectedForStock);
+        queryParams += "&selectedRoute=${Uri.encodeComponent(selectedForStock)}";
+      }
+      if (selectedSalesExecutiveIds.isNotEmpty) {
+        queryParams += "&executiveIds=${selectedSalesExecutiveIds.join(',')}";
       }
 
-      moreRoutesQuery =
-          moreRoutesQuery.startAfterDocument(lastRouteDocument!).limit(10);
+      final url = Uri.parse("$nodeBackendBaseUrl/api/delivery-order-report/data?$queryParams");
+      debugPrint("🚀 Loading Delivery Order Report Page $nextPage from backend: $url");
 
-      final moreRoutesSnapshot = await moreRoutesQuery.get();
+      final response = await http.get(url);
 
-      if (moreRoutesSnapshot.docs.isEmpty) {
-        hasMoreRoutes = false;
-        isLoadingMore = false;
-        notifyListeners();
-        return;
-      }
-
-      // Update pagination state
-      lastRouteDocument = moreRoutesSnapshot.docs.last;
-      hasMoreRoutes = true;
-
-      // Initialize new route data map
-      final newRouteDataMap = <String, Map<String, dynamic>>{};
-      final routeIdToNumber = <String, String>{};
-
-      for (final doc in moreRoutesSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final routeNumber = data['ROUTE_NO']?.toString() ?? '';
-
-        if (routeNumber.isEmpty) continue;
-
-        final routeId = doc.id;
-        routeIdToNumber[routeId] = routeNumber;
-
-        newRouteDataMap[routeNumber] = {
-          'routeId': routeId,
-          'routeName': routeNumber,
-          'totalLoad': 0,
-          'balance': 0,
-          'damage': 0,
-          'totalSales': 0,
-          'totalSalesAmount': 0.0,
-          'depositCount': 0.0,
-          'depositAmount': 0.0,
-          'depositReturnCount': 0,
-          'depositReturnAmount': 0.0,
-          'empty': 0,
-          'emptyUnloaded': 0,
-          'newAgreements': 0,
-          'extraAgreements': 0,
-          'returnAgreements': 0,
-          'cancelAgreements': 0,
-          'lostAgreements': 0,
-          'missing': 0,
-          'excess': 0,
-        };
-      }
-
-      // Fetch all related data in parallel
-      final futures = await Future.wait([
-        // [0] STOCKS - Balance
-        FirebaseFirestore.instance
-            .collection('STOCKS')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('TYPE', isEqualTo: 'Route')
-            .get(),
-
-        // [1] STOCK_TRANSFER - Loaded
-        FirebaseFirestore.instance
-            .collection('STOCK_TRANSFER')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-            .where('TRANSFER_STATUS', isEqualTo: "Approved")
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-            .get(),
-
-        // [2] MARK_DAMAGE
-        FirebaseFirestore.instance
-            .collection('MARK_DAMAGE')
-            .where('REGION_ID', isEqualTo: regionId)
-            // .where("ADDED_BY_TYPE", isNotEqualTo: 'Sales Executive')
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-            .get(),
-
-        // [3] BILLS - Sales
-        FirebaseFirestore.instance
-            .collection('BILLS')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('STATUS', isEqualTo: 'COMPLETED')
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-            .get(),
-
-        // [4] SHORTAGE_OR_EXCESS - Shortage
-        FirebaseFirestore.instance
-            .collection('SHORTAGE_OR_EXCESS')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('TYPE', isEqualTo: 'Shortage')
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-            .get(),
-
-        // [5] SHORTAGE_OR_EXCESS - Excess
-        FirebaseFirestore.instance
-            .collection('SHORTAGE_OR_EXCESS')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('TYPE', isEqualTo: 'Excess')
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-            .get(),
-
-        // [6] SERVICE_AGREEMENTS
-        FirebaseFirestore.instance
-            .collection('SERVICE_AGREEMENTS')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-            .get(),
-
-        // [7] STOCK_TRANSFER - Unloaded
-        FirebaseFirestore.instance
-            .collection('STOCK_TRANSFER')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-            .where('TRANSFER_STATUS', isEqualTo: "Approved")
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-            .get(),
-      ]);
-
-      // Cast snapshots once
-      final stocksSnapshot = futures[0] as QuerySnapshot;
-      final loadedSnapshot = futures[1] as QuerySnapshot;
-      final damageSnapshot = futures[2] as QuerySnapshot;
-      final billsSnapshot = futures[3] as QuerySnapshot;
-      final shortageSnapshot = futures[4] as QuerySnapshot;
-      final excessSnapshot = futures[5] as QuerySnapshot;
-      final agreementsSnapshot = futures[6] as QuerySnapshot;
-      final unloadedSnapshot = futures[7] as QuerySnapshot;
-
-      // Process STOCKS - Balance
-      for (final doc in stocksSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
-        final routeId = data['TYPE_ID']?.toString() ?? '';
-        final balance =
-            (data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] as num?)?.toInt() ?? 0;
-
-        final routeNumber = routeIdToNumber[routeId];
-        if (routeNumber != null) {
-          newRouteDataMap[routeNumber]!['balance'] = balance;
-        }
-      }
-
-      // Process STOCK_TRANSFER - Loaded (with filtering)
-      for (final doc in loadedSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
-        // Filter by designation
-        final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        if (designation == 'SALESMAN') continue;
-
-        final loadCount =
-            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-        final emptyCount =
-            (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-
-        final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-        if (routeNumber != null && newRouteDataMap.containsKey(routeNumber)) {
-          newRouteDataMap[routeNumber]!['totalLoad'] += loadCount;
-          newRouteDataMap[routeNumber]!['empty'] += emptyCount;
-        }
-      }
-
-      // Process MARK_DAMAGE (with filtering)
-      for (final doc in damageSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
-        // Filter by type
-        // final addedByType = data['ADDED_BY_TYPE']?.toString();
-        // if (addedByType == 'Sales Executive') continue;
-
-        final damage =
-            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-
-        String? routeNumber;
-        final routeNumberField = data['ROUTE_NUMBER'];
-        if (routeNumberField is List && routeNumberField.isNotEmpty) {
-          routeNumber = routeNumberField[0].toString();
-        }
-
-        if (routeNumber != null && newRouteDataMap.containsKey(routeNumber)) {
-          newRouteDataMap[routeNumber]!['damage'] += damage;
-        }
-      }
-
-      // Process BILLS - Sales (with filtering)
-      for (final doc in billsSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
-        // Filter by designation
-        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        // if (designation == 'SALES EXECUTIVE') continue;
-
-        final sales = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-        final foc = (data['FOC_BOTTLES'] as num?)?.toInt() ?? 0;
-        final billAmount =
-            (data['FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL'] as num?)?.toDouble() ??
-                0.0;
-        final totalSaleWithFoc = sales + foc;
-
-        final routeNumber = data['ROUTE_NUMBER']?.toString();
-
-        if (routeNumber != null && newRouteDataMap.containsKey(routeNumber)) {
-          newRouteDataMap[routeNumber]!['totalSales'] += totalSaleWithFoc;
-          newRouteDataMap[routeNumber]!['totalSalesAmount'] += billAmount;
-        }
-
-        // Process deposits
-        final bottleData = data["FIVE_GALLON_BOTTLE"];
-        if (bottleData is Map) {
-          final agreementType = data["AGREEMENT_TYPE"]?.toString() ?? "";
-
-          if (agreementType == "NEW" || agreementType == "EXTRA") {
-            final deposit = (bottleData["DEPOSIT"] as num?)?.toDouble() ?? 0.0;
-            final depositPrice =
-                (bottleData["DEPOSIT_PRICE"] as num?)?.toDouble() ?? 0.0;
-            final depositAmount = deposit * depositPrice;
-
-            if (routeNumber != null &&
-                newRouteDataMap.containsKey(routeNumber)) {
-              newRouteDataMap[routeNumber]!['depositCount'] += deposit;
-              newRouteDataMap[routeNumber]!['depositAmount'] += depositAmount;
-            }
+      if (response.statusCode == 200) {
+        final decoded = json.decode(response.body);
+        if (decoded['success'] == true || decoded['routeDataList'] != null) {
+          final newRoutes = List<Map<String, dynamic>>.from(decoded['routeDataList'] ?? []);
+          routeDataList.addAll(newRoutes);
+          if (decoded['totalRowData'] != null) {
+            totalRowData = Map<String, dynamic>.from(decoded['totalRowData']);
           }
+          currentDeliveryReportPage = nextPage;
+          hasMoreRoutes = decoded['hasMore'] ?? false;
+          debugPrint("✅ Report page $nextPage loaded. Total routes: ${routeDataList.length}, hasMore: $hasMoreRoutes");
         }
+      } else {
+        debugPrint("❌ Backend API Error on loadMore: ${response.statusCode}");
       }
-
-      // Process SHORTAGE_OR_EXCESS - Shortage (with filtering)
-      for (final doc in shortageSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
-        // Filter by type
-        // final addedByType = data['ADDED_BY_TYPE']?.toString();
-        // if (addedByType == 'Sales Executive') continue;
-
-        final missing =
-            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-
-        String? routeNumber;
-        final routeNumberField = data['ROUTE_NUMBER'];
-        if (routeNumberField is List && routeNumberField.isNotEmpty) {
-          routeNumber = routeNumberField[0].toString();
-        }
-
-        if (routeNumber != null && newRouteDataMap.containsKey(routeNumber)) {
-          newRouteDataMap[routeNumber]!['missing'] += missing;
-        }
-      }
-
-      // Process SHORTAGE_OR_EXCESS - Excess (with filtering)
-      for (final doc in excessSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
-        // Filter by type
-        // final addedByType = data['ADDED_BY_TYPE']?.toString();
-        // if (addedByType == 'Sales Executive') continue;
-
-        final excess =
-            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-
-        String? routeNumber;
-        final routeNumberField = data['ROUTE_NUMBER'];
-        if (routeNumberField is List && routeNumberField.isNotEmpty) {
-          routeNumber = routeNumberField[0].toString();
-        }
-
-        if (routeNumber != null && newRouteDataMap.containsKey(routeNumber)) {
-          newRouteDataMap[routeNumber]!['excess'] += excess;
-        }
-      }
-
-      // Process SERVICE_AGREEMENTS (with filtering)
-      for (final doc in agreementsSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
-        // Filter by admin type
-        // final adminType = data['ADDED_ADMIN_TYPE']?.toString();
-        // if (adminType == 'SALES EXECUTIVE') continue;
-
-        final routeNumber = data['ROUTE_NUMBER']?.toString() ?? '';
-        final agreementType = data['AGREEMENT_TYPE']?.toString() ?? '';
-
-        var bottles = 0;
-        final bottleData = data['FIVE_GALLON_BOTTLE'];
-        if (bottleData is Map) {
-          bottles = (bottleData['TOTAL_COUNT'] as num?)?.toInt() ?? 0;
-        }
-
-        final returnAmount =
-            -((data['TOTAL_PRICE'] as num?)?.toDouble() ?? 0.0);
-
-        if (routeNumber.isNotEmpty &&
-            newRouteDataMap.containsKey(routeNumber)) {
-          switch (agreementType) {
-            case 'NEW':
-              newRouteDataMap[routeNumber]!['newAgreements'] += bottles;
-              newRouteDataMap[routeNumber]!['totalSales'] += bottles;
-              break;
-            case 'EXTRA':
-              newRouteDataMap[routeNumber]!['extraAgreements'] += bottles;
-              newRouteDataMap[routeNumber]!['totalSales'] += bottles;
-              break;
-            case 'RETURN':
-              var facilityBottles = 0;
-              var depositReturnCount = 0;
-              var depositReturnAmount = 0.0;
-
-              if (bottleData is Map) {
-                facilityBottles =
-                    (bottleData['FACILITY'] as num?)?.toInt() ?? 0;
-
-                final deposit =
-                    (bottleData['DEPOSIT'] as num?)?.toDouble() ?? 0.0;
-                final depositPrice =
-                    (bottleData['DEPOSIT_PRICE'] as num?)?.toDouble() ?? 0.0;
-
-                depositReturnCount = deposit.toInt();
-                depositReturnAmount = deposit * depositPrice;
-              }
-
-              newRouteDataMap[routeNumber]!['returnAgreements'] +=
-                  facilityBottles;
-              newRouteDataMap[routeNumber]!['depositReturnCount'] +=
-                  depositReturnCount;
-              newRouteDataMap[routeNumber]!['depositReturnAmount'] +=
-                  depositReturnAmount;
-              // newRouteDataMap[routeNumber]!['returnAgreements'] += bottles;
-              // newRouteDataMap[routeNumber]!['depositReturnCount'] += bottles;
-              // newRouteDataMap[routeNumber]!['depositReturnAmount'] +=
-              //     returnAmount;
-              break;
-            case 'CANCEL':
-              newRouteDataMap[routeNumber]!['cancelAgreements'] += bottles;
-              newRouteDataMap[routeNumber]!['depositReturnCount'] += bottles;
-              newRouteDataMap[routeNumber]!['depositReturnAmount'] +=
-                  returnAmount;
-              break;
-            case 'LOST':
-              newRouteDataMap[routeNumber]!['lostAgreements'] += bottles;
-              break;
-          }
-        }
-      }
-
-      // Process STOCK_TRANSFER - Unloaded (with filtering)
-      for (final doc in unloadedSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
-        // Filter by admin type
-        // final adminType = data['ADDED_ADMIN_TYPE']?.toString();
-        // if (adminType == 'SALES EXECUTIVE') continue;
-
-        final emptyCount =
-            (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-
-        final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-        if (routeNumber != null && newRouteDataMap.containsKey(routeNumber)) {
-          newRouteDataMap[routeNumber]!['emptyUnloaded'] += emptyCount;
-        }
-      }
-
-      // Add new routes to the main list
-      final newRoutes = newRouteDataMap.values.toList();
-      routeDataList.addAll(newRoutes);
-
-      isLoadingMore = false;
-      notifyListeners();
     } catch (e) {
-      print("Error loading more routes: $e");
+      debugPrint("❌ Error loading more routes from backend: $e");
+    } finally {
       isLoadingMore = false;
       notifyListeners();
     }
   }
+
 
   Future<void> loadMoreProductsRoutes() async {
     if (isLoadingMore || !hasMoreRoutes || lastRouteDocument == null) return;
@@ -14597,6 +13678,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       DateTime date;
       if (addedDateValue is int) {
         date = DateTime.fromMillisecondsSinceEpoch(addedDateValue);
+      } else if (addedDateValue is Timestamp) {
+        date = addedDateValue.toDate();
+      } else if (addedDateValue is String) {
+        date = DateTime.tryParse(addedDateValue) ?? DateTime.now();
       } else {
         date = DateTime.now();
       }
@@ -14999,9 +14084,15 @@ class StoreManagerWebProvider with ChangeNotifier {
         for (var element in value.docs) {
           print('${element.id} KFMLERMFR ');
           final dataMap = element.data();
-          final DateTime date = dataMap['ADDED_DATE'] != null
-              ? (dataMap['ADDED_DATE'] as Timestamp).toDate()
-              : DateTime.now();
+          DateTime date;
+          final addedDateVal = dataMap['ADDED_DATE'];
+          if (addedDateVal is Timestamp) {
+            date = addedDateVal.toDate();
+          } else if (addedDateVal is String) {
+            date = DateTime.tryParse(addedDateVal) ?? DateTime.now();
+          } else {
+            date = DateTime.now();
+          }
           final String addedByType = dataMap['ADDED_BY_TYPE'] ?? '';
           final String transferType = dataMap['TRANSFER_TYPE'] ?? '';
 
@@ -15227,7 +14318,9 @@ class StoreManagerWebProvider with ChangeNotifier {
             AllStoreDetailModel(
                 element.id,
                 dataMap['ADDED_DATE'] != null
-                    ? (dataMap['ADDED_DATE'] as Timestamp).toDate()
+                    ? (dataMap['ADDED_DATE'] is Timestamp
+                        ? (dataMap['ADDED_DATE'] as Timestamp).toDate()
+                        : DateTime.tryParse(dataMap['ADDED_DATE'].toString()) ?? DateTime.now())
                     : DateTime.now(),
                 dataMap['ADDED_BY_TYPE'] ?? '',
                 dataMap['TRANSFER_TYPE'] ?? '',

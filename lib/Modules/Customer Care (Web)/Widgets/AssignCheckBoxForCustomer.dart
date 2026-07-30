@@ -134,12 +134,16 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                             }
                           }
 
+                          final targetRegion = (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.isNotEmpty)
+                              ? provider.selectedPhoneOrderRegionName!
+                              : (value.selectedCustomerRegion.isNotEmpty ? value.selectedCustomerRegion : provider.regionName);
+
                           await provider.fetchSalesExecitiveData(
                             '',
                             context,
                             selectedRouteId,
                             selectedRouteNo,
-                            region: provider.regionName,
+                            region: targetRegion,
                           );
                         }
 
@@ -293,12 +297,16 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
                             }
                           }
 
+                          final targetRegion = (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.isNotEmpty)
+                              ? provider.selectedPhoneOrderRegionName!
+                              : (value.selectedCustomerRegion.isNotEmpty ? value.selectedCustomerRegion : provider.regionName);
+
                           await provider.fetchSalesExecitiveData(
                             '',
                             context,
                             selectedRouteId,
                             selectedRouteNo,
-                            region: provider.regionName,
+                            region: targetRegion,
                           );
                         }
 
@@ -542,12 +550,16 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
                         }
                       }
 
+                      final targetRegion = (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.isNotEmpty)
+                          ? provider.selectedPhoneOrderRegionName!
+                          : (value.selectedCustomerRegion.isNotEmpty ? value.selectedCustomerRegion : provider.regionName);
+
                       await provider.fetchSalesExecitiveData(
                         '',
                         context,
                         selectedRouteId,
                         selectedRouteNo,
-                        region: provider.regionName,
+                        region: targetRegion,
                       );
                     }
                     selectStaffListRaiseTicketSalesExecutive(context, '', jobRolesList: provider.fetchRaiseTicketJobRolesList);

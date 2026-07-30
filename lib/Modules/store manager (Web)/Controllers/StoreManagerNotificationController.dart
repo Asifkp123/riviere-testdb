@@ -576,6 +576,9 @@ print('Fetching routes for regionId: $regionId');
       'Type',
       'Damage Items',
       'Quantity',
+      'Remark Added Date',
+      'Remark Added By Name',
+      'Damage Remark',
     ];
     for (int i = 0; i < headers.length; i++) {
       sheet
@@ -598,6 +601,16 @@ print('Fetching routes for regionId: $regionId');
       final itemQtys =
           damage.damageItems.map((i) => i.quantity.toString()).join('\n');
 
+      String formattedRemarkDate = '-';
+      if (damage.remarkAddedDate != null && damage.remarkAddedDate!.isNotEmpty) {
+        final parsed = DateTime.tryParse(damage.remarkAddedDate!);
+        if (parsed != null) {
+          formattedRemarkDate = DateFormat('dd/MM/yyyy\nhh:mm a').format(parsed);
+        } else {
+          formattedRemarkDate = damage.remarkAddedDate!;
+        }
+      }
+
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIdx))
           .value = slNo;
@@ -616,6 +629,15 @@ print('Fetching routes for regionId: $regionId');
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: rowIdx))
           .value = itemQtys;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: rowIdx))
+          .value = formattedRemarkDate;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: rowIdx))
+          .value = damage.remarkAddedName ?? '-';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: rowIdx))
+          .value = damage.damageRemark ?? '-';
       rowIdx++;
       slNo++;
     }
@@ -625,6 +647,16 @@ print('Fetching routes for regionId: $regionId');
       final routeStaff = selectedTabIndex == 0
           ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
           : (damage.addedByName ?? 'Executive');
+
+      String formattedRemarkDate = '-';
+      if (damage.remarkAddedDate != null && damage.remarkAddedDate!.isNotEmpty) {
+        final parsed = DateTime.tryParse(damage.remarkAddedDate!);
+        if (parsed != null) {
+          formattedRemarkDate = DateFormat('dd/MM/yyyy\nhh:mm a').format(parsed);
+        } else {
+          formattedRemarkDate = damage.remarkAddedDate!;
+        }
+      }
 
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIdx))
@@ -644,6 +676,15 @@ print('Fetching routes for regionId: $regionId');
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: rowIdx))
           .value = damage.filledFiveGallonBottle;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: rowIdx))
+          .value = formattedRemarkDate;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: rowIdx))
+          .value = damage.remarkAddedName ?? '-';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: rowIdx))
+          .value = damage.damageRemark ?? '-';
       rowIdx++;
       slNo++;
     }

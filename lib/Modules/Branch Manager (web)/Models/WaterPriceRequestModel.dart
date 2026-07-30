@@ -15,6 +15,8 @@ class WaterPriceRequestModel {
   final String approvalStatus;
   final DateTime? addedByDate;
   final String approvedByName;
+  final double approvedPrice;
+  final DateTime? approvedDate;
 
   WaterPriceRequestModel({
     required this.docId,
@@ -30,6 +32,8 @@ class WaterPriceRequestModel {
     required this.approvalStatus,
     this.addedByDate,
     required this.approvedByName,
+    this.approvedPrice = 0.0,
+    this.approvedDate,
   });
 
   factory WaterPriceRequestModel.fromMap(String id, Map<String, dynamic> data) {
@@ -49,6 +53,43 @@ class WaterPriceRequestModel {
     } else {
       reqPrice = (data['CUSTOMER_PRICE'] as num?)?.toDouble() ?? 0.0;
     }
+
+    final String status =
+        (data['APPROVAL_STATUS']?.toString() ?? 'PENDING').toUpperCase();
+
+    double appPrice = 0.0;
+    if (data['APPROVED_PRICE'] != null &&
+        (data['APPROVED_PRICE'] as num).toDouble() > 0) {
+      appPrice = (data['APPROVED_PRICE'] as num).toDouble();
+    } else if (data['APPROVED_AMOUNT'] != null &&
+        (data['APPROVED_AMOUNT'] as num).toDouble() > 0) {
+      appPrice = (data['APPROVED_AMOUNT'] as num).toDouble();
+    } else if (status == 'APPROVED') {
+      appPrice = reqPrice;
+    }
+
+    DateTime? appDate;
+    final dateCandidates = [
+      data['APPROVED_DATE'],
+      data['APPROVED_TIME'],
+      data['APPROVED_REJECTED_DATE'],
+      data['APPROVED_REJECTED_DATE_MILLIS'],
+      data['REJECTED_TIME'],
+      data['REJECTED_DATE'],
+    ];
+    for (var candidate in dateCandidates) {
+      appDate = _parseDateTime(candidate);
+      if (appDate != null) break;
+    }
+
+    final String appByName = _extractFirstNonEmpty([
+      data['APPROVED_BY_NAME'],
+      data['APPROVED_REJECTED_BY_NAME'],
+      data['AUTHORITY_NAME'],
+      data['APPROVED_BY'],
+      data['REJECTED_BY_NAME'],
+      data['REJECTED_BY'],
+    ]);
 
     return WaterPriceRequestModel(
       docId: id,
@@ -75,18 +116,15 @@ class WaterPriceRequestModel {
           (data['ACTUAL_PRICE'] as num?)?.toDouble() ??
           0.0,
 
-      approvalStatus:
-          (data['APPROVAL_STATUS']?.toString() ?? 'PENDING').toUpperCase(),
+      approvalStatus: status,
 
       addedByDate: data['ADDED_BY_DATE'] is Timestamp
           ? (data['ADDED_BY_DATE'] as Timestamp).toDate()
           : null,
 
-      // ✅ Firestore Key: AUTHORITY_NAME / APPROVED_BY / REJECTED_BY (Approved/Rejected By)
-      approvedByName: data['AUTHORITY_NAME']?.toString() ??
-          data['APPROVED_BY']?.toString() ??
-          data['REJECTED_BY']?.toString() ??
-          'Not Approved',
+      approvedByName: appByName,
+      approvedPrice: appPrice,
+      approvedDate: appDate,
     );
   }
 
@@ -119,6 +157,8 @@ class PetBottlePriceRequestModel {
   final String approvalStatus;
   final DateTime? addedByDate;
   final String approvedByName;
+  final double approvedPrice;
+  final DateTime? approvedDate;
 
   PetBottlePriceRequestModel({
     required this.docId,
@@ -135,6 +175,8 @@ class PetBottlePriceRequestModel {
     required this.approvalStatus,
     this.addedByDate,
     required this.approvedByName,
+    this.approvedPrice = 0.0,
+    this.approvedDate,
   });
 
   factory PetBottlePriceRequestModel.fromMap(
@@ -144,6 +186,60 @@ class PetBottlePriceRequestModel {
         Map<String, dynamic>.from(data['PRODUCTS'] ?? data['products'] ?? {});
     final productData =
         Map<String, dynamic>.from(productsMap[productKey] ?? {});
+
+    final String status = (productData['APPROVAL_STATUS']?.toString() ??
+            data['APPROVAL_STATUS']?.toString() ??
+            'PENDING')
+        .toUpperCase();
+
+    final double reqPrice = (productData['REQUESTED_PRICE'] as num?)?.toDouble() ??
+        (productData['PRODUCT_PRICE'] as num?)?.toDouble() ??
+        (productData['PRICE'] as num?)?.toDouble() ??
+        (data['PRODUCT_PRICE'] as num?)?.toDouble() ??
+        (data['CUSTOMER_PRICE'] as num?)?.toDouble() ??
+        0.0;
+
+    double appPrice = 0.0;
+    if (productData['APPROVED_PRICE'] != null &&
+        (productData['APPROVED_PRICE'] as num).toDouble() > 0) {
+      appPrice = (productData['APPROVED_PRICE'] as num).toDouble();
+    } else if (data['APPROVED_PRICE'] != null &&
+        (data['APPROVED_PRICE'] as num).toDouble() > 0) {
+      appPrice = (data['APPROVED_PRICE'] as num).toDouble();
+    } else if (status == 'APPROVED') {
+      appPrice = reqPrice;
+    }
+
+    DateTime? appDate;
+    final dateCandidates = [
+      productData['APPROVED_DATE'],
+      productData['APPROVED_TIME'],
+      productData['APPROVED_REJECTED_DATE'],
+      productData['APPROVED_REJECTED_DATE_MILLIS'],
+      data['APPROVED_DATE'],
+      data['APPROVED_TIME'],
+      data['APPROVED_REJECTED_DATE'],
+      data['APPROVED_REJECTED_DATE_MILLIS'],
+      data['REJECTED_TIME'],
+      data['REJECTED_DATE'],
+    ];
+    for (var candidate in dateCandidates) {
+      appDate = _parseDateTime(candidate);
+      if (appDate != null) break;
+    }
+
+    final String appByName = _extractFirstNonEmpty([
+      productData['APPROVED_BY_NAME'],
+      productData['APPROVED_REJECTED_BY_NAME'],
+      productData['APPROVED_BY'],
+      productData['AUTHORITY_NAME'],
+      data['APPROVED_BY_NAME'],
+      data['APPROVED_REJECTED_BY_NAME'],
+      data['AUTHORITY_NAME'],
+      data['APPROVED_BY'],
+      data['REJECTED_BY_NAME'],
+      data['REJECTED_BY'],
+    ]);
 
     return PetBottlePriceRequestModel(
       docId: id,
@@ -163,12 +259,7 @@ class PetBottlePriceRequestModel {
           data['PRODUCT_NAME']?.toString() ??
           (productKey.isNotEmpty ? productKey : '—'),
 
-      requestedPrice: (productData['REQUESTED_PRICE'] as num?)?.toDouble() ??
-          (productData['PRODUCT_PRICE'] as num?)?.toDouble() ??
-          (productData['PRICE'] as num?)?.toDouble() ??
-          (data['PRODUCT_PRICE'] as num?)?.toDouble() ??
-          (data['CUSTOMER_PRICE'] as num?)?.toDouble() ??
-          0.0,
+      requestedPrice: reqPrice,
 
       currentPrice: (productData['CURRENT_PRICE'] as num?)?.toDouble() ??
           (productData['ACTUAL_PRICE'] as num?)?.toDouble() ??
@@ -176,18 +267,37 @@ class PetBottlePriceRequestModel {
           (data['CURRENT_PRICE'] as num?)?.toDouble() ??
           0.0,
 
-      approvalStatus: (productData['APPROVAL_STATUS']?.toString() ??
-              data['APPROVAL_STATUS']?.toString() ??
-              'PENDING')
-          .toUpperCase(),
+      approvalStatus: status,
 
       addedByDate: data['ADDED_BY_DATE'] is Timestamp
           ? (data['ADDED_BY_DATE'] as Timestamp).toDate()
           : null,
 
-      approvedByName: productData['APPROVED_BY_NAME']?.toString() ??
-          data['AUTHORITY_NAME']?.toString() ??
-          'Not Approved',
+      approvedByName: appByName,
+      approvedPrice: appPrice,
+      approvedDate: appDate,
     );
   }
+}
+
+String _extractFirstNonEmpty(List<dynamic> values) {
+  for (var v in values) {
+    if (v != null) {
+      final str = v.toString().trim();
+      if (str.isNotEmpty && str != 'null') {
+        return str;
+      }
+    }
+  }
+  return '—';
+}
+
+DateTime? _parseDateTime(dynamic val) {
+  if (val == null) return null;
+  if (val is Timestamp) return val.toDate();
+  if (val is int) return DateTime.fromMillisecondsSinceEpoch(val);
+  if (val is String && val.isNotEmpty && val != 'null') {
+    return DateTime.tryParse(val);
+  }
+  return null;
 }
