@@ -8379,8 +8379,8 @@ class SalesManProvider extends ChangeNotifier {
 
       String newCustomerStatus = customerData.customerStatus ?? "INACTIVE";
 
-      if (cancelAgreementMap.isEmpty) {
-        // Map is empty
+      if (isCancelAgreement != "YES") {
+        // Map is empty of actual cancellation
         if (newCustomerStatus != "ACTIVE") {
           newCustomerStatus = "ACTIVE";
 
@@ -8389,16 +8389,18 @@ class SalesManProvider extends ChangeNotifier {
           );
         }
       } else {
-        // Map is not empty
+        // Map has actual cancellation
         if (customerData.customerStatus == "ACTIVE") {
           newCustomerStatus = "INACTIVE";
 
           print(
-            "✅ Customer was INACTIVE, changed to ACTIVE: ${customerData.customerId}",
+            "✅ Customer was ACTIVE, changed to INACTIVE: ${customerData.customerId}",
           );
         }
       }
       salesMap["CUSTOMER_STATUS"] = newCustomerStatus;
+      print("efjnhjfbvhf"+newCustomerStatus);
+
       // Ensure M_FOC_BOTTLES is set before saving (final check)
       // if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
       //   soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
