@@ -316,14 +316,13 @@ class FirestoreLogger {
   /// Standard invocation: `final session = FirestoreLogger.I.startSession(functionName: 'xyz');`
   LogSession startSession({
     required String functionName,
-    String? moduleName,
-    String? screenName,
     String? customTag,
   }) {
     final entry = FirestoreLogEntry(
       id: '${DateTime.now().millisecondsSinceEpoch}_${functionName.hashCode.abs()}',
       functionName: functionName,
-      moduleName: moduleName ?? localModuleName,
+      moduleName: localModuleName,
+      screenName: localScreenName,
       startTime: DateTime.now(),
       userId: globalUserId,
       userName: globalUserName,
@@ -336,7 +335,6 @@ class FirestoreLogger {
       platform: platform,
       appVersion: globalAppVersion,
       deviceInfo: globalDeviceInfo,
-      screenName: screenName ?? localScreenName,
       customTag: customTag,
     );
 
