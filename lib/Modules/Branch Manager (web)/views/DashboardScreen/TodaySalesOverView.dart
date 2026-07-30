@@ -364,10 +364,19 @@ class SalesOverviewBM extends StatelessWidget {
                                   Flexible(
                                     flex: 1,
                                     child: StatsColumn(
-                                      label: 'Cancelled',
-                                      first: (p) => p.cancelledCustomersCount,
+                                      label: 'Withdrew',
+                                      first: (p) => p.withdrewCustomersCount,
                                       second: (p) =>
-                                          p.totalCancelledBottlesCount.toInt(),
+                                          p.totalWithdrewBottlesCount.toInt(),
+                                    ),
+                                  ),
+                                  Flexible(
+                                    flex: 1,
+                                    child: StatsColumn(
+                                      label: 'Unavailable',
+                                      first: (p) => p.unavailableCustomersCount,
+                                      second: (p) =>
+                                          p.totalUnavailableBottlesCount.toInt(),
                                     ),
                                   ),
                                 ],
@@ -1558,10 +1567,19 @@ class SalesOverviewGM extends StatelessWidget {
                                   Flexible(
                                     flex: 1,
                                     child: StatsColumn(
-                                      label: 'Cancelled',
-                                      first: (p) => p.cancelledCustomersCount,
+                                      label: 'Withdrew',
+                                      first: (p) => p.withdrewCustomersCount,
                                       second: (p) =>
-                                          p.totalCancelledBottlesCount.toInt(),
+                                          p.totalWithdrewBottlesCount.toInt(),
+                                    ),
+                                  ),
+                                  Flexible(
+                                    flex: 1,
+                                    child: StatsColumn(
+                                      label: 'Unavailable',
+                                      first: (p) => p.unavailableCustomersCount,
+                                      second: (p) =>
+                                          p.totalUnavailableBottlesCount.toInt(),
                                     ),
                                   ),
                                 ],
