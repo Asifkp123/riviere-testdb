@@ -3011,6 +3011,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                                   //   },
                                   // ),
                                   buildPaymentCheckbox(context, 'Coupon'),
+                                  buildPaymentCheckbox(context, 'Online'),
                                 ],
                               ),
                               if (value1.salesPaymentType.isNotEmpty)
@@ -4544,6 +4545,15 @@ Widget buildPaymentCheckbox(BuildContext context, String paymentType) {
                   context,
                 );
               }
+              if (paymentType == 'Online') {
+                if (value == true) {
+                  showBankTransferDialogExecutive(context, provider);
+                } else {
+                  provider.bankTransferTypeNew = null;
+                  provider.bankTransferAmountNew = 0.0;
+                  provider.checkGrandTotalAmount(paymentType, context);
+                }
+              }
             },
           ),
         ),
@@ -4646,4 +4656,294 @@ void showEditPriceDialog(
   ).then((_) {
     provider.clearNewPriceController();
   });
+}
+Future<void> showBankTransferDialogExecutive(
+    BuildContext context,
+    SalesExecutiveProvider provider,
+    ) {
+  final List<String> bankTypes = ['Payment Link', 'Insta Shop', 'Bank Transfer'];
+  String? selectedType = provider.bankTransferTypeNew;
+
+  final Map<String, IconData> bankTypeIcons = {
+    'Payment Link': Icons.link,
+    'Insta Shop': Icons.storefront,
+    'Bank Transfer': Icons.account_balance,
+  };
+
+  return showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (dialogCtx) {
+      return StatefulBuilder(
+        builder: (dialogCtx, setState) {
+          return Dialog(
+            backgroundColor: Colors.transparent,
+            insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(28),
+                gradient: const LinearGradient(
+                  colors: [
+                    Color(0xff1E3C72),
+                    Color(0xff2A5298),
+                    Color(0xff4A90E2),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.blue.withOpacity(.35),
+                    blurRadius: 30,
+                    offset: const Offset(0, 15),
+                  ),
+                ],
+              ),
+              child: Container(
+                margin: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(26),
+                  color: const Color(0xffF4F8FF),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 14, 18, 14), // ← reduced
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Top Icon (smaller)
+                      Container(
+                        height: 52, // ← reduced from 70
+                        width: 52,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [
+                              Color(0xff3A8DFF),
+                              Color(0xff0059D6),
+                            ],
+                          ),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.blue.withOpacity(.35),
+                              blurRadius: 14,
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.account_balance,
+                          color: Colors.white,
+                          size: 26, // ← reduced
+                        ),
+                      ),
+                      const SizedBox(height: 12), // ← reduced
+
+                      // Title
+                      Text_Widget(
+                        text: "Online",
+                        fontSize: font16,
+                        fontweight: wt600,
+                      ),
+                      const SizedBox(height: 4), // ← reduced
+                      Text(
+                        "Choose your preferred payment method",
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                      const SizedBox(height: 16), // ← reduced
+
+                      // Section Title
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text_Widget(
+                          text: 'Select Payment Method',
+                          fontSize: font14,
+                          fontweight: wt600,
+                        ),
+                      ),
+                      const SizedBox(height: 10), // ← reduced
+
+                      // Payment Options
+                      ...bankTypes.map((t) {
+                        final bool isSelected = selectedType == t;
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              selectedType = t;
+                            });
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 250),
+                            margin: const EdgeInsets.only(bottom: 10), // ← reduced
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12, // ← reduced
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              gradient: isSelected
+                                  ? const LinearGradient(
+                                colors: [
+                                  Color(0xff3A8DFF),
+                                  Color(0xff0059D6),
+                                ],
+                              )
+                                  : const LinearGradient(
+                                colors: [
+                                  Color(0xffFFFFFF),
+                                  Color(0xffEEF5FF),
+                                ],
+                              ),
+                              border: Border.all(
+                                color: isSelected
+                                    ? Colors.transparent
+                                    : Colors.grey.shade300,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: isSelected
+                                      ? Colors.blue.withOpacity(.25)
+                                      : Colors.black.withOpacity(.05),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  height: 40, // ← reduced
+                                  width: 40,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: isSelected
+                                        ? Colors.white.withOpacity(.18)
+                                        : Colors.blue.shade50,
+                                  ),
+                                  child: Icon(
+                                    bankTypeIcons[t],
+                                    color: isSelected ? Colors.white : blue0DED,
+                                    size: 20,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    t,
+                                    style: TextStyle(
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: isSelected
+                                          ? Colors.white
+                                          : Colors.black87,
+                                    ),
+                                  ),
+                                ),
+                                AnimatedContainer(
+                                  duration: const Duration(milliseconds: 250),
+                                  height: 24,
+                                  width: 24,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : Colors.transparent,
+                                    border: Border.all(
+                                      color: isSelected
+                                          ? Colors.white
+                                          : Colors.grey.shade400,
+                                    ),
+                                  ),
+                                  child: isSelected
+                                      ? const Icon(
+                                    Icons.check,
+                                    size: 14,
+                                    color: Colors.blue,
+                                  )
+                                      : null,
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
+
+                      const SizedBox(height: 12), // ← reduced
+
+                      // Buttons
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(vertical: 13), // ← reduced
+                                side: BorderSide(color: Colors.grey.shade400),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                              onPressed: () {
+                                provider.setSelectedPaymentType('Online');
+                                Navigator.pop(dialogCtx);
+                              },
+                              child: const Text(
+                                "Cancel",
+                                style: TextStyle(
+                                  color: Colors.black87,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Container(
+                              height: 46, // ← reduced from 52
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    Color(0xff3A8DFF),
+                                    Color(0xff0059D6),
+                                  ],
+                                ),
+                              ),
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.transparent,
+                                  shadowColor: Colors.transparent,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                ),
+                                onPressed: () {
+                                  if (selectedType == null) return;
+                                  provider.bankTransferTypeNew = selectedType;
+                                  provider.checkGrandTotalAmount('Online', context);
+                                  Navigator.pop(dialogCtx);
+                                },
+                                child: const Text(
+                                  "Confirm",
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      );
+    },
+  );
 }

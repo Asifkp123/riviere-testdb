@@ -35,6 +35,8 @@ import '../../SalesManager/modalClass/coupenModel.dart';
     double cash;
     double card;
     double coupon;
+    double bankAmount;
+    String bankType;
     int couponCount;
     double credit;
     double couponBook;
@@ -80,6 +82,8 @@ import '../../SalesManager/modalClass/coupenModel.dart';
       required this.cash,
       required this.card,
       required this.coupon,
+      required this.bankAmount,
+      required this.bankType,
       required this.couponCount,
       required this.credit,
       required this.couponBook,
@@ -102,7 +106,16 @@ import '../../SalesManager/modalClass/coupenModel.dart';
           depositPrice: 0,
           facilityPrice: 0,
         );
+    static String _safeString(dynamic value) {
+      if (value == null) return "";
+      if (value is String) return value;
+      if (value is Map) {
 
+        return (value["TYPE"] ?? "").toString();
+      }
+      if (value is List) return "";
+      return value.toString();
+    }
     factory SalesReportModelForSe.fromMap(Map<String, dynamic> map) {
       // Handle saleDate
       DateTime saleDate = DateTime.now();
@@ -286,6 +299,8 @@ import '../../SalesManager/modalClass/coupenModel.dart';
         cash: (map["CASH"] ?? 0).toDouble(),
         card: (map["CARD"] ?? 0).toDouble(),
         coupon: (map["COUPON"] ?? 0).toDouble(),
+        bankAmount: (map["BANK_AMOUNT"] ?? 0).toDouble(),
+        bankType: _safeString(map["BANK_TYPE"]),
         couponCount: (map["NUMBER_OF_COUPONS"] ?? 0).toInt(),
         credit: (map["CREDIT"] ?? 0).toDouble(),
         couponBook: (map["COUPON"] ?? 0).toDouble(),

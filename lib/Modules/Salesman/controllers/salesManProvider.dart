@@ -6349,7 +6349,10 @@ class SalesManProvider extends ChangeNotifier {
     double cardAmount =
         double.tryParse(paymentControllers["Card"]?.text ?? "0") ?? 0.0;
     log("6.1.4: cardAmount = $cardAmount");
-
+    double bankAmountNew = selectedPaymentTypes.length == 1 && selectedPaymentTypes.contains("Online")
+        ? salesDetailsGrandTotal
+        : double.tryParse(paymentControllers["Online"]?.text ?? "0") ?? 0.0;
+    bankTransferAmountNew = bankAmountNew;
     // ------------- MULTI-COUPON COUNT ------------
     log("6.1.5: Starting MULTI-COUPON COUNT calculation");
     int totalCouponUnits = selectedCoupons.fold(
@@ -6363,7 +6366,8 @@ class SalesManProvider extends ChangeNotifier {
 
     // ------------- TOTAL ENTERED ------------------
     log("6.1.8: Starting TOTAL ENTERED calculation");
-    double totalEntered = cashAmount + cardAmount + couponDiscount;
+    // double totalEntered = cashAmount + cardAmount + couponDiscount;
+    double totalEntered = cashAmount + cardAmount + couponDiscount + bankAmountNew;
     log("6.1.9: totalEntered = $totalEntered (cash + card + coupon)");
 
     // ------------- CALCULATE GRAND TOTAL ----------
@@ -7244,6 +7248,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   List<String> selectedPaymentTypes = [];
+  String? bankTransferType;
   Map<String, TextEditingController> paymentControllers = {};
 
   // void togglePaymentSelection(String value) {
@@ -7681,7 +7686,8 @@ class SalesManProvider extends ChangeNotifier {
     isSaleInProgress = false;
     notifyListeners();
   }
-
+  double bankTransferAmountNew = 0.0;
+  String? bankTransferTypeNew;
   Future<void> addDailySales(
     BuildContext context,
     CustomerDetailsModel customerData,
@@ -7691,7 +7697,8 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  }) async {
+  })
+  async {
     try {
       print(ticketData);
       print("DEBUG: context is $context");
@@ -7962,20 +7969,35 @@ class SalesManProvider extends ChangeNotifier {
                 String textValue = paymentControllers[paymentType]?.text ?? '0';
                 double parsedValue =
                     textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
+              //   if (paymentType.toUpperCase() == "COUPON") {
+              //     salesMap["COUPON"] = couponDiscount;
+              //   } else {
+              //     salesMap[paymentType.toUpperCase()] = parsedValue;
+              //   }
+              //   if (parsedValue > 0 &&
+              //       !paymentTypeList.contains(paymentType.toUpperCase())) {
+              //     // paymentTypeList.add(paymentType.toUpperCase());
+              //     if (paymentType == "Cash") {
+              //       salesMap["RECEIVABLE_AMOUNT"] = parsedValue;
+              //     }
+              //     paymentTypeListNew.add(paymentType.toUpperCase());
+              //   }
+              // }
                 if (paymentType.toUpperCase() == "COUPON") {
                   salesMap["COUPON"] = couponDiscount;
+                } else if (paymentType == "Online") {
                 } else {
                   salesMap[paymentType.toUpperCase()] = parsedValue;
                 }
                 if (parsedValue > 0 &&
                     !paymentTypeList.contains(paymentType.toUpperCase())) {
-                  // paymentTypeList.add(paymentType.toUpperCase());
                   if (paymentType == "Cash") {
                     salesMap["RECEIVABLE_AMOUNT"] = parsedValue;
                   }
-                  paymentTypeListNew.add(paymentType.toUpperCase());
-                }
-              }
+                  if (paymentType != "Online") {
+                    paymentTypeListNew.add(paymentType.toUpperCase());
+                  }
+                }}
             } else {
               String selectedType = selectedPaymentTypes.first.toUpperCase();
 
@@ -8030,7 +8052,21 @@ class SalesManProvider extends ChangeNotifier {
       if (totalCouponsCount > 0 && !paymentTypeListNew.contains("COUPON")) {
         paymentTypeListNew.add("COUPON");
       }
+
+
+      // salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
+      if (selectedPaymentTypes.contains("Online")) {
+        double bankAmt = selectedPaymentTypes.length == 1
+            ? salesDetailsGrandTotal
+            : (double.tryParse(paymentControllers["Online"]?.text ?? "0") ?? 0.0);
+        salesMap["BANK_AMOUNT"] = bankAmt;
+        salesMap["BANK_TYPE"] = {"TYPE": bankTransferTypeNew ?? ""};
+        if (!paymentTypeListNew.contains("ONLINE")) {
+          paymentTypeListNew.add("ONLINE");
+        }
+      }
       salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
+
       if (fromWhere == "SALES" || fromWhere == "DRIVER") {
         salesMap["ADDED_TYPE"] = 'DSR';
       } else {

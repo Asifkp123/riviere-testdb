@@ -2372,7 +2372,8 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                           ],
                                         ),
                                         if (salesExecutivePro.cashInBills > 0 ||
-                                            salesExecutivePro.cardInBills > 0) ...[
+                                            salesExecutivePro.cardInBills > 0 ||
+                                            salesExecutivePro.bankAmountInBills > 0) ...[
                                           const Divider(
                                             color: grey9B9B,
                                             thickness: 0.5,
@@ -2422,6 +2423,30 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                             ),
                                             sizedBoxHT5,
                                           ],
+                                        ],
+                                        if (salesExecutivePro.bankAmountInBills > 0) ...[         // ★ NEW BLOCK
+                                          Row(
+                                            mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text_Widget(
+                                                text: salesExecutivePro.bankTypeInBills.isNotEmpty
+                                                    ? 'Online (${salesExecutivePro.bankTypeInBills})'
+                                                    : 'Online',
+                                                fontSize: font13,
+                                                fontweight: wt500,
+                                                color: grey5454,
+                                              ),
+                                              Text_Widget(
+                                                text:
+                                                '${salesExecutivePro.bankAmountInBills.toStringAsFixed(2)} AED',
+                                                fontSize: font13,
+                                                fontweight: wt500,
+                                                color: grey5454,
+                                              ),
+                                            ],
+                                          ),
+                                          sizedBoxHT5,
                                         ],
                                       ],
                                     );
