@@ -16,6 +16,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import '../../../utils/api_urls.dart';
 import 'fcm_token_helper.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -1154,10 +1155,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     try {
       print("🔔 Calling backend notification endpoint for customer: $customerId, route: $routeNo");
 
-      const String backendUrl = "http://192.168.0.166:8080/api/notifications/send-phone-order";
+      // const String url = "http://192.168.0.166:8080/api/notifications/send-phone-order";
+      const String url = "${backendUrl}/api/notifications/send-phone-order";
 
       final response = await http.post(
-        Uri.parse(backendUrl),
+        Uri.parse(url),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "customerId": customerId,
