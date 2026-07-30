@@ -53,6 +53,9 @@ import '../models/stockTransferModel.dart';
 import '../views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
 
 class SalesExecutiveProvider with ChangeNotifier {
+
+  double bankTransferAmountNew = 0.0;
+  String? bankTransferTypeNew;
   TextEditingController searchCountryCode = TextEditingController();
   List<String> locallyAddedLocations = [];
   List<Map<String, String>> locallyAddedBuildings = [];
@@ -102,8 +105,6 @@ class SalesExecutiveProvider with ChangeNotifier {
         deviceInfo: kIsWeb ? 'Web Browser' : defaultTargetPlatform.name,
       );
       FirestoreLogger.I.setLocalContext(
-        moduleName: 'SalesExecutive',
-        screenName: 'Sales Executive Dashboard',
       );
 
       // Run all async operations in parallel for better performance
@@ -138,7 +139,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     );
 
     FirestoreLogger.I.setLocalContext(
-      moduleName: 'SalesExecutive',
       screenName: screenName,
       location: location,
       building: building,
@@ -168,8 +168,6 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBillDetails',
-      screenName: 'Sales Executive Dashboard',
-      moduleName: 'SalesExecutive',
       customTag: 'bill-$billId',
     );
 
@@ -315,7 +313,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String enquiryId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'requestSendForFocWatchMan',
-      screenName: 'Sales Executive Dashboard',
       customTag: 'cust-$customerId-enq-$enquiryId',
     );
     try {
@@ -485,7 +482,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String enquiryId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'requestSendForPetBottleFOC',
-      screenName: 'Stock & Inventory Screen',
       customTag: 'cust-$customerId-enq-$enquiryId',
     );
     try {
@@ -638,7 +634,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String enquiryId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'requestSendForMarketingFOC',
-      screenName: 'Sales Executive Dashboard',
       customTag: 'cust-$customerId-enq-$enquiryId',
     );
     try {
@@ -997,7 +992,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     _fiveGallonSubscription?.cancel();
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchFiveGallonBottlePrice',
-      screenName: 'Stock & Inventory Screen',
       customTag: region,
     );
 
@@ -1035,8 +1029,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> getCustomerWiseBottlePrice(String id, String from) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCustomerWiseBottlePrice',
-      screenName: 'Customer Details Screen',
-      moduleName: 'SalesExecutive',
       customTag: '$from-$id',
     );
     try {
@@ -1076,8 +1068,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   ) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCustomerAgreement',
-      screenName: 'Customer Details Screen',
-      moduleName: 'SalesExecutive',
       customTag: id,
     );
     try {
@@ -1155,7 +1145,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<int> getStockCount(String stockId, String productId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getStockCount',
-      screenName: 'Stock & Inventory Screen',
       customTag: 'stock-$stockId-prod-$productId',
     );
     try {
@@ -1837,7 +1826,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'checkStockAvailabilityForSalesExecutive',
-      screenName: 'Stock & Inventory Screen',
     );
     try {
       final selectedId = await PrefsHelper.getSelectedId();
@@ -2203,7 +2191,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchPetBottlesAndAccessories(String region) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchPetBottlesAndAccessories',
-      screenName: 'Stock & Inventory Screen',
       customTag: region,
     );
     debugPrint("Fetching products for region: $region");
@@ -2341,7 +2328,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> loopCoupon() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'loopCoupon',
-      screenName: 'Coupon Screen',
     );
     try {
       List<Map<String, dynamic>> coupons = [
@@ -2412,7 +2398,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchCouponRegionWise(String region) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCouponRegionWise',
-      screenName: 'Coupon Screen',
       customTag: region,
     );
     try {
@@ -2649,7 +2634,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   fetchCustomerCategory() {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCustomerCategory',
-      screenName: 'Customer Details Screen',
     );
     customerCategoryList.clear();
     db.collection("CUSTOMER_TYPES").get().then((value) {
@@ -2763,6 +2747,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   String? errorText1;
   String? errorText2;
   String? errorText3;
+  String? errorText4;
   bool checkGrandAmountEqual = false;
   int numberOfCoupons = 0;
 
@@ -2791,9 +2776,13 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     double cardAmount =
         double.tryParse(salesPaymentControllers["Card"]?.text ?? "0") ?? 0.0;
+    double bankAmountNew = salesPaymentType.length == 1 && salesPaymentType.contains("Online")
+        ? saleGrandTotalAmount
+        : double.tryParse(salesPaymentControllers["Online"]?.text ?? "0") ?? 0.0;
+    bankTransferAmountNew = bankAmountNew;
 
-    double userEnteredAmount = cashAmount + cardAmount;
-
+    // double userEnteredAmount = cashAmount + cardAmount;
+    double userEnteredAmount = cashAmount + cardAmount + bankAmountNew;
     // ---------------------------------------
     // 2️⃣ MULTI–COUPON COUNT
     // ---------------------------------------
@@ -2815,6 +2804,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     errorText1 = null;
     errorText2 = null;
     errorText3 = null;
+    errorText4 = null;
     checkGrandAmountEqual = false;
 
     // ---------------------------------------
@@ -2843,6 +2833,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         errorText2 = "Amount must equal Total";
       } else if (field.contains("COUPON")) {
         errorText3 = "Coupon mismatch";
+      } else if (field == "Online") {
+        errorText4 = "Amount must equal Total";
       }
 
       checkGrandAmountEqual = true;
@@ -3047,7 +3039,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     String logId,
     bool isFromTask,
     bool isFromCustReq,
-  ) async {
+  )
+  async {
     isEnquiryLoaderOn();
     try {
       log("Document Id : $docId");
@@ -3077,7 +3070,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryId = docId;
       final session = FirestoreLogger.I.startSession(
         functionName: 'addEnquiry',
-        screenName: 'Add Enquiry Screen',
         customTag: 'enquiry-$enquiryId',
       );
       DocumentSnapshot<Map<String, dynamic>>? existingEnquiryDoc;
@@ -3673,7 +3665,6 @@ class SalesExecutiveProvider with ChangeNotifier {
         try {
           final wpSession = FirestoreLogger.I.startSession(
             functionName: 'addEnquiry_waterPriceDiscount',
-            screenName: 'Add Enquiry Screen',
             customTag: 'enquiry-$enquiryId',
           );
           try {
@@ -3740,7 +3731,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       } else if (!changed) {
         final wpSession = FirestoreLogger.I.startSession(
           functionName: 'addEnquiry_waterPriceDiscount_delete',
-          screenName: 'Add Enquiry Screen',
           customTag: 'enquiry-$enquiryId',
         );
         try {
@@ -4309,7 +4299,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> cancelEnquiry(String enquiryId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'cancelEnquiry',
-      screenName: 'Add Enquiry Screen',
       customTag: 'enquiry-$enquiryId',
     );
     isEnquiryLoaderOn();
@@ -4526,7 +4515,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   ) async {
     final session = FirestoreLogger.I.startSession(
       functionName: '_removeProductFromDiscountApprovals',
-      screenName: 'Stock & Inventory Screen',
       customTag: 'doc-$docId-prod-$productId',
     );
     try {
@@ -4574,7 +4562,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String enquiryId, Map<String, dynamic> enquiryMap) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addEnquiryToPendingTasks',
-      screenName: 'Add Enquiry Screen',
       customTag: 'enquiry-$enquiryId',
     );
     try {
@@ -4631,7 +4618,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       {String logId = ""}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addEnquiryForExistingCustomer',
-      screenName: 'Add Enquiry Screen',
       customTag: 'doc-$docId',
     );
     try {
@@ -4995,7 +4981,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String loginUserType) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addCustomersFromEnquiries',
-      screenName: 'Add Enquiry Screen',
       customTag: 'doc-$docId',
     );
     try {
@@ -5423,7 +5408,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String floorNumber, String buildingId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'checkFloorNumberExist',
-      screenName: 'Sales Executive Dashboard',
       customTag: 'bld-$buildingId-flr-$floorNumber',
     );
     try {
@@ -5446,7 +5430,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String roomNumber, String buildingId, String floorNumber) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'checkRoomNumberExist',
-      screenName: 'Sales Executive Dashboard',
       customTag: 'bld-$buildingId-flr-$floorNumber-rm-$roomNumber',
     );
     try {
@@ -6060,7 +6043,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String enquiryId, String customerId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addNewCustomerFromEnquiriesList',
-      screenName: 'Add Enquiry Screen',
       customTag: 'enquiry-$enquiryId-cust-$customerId',
     );
     try {
@@ -6101,7 +6083,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   ) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addToCustomerOrders',
-      screenName: 'Customer Details Screen',
       customTag: 'order-$key-bill-$billId',
     );
     try {
@@ -6128,10 +6109,10 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   addEnquiryFromContinue(
-      String key, String customerId, BuildContext context) async {
+      String key, String customerId, BuildContext context)
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addEnquiryFromContinue',
-      screenName: 'Add Enquiry Screen',
       customTag: 'key-$key-cust-$customerId',
     );
     try {
@@ -6427,7 +6408,6 @@ class SalesExecutiveProvider with ChangeNotifier {
        async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addExistingCustomerProducts',
-      screenName: 'Customer Details Screen',
       customTag: 'key-$key-cust-$customerId',
     );
     try {
@@ -6545,7 +6525,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       String taskId,
       List<SelectedCouponModel> selectedCoupons, // <-- new
       String enquiryId,
-      BuildContext context) async {
+      BuildContext context)
+  async {
     print("enquiryToBillsFromContinue called ${selectedCoupons.length}");
     print("enquiryToBillsFromContinue called11111111111");
 
@@ -6796,15 +6777,26 @@ class SalesExecutiveProvider with ChangeNotifier {
             salesMap["COUPON_TOTAL_UNITS"] = totalCouponUnits;
             salesMap["COUPON_COUNT"] = totalCouponUnits;
             salesMap["COUPON_TOTAL_AMOUNT"] = couponValue;
+          } else if (paymentType == "Online") {
+            // handled separately below
           } else {
             salesMap[paymentType.toUpperCase()] = parsedValue;
           }
           if (parsedValue > 0 &&
               !salesPaymentType.contains(paymentType.toUpperCase())) {
-            // salesPaymentType.add(paymentType.toUpperCase());
-            paymentTypeListNew.add(paymentType.toUpperCase());
-          }
-        }
+            if (paymentType != "Online") {
+              paymentTypeListNew.add(paymentType.toUpperCase());
+            }
+          //   salesMap["COUPON_TOTAL_AMOUNT"] = couponValue;
+          // } else {
+          //   salesMap[paymentType.toUpperCase()] = parsedValue;
+          // }
+          // if (parsedValue > 0 &&
+          //     !salesPaymentType.contains(paymentType.toUpperCase())) {
+          //   // salesPaymentType.add(paymentType.toUpperCase());
+          //   paymentTypeListNew.add(paymentType.toUpperCase());
+          // }
+        }}
       } else if (salesPaymentType.isNotEmpty && salesPaymentType.length == 1) {
         // salesPaymentType.length == 1 - Safe to access first element
         print("333333333");
@@ -6863,6 +6855,18 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
     }
 
+    // paymentTypeListNew = paymentTypeListNew.toSet().toList();
+    // salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
+    if (salesPaymentType.contains("Online")) {                          // ★ NEW BLOCK
+      double bankAmt = salesPaymentType.length == 1
+          ? saleGrandTotalAmount
+          : (double.tryParse(salesPaymentControllers["Online"]?.text ?? "0") ?? 0.0);
+      salesMap["BANK_AMOUNT"] = bankAmt;
+      salesMap["BANK_TYPE"] = {"TYPE": bankTransferTypeNew ?? ""};
+      if (!paymentTypeListNew.contains("ONLINE")) {
+        paymentTypeListNew.add("ONLINE");
+      }
+    }
     paymentTypeListNew = paymentTypeListNew.toSet().toList();
     salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
     final int couponCount =
@@ -7319,7 +7323,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateFiveGallonStvockOld',
-      screenName: 'Sales Executive Dashboard',
       customTag: 'bill-$billId-user-$loginUserId',
     );
     try {
@@ -7829,7 +7832,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateFiveGallonStockm',
-      screenName: 'Stock & Inventory Screen',
       customTag: 'bill-$billId-user-$loginUserId',
     );
     try {
@@ -8317,7 +8319,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> lastBillStockUpdate(String loginUserId, String billId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'lastBillStockUpdate',
-      screenName: 'Stock & Inventory Screen',
       customTag: 'bill-$billId-user-$loginUserId',
     );
     try {
@@ -8420,7 +8421,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   updateNextFollowUpDate(String enquiryId, BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateNextFollowUpDate',
-      screenName: 'Sales Executive Dashboard',
       customTag: 'enquiry-$enquiryId',
     );
     try {
@@ -8475,7 +8475,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   editNextFollowUpDate(String enquiryId, BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'editNextFollowUpDate',
-      screenName: 'Sales Executive Dashboard',
       customTag: 'enquiry-$enquiryId',
     );
     try {
@@ -8551,7 +8550,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       CustomerDetailsModel enquiryData, BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateFollowUpHistory',
-      screenName: 'Sales Executive Dashboard',
       customTag: 'enquiry-${enquiryData.enquiryId}',
     );
     try {
@@ -8724,7 +8722,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchLocation(String route, String identifier) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchLocation',
-      screenName: 'Sales Executive Dashboard',
       customTag: 'route-$route-identifier-$identifier',
     );
     final String routeStr = route.trim();
@@ -8908,7 +8905,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBuildings',
-      screenName: 'Sales Executive Dashboard',
       customTag: 'region-$region-route-$route',
     );
     final String routeStr = route.trim();
@@ -9002,7 +8998,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchSuppliers() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSuppliers',
-      screenName: 'Sales Executive Dashboard',
     );
     try {
       filteredCurrentSupplierList.clear();
@@ -9039,7 +9034,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String userId, String userName, String userPhone) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addNewLocation',
-      screenName: 'Sales Executive Dashboard',
       customTag: 'route-$route-region-$region',
     );
     try {
@@ -9092,7 +9086,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String userId, String userName, String userPhone) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addNewBuildingName',
-      screenName: 'Sales Executive Dashboard',
       customTag: 'route-$route-region-$region',
     );
     try {
@@ -9717,7 +9710,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchSalesmanStaff() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSalesmanStaff',
-      screenName: 'Sales Executive Dashboard',
       customTag: 'route-$selectedRoute',
     );
     try {
@@ -9895,7 +9887,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       {String regionName = "", String userJobRole = ""}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSalesExecutiveRoutes',
-      screenName: 'Vehicle Status Screen',
       customTag: 'staff-$staffId',
     );
     addEnquiryRouteList.clear();
@@ -10039,7 +10030,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String regionId, String route, var startDate, var endDate) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchEnquiries',
-      screenName: 'Add Enquiry Screen',
       customTag: 'status-$enquiryStatus-user-$userId',
     );
     print("enquiryStatus: $enquiryStatus");
@@ -10455,7 +10445,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<CustomerDetailsModel?> getCustomerDetails(String enquiryId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCustomerDetails',
-      screenName: 'Customer Details Screen',
       customTag: enquiryId,
     );
     debugPrint('Customer enquiry $enquiryId');
@@ -10528,7 +10517,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String enquiryId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCustomerDetailsFromEnquiriesDepositPrice',
-      screenName: 'Add Enquiry Screen',
       customTag: enquiryId,
     );
     debugPrint('Customer enquiryid $enquiryId');
@@ -10598,7 +10586,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updatePendingProductPrices',
-      screenName: 'Stock & Inventory Screen',
       customTag: 'doc-$docId-cust-$custId',
     );
     try {
@@ -10684,7 +10671,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deletePendingProduct',
-      screenName: 'Stock & Inventory Screen',
       customTag: 'doc-$docId',
     );
     try {
@@ -10727,7 +10713,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deleteApprovedProduct',
-      screenName: 'Stock & Inventory Screen',
       customTag: 'doc-$docId',
     );
     try {
@@ -10762,7 +10747,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String enquiryId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCustomerDetailsFromEnquiries',
-      screenName: 'Add Enquiry Screen',
       customTag: enquiryId,
     );
     debugPrint('Customer enquiryid $enquiryId');
@@ -10822,7 +10806,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String customerId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCustomerDetailsFromCustomers',
-      screenName: 'Customer Details Screen',
       customTag: customerId,
     );
     debugPrint('Customer enquiryid $customerId');
@@ -10881,7 +10864,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<double> weeklyAverageConsumption(String customerId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'weeklyAverageConsumption',
-      screenName: 'Sales Executive Dashboard',
       customTag: customerId,
     );
     print('Fetching weekly average consumption for: $customerId');
@@ -10939,12 +10921,13 @@ class SalesExecutiveProvider with ChangeNotifier {
   int noOfCouponsInBills = 0;
   double cashInBills = 0;
   double cardInBills = 0;
-
+  double bankAmountInBills = 0;
+  String bankTypeInBills = '';
   Future<void> getCouponWiseSaleDetails(String customerID,
-      {String enquiryId = ""}) async {
+      {String enquiryId = ""})
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCouponWiseSaleDetails',
-      screenName: 'Coupon Screen',
       customTag: customerID,
     );
     try {
@@ -10958,6 +10941,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         noOfCouponsInBills = 0;
         cashInBills = 0;
         cardInBills = 0;
+        bankAmountInBills = 0;
+        bankTypeInBills = '';
         notifyListeners();
         return;
       }
@@ -10988,6 +10973,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       int totalCouponsUsed = 0;
       double totalCash = 0;
       double totalCard = 0;
+      double totalBank = 0;
+      String totalBankType = '';
 
       final data = targetDoc.data() as Map<String, dynamic>;
 
@@ -10999,6 +10986,14 @@ class SalesExecutiveProvider with ChangeNotifier {
       var cardRaw = data['CARD'];
       totalCard = _safeToDouble(cardRaw);
 
+
+      var bankRaw = data['BANK_AMOUNT'];
+      totalBank = _safeToDouble(bankRaw);
+
+      var bankTypeRaw = data['BANK_TYPE'];
+      totalBankType = (bankTypeRaw is Map) ? (bankTypeRaw['TYPE'] ?? '').toString() : '';
+
+
       // Coupon details
       final List<dynamic> couponDetails = data["COUPON_DETAILS"] ?? [];
       for (var item in couponDetails) {
@@ -11008,6 +11003,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       noOfCouponsInBills = totalCouponsUsed;
       cashInBills = totalCash;
       cardInBills = totalCard;
+      bankAmountInBills = totalBank;
+      bankTypeInBills = totalBankType;
 
       notifyListeners();
     } catch (e) {
@@ -11016,6 +11013,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       noOfCouponsInBills = 0;
       cashInBills = 0;
       cardInBills = 0;
+      bankAmountInBills = 0;
+      bankTypeInBills = '';
       notifyListeners();
     } finally {
       session.end();
@@ -11071,7 +11070,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchFocRequestStatus(String customerId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchFocRequestStatus',
-      screenName: 'Sales Executive Dashboard',
       customTag: customerId,
     );
     // Cancel previous subscription if exists
@@ -11117,7 +11115,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchMarketingFocRequestStatus(String customerId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchMarketingFocRequestStatus',
-      screenName: 'Sales Executive Dashboard',
       customTag: customerId,
     );
     // Cancel previous subscription if exists
@@ -11202,7 +11199,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       {String? enquiryId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchPetBottleFocStatus',
-      screenName: 'Stock & Inventory Screen',
       customTag: customerId.isNotEmpty ? customerId : (enquiryId ?? ''),
     );
     petBottleFocSubscription?.cancel();
@@ -11274,7 +11270,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchPetBottleDiscountProducts(String customerId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchPetBottleDiscountProducts',
-      screenName: 'Customer Details Screen',
       customTag: customerId,
     );
     try {
@@ -11308,7 +11303,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   void fetchPriceApprovalStatus(String customerId, String enquiryId) {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchPriceApprovalStatus',
-      screenName: 'Customer Details Screen',
       customTag: customerId,
     );
     print("customer id " + customerId);
@@ -11355,7 +11349,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   updateNotRequiredFollowup(CustomerDetailsModel enquiryData) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateNotRequiredFollowup',
-      screenName: 'Sales Executive Dashboard',
       customTag: enquiryData.enquiryId,
     );
     try {
@@ -11397,7 +11390,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchPetBottleDiscountByCustomerId(String customerId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchPetBottleDiscountByCustomerId',
-      screenName: 'Customer Details Screen',
       customTag: customerId,
     );
     try {
@@ -11503,7 +11495,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> repairCustomerDatesInBatches() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'repairCustomerDatesInBatches',
-      screenName: 'Customer Details Screen',
     );
     try {
       print("🚀 Starting Batch Cleanup...");
@@ -11592,7 +11583,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   ) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCustomers',
-      screenName: 'Customer Details Screen',
       customTag: 'route-$route',
     );
     try {
@@ -14036,7 +14026,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> revertTransferToPending(String actualDocId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'revertTransferToPending',
-      screenName: 'Stock Transfer Screen',
       customTag: 'doc-$actualDocId',
     );
     try {
@@ -14077,7 +14066,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future rejectTransfer(StockTransferModel item, BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'rejectTransfer',
-      screenName: 'Stock Transfer Screen',
       customTag: 'doc-${item.docId}',
     );
     try {
@@ -14264,7 +14252,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> addStockTransferExecutive() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addStockTransferExecutive',
-      screenName: 'Stock Transfer Screen',
     );
     Map<String, String?> userData = await getUserData();
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -15203,7 +15190,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchFiveGallonBottles() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchFiveGallonBottles',
-      screenName: 'Stock & Inventory Screen',
     );
     returnFiveGallonListForSe.clear();
     returnEmptyFiveGallonListForSe.clear();
@@ -15246,7 +15232,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   addProductDistribution() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addProductDistribution',
-      screenName: 'Sales Report Screen',
     );
     try {
       List<Map<String, dynamic>> providedList = [];
@@ -15598,7 +15583,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> getAllProducts() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getAllProducts',
-      screenName: 'Stock & Inventory Screen',
     );
     try {
       accessoriesList.clear();
@@ -15974,7 +15958,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> markNotificationsAsViewed(String userId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'markNotificationsAsViewed',
-      screenName: 'Notifications Screen',
       customTag: userId,
     );
     try {
@@ -16018,7 +16001,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   addDSRClearanceRequest(CustomerDetailsModel customerData) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addDSRClearanceRequest',
-      screenName: 'DSR Clearance Screen',
       customTag: customerData.customerId,
     );
     try {
@@ -16096,7 +16078,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<bool> checkDsrClearanceRequestSent(String customerId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'checkDsrClearanceRequestSent',
-      screenName: 'DSR Clearance Screen',
       customTag: customerId,
     );
     try {
@@ -16120,7 +16101,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchDeliveryDays() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchDeliveryDays',
-      screenName: 'Sales Executive Dashboard',
     );
     try {
       final doc = await FirebaseFirestore.instance
@@ -18810,7 +18790,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> decrementSenderStockExecutive(String executiveId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'decrementSenderStockExecutive',
-      screenName: 'Stock Transfer Screen',
       customTag: executiveId,
     );
     try {
@@ -19272,7 +19251,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String routeNumber, String regionId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'decrementSenderStockDriver',
-      screenName: 'Stock Transfer Screen',
       customTag: 'route-$routeId',
     );
     try {
@@ -19739,7 +19717,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> decrementSenderStockRegionExe(String regionId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'decrementSenderStockRegionExe',
-      screenName: 'Stock Transfer Screen',
       customTag: 'region-$regionId',
     );
     try {
@@ -19969,7 +19946,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> updateDriverToExecutiveApproval(String transferId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateDriverToExecutiveApproval',
-      screenName: 'Vehicle Status Screen',
       customTag: transferId,
     );
     try {
@@ -20014,7 +19990,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       Map<String, dynamic> transferData) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateSenderDriverStockForExecutive',
-      screenName: 'Stock Transfer Screen',
     );
     try {
       print('route starting.');
@@ -20137,7 +20112,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       Map<String, dynamic> transferData) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateReceiverExecutiveStock',
-      screenName: 'Stock Transfer Screen',
     );
     try {
       String receiverExecutiveName = transferData["SALES_EXECUTIVE_NAME"] ?? "";
@@ -20256,7 +20230,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> cancelDriverToExecutiveTransfer(String transferId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'cancelDriverToExecutiveTransfer',
-      screenName: 'Stock Transfer Screen',
       customTag: transferId,
     );
     try {
@@ -20298,7 +20271,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> updateExecutiveToExecutiveApproval(String transferId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateExecutiveToExecutiveApproval',
-      screenName: 'Sales Executive Dashboard',
       customTag: transferId,
     );
     try {
@@ -20345,7 +20317,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       Map<String, dynamic> transferData) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateSenderExecutiveStock',
-      screenName: 'Stock Transfer Screen',
     );
     try {
       print('Sender Executive stock update starting.');
@@ -20465,7 +20436,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> cancelExecutiveToExecutiveTransfer(String transferId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'cancelExecutiveToExecutiveTransfer',
-      screenName: 'Stock Transfer Screen',
       customTag: transferId,
     );
     try {
@@ -20964,7 +20934,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   ) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchStockTransferReport',
-      screenName: 'Stock Transfer Screen',
       customTag: 'region-$regionId-user-$userId',
     );
     if (regionId.isEmpty || userId.isEmpty) {
@@ -21212,7 +21181,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchUnderExecutives() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchUnderExecutives',
-      screenName: 'Sales Executive Dashboard',
     );
     if (underSalesExecutiveIdList.isEmpty) {
       session.end();
@@ -21249,7 +21217,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String userId, DateTime startDate, DateTime endDate) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchProductDistributionReport',
-      screenName: 'Sales Report Screen',
       customTag: userId,
     );
     try {
@@ -21401,7 +21368,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchAllProductForFilter() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAllProductForFilter',
-      screenName: 'Stock & Inventory Screen',
     );
     try {
       allProductDetailsList.clear();
@@ -21508,7 +21474,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> validateRoomAndPhones({int? changedPhoneIndex}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'validateRoomAndPhones',
-      screenName: 'Sales Executive Dashboard',
     );
     try {
       final room = enquiryCustomerRoomNumberCt.text.trim();
@@ -21668,7 +21633,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String building, String floor, String room) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getExistingRoom',
-      screenName: 'Sales Executive Dashboard',
     );
     try {
       final querySnapshot = await FirebaseFirestore.instance
@@ -21701,7 +21665,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<bool> checkPhoneExistsAnywhere(String phone) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'checkPhoneExistsAnywhere',
-      screenName: 'Sales Executive Dashboard',
       customTag: phone,
     );
     try {
@@ -21794,7 +21757,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> addExcessOrShortageExe() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addExcessOrShortageExe',
-      screenName: 'Sales Executive Dashboard',
     );
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -22112,7 +22074,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> getExcessShortageData() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getExcessShortageData',
-      screenName: 'Sales Executive Dashboard',
     );
     final prefs = await SharedPreferences.getInstance();
     final String? staffId = prefs.getString('userId');
@@ -22186,7 +22147,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> addDamageExe() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addDamageExe',
-      screenName: 'Sales Executive Dashboard',
     );
     try {
       print("Adding damage entry...");
@@ -22261,7 +22221,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> calculateCurrentStock() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'calculateCurrentStock',
-      screenName: 'Stock & Inventory Screen',
     );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -22453,7 +22412,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> calculateCurrentStockReplace(String userId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'calculateCurrentStockReplace',
-      screenName: 'Stock & Inventory Screen',
       customTag: userId,
     );
     try {
@@ -22643,7 +22601,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<DamageModel?> fetchTodayDamage() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchTodayDamage',
-      screenName: 'Sales Executive Dashboard',
     );
     try {
       final now = DateTime.now();
@@ -22676,7 +22633,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> updateDamage(String docId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateDamage',
-      screenName: 'Sales Executive Dashboard',
       customTag: docId,
     );
     try {
@@ -22716,7 +22672,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> checkTodayDamageData() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'checkTodayDamageData',
-      screenName: 'Sales Executive Dashboard',
     );
     print("Checking for today's damage data...");
     try {
@@ -22782,7 +22737,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> checkTodayClosingData() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'checkTodayClosingData',
-      screenName: 'Sales Executive Dashboard',
     );
     print("executive provider called");
     try {
@@ -22852,7 +22806,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> getDamageExe() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getDamageExe',
-      screenName: 'Sales Executive Dashboard',
     );
     if (istockLoading) {
       print("Already loading... prevent double call");
@@ -22914,7 +22867,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> getDamageExeReplace(String userId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getDamageExeReplace',
-      screenName: 'Sales Executive Dashboard',
       customTag: userId,
     );
     if (istockLoading) {
@@ -22977,7 +22929,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> getStockTransferDamageSum() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getStockTransferDamageSum',
-      screenName: 'Stock Transfer Screen',
     );
     try {
       _stockTransferDamageSum = 0;
@@ -23046,7 +22997,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<Map<String, dynamic>?> fetchTodayDamageNew() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchTodayDamageNew',
-      screenName: 'Sales Executive Dashboard',
     );
     final prefs = await SharedPreferences.getInstance();
     final String? staffId = prefs.getString('userId');
@@ -23144,7 +23094,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'submitDamageSeparately',
-      screenName: 'Sales Executive Dashboard',
     );
     print("Adding damage entry submitDamageSeparately...");
     try {
@@ -23327,7 +23276,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> getExcessShortageDataForSalesReport() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getExcessShortageDataForSalesReport',
-      screenName: 'Sales Report Screen',
     );
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -23429,7 +23377,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> getShortageExcessAmountsForCashPayable() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getShortageExcessAmountsForCashPayable',
-      screenName: 'Sales Executive Dashboard',
     );
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -23506,7 +23453,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   ) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'checkBottleStock',
-      screenName: 'Stock & Inventory Screen',
     );
     if (enteredQuantity.trim().isEmpty) {
       session.end();
@@ -23582,7 +23528,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String regionId, String userId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAssignedPendingTicketsForSe',
-      screenName: 'Service Request Screen',
       customTag: 'region-$regionId-user-$userId',
     );
     try {
@@ -23622,7 +23567,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   fetchDeliveriesCount(String regionId, String status) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchDeliveriesCount',
-      screenName: 'Sales Executive Dashboard',
       customTag: 'region-$regionId-status-$status',
     );
     try {
@@ -23780,7 +23724,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String regionId, List<String> routeNumber, String status) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCancelledDeliveries',
-      screenName: 'Sales Executive Dashboard',
       customTag: 'region-$regionId-status-$status',
     );
     print("DEBUG: fetchCancelledDeliveries start. status=$status, regionId=$regionId, routeNumber=$routeNumber, cancelledFromDate=$cancelledFromDate, cancelledToDate=$cancelledToDate");
@@ -23909,7 +23852,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   updateCancelledResponse(String billId, String customerId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateCancelledResponse',
-      screenName: 'Sales Executive Dashboard',
       customTag: 'bill-$billId-cust-$customerId',
     );
     try {
@@ -24263,7 +24205,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<bool> validateAllStocksBeforeContinue(BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'validateAllStocksBeforeContinue',
-      screenName: 'Stock & Inventory Screen',
     );
     try {
       isValidating = true;
@@ -24489,7 +24430,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String bottleType, String enteredQuantity, BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'checkBottleStockRealTime',
-      screenName: 'Stock & Inventory Screen',
     );
     try {
       String warningKey = "${bottleType}_$enteredQuantity";
@@ -24586,7 +24526,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String enteredQuantity, BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'checkProductStockRealTime',
-      screenName: 'Stock & Inventory Screen',
       customTag: productId,
     );
     try {
@@ -24700,7 +24639,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'validateDamageStockBeforeSubmit',
-      screenName: 'Stock & Inventory Screen',
       customTag: staffId,
     );
     try {
@@ -24766,7 +24704,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchWaterPriceByRegion({String? regionName}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchWaterPriceByRegion',
-      screenName: 'Sales Executive Dashboard',
       customTag: regionName,
     );
     try {
@@ -24890,7 +24827,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future fetchCustomerTask(String staffId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCustomerTask',
-      screenName: 'Customer Details Screen',
       customTag: staffId,
     );
     pendingPhoneOrdersLoading = true;
@@ -25077,7 +25013,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future fetchCustomerTaskCompleted(String staffId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCustomerTaskCompleted',
-      screenName: 'Customer Details Screen',
       customTag: staffId,
     );
     pendingPhoneOrdersLoading = true;
@@ -25186,7 +25121,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchEditEnquiryData(String enquiryId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchEditEnquiryData',
-      screenName: 'Add Enquiry Screen',
       customTag: enquiryId,
     );
     try {
@@ -25459,7 +25393,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'saveFocBottleDetails',
-      screenName: 'Stock & Inventory Screen',
       customTag: 'cust-$customerId-enq-$enquiryId',
     );
     if (customerId.isEmpty) {
@@ -25684,7 +25617,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> getExecutivePendingCoupons(String executiveId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getExecutivePendingCoupons',
-      screenName: 'Coupon Screen',
       customTag: executiveId,
     );
     if (isLoadingExecutiveCouponPending) {
@@ -25731,7 +25663,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> getExecutiveApprovedCoupons(String executiveId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getExecutiveApprovedCoupons',
-      screenName: 'Coupon Screen',
       customTag: executiveId,
     );
     if (isLoadingExecutiveCouponApproved) {
@@ -25778,7 +25709,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> getExecutiveRejectedCoupons(String executiveId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getExecutiveRejectedCoupons',
-      screenName: 'Coupon Screen',
       customTag: executiveId,
     );
     if (isLoadingExecutiveCouponRejected) {
@@ -26048,7 +25978,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   ) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'rejectExecutiveCouponTransfer',
-      screenName: 'Stock Transfer Screen',
       customTag: transfer.id,
     );
     bool? confirm = await showDialog<bool>(
@@ -26438,7 +26367,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchExecutiveCouponReport(String executiveId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchExecutiveCouponReport',
-      screenName: 'Sales Report Screen',
       customTag: executiveId,
     );
     if (isExecutiveLoadingReport) {
@@ -26542,7 +26470,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> getStaffCoupons(String staffId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getStaffCoupons',
-      screenName: 'Coupon Screen',
       customTag: staffId,
     );
     try {
@@ -26685,7 +26612,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<int> checkPetBottleStock(String productId, String selectedId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'checkPetBottleStock',
-      screenName: 'Stock & Inventory Screen',
       customTag: 'product-$productId-staff-$selectedId',
     );
     try {
@@ -26813,7 +26739,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchBottleProductIds() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBottleProductIds',
-      screenName: 'Stock & Inventory Screen',
     );
     try {
       // Filled Five Gallon Bottle — exact name match
@@ -26858,7 +26783,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   void fetchRoutesByRegion(String regionName) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRoutesByRegion',
-      screenName: 'Vehicle Status Screen',
       customTag: regionName,
     );
     try {
@@ -26890,7 +26814,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchSalesmanByRegion(String regionId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSalesmanByRegion',
-      screenName: 'Sales Executive Dashboard',
       customTag: regionId,
     );
     salesmanByRegionList.clear();

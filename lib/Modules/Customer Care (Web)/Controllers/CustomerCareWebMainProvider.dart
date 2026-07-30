@@ -1257,6 +1257,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               "title": "New Phone Order Placed",
               "body": "New phone order placed for customer $customerName (Route: $workLocation).",
             },
+            "data": {
+              "click_action": "FLUTTER_NOTIFICATION_CLICK",
+              "screen": "PHONE_ORDER_SCREEN",
+              "route_no": workLocation,
+              "customer_name": customerName,
+            },
             "android": {
               "priority": "high",
             },

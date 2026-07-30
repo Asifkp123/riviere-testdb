@@ -240,8 +240,6 @@ class AdminProvider with ChangeNotifier {
   Future<void> fetchInHandProducts(String customerId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchInHandProducts',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     isLoadingInHandProducts = true;
     notifyListeners();
@@ -471,8 +469,6 @@ class AdminProvider with ChangeNotifier {
   Future<void> addSubCategoryToFirestore(BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addSubCategoryToFirestore',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       final String docId = DateTime.now().millisecondsSinceEpoch.toString();
@@ -507,8 +503,6 @@ class AdminProvider with ChangeNotifier {
   Future<void> getSubCategoriesByMainCategory(String mainCategoryId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getSubCategoriesByMainCategory',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       subCategoriesList.clear();
@@ -693,8 +687,6 @@ class AdminProvider with ChangeNotifier {
   Future<void> getAllregions() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getAllregions',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       // Access the 'regions' collection in Firestore
@@ -807,8 +799,6 @@ class AdminProvider with ChangeNotifier {
   Future<void> fetchCustomerCouponsAd(String customerId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCustomerCouponsAd',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Customer Management Screen',
     );
     print(customerId);
     print("customerId");
@@ -846,8 +836,6 @@ class AdminProvider with ChangeNotifier {
   Future<void> fetchAvailableCouponsAd(String regionId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAvailableCouponsAd',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     isLoadingAvailableCouponsAd = true;
     notifyListeners();
@@ -2361,8 +2349,6 @@ class AdminProvider with ChangeNotifier {
       BuildContext context, String from, String oldId) async {
         final session = FirestoreLogger.I.startSession(
           functionName: 'addRegionsForAdmin',
-          moduleName: 'AdminWeb',
-          screenName: 'Admin Management Screen',
         );
     try {
       isAddingRegion = true;
@@ -2606,8 +2592,6 @@ class AdminProvider with ChangeNotifier {
   Future<void> getRegionsForAdmin() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getRegionsForAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     print("dsfhdghdvhf");
     try {
@@ -2661,8 +2645,6 @@ class AdminProvider with ChangeNotifier {
       BuildContext context, String regionId) async {
         final session = FirestoreLogger.I.startSession(
           functionName: 'deleteRegionForAdmin',
-          moduleName: 'AdminWeb',
-          screenName: 'Admin Management Screen',
         );
     try {
       isDeletingRegion = true;
@@ -2753,8 +2735,6 @@ class AdminProvider with ChangeNotifier {
   void editRegionForAdmin(BuildContext context, String regionId) {
     final session = FirestoreLogger.I.startSession(
       functionName: 'editRegionForAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     db.collection("REGIONS").doc(regionId).get().then(
       (value) {
@@ -2787,8 +2767,6 @@ class AdminProvider with ChangeNotifier {
       BuildContext context, String from, String oldId) async {
         final session = FirestoreLogger.I.startSession(
           functionName: 'addCustomerType',
-          moduleName: 'AdminWeb',
-          screenName: 'Admin Customer Management Screen',
         );
     bool isNew = from == "NEW";
     String id =
@@ -2867,8 +2845,6 @@ class AdminProvider with ChangeNotifier {
   Future<void> getCustomerType() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCustomerType',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Customer Management Screen',
     );
     db
         .collection("CUSTOMER_TYPES")
@@ -2900,8 +2876,6 @@ class AdminProvider with ChangeNotifier {
   void deleteCustomerType(BuildContext context, String custId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deleteCustomerType',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Customer Management Screen',
     );
     DocumentSnapshot value =
         await db.collection("CUSTOMER_TYPES").doc(custId).get();
@@ -2954,8 +2928,6 @@ class AdminProvider with ChangeNotifier {
   void addSuppliersForAdmin(BuildContext context, String from, String oldId) {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addSuppliersForAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     String id = oldId;
     HashMap<String, Object> supplier = HashMap();
@@ -3004,8 +2976,6 @@ class AdminProvider with ChangeNotifier {
   Future<void> getSupplierForAdmin() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getSupplierForAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     db
         .collection("SUPPLIERS")
@@ -3038,8 +3008,6 @@ class AdminProvider with ChangeNotifier {
   void deleteSupplierForAdmin(BuildContext context, String supplierId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deleteSupplierForAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     DocumentSnapshot value =
         await db.collection("SUPPLIERS").doc(supplierId).get();
@@ -3083,8 +3051,6 @@ class AdminProvider with ChangeNotifier {
   void editSupplierForAdmin(BuildContext context, String supplierId) {
     final session = FirestoreLogger.I.startSession(
       functionName: 'editSupplierForAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     db.collection("SUPPLIERS").doc(supplierId).get().then(
       (value) {
@@ -3274,8 +3240,6 @@ class AdminProvider with ChangeNotifier {
   Future<void> loadLocationsForRoute(String route) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'loadLocationsForRoute',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     if (route.isEmpty) return;
 
@@ -3322,8 +3286,6 @@ List<String> locationNamesTo=[];
   Future<void> loadLocationsForRouteTo(String route) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'loadLocationsForRouteTo',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     if (route.isEmpty) return;
 
@@ -3374,8 +3336,6 @@ List<String> locationNamesTo=[];
       BuildContext context, String from, String oldId, String addedBy) async {
         final session = FirestoreLogger.I.startSession(
           functionName: 'addLocationsForAdmin',
-          moduleName: 'AdminWeb',
-          screenName: 'Admin Management Screen',
         );
     try {
       isLoadingAddLocation = true;
@@ -3507,8 +3467,6 @@ List<String> locationNamesTo=[];
   Future<void> getLocationsForAdmin() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getLocationsForAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       var value = await db
@@ -3619,8 +3577,6 @@ List<String> locationNamesTo=[];
   Future<void> fetchInitialLocations({String? region, String? route}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchInitialLocations',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     isLoadingLocations = true;
     notifyListeners();
@@ -3710,8 +3666,6 @@ List<String> locationNamesTo=[];
   Future<void> fetchNextLocationPage() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchNextLocationPage',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     if (locationLastDocument == null && locationPages.isNotEmpty) return;
 
@@ -3901,7 +3855,7 @@ List<String> locationNamesTo=[];
       notifyListeners();
       return [];
     } else {
-      final session = FirestoreLogger.I.startSession(functionName: "getLocationByRegionAdmin", moduleName: "Admin");
+      final session = FirestoreLogger.I.startSession(functionName: "getLocationByRegionAdmin",);
       try {
         // Query Firestore for locations matching the region
         final querySnapshot = await db
@@ -3950,8 +3904,6 @@ List<String> locationNamesTo=[];
   ) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deleteLocationsForAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       isLoadingDeleteLocation = true;
@@ -4013,8 +3965,6 @@ List<String> locationNamesTo=[];
   void editLocationForAdmin(String locId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'editLocationForAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     final value = await db.collection("LOCATIONS").doc(locId).get();
     session.trackRead('LOCATIONS', 'query', 1);
@@ -4137,8 +4087,6 @@ List<String> locationNamesTo=[];
   Future<void> getZonesForAdmin() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getZonesForAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     fetchZoneLoader = true;
     notifyListeners();
@@ -4193,8 +4141,6 @@ List<String> locationNamesTo=[];
 
       final session = FirestoreLogger.I.startSession(
       functionName: 'addZoneForAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
       );
     if (from == "NEW") {
       id = DateTime.now().microsecondsSinceEpoch.toString();
@@ -4288,8 +4234,6 @@ List<String> locationNamesTo=[];
       BuildContext context, String locId, String delBy) async {
         final session = FirestoreLogger.I.startSession(
           functionName: 'deleteZoneForAdmin',
-          moduleName: 'AdminWeb',
-          screenName: 'Admin Management Screen',
         );
     DocumentSnapshot value = await db.collection("ZONES").doc(locId).get();
     session.trackRead('ZONES', 'query', 1);
@@ -4320,8 +4264,6 @@ List<String> locationNamesTo=[];
   Future<void> editZoneForAdmin(String zoneId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'editZoneForAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       DocumentSnapshot value = await db.collection("ZONES").doc(zoneId).get();
@@ -4373,8 +4315,6 @@ List<String> locationNamesTo=[];
   void addBuildings(BuildContext context) {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addBuildings',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     addBuildingLoader = true;
     notifyListeners();
@@ -4466,8 +4406,6 @@ List<String> locationNamesTo=[];
   void addBuildingsFromRoute(String regionId, regionName, routeName) {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addBuildingsFromRoute',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     String buildingId = DateTime.now().millisecondsSinceEpoch.toString();
     Map<String, dynamic> addBuildings = {
@@ -4517,8 +4455,6 @@ List<String> locationNamesTo=[];
   Future<void> getBuildingDetailsRoutes(String routeno) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getBuildingDetailsRoutes',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     print("sdhfsjdhfjshdnj" + routeno);
     buildingDetailsList.clear();
@@ -4657,8 +4593,6 @@ List<String> locationNamesTo=[];
   Future<void> searchBuilding() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'searchBuilding',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     // Don't fetch if no filter is active
     if (_selectedRegions == 'All' &&
@@ -4856,8 +4790,6 @@ List<String> locationNamesTo=[];
   Future<void> editBuilding(String buildingId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'editBuilding',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     addBuildingLoader = true;
     notifyListeners();
@@ -4965,8 +4897,6 @@ List<String> locationNamesTo=[];
   Future<void> deletedBuildings(String buildingId, BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deletedBuildings',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     deleteBuildingsLoader = true;
     notifyListeners();
@@ -5061,8 +4991,6 @@ List<String> locationNamesTo=[];
   ) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addStaffDetailsFromRoute',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Staff Management Screen',
     );
     try {
       isStaffLoading = true;
@@ -5230,8 +5158,6 @@ List<String> locationNamesTo=[];
   Future<bool> checkadminExist(String phone) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'checkadminExist',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     print(phone + ' hhhh');
     var D = await db
@@ -5471,8 +5397,6 @@ List<String> locationNamesTo=[];
   Future<void> addStaffDetails(BuildContext context, String addedBy) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addStaffDetails',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Staff Management Screen',
     );
     try {
       isStaffLoading = true;
@@ -6039,8 +5963,6 @@ List<String> locationNamesTo=[];
   Future<String?> checkEmpIdExists(String empId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'checkEmpIdExists',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     final firestore = db.collection('STAFF_DETAILS');
 
@@ -6063,8 +5985,6 @@ List<String> locationNamesTo=[];
   Future<String?> checkPhoneExists(String phoneNumber) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'checkPhoneExists',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     final firestore = db.collection('STAFF_DETAILS');
 
@@ -6297,8 +6217,6 @@ List<String> locationNamesTo=[];
   Future<void> updateStaffImage(String staffId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateStaffImage',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Staff Management Screen',
     );
     try {
       // Get existing staff document first
@@ -6370,8 +6288,6 @@ List<String> locationNamesTo=[];
   Future<void> loadExistingStaffImage(String staffId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'loadExistingStaffImage',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Staff Management Screen',
     );
     try {
       DocumentSnapshot staffDoc =
@@ -6702,8 +6618,6 @@ List<String> locationNamesTo=[];
       String routename, String staffRole) async {
         final session = FirestoreLogger.I.startSession(
           functionName: 'fetchStaffDetailsByroute',
-          moduleName: 'AdminWeb',
-          screenName: 'Admin Staff Management Screen',
         );
     print("routename: $routename, staffRole: $staffRole");
     _isLoading = true;
@@ -7051,8 +6965,6 @@ List<String> locationNamesTo=[];
   Future<void> _getTotalCount() async {
     final session = FirestoreLogger.I.startSession(
       functionName: '_getTotalCount',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     Query query = db.collection("STAFF_DETAILS");
     query = _applyFilters(query);
@@ -7064,8 +6976,6 @@ List<String> locationNamesTo=[];
   Future<void> _getRegionCounts() async {
     final session = FirestoreLogger.I.startSession(
       functionName: '_getRegionCounts',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       final snapshot = await db.collection("STAFF_DETAILS").get();
@@ -7096,8 +7006,6 @@ List<String> locationNamesTo=[];
   Future<void> _getStaffRoleCounts() async {
     final session = FirestoreLogger.I.startSession(
       functionName: '_getStaffRoleCounts',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Staff Management Screen',
     );
     try {
       final snapshot = await db.collection("STAFF_DETAILS").get();
@@ -7156,8 +7064,6 @@ List<String> locationNamesTo=[];
   Future<void> fetchNextStaffPage() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchNextStaffPage',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Staff Management Screen',
     );
     if (staffLastDocument == null) return;
 
@@ -7377,8 +7283,6 @@ List<String> locationNamesTo=[];
   Future<void> _getAvailableFilters() async {
     final session = FirestoreLogger.I.startSession(
       functionName: '_getAvailableFilters',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       // Get unique staff roles
@@ -7410,8 +7314,6 @@ List<String> locationNamesTo=[];
   Future<void> fetchNextStaffPageexist() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchNextStaffPageexist',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Staff Management Screen',
     );
     print("kkdchdkcjhkjcnjks");
     // isStaffLoading=true;
@@ -7594,8 +7496,6 @@ List<String> locationNamesTo=[];
   Future<void> _fetchAllFilterCounts() async {
     final session = FirestoreLogger.I.startSession(
       functionName: '_fetchAllFilterCounts',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       await _getAvailableFilters();
@@ -7822,8 +7722,6 @@ List<String> locationNamesTo=[];
   Future<void> deletedStaffs(String stafId, BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deletedStaffs',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Staff Management Screen',
     );
     var staffData = await db.collection("STAFF_DETAILS").doc(stafId).get();
     session.trackRead('STAFF_DETAILS', 'query', 1);
@@ -9176,8 +9074,6 @@ List<String> locationNamesTo=[];
   Future<void> editStaffDetails(BuildContext context, String staffId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'editStaffDetails',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Staff Management Screen',
     );
     try {
       isStaffLoading = true;
@@ -9538,8 +9434,6 @@ List<String> locationNamesTo=[];
   Future<void> loadStaffForEditing(String staffId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'loadStaffForEditing',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Staff Management Screen',
     );
     try {
       DocumentSnapshot staffDoc =
@@ -9615,8 +9509,6 @@ List<String> locationNamesTo=[];
   Future<void> fetchDeactivationStatus(String staffId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchDeactivationStatus',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     var datas = await FirebaseFirestore.instance
         .collection("STAFF_DETAILS")
@@ -9635,8 +9527,6 @@ List<String> locationNamesTo=[];
   Future<void> updateDeactivationStatus(String staffId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateDeactivationStatus',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       var staffIndex =
@@ -9730,8 +9620,6 @@ List<String> locationNamesTo=[];
   void addProductCategory() {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addProductCategory',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     String categoryId = DateTime.now().millisecondsSinceEpoch.toString();
 
@@ -9767,8 +9655,6 @@ List<String> locationNamesTo=[];
   Future<void> getProductCategories() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getProductCategories',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     var docSnapshot = await db.collection("DEFAULTS").doc("PRODUCTS").get();
     session.trackRead('DEFAULTS', 'query', 1);
@@ -10416,8 +10302,6 @@ List<String> locationNamesTo=[];
   ) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addProduct',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       print("sadsdasdasdsdasdad");
@@ -10569,8 +10453,6 @@ List<String> locationNamesTo=[];
   Future<void> addDefaultSubCategories() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addDefaultSubCategories',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     final mainCategoryId = "1739006945144";
 
@@ -10844,8 +10726,6 @@ List<String> locationNamesTo=[];
   Future<void> updateProductImage(String productId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateProductImage',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       if (selectedProductImage == null) {
@@ -10909,8 +10789,6 @@ List<String> locationNamesTo=[];
   Future<void> getAllProducts() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getAllProducts',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       if (productLoading) return;
@@ -11080,8 +10958,6 @@ List<String> locationNamesTo=[];
   Future<void> getRegion() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getRegion',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       final QuerySnapshot snapshot = await db
@@ -11231,8 +11107,6 @@ List<String> locationNamesTo=[];
       String productId, String docId, BuildContext context) async {
         final session = FirestoreLogger.I.startSession(
           functionName: 'editProductDetails',
-          moduleName: 'AdminWeb',
-          screenName: 'Admin Management Screen',
         );
     if (_isUpdating) return; // Prevent multiple calls
     _isUpdating = true;
@@ -11434,8 +11308,6 @@ List<String> locationNamesTo=[];
   Future<void> getProductsPriceByCategory() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getProductsPriceByCategory',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       accessoriesLocationPrices.clear();
@@ -11630,8 +11502,6 @@ List<String> locationNamesTo=[];
   Future<void> deletedProducts(String productId, BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deletedProducts',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       // UI instant update
@@ -11775,8 +11645,6 @@ List<String> locationNamesTo=[];
       BuildContext context, bool isNew, String oldId, String addedBy) {
         final session = FirestoreLogger.I.startSession(
           functionName: 'addComplaintCategory',
-          moduleName: 'AdminWeb',
-          screenName: 'Admin Management Screen',
         );
     final id = (isNew || oldId.isEmpty)
         ? DateTime.now().microsecondsSinceEpoch.toString()
@@ -11869,8 +11737,6 @@ List<String> locationNamesTo=[];
   Future<void> getComplaintCategory() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getComplaintCategory',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       final querySnapshot = await db
@@ -11919,8 +11785,6 @@ List<String> locationNamesTo=[];
   ) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deleteComplaintCategory',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       complaintCategoryList
@@ -12135,8 +11999,6 @@ List<String> locationNamesTo=[];
   Future<void> addOffer(BuildContext context, String from, String oldId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addOffer',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       isLoadingOffer = true;
@@ -12281,8 +12143,6 @@ List<String> locationNamesTo=[];
   Future<void> getAllOffers() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getAllOffers',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     print('Fetching offers from Firestore...');
 
@@ -12326,8 +12186,6 @@ List<String> locationNamesTo=[];
   Future<void> deleteOffer(BuildContext context, String offerId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deleteOffer',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       DocumentSnapshot value = await db.collection("OFFERS").doc(offerId).get();
@@ -12555,8 +12413,6 @@ List<String> locationNamesTo=[];
   void addNotification(BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addNotification',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     String notificationId = DateTime.now().millisecondsSinceEpoch.toString();
 
@@ -12747,8 +12603,6 @@ List<String> locationNamesTo=[];
   Future<void> getNotification({bool isInitialLoad = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getNotification',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     // Reset pagination before checking [_hasMore]. Otherwise a prior fetch
     // that returned fewer than [limit] docs leaves [_hasMore] false and blocks
@@ -12935,8 +12789,6 @@ List<String> locationNamesTo=[];
   void editNotifications(BuildContext context, String notificationId) {
     final session = FirestoreLogger.I.startSession(
       functionName: 'editNotifications',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     List<String> selectedRegionIdsForNotification = [];
     for (String regionName in _selectedNotificationRegions) {
@@ -13040,8 +12892,6 @@ List<String> locationNamesTo=[];
     notifyListeners();
       final session = FirestoreLogger.I.startSession(
       functionName: 'deletedNotifications',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
       );
 
     // Fetch notification data
@@ -13319,8 +13169,6 @@ List<String> locationNamesTo=[];
   void getRegionsForAddRoute() {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getRegionsForAddRoute',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     db.collection("REGIONS").get().then(
       (value) {
@@ -13386,8 +13234,6 @@ List<String> locationNamesTo=[];
   Future<void> getCustomerTypes() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCustomerTypes',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Customer Management Screen',
     );
     try {
       final QuerySnapshot snapshot =
@@ -13421,8 +13267,6 @@ List<String> locationNamesTo=[];
   Future<void> fetchJobRoles() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchJobRoles',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       final snapshot = await db.collection("JOBROLLS").get();
@@ -13452,8 +13296,6 @@ List<String> locationNamesTo=[];
   Future<void> fetchRegions() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRegions',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       allRegionsList.clear();
@@ -13489,8 +13331,6 @@ List<String> locationNamesTo=[];
   Future<void> addRoute(String addedBy, BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addRoute',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       isAddingRoute = true;
@@ -13628,8 +13468,6 @@ List<String> locationNamesTo=[];
   Future<void> getRouteDetails() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getRouteDetails',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       QuerySnapshot querySnapshot = await db.collection("ROUTES").get();
@@ -13822,8 +13660,6 @@ List<String> locationNamesTo=[];
   Future<void> deleteCustomer(String customerId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deleteCustomer',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Customer Management Screen',
     );
     try {
       // Delete from Firestore
@@ -13848,8 +13684,6 @@ List<String> locationNamesTo=[];
   Future<void> getCustomers() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCustomers',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Customer Management Screen',
     );
     print("fvggvvggvvgvg");
     try {
@@ -13980,8 +13814,6 @@ List<String> locationNamesTo=[];
   Future<void> getLocations() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getLocations',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       final QuerySnapshot snapshot = await db.collection("LOCATIONS").get();
@@ -14066,8 +13898,6 @@ List<String> locationNamesTo=[];
   Future<bool> isCustomerMobileExist(String mobile) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'isCustomerMobileExist',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Customer Management Screen',
     );
     final snap = await FirebaseFirestore.instance
         .collection('CUSTOMERS')
@@ -14203,8 +14033,6 @@ List<String> locationNamesTo=[];
   }) async {
     final session = FirestoreLogger.I.startSession(
     functionName: 'addCustomer',
-    moduleName: 'AdminWeb',
-    screenName: 'Admin Customer Management Screen',
     );
     setAddingCustomer(true);
     try {
@@ -14436,8 +14264,6 @@ List<String> locationNamesTo=[];
   Future<void> getBuildings() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getBuildings',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     if (shouldAbortFetch()) {
       log("⚠️ getBuildings() aborted - user logged out");
@@ -14591,8 +14417,6 @@ List<String> locationNamesTo=[];
   Future<void> deleteRoute(String routeId, BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deleteRoute',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context, rootNavigator: true);
@@ -14661,8 +14485,6 @@ List<String> locationNamesTo=[];
   void editJobRollForAdmin(BuildContext context, String jobRollId) {
     final session = FirestoreLogger.I.startSession(
       functionName: 'editJobRollForAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     db.collection("JOBROLLS").doc(jobRollId).get().then(
       (value) {
@@ -14680,8 +14502,6 @@ List<String> locationNamesTo=[];
   void getJobRollForAdmin() {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getJobRollForAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     db.collection("JOBROLLS").get().then(
       (value) {
@@ -14725,8 +14545,6 @@ List<String> locationNamesTo=[];
   void deleteJobRoll(String jobRollId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deleteJobRoll',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     await db.collection("JOBROLLS").doc(jobRollId).delete();
     session.trackDelete('JOBROLLS', 'doc', 1);
@@ -14738,8 +14556,6 @@ List<String> locationNamesTo=[];
   void addJobRollsForAdmin(BuildContext context, String from, String oldId) {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addJobRollsForAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     String id = oldId;
     HashMap<String, Object> addJobRoll = HashMap();
@@ -14794,8 +14610,6 @@ List<String> locationNamesTo=[];
   Future<void> getSuppliers() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getSuppliers',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       final QuerySnapshot snapshot = await db.collection("SUPPLIERS").get();
@@ -14941,8 +14755,6 @@ List<String> locationNamesTo=[];
       List<Map<String, dynamic>>? damageItems}) async {
         final session = FirestoreLogger.I.startSession(
         functionName: 'addCustomerComplaint',
-        moduleName: 'AdminWeb',
-        screenName: 'Admin Customer Management Screen',
         );
     try {
       print("addCustomerComplaint");
@@ -15498,8 +15310,6 @@ List<String> locationNamesTo=[];
   void getCustomerComplaints() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCustomerComplaints',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Customer Management Screen',
     );
     customerComplaints.clear();
     isLoadingComplaints = true;
@@ -15619,8 +15429,6 @@ List<String> locationNamesTo=[];
   Future<void> fetchStaffVacationDetails(String staffId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchStaffVacationDetails',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Staff Management Screen',
     );
     try {
       final doc = await db.collection('STAFF_DETAILS').doc(staffId).get();
@@ -15657,8 +15465,6 @@ List<String> locationNamesTo=[];
   Future<bool> removeStaffVacation(String staffId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'removeStaffVacation',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Staff Management Screen',
     );
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -16086,8 +15892,6 @@ List<String> locationNamesTo=[];
       String selectedRegion, String selectedRole) async {
         final session = FirestoreLogger.I.startSession(
           functionName: 'fetchAndExportAllFilteredStaff',
-          moduleName: 'AdminWeb',
-          screenName: 'Admin Staff Management Screen',
         );
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
@@ -16155,8 +15959,6 @@ List<String> locationNamesTo=[];
   }) async {
     final session = FirestoreLogger.I.startSession(
     functionName: 'exportStaffExcelworking',
-    moduleName: 'AdminWeb',
-    screenName: 'Admin Staff Management Screen',
     );
     final excel = Excel.createExcel();
     final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
@@ -16776,8 +16578,6 @@ List<String> locationNamesTo=[];
   }) async {
     final session = FirestoreLogger.I.startSession(
     functionName: 'fetchInitialPhoneOrders',
-    moduleName: 'AdminWeb',
-    screenName: 'Admin Management Screen',
     );
     isLoadingPhoneOrders = true;
     notifyListeners();
@@ -16927,8 +16727,6 @@ List<String> locationNamesTo=[];
   Future<void> fetchNextPhoneOrdersPage() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchNextPhoneOrdersPage',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     if (phoneOrderLastDocument == null && phoneOrderPages.isNotEmpty) return;
 
@@ -17447,8 +17245,6 @@ List<String> locationNamesTo=[];
   Future<void> uploadBase64Images() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'uploadBase64Images',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     final firestore = FirebaseFirestore.instance;
     final value = await firestore.collection('STAFF_DETAILS').get();
@@ -17567,8 +17363,6 @@ List<String> locationNamesTo=[];
   }) async {
     final session = FirestoreLogger.I.startSession(
     functionName: 'fetchAdminRoutesold',
-    moduleName: 'AdminWeb',
-    screenName: 'Admin Management Screen',
     );
     if (isLoadingRoutes || (!_hasMoreRoutes && !isInitial)) return;
 
@@ -17763,8 +17557,6 @@ List<String> locationNamesTo=[];
   Future<void> fetchAdminRoutes() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAdminRoutes',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     isLoadingRoutes = true;
     hasMoreRoutes = true;
@@ -17848,8 +17640,6 @@ List<String> locationNamesTo=[];
   Future<void> fetchNextRoutes() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchNextRoutes',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     // ✅ Guard: prevent double fetch
     if (routeLastDocument == null || !hasMoreRoutes || isFetchingMore) return;
@@ -18648,8 +18438,6 @@ List<String> locationNamesTo=[];
   ) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchServiceAgreementsForAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     print("=== fetchServiceAgreementsForAdmin CALLED ===");
     print("addedByRegion: $addedByRegion");
@@ -18804,8 +18592,6 @@ List<String> locationNamesTo=[];
   Future<void> fetchAllRegions() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAllRegions',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       print("🔄 Fetching all regions...");
@@ -18898,8 +18684,6 @@ List<String> locationNamesTo=[];
   Future<String> regionWiseTotalRoutes(String regionID) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'regionWiseTotalRoutes',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     String totalRountCount = '0';
     try {
@@ -19246,8 +19030,6 @@ List<String> locationNamesTo=[];
   Future<void> fetchAllPendingFOCForAdmin() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAllPendingFOCForAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     print("Admin fetching FOC requests...");
     isLoadingfoc = true;
@@ -19315,8 +19097,6 @@ List<String> locationNamesTo=[];
   Future<void> fetchAllApprovedFOCForAdmin() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAllApprovedFOCForAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     print("Admin fetching FOC requests...");
     isLoadingfoc = true;
@@ -19524,8 +19304,6 @@ List<String> locationNamesTo=[];
       String customerId, CustomerReportModel fallback) async {
         final session = FirestoreLogger.I.startSession(
           functionName: 'getLatestCustomerDetails',
-          moduleName: 'AdminWeb',
-          screenName: 'Admin Customer Management Screen',
         );
     try {
       final doc = await db.collection("CUSTOMERS").doc(customerId).get();
@@ -19824,8 +19602,6 @@ List<String> locationNamesTo=[];
   }) async {
     final session = FirestoreLogger.I.startSession(
     functionName: 'updateCustomerDetails',
-    moduleName: 'AdminWeb',
-    screenName: 'Admin Customer Management Screen',
     );
     try {
       isUpdatingCustomer = true;
@@ -20812,8 +20588,6 @@ print(searchParams);
   }) async {
     final session = FirestoreLogger.I.startSession(
     functionName: 'selectAllCustomersId',
-    moduleName: 'AdminWeb',
-    screenName: 'Admin Customer Management Screen',
     );
     try {
       selectedBulkCustomerListIndex.clear();
@@ -23062,8 +22836,6 @@ print(uri);
   ) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRegionDeliveriesCount',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     int totalPhoneOrders = 0;
     int completedBottles = 0;
@@ -23182,8 +22954,6 @@ print(uri);
   Future<void> fetchAllRegionsDeliveriesCount(DateTime selectedDate) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAllRegionsDeliveriesCount',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     if (isLoadingRegionsDeliveries) return;
     isLoadingRegionsDeliveries = true;
@@ -23660,8 +23430,6 @@ print(uri);
   }) async {
     final session = FirestoreLogger.I.startSession(
     functionName: 'changeCustomers',
-    moduleName: 'AdminWeb',
-    screenName: 'Admin Customer Management Screen',
     );
     try {
       isUpdatingBulkChange = true;
@@ -25977,8 +25745,6 @@ print(uri);
   Future<void> fetchRegionsFromFirestore() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRegionsFromFirestore',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     if (shouldAbortFetch()) return; // Check if logged out
     print('entering adminfetc,,,,,,,,,,,,,,.............');
@@ -26064,8 +25830,6 @@ print(uri);
   Future<void> fetchFiltersFromBills() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchFiltersFromBills',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     print("Fetching Filters from BILLS...");
 
@@ -26380,8 +26144,6 @@ print(uri);
   Future<void> fetchCancelledDsrStaffNames({String? staffType}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCancelledDsrStaffNames',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Staff Management Screen',
     );
     try {
       Query<Map<String, dynamic>> query =
@@ -26440,8 +26202,6 @@ print(uri);
   Future<void> fetchStaffTypes() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchStaffTypes',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Staff Management Screen',
     );
     try {
       Query query = db.collection('STAFF_DETAILS');
@@ -26484,8 +26244,6 @@ print(uri);
   Future<void> fetchExecutivesByRegion(String region, String role) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchExecutivesByRegion',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Staff Management Screen',
     );
     var query = FirebaseFirestore.instance
         .collection('STAFF_DETAILS')
@@ -26520,8 +26278,6 @@ print(uri);
   Future<void> fetchAndAddSalesExecutiveNames() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAndAddSalesExecutiveNames',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Database Screen',
     );
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
@@ -26584,8 +26340,6 @@ print(uri);
   Future<void> fetchAndAddSalesExecutiveNamesTo() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAndAddSalesExecutiveNamesTo',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Database Screen',
     );
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
@@ -26630,8 +26384,6 @@ print(uri);
   Future<void> fetchAndAddSalesManNamesTo() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAndAddSalesManNamesTo',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Database Screen',
     );
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
@@ -26676,8 +26428,6 @@ print(uri);
   Future<void> fetchAndAddSalesExecutiveAndSalesmanNames() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAndAddSalesExecutiveAndSalesmanNames',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Database Screen',
     );
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
@@ -26726,8 +26476,6 @@ print(uri);
   Future<void> fetchAndAddSalesManNames() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAndAddSalesManNames',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Database Screen',
     );
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
@@ -27180,8 +26928,6 @@ print(uri);
   }) async {
     final session = FirestoreLogger.I.startSession(
     functionName: 'downloadFilteredCustomerReportAsExcel',
-    moduleName: 'AdminWeb',
-    screenName: 'Admin Reports Screen',
     );
     if (_isDownloadingExcel) return;
     _isDownloadingExcel = true;
@@ -29252,8 +28998,6 @@ print(uri);
   Future<void> downloadUpdateAgreementAsExcel() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'downloadUpdateAgreementAsExcel',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     if (_isDownloadingUpdateAgreementExcel) return;
 
@@ -29516,8 +29260,6 @@ print(uri);
   ) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRouteDetailDashboardCountsForAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Dashboard Screen',
     );
     if (regionId.trim().isEmpty || routeNumber.trim().isEmpty) return;
 
@@ -29601,8 +29343,6 @@ print(uri);
   ) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAllReportsCount',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Reports Screen',
     );
     admintaskCount = 0;
     adminnewEnquiryCount = 0;
@@ -29707,8 +29447,6 @@ print(uri);
       required String routeName}) async {
         final session = FirestoreLogger.I.startSession(
         functionName: 'fetchProductSalesReportForAdmin',
-        moduleName: 'AdminWeb',
-        screenName: 'Admin Reports Screen',
         );
     try {
       print("=== fetchProductSalesReportForAdmin CALLED ===");
@@ -30364,8 +30102,6 @@ print(uri);
       String regionId, String routeNumber) async {
         final session = FirestoreLogger.I.startSession(
           functionName: 'fetchMissingProductsAdmin',
-          moduleName: 'AdminWeb',
-          screenName: 'Admin Management Screen',
         );
     totalMissingRequestsCount = 0;
     totalCompanyAdjustedCount = 0;
@@ -30500,8 +30236,6 @@ print(uri);
   Future<void> getSalesmenAdmin(String routeNumber, String regionId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getSalesmenAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Database Screen',
     );
     try {
       QuerySnapshot querySnapshot = await db
@@ -30543,8 +30277,6 @@ print(uri);
     setLoadingForBuildingSettingsAdmin(true);
         final session = FirestoreLogger.I.startSession(
         functionName: 'getBuildingSettingsAdmin',
-        moduleName: 'AdminWeb',
-        screenName: 'Admin Management Screen',
         );
     try {
       if (regionId.isEmpty) {
@@ -30687,8 +30419,6 @@ print(uri);
       String newSection, String regionId) async {
         final session = FirestoreLogger.I.startSession(
           functionName: 'updateBuildingSection',
-          moduleName: 'AdminWeb',
-          screenName: 'Admin Management Screen',
         );
     final querySnapshot = await db
         .collection('BUILDINGS')
@@ -30734,8 +30464,6 @@ print(uri);
   Future<void> routeDetailsForEditing(String routeId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'routeDetailsForEditing',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       final query = await db
@@ -30880,8 +30608,6 @@ print(uri);
   Future<void> fetchCouponProducts() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCouponProducts',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       _isLoadingCouponProducts = true;
@@ -30934,8 +30660,6 @@ print(uri);
   Future<void> addCoupon(BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addCoupon',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     final prefs = await SharedPreferences.getInstance();
     final userId = prefs.getString('userId') ?? 'Unknown';
@@ -31133,8 +30857,6 @@ print(uri);
   Future<void> fetchAdminCoupons({bool showLoader = true}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAdminCoupons',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       if (showLoader) {
@@ -31211,8 +30933,6 @@ print(uri);
   Future<void> deleteCouponByDocId(String docId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deleteCouponByDocId',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       /// ================= FIND COUPON =================
@@ -34327,8 +34047,6 @@ print(uri);
   Future<void> fetchInitialServiceRequests() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchInitialServiceRequests',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     isLoadingServiceRequest = true;
     notifyListeners();
@@ -34502,8 +34220,6 @@ print(uri);
   Future<void> fetchNextServiceRequests() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchNextServiceRequests',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     if (serviceRequestLastDocument == null && serviceRequestPages.isNotEmpty) {
       return;
@@ -34775,8 +34491,6 @@ print(uri);
   Future<void> fetchComplaintTypes() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchComplaintTypes',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     complaintTypesList.clear();
     try {
@@ -36842,8 +36556,6 @@ print('-------');
   Future<void> updateProductCategoriesForAllBills() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateProductCategoriesForAllBills',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       print("Starting PRODUCT_CATEGORIES update...");
@@ -38236,8 +37948,6 @@ return [];
   Future<void> addBanners(BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addBanners',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       addBannerLoader = true;
@@ -38298,8 +38008,6 @@ return [];
   Future<void> fetchBanners() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBanners',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       listBannersLoader = true;
@@ -38334,8 +38042,6 @@ return [];
   Future<void> deleteBanner(BuildContext context, String docId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deleteBanner',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       await db.collection("BANNERS").doc(docId).delete();
@@ -38496,8 +38202,6 @@ return [];
   }) async {
     final session = FirestoreLogger.I.startSession(
     functionName: 'fetchSameCustomersPage',
-    moduleName: 'AdminWeb',
-    screenName: 'Admin Customer Management Screen',
     );
     try {
       /// ✅ PREVENT INVALID PAGE
@@ -39009,8 +38713,6 @@ return [];
   Future<bool> checkPhoneExistsAnywhere(String phone) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'checkPhoneExistsAnywhere',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     final firestore = FirebaseFirestore.instance;
     final normalizedPhone = normalizePhone(phone);
@@ -39352,8 +39054,6 @@ return [];
   }) async {
     final session = FirestoreLogger.I.startSession(
     functionName: 'createExcelSameCustomersReport',
-    moduleName: 'AdminWeb',
-    screenName: 'Admin Reports Screen',
     );
     List<CustomerModel> sameCustomers = [];
     try {
@@ -39679,8 +39379,6 @@ return [];
   Future<void> fetchCouponNamesForReport() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCouponNamesForReport',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Reports Screen',
     );
     try {
       final snapshot = await db.collection("COUPONS").get();
@@ -40573,8 +40271,6 @@ return [];
   Future<void> fetchServiceRequestBuildingSuggestions() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchServiceRequestBuildingSuggestions',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       final isRegionSelected = selectedServiceRequestRegion != null &&
@@ -40988,8 +40684,6 @@ return [];
   }) async {
     final session = FirestoreLogger.I.startSession(
     functionName: 'approveSpareRequest',
-    moduleName: 'AdminWeb',
-    screenName: 'Admin Management Screen',
     );
     isUpdatingSpareStatus = true;
     notifyListeners();
@@ -41349,8 +41043,6 @@ return [];
   Future<void> downloadFilteredCouponIssueReportAsExcel() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'downloadFilteredCouponIssueReportAsExcel',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Reports Screen',
     );
     if (_isDownloadingCouponIssueExcel) return;
     _isDownloadingCouponIssueExcel = true;
@@ -41708,8 +41400,6 @@ return [];
   Future<void> deleteRoutesByRegion(String regionId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deleteRoutesByRegion',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       final firestore = FirebaseFirestore.instance;
@@ -41794,8 +41484,6 @@ return [];
   Future<void> fetchAllFilteredServiceRequestsForExcel() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAllFilteredServiceRequestsForExcel',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       _isDownloadingServiceReport = true;
@@ -41868,8 +41556,6 @@ return [];
   Future<void> downloadFilteredServiceReportAsExceladmin() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'downloadFilteredServiceReportAsExceladmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Reports Screen',
     );
     try {
       _isDownloadingServiceReport = true;
@@ -42057,8 +41743,6 @@ return [];
       {required BuildContext context, String? docId}) async {
         final session = FirestoreLogger.I.startSession(
           functionName: 'addOrUpdateComposition',
-          moduleName: 'AdminWeb',
-          screenName: 'Admin Management Screen',
         );
     if (addCompositionLoader ||
         compositionNameArabicController.text.isEmpty ||
@@ -42139,8 +41823,6 @@ return [];
   Future<void> fetchCompositions() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCompositions',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       isLoadingComposition = true;
@@ -42178,8 +41860,6 @@ return [];
   Future<void> deleteComposition(String docId, BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deleteComposition',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Management Screen',
     );
     try {
       addCompositionLoader = true;
@@ -42436,8 +42116,6 @@ return [];
   Future<void> fetchStaffForPhoneOrderFilter({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchStaffForPhoneOrderFilter',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Staff Management Screen',
     );
     const allowedRoles = [
       'Driver',
@@ -42628,8 +42306,6 @@ return [];
   }) async {
     final session = FirestoreLogger.I.startSession(
     functionName: 'updateServiceAmount',
-    moduleName: 'AdminWeb',
-    screenName: 'Admin Management Screen',
     );
     if (newAmount.isEmpty) {
       showToast('Please enter a valid amount');

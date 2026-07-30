@@ -459,6 +459,28 @@ class salesReport_dashboardScreen extends StatelessWidget {
           }
         ),
         Consumer<SaleReportScreenProvider>(
+          builder: (context23, reportPro, child) {
+            return InkWell(
+              onTap: () {
+                DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
+                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                reportPro.setSalesByOnlineDefault(day);
+                reportPro.paymentByOnlineListCollapse();
+                reportPro.fetchSalesByOnlineForSalesman(userId, firstDate, endDate);
+                callNext(SalesByOnlineScreenForSalesman(userId: userId), context);
+              },
+              child: Container_Widget(
+                backgroundColor: yellowF395,
+                title: 'Online Payments',
+                paymentData: "${reportPro.amountFormat(reportPro.totalSalesByOnlineAmount)}AED",
+                countData: reportPro.totalCountByOnline.toString(),
+                textColor: pink1fFA0,
+              ),
+            );
+          },
+        ),
+        Consumer<SaleReportScreenProvider>(
           builder: (context,reportPro,child) {
             return InkWell(
               onTap:(){

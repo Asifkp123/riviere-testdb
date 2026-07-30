@@ -6161,8 +6161,8 @@ class DriverProvider with ChangeNotifier {
         loadedAndUnloadedList
             .removeWhere((e) => e.transferId == item.transferId);
 
-        await getStockTransferPending();
-        await getStockTransferApproved();
+        // await getStockTransferPending();
+        // await getStockTransferApproved();
         notifyListeners();
       }
     } catch (e) {

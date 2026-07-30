@@ -452,8 +452,6 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
       String agreementType, DateTime startDate, DateTime endDate) async {
         final session = FirestoreLogger.I.startSession(
           functionName: 'fetchServiceAgreementsForSalesManager',
-          moduleName: 'AdminWeb',
-          screenName: 'Admin Dashboard Screen',
         );
     try {
       // Fetch routes for the region
@@ -597,8 +595,6 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
   fetchTodayOverView(String route, DateTime startDate, DateTime endDate) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchTodayOverView',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Dashboard Screen',
     );
     totalCancelledBottles = 0;
     totalBuildings = 0;
@@ -729,8 +725,6 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
   fetchPetBottlesOverview(String route) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchPetBottlesOverview',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Dashboard Screen',
     );
     totalPetBottles = 0;
     final String today = DateFormat('EEEE').format(DateTime.now());
@@ -762,8 +756,6 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
       String rote, DateTime startDate, DateTime endDate) async {
         final session = FirestoreLogger.I.startSession(
           functionName: 'fetchTodayDeliveriesCount',
-          moduleName: 'AdminWeb',
-          screenName: 'Admin Dashboard Screen',
         );
     print("DEBUG: Route=$rote, StartDate=$startDate, EndDate=$endDate");
 
@@ -989,8 +981,6 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
   ) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAllTabsCount',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Dashboard Screen',
     );
     print("jjjjj" + regionId);
     print("jjjxxxxjj" + addedRegion);
@@ -1133,8 +1123,6 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
   ) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAdminRouteWiseEnquiryCount',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Dashboard Screen',
     );
     try {
       print('Admin Route Wise: regionId: $regionId, routeNumber: $routeNumber');
@@ -1171,8 +1159,6 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
   Future<void> getDashBoardCountAdmin(String routeNo, String regionID) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getDashBoardCountAdmin',
-      moduleName: 'AdminWeb',
-      screenName: 'Admin Dashboard Screen',
     );
     try {
       print('ADMIN REGION ID: $regionID');

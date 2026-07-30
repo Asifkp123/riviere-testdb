@@ -1,6 +1,21 @@
 {
   "hosting": [
     {
+      "site": "rivierefirestorelogs",
+      "public": "public",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ]
+    },
+    {
       "site": "riviere-customercarelatest",
       "public": "build/web",
       "ignore": [

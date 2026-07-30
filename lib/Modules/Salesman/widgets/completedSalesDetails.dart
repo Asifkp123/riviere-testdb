@@ -1241,14 +1241,24 @@ class _CompletedSalesDetailsScreenState
                                     final billData = salesManPro.billDataMap[summary.billId];
                                     double cashAmount = 0.0;
                                     double cardAmount = 0.0;
+                                    double bankAmount = 0.0;
+                                    String bankType = '';
                                     bool hasPaymentDetails = false;
 
+                                    // if (billData != null) {
+                                    //   cashAmount = (billData['CASH'] as num?)?.toDouble() ?? 0.0;
+                                    //   cardAmount = (billData['CARD'] as num?)?.toDouble() ?? 0.0;
+                                    //   hasPaymentDetails = true;
+                                    // }
                                     if (billData != null) {
                                       cashAmount = (billData['CASH'] as num?)?.toDouble() ?? 0.0;
                                       cardAmount = (billData['CARD'] as num?)?.toDouble() ?? 0.0;
+                                      bankAmount = (billData['BANK_AMOUNT'] as num?)?.toDouble() ?? 0.0;
+                                      bankType = (billData['BANK_TYPE'] is Map)
+                                          ? (billData['BANK_TYPE']['TYPE'] ?? '').toString()
+                                          : '';
                                       hasPaymentDetails = true;
                                     }
-
                                     // Calculate total deposit amount (NO VAT on deposits)
                                     // 1. Five Gallon deposits from agreement
 
@@ -1528,7 +1538,7 @@ class _CompletedSalesDetailsScreenState
                                           ],
                                         ),
                                         if (hasPaymentDetails) ...[
-                                          if (cashAmount > 0 || cardAmount > 0) ...[
+                                          if (cashAmount > 0 || cardAmount > 0 || bankAmount > 0) ...[      // ★ CHANGED — bankAmount add
                                             const Divider(
                                               color: grey9B9B,
                                               thickness: 0.5,
@@ -1566,6 +1576,26 @@ class _CompletedSalesDetailsScreenState
                                                   ),
                                                   Text_Widget(
                                                     text: '${cardAmount.toStringAsFixed(2)} AED',
+                                                    fontSize: font13,
+                                                    fontweight: wt500,
+                                                    color: grey5454,
+                                                  ),
+                                                ],
+                                              ),
+                                              sizedBoxHT5,
+                                            ],
+                                            if (bankAmount > 0) ...[                                        // ★ NEW BLOCK
+                                              Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Text_Widget(
+                                                    text: bankType.isNotEmpty ? 'Online ($bankType)' : 'Online',
+                                                    fontSize: font13,
+                                                    fontweight: wt500,
+                                                    color: grey5454,
+                                                  ),
+                                                  Text_Widget(
+                                                    text: '${bankAmount.toStringAsFixed(2)} AED',
                                                     fontSize: font13,
                                                     fontweight: wt500,
                                                     color: grey5454,

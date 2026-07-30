@@ -1700,33 +1700,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .aggregate(sum('DSR_BOTTLES'))
             .get(),
 
-        // Query 8: Total phone orders
+        // Query 8: Get phone orders to filter SE
         db
             .collection("PHONE_ORDERS")
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .where("REGION_ID", isEqualTo: regionId)
-            .count()
-            .get(),
-
-        // Query 9: Completed phone orders
-        db
-            .collection("PHONE_ORDERS")
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("PHONE_ORDER_STATUS", isEqualTo: "COMPLETED")
-            .count()
-            .get(),
-
-        // Query 10: Cancelled phone orders
-        db
-            .collection("PHONE_ORDERS")
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("PHONE_ORDER_STATUS", isEqualTo: "CANCELLED")
-            .count()
             .get(),
       ]);
 
@@ -1739,26 +1718,80 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       final cancelBillQuerySnapshot = results[5] as QuerySnapshot;
       final cancelBillCancelledBottleQuery =
           results[6] as AggregateQuerySnapshot;
-      final totalPhoneOrderCount = results[7] as AggregateQuerySnapshot;
-      final completedPhoneOrderCount = results[8] as AggregateQuerySnapshot;
-      final cancelledPhoneOrderCount = results[9] as AggregateQuerySnapshot;
+      final phoneOrdersSnapshot = results[7] as QuerySnapshot;
 
-      // Assign existing counts
-      totalPhoneOrders = totalPhoneOrderCount.count ?? 0;
-      completedPhoneOrders = completedPhoneOrderCount.count ?? 0;
-      cancelledPhoneOrders = cancelledPhoneOrderCount.count ?? 0;
+      // Filter phone orders to exclude Sales Executive
+      final filteredPhoneDocs = phoneOrdersSnapshot.docs.where((doc) {
+        final data = doc.data() as Map<String, dynamic>?;
+        if (data == null) return false;
+        final fromWhere = (data['FROM_WHERE'] ?? data['fromWhere'] ?? '').toString().toUpperCase();
+        final addedAdminType = (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
+        final addedByType = (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
+        return fromWhere != 'SALES_EXECUTIVE' &&
+            fromWhere != 'SALES EXECUTIVE' &&
+            addedAdminType != 'SALES EXECUTIVE' &&
+            addedByType != 'SALES EXECUTIVE' &&
+            addedAdminType != 'SALESEXECUTIVE' &&
+            addedByType != 'SALESEXECUTIVE' &&
+            addedAdminType != 'SE' &&
+            addedByType != 'SE';
+      }).toList();
+
+      totalPhoneOrders = filteredPhoneDocs.length;
+      completedPhoneOrders = filteredPhoneDocs.where((doc) {
+        final data = doc.data() as Map<String, dynamic>?;
+        return data?['PHONE_ORDER_STATUS'] == 'COMPLETED';
+      }).length;
+      cancelledPhoneOrders = filteredPhoneDocs.where((doc) {
+        final data = doc.data() as Map<String, dynamic>?;
+        return data?['PHONE_ORDER_STATUS'] == 'CANCELLED';
+      }).length;
       totalCustomersCount = customersCount.count ?? 0;
       totalBottlesCount = totalBottleQuery.getSum('DSR_BOTTLES') ?? 0;
 
       // Process customers data
-      List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      List<Map<String, dynamic>> rawData = [];
+      for (final doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final addedAdminType = (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
+        final addedByType = (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
+        final addedByRole = (data['ADDED_BY_ROLE'] ?? data['JOB_ROLE'] ?? '').toString().toUpperCase();
+        if (addedAdminType == 'SALES EXECUTIVE' ||
+            addedByType == 'SALES EXECUTIVE' ||
+            addedByRole == 'SALES EXECUTIVE' ||
+            addedAdminType == 'SALESEXECUTIVE' ||
+            addedByType == 'SALESEXECUTIVE' ||
+            addedAdminType == 'SE' ||
+            addedByType == 'SE') {
+          continue;
+        }
         data['id'] = doc.id;
-        return data;
-      }).toList();
+        rawData.add(data);
+      }
 
       // Completed bills
       List<String> billCustomerIds = billQuerySnapshot.docs
+          .where((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            final addedAdminType = (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
+            final addedByType = (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
+            final addedByRole = (data['ADDED_BY_ROLE'] ?? data['JOB_ROLE'] ?? '').toString().toUpperCase();
+            if (addedAdminType == 'SALES EXECUTIVE' ||
+                addedByType == 'SALES EXECUTIVE' ||
+                addedByRole == 'SALES EXECUTIVE' ||
+                addedAdminType == 'SALESEXECUTIVE' ||
+                addedByType == 'SALESEXECUTIVE' ||
+                addedAdminType == 'SE' ||
+                addedByType == 'SE') {
+              return false;
+            }
+            final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+            final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+            return fromWhere != "PHONE_ORDER" &&
+                fromWhere != "PHONE ORDER" &&
+                fromWhere != "PHONEORDER" &&
+                phoneOrderId.isEmpty;
+          })
           .map((doc) =>
               (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString() ??
               "")
@@ -1772,6 +1805,27 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       // Cancelled bills (exclude completed customer IDs)
       List<String> cancelBillCustomerIds = cancelBillQuerySnapshot.docs
+          .where((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            final addedAdminType = (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
+            final addedByType = (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
+            final addedByRole = (data['ADDED_BY_ROLE'] ?? data['JOB_ROLE'] ?? '').toString().toUpperCase();
+            if (addedAdminType == 'SALES EXECUTIVE' ||
+                addedByType == 'SALES EXECUTIVE' ||
+                addedByRole == 'SALES EXECUTIVE' ||
+                addedAdminType == 'SALESEXECUTIVE' ||
+                addedByType == 'SALESEXECUTIVE' ||
+                addedAdminType == 'SE' ||
+                addedByType == 'SE') {
+              return false;
+            }
+            final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+            final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
+            return fromWhere != "PHONE_ORDER" &&
+                fromWhere != "PHONE ORDER" &&
+                fromWhere != "PHONEORDER" &&
+                phoneOrderId.isEmpty;
+          })
           .map((doc) =>
               (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString() ??
               "")
@@ -2049,7 +2103,25 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .where("DELIVERY_DAY", arrayContains: today)
             .where("ROUTE_NUMBER", whereIn: chunk)
             .get();
-        custDocs.addAll(snap.docs);
+        for (final doc in snap.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          final addedAdminType = (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
+          final addedByType = (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
+          final addedByRole = (data['ADDED_BY_ROLE'] ?? data['JOB_ROLE'] ?? '').toString().toUpperCase();
+          final fromWhere = (data['FROM_WHERE'] ?? data['fromWhere'] ?? '').toString().toUpperCase();
+          if (addedAdminType == 'SALES EXECUTIVE' ||
+              addedByType == 'SALES EXECUTIVE' ||
+              addedByRole == 'SALES EXECUTIVE' ||
+              addedAdminType == 'SALESEXECUTIVE' ||
+              addedByType == 'SALESEXECUTIVE' ||
+              addedAdminType == 'SE' ||
+              addedByType == 'SE' ||
+              fromWhere == 'SALES_EXECUTIVE' ||
+              fromWhere == 'SALES EXECUTIVE') {
+            continue;
+          }
+          custDocs.add(doc);
+        }
       }
 
       // Fetch bills for these specific routes in chunks of 30
@@ -2095,26 +2167,56 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
               .get(),
         ]);
 
+        bool _isSEorPhoneBill(Map<String, dynamic> data) {
+          final addedAdminType = (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
+          final addedByType = (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
+          final addedByRole = (data['ADDED_BY_ROLE'] ?? data['JOB_ROLE'] ?? '').toString().toUpperCase();
+          final fromWhere = (data['FROM_WHERE'] ?? data['fromWhere'] ?? '').toString().toUpperCase();
+          final phoneOrderId = (data['PHONE_ORDER_ID'] ?? data['phoneOrderId'] ?? '').toString();
+          if (addedAdminType == 'SALES EXECUTIVE' ||
+              addedByType == 'SALES EXECUTIVE' ||
+              addedByRole == 'SALES EXECUTIVE' ||
+              addedAdminType == 'SALESEXECUTIVE' ||
+              addedByType == 'SALESEXECUTIVE' ||
+              addedAdminType == 'SE' ||
+              addedByType == 'SE' ||
+              fromWhere == 'SALES_EXECUTIVE' ||
+              fromWhere == 'SALES EXECUTIVE') {
+            return true;
+          }
+          if (fromWhere == "PHONE_ORDER" ||
+              fromWhere == "PHONE ORDER" ||
+              fromWhere == "PHONEORDER" ||
+              phoneOrderId.isNotEmpty) {
+            return true;
+          }
+          return false;
+        }
+
         for (var doc in (billResults[0] as QuerySnapshot).docs) {
-          final id =
-              (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString();
+          final data = doc.data() as Map<String, dynamic>;
+          if (_isSEorPhoneBill(data)) continue;
+          final id = data["CUSTOMER_ID"]?.toString();
           if (id != null && id.isNotEmpty) billCustomerIds.add(id);
         }
         for (var doc in (billResults[1] as QuerySnapshot).docs) {
-          final id =
-              (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString();
+          final data = doc.data() as Map<String, dynamic>;
+          if (_isSEorPhoneBill(data)) continue;
+          final id = data["CUSTOMER_ID"]?.toString();
           if (id != null && id.isNotEmpty) billCustomerIds.add(id);
         }
         for (var doc in (billResults[2] as QuerySnapshot).docs) {
-          final id =
-              (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString();
+          final data = doc.data() as Map<String, dynamic>;
+          if (_isSEorPhoneBill(data)) continue;
+          final id = data["CUSTOMER_ID"]?.toString();
           if (id != null && id.isNotEmpty && !billCustomerIds.contains(id)) {
             cancelBillCustomerIds.add(id);
           }
         }
         for (var doc in (billResults[3] as QuerySnapshot).docs) {
-          final id =
-              (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString();
+          final data = doc.data() as Map<String, dynamic>;
+          if (_isSEorPhoneBill(data)) continue;
+          final id = data["CUSTOMER_ID"]?.toString();
           if (id != null && id.isNotEmpty && !billCustomerIds.contains(id)) {
             cancelBillCustomerIds.add(id);
           }
@@ -3133,6 +3235,18 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       for (final doc in custSnap.docs) {
         try {
           final data = doc.data() as Map<String, dynamic>;
+          final addedAdminType = (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
+          final addedByType = (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
+          final addedByRole = (data['ADDED_BY_ROLE'] ?? data['JOB_ROLE'] ?? '').toString().toUpperCase();
+          if (addedAdminType == 'SALES EXECUTIVE' ||
+              addedByType == 'SALES EXECUTIVE' ||
+              addedByRole == 'SALES EXECUTIVE' ||
+              addedAdminType == 'SALESEXECUTIVE' ||
+              addedByType == 'SALESEXECUTIVE' ||
+              addedAdminType == 'SE' ||
+              addedByType == 'SE') {
+            continue;
+          }
           data['id'] = doc.id;
           custById[doc.id] = data;
         } catch (e) {
@@ -3142,6 +3256,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       // Add any unscheduled/new billed customer to custById
       for (final data in billSnapData) {
+        final addedAdminType = (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
+        final addedByType = (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
+        if (addedAdminType == 'SALES EXECUTIVE' || addedByType == 'SALES EXECUTIVE') continue;
         if (isPhoneOrderDoc(data)) continue;
         final customerId = data['CUSTOMER_ID'] as String?;
         if (customerId == null || customerId.isEmpty) continue;
@@ -3176,6 +3293,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       final completedBillsData = billSnapData.where((b) {
         if (b['STATUS'] != 'COMPLETED') return false;
+        final addedAdminType = (b['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
+        final addedByType = (b['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
+        if (addedAdminType == 'SALES EXECUTIVE' || addedByType == 'SALES EXECUTIVE') return false;
         return !isPhoneOrderDoc(b);
       }).toList();
 
@@ -3187,6 +3307,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       final cancelledBillsData = billSnapData.where((b) {
         if (b['STATUS'] != 'CANCELLED') return false;
         if (isPhoneOrderDoc(b)) return false;
+        final addedAdminType = (b['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
+        final addedByType = (b['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
+        if (addedAdminType == 'SALES EXECUTIVE' || addedByType == 'SALES EXECUTIVE') return false;
         final custId = (b['CUSTOMER_ID'] as String?) ?? '';
         return !completedCustIds.contains(custId);
       }).toList();
@@ -3200,7 +3323,19 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           custById.keys.where(completedCustIds.contains).length;
       totalCompletedBottlesCount = 0;
       final allCompletedBillsGM = billSnapData.where((b) {
-        return b['STATUS'] == 'COMPLETED';
+        if (b['STATUS'] != 'COMPLETED') return false;
+        final addedAdminType = (b['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
+        final addedByType = (b['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
+        final fromWhere = (b['FROM_WHERE'] ?? b['fromWhere'] ?? '').toString().toUpperCase();
+        if (addedAdminType == 'SALES EXECUTIVE' ||
+            addedByType == 'SALES EXECUTIVE' ||
+            addedAdminType == 'SALESEXECUTIVE' ||
+            addedByType == 'SALESEXECUTIVE' ||
+            addedAdminType == 'SE' ||
+            addedByType == 'SE' ||
+            fromWhere == 'SALES_EXECUTIVE' ||
+            fromWhere == 'SALES EXECUTIVE') return false;
+        return !isPhoneOrderDoc(b);
       }).toList();
 
       for (var billData in allCompletedBillsGM) {
@@ -3270,11 +3405,25 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         }
       }
 
-      totalPhoneOrders = phoneSnapData.length;
-      completedPhoneOrders = phoneSnapData
+      final filteredPhoneSnapData = phoneSnapData.where((data) {
+        final fromWhere = (data['FROM_WHERE'] ?? data['fromWhere'] ?? '').toString().toUpperCase();
+        final addedAdminType = (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
+        final addedByType = (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
+        return fromWhere != 'SALES_EXECUTIVE' &&
+            fromWhere != 'SALES EXECUTIVE' &&
+            addedAdminType != 'SALES EXECUTIVE' &&
+            addedByType != 'SALES EXECUTIVE' &&
+            addedAdminType != 'SALESEXECUTIVE' &&
+            addedByType != 'SALESEXECUTIVE' &&
+            addedAdminType != 'SE' &&
+            addedByType != 'SE';
+      }).toList();
+
+      totalPhoneOrders = filteredPhoneSnapData.length;
+      completedPhoneOrders = filteredPhoneSnapData
           .where((data) => data['PHONE_ORDER_STATUS'] == 'COMPLETED')
           .length;
-      cancelledPhoneOrders = phoneSnapData
+      cancelledPhoneOrders = filteredPhoneSnapData
           .where((data) => data['PHONE_ORDER_STATUS'] == 'CANCELLED')
           .length;
 
