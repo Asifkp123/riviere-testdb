@@ -507,24 +507,7 @@ class RouteSelectionWidget extends StatefulWidget {
 }
 
 class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
-  bool _routesLoaded = false;
-
-  @override
-  void initState() {
-    super.initState();
-
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_routesLoaded) {
-        final provider = Provider.of<DriverProvider>(context, listen: false);
-        String userRegion = provider.currentStaffDetails?.staffRegion ?? "";
-        if (userRegion.isNotEmpty) {
-          provider.loadRoutesForRegionForReport(userRegion);
-          _routesLoaded = true;
-        }
-      }
-    });
-  }
+  bool _isLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -535,6 +518,24 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
       ),
       child: Consumer<DriverProvider>(
         builder: (context, provider, child) {
+          String userRegion = provider.currentStaffDetails?.staffRegionId ?? "";
+          if (userRegion.isEmpty) {
+            userRegion = provider.currentStaffDetails?.staffRegion ?? "";
+          }
+          if (userRegion.isNotEmpty && provider.assignedRoutesForReport.isEmpty && !_isLoading) {
+            _isLoading = true;
+            WidgetsBinding.instance.addPostFrameCallback((_) async {
+              try {
+                await provider.loadRoutesForRegionForReport(userRegion);
+              } finally {
+                if (mounted) {
+                  setState(() {
+                    _isLoading = false;
+                  });
+                }
+              }
+            });
+          }
           return Autocomplete<String>(
             optionsBuilder: (TextEditingValue textEditingValue) {
               if (provider.assignedRoutesForReport.isEmpty) {

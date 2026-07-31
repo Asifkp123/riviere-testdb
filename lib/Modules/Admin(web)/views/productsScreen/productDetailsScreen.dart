@@ -230,8 +230,9 @@ class ProductDetailsScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         SizedBox(
-                          height: 250,
+                          width: 270,
                           child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               CategoryDropDown(),
                               sizedBoxHT10,
@@ -251,6 +252,15 @@ class ProductDetailsScreen extends StatelessWidget {
                                   73,
                                   3,
                                   value.productDescriptionController,
+                                  redOnly: true),
+                              sizedBoxHT10,
+                              buildTextField(
+                                  'Item Code',
+                                  'Item Code',
+                                  270,
+                                  null,
+                                  null,
+                                  value.itemCodeController,
                                   redOnly: true),
                             ],
                           ),
@@ -278,6 +288,7 @@ class ProductDetailsScreen extends StatelessWidget {
                             InkWell(
                               onTap: () {
                                 value.selectedProductImage = null;
+                                print("productidddddddddddd"+productId);
                                 callNext(
                                     ProductEditPage(
                                       productPrice: productPrice,

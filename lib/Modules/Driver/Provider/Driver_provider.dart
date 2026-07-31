@@ -49,17 +49,25 @@ class DriverProvider with ChangeNotifier {
   String get selectedForStock => _selected;
   Future<List<String>> getRouteNumbersByRegion(String regionName) async {
     try {
-      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+      // Try querying by REGION_ID first
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("ROUTES")
-          .where("REGION_NAME", isEqualTo: regionName)
+          .where("REGION_ID", isEqualTo: regionName)
           .get();
+
+      // If no routes found by ID, try by REGION_NAME
+      if (querySnapshot.docs.isEmpty) {
+        querySnapshot = await FirebaseFirestore.instance
+            .collection("ROUTES")
+            .where("REGION_NAME", isEqualTo: regionName)
+            .get();
+      }
 
       print("Found ${querySnapshot.docs.length} routes for region $regionName");
 
       List<String> routes = [];
       for (var doc in querySnapshot.docs) {
         String routeNo = doc['ROUTE_NO'] ?? "";
-
         routes.add(routeNo);
       }
       return routes;
@@ -974,6 +982,13 @@ class DriverProvider with ChangeNotifier {
       }
 
       if (isExists) {
+        String userRegion = currentStaffDetails?.staffRegionId ?? "";
+        if (userRegion.isEmpty) {
+          userRegion = currentStaffDetails?.staffRegion ?? "";
+        }
+        if (userRegion.isNotEmpty) {
+          await loadRoutesForRegionForReport(userRegion);
+        }
         return true;
       } else {
         // print("Driver not found with phone number: $enteredPhoneNumber");
@@ -6597,6 +6612,14 @@ class DriverProvider with ChangeNotifier {
       // await loadSalesExecutives(staffRegion ?? '');
       await getStockTransferPending();
       await getExcessShortageDataForSalesReport();
+
+      String userRegion = currentStaffDetails?.staffRegionId ?? "";
+      if (userRegion.isEmpty) {
+        userRegion = currentStaffDetails?.staffRegion ?? "";
+      }
+      if (userRegion.isNotEmpty) {
+        await loadRoutesForRegionForReport(userRegion);
+      }
 
       notifyListeners();
     }

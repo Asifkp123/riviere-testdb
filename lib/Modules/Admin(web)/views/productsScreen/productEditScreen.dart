@@ -214,8 +214,9 @@ class ProductEditPage extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             SizedBox(
-                              height: 250,
+                              width: 270,
                               child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   CategoryDropDown(),
                                   sizedBoxHT10,
@@ -237,6 +238,10 @@ class ProductEditPage extends StatelessWidget {
                                       }
                                       return null;
                                     },
+                                  ),
+                                  sizedBoxHT10,
+                                  buildTextField('Item Code', 'Item Code',
+                                      270, null, null,value.itemCodeController,
                                   ),
                                 ],
                               ),
