@@ -45,6 +45,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
     super.initState();
     // Load regions first, then fetch and populate data
     _loadRegionsAndData();
+
   }
 
   Future<void> _loadRegionsAndData() async {
@@ -437,6 +438,13 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
+    print(widget.taskData);
+    print("widget.taskData");
+    print("Customer ID: ${widget.taskData.customerId}");
+    print("Shifted Location: ${widget.taskData.shiftedLocation}");
+    print("Shifted building name: ${widget.taskData.shiftedBuildingName}");
+    print("Shifted building number: ${widget.taskData.shiftedBuildingNumber}");
 
     // Define a consistent TextFormField style
     InputDecoration textFieldDecoration = const InputDecoration(

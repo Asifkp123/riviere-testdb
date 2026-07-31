@@ -148,6 +148,21 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
     return false;
   }
 
+  void _updateOriginalValues(SalesExecutiveProvider exe) {
+    _originalFocQuantity = _parseValue(exe.enquiryCustomerFOCBottleCt.text);
+    _originalMarketingFocQuantity = _parseValue(exe.enquiryCustomerMarketingFOCBottleCt.text);
+    _originalCustomerPrice = _parseValue(exe.enquiryCustomerPriceUpdateRequestCt.text);
+
+    _originalPetBottles.clear();
+    for (var item in exe.petBottleList) {
+      _originalPetBottles[item.productId] = OriginalProductValues(
+        price: _parseValue(item.priceController.text),
+        salesCount: _parseValue(item.salesCountController.text),
+        focCount: _parseValue(item.focController.text),
+      );
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -161,17 +176,7 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
     exe.fetchWaterPriceByRegion(regionName: widget.customerData.region);
 
     // Initialize original values
-    _originalFocQuantity = _parseValue(widget.customerData.approvedFocBottles);
-    _originalMarketingFocQuantity = _parseValue(widget.customerData.approvedMarketingFocBottles);
-    _originalCustomerPrice = _parseValue(widget.customerData.customerPrice);
-
-    for (var item in exe.petBottleList) {
-      _originalPetBottles[item.productId] = OriginalProductValues(
-        price: _parseValue(item.priceController.text),
-        salesCount: _parseValue(item.salesCountController.text),
-        focCount: _parseValue(item.focController.text),
-      );
-    }
+    _updateOriginalValues(exe);
   }
 
   @override
@@ -516,6 +521,10 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
                               item.focController.clear();
                               item.salesCount = 0;
                               item.price = 0.0;
+                            }
+                            _updateOriginalValues(exe);
+                            if (mounted) {
+                              setState(() {});
                             }
                           }
                         : null,

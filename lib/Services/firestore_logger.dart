@@ -312,6 +312,11 @@ class FirestoreLogger {
     localBuilding = building ?? localBuilding;
   }
 
+  /// Set Active Screen Name (call in initState of pages/views)
+  void setScreenName(String screenName) {
+    localScreenName = screenName;
+  }
+
   /// Start a new logging session for a function.
   /// Standard invocation: `final session = FirestoreLogger.I.startSession(functionName: 'xyz');`
   LogSession startSession({

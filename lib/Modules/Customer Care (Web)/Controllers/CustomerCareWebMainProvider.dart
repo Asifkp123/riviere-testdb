@@ -16,6 +16,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import '../../../utils/api_urls.dart';
 import 'fcm_token_helper.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -1145,88 +1146,31 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  /// Send notification to Driver and Salesman matching STAFF_ROUTE / STAFF_ROUTE_ID
+  /// Send notification to Driver and Salesman matching STAFF_ROUTE / STAFF_ROUTE_ID via Backend API
   Future<void> sendPhoneOrderNotificationToDriverAndSalesman({
     required String customerId,
     required String routeId,
     required String routeNo,
   }) async {
     try {
-      final db = FirebaseFirestore.instance;
+      print("🔔 Calling backend notification endpoint for customer: $customerId, route: $routeNo");
 
-      // 1. Fetch Customer Name
-      String customerName = "Customer";
-      if (customerId.isNotEmpty) {
-        final custDoc = await db.collection("CUSTOMERS").doc(customerId).get();
-        if (custDoc.exists) {
-          final custData = custDoc.data() ?? {};
-          customerName = custData["NAME"] ?? custData["CUSTOMER_NAME"] ?? "Customer";
-        }
-      }
+      // const String url = "http://192.168.0.166:8080/api/notifications/send-phone-order";
+      const String url = "${backendUrl}/api/notifications/send-phone-order";
 
-      // 2. Query STAFF_DETAILS collection for Drivers & Salesmen
-      final staffSnapshot = await db
-          .collection("STAFF_DETAILS")
-          .where("STATUS", isEqualTo: "ACTIVE")
-          .get();
+      final response = await http.post(
+        Uri.parse(url),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "customerId": customerId,
+          "routeId": routeId,
+          "routeNo": routeNo,
+        }),
+      );
 
-      List<String> targetFcmTokens = [];
-      List<String> targetStaffIds = [];
-
-      for (var doc in staffSnapshot.docs) {
-        final data = doc.data();
-        final role = data["STAFF_JOB_ROLE"] ?? "";
-
-        if (role == "Driver" || role == "Salesman") {
-          final List<dynamic> staffRoutes = data["STAFF_ROUTE"] ?? [];
-          final List<dynamic> staffRouteIds = data["STAFF_ROUTE_ID"] ?? [];
-
-          // Match staff routes against routeNo or routeId
-          bool matchesRoute = staffRoutes.map((e) => e.toString()).contains(routeNo) ||
-              staffRouteIds.map((e) => e.toString()).contains(routeId) ||
-              staffRoutes.map((e) => e.toString()).contains(routeId);
-
-          if (matchesRoute) {
-            targetStaffIds.add(doc.id);
-            final fcm = data["FCM_ID"]?.toString();
-            if (fcm != null && fcm.isNotEmpty) {
-              targetFcmTokens.add(fcm);
-            }
-          }
-        }
-      }
-
-      print("🔔 Found ${targetStaffIds.length} staff members (FCM Tokens: ${targetFcmTokens.length}) for route $routeNo / $routeId");
-
-      // 3. Save Notification to NOTIFICATIONS collection for Driver and Salesman
-      String notificationId = "NOTIF_${DateTime.now().millisecondsSinceEpoch}";
-      await db.collection("NOTIFICATIONS").doc(notificationId).set({
-        "NOTIFICATION_ID": notificationId,
-        "NOTIFICATION_TITLE": "New Phone Order Placed",
-        "NOTIFICATION_DESCRIPTION": "New phone order placed for customer $customerName",
-        "NOTIFICATION_CUSTOMER_ID": customerId,
-        "NOTIFICATION_CUSTOMER_NAME": customerName,
-        "NOTIFICATION_JOB_ROLE": ["Driver", "Salesman"],
-        "NOTIFICATION_ROUTES": [routeNo],
-        "NOTIFICATION_ROUTE_ID": [routeId],
-        "NOTIFICATION_ADDED_TIME": DateTime.now(),
-        "TARGET_STAFF_IDS": targetStaffIds,
-        "FCM_IDS": targetFcmTokens,
-        "STATUS": "ACTIVE",
-      });
-
-      print("✅ Notification saved to NOTIFICATIONS collection: $notificationId");
-
-      // 4. Send direct FCM HTTP Push Notifications if tokens are available
-      if (targetFcmTokens.isNotEmpty) {
-        await sendFcmPushNotification(
-          fcmList: targetFcmTokens,
-          customerName: customerName,
-          workLocation: routeNo,
-        );
-      }
+      print("✅ Backend Notification response (${response.statusCode}): ${response.body}");
     } catch (e) {
-      print("❌ Error in sendPhoneOrderNotificationToDriverAndSalesman: $e");
+      print("❌ Error calling backend notification endpoint: $e");
     }
   }
 
