@@ -7533,6 +7533,7 @@ class SalesManProvider extends ChangeNotifier {
     double? shiftedStreetLat,
     double? shiftedStreetLong,
     String? shiftedLocation,
+    String? shiftingLocation,
     String? shiftedMainRoad,
     String? shiftedBuildingId,
     List<dynamic>? shiftedDeliveryDay,
@@ -7620,6 +7621,20 @@ class SalesManProvider extends ChangeNotifier {
         updateData['LOCATION_LOWERCASE'] = shiftedLocation.toLowerCase();
       }
 
+      // Update BUILDING_LOCATION with map address (shiftingLocation or shiftedLocation fallback)
+      String? buildingMapLoc = (shiftingLocation != null && shiftingLocation.trim().isNotEmpty && shiftingLocation.trim() != '-')
+          ? shiftingLocation
+          : shiftedLocation;
+      if (buildingMapLoc != null &&
+          buildingMapLoc.trim().isNotEmpty &&
+          buildingMapLoc.trim() != '-' &&
+          buildingMapLoc.trim().toLowerCase() != 'unknown address' &&
+          !buildingMapLoc.contains('37.4219983') &&
+          !buildingMapLoc.contains('-122.084')) {
+        updateData['BUILDING_LOCATION'] = buildingMapLoc.trim();
+        updateData['BUILDING_LOCATION_LOWERCASE'] = buildingMapLoc.trim().toLowerCase();
+      }
+
       if (shiftedMainRoad != null) {
         updateData['MAIN_ROAD'] = shiftedMainRoad;
         updateData['MAIN_ROAD_LOWERCASE'] =
@@ -7633,13 +7648,44 @@ class SalesManProvider extends ChangeNotifier {
       print(
           "DEBUG: updateCustomerFromShiftedFields called for customerId: $customerId");
 
-      // Fallback: If shiftedDeliveryDay is null, try to fetch it directly from the task document
+      // Fallback: If shiftingLocation or shiftedDeliveryDay is null, try to fetch them directly from the task document
+      if ((shiftingLocation == null || shiftingLocation.trim().isEmpty || shiftingLocation.trim() == '-') && taskDocId != null && taskDocId.isNotEmpty) {
+        print("DEBUG: shiftingLocation is missing, fetching directly from log source: $taskDocId");
+        try {
+          DocumentSnapshot taskDoc =
+              await db.collection('CUSTOMER_CARE_LOGS').doc(taskDocId).get();
+          if (!taskDoc.exists) {
+            taskDoc = await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(taskDocId).get();
+          }
+          if (taskDoc.exists) {
+            var taskData = taskDoc.data() as Map<String, dynamic>;
+            String? logShiftingLoc = taskData['SHIFTING_LOCATION']?.toString();
+            if (logShiftingLoc != null &&
+                logShiftingLoc.trim().isNotEmpty &&
+                logShiftingLoc.trim() != '-' &&
+                logShiftingLoc.trim().toLowerCase() != 'unknown address' &&
+                !logShiftingLoc.contains('37.4219983') &&
+                !logShiftingLoc.contains('-122.084')) {
+              shiftingLocation = logShiftingLoc.trim();
+              updateData['BUILDING_LOCATION'] = shiftingLocation;
+              updateData['BUILDING_LOCATION_LOWERCASE'] = shiftingLocation!.toLowerCase();
+              print("DEBUG: Successfully recovered SHIFTING_LOCATION from source: $shiftingLocation");
+            }
+          }
+        } catch (e) {
+          print("DEBUG: Error recovering SHIFTING_LOCATION: $e");
+        }
+      }
+
       if (shiftedDeliveryDay == null && taskDocId != null) {
         print(
             "DEBUG: shiftedDeliveryDay is null, fetching from log source: $taskDocId");
         try {
           DocumentSnapshot taskDoc =
               await db.collection('CUSTOMER_CARE_LOGS').doc(taskDocId).get();
+          if (!taskDoc.exists) {
+            taskDoc = await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(taskDocId).get();
+          }
           if (taskDoc.exists) {
             var taskData = taskDoc.data() as Map<String, dynamic>;
             if (taskData['DELIVERY_DAY'] != null &&
@@ -7735,6 +7781,7 @@ class SalesManProvider extends ChangeNotifier {
           shiftedStreetLat: ticketData.shiftedStreetLat,
           shiftedStreetLong: ticketData.shiftedStreetLong,
           shiftedLocation: ticketData.shiftedLocation,
+          shiftingLocation: ticketData.shiftingLocation,
           shiftedMainRoad: ticketData.shiftedMainRoad,
           shiftedBuildingId: ticketData.shiftedBuildingId,
           shiftedDeliveryDay: ticketData.shiftedDeliveryDay,

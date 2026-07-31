@@ -5,12 +5,14 @@ class BuildingNewModel {
   final String buildingNumber;
   final String buildingName;
   final String routeNumber;
+  final String? section;
 
   BuildingNewModel({
     required this.id,
     required this.buildingNumber,
     required this.buildingName,
     required this.routeNumber,
+    this.section,
   });
 
   factory BuildingNewModel.fromFirestore(DocumentSnapshot doc) {
@@ -20,6 +22,7 @@ class BuildingNewModel {
       buildingNumber: data['BUILDING_NUMBER'] ?? '',
       buildingName: data['BUILDING_NAME'] ?? '',
       routeNumber: data['ROUTE_NUMBER'] ?? '',
+      section: data['SECTION'] ?? '',
     );
   }
 }
