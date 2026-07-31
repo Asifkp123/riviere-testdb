@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:developer';
 import 'dart:math' hide log;
 import 'dart:typed_data';
+import 'package:http/http.dart' as http;
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
 import 'package:excel/excel.dart';
 import 'package:firebase_database/firebase_database.dart' hide Query;
@@ -15,6 +16,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import '../../../utils/api_urls.dart';
+import 'fcm_token_helper.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/mapProvider.dart';
@@ -1095,6 +1098,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
+      // 🔔 Send notification to Driver and Salesman assigned to the route
+      sendPhoneOrderNotificationToDriverAndSalesman(
+        customerId: customerId,
+        routeId: routeId,
+        routeNo: selectedPhoneOrderRouteId ?? routeId,
+      );
+
       if (isEdit) {
         final pendingTaskNew =
             Provider.of<PendingTaskProviderNew>(context, listen: false);
@@ -1134,6 +1144,118 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addCustomerPhoneOrderLoading = false;
       notifyListeners();
     }
+  }
+
+  /// Send notification to Driver and Salesman matching STAFF_ROUTE / STAFF_ROUTE_ID via Backend API
+  Future<void> sendPhoneOrderNotificationToDriverAndSalesman({
+    required String customerId,
+    required String routeId,
+    required String routeNo,
+  }) async {
+    try {
+      print("🔔 Calling backend notification endpoint for customer: $customerId, route: $routeNo");
+
+      // const String url = "http://192.168.0.166:8080/api/notifications/send-phone-order";
+      const String url = "${backendUrl}/api/notifications/send-phone-order";
+
+      final response = await http.post(
+        Uri.parse(url),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "customerId": customerId,
+          "routeId": routeId,
+          "routeNo": routeNo,
+        }),
+      );
+
+      print("✅ Backend Notification response (${response.statusCode}): ${response.body}");
+    } catch (e) {
+      print("❌ Error calling backend notification endpoint: $e");
+    }
+  }
+
+  /// Sends FCM Push Notifications via HTTP v1 API to target tokens
+  Future<void> sendFcmPushNotification({
+    required List<String> fcmList,
+    required String customerName,
+    required String workLocation,
+  }) async {
+    print("🔔 Sending FCM notification to Driver & Salesman tokens for route: $workLocation $customerName");
+
+    try {
+      const String postUrl =
+          'https://fcm.googleapis.com/v1/projects/riviere-a1ff4/messages:send';
+
+      // Get FCM OAuth2 Access Token (Implement getAccessToken() or replace with server key)
+      final String accessToken = await getAccessToken();
+      if (accessToken.isEmpty) {
+        print("⚠️ FCM Access Token is empty. Skipping HTTP push request.");
+        return;
+      }
+
+      for (final token in fcmList) {
+        final Map<String, dynamic> message = {
+          "message": {
+            "token": token,
+            "notification": {
+              "title": "New Phone Order Placed",
+              "body": "New phone order placed for customer $customerName (Route: $workLocation).",
+            },
+            "data": {
+              "click_action": "FLUTTER_NOTIFICATION_CLICK",
+              "screen": "PHONE_ORDER_SCREEN",
+              "route_no": workLocation,
+              "customer_name": customerName,
+            },
+            "android": {
+              "priority": "high",
+            },
+            "apns": {
+              "payload": {
+                "aps": {
+                  "content-available": 1,
+                }
+              }
+            }
+          }
+        };
+
+        final response = await http.post(
+          Uri.parse(postUrl),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $accessToken',
+          },
+          body: jsonEncode(message),
+        );
+
+        print("FCM status: ${response.statusCode} ${token}");
+        print("FCM body: ${response.body}");
+      }
+    } catch (e) {
+      print("❌ Error sending FCM notification: $e");
+    }
+  }
+
+  /// Helper to fetch OAuth2 Access Token for FCM v1 API
+  Future<String> getAccessToken() async {
+    final Map<String, dynamic> serviceAccountJson = json.decode(r'''
+{
+  "type": "service_account",
+  "project_id": "riviere-a1ff4",
+  "private_key_id": "a5e92a80eb1226b486a6fa9d9c41e1c156a0ff01",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDNp3ynwi4CiQ/H\n6IyK6oF0PDDk8FbKcUyxCApEDp+B0wgUXI/iaVc2YoJof24yrhkv0QzptV0+aPuL\njFvXpMgN32BolDk3PHCqaKUdpNkVD47r7ECn7fB7oBJ6A3RMthaNadod5MWbR32y\nj4g3XsiKXddrI/mimp43ZNZbrcXQF16GgjfpWPetpCHU+7Ra9lLzBlrCM1VqsdBI\nBTkQzaIP/SVU5j/2833za09YFTYf7SCtAK1XpVuhwsi+ZZ+Sy3QHVrtVEMqKVhl9\n58dTIZ+Np6fyRQ8mSE3DA5Eqn2O64rDIU39yqORK6uUDVeQHiFwO6BNeI9z/IiDw\nB0tLGLmbAgMBAAECggEAIeZQ6wpcMTjMrCROPnvnePSPDr37YIWKocf0gUFz05+o\nvkp/wU+h+6oDWxxeWuZN6o7oNQIba7U8ecVaQlK8U2UV7Ec6oztISx7S0O8ihZE5\n+vPHuKbFNGuvgANfwWFmmErxlGnolO8U7kEwsAfkwMI1R0j31nDsUa9Cknwzllho\nE7J3GBLGIuUWtzPn2w6wHskBxz3wu1Mf7pMy+nQc8MfpNdo8c7jpoboQdljZBI1P\nOLqCOv1HhpYdD1RO6pgkUsgl893pep3ZaU8NV51friORG7yxBybaL6GnLacyokCY\nNjM1/7HUp6giBwNb3q93UBYAmPCGRTliCZrHoC9gaQKBgQDxS8wWmNtCEUdm7ZYf\nMa1qZd21x7jljHL2+X8NO/yYmMN6871IK6lIrfZ8veli5LoMXl0X8zm3k1RIEiG2\nzdVmL1Di+ZmedCu0m+zLN+5IYHHKX6HHjOpSTqXmUn4AjJwU7NvUR82vkOPTgl6e\nf/eJ5t2ggmUTRbeGUz9Eq9fyxQKBgQDaL63vlcjZF93FKGgwHhxOY/JLKRLPYozI\nWMIWjz1Y4JYPkmRekcrBr2/joXZqPlfvB9yx0SeL+7gvc89caeRIfvtIU2llX6qS\nNipQ8yi9rZ6Ho8yc76azYVE1CeKtlD02uQyZrmEcMEgBh0isijY6FDLoO0oG/L+H\nOn1yEM9A3wKBgDwHT06P2HwnMEw67w3zneDKVs3SUf1JY5BtoV35fm24E2mTGZPK\nyOJ75MZDuLwRivdowmAi8kjpLh5/5ENGEcDKJKVS0xTIcdcMs2wbDfyTgbuG7whl\n1iWDy2HxQ8d/M5VBF69H7bOvp/4GgOONkleMR7aWue6BeZbBPwwmdCLBAoGAM20f\niyP71ieI7wqKHCVMuLFYD50bwOPSmPpKrPSQGh29YOg5XgzxBFvsfHO3LG2LXly1\nCPhqYNUw4YZjbr3Kv8emRLLcWbeFxbacnL3jcWm1vvS9qpPV79vVPzIYSp9xGi/d\np29xlipPHoUbfQeKpn/SS+iFl0YFgsMnhDYwE3MCgYB3lWXDuQLWy3R6y0ydcJ1O\nZBa71rU0+AkADsW9Qb3uIIub+s1RiGot+K0K5NRbXjMFJJKHTBjZwmsbauACwrfG\n98IJ2wp0Gnc9LDI1yybli0LYV1fRTz1oH5eH2G8QzGl6mNANzU8iMxyBtJcPV9GM\nmtp3T7Nh/QO9MfyIeVrgXQ==\n-----END PRIVATE KEY-----\n",
+  "client_email": "firebase-adminsdk-yv9hk@riviere-a1ff4.iam.gserviceaccount.com",
+  "client_id": "109900152373700668606",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-yv9hk%40riviere-a1ff4.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}
+''');
+
+    return getFcmAccessToken(serviceAccountJson);
   }
 
   ///dont remove
@@ -2490,6 +2612,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     selectedProductsForCC.clear();
     couponSelections.clear();
     _isDoNotDisturb = 'no';
+    _selectedDeliveryDate = DateTime.now();
     notifyListeners(); // Notify widgets of the state change
   }
 
@@ -4422,7 +4545,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["TIME"] = formattedTime;
       map["SECTION"] = sectionNo ?? "";
       map["CREATED_AT"] = getUAETimestamp();
-      map["EFFECTIVE_DATE"] = getUAETimestamp();
+      map["EFFECTIVE_DATE"] = selectedDeliveryDate ;
       map["DATE"] = getUAETimestamp();
       map["ADDED_BY_DATE"] = now;
       map["ADDED_DATE"] = now;
@@ -11972,19 +12095,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
         String shiftedDate = "-";
-        if (map["SHIFTING_DATE"] != null) {
-          if (map["SHIFTING_DATE"] is Timestamp) {
+        dynamic shiftDateVal = map["EFFECTIVE_DATE"] ?? map["SHIFTING_DATE"];
+        if (shiftDateVal != null) {
+          if (shiftDateVal is Timestamp) {
             shiftedDate = DateFormat('dd-MM-yyyy')
-                .format((map["SHIFTING_DATE"] as Timestamp).toDate());
-          } else if (map["SHIFTING_DATE"] is String) {
+                .format((shiftDateVal as Timestamp).toDate());
+          } else if (shiftDateVal is DateTime) {
+            shiftedDate = DateFormat('dd-MM-yyyy').format(shiftDateVal);
+          } else if (shiftDateVal is String) {
             try {
-              DateTime parsedDate = DateTime.parse(map["SHIFTING_DATE"]);
+              DateTime parsedDate = DateTime.parse(shiftDateVal);
               shiftedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
             } catch (e) {
-              shiftedDate = map["SHIFTING_DATE"]; // Fallback if parsing fails
+              shiftedDate = shiftDateVal; // Fallback if parsing fails
             }
           }
         }
+
 
         String deliveryDate = "-";
         if (map["DELIVARY_DATE"] != null) {
@@ -12613,6 +12740,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 : (map["ASSIGNED_EXECUTIVE_STAFF_NAME"] != null
                     ? [map["ASSIGNED_EXECUTIVE_STAFF_NAME"].toString()]
                     : []);
+        activityObj.customerCode =
+            (map["CUSTOMER_CODE"] ?? map["CUSTOMER_CODE"])?.toString() ?? "";
         activityList.add(activityObj);
       } catch (e, stacktrace) {
         print(
@@ -20130,6 +20259,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'ORDER_NUMBER': generateShortOrderNumber('SL'),
       'CUSTOMER_MESSAGE': messageController.text,
       'CUSTOMER_ID': pro.selectedCustomerID,
+      'CUSTOMER_CODE': customerData['CUSTOMER_CODE'] ?? '',
       'CUSTOMER_ADDED_BY_ID': customerData['ADDED_BY_ID'] ?? '',
       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
       'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
@@ -20280,6 +20410,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("DSR_IN_SHIFT: ${ticketData['DSR_IN_SHIFT']}");
     print("REQUIRED_BOTTLES: ${ticketData['REQUIRED_BOTTLES']}");
     print("---------------------------------------");
+   // print()
 
     final writes = <Future>[];
     if (designationID == selectedJobRoll.jobRollID) {
@@ -20804,6 +20935,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         updatedData['SHIFTING_LOCATION'] =
             '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
       }
+
+      final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+      updatedData['SHIFTED_LOCATION'] = salesExPro.enquiryCustomerLocationCt.text.trim();
 
       // Always save all shift details, even if empty (set to "" or 0)
       updatedData['SHIFTED_STREET_NAME'] =
@@ -22698,8 +22832,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // }
 
   Future<void> fetchSalesMangerData(
-      String query, BuildContext context, String routeId) async {
-    print("Fetching Sales Manager for Route ID: $routeId");
+      String query, BuildContext context, String routeId, {String region = ''}) async {
+    print("Fetching Sales Manager for Route ID: $routeId, region: $region");
 
     try {
       isLoadingAgents = true;
@@ -22708,13 +22842,34 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Manager')
-          // .where('STAFF_ROUTE_ID', arrayContains: routeId)
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
-        print("hehasjdasd");
+        final regTrim = region.trim().toLowerCase();
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          if (regTrim.isNotEmpty) {
+            final staffRegion = data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
+            final staffRegionId = data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
+
+            bool regionMatches = false;
+            if (data['STAFF_REGION'] is List) {
+              final list = data['STAFF_REGION'] as List;
+              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == regTrim);
+            } else if (data['STAFF_REGION_ID'] is List) {
+              final list = data['STAFF_REGION_ID'] as List;
+              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == regTrim);
+            } else {
+              regionMatches = (staffRegion == regTrim ||
+                  staffRegionId == regTrim ||
+                  staffRegion.contains(regTrim) ||
+                  (staffRegion.isNotEmpty && regTrim.contains(staffRegion)));
+            }
+
+            if (!regionMatches) continue;
+          }
+
           salesAgentList.add(
             Callbackmodel(
               agentName: data['STAFF_NAME'] ?? '',
@@ -22736,9 +22891,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchSalesExecitiveData(String query, BuildContext context,
-      String routeId, String routeNO) async {
+      String routeId, String routeNO, {String region = ''}) async {
     print(
-        "Fetching Sales Executive for Route ID: $routeId, Route NO: $routeNO");
+        "Fetching Sales Executive for Route ID: $routeId, Route NO: $routeNO, Region: $region");
 
     try {
       isLoadingExecutive = true;
@@ -22817,8 +22972,31 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       if (querySnapshot != null && querySnapshot.docs.isNotEmpty) {
         print("Fetched ${querySnapshot.docs.length} Sales Executives");
+        final targetRegion = region.trim().toLowerCase();
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          if (targetRegion.isNotEmpty) {
+            final staffRegion = data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
+            final staffRegionId = data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
+
+            bool regionMatches = false;
+            if (data['STAFF_REGION'] is List) {
+              final list = data['STAFF_REGION'] as List;
+              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegion);
+            } else if (data['STAFF_REGION_ID'] is List) {
+              final list = data['STAFF_REGION_ID'] as List;
+              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegion);
+            } else {
+              regionMatches = (staffRegion == targetRegion ||
+                  staffRegionId == targetRegion ||
+                  staffRegion.contains(targetRegion) ||
+                  (staffRegion.isNotEmpty && targetRegion.contains(staffRegion)));
+            }
+
+            if (!regionMatches) continue;
+          }
+
           salesExecutiveList.add(
             Callbackmodel(
               agentName: data['STAFF_NAME'] ?? '',
@@ -22841,45 +23019,68 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchSalesExecitiveDataByRegion(
-      String query, BuildContext context, String regionId) async {
-    print("Fetching Sales Executive for Region ID: $regionId");
+      String query, BuildContext context, String regionId, {String regionName = ''}) async {
+    print("Fetching Sales Executive for Region ID: $regionId, Region Name: $regionName");
 
     try {
       isLoadingExecutive = true;
       salesExecutiveList.clear();
       notifyListeners();
 
-      QuerySnapshot? querySnapshot;
+      QuerySnapshot querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          .get();
 
-      if (regionId.isNotEmpty) {
-        try {
-          querySnapshot = await db
-              .collection('STAFF_DETAILS')
-              .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-              .where('STAFF_REGION_ID', isEqualTo: regionId)
-              .get();
-        } catch (e) {
-          print("Query Sales Executive by regionId failed: $e");
-        }
-      }
+      if (querySnapshot.docs.isNotEmpty) {
+        print("Fetched ${querySnapshot.docs.length} Sales Executives, filtering by region: '$regionName' / '$regionId'");
+        final targetRegionName = regionName.trim().toLowerCase();
+        final targetRegionId = regionId.trim().toLowerCase();
 
-      // Fallback: Fetch all Sales Executives
-      if (querySnapshot == null || querySnapshot.docs.isEmpty) {
-        try {
-          querySnapshot = await db
-              .collection('STAFF_DETAILS')
-              .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-              .get();
-        } catch (e) {
-          print("Query Fallback (All Sales Executives) failed: $e");
-        }
-      }
-
-      if (querySnapshot != null && querySnapshot.docs.isNotEmpty) {
-        print(
-            "Fetched ${querySnapshot.docs.length} Sales Executives by Region/Fallback");
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          if (targetRegionName.isNotEmpty || targetRegionId.isNotEmpty) {
+            final staffRegion = data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
+            final staffRegionId = data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
+
+            bool regionMatches = false;
+
+            // Check against targetRegionName first
+            if (targetRegionName.isNotEmpty) {
+              if (data['STAFF_REGION'] is List) {
+                final list = data['STAFF_REGION'] as List;
+                regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegionName);
+              } else if (data['STAFF_REGION_ID'] is List) {
+                final list = data['STAFF_REGION_ID'] as List;
+                regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegionName);
+              } else {
+                regionMatches = (staffRegion == targetRegionName ||
+                    staffRegionId == targetRegionName ||
+                    staffRegion.contains(targetRegionName) ||
+                    (staffRegion.isNotEmpty && targetRegionName.contains(staffRegion)));
+              }
+            }
+
+            // If not matched yet, check against targetRegionId
+            if (!regionMatches && targetRegionId.isNotEmpty) {
+              if (data['STAFF_REGION'] is List) {
+                final list = data['STAFF_REGION'] as List;
+                regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegionId);
+              } else if (data['STAFF_REGION_ID'] is List) {
+                final list = data['STAFF_REGION'] as List;
+                regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegionId);
+              } else {
+                regionMatches = (staffRegion == targetRegionId ||
+                    staffRegionId == targetRegionId ||
+                    staffRegionId.contains(targetRegionId) ||
+                    (staffRegionId.isNotEmpty && targetRegionId.contains(staffRegionId)));
+              }
+            }
+
+            if (!regionMatches) continue;
+          }
+
           salesExecutiveList.add(
             Callbackmodel(
               agentName: data['STAFF_NAME'] ?? '',
@@ -23023,6 +23224,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
         'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+      
+
         'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '',
@@ -23067,7 +23270,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       activityLogsPro.fetchLastThreeActivityLogs(customerId);
 
-      print(key);
+      print(ticketData);
       print("keykeykeykeykey");
       // // }else{
       // db.collection("CUSTOMER_CARE_LOGS").doc(key).set(
@@ -27749,8 +27952,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<void> fetchSalesExecitiveAddCustomer(
     String query,
-    BuildContext context,
-  ) async {
+    BuildContext context, {
+    String region = '',
+  }) async {
     try {
       isLoadingExecutive = true;
       salesExecutiveList.clear();
@@ -27762,8 +27966,31 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       if (querySnapshot.docs.isNotEmpty) {
         print("hehasjdassadasdasdasd");
+        final targetRegion = region.trim().toLowerCase();
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          if (targetRegion.isNotEmpty) {
+            final staffRegion = data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
+            final staffRegionId = data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
+
+            bool regionMatches = false;
+            if (data['STAFF_REGION'] is List) {
+              final list = data['STAFF_REGION'] as List;
+              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegion);
+            } else if (data['STAFF_REGION_ID'] is List) {
+              final list = data['STAFF_REGION_ID'] as List;
+              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegion);
+            } else {
+              regionMatches = (staffRegion == targetRegion ||
+                  staffRegionId == targetRegion ||
+                  staffRegion.contains(targetRegion) ||
+                  (staffRegion.isNotEmpty && targetRegion.contains(staffRegion)));
+            }
+
+            if (!regionMatches) continue;
+          }
+
           salesExecutiveList.add(
             Callbackmodel(
               agentName: data['STAFF_NAME'] ?? '',

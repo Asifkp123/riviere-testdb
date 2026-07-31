@@ -7,8 +7,11 @@ import 'package:riviere/Modules/Sales%20Executive/models/EnquiryModel.dart';
 import 'package:riviere/Modules/Salesman/models/advanceSearchModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/algolia_model.dart';
+
 class CustomersAdvancedSearchProvider extends ChangeNotifier {
-  final SearchClient _client = SearchClient(
+  String _indexName="";
+   SearchClient _client = SearchClient(
     appId: 'Z1LKBOALVV',
     apiKey: 'f164031d32ef57a50209bebddca37df1',
   );
@@ -548,7 +551,7 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
       }
 
       final searchParams = SearchForHits(
-        indexName: 'customer care advanced search',
+        indexName:_indexName,
         query: searchQuery,
         hitsPerPage: customersPageSize,
         page: page,
@@ -634,7 +637,7 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
       }
 
       final searchParams = SearchForHits(
-        indexName: 'customer care advanced search',
+        indexName: _indexName,
         query: searchQuery,
         hitsPerPage: customersPageSize,
         page: page,
@@ -660,6 +663,28 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
       debugPrint(
           "Algolia executive search error in CustomersAdvancedSearchProvider: $e\n$st");
       return [];
+    }
+  }
+  Future<void> fetchAlgoliaConfig(String docId) async {
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('Algolia')
+          .doc('CUSTOMERS')
+          .get();
+
+      if (!snapshot.exists || snapshot.data() == null) {
+        return null;
+      }
+
+      AlgoliaConfigModel config=AlgoliaConfigModel.fromMap(snapshot.data()!);
+
+      _client = SearchClient(
+        appId: config.appId,
+        apiKey: config.apiKey,
+      );
+      _indexName = config.index;
+    } catch (e) {
+      throw Exception('Failed to fetch Algolia config: $e');
     }
   }
 }

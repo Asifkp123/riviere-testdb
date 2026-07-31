@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:universal_html/html.dart' as html;
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/store_manager_web_controller.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
@@ -10,6 +11,7 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../utils/api_urls.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
 
@@ -51,24 +53,8 @@ class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
     List<Map<String, dynamic>> filteredRouteData = routeData;
     final provider =
         Provider.of<StoreManagerWebProvider>(context, listen: false);
-    if (provider.selectedRouteForCurrentReport != null &&
-        provider.selectedRouteForCurrentReport!.isNotEmpty &&
-        provider.selectedRouteForCurrentReport != 'No assigned routes') {
-      filteredRouteData = routeData.where((route) {
-        String routeName = route['routeName']?.toString() ?? '';
-        return routeName == provider.selectedRouteForCurrentReport;
-      }).toList();
-    }
     bool isExecutiveFilterActive =
         provider.selectedSalesExecutiveIds.isNotEmpty;
-
-    if (isExecutiveFilterActive) {
-      filteredRouteData = filteredRouteData.where((route) {
-        String routeName = route['routeName']?.toString() ?? '';
-        return provider.selectedSalesExecutiveIds.any((id) =>
-            provider.executiveRoutesMap[id]?.contains(routeName) ?? false);
-      }).toList();
-    }
 
     List<List<String>> rows = filteredRouteData.map((route) {
       String routeName = route['routeName']?.toString() ?? '';
@@ -186,6 +172,9 @@ class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
     }
 
     if (rows.isEmpty) {
+      if (provider.isLoadingTable) {
+        return const SizedBox.shrink();
+      }
       return Center(
         child: Text(
           'No data available for the selected filters.',
@@ -356,19 +345,25 @@ class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
                                     Consumer<StoreManagerWebProvider>(
                                         builder: (context, storeManagerPro, _) {
                                       return InkWell(
-                                        onTap: () async {
-                                          await storeManagerPro
-                                              .getDeliveryOrderForExport(
-                                                  storeManagerPro
-                                                          .fromDateDelivery ??
-                                                      DateTime.now(),
-                                                  storeManagerPro
-                                                          .toDateDelivery ??
-                                                      DateTime.now());
+                                        onTap: () {
+                                           final regionId = storeManagerPro.currentStaffDetails?.staffRegionId ?? '';
+                                           final fromDate = storeManagerPro.fromDateDelivery ?? DateTime.now();
+                                           final toDate = storeManagerPro.toDateDelivery ?? DateTime.now();
+                                           final fromStr = "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+                                           final toStr = "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
 
-                                          await storeManagerPro
-                                              .generateDeliveryReportExcel();
-                                        },
+                                           // String downloadUrl = "http://192.168.0.167:8080/api/delivery-order-report/excel-direct?regionId=$regionId&fromDate=$fromStr&toDate=$toStr";
+                                           String downloadUrl =
+                                               "$backendUrl/api/delivery-order-report/excel-direct?regionId=$regionId&fromDate=$fromStr&toDate=$toStr";
+                                           if (storeManagerPro.selectedForStock.isNotEmpty) {
+                                             downloadUrl += "&selectedRoute=${Uri.encodeComponent(storeManagerPro.selectedForStock)}";
+                                           }
+                                           if (storeManagerPro.selectedSalesExecutiveIds.isNotEmpty) {
+                                             downloadUrl += "&executiveIds=${storeManagerPro.selectedSalesExecutiveIds.join(',')}";
+                                           }
+
+                                           html.window.open(downloadUrl, '_blank');
+                                         },
                                         child: Container(
                                           height: 40,
                                           width: 40,
@@ -470,72 +465,75 @@ class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
                           //     context,
                           //   ),
                           // ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: _buildDataTable(
-                              filterProvider.routeDataList,
-                              filterProvider.totalRowData,
-                              context,
-                            ),
-                          ),
-                          if (filterProvider.hasMoreRoutes &&
-                              !filterProvider.isLoadingTable)
-                            Container(
-                              padding: const EdgeInsets.all(16),
-                              child: Center(
-                                child: ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: blue3F9D,
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 32, vertical: 12),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                  ),
-                                  onPressed: filterProvider.isLoadingMore
-                                      ? null
-                                      : () {
-                                          filterProvider.loadMoreRoutesTable();
-                                        },
-                                  child: filterProvider.isLoadingMore
-                                      ? const Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            SizedBox(
-                                              width: 16,
-                                              height: 16,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                                valueColor:
-                                                    AlwaysStoppedAnimation<
-                                                        Color>(Colors.white),
-                                              ),
-                                            ),
-                                            SizedBox(width: 8),
-                                            Text(
-                                              "Loading...",
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          ],
-                                        )
-                                      : const Text(
-                                          "Load More Routes",
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                ),
+                          if (filterProvider.isLoadingTable)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 40),
+                              child: Center(child: CircularProgressIndicator()),
+                            )
+                          else ...[
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              child: _buildDataTable(
+                                filterProvider.routeDataList,
+                                filterProvider.totalRowData,
+                                context,
                               ),
                             ),
-
-                          if (filterProvider.isLoadingTable)
-                            const Center(child: CircularProgressIndicator()),
+                            if (filterProvider.hasMoreRoutes)
+                              Container(
+                                padding: const EdgeInsets.all(16),
+                                child: Center(
+                                  child: ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: blue3F9D,
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 32, vertical: 12),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                    ),
+                                    onPressed: filterProvider.isLoadingMore
+                                        ? null
+                                        : () {
+                                            filterProvider.loadMoreRoutesTable();
+                                          },
+                                    child: filterProvider.isLoadingMore
+                                        ? const Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              SizedBox(
+                                                width: 16,
+                                                height: 16,
+                                                child: CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                  valueColor:
+                                                      AlwaysStoppedAnimation<
+                                                          Color>(Colors.white),
+                                                ),
+                                              ),
+                                              SizedBox(width: 8),
+                                              Text(
+                                                "Loading...",
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          )
+                                        : const Text(
+                                            "Load More Routes",
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                  ),
+                                ),
+                              ),
+                          ],
                         ],
                       );
                     },

@@ -13,6 +13,7 @@ import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../Controllers/casher_controller.dart';
+import '../Services/cashier_sales_excel_helper.dart';
 import '../models/searchRoute_Model.dart';
 
 class SalesByCardForCashier extends StatelessWidget {
@@ -63,6 +64,72 @@ class SalesByCardForCashier extends StatelessWidget {
                         fontSize: 16,
                         fontweight: wt600,
                         color: black1111,
+                      ),
+                      const Spacer(),
+                      InkWell(
+                        onTap: () {
+                          final List<Map<String, dynamic>> listData;
+                          if (fromWhere == "FINANCE" ||
+                              fromWhere == "BM" ||
+                              fromWhere == "GM") {
+                            listData = Provider.of<FinanaceManagerMainProvider>(
+                                    context,
+                                    listen: false)
+                                .customersByPaymentTypeList;
+                          } else if (fromWhere == "sale") {
+                            listData = Provider.of<HeadCashierMainProvider>(
+                                    context,
+                                    listen: false)
+                                .customersByPaymentTypeList;
+                          } else {
+                            listData = Provider.of<CashierProvider>(
+                                    context,
+                                    listen: false)
+                                .customersByPaymentTypeList;
+                          }
+                          CashierSalesExcelHelper.exportSalesByCardExcel(
+                              listData);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xff238D3E)),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.05),
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Image.asset(
+                                "assets/web/images/excel icon.png",
+                                height: 20,
+                                width: 20,
+                                color: const Color(0xff238D3E),
+                                errorBuilder: (context, error, stackTrace) {
+                                  return const Icon(
+                                    Icons.download,
+                                    color: Color(0xff238D3E),
+                                    size: 20,
+                                  );
+                                },
+                              ),
+                              sizedBoxWT5,
+                              Text_Widget(
+                                text: "Download Excel",
+                                fontSize: 14,
+                                fontweight: wt600,
+                                color: const Color(0xff238D3E),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ],
                   ),

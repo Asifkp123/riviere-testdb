@@ -1,3 +1,4 @@
+import 'package:riviere/Services/firestore_logger.dart';
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
@@ -237,6 +238,9 @@ class AdminProvider with ChangeNotifier {
   }
 
   Future<void> fetchInHandProducts(String customerId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchInHandProducts',
+    );
     isLoadingInHandProducts = true;
     notifyListeners();
 
@@ -245,6 +249,7 @@ class AdminProvider with ChangeNotifier {
           .collection("SERVICE_AGREEMENTS")
           .where("CUSTOMER_ID", isEqualTo: customerId)
           .get();
+          session.trackRead('SERVICE_AGREEMENTS', 'query', billQuerySnapshot.docs.length);
 
       Map<String, dynamic> results = {
         'fiveGallonBottle': {
@@ -438,6 +443,8 @@ class AdminProvider with ChangeNotifier {
     } catch (e) {
       print('Error fetching inHandProducts: $e');
       inHandProductData = {};
+    } finally {
+      session.end();
     }
 
     isLoadingInHandProducts = false;
@@ -460,6 +467,9 @@ class AdminProvider with ChangeNotifier {
   List<SubCategoryClass> subCategoriesList = [];
 
   Future<void> addSubCategoryToFirestore(BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addSubCategoryToFirestore',
+    );
     try {
       final String docId = DateTime.now().millisecondsSinceEpoch.toString();
       final String subCategoryId = docId;
@@ -473,6 +483,7 @@ class AdminProvider with ChangeNotifier {
         'MAIN_CATEGORY_ID': '',
         'MAIN_CATEGORY_NAME': '',
       });
+          session.trackWrite('SUB_CATEGORY', 'doc',1);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Sub-category added successfully')),
@@ -484,10 +495,15 @@ class AdminProvider with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to add sub-category: $e')),
       );
+    } finally {
+      session.end();
     }
   }
 
   Future<void> getSubCategoriesByMainCategory(String mainCategoryId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getSubCategoriesByMainCategory',
+    );
     try {
       subCategoriesList.clear();
 
@@ -495,6 +511,7 @@ class AdminProvider with ChangeNotifier {
           .collection("SUB_CATEGORY") // Make sure collection name is correct
           .where("MAIN_CATEGORY_ID", isEqualTo: mainCategoryId)
           .get();
+          session.trackRead('SUB_CATEGORY', 'query', subcategorySnapshot.docs.length);
 
       print("Subcategories found: ${subcategorySnapshot.docs.length}");
 
@@ -515,6 +532,8 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("Error fetching subcategories: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -666,15 +685,21 @@ class AdminProvider with ChangeNotifier {
   List<String> regions = [];
 
   Future<void> getAllregions() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getAllregions',
+    );
     try {
       // Access the 'regions' collection in Firestore
       QuerySnapshot snapshot =
           await FirebaseFirestore.instance.collection('REGIONS').get();
+          session.trackRead('REGIONS', 'query', snapshot.docs.length);
       regions =
           snapshot.docs.map((doc) => doc['REGION_NAME'] as String).toList();
     } catch (e) {
       print('Error fetching regions: $e');
       regions = []; // Fallback to empty list on error
+    } finally {
+      session.end();
     }
     notifyListeners();
   }
@@ -772,6 +797,9 @@ class AdminProvider with ChangeNotifier {
   bool isLoadingAvailableCouponsAd = false;
 
   Future<void> fetchCustomerCouponsAd(String customerId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCustomerCouponsAd',
+    );
     print(customerId);
     print("customerId");
     isLoadingCouponsAd = true;
@@ -782,6 +810,7 @@ class AdminProvider with ChangeNotifier {
           .doc(customerId)
           .collection('COUPONS')
           .get();
+          session.trackRead('CUSTOMERS', 'query', couponSnapshot.docs.length);
 
       customerCouponsAd = {};
       originalCouponsMapAd = {};
@@ -797,12 +826,17 @@ class AdminProvider with ChangeNotifier {
       }
     } catch (e) {
       debugPrint('Error fetching coupons: $e');
+    } finally {
+      session.end();
     }
     isLoadingCouponsAd = false;
     notifyListeners();
   }
 
   Future<void> fetchAvailableCouponsAd(String regionId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAvailableCouponsAd',
+    );
     isLoadingAvailableCouponsAd = true;
     notifyListeners();
     try {
@@ -810,6 +844,7 @@ class AdminProvider with ChangeNotifier {
           .collection("COUPONS")
           .where("REGION_ID", isEqualTo: regionId)
           .get();
+          session.trackRead('COUPONS', 'query', query.docs.length);
 
       availableCouponsAd =
           query.docs.map((doc) => CouponModel.fromMap(doc.data())).toList();
@@ -818,6 +853,7 @@ class AdminProvider with ChangeNotifier {
     } finally {
       isLoadingAvailableCouponsAd = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -2311,6 +2347,9 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> addRegionsForAdmin(
       BuildContext context, String from, String oldId) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'addRegionsForAdmin',
+        );
     try {
       isAddingRegion = true;
 
@@ -2330,6 +2369,7 @@ class AdminProvider with ChangeNotifier {
           .collection("REGIONS")
           .doc(id)
           .set(addRegion, SetOptions(merge: true));
+          session.trackWrite('REGIONS', id,1);
       Future.delayed(Duration(milliseconds: 2), () {
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
@@ -2353,6 +2393,7 @@ class AdminProvider with ChangeNotifier {
             .collection("LOGS")
             .doc(logsId)
             .set(logmap, SetOptions(merge: true));
+            session.trackWrite('REGIONS', oldId,1);
       }
 
       // --- STOCK UPDATE ---
@@ -2365,6 +2406,7 @@ class AdminProvider with ChangeNotifier {
 
         final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
             await db.collection("PRODUCTS").get();
+            session.trackRead('REGIONS', 'query', productsSnapshot.docs.length);
         print("📦 TOTAL PRODUCTS: ${productsSnapshot.docs.length}");
         for (var doc in productsSnapshot.docs) {
           final productMap = doc.data();
@@ -2390,6 +2432,7 @@ class AdminProvider with ChangeNotifier {
             .where("REGION_ID", isEqualTo: id)
             .limit(1)
             .get();
+            session.trackRead('REGIONS', 'query', stockSnapshot.docs.length);
 
         if (stockSnapshot.docs.isNotEmpty) {
           stockDocId = stockSnapshot.docs.first.id;
@@ -2413,9 +2456,11 @@ class AdminProvider with ChangeNotifier {
               stockData,
               SetOptions(merge: true),
             );
+        session.trackWrite('REGIONS', 'doc', 1);
 
         final QuerySnapshot<Map<String, dynamic>> snapshot =
             await db.collection("PRODUCTS").get();
+            session.trackRead('REGIONS', 'query', snapshot.docs.length);
 
         // Update products inside STOCKS
         if (productsSnapshot.docs.isNotEmpty) {
@@ -2436,6 +2481,7 @@ class AdminProvider with ChangeNotifier {
               "MINIMUM_STOCK": 0,
               "TOTAL_STOCK": 0,
             }, SetOptions(merge: true));
+                session.trackWrite('REGIONS', 'doc', 1);
           }
         }
       } catch (e) {
@@ -2448,6 +2494,7 @@ class AdminProvider with ChangeNotifier {
     } finally {
       isAddingRegion = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -2543,6 +2590,9 @@ class AdminProvider with ChangeNotifier {
   List<RegionModel> regionModelList = [];
   bool isLoadingRegions = false;
   Future<void> getRegionsForAdmin() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getRegionsForAdmin',
+    );
     print("dsfhdghdvhf");
     try {
       isLoadingRegions = true;
@@ -2551,6 +2601,7 @@ class AdminProvider with ChangeNotifier {
           .collection("REGIONS")
           .orderBy("ADDED_DATE", descending: true)
           .get();
+          session.trackRead('REGIONS', 'query', value.docs.length);
 
       if (value.docs.isNotEmpty) {
         regionModelList.clear();
@@ -2576,6 +2627,7 @@ class AdminProvider with ChangeNotifier {
     } finally {
       isLoadingRegions = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -2591,11 +2643,15 @@ class AdminProvider with ChangeNotifier {
   bool isDeletingRegion = false;
   Future<void> deleteRegionForAdmin(
       BuildContext context, String regionId) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'deleteRegionForAdmin',
+        );
     try {
       isDeletingRegion = true;
       notifyListeners();
 
       final regionDoc = await db.collection("REGIONS").doc(regionId).get();
+      session.trackRead('REGIONS', 'query', 1);
 
       if (!regionDoc.exists) return;
 
@@ -2608,7 +2664,9 @@ class AdminProvider with ChangeNotifier {
           .collection("DELETED_REGIONS")
           .doc(regionId)
           .set(delRegion, SetOptions(merge: true));
+          session.trackWrite('REGIONS', 'doc',1);
       await db.collection("REGIONS").doc(regionId).delete();
+      session.trackDelete('REGIONS', 'doc',1);
 
       back(context);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -2621,6 +2679,7 @@ class AdminProvider with ChangeNotifier {
           .collection("STOCKS")
           .where("REGION_ID", isEqualTo: regionId)
           .get();
+          session.trackRead('REGIONS', 'query', stockSnapshot.docs.length);
 
       for (var stockDoc in stockSnapshot.docs) {
         final productsSnapshot = await db
@@ -2628,6 +2687,7 @@ class AdminProvider with ChangeNotifier {
             .doc(stockDoc.id)
             .collection("PRODUCTS")
             .get();
+            session.trackRead('REGIONS', 'query', productsSnapshot.docs.length);
         for (var productDoc in productsSnapshot.docs) {
           await db
               .collection("STOCKS")
@@ -2635,8 +2695,10 @@ class AdminProvider with ChangeNotifier {
               .collection("PRODUCTS")
               .doc(productDoc.id)
               .delete();
+              session.trackDelete('REGIONS', 'doc',1);
         }
         await db.collection("STOCKS").doc(stockDoc.id).delete();
+        session.trackDelete('REGIONS', 'doc',1);
       }
       if (selectedRegionId == regionId) {
         selectedRegionId = null;
@@ -2663,6 +2725,7 @@ class AdminProvider with ChangeNotifier {
     } finally {
       isDeletingRegion = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -2670,8 +2733,12 @@ class AdminProvider with ChangeNotifier {
   String? selectedRegionId;
 
   void editRegionForAdmin(BuildContext context, String regionId) {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'editRegionForAdmin',
+    );
     db.collection("REGIONS").doc(regionId).get().then(
       (value) {
+    session.trackRead('REGIONS', 'query', 1);
         Map<dynamic, dynamic> region = value.data() as Map;
         if (value.exists) {
           regionNameController.text = region["REGION_NAME"].toString();
@@ -2679,6 +2746,7 @@ class AdminProvider with ChangeNotifier {
         }
       },
     );
+    session.end();
   }
 
   void toggleRegionSelection(String regionId) {
@@ -2697,6 +2765,9 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> addCustomerType(
       BuildContext context, String from, String oldId) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'addCustomerType',
+        );
     bool isNew = from == "NEW";
     String id =
         isNew ? DateTime.now().microsecondsSinceEpoch.toString() : oldId;
@@ -2721,6 +2792,7 @@ class AdminProvider with ChangeNotifier {
           .collection("CUSTOMER_TYPES")
           .doc(id)
           .set(custType, SetOptions(merge: true));
+          session.trackWrite('CUSTOMER_TYPES', 'doc', 1);
 
       // If editing, log the changes
       if (!isNew) {
@@ -2735,6 +2807,7 @@ class AdminProvider with ChangeNotifier {
             .collection("LOGS")
             .doc(DateTime.now().microsecondsSinceEpoch.toString())
             .set(logData, SetOptions(merge: true));
+            session.trackWrite('CUSTOMER_TYPES', 'doc', 1);
       }
 
       // Success message
@@ -2762,6 +2835,7 @@ class AdminProvider with ChangeNotifier {
     } finally {
       isLoadingCustomer = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -2769,12 +2843,16 @@ class AdminProvider with ChangeNotifier {
   List<CustomerTypeModel> customerTypeList = [];
 
   Future<void> getCustomerType() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getCustomerType',
+    );
     db
         .collection("CUSTOMER_TYPES")
         .orderBy("ADDED_DATE", descending: true)
         .get()
         .then(
       (value) {
+        session.trackRead('CUSTOMER_TYPES', 'query', 1);
         if (value.docs.isNotEmpty) {
           customerTypeList.clear();
           for (var element in value.docs) {
@@ -2786,6 +2864,7 @@ class AdminProvider with ChangeNotifier {
         }
       },
     );
+    session.end();
   }
 
   ///clear customer types
@@ -2795,8 +2874,12 @@ class AdminProvider with ChangeNotifier {
 
   ///delete customer type
   void deleteCustomerType(BuildContext context, String custId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'deleteCustomerType',
+    );
     DocumentSnapshot value =
         await db.collection("CUSTOMER_TYPES").doc(custId).get();
+        session.trackRead('CUSTOMER_TYPES', 'query', 1);
 
     if (value.exists) {
       Map<String, dynamic> delRegions =
@@ -2804,7 +2887,9 @@ class AdminProvider with ChangeNotifier {
       delRegions["DELETED_BY"] = "";
       delRegions["DELETED_TIME"] = DateTime.now();
       await db.collection("DELETED_CUSTOMER_TYPES").doc(custId).set(delRegions);
+      session.trackWrite('CUSTOMER_TYPES', 'doc', 1);
       await db.collection("CUSTOMER_TYPES").doc(custId).delete();
+      session.trackDelete('CUSTOMER_TYPES', 'doc', 1);
       if (selectedCustId == custId) {
         selectedCustId = null;
       }
@@ -2815,6 +2900,7 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
     notifyListeners();
+    session.end();
   }
 
   String? selectedCustId;
@@ -2840,6 +2926,9 @@ class AdminProvider with ChangeNotifier {
   TextEditingController supplierNameController = TextEditingController();
 
   void addSuppliersForAdmin(BuildContext context, String from, String oldId) {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addSuppliersForAdmin',
+    );
     String id = oldId;
     HashMap<String, Object> supplier = HashMap();
     if (from == "NEW") {
@@ -2851,6 +2940,7 @@ class AdminProvider with ChangeNotifier {
     supplier["SUPPLIER_NAME"] = supplierNameController.text;
     supplier["ADDED_BY"] = "";
     db.collection("SUPPLIERS").doc(id).set(supplier, SetOptions(merge: true));
+    session.trackWrite('SUPPLIERS', 'doc', 1);
 
     if (from == "NEW") {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -2867,6 +2957,7 @@ class AdminProvider with ChangeNotifier {
           .collection("LOGS")
           .doc(id)
           .set(logmap, SetOptions(merge: true));
+          session.trackWrite('SUPPLIERS', 'doc', 1);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text("Edited successfully"),
         backgroundColor: Colors.green,
@@ -2874,6 +2965,8 @@ class AdminProvider with ChangeNotifier {
     }
     getSupplierForAdmin();
     notifyListeners();
+
+    session.end();
   }
 
   ///get suppliers
@@ -2881,12 +2974,16 @@ class AdminProvider with ChangeNotifier {
   List<SupplierModel> supplierModelList = [];
 
   Future<void> getSupplierForAdmin() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getSupplierForAdmin',
+    );
     db
         .collection("SUPPLIERS")
         .orderBy("ADDED_DATE", descending: true)
         .get()
         .then(
       (value) {
+        session.trackRead('SUPPLIERS', 'query', value.docs.length);
         if (value.docs.isNotEmpty) {
           supplierModelList.clear();
           for (var element in value.docs) {
@@ -2898,6 +2995,7 @@ class AdminProvider with ChangeNotifier {
         }
       },
     );
+    session.end();
   }
 
   ///clear suppliers
@@ -2908,8 +3006,12 @@ class AdminProvider with ChangeNotifier {
   ///deletesuppliers
 
   void deleteSupplierForAdmin(BuildContext context, String supplierId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'deleteSupplierForAdmin',
+    );
     DocumentSnapshot value =
         await db.collection("SUPPLIERS").doc(supplierId).get();
+        session.trackRead('SUPPLIERS', 'query', 1);
 
     if (value.exists) {
       Map<String, dynamic> delRegions =
@@ -2917,7 +3019,9 @@ class AdminProvider with ChangeNotifier {
       delRegions["DELETED_BY"] = "";
       delRegions["DELETED_TIME"] = DateTime.now();
       await db.collection("DELETED_SUPPLIERS").doc(supplierId).set(delRegions);
+      session.trackWrite('SUPPLIERS', 'doc',1 );
       await db.collection("SUPPLIERS").doc(supplierId).delete();
+      session.trackDelete('SUPPLIERS', 'doc', 1);
       if (selectedSupplierId == supplierId) {
         selectedSupplierId = null;
       }
@@ -2928,6 +3032,7 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
     notifyListeners();
+    session.end();
   }
 
   String? selectedSupplierId;
@@ -2944,8 +3049,12 @@ class AdminProvider with ChangeNotifier {
   ///edit suppilers
   String? editingSupplierId; //editing an existing region or adding a new one.
   void editSupplierForAdmin(BuildContext context, String supplierId) {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'editSupplierForAdmin',
+    );
     db.collection("SUPPLIERS").doc(supplierId).get().then(
       (value) {
+    session.trackRead('SUPPLIERS', 'query', 1);
         Map<dynamic, dynamic> supplier = value.data() as Map;
         if (value.exists) {
           supplierNameController.text = supplier["SUPPLIER_NAME"].toString();
@@ -2953,6 +3062,7 @@ class AdminProvider with ChangeNotifier {
         }
       },
     );
+    session.end();
   }
 
   // Set Initial Region
@@ -3128,6 +3238,9 @@ class AdminProvider with ChangeNotifier {
   }
   List<String> locationNamesFrom = [];
   Future<void> loadLocationsForRoute(String route) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'loadLocationsForRoute',
+    );
     if (route.isEmpty) return;
 
     try {
@@ -3137,6 +3250,7 @@ class AdminProvider with ChangeNotifier {
           .collection("LOCATIONS")
           .where("LOCATION_ROUTE", isEqualTo: route)
           .get();
+          session.trackRead('LOCATIONS', 'query', value.docs.length);
 
       locationDetailsList.clear();
       locationNamesFrom.clear();
@@ -3164,10 +3278,15 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("Error loading locations for route: $e");
+    } finally {
+      session.end();
     }
   }
 List<String> locationNamesTo=[];
   Future<void> loadLocationsForRouteTo(String route) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'loadLocationsForRouteTo',
+    );
     if (route.isEmpty) return;
 
     try {
@@ -3177,6 +3296,7 @@ List<String> locationNamesTo=[];
           .collection("LOCATIONS")
           .where("LOCATION_ROUTE", isEqualTo: route)
           .get();
+          session.trackRead('LOCATIONS', 'query', value.docs.length);
 
       locationDetailsListTo.clear();
       locationNamesTo.clear();
@@ -3205,6 +3325,8 @@ List<String> locationNamesTo=[];
       notifyListeners();
     } catch (e) {
       print("Error loading locations for route To: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -3212,6 +3334,9 @@ List<String> locationNamesTo=[];
   bool isLoadingAddLocation = false;
   Future<void> addLocationsForAdmin(
       BuildContext context, String from, String oldId, String addedBy) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'addLocationsForAdmin',
+        );
     try {
       isLoadingAddLocation = true;
       notifyListeners();
@@ -3262,6 +3387,7 @@ List<String> locationNamesTo=[];
           .collection("LOCATIONS")
           .doc(id)
           .set(addLoc, SetOptions(merge: true));
+          session.trackWrite('LOCATIONS', 'doc', 1);
       final newLocation = LocationsModel(
           id,
           locationNameController.text.trim(),
@@ -3293,6 +3419,7 @@ List<String> locationNamesTo=[];
           "EDITED_BY": addedBy,
           "EDITED_TIME": DateTime.now(),
         }, SetOptions(merge: true));
+            session.trackWrite('LOCATIONS', 'doc', 1);
 
         // Update local list instead of fetching entire collection
         final index =
@@ -3323,6 +3450,7 @@ List<String> locationNamesTo=[];
     } finally {
       isLoadingAddLocation = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -3337,11 +3465,15 @@ List<String> locationNamesTo=[];
 
 // Update getLocationsForAdmin to return Future
   Future<void> getLocationsForAdmin() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getLocationsForAdmin',
+    );
     try {
       var value = await db
           .collection("LOCATIONS")
           .orderBy("ADDED_DATE", descending: true)
           .get();
+    session.trackRead('LOCATIONS', 'query', value.docs.length);
 
       if (value.docs.isNotEmpty) {
         locationsModelList.clear();
@@ -3370,6 +3502,8 @@ List<String> locationNamesTo=[];
       notifyListeners();
     } catch (e) {
       print("Error fetching locations: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -3441,6 +3575,9 @@ List<String> locationNamesTo=[];
   }
 
   Future<void> fetchInitialLocations({String? region, String? route}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchInitialLocations',
+    );
     isLoadingLocations = true;
     notifyListeners();
 
@@ -3469,12 +3606,15 @@ List<String> locationNamesTo=[];
       print("🔍 Fetching LOCATIONS for region=$regionName, route=$routeNo");
 
       final countSnapshot = await countQuery.count().get();
+      session.trackRead('LOCATIONS', 'query', 1);
       locationDocCount = countSnapshot.count ?? 0;
 
       final queryCountSnapshot = await query.count().get();
+      session.trackRead('LOCATIONS', 'query', 1);
       locationAllDocCount = queryCountSnapshot.count ?? 0;
 
       final querySnapshot = await query.get();
+      session.trackRead('LOCATIONS', 'query', 1);
 
       if (querySnapshot.docs.isNotEmpty) {
         locationPages = [querySnapshot.docs];
@@ -3491,6 +3631,7 @@ List<String> locationNamesTo=[];
     } finally {
       isLoadingLocations = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -3523,6 +3664,9 @@ List<String> locationNamesTo=[];
   }
 
   Future<void> fetchNextLocationPage() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNextLocationPage',
+    );
     if (locationLastDocument == null && locationPages.isNotEmpty) return;
 
     var query = db
@@ -3544,6 +3688,7 @@ List<String> locationNamesTo=[];
 
     try {
       final value = await query.get();
+      session.trackRead('LOCATIONS', 'query', value.docs.length);
       if (value.docs.isNotEmpty) {
         locationPages.add(value.docs);
         locationLastDocument = value.docs.last;
@@ -3556,6 +3701,8 @@ List<String> locationNamesTo=[];
       }
     } catch (e) {
       print("Error fetching next location page: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -3708,12 +3855,14 @@ List<String> locationNamesTo=[];
       notifyListeners();
       return [];
     } else {
+      final session = FirestoreLogger.I.startSession(functionName: "getLocationByRegionAdmin",);
       try {
         // Query Firestore for locations matching the region
         final querySnapshot = await db
             .collection("LOCATIONS")
             .where("LOCATION_REGION", isEqualTo: region)
             .get();
+        session.trackRead("LOCATIONS","doc",querySnapshot.docs.length);
 
         // Process the results
         List<String> locationList = [];
@@ -3732,6 +3881,8 @@ List<String> locationNamesTo=[];
       } catch (e) {
         print("Error fetching Location for Region $region: $e");
         return [];
+      } finally {
+        session.end();
       }
     }
   }
@@ -3751,12 +3902,16 @@ List<String> locationNamesTo=[];
     String locId,
     String deletedBy,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'deleteLocationsForAdmin',
+    );
     try {
       isLoadingDeleteLocation = true;
       notifyListeners();
 
       final docRef = db.collection("LOCATIONS").doc(locId);
       final snapshot = await docRef.get();
+      session.trackRead('LOCATIONS', 'query', 1);
 
       if (!snapshot.exists) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -3775,6 +3930,7 @@ List<String> locationNamesTo=[];
 
       final batch = db.batch();
       batch.set(db.collection("DELETED_LOCATIONS").doc(locId), delLoc);
+      session.trackWrite('LOCATIONS', 'doc', 1);
       batch.delete(docRef);
 
       await batch.commit();
@@ -3802,11 +3958,16 @@ List<String> locationNamesTo=[];
     } finally {
       isLoadingDeleteLocation = false;
       notifyListeners();
+      session.end();
     }
   }
 
   void editLocationForAdmin(String locId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'editLocationForAdmin',
+    );
     final value = await db.collection("LOCATIONS").doc(locId).get();
+    session.trackRead('LOCATIONS', 'query', 1);
 
     if (!value.exists || value.data() == null) {
       print("❌ Location document not found or empty for ID: $locId");
@@ -3924,6 +4085,9 @@ List<String> locationNamesTo=[];
 
   // Fetch zones from Firestore
   Future<void> getZonesForAdmin() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getZonesForAdmin',
+    );
     fetchZoneLoader = true;
     notifyListeners();
     try {
@@ -3931,6 +4095,7 @@ List<String> locationNamesTo=[];
           .collection("ZONES")
           .orderBy("ADDED_DATE", descending: true)
           .get();
+          session.trackRead('ZONES', 'query', 1);
 
       zoneModelList.clear();
       // debugPrint('Firestore docs retrieved: ${value.docs.length}');
@@ -3960,6 +4125,8 @@ List<String> locationNamesTo=[];
       _filteredZonesModelList.clear();
       fetchZoneLoader = false;
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -3972,6 +4139,9 @@ List<String> locationNamesTo=[];
     String id = oldId;
     HashMap<String, Object> addLoc = HashMap();
 
+      final session = FirestoreLogger.I.startSession(
+      functionName: 'addZoneForAdmin',
+      );
     if (from == "NEW") {
       id = DateTime.now().microsecondsSinceEpoch.toString();
       addLoc["ZONE_ID"] = "Z$id";
@@ -3984,6 +4154,7 @@ List<String> locationNamesTo=[];
 
     try {
       await db.collection("ZONES").doc(id).set(addLoc, SetOptions(merge: true));
+      session.trackWrite('ZONES', 'doc', 1);
 
       if (from == "NEW") {
         zoneModelList.insert(
@@ -4010,6 +4181,7 @@ List<String> locationNamesTo=[];
             .collection("LOGS")
             .doc(id)
             .set(logMap, SetOptions(merge: true));
+            session.trackWrite('ZONES', 'doc', 1);
 
         int index = zoneModelList.indexWhere((z) => z.zoneId == oldId);
         if (index != -1) {
@@ -4040,6 +4212,8 @@ List<String> locationNamesTo=[];
           backgroundColor: Colors.red,
         ),
       );
+    } finally {
+      session.end();
     }
     addZoneLoader = false;
     notifyListeners();
@@ -4058,7 +4232,11 @@ List<String> locationNamesTo=[];
   // Delete zone
   void deleteZoneForAdmin(
       BuildContext context, String locId, String delBy) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'deleteZoneForAdmin',
+        );
     DocumentSnapshot value = await db.collection("ZONES").doc(locId).get();
+    session.trackRead('ZONES', 'query', 1);
 
     if (value.exists) {
       Map<String, dynamic> delzone =
@@ -4069,6 +4247,7 @@ List<String> locationNamesTo=[];
       // Start a batch write to ensure atomicity
       WriteBatch batch = db.batch();
       batch.set(db.collection("DELETED_ZONES").doc(locId), delzone);
+      session.trackWrite('ZONES', 'doc', 1);
       batch.delete(db.collection("ZONES").doc(locId));
       await batch.commit();
 
@@ -4077,13 +4256,18 @@ List<String> locationNamesTo=[];
       filteredZoneModelList.removeWhere((location) => location.zoneId == locId);
 
       notifyListeners();
+      session.end();
     }
   }
 
   // Edit zone
   Future<void> editZoneForAdmin(String zoneId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'editZoneForAdmin',
+    );
     try {
       DocumentSnapshot value = await db.collection("ZONES").doc(zoneId).get();
+      session.trackRead('ZONES', 'query', 1);
       if (value.exists) {
         // Cast the document data to Map<String, dynamic>
         Map<String, dynamic> zones =
@@ -4094,6 +4278,8 @@ List<String> locationNamesTo=[];
       }
     } catch (e) {
       print('Error fetching zone: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -4127,6 +4313,9 @@ List<String> locationNamesTo=[];
   bool addCompositionLoader = false;
 
   void addBuildings(BuildContext context) {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addBuildings',
+    );
     addBuildingLoader = true;
     notifyListeners();
     try {
@@ -4188,6 +4377,7 @@ List<String> locationNamesTo=[];
           .collection("BUILDINGS")
           .doc(buildingId)
           .set(addBuildings, SetOptions(merge: true));
+          session.trackWrite('BUILDINGS', 'doc',1);
 
       clearBuildingValues();
       back(context);
@@ -4208,10 +4398,15 @@ List<String> locationNamesTo=[];
       );
       addBuildingLoader = false;
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
   void addBuildingsFromRoute(String regionId, regionName, routeName) {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addBuildingsFromRoute',
+    );
     String buildingId = DateTime.now().millisecondsSinceEpoch.toString();
     Map<String, dynamic> addBuildings = {
       "BUILDING_ID": buildingId,
@@ -4251,11 +4446,16 @@ List<String> locationNamesTo=[];
         .collection("BUILDINGS")
         .doc(buildingId)
         .set(addBuildings, SetOptions(merge: true));
+        session.trackWrite('BUILDINGS', 'doc', 1);
 
     notifyListeners();
+    session.end();
   }
 
   Future<void> getBuildingDetailsRoutes(String routeno) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getBuildingDetailsRoutes',
+    );
     print("sdhfsjdhfjshdnj" + routeno);
     buildingDetailsList.clear();
 
@@ -4264,6 +4464,7 @@ List<String> locationNamesTo=[];
         .where("ROUTE_NUMBER", isEqualTo: routeno)
         .orderBy("ADDED_DATE", descending: true)
         .get();
+        session.trackRead('BUILDINGS', 'query', datas.docs.length);
 
     if (datas.docs.isNotEmpty) {
       buildingDetailsList.clear();
@@ -4290,6 +4491,7 @@ List<String> locationNamesTo=[];
       print("8743hkghkjhgskhkshkjhsk" + buildingDetailsList.length.toString());
       notifyListeners();
     }
+    session.end();
   }
 
   // clear AddBuilding values.......
@@ -4389,6 +4591,9 @@ List<String> locationNamesTo=[];
   }
 
   Future<void> searchBuilding() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'searchBuilding',
+    );
     // Don't fetch if no filter is active
     if (_selectedRegions == 'All' &&
         selectedBuildRoute.isEmpty &&
@@ -4416,6 +4621,7 @@ List<String> locationNamesTo=[];
       }
 
       var datas = await query.orderBy("ADDED_DATE", descending: true).get();
+      session.trackRead('BUILDINGS', 'query', datas.docs.length);
 
       fetchedBuildingsList = datas.docs.map((element) {
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
@@ -4439,6 +4645,8 @@ List<String> locationNamesTo=[];
       print('error in listing buildings :$e');
       fetchedBuildingsList = [];
       filteredBuildingDetailsList = [];
+    } finally {
+      session.end();
     }
 
     listBuildingDetailsLoader = false;
@@ -4580,6 +4788,9 @@ List<String> locationNamesTo=[];
 // Edit Buildign Details..................
 
   Future<void> editBuilding(String buildingId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'editBuilding',
+    );
     addBuildingLoader = true;
     notifyListeners();
     try {
@@ -4621,6 +4832,7 @@ List<String> locationNamesTo=[];
           .collection("BUILDINGS")
           .doc(buildingId)
           .set(updateData, SetOptions(merge: true));
+          session.trackWrite('BUILDINGS', 'doc', 1);
 
       // Update local list after successful Firestore update
       final index = filteredBuildingDetailsList
@@ -4667,11 +4879,14 @@ List<String> locationNamesTo=[];
         "EDITED_BY": "",
         "EDITED_TIME": DateTime.now(),
       });
+          session.trackWrite('BUILDINGS', 'doc', 1);
 
       // notifyListeners();
     } catch (error) {
       print("Error updating building: $error");
       rethrow;
+    } finally {
+      session.end();
     }
     addBuildingLoader = false;
     notifyListeners();
@@ -4680,9 +4895,13 @@ List<String> locationNamesTo=[];
   bool deleteBuildingsLoader = false;
 
   Future<void> deletedBuildings(String buildingId, BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'deletedBuildings',
+    );
     deleteBuildingsLoader = true;
     notifyListeners();
     final buildingDoc = await db.collection("BUILDINGS").doc(buildingId).get();
+    session.trackRead('BUILDINGS', 'query', 1);
 
     if (!buildingDoc.exists) return;
 
@@ -4693,8 +4912,10 @@ List<String> locationNamesTo=[];
       "DELETED_BY": "",
       "DELETED_TIME": DateTime.now(),
     });
+    session.trackWrite('BUILDINGS', 'doc', 1);
 
     await db.collection("BUILDINGS").doc(buildingId).delete();
+    session.trackDelete('BUILDINGS', 'doc', 1);
 
     filteredBuildingDetailsList.removeWhere((b) => b.buildingId == buildingId);
     fetchedBuildingsList.removeWhere((b) => b.buildingId == buildingId);
@@ -4707,6 +4928,7 @@ List<String> locationNamesTo=[];
     );
     notifyListeners();
     back(context);
+    session.end();
   }
 
 // DeletedBuildings Collection.........
@@ -4767,6 +4989,9 @@ List<String> locationNamesTo=[];
     String routeNo,
     String regionId,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addStaffDetailsFromRoute',
+    );
     try {
       isStaffLoading = true;
       notifyListeners();
@@ -4847,6 +5072,7 @@ List<String> locationNamesTo=[];
       String emptyBottleId = "";
       final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
           await db.collection("PRODUCTS").get();
+          session.trackRead('PRODUCTS', 'query', productsSnapshot.docs.length);
 
       for (var doc in productsSnapshot.docs) {
         final productMap = doc.data();
@@ -4875,13 +5101,16 @@ List<String> locationNamesTo=[];
       print(staffId + ' FKJERFMKERJF ');
 
       db.collection("STOCKS").doc(staffId).set(stockData);
+      session.trackWrite('PRODUCTS', 'doc');
       await db
           .collection("STAFF_DETAILS")
           .doc(staffId)
           .set(staffDetails, SetOptions(merge: true));
+          session.trackWrite('PRODUCTS', 'doc');
 
       final QuerySnapshot<Map<String, dynamic>> snapshot =
           await db.collection("PRODUCTS").get();
+          session.trackRead('PRODUCTS', 'query', 1);
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
           final productMap = element.data();
@@ -4902,6 +5131,7 @@ List<String> locationNamesTo=[];
             "MINIMUM_STOCK": 0,
             "TOTAL_STOCK": 0,
           }, SetOptions(merge: true));
+              session.trackWrite('PRODUCTS', 'doc');
         }
       }
 
@@ -4920,15 +5150,22 @@ List<String> locationNamesTo=[];
       notifyListeners();
     } catch (e) {
       print("Error adding staff details: $e");
+    } finally {
+      session.end();
     }
   }
 
   Future<bool> checkadminExist(String phone) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'checkadminExist',
+    );
     print(phone + ' hhhh');
     var D = await db
         .collection("ADMINS")
         .where("ADMIN_PHONE", isEqualTo: phone)
         .get();
+        session.trackRead('ADMINS', 'query', D.docs.length);
+        session.end();
     if (D.docs.isNotEmpty) {
       return true;
     } else {
@@ -5158,6 +5395,9 @@ List<String> locationNamesTo=[];
   //   }
   // }
   Future<void> addStaffDetails(BuildContext context, String addedBy) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addStaffDetails',
+    );
     try {
       isStaffLoading = true;
       notifyListeners();
@@ -5217,6 +5457,8 @@ List<String> locationNamesTo=[];
         db.collection('PRODUCTS').get(),
         db.collection('COUPONS').where('REGION_ID', isEqualTo: regionId).get(),
       ]);
+        session.trackRead('PRODUCTS', 'query', (results[1] as QuerySnapshot<Map<String, dynamic>>).docs.length);
+        session.trackRead('PRODUCTS', 'query', (results[2] as QuerySnapshot<Map<String, dynamic>>).docs.length);
 
       String staffImageUrl = "";
       if (selectedStaffImage != null) {
@@ -5319,6 +5561,7 @@ List<String> locationNamesTo=[];
           .collection("STAFF_DETAILS")
           .doc(staffId)
           .set(staffDetails, SetOptions(merge: true));
+          session.trackWrite('PRODUCTS', 'doc', 1);
 
       //admin section
       if (_selectedJobRole == "Admin") {
@@ -5334,6 +5577,7 @@ List<String> locationNamesTo=[];
             .collection("ADMINS")
             .doc(staffId)
             .set(adminData, SetOptions(merge: true));
+            session.trackWrite('PRODUCTS', 'doc', 1);
       }
       print("👉 SELECTED ROLE: $_selectedJobRole");
 
@@ -5371,6 +5615,7 @@ List<String> locationNamesTo=[];
         print("📁 STOCK DOC ID: $staffId");
         final batch = db.batch();
         batch.set(stockDocRef, stockData, SetOptions(merge: true));
+        session.trackWrite('PRODUCTS', 'doc', 1);
 
         int currentOps = 1;
         const int batchLimit = 450;
@@ -5402,6 +5647,7 @@ List<String> locationNamesTo=[];
                 "LAST_UPDATE": timestampNow,
               },
               SetOptions(merge: true));
+          session.trackWrite('PRODUCTS', 'doc', 1);
 
           currentOps++;
         }
@@ -5426,6 +5672,7 @@ List<String> locationNamesTo=[];
                 "LAST_UPDATE": timestampNow,
               },
               SetOptions(merge: true));
+          session.trackWrite('PRODUCTS', 'doc', 1);
 
           currentOps++;
         }
@@ -5455,6 +5702,7 @@ List<String> locationNamesTo=[];
     } finally {
       isStaffLoading = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -5488,11 +5736,14 @@ List<String> locationNamesTo=[];
     final searchText = queryText.toLowerCase().trim();
     Set<DocumentSnapshot> allResults = {};
 
+    final session = FirestoreLogger.I.startSession(functionName : "_performCombinedSearch");
+
     // Method 1: Keyword search (existing method)
     try {
       Query keywordQuery =
           baseQuery.where("SEARCHABLE_FIELD", arrayContains: searchText);
       QuerySnapshot keywordSnapshot = await keywordQuery.get();
+      session.trackRead('QUERY', 'query', keywordSnapshot.docs.length);
       for (var doc in keywordSnapshot.docs) {
         allResults.add(doc);
       }
@@ -5507,6 +5758,7 @@ List<String> locationNamesTo=[];
           .where("CUSTOMER_NAME", isGreaterThanOrEqualTo: searchText)
           .where("CUSTOMER_NAME", isLessThanOrEqualTo: searchText + '\uf8ff');
       QuerySnapshot nameSnapshot = await nameQuery.get();
+      session.trackRead('QUERY', 'query', nameSnapshot.docs.length);
       for (var doc in nameSnapshot.docs) {
         allResults.add(doc);
       }
@@ -5518,6 +5770,7 @@ List<String> locationNamesTo=[];
     try {
       Query idQuery = baseQuery.where("CUSTOMER_ID", isEqualTo: searchText);
       QuerySnapshot idSnapshot = await idQuery.get();
+      session.trackRead('QUERY', 'query', idSnapshot.docs.length);
       for (var doc in idSnapshot.docs) {
         allResults.add(doc);
       }
@@ -5529,6 +5782,7 @@ List<String> locationNamesTo=[];
     try {
       Query codeQuery = baseQuery.where("CUSTOMER_CODE", isEqualTo: searchText);
       QuerySnapshot codeSnapshot = await codeQuery.get();
+      session.trackRead('QUERY', 'query', codeSnapshot.docs.length);
       for (var doc in codeSnapshot.docs) {
         allResults.add(doc);
       }
@@ -5541,6 +5795,7 @@ List<String> locationNamesTo=[];
       Query phoneQuery =
           baseQuery.where("CUSTOMER_PHONE", isEqualTo: searchText);
       QuerySnapshot phoneSnapshot = await phoneQuery.get();
+      session.trackRead('QUERY', 'query', phoneSnapshot.docs.length);
       for (var doc in phoneSnapshot.docs) {
         allResults.add(doc);
       }
@@ -5562,6 +5817,7 @@ List<String> locationNamesTo=[];
       phoneOrderDocCount = 0;
       notifyListeners();
     }
+    session.end();
   }
 
   ///commented on 15/10/2025 fro above new changed function
@@ -5705,14 +5961,19 @@ List<String> locationNamesTo=[];
   // }
 
   Future<String?> checkEmpIdExists(String empId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'checkEmpIdExists',
+    );
     final firestore = db.collection('STAFF_DETAILS');
 
     final result = await firestore
         .where('STAFF_EMPLOYEE_ID', isEqualTo: empId)
         .limit(1)
         .get();
+        session.trackRead('STAFF_DETAILS', 'query', 1);
 
     final bool empIdExists = result.docs.isNotEmpty;
+    session.end();
 
     if (empIdExists) {
       return "Employee id already exists";
@@ -5722,13 +5983,19 @@ List<String> locationNamesTo=[];
   }
 
   Future<String?> checkPhoneExists(String phoneNumber) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'checkPhoneExists',
+    );
     final firestore = db.collection('STAFF_DETAILS');
 
     final result = await firestore
         .where('STAFF_PHONE_NUMBER', isEqualTo: phoneNumber)
         .get();
+    session.trackRead('STAFF_DETAILS', 'query', 1);
 
     final bool phoneExists = result.docs.isNotEmpty;
+
+    session.end();
 
     if (phoneExists) {
       return "Phone number already exists";
@@ -5948,10 +6215,14 @@ List<String> locationNamesTo=[];
   // }
 
   Future<void> updateStaffImage(String staffId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateStaffImage',
+    );
     try {
       // Get existing staff document first
       DocumentSnapshot staffDoc =
           await db.collection("STAFF_DETAILS").doc(staffId).get();
+          session.trackRead('STAFF_DETAILS', 'query', 1);
 
       if (!staffDoc.exists) {
         print("Staff document not found");
@@ -5973,6 +6244,7 @@ List<String> locationNamesTo=[];
       if (existingImageUrl != null && existingImageUrl.isNotEmpty) {
         try {
           await FirebaseStorage.instance.refFromURL(existingImageUrl).delete();
+          session.trackDelete('STAFF_DETAILS', 'doc', 1);
           print("Old image deleted successfully");
         } catch (e) {
           print("Error deleting old image: $e");
@@ -5997,6 +6269,7 @@ List<String> locationNamesTo=[];
       await db.collection("STAFF_DETAILS").doc(staffId).update({
         "STAFF_IMAGE": newImageUrl,
       });
+      session.trackUpdate('STAFF_DETAILS', 'doc', 1);
 
       // Update local variables
       staffImageUrl = newImageUrl;
@@ -6006,14 +6279,20 @@ List<String> locationNamesTo=[];
       print("Staff image updated successfully!");
     } catch (e) {
       print("Error updating staff image: $e");
+    } finally {
+      session.end();
     }
   }
 
 // Additional helper method to load existing image when editing
   Future<void> loadExistingStaffImage(String staffId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'loadExistingStaffImage',
+    );
     try {
       DocumentSnapshot staffDoc =
           await db.collection("STAFF_DETAILS").doc(staffId).get();
+          session.trackRead('STAFF_DETAILS', 'query', 1);
 
       if (staffDoc.exists) {
         staffImageUrl = staffDoc["STAFF_IMAGE"];
@@ -6021,6 +6300,8 @@ List<String> locationNamesTo=[];
       }
     } catch (e) {
       print("Error loading existing staff image: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -6335,6 +6616,9 @@ List<String> locationNamesTo=[];
 
   Future<void> fetchStaffDetailsByroute(
       String routename, String staffRole) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'fetchStaffDetailsByroute',
+        );
     print("routename: $routename, staffRole: $staffRole");
     _isLoading = true;
     isStaffLoading = true;
@@ -6354,6 +6638,7 @@ List<String> locationNamesTo=[];
           .orderBy("ADDED_TIME", descending: true);
       Query countQuery = db.collection("STAFF_DETAILS");
       final countSnap = await countQuery.count().get();
+      session.trackRead('STAFF_DETAILS', 'query', 1);
       staffDocCount = countSnap.count ?? 0;
 
       // Apply filters for main query
@@ -6377,6 +6662,7 @@ List<String> locationNamesTo=[];
 
       // Get paginated data
       final snapshot = await baseQuery.limit(staffPageSize).get();
+      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
         staffPages = [snapshot.docs];
@@ -6393,6 +6679,7 @@ List<String> locationNamesTo=[];
       _isLoading = false;
       isStaffLoading = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -6676,15 +6963,23 @@ List<String> locationNamesTo=[];
   }
 
   Future<void> _getTotalCount() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_getTotalCount',
+    );
     Query query = db.collection("STAFF_DETAILS");
     query = _applyFilters(query);
     final count = await query.count().get();
+    session.trackRead('STAFF_DETAILS', 'query', 1);
     staffDocCount = count.count ?? 0;
   }
 
   Future<void> _getRegionCounts() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_getRegionCounts',
+    );
     try {
       final snapshot = await db.collection("STAFF_DETAILS").get();
+      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
       regionCounts.clear();
 
       for (var doc in snapshot.docs) {
@@ -6703,12 +6998,18 @@ List<String> locationNamesTo=[];
       }
     } catch (e) {
       debugPrint('Error in _getRegionCounts: $e');
+    } finally {
+      session.end();
     }
   }
 
   Future<void> _getStaffRoleCounts() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_getStaffRoleCounts',
+    );
     try {
       final snapshot = await db.collection("STAFF_DETAILS").get();
+      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
       staffRoleCounts.clear();
 
       for (var doc in snapshot.docs) {
@@ -6727,6 +7028,8 @@ List<String> locationNamesTo=[];
       }
     } catch (e) {
       debugPrint('Error in _getStaffRoleCounts: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -6759,6 +7062,9 @@ List<String> locationNamesTo=[];
 
   /// Pagination methods
   Future<void> fetchNextStaffPage() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNextStaffPage',
+    );
     if (staffLastDocument == null) return;
 
     try {
@@ -6771,6 +7077,7 @@ List<String> locationNamesTo=[];
       query = _applyFilters(query);
 
       final snapshot = await query.get();
+      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
         staffPages.add(snapshot.docs);
@@ -6781,6 +7088,8 @@ List<String> locationNamesTo=[];
       }
     } catch (e) {
       debugPrint('Error fetching next page: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -6972,9 +7281,13 @@ List<String> locationNamesTo=[];
 
 // Function to get available filters (roles and regions)
   Future<void> _getAvailableFilters() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_getAvailableFilters',
+    );
     try {
       // Get unique staff roles
       final rolesSnapshot = await db.collection("STAFF_DETAILS").get();
+      session.trackRead('STAFF_DETAILS', 'query', rolesSnapshot.docs.length);
       Set<String> roleSet = {};
       Set<String> regionSet = {};
 
@@ -6992,11 +7305,16 @@ List<String> locationNamesTo=[];
       availableRegions = regionSet.toList();
     } catch (e) {
       print("Error getting available filters: $e");
+    } finally {
+      session.end();
     }
   }
 
 // Enhanced pagination functions that maintain filters
   Future<void> fetchNextStaffPageexist() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNextStaffPageexist',
+    );
     print("kkdchdkcjhkjcnjks");
     // isStaffLoading=true;
     notifyListeners();
@@ -7020,6 +7338,7 @@ List<String> locationNamesTo=[];
       }
 
       final snapshot = await baseQuery.get();
+      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
         staffPages.add(snapshot.docs);
@@ -7027,6 +7346,8 @@ List<String> locationNamesTo=[];
       }
     } catch (e) {
       print("Error fetching next staff page: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -7173,6 +7494,9 @@ List<String> locationNamesTo=[];
   // }
 
   Future<void> _fetchAllFilterCounts() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_fetchAllFilterCounts',
+    );
     try {
       await _getAvailableFilters();
 
@@ -7186,6 +7510,7 @@ List<String> locationNamesTo=[];
             isEqualTo: selectedRegionIds);
       }
       final allRolesCount = await allRolesQuery.count().get();
+      session.trackRead('STAFF_DETAILS', 'query', 1);
       staffRoleCounts['All'] = allRolesCount.count ?? 0;
 
       // Count for each specific staff role (considering region filter)
@@ -7200,6 +7525,7 @@ List<String> locationNamesTo=[];
               roleQuery.where("STAFF_REGION_ID", isEqualTo: selectedRegionIds);
         }
         final roleCount = await roleQuery.count().get();
+        session.trackRead('STAFF_DETAILS', 'query', 1);
         staffRoleCounts[role] = roleCount.count ?? 0;
       }
 
@@ -7210,6 +7536,7 @@ List<String> locationNamesTo=[];
             isEqualTo: selectedStaffRole);
       }
       final allRegionsCount = await allRegionsQuery.count().get();
+      session.trackRead('STAFF_DETAILS', 'query', 1);
       regionCount['All'] = allRegionsCount.count ?? 0;
 
       // Count for each specific region (considering staff role filter)
@@ -7222,6 +7549,7 @@ List<String> locationNamesTo=[];
               regionQuery.where("STAFF_JOB_ROLE", isEqualTo: selectedStaffRole);
         }
         final regionCountResult = await regionQuery.count().get();
+        session.trackRead('STAFF_DETAILS', 'query', 1);
         regionCount[regionId] = regionCountResult.count ?? 0;
       }
 
@@ -7230,6 +7558,8 @@ List<String> locationNamesTo=[];
       print("Region counts: $regionCount");
     } catch (e) {
       print("Error fetching filter counts: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -7390,7 +7720,11 @@ List<String> locationNamesTo=[];
   // Deleted Staffss...........
 
   Future<void> deletedStaffs(String stafId, BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'deletedStaffs',
+    );
     var staffData = await db.collection("STAFF_DETAILS").doc(stafId).get();
+    session.trackRead('STAFF_DETAILS', 'query', 1);
 
     if (staffData.exists) {
       Map<String, dynamic> staffs = staffData.data()!;
@@ -7400,6 +7734,7 @@ List<String> locationNamesTo=[];
         "DELETED_BY": "",
         "DELETED_TIME": DateTime.now(),
       });
+      session.trackWrite('STAFF_DETAILS', 'doc', 1);
 
       int index = filteredStaffList.indexWhere((b) => b.staffId == stafId);
       if (index != -1) {
@@ -7408,10 +7743,12 @@ List<String> locationNamesTo=[];
       }
 
       await db.collection("STAFF_DETAILS").doc(stafId).delete();
+      session.trackDelete('STAFF_DETAILS', 'doc', 1);
 
       await fetchStaffDetails();
       notifyListeners();
     }
+    session.end();
   }
 
   // Staff List Filtter Based On Region Selection..............
@@ -8735,6 +9072,9 @@ List<String> locationNamesTo=[];
   // }
   ///
   Future<void> editStaffDetails(BuildContext context, String staffId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'editStaffDetails',
+    );
     try {
       isStaffLoading = true;
       notifyListeners();
@@ -8778,6 +9118,7 @@ List<String> locationNamesTo=[];
       } else {
         final staffDoc =
             await db.collection("STAFF_DETAILS").doc(staffId).get();
+            session.trackRead('STAFF_DETAILS', 'query', 1);
         if (staffDoc.exists) {
           finalImageUrl = staffDoc["STAFF_IMAGE"];
         }
@@ -8787,12 +9128,14 @@ List<String> locationNamesTo=[];
       } else {
         final staffDoc =
             await db.collection("STAFF_DETAILS").doc(staffId).get();
+            session.trackRead('STAFF_DETAILS', 'query', 1);
         if (staffDoc.exists) {
           finalImageUrl = staffDoc["STAFF_IMAGE"];
         }
       }
       // Fetch product data for stock roles
       final productsSnapshot = await db.collection('PRODUCTS').get();
+      session.trackRead('STAFF_DETAILS', 'query', 1);
 
       String filledBottleId = '';
       String emptyBottleId = '';
@@ -8875,6 +9218,7 @@ List<String> locationNamesTo=[];
           .collection("STAFF_DETAILS")
           .doc(staffId)
           .set(editStaff, SetOptions(merge: true));
+          session.trackWrite('STAFF_DETAILS', 'doc');
 
       // Log the edit
       final logId = DateTime.now().millisecondsSinceEpoch.toString();
@@ -8887,6 +9231,7 @@ List<String> locationNamesTo=[];
         "EDITED_BY": '',
         "EDITED_TIME": timestampNow,
       });
+          session.trackWrite('STAFF_DETAILS', 'doc');
 
       // Update Admin record if applicable
       if (_selectedJobRole == "Admin") {
@@ -8901,6 +9246,7 @@ List<String> locationNamesTo=[];
             .collection("ADMINS")
             .doc(staffId)
             .set(adminData, SetOptions(merge: true));
+            session.trackWrite('STAFF_DETAILS', 'doc');
       }
 
       // Update stock data for stock roles
@@ -8926,6 +9272,7 @@ List<String> locationNamesTo=[];
         final stockDocRef = db.collection("STOCKS").doc(staffId);
         final batch = db.batch();
         batch.set(stockDocRef, stockData, SetOptions(merge: true));
+        session.trackWrite('STAFF_DETAILS', 'doc');
 
         int currentOps = 1;
         const int batchLimit = 450;
@@ -8960,6 +9307,7 @@ List<String> locationNamesTo=[];
                 // "TOTAL_STOCK": 0,
               },
               SetOptions(merge: true));
+          session.trackWrite('STAFF_DETAILS', 'doc');
           currentOps++;
         }
 
@@ -8987,6 +9335,7 @@ List<String> locationNamesTo=[];
     } finally {
       isStaffLoading = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -9083,9 +9432,13 @@ List<String> locationNamesTo=[];
 
   // Call this function when you start editing a staff member
   Future<void> loadStaffForEditing(String staffId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'loadStaffForEditing',
+    );
     try {
       DocumentSnapshot staffDoc =
           await db.collection("STAFF_DETAILS").doc(staffId).get();
+          session.trackRead('STAFF_DETAILS', 'query', 1);
 
       if (staffDoc.exists) {
         Map<String, dynamic> data = staffDoc.data() as Map<String, dynamic>;
@@ -9125,6 +9478,8 @@ List<String> locationNamesTo=[];
       }
     } catch (e) {
       print("Error loading staff for editing: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -9152,10 +9507,14 @@ List<String> locationNamesTo=[];
   // get Deactivate Status for EditStaff Page...........
 
   Future<void> fetchDeactivationStatus(String staffId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchDeactivationStatus',
+    );
     var datas = await FirebaseFirestore.instance
         .collection("STAFF_DETAILS")
         .doc(staffId)
         .get();
+        session.trackRead('STAFF_DETAILS', 'query', 1);
 
     if (datas.exists) {
       String status = datas["ACTIVE_CUSTOMER"] ?? "YES";
@@ -9166,6 +9525,9 @@ List<String> locationNamesTo=[];
   }
 
   Future<void> updateDeactivationStatus(String staffId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateDeactivationStatus',
+    );
     try {
       var staffIndex =
           addStaffDetailsList.indexWhere((staff) => staff.staffId == staffId);
@@ -9177,12 +9539,15 @@ List<String> locationNamesTo=[];
         // Update Firebase
         await db.collection("STAFF_DETAILS").doc(staffId).update(
             {"ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES"});
+        session.trackUpdate('STAFF_DETAILS', 'doc', 1);
       }
 
       _isDeactivated = _tempDeactivationStatus;
       notifyListeners();
     } catch (erorrrrrr) {
       print("Error updating deactivation status: $erorrrrrr");
+    } finally {
+      session.end();
     }
   }
 
@@ -9253,6 +9618,9 @@ List<String> locationNamesTo=[];
   //  Add Product Category Map............
 
   void addProductCategory() {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addProductCategory',
+    );
     String categoryId = DateTime.now().millisecondsSinceEpoch.toString();
 
     //  category mapping.........
@@ -9275,7 +9643,9 @@ List<String> locationNamesTo=[];
     db.collection("DEFAULTS").doc("PRODUCTS").set({
       categoryKey: categoryData,
     }, SetOptions(merge: true));
+    session.trackWrite('DEFAULTS', 'doc');
     notifyListeners();
+    session.end();
   }
 
   // get productCategories........
@@ -9283,7 +9653,11 @@ List<String> locationNamesTo=[];
   List<ProductCategoriesClass> productCategoriesList = [];
 
   Future<void> getProductCategories() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getProductCategories',
+    );
     var docSnapshot = await db.collection("DEFAULTS").doc("PRODUCTS").get();
+    session.trackRead('DEFAULTS', 'query', 1);
 
     if (docSnapshot.exists) {
       Map<String, dynamic>? data = docSnapshot.data();
@@ -9303,6 +9677,7 @@ List<String> locationNamesTo=[];
         notifyListeners();
       }
     }
+    session.end();
   }
 
   void clearProductForm() {
@@ -9925,6 +10300,9 @@ List<String> locationNamesTo=[];
     String addedBy,
     String addedById,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addProduct',
+    );
     try {
       print("sadsdasdasdsdasdad");
       isAddProductLoading = true;
@@ -9981,6 +10359,7 @@ List<String> locationNamesTo=[];
           .collection("PRODUCTS")
           .doc(productId)
           .set(addProduct, SetOptions(merge: true));
+          session.trackWrite('PRODUCTS', 'doc', 1);
 
       await updateStocksInBackground(
           productId, selectedCategoryId, productImageUrl);
@@ -10023,6 +10402,8 @@ List<String> locationNamesTo=[];
       }
       isAddProductLoading = false;
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -10031,8 +10412,10 @@ List<String> locationNamesTo=[];
     String selectedCategoryId,
     String productImageUrl,
   ) async {
+      final session = FirestoreLogger.I.startSession(functionName: "updateStocksInBackground");
     try {
       final stockSnapshot = await db.collection("STOCKS").get();
+      session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
       final stockDocIds = stockSnapshot.docs.map((doc) => doc.id).toList();
 
       final regionProductData = {
@@ -10057,14 +10440,20 @@ List<String> locationNamesTo=[];
               .doc(productId),
           regionProductData,
         );
+        session.trackWrite('STOCKS', 'doc', 1);
       }
       await batch.commit();
     } catch (e) {
       print("Background STOCKS update failed: $e");
+    } finally{
+      session.end();
     }
   }
 
   Future<void> addDefaultSubCategories() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addDefaultSubCategories',
+    );
     final mainCategoryId = "1739006945144";
 
     final subCategories = [
@@ -10101,10 +10490,12 @@ List<String> locationNamesTo=[];
       final docRef =
           db.collection("SUB_CATEGORY").doc(subCat["SUB_CATEGORY_ID"]);
       batch.set(docRef, subCat, SetOptions(merge: true));
+      session.trackWrite('SUB_CATEGORY', 'doc', 1);
     }
 
     await batch.commit();
     print("✅ Default subcategories added successfully!");
+    session.end();
   }
 
   // product image pick Function..........
@@ -10333,6 +10724,9 @@ List<String> locationNamesTo=[];
 // update image Product.....
 
   Future<void> updateProductImage(String productId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateProductImage',
+    );
     try {
       if (selectedProductImage == null) {
         print("No new image selected");
@@ -10341,10 +10735,12 @@ List<String> locationNamesTo=[];
 
       DocumentSnapshot productDoc =
           await db.collection("PRODUCTS").doc(productId).get();
+          session.trackRead('PRODUCTS', 'query', 1);
       if (productDoc.exists) {
         String? oldImageUrl = productDoc["PRODUCT_IMAGE"];
         if (oldImageUrl != null && oldImageUrl.isNotEmpty) {
           await FirebaseStorage.instance.refFromURL(oldImageUrl).delete();
+          session.trackDelete('PRODUCTS', 'doc', 1);
         }
       }
 
@@ -10361,6 +10757,7 @@ List<String> locationNamesTo=[];
       await db.collection("PRODUCTS").doc(productId).update({
         "PRODUCT_IMAGE": newImageUrl,
       });
+      session.trackUpdate('PRODUCTS', 'doc', 1);
 
       selectedProductImage = null;
       await getAllProducts();
@@ -10369,6 +10766,8 @@ List<String> locationNamesTo=[];
       print("Product image updated successfully!");
     } catch (e) {
       print("Error updating product image: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -10388,6 +10787,9 @@ List<String> locationNamesTo=[];
   List<String> allProductsList = [];
   bool productLoading = false;
   Future<void> getAllProducts() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getAllProducts',
+    );
     try {
       if (productLoading) return;
       productLoading = true;
@@ -10402,6 +10804,7 @@ List<String> locationNamesTo=[];
       allProductsList.clear();
 
       QuerySnapshot querySnapshot = await db.collection("PRODUCTS").get();
+      session.trackRead('PRODUCTS', 'query', querySnapshot.docs.length);
 
       // Track products by name to avoid duplicates (keep the most recent one)
       Map<String, ProductClass> uniqueProducts = {};
@@ -10492,6 +10895,8 @@ List<String> locationNamesTo=[];
     } catch (e) {
       print('Error fetching products: $e');
       // print('Total products: ${querySnapshot.docs.length}');
+    } finally {
+      session.end();
     }
     productLoading = false;
     notifyListeners();
@@ -10551,11 +10956,15 @@ List<String> locationNamesTo=[];
 
   // Get region data from Firebase
   Future<void> getRegion() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getRegion',
+    );
     try {
       final QuerySnapshot snapshot = await db
           .collection("REGIONS")
           .orderBy("ADDED_DATE", descending: true)
           .get();
+          session.trackRead('REGIONS', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
         _regionsList = snapshot.docs.map((doc) {
@@ -10585,6 +10994,8 @@ List<String> locationNamesTo=[];
       print('Error fetching regions: $e');
       _regionsList = [];
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -10694,6 +11105,9 @@ List<String> locationNamesTo=[];
   // edit products........
   Future<void> editProductDetails(
       String productId, String docId, BuildContext context) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'editProductDetails',
+        );
     if (_isUpdating) return; // Prevent multiple calls
     _isUpdating = true;
     notifyListeners();
@@ -10712,6 +11126,7 @@ List<String> locationNamesTo=[];
       // Step 2: Get existing image if new one isn't selected
       DocumentSnapshot productSnapshot =
           await db.collection("PRODUCTS").doc(docId).get();
+          session.trackRead('PRODUCTS', 'query', 1);
       String existingImageUrl = '';
       if (productSnapshot.exists) {
         existingImageUrl = productSnapshot.get("PRODUCT_IMAGE") ?? '';
@@ -10753,7 +11168,9 @@ List<String> locationNamesTo=[];
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
         "PRODUCT_PRICE": productPrices,
       }, SetOptions(merge: true));
+      session.trackWrite('PRODUCTS', 'doc');
       var stocksSnapshot = await db.collection("STOCKS").get();
+      session.trackRead('PRODUCTS', 'query', 1);
       WriteBatch batch = db.batch();
 
       for (var stockDoc in stocksSnapshot.docs) {
@@ -10774,6 +11191,7 @@ List<String> locationNamesTo=[];
         //     "PRODUCT_PRICE": productPrices,
         //     "UPDATED_AT": FieldValue.serverTimestamp(),
         //   });
+        session.trackUpdate('PRODUCTS', 'doc');
         // }
         batch.set(
           productRefInStock,
@@ -10791,6 +11209,7 @@ List<String> locationNamesTo=[];
           },
           SetOptions(merge: true),
         );
+        session.trackWrite('PRODUCTS', 'doc');
       }
       await batch.commit();
 
@@ -10829,6 +11248,7 @@ List<String> locationNamesTo=[];
                     "REGION": regionName,
                   },
                   SetOptions(merge: true));
+              session.trackWrite('PRODUCTS', 'doc');
 
               hasUpdates = true;
               print(
@@ -10872,6 +11292,8 @@ List<String> locationNamesTo=[];
       }
     } catch (e) {
       print('Error updating product: $e');
+    } finally {
+      session.end();
     }
     _isUpdating = false;
     notifyListeners();
@@ -10884,6 +11306,9 @@ List<String> locationNamesTo=[];
   List<LocationPrices> fiveGallonLocationPrices = [];
 
   Future<void> getProductsPriceByCategory() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getProductsPriceByCategory',
+    );
     try {
       accessoriesLocationPrices.clear();
       petBottlesLocationPrices.clear();
@@ -10893,6 +11318,7 @@ List<String> locationNamesTo=[];
           .collection("PRODUCTS")
           .orderBy('PRODUCT_ID', descending: true)
           .get();
+          session.trackRead('PRODUCTS', 'query', productPriceData.docs.length);
 
       if (productPriceData.docs.isNotEmpty) {
         for (var doc in productPriceData.docs) {
@@ -10933,6 +11359,7 @@ List<String> locationNamesTo=[];
           }
 
           var stocksSnapshot = await db.collection("STOCKS").get();
+          session.trackRead('PRODUCTS', 'query', stocksSnapshot.docs.length);
           WriteBatch batch = db.batch();
 
           for (var stockDoc in stocksSnapshot.docs) {
@@ -10946,6 +11373,7 @@ List<String> locationNamesTo=[];
               "PRODUCT_PRICE": priceData,
               "UPDATED_AT": FieldValue.serverTimestamp(),
             });
+            session.trackUpdate('PRODUCTS', 'doc');
           }
 
           await batch.commit();
@@ -10953,6 +11381,7 @@ List<String> locationNamesTo=[];
         notifyListeners();
       }
     } catch (error) {}
+     finally {session.end();}
   }
 
   // Calculate Product OfferPrice Each Regionns.........
@@ -11071,6 +11500,9 @@ List<String> locationNamesTo=[];
   // Deleted Product ..........
 
   Future<void> deletedProducts(String productId, BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'deletedProducts',
+    );
     try {
       // UI instant update
       accessoriesList.removeWhere((product) => product.productId == productId);
@@ -11085,6 +11517,7 @@ List<String> locationNamesTo=[];
       batch.delete(productDoc);
 
       var stocksSnapshot = await db.collection("STOCKS").get();
+      session.trackRead('PRODUCTS', 'query', 1);
       for (var stockDoc in stocksSnapshot.docs) {
         var productRef = db
             .collection("STOCKS")
@@ -11116,6 +11549,8 @@ List<String> locationNamesTo=[];
           ),
         );
       }
+    } finally {
+      session.end();
     }
   }
 
@@ -11208,6 +11643,9 @@ List<String> locationNamesTo=[];
   TextEditingController complaintNameController = TextEditingController();
   void addComplaintCategory(
       BuildContext context, bool isNew, String oldId, String addedBy) {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'addComplaintCategory',
+        );
     final id = (isNew || oldId.isEmpty)
         ? DateTime.now().microsecondsSinceEpoch.toString()
         : oldId;
@@ -11235,6 +11673,7 @@ List<String> locationNamesTo=[];
           .collection("COMPLAINT_CATEGORY")
           .doc(id)
           .set(complaintData, SetOptions(merge: true));
+          session.trackWrite('COMPLAINT_CATEGORY', 'doc', 1);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -11263,6 +11702,7 @@ List<String> locationNamesTo=[];
           .collection("COMPLAINT_CATEGORY")
           .doc(oldId)
           .set(complaintData, SetOptions(merge: true));
+          session.trackWrite('COMPLAINT_CATEGORY', 'doc', 1);
 
       // ✅ Log edit
       final log = {
@@ -11275,6 +11715,7 @@ List<String> locationNamesTo=[];
           .collection("LOGS")
           .doc(id)
           .set(log);
+          session.trackWrite('COMPLAINT_CATEGORY', 'doc', 1);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -11287,17 +11728,22 @@ List<String> locationNamesTo=[];
         ),
       );
     }
+    session.end();
   }
 
   ///get complaint category
   List<ComplaintModel> complaintCategoryList = [];
 
   Future<void> getComplaintCategory() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getComplaintCategory',
+    );
     try {
       final querySnapshot = await db
           .collection("COMPLAINT_CATEGORY")
           .orderBy("ADDED_DATE", descending: true)
           .get();
+          session.trackRead('COMPLAINT_CATEGORY', 'query', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isEmpty) {
         complaintCategoryList.clear();
@@ -11318,6 +11764,8 @@ List<String> locationNamesTo=[];
     } catch (e, stackTrace) {
       debugPrint("Error fetching complaint categories: $e");
       debugPrintStack(stackTrace: stackTrace);
+    } finally {
+      session.end();
     }
   }
 
@@ -11335,12 +11783,16 @@ List<String> locationNamesTo=[];
     String complaintId,
     String addedBy,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'deleteComplaintCategory',
+    );
     try {
       complaintCategoryList
           .removeWhere((item) => item.complaintId == complaintId);
 
       final docRef = db.collection("COMPLAINT_CATEGORY").doc(complaintId);
       final snapshot = await docRef.get();
+      session.trackRead('COMPLAINT_CATEGORY', 'query', 1);
 
       if (!snapshot.exists) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -11360,8 +11812,10 @@ List<String> locationNamesTo=[];
           .collection("DELETED_COMPLAINT_CATEGORY")
           .doc(complaintId)
           .set(data);
+          session.trackWrite('COMPLAINT_CATEGORY', 'doc', 1);
 
       await docRef.delete();
+      session.trackDelete('COMPLAINT_CATEGORY', 'doc', 1);
       if (selectedComplaintId == complaintId) {
         selectedComplaintId = null;
       }
@@ -11386,6 +11840,8 @@ List<String> locationNamesTo=[];
       );
 
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -11541,6 +11997,9 @@ List<String> locationNamesTo=[];
   // }
 
   Future<void> addOffer(BuildContext context, String from, String oldId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addOffer',
+    );
     try {
       isLoadingOffer = true;
       notifyListeners();
@@ -11598,6 +12057,7 @@ List<String> locationNamesTo=[];
       WriteBatch batch = db.batch();
       batch.set(
           db.collection("OFFERS").doc(id), offerMap, SetOptions(merge: true));
+      session.trackWrite('COLLECTION', 'doc', 1);
 
       // Add edit log if editing
       if (from == "EDIT") {
@@ -11606,6 +12066,7 @@ List<String> locationNamesTo=[];
         logmap["EDITED_TIME"] = DateTime.now();
         batch.set(db.collection("OFFERS").doc(oldId).collection("LOGS").doc(id),
             logmap, SetOptions(merge: true));
+        session.trackWrite('OFFERS', 'doc', 1);
       }
 
       await batch.commit();
@@ -11658,6 +12119,8 @@ List<String> locationNamesTo=[];
           ),
         ),
       );
+    } finally {
+      session.end();
     }
   }
 
@@ -11678,6 +12141,9 @@ List<String> locationNamesTo=[];
   List<OfferModel> offerModelList = [];
 
   Future<void> getAllOffers() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getAllOffers',
+    );
     print('Fetching offers from Firestore...');
 
     try {
@@ -11685,6 +12151,7 @@ List<String> locationNamesTo=[];
           .collection("OFFERS")
           .orderBy("ADDED_DATE", descending: true)
           .get();
+          session.trackRead('OFFERS', 'query', snapshot.docs.length);
 
       print("Fetched ${snapshot.docs.length} offers from Firestore");
       offerModelList.clear();
@@ -11711,12 +12178,18 @@ List<String> locationNamesTo=[];
     } catch (error) {
       print("Error fetching offers: $error");
       // Handle error appropriately - maybe show a snackbar or error message
+    } finally {
+      session.end();
     }
   }
 
   Future<void> deleteOffer(BuildContext context, String offerId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'deleteOffer',
+    );
     try {
       DocumentSnapshot value = await db.collection("OFFERS").doc(offerId).get();
+      session.trackRead('OFFERS', 'query', 1);
 
       if (value.exists) {
         Map<String, dynamic> delRegions =
@@ -11725,7 +12198,9 @@ List<String> locationNamesTo=[];
         delRegions["DELETED_TIME"] = DateTime.now();
 
         await db.collection("DELETED_OFFERS").doc(offerId).set(delRegions);
+        session.trackWrite('OFFERS', 'doc', 1);
         await db.collection("OFFERS").doc(offerId).delete();
+        session.trackDelete('OFFERS', 'doc', 1);
 
         // Remove the item from the local list
         offerModelList.removeWhere((item) => item.offerId == offerId);
@@ -11737,7 +12212,7 @@ List<String> locationNamesTo=[];
       }
     } catch (e) {
       print("Error deleting offers: $e");
-    }
+    } finally {session.end();}
   }
 
   Future<void> editOffers(BuildContext context, String offerId) async {
@@ -11936,6 +12411,9 @@ List<String> locationNamesTo=[];
       TextEditingController();
 
   void addNotification(BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addNotification',
+    );
     String notificationId = DateTime.now().millisecondsSinceEpoch.toString();
 
     // Get region IDs based on selected region names
@@ -11996,6 +12474,7 @@ List<String> locationNamesTo=[];
         .collection("NOTIFICATIONS")
         .doc(notificationId)
         .set(addNotifications, SetOptions(merge: true));
+        session.trackWrite('NOTIFICATIONS', 'doc', 1);
 
     // Refresh notifications
     await getNotification(isInitialLoad: true);
@@ -12122,6 +12601,9 @@ List<String> locationNamesTo=[];
 
 // FIXED getNotification method with proper pagination
   Future<void> getNotification({bool isInitialLoad = false}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getNotification',
+    );
     // Reset pagination before checking [_hasMore]. Otherwise a prior fetch
     // that returned fewer than [limit] docs leaves [_hasMore] false and blocks
     // every later full refresh (e.g. after create — new item never appears).
@@ -12150,6 +12632,7 @@ List<String> locationNamesTo=[];
       }
 
       QuerySnapshot datas = await query.get();
+      session.trackRead('NOTIFICATIONS', 'query', datas.docs.length);
       print("Fetched ${datas.docs.length} new notifications");
 
       if (datas.docs.isEmpty) {
@@ -12213,6 +12696,7 @@ List<String> locationNamesTo=[];
     } finally {
       _isLoading = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -12303,6 +12787,9 @@ List<String> locationNamesTo=[];
   // Update Notifications.......
 
   void editNotifications(BuildContext context, String notificationId) {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'editNotifications',
+    );
     List<String> selectedRegionIdsForNotification = [];
     for (String regionName in _selectedNotificationRegions) {
       for (RegionModel region in regionModelList) {
@@ -12342,6 +12829,7 @@ List<String> locationNamesTo=[];
           .collection("NOTIFICATIONS")
           .doc(notificationId)
           .set(addNotifications, SetOptions(merge: true));
+          session.trackWrite('NOTIFICATIONS', 'doc', 1);
     });
 
     // Log Collection
@@ -12355,6 +12843,7 @@ List<String> locationNamesTo=[];
       "EDITED_BY": '',
       "EDITED_TIME": DateTime.now(),
     });
+        session.trackWrite('NOTIFICATIONS', 'doc', 1);
 
     // ---- 🟢 Update local lists ----
     String formattedTime = DateTime.now().toString();
@@ -12389,6 +12878,7 @@ List<String> locationNamesTo=[];
     applyNotificationFilters(null);
 
     notifyListeners();
+    session.end();
 
     // Optionally refresh from Firestore
     // getNotification(isInitialLoad: true);
@@ -12400,10 +12890,14 @@ List<String> locationNamesTo=[];
       String notificationId, BuildContext context) async {
     deleteNotiBool = true;
     notifyListeners();
+      final session = FirestoreLogger.I.startSession(
+      functionName: 'deletedNotifications',
+      );
 
     // Fetch notification data
     var notificationData =
         await db.collection("NOTIFICATIONS").doc(notificationId).get();
+        session.trackRead('NOTIFICATIONS', 'query', 1);
 
     if (notificationData.exists) {
       Map<String, dynamic> notificatios = notificationData.data()!;
@@ -12413,8 +12907,10 @@ List<String> locationNamesTo=[];
         "DELETED_BY": "",
         "DELETED_TIME": DateTime.now(),
       });
+      session.trackWrite('NOTIFICATIONS', 'doc');
 
       await db.collection("NOTIFICATIONS").doc(notificationId).delete();
+      session.trackDelete('NOTIFICATIONS', 'doc', 1);
 
       notificationList
           .removeWhere((item) => item.notificationId == notificationId);
@@ -12671,8 +13167,12 @@ List<String> locationNamesTo=[];
   List<RegionModel> regionList = [];
 
   void getRegionsForAddRoute() {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getRegionsForAddRoute',
+    );
     db.collection("REGIONS").get().then(
       (value) {
+    session.trackRead('REGIONS', 'query', value.docs.length);
         if (value.docs.isNotEmpty) {
           regionList.clear();
           for (var element in value.docs) {
@@ -12684,6 +13184,7 @@ List<String> locationNamesTo=[];
         notifyListeners();
       },
     );
+    session.end();
   }
 
   String _getRegionId(String regionName) {
@@ -12731,9 +13232,13 @@ List<String> locationNamesTo=[];
   }
 
   Future<void> getCustomerTypes() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getCustomerTypes',
+    );
     try {
       final QuerySnapshot snapshot =
           await db.collection("CUSTOMER_TYPES").get();
+          session.trackRead('CUSTOMER_TYPES', 'query', 1);
 
       if (snapshot.docs.isNotEmpty) {
         _customerTypes.clear();
@@ -12760,8 +13265,12 @@ List<String> locationNamesTo=[];
   }
 
   Future<void> fetchJobRoles() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchJobRoles',
+    );
     try {
       final snapshot = await db.collection("JOBROLLS").get();
+      session.trackRead('JOBROLLS', 'query', snapshot.docs.length);
       _jobRoles.clear();
 
       for (var doc in snapshot.docs) {
@@ -12780,16 +13289,21 @@ List<String> locationNamesTo=[];
       debugPrint('❌ Error fetching job roles: $e');
     } finally {
       notifyListeners();
+      session.end();
     }
   }
 
   Future<void> fetchRegions() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRegions',
+    );
     try {
       allRegionsList.clear();
       final QuerySnapshot snapshot = await db
           .collection("REGIONS")
           .orderBy("ADDED_DATE", descending: true)
           .get();
+          session.trackRead('REGIONS', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
         _regionsList.clear();
@@ -12807,12 +13321,17 @@ List<String> locationNamesTo=[];
       print('Error fetching regions: $e');
       _regionsList = [];
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
   bool isAddingRoute = false;
 
   Future<void> addRoute(String addedBy, BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addRoute',
+    );
     try {
       isAddingRoute = true;
       notifyListeners();
@@ -12844,6 +13363,7 @@ List<String> locationNamesTo=[];
 
       // ✅ Fetch all products
       final productsSnapshot = await db.collection("PRODUCTS").get();
+      session.trackRead('PRODUCTS', 'query', productsSnapshot.docs.length);
       if (productsSnapshot.docs.isEmpty) {
         print("⚠️ No products found, cannot create stock entries.");
         return;
@@ -12879,6 +13399,7 @@ List<String> locationNamesTo=[];
           .collection("STOCKS")
           .doc(routeId)
           .set(stockData, SetOptions(merge: true));
+          session.trackWrite('PRODUCTS', 'doc', 1);
 
       // ✅ Batch all product subcollections together, then commit once
       final WriteBatch batch = db.batch();
@@ -12904,6 +13425,7 @@ List<String> locationNamesTo=[];
               "TOTAL_STOCK": 0,
             },
             SetOptions(merge: true));
+        session.trackWrite('PRODUCTS', 'doc', 1);
       }
       await batch.commit();
 
@@ -12912,6 +13434,7 @@ List<String> locationNamesTo=[];
           .collection("ROUTES")
           .doc(routeId)
           .set(routeData, SetOptions(merge: true));
+          session.trackWrite('PRODUCTS', 'doc', 1);
 
       // ✅ Now safely refresh UI
       await getRouteDetails();
@@ -12931,6 +13454,7 @@ List<String> locationNamesTo=[];
     } finally {
       isAddingRoute = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -12942,8 +13466,12 @@ List<String> locationNamesTo=[];
   }
 
   Future<void> getRouteDetails() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getRouteDetails',
+    );
     try {
       QuerySnapshot querySnapshot = await db.collection("ROUTES").get();
+      session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isNotEmpty) {
         routeDetailsList.clear(); // ✅ Clear old data
@@ -12968,6 +13496,8 @@ List<String> locationNamesTo=[];
       }
     } catch (e) {
       print("Error fetching routes: $e");
+    } finally {
+      session.end();
     }
     notifyListeners();
   }
@@ -13128,9 +13658,13 @@ List<String> locationNamesTo=[];
   }
 
   Future<void> deleteCustomer(String customerId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'deleteCustomer',
+    );
     try {
       // Delete from Firestore
       await db.collection('CUSTOMERS').doc(customerId).delete();
+      session.trackDelete('CUSTOMERS', 'doc', 1);
 
       // Remove from local lists
       _customersList
@@ -13142,16 +13676,22 @@ List<String> locationNamesTo=[];
     } catch (e) {
       print('Error deleting customer: $e');
       rethrow;
+    } finally {
+      session.end();
     }
   }
 
   Future<void> getCustomers() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getCustomers',
+    );
     print("fvggvvggvvgvg");
     try {
       isLoadingCustomers = true;
       // notifyListeners();
 
       final QuerySnapshot snapshot = await db.collection("CUSTOMERS").get();
+      session.trackRead('CUSTOMERS', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
         _customersList.clear();
@@ -13239,6 +13779,7 @@ List<String> locationNamesTo=[];
       _customersList = [];
     } finally {
       isLoadingCustomers = false;
+      session.end();
       // notifyListeners();
     }
   }
@@ -13271,8 +13812,12 @@ List<String> locationNamesTo=[];
   }
 
   Future<void> getLocations() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getLocations',
+    );
     try {
       final QuerySnapshot snapshot = await db.collection("LOCATIONS").get();
+      session.trackRead('LOCATIONS', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
         _locationsList.clear(); // Clear existing list first
@@ -13308,6 +13853,7 @@ List<String> locationNamesTo=[];
       _locationsList = [];
       _filteredLocations = [];
       notifyListeners();
+      session.end();
     }
   }
 
@@ -13350,11 +13896,16 @@ List<String> locationNamesTo=[];
   }
 
   Future<bool> isCustomerMobileExist(String mobile) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'isCustomerMobileExist',
+    );
     final snap = await FirebaseFirestore.instance
         .collection('CUSTOMERS')
         .where('MOBILE_NUMBER', isEqualTo: mobile.trim())
         .limit(1)
         .get();
+        session.trackRead('CUSTOMERS', 'query', snap.docs.length);
+        session.end();
 
     return snap.docs.isNotEmpty;
   }
@@ -13480,6 +14031,9 @@ List<String> locationNamesTo=[];
     required String addedByName,
     required String addedByPhone,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+    functionName: 'addCustomer',
+    );
     setAddingCustomer(true);
     try {
       if (_selectedRegionForAddCustomer.isEmpty || _selectedRoute.isEmpty) {
@@ -13577,6 +14131,7 @@ List<String> locationNamesTo=[];
       );
     } finally {
       setAddingCustomer(false);
+      session.end();
     }
   }
 
@@ -13707,6 +14262,9 @@ List<String> locationNamesTo=[];
   }
 
   Future<void> getBuildings() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getBuildings',
+    );
     if (shouldAbortFetch()) {
       log("⚠️ getBuildings() aborted - user logged out");
       return;
@@ -13717,6 +14275,7 @@ List<String> locationNamesTo=[];
 
     try {
       final QuerySnapshot snapshot = await db.collection("BUILDINGS").get();
+      session.trackRead('BUILDINGS', 'query', snapshot.docs.length);
 
       if (shouldAbortFetch()) {
         log("⚠️ getBuildings() aborted after fetch - user logged out");
@@ -13761,6 +14320,8 @@ List<String> locationNamesTo=[];
       _buildingsList = [];
       _filteredBuildings = [];
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -13854,6 +14415,9 @@ List<String> locationNamesTo=[];
   // }
 
   Future<void> deleteRoute(String routeId, BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'deleteRoute',
+    );
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context, rootNavigator: true);
 
@@ -13874,6 +14438,7 @@ List<String> locationNamesTo=[];
           .doc(routeId)
           .collection("PRODUCTS")
           .get();
+          session.trackRead('STOCKS', 'query', productsSnapshot.docs.length);
 
       if (productsSnapshot.docs.isNotEmpty) {
         WriteBatch batch = db.batch();
@@ -13884,7 +14449,9 @@ List<String> locationNamesTo=[];
       }
 
       await db.collection("STOCKS").doc(routeId).delete();
+      session.trackDelete('STOCKS', 'doc', 1);
       await db.collection("ROUTES").doc(routeId).delete();
+      session.trackDelete('STOCKS', 'doc', 1);
 
       routeDetailsList.removeWhere((route) => route.routeId == routeId);
       filteradminViewRoutesList.removeWhere((route) => route.routID == routeId);
@@ -13911,12 +14478,17 @@ List<String> locationNamesTo=[];
     } finally {
       isAddingRoute = false;
       notifyListeners();
+      session.end();
     }
   }
 
   void editJobRollForAdmin(BuildContext context, String jobRollId) {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'editJobRollForAdmin',
+    );
     db.collection("JOBROLLS").doc(jobRollId).get().then(
       (value) {
+    session.trackRead('JOBROLLS', 'query', 1);
         Map<dynamic, dynamic> region = value.data() as Map;
         if (value.exists) {
           jobRollNameController.text = region["JOBROLL_TITLE"].toString();
@@ -13924,11 +14496,16 @@ List<String> locationNamesTo=[];
         }
       },
     );
+    session.end();
   }
 
   void getJobRollForAdmin() {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getJobRollForAdmin',
+    );
     db.collection("JOBROLLS").get().then(
       (value) {
+    session.trackRead('JOBROLLS', 'query', value.docs.length);
         if (value.docs.isNotEmpty) {
           jobRollModelList.clear();
           // print("Fetched Job Roles from Firebase");
@@ -13953,6 +14530,7 @@ List<String> locationNamesTo=[];
     ).catchError((error) {
       print("Error fetching Job Roles: $error");
     });
+    session.end();
   }
 
   void toggleJobRollSelection(String jobRollId) {
@@ -13965,12 +14543,20 @@ List<String> locationNamesTo=[];
   }
 
   void deleteJobRoll(String jobRollId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'deleteJobRoll',
+    );
     await db.collection("JOBROLLS").doc(jobRollId).delete();
+    session.trackDelete('JOBROLLS', 'doc', 1);
     getJobRollForAdmin();
     notifyListeners();
+    session.end();
   }
 
   void addJobRollsForAdmin(BuildContext context, String from, String oldId) {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addJobRollsForAdmin',
+    );
     String id = oldId;
     HashMap<String, Object> addJobRoll = HashMap();
 
@@ -13993,6 +14579,7 @@ List<String> locationNamesTo=[];
             content: Text("Successfully Added New Job Role"),
             backgroundColor: Colors.green,
           ));
+        session.trackWrite('JOBROLLS', 'doc', 1);
         } else {
           HashMap<String, Object> logmap = HashMap();
           logmap["EDITED_BY"] = "";
@@ -14003,6 +14590,7 @@ List<String> locationNamesTo=[];
               .collection("LOGS")
               .doc(id)
               .set(logmap, SetOptions(merge: true));
+              session.trackWrite('JOBROLLS', 'doc', 1);
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text("Job Role Edited successfully"),
             backgroundColor: Colors.green,
@@ -14012,6 +14600,7 @@ List<String> locationNamesTo=[];
         }
       },
     );
+    session.end();
   }
 
   void clearJobRollForAdmin() {
@@ -14019,8 +14608,12 @@ List<String> locationNamesTo=[];
   }
 
   Future<void> getSuppliers() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getSuppliers',
+    );
     try {
       final QuerySnapshot snapshot = await db.collection("SUPPLIERS").get();
+      session.trackRead('SUPPLIERS', 'query', snapshot.docs.length);
 
       if (_suppliersList.isNotEmpty) return;
       _suppliersList.clear();
@@ -14036,6 +14629,8 @@ List<String> locationNamesTo=[];
     } catch (e) {
       print('Error fetching suppliers: $e');
       _suppliersList = [];
+    } finally {
+      session.end();
     }
     notifyListeners();
   }
@@ -14158,6 +14753,9 @@ List<String> locationNamesTo=[];
       {Map<String, dynamic>? additionalData,
       CustomerDetailsModel? customerDataSalesMan,
       List<Map<String, dynamic>>? damageItems}) async {
+        final session = FirestoreLogger.I.startSession(
+        functionName: 'addCustomerComplaint',
+        );
     try {
       print("addCustomerComplaint");
       print("hrer1111111");
@@ -14710,12 +15308,16 @@ List<String> locationNamesTo=[];
   bool isLoadingComplaints = false;
 
   void getCustomerComplaints() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getCustomerComplaints',
+    );
     customerComplaints.clear();
     isLoadingComplaints = true;
     notifyListeners();
 
     try {
       QuerySnapshot snapshot = await db.collection('CUSTOMER_COMPLAINTS').get();
+      session.trackRead('CUSTOMER_COMPLAINTS', 'query', snapshot.docs.length);
       for (int i = 0; i < snapshot.docs.length; i++) {
         var doc = snapshot.docs[i];
         Map map = doc.data() as Map;
@@ -14798,6 +15400,7 @@ List<String> locationNamesTo=[];
     } finally {
       isLoadingComplaints = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -14824,8 +15427,12 @@ List<String> locationNamesTo=[];
   String vacationStatus = '';
 
   Future<void> fetchStaffVacationDetails(String staffId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchStaffVacationDetails',
+    );
     try {
       final doc = await db.collection('STAFF_DETAILS').doc(staffId).get();
+      session.trackRead('STAFF_DETAILS', 'query', 1);
       if (doc.exists) {
         final data = doc.data() as Map<String, dynamic>;
         // vacationStatus = data['VACATION_STATUS'] ?? '';
@@ -14850,10 +15457,15 @@ List<String> locationNamesTo=[];
       }
     } catch (e) {
       debugPrint("Error fetching vacation details: $e");
+    } finally {
+      session.end();
     }
   }
 
   Future<bool> removeStaffVacation(String staffId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'removeStaffVacation',
+    );
     try {
       final prefs = await SharedPreferences.getInstance();
       final forwardedById = prefs.getString('adminDocId') ?? 'Unknown';
@@ -14865,11 +15477,14 @@ List<String> locationNamesTo=[];
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
         'VACATION_UPDATED_BY': forwardedById,
       }, SetOptions(merge: true));
+      session.trackWrite('STAFF_DETAILS', 'doc', 1);
       clearVacationData(); // Clear locally
       return true;
     } catch (e) {
       debugPrint('Error removing vacation: $e');
       return false;
+    } finally {
+      session.end();
     }
   }
 
@@ -15275,6 +15890,9 @@ List<String> locationNamesTo=[];
 
   Future<void> fetchAndExportAllFilteredStaff(
       String selectedRegion, String selectedRole) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'fetchAndExportAllFilteredStaff',
+        );
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
 
@@ -15286,6 +15904,7 @@ List<String> locationNamesTo=[];
       }
 
       QuerySnapshot snapshot = await query.get();
+      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
 
       final List<StaffDetailsClass> allStaff = snapshot.docs
           .map((doc) =>
@@ -15295,6 +15914,8 @@ List<String> locationNamesTo=[];
       exportStaffExcel(allStaff);
     } catch (e) {
       print('❌ Error during export: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -15336,6 +15957,9 @@ List<String> locationNamesTo=[];
     required List<StaffDetailsClass> filteredList,
     required bool isFilterApplied,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+    functionName: 'exportStaffExcelworking',
+    );
     final excel = Excel.createExcel();
     final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
     final Sheet sheet = excel[sheetName]!;
@@ -15952,6 +16576,9 @@ List<String> locationNamesTo=[];
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+    functionName: 'fetchInitialPhoneOrders',
+    );
     isLoadingPhoneOrders = true;
     notifyListeners();
 
@@ -16098,6 +16725,9 @@ List<String> locationNamesTo=[];
   }
 
   Future<void> fetchNextPhoneOrdersPage() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNextPhoneOrdersPage',
+    );
     if (phoneOrderLastDocument == null && phoneOrderPages.isNotEmpty) return;
 
     dynamic query = db
@@ -16153,12 +16783,15 @@ List<String> locationNamesTo=[];
 
     try {
       final value = await query.get();
+      session.trackRead('PHONE_ORDERS', 'query', value.docs.length);
       if (value.docs.isNotEmpty) {
         phoneOrderPages.add(value.docs);
         phoneOrderLastDocument = value.docs.last;
       }
     } catch (e) {
       print("❌ Error fetching next phone orders page: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -16610,8 +17243,12 @@ List<String> locationNamesTo=[];
   }
 
   Future<void> uploadBase64Images() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'uploadBase64Images',
+    );
     final firestore = FirebaseFirestore.instance;
     final value = await firestore.collection('STAFF_DETAILS').get();
+    session.trackRead('STAFF_DETAILS', 'query', value.docs.length);
 
     if (value.docs.isNotEmpty) {
       for (var ee in value.docs) {
@@ -16626,9 +17263,11 @@ List<String> locationNamesTo=[];
             .collection('STAFF_DETAILS')
             .doc(ee.id)
             .set(mapppppp, SetOptions(merge: true));
+            session.trackWrite('STAFF_DETAILS', 'doc');
         // }
       }
     }
+    session.end();
   }
 
   Future<String?> convertImageToBase64New(String imageUrl) async {
@@ -16722,6 +17361,9 @@ List<String> locationNamesTo=[];
     bool isInitial = false,
     String? regionId,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+    functionName: 'fetchAdminRoutesold',
+    );
     if (isLoadingRoutes || (!_hasMoreRoutes && !isInitial)) return;
 
     isLoadingRoutes = true;
@@ -16743,6 +17385,7 @@ List<String> locationNamesTo=[];
       }
 
       final routeSnapshot = await query.get();
+      session.trackRead('ROUTES', 'query', routeSnapshot.docs.length);
 
       if (isInitial) {
         adminViewRoutesList.clear();
@@ -16803,6 +17446,7 @@ List<String> locationNamesTo=[];
       print('❌ Error fetching routes: $e');
     } finally {
       isLoadingRoutes = false;
+      session.end();
     }
   }
 
@@ -16911,6 +17555,9 @@ List<String> locationNamesTo=[];
   static const int _routeBatchSize = 3;
 
   Future<void> fetchAdminRoutes() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAdminRoutes',
+    );
     isLoadingRoutes = true;
     hasMoreRoutes = true;
     isFetchingMore = false;
@@ -16942,6 +17589,7 @@ List<String> locationNamesTo=[];
         countQuery.count().get(source: AggregateSource.server),
         baseQuery.limit(_routeBatchSize).get(),
       ]);
+        session.trackRead('ROUTES', 'query', (results[1] as QuerySnapshot).docs.length);
       print(
           "✅ [2] Parallel fetch done: ${DateTime.now().difference(t1).inMilliseconds}ms");
 
@@ -16982,6 +17630,7 @@ List<String> locationNamesTo=[];
     } finally {
       isLoadingRoutes = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -16989,6 +17638,9 @@ List<String> locationNamesTo=[];
   /// Infinite scroll — fetch next batch and APPEND to existing list
 // ─────────────────────────────────────────────────────────────────────────────
   Future<void> fetchNextRoutes() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNextRoutes',
+    );
     // ✅ Guard: prevent double fetch
     if (routeLastDocument == null || !hasMoreRoutes || isFetchingMore) return;
 
@@ -17007,6 +17659,7 @@ List<String> locationNamesTo=[];
       print(
           "⏱️ fetchNextRoutes: fetching next $_routeBatchSize after doc: ${routeLastDocument!.id}");
       final snapshot = await query.get();
+      session.trackRead('ROUTES', 'query', snapshot.docs.length);
       print("✅ fetchNextRoutes: got ${snapshot.docs.length} docs");
 
       if (snapshot.docs.isNotEmpty) {
@@ -17030,6 +17683,7 @@ List<String> locationNamesTo=[];
     } finally {
       isFetchingMore = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -17782,6 +18436,9 @@ List<String> locationNamesTo=[];
     DateTime startDate,
     DateTime endDate,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchServiceAgreementsForAdmin',
+    );
     print("=== fetchServiceAgreementsForAdmin CALLED ===");
     print("addedByRegion: $addedByRegion");
     print("addedRoute: $addedRoute");
@@ -17818,6 +18475,7 @@ List<String> locationNamesTo=[];
       }
 
       final billQuerySnapshot = await query.get();
+      session.trackRead('SERVICE_AGREEMENTS', 'query', billQuerySnapshot.docs.length);
       print("Total documents fetched: ${billQuerySnapshot.docs.length}");
 
       if (billQuerySnapshot.docs.isNotEmpty) {
@@ -17912,6 +18570,8 @@ List<String> locationNamesTo=[];
       print("StackTrace: $st");
       serviceAgreementsByAdmin.clear();
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -17930,11 +18590,15 @@ List<String> locationNamesTo=[];
   List<RegionModelNew> allRegionsList = [];
 
   Future<void> fetchAllRegions() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllRegions',
+    );
     try {
       print("🔄 Fetching all regions...");
       allRegionsList.clear();
 
       final querySnapshot = await db.collection('REGIONS').get();
+      session.trackRead('REGIONS', 'query', querySnapshot.docs.length);
       print("✅ Regions fetched: ${querySnapshot.docs.length}");
 
       if (querySnapshot.docs.isEmpty) {
@@ -17968,6 +18632,8 @@ List<String> locationNamesTo=[];
       notifyListeners();
     } catch (e, st) {
       print("❌ Error fetching regions: $e\n$st");
+    } finally {
+      session.end();
     }
   }
 
@@ -18016,6 +18682,9 @@ List<String> locationNamesTo=[];
   //   });
   // }
   Future<String> regionWiseTotalRoutes(String regionID) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'regionWiseTotalRoutes',
+    );
     String totalRountCount = '0';
     try {
       final countSnapshot = await db
@@ -18023,6 +18692,7 @@ List<String> locationNamesTo=[];
           .where('REGION_ID', isEqualTo: regionID)
           .count()
           .get();
+          session.trackRead('ROUTES', 'query', 1);
 
       totalRountCount = countSnapshot.count.toString(); // ✅ No re-declaration
 
@@ -18030,6 +18700,8 @@ List<String> locationNamesTo=[];
       notifyListeners();
     } catch (e) {
       print('❌ Error getting document count: $e');
+    } finally {
+      session.end();
     }
     return totalRountCount;
   }
@@ -18356,6 +19028,9 @@ List<String> locationNamesTo=[];
   }
 
   Future<void> fetchAllPendingFOCForAdmin() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllPendingFOCForAdmin',
+    );
     print("Admin fetching FOC requests...");
     isLoadingfoc = true;
     adminPendingFocDetailsList.clear();
@@ -18376,6 +19051,7 @@ List<String> locationNamesTo=[];
           // .where('REQUEST_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(firstDate))
           // .where('REQUEST_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
           .get();
+          session.trackRead('FOC_REQUESTS', 'query', querySnapshot.docs.length);
 
       print("Fetched ${querySnapshot.docs.length} FOC requests");
 
@@ -18390,6 +19066,7 @@ List<String> locationNamesTo=[];
               .collection("ENQUIRIES")
               .doc(customerId.toString())
               .get();
+              session.trackRead('FOC_REQUESTS', 'query', 1);
           if (enquiryDoc.exists) {
             enquiryData = enquiryDoc.data() as Map<String, dynamic>?;
           }
@@ -18413,10 +19090,14 @@ List<String> locationNamesTo=[];
     } finally {
       isLoadingfoc = false;
       notifyListeners(); // Hide loader
+      session.end();
     }
   }
 
   Future<void> fetchAllApprovedFOCForAdmin() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllApprovedFOCForAdmin',
+    );
     print("Admin fetching FOC requests...");
     isLoadingfoc = true;
     adminApprovedFocDetailsList.clear();
@@ -18437,6 +19118,7 @@ List<String> locationNamesTo=[];
           // .where('REQUEST_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(firstDate))
           // .where('REQUEST_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
           .get();
+          session.trackRead('FOC_REQUESTS', 'query', querySnapshot.docs.length);
 
       print("Fetched ${querySnapshot.docs.length} FOC requests");
 
@@ -18451,6 +19133,7 @@ List<String> locationNamesTo=[];
               .collection("ENQUIRIES")
               .doc(customerId.toString())
               .get();
+              session.trackRead('FOC_REQUESTS', 'query', 1);
           if (enquiryDoc.exists) {
             enquiryData = enquiryDoc.data() as Map<String, dynamic>?;
           }
@@ -18475,6 +19158,7 @@ List<String> locationNamesTo=[];
     } finally {
       isLoadingfoc = false;
       notifyListeners(); // Hide loader
+      session.end();
     }
   }
 
@@ -18618,13 +19302,19 @@ List<String> locationNamesTo=[];
 
   Future<CustomerReportModel> getLatestCustomerDetails(
       String customerId, CustomerReportModel fallback) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'getLatestCustomerDetails',
+        );
     try {
       final doc = await db.collection("CUSTOMERS").doc(customerId).get();
+      session.trackRead('CUSTOMERS', 'query', 1);
       if (doc.exists && doc.data() != null) {
         return CustomerReportModel.fromMap(doc.data()!);
       }
     } catch (e) {
       print("Error in getLatestCustomerDetails: $e");
+    } finally {
+      session.end();
     }
     return fallback;
   }
@@ -18670,6 +19360,10 @@ List<String> locationNamesTo=[];
     editData["ADDED_BY_NAME"] = customer.salesman;
     editData["ADDED_ADMIN_TYPE"] = customer.addedType;
     editData["REMARKS"] = customer.remark;
+    editData["EXTRA_APPROVED_FOC_COUNT"] = customer.foc.isEmpty ? "0" : customer.foc;
+    editData["NUMBER_OF_MARKETING_FOC_BOTTLES"] = customer.mFoc.isEmpty ? "0" : customer.mFoc;
+    editData["APPROVED_FOC_BOTTLES"] = customer.foc.isEmpty ? "0" : customer.foc;
+    editData["APPROVED_MARKETING_FOC_BOTTLES"] = customer.mFoc.isEmpty ? "0" : customer.mFoc;
 
     /// clear existing alternate controllers
     customerPhoneControllers.clear();
@@ -18743,6 +19437,12 @@ List<String> locationNamesTo=[];
       location: editData["LOCATION"]?.toString() ?? "",
       buildingLocation: editData["BUILDING_LOCATION"]?.toString() ?? "",
       creditCustomer: editData["CREDIT_CUSTOMER"]?.toString() ?? "",
+      foc: editData["APPROVED_FOC_BOTTLES"]?.toString() ??
+          editData["EXTRA_APPROVED_FOC_COUNT"]?.toString() ??
+          "0",
+      mFoc: editData["APPROVED_MARKETING_FOC_BOTTLES"]?.toString() ??
+          editData["NUMBER_OF_MARKETING_FOC_BOTTLES"]?.toString() ??
+          "0",
       inactiveDate: effectiveCustomerStatus == "INACTIVE"
           ? (oldCustomer.inactiveDate ?? DateTime.now())
           : null,
@@ -18897,7 +19597,12 @@ List<String> locationNamesTo=[];
     required DateTime? inactiveDate,
     required String creditCustomer,
     required String oldCreditCustomer,
+    required String foc,
+    required String mfoc,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+    functionName: 'updateCustomerDetails',
+    );
     try {
       isUpdatingCustomer = true;
       notifyListeners();
@@ -18929,6 +19634,10 @@ List<String> locationNamesTo=[];
         "REQUIRED_BOTTLES": requiredBottles,
         "DSR_BOTTLES": dsrBottles,
         "VAT_AMOUNT": vatAmount,
+        "APPROVED_FOC_BOTTLES": int.tryParse(foc) ?? 0,
+        "APPROVED_MARKETING_FOC_BOTTLES": int.tryParse(mfoc) ?? 0,
+        "EXTRA_APPROVED_FOC_COUNT": int.tryParse(foc) ?? 0,
+        "NUMBER_OF_MARKETING_FOC_BOTTLES": int.tryParse(mfoc) ?? 0,
         "ADDED_BY_NAME": salesman,
         "ADDED_ADMIN_TYPE": addedType,
         "REMARKS": remark,
@@ -19877,6 +20586,9 @@ print(searchParams);
     String? staffTypeQuery,
     String? section,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+    functionName: 'selectAllCustomersId',
+    );
     try {
       selectedBulkCustomerListIndex.clear();
       isSelectAllBulkCustomer = true;
@@ -20056,6 +20768,7 @@ print(searchParams);
       }
 
       final snapshot = await query.get();
+      session.trackRead( 'CUSTOMERS',"query", snapshot.docs.length);
 
       for (final doc in snapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
@@ -20070,6 +20783,8 @@ print(searchParams);
       notifyListeners();
       print(e);
       print(st);
+    } finally {
+      session.end();
     }
   }
   ///new enquiry report section
@@ -22119,6 +22834,9 @@ print(uri);
     String regionName,
     DateTime selectedDate,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRegionDeliveriesCount',
+    );
     int totalPhoneOrders = 0;
     int completedBottles = 0;
     int cancelledBottles = 0;
@@ -22185,6 +22903,10 @@ print(uri);
             .count()
             .get(),
       ]);
+            session.trackRead('BILLS', 'query', 1);
+            session.trackRead('BILLS', 'query', 1);
+            session.trackRead('BILLS', 'query', 1);
+            session.trackRead('BILLS', 'query', 1);
 
       /// -------- SAFE EXTRACTION --------
       final filledAgg = results[0] as AggregateQuerySnapshot;
@@ -22214,6 +22936,8 @@ print(uri);
     } catch (e, st) {
       print("❌ Error fetching region deliveries for $regionName: $e");
       print(st);
+    } finally {
+      session.end();
     }
 
     return RegionDeliverySummary(
@@ -22228,6 +22952,9 @@ print(uri);
   List<RegionDeliverySummary> allRegionDeliverySummaries = [];
   bool isLoadingRegionsDeliveries = false;
   Future<void> fetchAllRegionsDeliveriesCount(DateTime selectedDate) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllRegionsDeliveriesCount',
+    );
     if (isLoadingRegionsDeliveries) return;
     isLoadingRegionsDeliveries = true;
     notifyListeners();
@@ -22235,6 +22962,7 @@ print(uri);
     allRegionDeliverySummaries.clear();
     try {
       QuerySnapshot regionSnapshot = await db.collection("REGIONS").get();
+      session.trackRead('REGIONS', 'query', regionSnapshot.docs.length);
 
       for (var regionDoc in regionSnapshot.docs) {
         Map<String, dynamic> regionData =
@@ -22251,6 +22979,8 @@ print(uri);
     } catch (e, st) {
       print("❌ Error fetching all region summaries: $e");
       print(st);
+    } finally {
+      session.end();
     }
     isLoadingRegionsDeliveries = false;
     notifyListeners();
@@ -22698,6 +23428,9 @@ print(uri);
     required String addedByPhone,
     required BuildContext context,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+    functionName: 'changeCustomers',
+    );
     try {
       isUpdatingBulkChange = true;
       notifyListeners();
@@ -23504,6 +24237,8 @@ print(uri);
     String? customIndexName,
   })
   async {
+   // print("jhfvbgjegb"+fromWhere!);
+
     debugPrint('Search algolia');
     String? mappedStatusQuery = statusQuery;
     if (statusQuery != null) {
@@ -23581,8 +24316,9 @@ print(uri);
             : staffTypeQuery,
       };
       List<String> filtersList = [];
-
       if (fromWhere == "Existing") {
+        // filtersList.add('EXISTING_CUSTOMER:"YES"');
+
         filtersList.add('CALL_TYPE:"EXISTING CUSTOMER"');
       }
       if (fromPetBottle == "Yes") {
@@ -25007,10 +25743,14 @@ print(uri);
   List<String> regionListForRepost = ['Region'];
 
   Future<void> fetchRegionsFromFirestore() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRegionsFromFirestore',
+    );
     if (shouldAbortFetch()) return; // Check if logged out
     print('entering adminfetc,,,,,,,,,,,,,,.............');
 
     final snapshot = await db.collection('REGIONS').get();
+    session.trackRead('REGIONS', 'query', snapshot.docs.length);
 
     if (shouldAbortFetch()) return; // Check again after await
 
@@ -25030,6 +25770,7 @@ print(uri);
     print("FINAL LIST: $regionListForRepost");
 
     notifyListeners();
+    session.end();
   }
 
   List<String> addedByReportList = [];
@@ -25087,16 +25828,22 @@ print(uri);
   }
 
   Future<void> fetchFiltersFromBills() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchFiltersFromBills',
+    );
     print("Fetching Filters from BILLS...");
 
     // 🔹 Fetch BILLS
     final billsSnapshot = await db.collection('BILLS').get();
+    session.trackRead('BILLS', 'query', billsSnapshot.docs.length);
 
     // 🔹 Fetch PRODUCTS collection
     final productsSnapshot = await db.collection('PRODUCTS').get();
+    session.trackRead('BILLS', 'query', productsSnapshot.docs.length);
 
     // 🔹 Fetch COUPONS collection
     final couponsSnapshot = await db.collection('COUPONS').get();
+    session.trackRead('BILLS', 'query', couponsSnapshot.docs.length);
 
     focListForReport = ['FOC', 'All'];
     mFocListForReport = ['MFOC', 'All'];
@@ -25172,6 +25919,7 @@ print(uri);
     print("PRODUCT FILTER LIST: $productFilterList");
 
     notifyListeners();
+    session.end();
   }
 
   void onFocChanged(String value) {
@@ -25394,6 +26142,9 @@ print(uri);
   /// This allows the Select Staff dropdown to be populated independently
   /// without needing to run a search first.
   Future<void> fetchCancelledDsrStaffNames({String? staffType}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCancelledDsrStaffNames',
+    );
     try {
       Query<Map<String, dynamic>> query =
           db.collection('STAFF_DETAILS');
@@ -25412,6 +26163,7 @@ print(uri);
       }
 
       final snapshot = await query.get();
+      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
       cancelledDsrStaffNames = snapshot.docs
           .map((doc) => doc['STAFF_NAME']?.toString() ?? '')
           .where((name) => name.isNotEmpty)
@@ -25422,6 +26174,8 @@ print(uri);
     } catch (e) {
       debugPrint('Error fetching cancelled DSR staff names: $e');
       cancelledDsrStaffNames = [];
+    } finally {
+      session.end();
     }
   }
 
@@ -25446,6 +26200,9 @@ print(uri);
   List<String> staffTypes = [];
 
   Future<void> fetchStaffTypes() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchStaffTypes',
+    );
     try {
       Query query = db.collection('STAFF_DETAILS');
 
@@ -25459,6 +26216,7 @@ print(uri);
         );
       }
       final snapshot = await query.get();
+      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
       staffTypes = snapshot.docs
           .map((doc) => doc['STAFF_JOB_ROLE']?.toString() ?? '')
           .where((name) => name.isNotEmpty)
@@ -25469,6 +26227,8 @@ print(uri);
     } catch (e) {
       print("Error fetching staff types: $e");
       staffTypes = ["Select Staff"];
+    } finally {
+      session.end();
     }
   }
 
@@ -25482,6 +26242,9 @@ print(uri);
   List<String> executiveList = [];
 
   Future<void> fetchExecutivesByRegion(String region, String role) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchExecutivesByRegion',
+    );
     var query = FirebaseFirestore.instance
         .collection('STAFF_DETAILS')
         .where('STAFF_JOB_ROLE', isEqualTo: role);
@@ -25491,9 +26254,11 @@ print(uri);
     }
 
     final snapshot = await query.get();
+    session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
     executiveList =
         snapshot.docs.map((doc) => doc['STAFF_NAME'] as String).toList();
     notifyListeners();
+    session.end();
   }
 
   String? selectedExecutive;
@@ -25511,6 +26276,9 @@ print(uri);
   }
 
   Future<void> fetchAndAddSalesExecutiveNames() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAndAddSalesExecutiveNames',
+    );
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
 
@@ -25537,6 +26305,7 @@ print(uri);
       query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive');
 
       final querySnapshot = await query.get();
+      session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
       salesExecutives = querySnapshot.docs
           .map((doc) {
             final id = doc['STAFF_EMPLOYEE_ID']?.toString() ?? '';
@@ -25558,6 +26327,8 @@ print(uri);
     } catch (e) {
       print('Error fetching filtered sales executivesljnghorwh: $e');
       salesExecutiveNames = [];
+    } finally {
+      session.end();
     }
   }
 
@@ -25567,6 +26338,9 @@ print(uri);
   }
 
   Future<void> fetchAndAddSalesExecutiveNamesTo() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAndAddSalesExecutiveNamesTo',
+    );
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
 
@@ -25589,6 +26363,7 @@ print(uri);
       query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive');
 
       final querySnapshot = await query.get();
+      session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
       salesExecutivesTo = querySnapshot.docs
           .map((doc) {
             final id = doc['STAFF_EMPLOYEE_ID']?.toString() ?? '';
@@ -25601,10 +26376,15 @@ print(uri);
     } catch (e) {
       print('Error fetching filtered sales executives To: $e');
       salesExecutivesTo = [];
+    } finally {
+      session.end();
     }
   }
 
   Future<void> fetchAndAddSalesManNamesTo() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAndAddSalesManNamesTo',
+    );
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
 
@@ -25627,6 +26407,7 @@ print(uri);
       query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Salesman');
 
       final querySnapshot = await query.get();
+      session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
       salesManTo = querySnapshot.docs
           .map((doc) {
             final id = doc['STAFF_EMPLOYEE_ID']?.toString() ?? '';
@@ -25639,10 +26420,15 @@ print(uri);
     } catch (e) {
       print('Error fetching filtered sales Man To: $e');
       salesManTo = [];
+    } finally {
+      session.end();
     }
   }
 
   Future<void> fetchAndAddSalesExecutiveAndSalesmanNames() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAndAddSalesExecutiveAndSalesmanNames',
+    );
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
 
@@ -25657,6 +26443,7 @@ print(uri);
           .where('STAFF_JOB_ROLE', whereIn: ['Sales Executive', "Salesman"]);
 
       final querySnapshot = await query.get();
+      session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
 
       salesExecutiveNames = [
         'Staff Name',
@@ -25668,6 +26455,8 @@ print(uri);
     } catch (e) {
       print('Error fetching filtered sales Man and executives: $e');
       salesExecutiveNames = [];
+    } finally {
+      session.end();
     }
   }
 
@@ -25685,6 +26474,9 @@ print(uri);
   }
 
   Future<void> fetchAndAddSalesManNames() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAndAddSalesManNames',
+    );
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
 
@@ -25711,6 +26503,7 @@ print(uri);
       query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Salesman');
 
       final querySnapshot = await query.get();
+      session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
       salesMan = querySnapshot.docs
           .map((doc) {
             return {
@@ -25731,6 +26524,8 @@ print(uri);
     } catch (e) {
       print('Error fetching filtered sales executives: $e');
       salesManNames = [];
+    } finally {
+      session.end();
     }
   }
 
@@ -26131,6 +26926,9 @@ print(uri);
     String? staffId,
     String? productQuery,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+    functionName: 'downloadFilteredCustomerReportAsExcel',
+    );
     if (_isDownloadingExcel) return;
     _isDownloadingExcel = true;
 
@@ -28198,6 +28996,9 @@ print(uri);
     }
   }
   Future<void> downloadUpdateAgreementAsExcel() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'downloadUpdateAgreementAsExcel',
+    );
     if (_isDownloadingUpdateAgreementExcel) return;
 
     _isDownloadingUpdateAgreementExcel = true;
@@ -28457,6 +29258,9 @@ print(uri);
     String regionId,
     String routeNumber,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRouteDetailDashboardCountsForAdmin',
+    );
     if (regionId.trim().isEmpty || routeNumber.trim().isEmpty) return;
 
     adminRouteDetailCountsLoading = true;
@@ -28482,6 +29286,7 @@ print(uri);
             .where('ROUTE_NUMBER', isEqualTo: routeNumber),
         'ADDED_BY_DATE',
       ).count().get();
+      session.trackRead('SERVICE_AGREEMENTS', 'query', 1);
 
       final shortageCountSnap = await applyDateRange(
         db
@@ -28491,6 +29296,7 @@ print(uri);
             .where('TYPE', whereIn: ['Shortage', 'Excess']),
         'ADDED_DATE',
       ).count().get();
+      session.trackRead('SERVICE_AGREEMENTS', 'query', 1);
 
       final billsBaseQuery = db
           .collection('BILLS')
@@ -28504,6 +29310,9 @@ print(uri);
         billsBaseQuery.aggregate(sum('LOST_AMOUNT')).get(),
         billsBaseQuery.aggregate(sum('DEPOSIT_TOTAL')).get(),
       ]);
+        session.trackRead('SERVICE_AGREEMENTS', 'query', 1);
+        session.trackRead('SERVICE_AGREEMENTS', 'query', 1);
+        session.trackRead('SERVICE_AGREEMENTS', 'query', 1);
 
       adminserviceAgreementCount = saCountSnap.count ?? 0;
       adminmissingexceessCount = shortageCountSnap.count ?? 0;
@@ -28522,6 +29331,7 @@ print(uri);
     } finally {
       adminRouteDetailCountsLoading = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -28531,6 +29341,9 @@ print(uri);
     DateTime firstDate,
     DateTime endDate,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllReportsCount',
+    );
     admintaskCount = 0;
     adminnewEnquiryCount = 0;
     adminserviceAgreementCount = 0;
@@ -28557,6 +29370,7 @@ print(uri);
             .where('ENQUIRY_STATUS', isEqualTo: 'SAVED'),
         'ADDED_BY_DATE',
       ).count().get().then((r) {
+      session.trackRead('ENQUIRIES', 'query', 1);
         print('Enquiry count: ${r.count}');
         return r.count ?? 0;
       });
@@ -28568,6 +29382,7 @@ print(uri);
             .where('ROUTE_NUMBER', isEqualTo: routeno),
         'ADDED_BY_DATE',
       ).count().get().then((r) {
+      session.trackRead('ENQUIRIES', 'query', 1);
         print('Service Agreement count: ${r.count}');
         return r.count ?? 0;
       });
@@ -28579,6 +29394,7 @@ print(uri);
             .where('TYPE', whereIn: ['Shortage', 'Excess']),
         'ADDED_DATE',
       ).count().get().then((r) => r.count ?? 0);
+      session.trackRead('ENQUIRIES', 'query', 1);
 
       final (enquiry, sa, missing) =
           await (enquiryFuture, saFuture, shortageFuture).wait;
@@ -28603,6 +29419,8 @@ print(uri);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         notifyListeners();
       });
+    } finally {
+      session.end();
     }
   }
 
@@ -28627,6 +29445,9 @@ print(uri);
       required DateTime startDate,
       required DateTime endDate,
       required String routeName}) async {
+        final session = FirestoreLogger.I.startSession(
+        functionName: 'fetchProductSalesReportForAdmin',
+        );
     try {
       print("=== fetchProductSalesReportForAdmin CALLED ===");
       print("regionId: $regionId");
@@ -28818,6 +29639,8 @@ print(uri);
       print("StackTrace: $st");
       productReportIsLoadingForAdmin = false;
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -28933,6 +29756,7 @@ print(uri);
     String staffId,
   ) async {
     changeRoute = true;
+    final session = FirestoreLogger.I.startSession(functionName: "updateRouteForStaff");
     try {
       String regionId = '';
       for (RegionModel region in regionModelList) {
@@ -28964,6 +29788,7 @@ print(uri);
         "STAFF_REGION_UPPERCASE":
             _selectedRegion.toUpperCase().replaceAll(' ', '_'),
       }, SetOptions(merge: true));
+      session.trackWrite('STAFF_DETAILS', 'doc', 1);
 
       changeRoute = false;
       finish(context); // ✅ Close the alert/dialog
@@ -28973,6 +29798,8 @@ print(uri);
       );
     } catch (e) {
       print("Failed to update route: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -28984,9 +29811,11 @@ print(uri);
     String toRouteNo, // newly selected route (to add)
   ) async {
     changeRoute = true;
+    final session = FirestoreLogger.I.startSession(functionName: "replaceStaffRoute");
     try {
       final docRef = db.collection("STAFF_DETAILS").doc(staffId);
       final snap = await docRef.get();
+      session.trackRead('STAFF_DETAILS', 'query', 1);
 
       if (!snap.exists) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -29041,6 +29870,7 @@ print(uri);
         "STAFF_REGION_UPPERCASE": regionName.toUpperCase().replaceAll(' ', '_'),
         if (staffType.toLowerCase() == 'salesman') "SECTION": selectedSection,
       }, SetOptions(merge: true));
+      session.trackWrite('STAFF_DETAILS', 'doc');
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Route updated successfully')),
@@ -29053,6 +29883,7 @@ print(uri);
     } finally {
       changeRoute = false;
       finish(context); // close dialog
+      session.end();
     }
   }
 
@@ -29061,6 +29892,7 @@ print(uri);
     String buidingId,
   ) async {
     changeRoute = true;
+    final session = FirestoreLogger.I.startSession(functionName: 'updateRouteForBuilding');
     try {
       String regionId = '';
       for (RegionModel region in regionModelList) {
@@ -29087,6 +29919,7 @@ print(uri);
         "REGION": _selectedRegion,
         "REGION_ID": regionId,
       }, SetOptions(merge: true));
+      session.trackWrite('BUILDINGS', 'doc', 1);
 
       buildingDetailsList
           .removeWhere((building) => building.buildingId == buidingId);
@@ -29100,6 +29933,8 @@ print(uri);
       notifyListeners();
     } catch (e) {
       print("Failed to update route: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -29121,6 +29956,7 @@ print(uri);
 
   Future<void> fetchExcessProductsAdmin(DateTime startDate, DateTime endDate,
       String regionId, String routeNumber) async {
+        final session = FirestoreLogger.I.startSession(functionName:"fetchExcessProductsAdmin");
     try {
       excessProductsListAdmin.clear();
       var querySnapshot;
@@ -29134,6 +29970,7 @@ print(uri);
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
+          session.trackRead('SHORTAGE_OR_EXCESS', 'query', querySnapshot.docs.length);
 
       /// edit routes
       Future<void> routeDetailsForEditing(String routeId) async {
@@ -29252,6 +30089,9 @@ print(uri);
       }
       notifyListeners();
     } catch (e) {}
+    finally {
+      session.end();
+    }
   }
 
   List<MissingAndExcessModel> missingProductsListAdmin = [];
@@ -29260,6 +30100,9 @@ print(uri);
 
   Future<void> fetchMissingProductsAdmin(DateTime startDate, DateTime endDate,
       String regionId, String routeNumber) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'fetchMissingProductsAdmin',
+        );
     totalMissingRequestsCount = 0;
     totalCompanyAdjustedCount = 0;
     final now = DateTime.now().toUtc();
@@ -29291,6 +30134,9 @@ print(uri);
       ]);
       totalMissingRequestsCount = results[0].count ?? 0;
       totalCompanyAdjustedCount = results[1].count ?? 0;
+      session.trackRead('SHORTAGE_OR_EXCESS', 'query', 1);
+      session.trackRead('SHORTAGE_OR_EXCESS', 'query', 1);
+
       notifyListeners();
 
       querySnapshot = await db
@@ -29301,6 +30147,7 @@ print(uri);
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
+          session.trackRead('SHORTAGE_OR_EXCESS', 'query', querySnapshot.docs.length);
 
       for (final doc in querySnapshot.docs) {
         final data = doc.data();
@@ -29352,6 +30199,8 @@ print(uri);
       notifyListeners();
     } catch (e, stacktrace) {
       debugPrint('🔥 Error in fetchMissingAndExcess: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -29385,6 +30234,9 @@ print(uri);
   }
 
   Future<void> getSalesmenAdmin(String routeNumber, String regionId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getSalesmenAdmin',
+    );
     try {
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')
@@ -29392,6 +30244,7 @@ print(uri);
           .where('STAFF_REGION_ID', isEqualTo: regionId)
           .where('STAFF_ROUTE', arrayContains: routeNumber)
           .where('SECTION', whereIn: ['Section A', 'Section B']).get();
+          session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
 
       for (var doc in querySnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
@@ -29414,12 +30267,17 @@ print(uri);
       notifyListeners();
     } catch (e) {
       print('Error fetching salesman names: $e');
+    } finally {
+      session.end();
     }
   }
 
   Future<void> getBuildingSettingsAdmin(
       String routeNumber, String regionId) async {
     setLoadingForBuildingSettingsAdmin(true);
+        final session = FirestoreLogger.I.startSession(
+        functionName: 'getBuildingSettingsAdmin',
+        );
     try {
       if (regionId.isEmpty) {
         notifyListeners();
@@ -29432,6 +30290,7 @@ print(uri);
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
           .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
           .get();
+          session.trackRead('CUSTOMERS', 'query', buildingsSnapshot.docs.length);
 
       Map<String, List<CustomerModel>> buildingGroupMap = {};
       for (var doc in buildingsSnapshot.docs) {
@@ -29531,6 +30390,8 @@ print(uri);
     } catch (e) {
       setLoadingForBuildingSettingsAdmin(false);
       print('Error fetching buildings: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -29556,10 +30417,14 @@ print(uri);
 
   Future<void> updateBuildingSection(String buildingId, String routeNumber,
       String newSection, String regionId) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'updateBuildingSection',
+        );
     final querySnapshot = await db
         .collection('BUILDINGS')
         .where('BUILDING_ID', isEqualTo: buildingId)
         .get();
+        session.trackRead('BUILDINGS', 'query', querySnapshot.docs.length);
 
     print(buildingId);
     print(newSection);
@@ -29570,6 +30435,7 @@ print(uri);
       await db.collection('BUILDINGS').doc(docId).update({
         'SECTION': newSection,
       });
+      session.trackUpdate('BUILDINGS', 'doc', 1);
       clearPendingChanges();
       notifyListeners();
       // print("Building section updated successfully.");
@@ -29577,6 +30443,7 @@ print(uri);
     } else {
       print("No document found for buildingId: $buildingId");
     }
+    session.end();
   }
 
   Future<void> refreshBuildingSettings(
@@ -29595,11 +30462,15 @@ print(uri);
   }
 
   Future<void> routeDetailsForEditing(String routeId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'routeDetailsForEditing',
+    );
     try {
       final query = await db
           .collection("ROUTES")
           .where("ROUTE_ID", isEqualTo: routeId)
           .get();
+          session.trackRead('ROUTES', 'query', 1);
 
       if (query.docs.isNotEmpty) {
         final data = query.docs.first.data();
@@ -29614,6 +30485,8 @@ print(uri);
       }
     } catch (e) {
       print("Error loading route details: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -29621,6 +30494,7 @@ print(uri);
     BuildContext context,
     String routeId,
   ) async {
+    final session = FirestoreLogger.I.startSession(functionName: "updateRouteDetails");
     try {
       String routeNumber = addNewRouteController.text.trim();
       String description = addNewRouteDescriptionController.text.trim();
@@ -29647,6 +30521,7 @@ print(uri);
         "UPDATED_AT": DateTime.now(),
       };
       await db.collection("ROUTES").doc(routeId).update(updatedData);
+      session.trackUpdate('ROUTES', 'doc', 1);
       fetchAdminRoutes();
       finish(context);
       notifyListeners();
@@ -29654,6 +30529,8 @@ print(uri);
       print("✅ Route updated successfully.");
     } catch (e) {
       print("❌ Failed to update route: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -29729,6 +30606,9 @@ print(uri);
   bool get isLoadingCouponProducts => _isLoadingCouponProducts;
 
   Future<void> fetchCouponProducts() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCouponProducts',
+    );
     try {
       _isLoadingCouponProducts = true;
       notifyListeners();
@@ -29736,6 +30616,7 @@ print(uri);
       final snapshot = await db.collection("PRODUCTS").where(
           "PRODUCT_CATEGORY_NAME",
           whereIn: ["Accessories", "Pet Bottles"]).get();
+          session.trackRead('PRODUCTS', 'query', snapshot.docs.length);
 
       _couponProductsList = snapshot.docs
           .map((doc) => {'DOC_ID': doc.id, ...doc.data()})
@@ -29745,6 +30626,7 @@ print(uri);
     } finally {
       _isLoadingCouponProducts = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -29776,6 +30658,9 @@ print(uri);
   }
 
   Future<void> addCoupon(BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addCoupon',
+    );
     final prefs = await SharedPreferences.getInstance();
     final userId = prefs.getString('userId') ?? 'Unknown';
     final userName = prefs.getString('userName') ?? 'Unknown';
@@ -29814,6 +30699,7 @@ print(uri);
                   isEqualTo: regionIds) // ✅ USE whereIn FOR MULTIPLE IDs
               .where("TYPE", whereIn: allowedTypes)
               .get();
+              session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
           if (stockSnapshot.docs.isEmpty) {
             print("No STOCK found for region: $regionIds");
             return;
@@ -29827,6 +30713,7 @@ print(uri);
               "STOCK": 0,
               "UPDATED_AT": DateTime.now(),
             }, SetOptions(merge: true));
+            session.trackWrite('STOCKS', 'doc');
           }
         } catch (e) {
           print("Stock update error: $e");
@@ -29865,6 +30752,7 @@ print(uri);
             .collection("COUPONS")
             .doc(editingCouponDocId)
             .set(couponData, SetOptions(merge: true));
+            session.trackWrite('STOCKS', 'doc',1);
 
         /// UPDATE STOCK
         await updateStock(
@@ -29930,6 +30818,7 @@ print(uri);
               .collection("COUPONS")
               .doc(regionDocId)
               .set(couponData, SetOptions(merge: true));
+              session.trackWrite('STOCKS', 'doc', 1);
 
           /// UPDATE STOCK (ALL STOCK DOCS IN REGION)
           await updateStock(
@@ -29950,6 +30839,7 @@ print(uri);
     } finally {
       isLoadingAddCoupon = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -29965,6 +30855,9 @@ print(uri);
   }
 
   Future<void> fetchAdminCoupons({bool showLoader = true}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAdminCoupons',
+    );
     try {
       if (showLoader) {
         isLoadingAdminCoupons = true;
@@ -29976,6 +30869,7 @@ print(uri);
           // .orderBy("ADDED_TIME", descending: true)
 
           .get();
+          session.trackRead('COUPONS', 'query', snapshot.docs.length);
 
       adminCouponsList = snapshot.docs.map((doc) {
         final map = doc.data();
@@ -30013,6 +30907,7 @@ print(uri);
     } finally {
       isLoadingAdminCoupons = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -30036,6 +30931,9 @@ print(uri);
   }
 
   Future<void> deleteCouponByDocId(String docId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'deleteCouponByDocId',
+    );
     try {
       /// ================= FIND COUPON =================
       final couponIndex =
@@ -30066,12 +30964,14 @@ print(uri);
 
       /// ================= DELETE FROM COUPONS =================
       await db.collection("COUPONS").doc(docId).delete();
+      session.trackDelete('COUPONS', 'doc');
 
       /// ================= FILTER STOCKS BY REGION =================
       QuerySnapshot stockSnapshot = await db
           .collection("STOCKS")
           .where("REGION_ID", isEqualTo: regionId)
           .get();
+          session.trackRead('COUPONS', 'query', stockSnapshot.docs.length);
 
       /// ================= DELETE FROM MATCHED STOCKS =================
       await Future.wait(stockSnapshot.docs.map((stockDoc) async {
@@ -30080,9 +30980,11 @@ print(uri);
               stockDoc.reference.collection("PRODUCTS").doc(baseCouponId);
 
           final docSnap = await productRef.get();
+          session.trackRead('COUPONS', 'query', 1);
 
           if (docSnap.exists) {
             await productRef.delete();
+            session.trackDelete('COUPONS', 'doc');
             print("✅ Deleted from STOCK: ${stockDoc.id}");
           } else {
             print("❌ Not found in STOCK: ${stockDoc.id}");
@@ -30096,6 +30998,8 @@ print(uri);
     } catch (e) {
       print("❌ Error: $e");
       await fetchAdminCoupons(); // fallback
+    } finally {
+      session.end();
     }
   }
 
@@ -33141,6 +34045,9 @@ print(uri);
   List<ServiceRequestModel> serviceRequestReportList = [];
 
   Future<void> fetchInitialServiceRequests() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchInitialServiceRequests',
+    );
     isLoadingServiceRequest = true;
     notifyListeners();
 
@@ -33286,6 +34193,7 @@ print(uri);
       }
 
       final snapshot = await query.get();
+      session.trackRead('SERVICE_REQUEST', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
         serviceRequestPages = [snapshot.docs];
@@ -33298,16 +34206,21 @@ print(uri);
       }
 
       final countSnapshot = await countQuery.count().get();
+      session.trackRead('SERVICE_REQUEST', 'query', 1);
       serviceRequestDocCount = countSnapshot.count ?? 0;
     } catch (e) {
       debugPrint("Error fetching service requests: $e");
     } finally {
       isLoadingServiceRequest = false;
       notifyListeners();
+      session.end();
     }
   }
 
   Future<void> fetchNextServiceRequests() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNextServiceRequests',
+    );
     if (serviceRequestLastDocument == null && serviceRequestPages.isNotEmpty) {
       return;
     }
@@ -33385,6 +34298,7 @@ print(uri);
       }
 
       final snapshot = await query.get();
+      session.trackRead('SERVICE_REQUEST', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
         serviceRequestPages.add(snapshot.docs);
@@ -33396,6 +34310,7 @@ print(uri);
       isLoadingServiceRequest = false;
       notifyListeners();
     }
+    session.end();
   }
 
   Future<void> fetchServiceRequestsAtPage(int pageIndex) async {
@@ -33574,10 +34489,14 @@ print(uri);
   List<String> complaintTypesList = [];
 
   Future<void> fetchComplaintTypes() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchComplaintTypes',
+    );
     complaintTypesList.clear();
     try {
       final docSnapshot =
           await db.collection('DEFAULTS').doc('COMPLAINTS').get();
+          session.trackRead('DEFAULTS', 'query', 1);
 
       if (docSnapshot.exists) {
         final data = docSnapshot.data();
@@ -33588,6 +34507,8 @@ print(uri);
     } catch (e) {
       debugPrint("Error fetching complaints: $e");
       complaintTypesList = [];
+    } finally {
+      session.end();
     }
     notifyListeners();
   }
@@ -35633,6 +36554,9 @@ print('-------');
   // }
 
   Future<void> updateProductCategoriesForAllBills() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateProductCategoriesForAllBills',
+    );
     try {
       print("Starting PRODUCT_CATEGORIES update...");
 
@@ -35641,6 +36565,7 @@ print('-------');
           .where("REGION_ID", isEqualTo: "1757318619480000")
           .where("ROUTE_NUMBER", isEqualTo: "9048")
           .get();
+          session.trackRead('BILLS', 'query', snapshot.docs.length);
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
@@ -35698,6 +36623,7 @@ print('-------');
           "PRODUCT_CATEGORIES": productCategories,
           "PRODUCT_COUNT": productCategories.length,
         }, SetOptions(merge: true));
+        session.trackWrite('BILLS', 'doc', 1);
 
         print("Updated: ${doc.id}");
       }
@@ -35705,6 +36631,8 @@ print('-------');
       print("Process completed ✅");
     } catch (e) {
       print("Error updating PRODUCT_CATEGORIES: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -37018,6 +37946,9 @@ return [];
   bool addBannerLoader = false;
 
   Future<void> addBanners(BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addBanners',
+    );
     try {
       addBannerLoader = true;
       notifyListeners();
@@ -37057,9 +37988,12 @@ return [];
       map["ADDED_BY_TIME"] = DateTime.now();
 
       await db.collection('BANNERS').doc(docId).set(map);
+      session.trackWrite('BANNERS', 'doc', 1);
     } catch (e) {
       print("failed to add image : $e");
       addBannerLoader = false;
+    } finally {
+      session.end();
     }
 
     addBannerLoader = false;
@@ -37072,6 +38006,9 @@ return [];
   bool listBannersLoader = false;
 
   Future<void> fetchBanners() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchBanners',
+    );
     try {
       listBannersLoader = true;
       notifyListeners();
@@ -37082,6 +38019,7 @@ return [];
           .collection("BANNERS")
           .orderBy("ADDED_BY_TIME", descending: true)
           .get();
+    session.trackRead('BANNERS', 'query', snapshot.docs.length);
 
       for (var doc in snapshot.docs) {
         bannersList.add(
@@ -37093,6 +38031,8 @@ return [];
       print("dfdsfdfdsfdsf");
     } catch (e) {
       print("Error fetching banners: $e");
+    } finally {
+      session.end();
     }
 
     listBannersLoader = false;
@@ -37100,8 +38040,12 @@ return [];
   }
 
   Future<void> deleteBanner(BuildContext context, String docId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'deleteBanner',
+    );
     try {
       await db.collection("BANNERS").doc(docId).delete();
+      session.trackDelete('BANNERS', 'doc', 1);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -37116,6 +38060,8 @@ return [];
           content: Text('Failed to delete banner'),
         ),
       );
+    } finally {
+      session.end();
     }
     fetchBanners();
     notifyListeners();
@@ -37254,6 +38200,9 @@ return [];
     /// ✅ INITIAL LOAD
     bool isInitial = false,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+    functionName: 'fetchSameCustomersPage',
+    );
     try {
       /// ✅ PREVENT INVALID PAGE
       if (page < 1) {
@@ -37762,6 +38711,9 @@ return [];
   }
 
   Future<bool> checkPhoneExistsAnywhere(String phone) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'checkPhoneExistsAnywhere',
+    );
     final firestore = FirebaseFirestore.instance;
     final normalizedPhone = normalizePhone(phone);
 
@@ -37779,6 +38731,7 @@ return [];
           .where(field, isEqualTo: normalizedPhone)
           .limit(1)
           .get();
+          session.trackRead('CUSTOMERS', 'query', 1);
 
       if (q.docs.isNotEmpty) {
         return true; // 🔥 FOUND
@@ -37794,6 +38747,8 @@ return [];
         )
         .limit(1)
         .get();
+        session.trackRead('CUSTOMERS', 'query', 1);
+        session.end();
 
     if (arrayQuery.docs.isNotEmpty) {
       return true; // 🔥 FOUND
@@ -38097,6 +39052,9 @@ return [];
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+    functionName: 'createExcelSameCustomersReport',
+    );
     List<CustomerModel> sameCustomers = [];
     try {
       debugPrint("🚀 START EXCEL EXPORT - FETCHING ALL SAME CUSTOMERS");
@@ -38419,14 +39377,20 @@ return [];
   List<Map<String, dynamic>> allCouponsListForReport = [];
 
   Future<void> fetchCouponNamesForReport() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCouponNamesForReport',
+    );
     try {
       final snapshot = await db.collection("COUPONS").get();
+      session.trackRead('COUPONS', 'query', snapshot.docs.length);
       allCouponsListForReport = snapshot.docs
           .map((doc) => doc.data() as Map<String, dynamic>)
           .toList();
       notifyListeners();
     } catch (e) {
       print("Error fetching coupon names: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -39305,6 +40269,9 @@ return [];
   }
 
   Future<void> fetchServiceRequestBuildingSuggestions() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchServiceRequestBuildingSuggestions',
+    );
     try {
       final isRegionSelected = selectedServiceRequestRegion != null &&
           selectedServiceRequestRegion!.isNotEmpty &&
@@ -39341,6 +40308,7 @@ return [];
       }
 
       final querySnapshot = await query.get();
+      session.trackRead('BUILDINGS', 'query', querySnapshot.docs.length);
       final List<String> names = [];
       final List<String> numbers = [];
 
@@ -39363,6 +40331,8 @@ return [];
       notifyListeners();
     } catch (e) {
       debugPrint('❌ Error fetching service request building suggestions: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -39712,6 +40682,9 @@ return [];
     required BuildContext context,
     required String serviceRequestId,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+    functionName: 'approveSpareRequest',
+    );
     isUpdatingSpareStatus = true;
     notifyListeners();
 
@@ -39766,6 +40739,7 @@ return [];
     } finally {
       isUpdatingSpareStatus = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -40067,6 +41041,9 @@ return [];
     }
   }
   Future<void> downloadFilteredCouponIssueReportAsExcel() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'downloadFilteredCouponIssueReportAsExcel',
+    );
     if (_isDownloadingCouponIssueExcel) return;
     _isDownloadingCouponIssueExcel = true;
     notifyListeners();
@@ -40421,6 +41398,9 @@ return [];
   final FirebaseDatabase mRootReference = FirebaseDatabase.instance;
 
   Future<void> deleteRoutesByRegion(String regionId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'deleteRoutesByRegion',
+    );
     try {
       final firestore = FirebaseFirestore.instance;
 
@@ -40431,6 +41411,7 @@ return [];
           .collection("ROUTES")
           .where("REGION_ID", isEqualTo: regionId)
           .get();
+          session.trackRead('ROUTES', 'query', 1);
 
       WriteBatch batch = firestore.batch();
 
@@ -40450,11 +41431,13 @@ return [];
             .collection("STOCKS")
             .where("TYPE_ID", isEqualTo: routeId)
             .get();
+            session.trackRead('ROUTES', 'query', stockQuery.docs.length);
 
         for (var stockDoc in stockQuery.docs) {
           // 🔹 Delete PRODUCTS
           final products =
               await stockDoc.reference.collection("PRODUCTS").get();
+              session.trackRead('ROUTES', 'query', products.docs.length);
 
           for (var product in products.docs) {
             batch.delete(product.reference);
@@ -40499,6 +41482,9 @@ return [];
   bool get isDownloadingServiceReport => _isDownloadingServiceReport;
 
   Future<void> fetchAllFilteredServiceRequestsForExcel() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllFilteredServiceRequestsForExcel',
+    );
     try {
       _isDownloadingServiceReport = true;
       notifyListeners();
@@ -40547,6 +41533,7 @@ return [];
       final queryText = serviceRequestSearchQuery.text.trim().toLowerCase();
 
       final snapshot = await query.get();
+      session.trackRead('SERVICE_REQUEST', 'query', snapshot.docs.length);
 
       _allFilteredServiceRequests = snapshot.docs.map((doc) {
         final data = doc.data() as Map<String, dynamic>;
@@ -40562,10 +41549,14 @@ return [];
     } finally {
       _isDownloadingServiceReport = false;
       notifyListeners();
+      session.end();
     }
   }
 
   Future<void> downloadFilteredServiceReportAsExceladmin() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'downloadFilteredServiceReportAsExceladmin',
+    );
     try {
       _isDownloadingServiceReport = true;
       notifyListeners();
@@ -40610,6 +41601,7 @@ return [];
       }
 
       final snapshot = await query.get();
+      session.trackRead('SERVICE_REQUEST', 'query', snapshot.docs.length);
       print('✅ Total docs fetched for Excel: ${snapshot.docs.length}');
 
       _allFilteredServiceRequests = snapshot.docs.map((doc) {
@@ -40749,6 +41741,9 @@ return [];
 
   Future<void> addOrUpdateComposition(
       {required BuildContext context, String? docId}) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'addOrUpdateComposition',
+        );
     if (addCompositionLoader ||
         compositionNameArabicController.text.isEmpty ||
         compositionValueController.text.isEmpty ||
@@ -40783,6 +41778,7 @@ return [];
           .collection("COMPOSITIONS")
           .doc(id)
           .set(data, SetOptions(merge: true));
+          session.trackWrite('COMPOSITIONS', 'doc', 1);
       if (docId == null) {
         // ➕ ADD locally (top of list)
         compositions.insert(
@@ -40825,6 +41821,9 @@ return [];
   bool isLoadingComposition = false;
 
   Future<void> fetchCompositions() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCompositions',
+    );
     try {
       isLoadingComposition = true;
       notifyListeners();
@@ -40833,6 +41832,7 @@ return [];
           .collection("COMPOSITIONS")
           .orderBy("ADDED_DATE", descending: true)
           .get();
+      session.trackRead('COMPOSITIONS', 'query', snapshot.docs.length);
 
       compositions = snapshot.docs
           .map((docId) => CompositionModel.fromDoc(docId))
@@ -40842,6 +41842,7 @@ return [];
     } finally {
       isLoadingComposition = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -40857,6 +41858,9 @@ return [];
   }
 
   Future<void> deleteComposition(String docId, BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'deleteComposition',
+    );
     try {
       addCompositionLoader = true;
       notifyListeners();
@@ -40865,6 +41869,7 @@ return [];
           .collection("COMPOSITIONS")
           .doc(docId)
           .delete();
+      session.trackDelete('COMPOSITIONS', 'doc');
 
       // 🔥 Remove from local list (instant UI update)
       compositions.removeWhere((item) => item.id == docId);
@@ -40875,6 +41880,7 @@ return [];
     } finally {
       addCompositionLoader = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -41108,6 +42114,9 @@ return [];
   }
 
   Future<void> fetchStaffForPhoneOrderFilter({String? regionId}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchStaffForPhoneOrderFilter',
+    );
     const allowedRoles = [
       'Driver',
       'Salesman',
@@ -41137,6 +42146,7 @@ return [];
 
       log("📡 Executing Firestore query...");
       final snapshot = await query.get();
+      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
 
       phoneOrderStaffList = snapshot.docs
           .map((doc) =>
@@ -41154,6 +42164,7 @@ return [];
       isStaffLoading = false;
       notifyListeners();
       log("🏁 fetchStaffForPhoneOrderFilter completed");
+      session.end();
     }
   }
 
@@ -41293,6 +42304,9 @@ return [];
     required String serviceRequestId,
     required String newAmount,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+    functionName: 'updateServiceAmount',
+    );
     if (newAmount.isEmpty) {
       showToast('Please enter a valid amount');
       return;
@@ -41322,6 +42336,7 @@ return [];
     } finally {
       isUpdatingAmount = false;
       notifyListeners();
+      session.end();
     }
   }
 

@@ -2884,7 +2884,7 @@ Widget _buildCheckbox(
                 if (provider.jobRollsList[index].jobRollName ==
                     'Sales Manager') {
                   await provider.fetchSalesMangerData(
-                      '', context, value.selectedCustomerRouteId);
+                      '', context, value.selectedCustomerRouteId, region: provider.regionName);
                   print("im seletceddddddd ");
                   provider.selectedAgents.clear();
                   provider.selectedAll = false;

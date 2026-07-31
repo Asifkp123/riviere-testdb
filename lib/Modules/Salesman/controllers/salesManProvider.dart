@@ -16,10 +16,10 @@ import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
 import 'package:riviere/Constants/navigator_key.dart';
 import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.dart';
+import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/NewAgreementOtpScreenForSales_screen.dart';
@@ -40,6 +40,7 @@ import '../models/CouponListModel.dart';
 import '../models/InformationModel.dart';
 import '../models/SalesManPhoneOrderModel.dart';
 import '../models/advanceSearchModel.dart';
+import '../models/algolia_model.dart';
 import '../models/buildingDataModel.dart';
 import '../models/salesDetailsModel.dart';
 import '../models/selectedCoupon_model.dart';
@@ -53,12 +54,14 @@ import '../widgets/completedSalesDetails.dart';
 enum AgreementType { extra, returnAgreement, lost }
 
 class SalesManProvider extends ChangeNotifier {
+  bool isLoadingCompletedTasks = false;
   String? searchCountryCode = '+971';
 
   void setSearchCountryCode(String code) {
     searchCountryCode = code;
     notifyListeners();
   }
+
   static Set<String> coolerCouponIds = {};
   TextEditingController depositTextController = TextEditingController();
 
@@ -536,8 +539,6 @@ class SalesManProvider extends ChangeNotifier {
   TextEditingController searchPhoneOrderCt = TextEditingController();
   bool isLocationSearch = false;
   void searchCustomerOrBuildings(String searchQuery) {
-    print('$searchQuery FKJNRFRF ');
-    print('$isLocationSearch FKJNsdasdasdasdasdFRF ');
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 200), () {
       print(' RFJRIF ');
@@ -2425,8 +2426,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<List<CustomerDetailsModel>> searchPhoneOrCustomerIdForDetails(
-      String fromWhere, String route, String regionId, String query)
-  async {
+      String fromWhere, String route, String regionId, String query) async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> routes = prefs.getStringList('routeString') ?? [];
 
@@ -3569,8 +3569,7 @@ class SalesManProvider extends ChangeNotifier {
     String productID,
     CustomerDetailsModel customerData,
     BuildContext context,
-  )
-  async {
+  ) async {
     // 🔒 Prevent multiple calls while loading
     if (isDecrementSaleLoading) return;
 
@@ -3591,14 +3590,17 @@ class SalesManProvider extends ChangeNotifier {
           : List<AgreementType>.from(agreementInput);
 
       if (dsrSaleCount <= extraQty) {
-        showWarningSnackBar(context, '⚠️ Extra bottle cannot be returned from here!');
-        print('⚠️ Only Extra remains — decrement blocked. dsrSaleCount=$dsrSaleCount, extraQty=$extraQty');
+        showWarningSnackBar(
+            context, '⚠️ Extra bottle cannot be returned from here!');
+        print(
+            '⚠️ Only Extra remains — decrement blocked. dsrSaleCount=$dsrSaleCount, extraQty=$extraQty');
         isDecrementSaleLoading = false;
         return;
       }
       // 🆕 NEW LOGIC: Block decrement if only Extra count remains
       if (dsrSaleCount == 0 && extraQty > 0) {
-        showWarningSnackBar(context, '⚠️ Extra bottle cannot be returned from here!');
+        showWarningSnackBar(
+            context, '⚠️ Extra bottle cannot be returned from here!');
         print('⚠️ Only Extra remains — decrement blocked. extraQty=$extraQty');
         isDecrementSaleLoading = false;
         return;
@@ -4996,6 +4998,16 @@ class SalesManProvider extends ChangeNotifier {
     // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap, SetOptions(merge: true));
     // await db.collection("CUSTOMER_ACTIVITY_LOGS").doc(key).set(phoneMap, SetOptions(merge: true));
 
+    // Update customer status to ACTIVE and empty the STATUS field
+    try {
+      await db.collection("CUSTOMERS").doc(customerData.customerId).set({
+        "CUSTOMER_STATUS": "ACTIVE",
+        "STATUS": "",
+      }, SetOptions(merge: true));
+    } catch (e) {
+      print("Error updating customer status: $e");
+    }
+
     notifyListeners();
   }
 
@@ -5284,12 +5296,15 @@ class SalesManProvider extends ChangeNotifier {
       switch (orderStatus) {
         case "PENDING":
           if (jobRole == "Sales Executive" || jobRole == "SALES_EXECUTIVE") {
+            print("here reacheddd");
             // If you actually need BOTH Pending + Rescheduled
             final pendingQuery = await db
                 .collection("PHONE_ORDERS")
                 .where("REGION_ID", isEqualTo: regionId)
-                .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
-                // .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+                .where("FROM_WHERE",
+                whereIn: ['SALES_EXECUTIVE', 'Sales Executive','CUSTOMER_CARE'])
+                // .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                .where("ASSIGNED_STAFF_ID", arrayContains: userId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
                 .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
                 .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -5299,8 +5314,8 @@ class SalesManProvider extends ChangeNotifier {
             final rescheduledQuery = await db
                 .collection("PHONE_ORDERS")
                 .where("REGION_ID", isEqualTo: regionId)
-                .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
-                // .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+                // .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                .where("ASSIGNED_STAFF_ID", arrayContains: userId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: "Rescheduled")
                 .where('PHONE_ORDER_DELIVERY_DATE',
                     isGreaterThanOrEqualTo: firstDate)
@@ -5318,7 +5333,8 @@ class SalesManProvider extends ChangeNotifier {
                 "Fetching PENDING and Rescheduled orders for non-Sales Executive");
             final snapshot = await db
                 .collection("PHONE_ORDERS")
-                .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+                .where("FROM_WHERE",
+                    whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                 // .where("ORDER_BY_ID", isEqualTo: userId)
@@ -5329,7 +5345,8 @@ class SalesManProvider extends ChangeNotifier {
                 .get();
             final rescheduleSnapshot = await db
                 .collection("PHONE_ORDERS")
-                .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+                .where("FROM_WHERE",
+                    whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                 // .where("ORDER_BY_ID", isEqualTo: userId)
@@ -5360,7 +5377,8 @@ class SalesManProvider extends ChangeNotifier {
           } else {
             final snapshot = await db
                 .collection("PHONE_ORDERS")
-                .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+                .where("FROM_WHERE",
+                    whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
                 .where("REGION_ID", isEqualTo: regionId)
                 // .where("ORDER_BY_ID", isEqualTo: userId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
@@ -5388,7 +5406,8 @@ class SalesManProvider extends ChangeNotifier {
           } else {
             final snapshot = await db
                 .collection("PHONE_ORDERS")
-                .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+                .where("FROM_WHERE",
+                    whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                 // .where("ORDER_BY_ID", isEqualTo: userId)
@@ -5416,7 +5435,8 @@ class SalesManProvider extends ChangeNotifier {
           } else {
             final snapshot = await db
                 .collection("PHONE_ORDERS")
-                .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+                .where("FROM_WHERE",
+                    whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                 .where("REGION_ID", isEqualTo: regionId)
                 // .where("ORDER_BY_ID", isEqualTo: userId)
@@ -5697,29 +5717,29 @@ class SalesManProvider extends ChangeNotifier {
         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
         .snapshots()
         .map((snapshot) {
-      int notViewedCount = 0;
+          int notViewedCount = 0;
 
-      for (int i = 0; i < snapshot.docs.length; i++) {
-        var doc = snapshot.docs[i];
-        Map<String, dynamic> data = doc.data();
-        List<dynamic> viewedBy = data['VIEWED_BY'] ?? [];
+          for (int i = 0; i < snapshot.docs.length; i++) {
+            var doc = snapshot.docs[i];
+            Map<String, dynamic> data = doc.data();
+            List<dynamic> viewedBy = data['VIEWED_BY'] ?? [];
 
-        bool foundCurrentUser = false;
+            bool foundCurrentUser = false;
 
-        for (int j = 0; j < viewedBy.length; j++) {
-          if (viewedBy[j].toString() == currentUserId) {
-            foundCurrentUser = true;
-            break;
+            for (int j = 0; j < viewedBy.length; j++) {
+              if (viewedBy[j].toString() == currentUserId) {
+                foundCurrentUser = true;
+                break;
+              }
+            }
+
+            if (!foundCurrentUser) {
+              notViewedCount++;
+            }
           }
-        }
 
-        if (!foundCurrentUser) {
-          notViewedCount++;
-        }
-      }
-
-      return notViewedCount;
-    });
+          return notViewedCount;
+        });
   }
 
   Future<void> markOrdersAsViewed(String userId) async {
@@ -6339,7 +6359,10 @@ class SalesManProvider extends ChangeNotifier {
     double cardAmount =
         double.tryParse(paymentControllers["Card"]?.text ?? "0") ?? 0.0;
     log("6.1.4: cardAmount = $cardAmount");
-
+    double bankAmountNew = selectedPaymentTypes.length == 1 && selectedPaymentTypes.contains("Online")
+        ? salesDetailsGrandTotal
+        : double.tryParse(paymentControllers["Online"]?.text ?? "0") ?? 0.0;
+    bankTransferAmountNew = bankAmountNew;
     // ------------- MULTI-COUPON COUNT ------------
     log("6.1.5: Starting MULTI-COUPON COUNT calculation");
     int totalCouponUnits = selectedCoupons.fold(
@@ -6353,7 +6376,8 @@ class SalesManProvider extends ChangeNotifier {
 
     // ------------- TOTAL ENTERED ------------------
     log("6.1.8: Starting TOTAL ENTERED calculation");
-    double totalEntered = cashAmount + cardAmount + couponDiscount;
+    // double totalEntered = cashAmount + cardAmount + couponDiscount;
+    double totalEntered = cashAmount + cardAmount + couponDiscount + bankAmountNew;
     log("6.1.9: totalEntered = $totalEntered (cash + card + coupon)");
 
     // ------------- CALCULATE GRAND TOTAL ----------
@@ -7234,6 +7258,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   List<String> selectedPaymentTypes = [];
+  String? bankTransferType;
   Map<String, TextEditingController> paymentControllers = {};
 
   // void togglePaymentSelection(String value) {
@@ -7671,7 +7696,8 @@ class SalesManProvider extends ChangeNotifier {
     isSaleInProgress = false;
     notifyListeners();
   }
-
+  double bankTransferAmountNew = 0.0;
+  String? bankTransferTypeNew;
   Future<void> addDailySales(
     BuildContext context,
     CustomerDetailsModel customerData,
@@ -7681,7 +7707,8 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  }) async {
+  })
+  async {
     try {
       print(ticketData);
       print("DEBUG: context is $context");
@@ -7952,20 +7979,35 @@ class SalesManProvider extends ChangeNotifier {
                 String textValue = paymentControllers[paymentType]?.text ?? '0';
                 double parsedValue =
                     textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
+              //   if (paymentType.toUpperCase() == "COUPON") {
+              //     salesMap["COUPON"] = couponDiscount;
+              //   } else {
+              //     salesMap[paymentType.toUpperCase()] = parsedValue;
+              //   }
+              //   if (parsedValue > 0 &&
+              //       !paymentTypeList.contains(paymentType.toUpperCase())) {
+              //     // paymentTypeList.add(paymentType.toUpperCase());
+              //     if (paymentType == "Cash") {
+              //       salesMap["RECEIVABLE_AMOUNT"] = parsedValue;
+              //     }
+              //     paymentTypeListNew.add(paymentType.toUpperCase());
+              //   }
+              // }
                 if (paymentType.toUpperCase() == "COUPON") {
                   salesMap["COUPON"] = couponDiscount;
+                } else if (paymentType == "Online") {
                 } else {
                   salesMap[paymentType.toUpperCase()] = parsedValue;
                 }
                 if (parsedValue > 0 &&
                     !paymentTypeList.contains(paymentType.toUpperCase())) {
-                  // paymentTypeList.add(paymentType.toUpperCase());
                   if (paymentType == "Cash") {
                     salesMap["RECEIVABLE_AMOUNT"] = parsedValue;
                   }
-                  paymentTypeListNew.add(paymentType.toUpperCase());
-                }
-              }
+                  if (paymentType != "Online") {
+                    paymentTypeListNew.add(paymentType.toUpperCase());
+                  }
+                }}
             } else {
               String selectedType = selectedPaymentTypes.first.toUpperCase();
 
@@ -8020,7 +8062,21 @@ class SalesManProvider extends ChangeNotifier {
       if (totalCouponsCount > 0 && !paymentTypeListNew.contains("COUPON")) {
         paymentTypeListNew.add("COUPON");
       }
+
+
+      // salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
+      if (selectedPaymentTypes.contains("Online")) {
+        double bankAmt = selectedPaymentTypes.length == 1
+            ? salesDetailsGrandTotal
+            : (double.tryParse(paymentControllers["Online"]?.text ?? "0") ?? 0.0);
+        salesMap["BANK_AMOUNT"] = bankAmt;
+        salesMap["BANK_TYPE"] = {"TYPE": bankTransferTypeNew ?? ""};
+        if (!paymentTypeListNew.contains("ONLINE")) {
+          paymentTypeListNew.add("ONLINE");
+        }
+      }
       salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
+
       if (fromWhere == "SALES" || fromWhere == "DRIVER") {
         salesMap["ADDED_TYPE"] = 'DSR';
       } else {
@@ -8356,13 +8412,40 @@ class SalesManProvider extends ChangeNotifier {
       salesMap["REGION"] = regionNameForBill;
 
       salesMap["ROUTE_NUMBER"] = routeNumberForBill;
+
+      ///
+      // String newCustomerStatus = customerData.customerStatus ?? "INACTIVE";
+      // if (newCustomerStatus != "ACTIVE") {
+      //   newCustomerStatus = "ACTIVE";
+      //   print(
+      //       "✅ Customer status changed to ACTIVE for customer: ${customerData.customerId}");
+      // }
+      print("📌 cancelAgreementMap: $cancelAgreementMap");
+
       String newCustomerStatus = customerData.customerStatus ?? "INACTIVE";
-      if (newCustomerStatus != "ACTIVE") {
-        newCustomerStatus = "ACTIVE";
-        print(
-            "✅ Customer status changed to ACTIVE for customer: ${customerData.customerId}");
+
+      if (isCancelAgreement != "YES") {
+        // Map is empty of actual cancellation
+        if (newCustomerStatus != "ACTIVE") {
+          newCustomerStatus = "ACTIVE";
+
+          print(
+            "✅ Customer status changed to ACTIVE: ${customerData.customerId}",
+          );
+        }
+      } else {
+        // Map has actual cancellation
+        if (customerData.customerStatus == "ACTIVE") {
+          newCustomerStatus = "INACTIVE";
+
+          print(
+            "✅ Customer was ACTIVE, changed to INACTIVE: ${customerData.customerId}",
+          );
+        }
       }
       salesMap["CUSTOMER_STATUS"] = newCustomerStatus;
+      print("efjnhjfbvhf"+newCustomerStatus);
+
       // Ensure M_FOC_BOTTLES is set before saving (final check)
       // if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
       //   soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
@@ -9081,6 +9164,13 @@ class SalesManProvider extends ChangeNotifier {
       salesMap["AGREEMENTS_ID"] = ["Ex$key"];
 
       print("DEBUG: Calling createAgreement for Extra record.");
+      updateFiveGallonBottle(
+        updateExtraFiveGallonBottleMap,
+        extraFiveGallonDepositQty,
+        extraFiveGallonFacilityQty,
+        extraAgreementGrandTotal,
+        true,
+      );
       await createAgreement(
           salesMap,
           extraAgreementMap,
@@ -9118,6 +9208,8 @@ class SalesManProvider extends ChangeNotifier {
     });
     print(
         "DEBUG: processExtraAgreement finished. Products: ${extraProductsMap.keys}");
+    print(
+        "DEBUG: processExtraAgreement finished. updateExtraFiveGallonBottleMap: $updateExtraFiveGallonBottleMap");
   }
 
   Future<void> processReturnAgreement(
@@ -9537,13 +9629,23 @@ class SalesManProvider extends ChangeNotifier {
           customerData.customerId.toLowerCase(),
         ),
       });
+      print("DFNBVJWRBV " + customerData.customerId);
+      final customerRef =
+          db.collection("CUSTOMERS").doc(customerData.customerId);
 
-      await db.collection("CUSTOMERS").doc(customerData.customerId).update({
-        "STATUS": "CANCEL",
-        "CUSTOMER_STATUS": "CANCEL",
-        "CANCELLED_REMARKS": cancelRemarkController.text,
-        "ACTIVE_ACCESSORIES": activeProductsMap,
-      });
+      await customerRef.set(
+        {
+          "STATUS": "CANCEL",
+          "CUSTOMER_STATUS": "INACTIVE",
+          "CANCELLED_REMARKS": cancelRemarkController.text,
+          "ACTIVE_ACCESSORIES": activeProductsMap,
+        },
+        SetOptions(merge: true),
+      );
+
+      print("Customer updated: ${customerData.customerId}");
+
+      final updatedDoc = await customerRef.get();
 
       await db
           .collection("SERVICE_AGREEMENTS")
@@ -9874,6 +9976,24 @@ class SalesManProvider extends ChangeNotifier {
   //   }
   // }
 
+  Map<String, dynamic> expandDottedMap(Map<String, dynamic> source) {
+    Map<String, dynamic> result = {};
+    source.forEach((key, value) {
+      if (key.contains('.')) {
+        final parts = key.split('.');
+        Map<String, dynamic> current = result;
+        for (int i = 0; i < parts.length - 1; i++) {
+          current = current.putIfAbsent(parts[i], () => <String, dynamic>{})
+              as Map<String, dynamic>;
+        }
+        current[parts.last] = value;
+      } else {
+        result[key] = value;
+      }
+    });
+    return result;
+  }
+
   void updateFiveGallonBottle(
     Map<String, dynamic> updateMap,
     int deposit,
@@ -9940,8 +10060,7 @@ class SalesManProvider extends ChangeNotifier {
   Future<void> updateCustomerProducts(
     CustomerDetailsModel customerData,
     String key,
-  )
-  async {
+  ) async {
     try {
       // Use Firestore transaction for atomicity
       await db.runTransaction((transaction) async {
@@ -10462,8 +10581,9 @@ class SalesManProvider extends ChangeNotifier {
     //     .collection("CUSTOMERS")
     //     .doc(customerData.customerId)
     //     .update({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap});
+    final expandedFiveGallonMap = expandDottedMap(updateFiveGallonMap);
     await db.collection("CUSTOMERS").doc(customerData.customerId).set(
-        {...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap},
+        {...expandedFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap},
         SetOptions(merge: true));
     await db
         .collection("SERVICE_AGREEMENTS")
@@ -10589,8 +10709,10 @@ class SalesManProvider extends ChangeNotifier {
       "RETURN_AMOUNT": 0,
     });
 
-    await db.collection("CUSTOMERS").doc(customerData.customerId).update(
-        {...updateFiveGallonMap, "ACTIVE_ACCESSORIES": lostProductsMap});
+    final expandedFiveGallonMap = expandDottedMap(updateFiveGallonMap);
+    await db.collection("CUSTOMERS").doc(customerData.customerId).set(
+        {...expandedFiveGallonMap, "ACTIVE_ACCESSORIES": lostProductsMap},
+        SetOptions(merge: true));
 
     await db
         .collection("SERVICE_AGREEMENTS")
@@ -12106,6 +12228,12 @@ class SalesManProvider extends ChangeNotifier {
       String key = DateTime.now().microsecondsSinceEpoch.toString();
       notifyAgreementPdf(true);
       print("entered to verifyAgreementFixedOtp");
+      try {
+        Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false)
+            .onCategorySelected(agreementType);
+      } catch (e) {
+        print("Error updating agreement category provider: $e");
+      }
       switch (agreementType) {
         case "Cancel":
           notifyCancelAgreement();
@@ -12197,6 +12325,12 @@ class SalesManProvider extends ChangeNotifier {
     print("calltypepased$callType");
     notifyAgreementPdf(true);
     print("entered to verifyAgreementFixedOtp");
+    try {
+      Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false)
+          .onCategorySelected(agreementType);
+    } catch (e) {
+      print("Error updating agreement category provider: $e");
+    }
     String key = DateTime.now().microsecondsSinceEpoch.toString();
     switch (agreementType) {
       case "Cancel":
@@ -16183,13 +16317,15 @@ class SalesManProvider extends ChangeNotifier {
 
       if (fromWhere == "SE") {
         try {
-          final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+          final salesExPro =
+              Provider.of<SalesExecutiveProvider>(context, listen: false);
           String responseStatus = status == "Pending"
               ? "PENDING"
               : (status == "Rescheduled" ? "RESCHEDULED" : "COMPLETED");
           await salesExPro.fetchDeliveriesCount(regionId, responseStatus);
         } catch (e) {
-          debugPrint("Error fetching deliveries count in selectTaskFilterDate: $e");
+          debugPrint(
+              "Error fetching deliveries count in selectTaskFilterDate: $e");
         }
       }
     }
@@ -16878,6 +17014,8 @@ class SalesManProvider extends ChangeNotifier {
   Future<void> fetchCompletedAssignedTasks(
       String regionId, String routeNumber, String fromWhere, String userId,
       {DateTime? filterDate}) async {
+    isLoadingCompletedTasks = true;
+    notifyListeners();
     completedAssignedTasksList.clear();
     final targetDate = filterDate ?? selectedTaskDate ?? DateTime.now();
     final startOfDay =
@@ -16885,441 +17023,447 @@ class SalesManProvider extends ChangeNotifier {
     final endOfDay = startOfDay.add(const Duration(days: 1));
 
     try {
-      final context = navigatorKey.currentContext;
-      if (context != null) {
-        final serviceController =
-            Provider.of<Servicerequestcontrollers>(context, listen: false);
-        final DateTime now = DateTime.now();
-        if (targetDate.year != now.year ||
-            targetDate.month != now.month ||
-            targetDate.day != now.day) {
-          serviceController.clearApprovedServiceRequests();
-        } else {
-          await serviceController.fetchApprovedServiceRequests(
-              routeNumber, regionId);
+      try {
+        final context = navigatorKey.currentContext;
+        if (context != null) {
+          final serviceController =
+              Provider.of<Servicerequestcontrollers>(context, listen: false);
+          final DateTime now = DateTime.now();
+          if (targetDate.year != now.year ||
+              targetDate.month != now.month ||
+              targetDate.day != now.day) {
+            serviceController.clearApprovedServiceRequests();
+          } else {
+            await serviceController.fetchApprovedServiceRequests(
+                routeNumber, regionId);
+          }
+        }
+      } catch (e) {
+        print("Error synchronizing approved service requests: $e");
+      }
+
+      final List<QueryDocumentSnapshot<Map<String, dynamic>>> fetchedDocs = [];
+
+      if (fromWhere == "SM") {
+        final q1 = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", whereIn: [
+              "TICKET",
+              "SHIFT_LOCATION",
+              "OTHERCALL",
+              "PRODUCT RETURN",
+              "NEW CUSTOMER",
+              "NEW_CONNECTION",
+              "ENQUIRY",
+              "Other",
+              "Quality",
+              "EXISTING CUSTOMER",
+              "EXISTING_CUSTOMER"
+            ])
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+            .where("CALLED_STATUS", whereIn: ["Completed","COMPLETED"])
+            .where("COMPLETED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+            .get();
+
+        final q2 = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", whereIn: [
+              "TICKET",
+              "SHIFT_LOCATION",
+              "OTHERCALL",
+              "PRODUCT RETURN",
+              "NEW CUSTOMER",
+              "NEW_CONNECTION",
+              "ENQUIRY",
+              "Other",
+              "EXISTING CUSTOMER",
+              "EXISTING_CUSTOMER"
+            ])
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+            .where("CALLED_STATUS", isEqualTo: "Completed")
+            .where("TASK_COMPLETED_BY_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where("TASK_COMPLETED_BY_DATE",
+                isLessThan: Timestamp.fromDate(endOfDay))
+            .get();
+
+        final q1Completed = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", whereIn: [
+              "TICKET",
+              "SHIFT_LOCATION",
+              "OTHERCALL",
+              "PRODUCT RETURN",
+              "NEW CUSTOMER",
+              "NEW_CONNECTION",
+              "ENQUIRY",
+              "Other",
+              "EXISTING CUSTOMER",
+              "EXISTING_CUSTOMER"
+            ])
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+            .where("IS__TASK_COMPLETED", isEqualTo: true)
+            .where("COMPLETED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+            .get();
+
+        final q2Completed = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", whereIn: [
+              "TICKET",
+              "SHIFT_LOCATION",
+              "OTHERCALL",
+              "PRODUCT RETURN",
+              "NEW CUSTOMER",
+              "NEW_CONNECTION",
+              "ENQUIRY",
+              "Other",
+              "EXISTING CUSTOMER",
+              "EXISTING_CUSTOMER"
+            ])
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+            .where("IS__TASK_COMPLETED", isEqualTo: true)
+            .where("TASK_COMPLETED_BY_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where("TASK_COMPLETED_BY_DATE",
+                isLessThan: Timestamp.fromDate(endOfDay))
+            .get();
+
+        final qShift1 = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+            .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+            .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+            .where("CALLED_STATUS", isEqualTo: "Completed")
+            .where("COMPLETED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+            .get();
+
+        final qShift2 = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+            .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+            .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+            .where("CALLED_STATUS", isEqualTo: "Completed")
+            .where("TASK_COMPLETED_BY_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where("TASK_COMPLETED_BY_DATE",
+                isLessThan: Timestamp.fromDate(endOfDay))
+            .get();
+
+        final qShift1Completed = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+            .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+            .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+            .where("IS__TASK_COMPLETED", isEqualTo: true)
+            .where("COMPLETED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+            .get();
+
+        final qShift2Completed = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+            .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+            .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+            .where("IS__TASK_COMPLETED", isEqualTo: true)
+            .where("TASK_COMPLETED_BY_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where("TASK_COMPLETED_BY_DATE",
+                isLessThan: Timestamp.fromDate(endOfDay))
+            .get();
+
+        fetchedDocs.addAll(q1.docs);
+        for (var doc in q2.docs) {
+          if (!fetchedDocs.any((d) => d.id == doc.id)) {
+            fetchedDocs.add(doc);
+          }
+        }
+        for (var doc in q1Completed.docs) {
+          if (!fetchedDocs.any((d) => d.id == doc.id)) {
+            fetchedDocs.add(doc);
+          }
+        }
+        for (var doc in q2Completed.docs) {
+          if (!fetchedDocs.any((d) => d.id == doc.id)) {
+            fetchedDocs.add(doc);
+          }
+        }
+        for (var doc in qShift1.docs) {
+          if (!fetchedDocs.any((d) => d.id == doc.id)) {
+            fetchedDocs.add(doc);
+          }
+        }
+        for (var doc in qShift2.docs) {
+          if (!fetchedDocs.any((d) => d.id == doc.id)) {
+            fetchedDocs.add(doc);
+          }
+        }
+        for (var doc in qShift1Completed.docs) {
+          if (!fetchedDocs.any((d) => d.id == doc.id)) {
+            fetchedDocs.add(doc);
+          }
+        }
+        for (var doc in qShift2Completed.docs) {
+          if (!fetchedDocs.any((d) => d.id == doc.id)) {
+            fetchedDocs.add(doc);
+          }
+        }
+      } else {
+        final q1 = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", whereIn: [
+              "TICKET",
+              "SHIFT_LOCATION",
+              "OTHERCALL",
+              "PRODUCT RETURN",
+              "Replacement",
+              "LostAdjustment",
+              "CancelAgreement",
+              "LostAgreement",
+              "TICKET",
+              "NEW CUSTOMER",
+              "NEW_CONNECTION",
+              "ENQUIRY",
+              "Other",
+              "Quality",
+              "EXISTING CUSTOMER",
+              "EXISTING_CUSTOMER"
+            ])
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+            .where("CALLED_STATUS", whereIn: ["Completed","COMPLETED"])
+            .where("COMPLETED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+            .get();
+
+        final q2 = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", whereIn: [
+              "TICKET",
+              "SHIFT_LOCATION",
+              "OTHERCALL",
+              "PRODUCT RETURN",
+              "Replacement",
+              "LostAdjustment",
+              "CancelAgreement",
+              "LostAgreement",
+              "TICKET",
+              "NEW CUSTOMER",
+              "NEW_CONNECTION",
+              "ENQUIRY",
+              "Other",
+              "EXISTING CUSTOMER",
+              "EXISTING_CUSTOMER"
+            ])
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+            .where("CALLED_STATUS", isEqualTo: "Completed")
+            .where("TASK_COMPLETED_BY_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where("TASK_COMPLETED_BY_DATE",
+                isLessThan: Timestamp.fromDate(endOfDay))
+            .get();
+
+        final q1Completed = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", whereIn: [
+              "TICKET",
+              "SHIFT_LOCATION",
+              "OTHERCALL",
+              "PRODUCT RETURN",
+              "Replacement",
+              "LostAdjustment",
+              "CancelAgreement",
+              "LostAgreement",
+              "TICKET",
+              "NEW CUSTOMER",
+              "NEW_CONNECTION",
+              "ENQUIRY",
+              "Other",
+              "EXISTING CUSTOMER",
+              "EXISTING_CUSTOMER"
+            ])
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+            .where("IS__TASK_COMPLETED", isEqualTo: true)
+            .where("COMPLETED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+            .get();
+
+        final q2Completed = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", whereIn: [
+              "TICKET",
+              "SHIFT_LOCATION",
+              "OTHERCALL",
+              "PRODUCT RETURN",
+              "Replacement",
+              "LostAdjustment",
+              "CancelAgreement",
+              "LostAgreement",
+              "TICKET",
+              "NEW CUSTOMER",
+              "NEW_CONNECTION",
+              "ENQUIRY",
+              "Other",
+              "EXISTING CUSTOMER",
+              "EXISTING_CUSTOMER"
+            ])
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+            .where("IS__TASK_COMPLETED", isEqualTo: true)
+            .where("TASK_COMPLETED_BY_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where("TASK_COMPLETED_BY_DATE",
+                isLessThan: Timestamp.fromDate(endOfDay))
+            .get();
+
+        final qShift1SE = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+            .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+            .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+            .where("CALLED_STATUS", isEqualTo: "Completed")
+            .where("COMPLETED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+            .get();
+
+        final qShift2SE = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+            .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+            .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+            .where("CALLED_STATUS", isEqualTo: "Completed")
+            .where("TASK_COMPLETED_BY_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where("TASK_COMPLETED_BY_DATE",
+                isLessThan: Timestamp.fromDate(endOfDay))
+            .get();
+
+        final qShift1CompletedSE = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+            .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+            .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+            .where("IS__TASK_COMPLETED", isEqualTo: true)
+            .where("COMPLETED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+            .get();
+
+        final qShift2CompletedSE = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+            .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+            .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+            .where("IS__TASK_COMPLETED", isEqualTo: true)
+            .where("TASK_COMPLETED_BY_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where("TASK_COMPLETED_BY_DATE",
+                isLessThan: Timestamp.fromDate(endOfDay))
+            .get();
+
+        fetchedDocs.addAll(q1.docs);
+        for (var doc in q2.docs) {
+          if (!fetchedDocs.any((d) => d.id == doc.id)) {
+            fetchedDocs.add(doc);
+          }
+        }
+        for (var doc in q1Completed.docs) {
+          if (!fetchedDocs.any((d) => d.id == doc.id)) {
+            fetchedDocs.add(doc);
+          }
+        }
+        for (var doc in q2Completed.docs) {
+          if (!fetchedDocs.any((d) => d.id == doc.id)) {
+            fetchedDocs.add(doc);
+          }
+        }
+        for (var doc in qShift1SE.docs) {
+          if (!fetchedDocs.any((d) => d.id == doc.id)) {
+            fetchedDocs.add(doc);
+          }
+        }
+        for (var doc in qShift2SE.docs) {
+          if (!fetchedDocs.any((d) => d.id == doc.id)) {
+            fetchedDocs.add(doc);
+          }
+        }
+        for (var doc in qShift1CompletedSE.docs) {
+          if (!fetchedDocs.any((d) => d.id == doc.id)) {
+            fetchedDocs.add(doc);
+          }
+        }
+        for (var doc in qShift2CompletedSE.docs) {
+          if (!fetchedDocs.any((d) => d.id == doc.id)) {
+            fetchedDocs.add(doc);
+          }
         }
       }
+
+      if (fetchedDocs.isNotEmpty) {
+        completedAssignedTasksList.clear();
+        for (var doc in fetchedDocs) {
+          try {
+            completedAssignedTasksList.add(
+              TicketModelSm.fromMap(doc.data(), doc.id),
+            );
+          } catch (e, stack) {
+            print("Error parsing completed assigned task ${doc.id}: $e");
+            print(stack);
+          }
+        }
+      }
+
+      QuerySnapshot<Map<String, dynamic>> replacementSnapshot = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", whereIn: [
+            "Replacement",
+            "LostAdjustment",
+            "CancelAgreement",
+            "LostAgreement",
+          ])
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+          .where("CALLED_STATUS", isEqualTo: "Completed")
+          .where("COMPLETED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+          .get();
+
+      if (replacementSnapshot.docs.isNotEmpty) {
+        for (var doc in replacementSnapshot.docs) {
+          try {
+            completedAssignedTasksList.add(
+              TicketModelSm.fromMap(doc.data(), doc.id),
+            );
+          } catch (e, stack) {
+            print("Error parsing completed replacement task ${doc.id}: $e");
+            print(stack);
+          }
+        }
+      }
+      completedAssignedTasksList
+          .sort((a, b) => a.createdAt.compareTo(b.createdAt));
     } catch (e) {
-      print("Error synchronizing approved service requests: $e");
+      print("Error in fetchCompletedAssignedTasks: $e");
+    } finally {
+      isLoadingCompletedTasks = false;
+      notifyListeners();
     }
-
-    final List<QueryDocumentSnapshot<Map<String, dynamic>>> fetchedDocs = [];
-
-    if (fromWhere == "SM") {
-      final q1 = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", whereIn: [
-            "TICKET",
-            "SHIFT_LOCATION",
-            "OTHERCALL",
-            "PRODUCT RETURN",
-            "NEW CUSTOMER",
-            "NEW_CONNECTION",
-            "ENQUIRY",
-            "Other",
-            "Quality",
-            "EXISTING CUSTOMER",
-            "EXISTING_CUSTOMER"
-          ])
-          .where("REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-          .where("CALLED_STATUS", whereIn: ["Completed","COMPLETED"])
-          .where("COMPLETED_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
-          .get();
-
-      final q2 = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", whereIn: [
-            "TICKET",
-            "SHIFT_LOCATION",
-            "OTHERCALL",
-            "PRODUCT RETURN",
-            "NEW CUSTOMER",
-            "NEW_CONNECTION",
-            "ENQUIRY",
-            "Other",
-            "EXISTING CUSTOMER",
-            "EXISTING_CUSTOMER"
-          ])
-          .where("REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-          .where("CALLED_STATUS", isEqualTo: "Completed")
-          .where("TASK_COMPLETED_BY_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("TASK_COMPLETED_BY_DATE",
-              isLessThan: Timestamp.fromDate(endOfDay))
-          .get();
-
-      final q1Completed = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", whereIn: [
-            "TICKET",
-            "SHIFT_LOCATION",
-            "OTHERCALL",
-            "PRODUCT RETURN",
-            "NEW CUSTOMER",
-            "NEW_CONNECTION",
-            "ENQUIRY",
-            "Other",
-            "EXISTING CUSTOMER",
-            "EXISTING_CUSTOMER"
-          ])
-          .where("REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-          .where("IS__TASK_COMPLETED", isEqualTo: true)
-          .where("COMPLETED_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
-          .get();
-
-      final q2Completed = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", whereIn: [
-            "TICKET",
-            "SHIFT_LOCATION",
-            "OTHERCALL",
-            "PRODUCT RETURN",
-            "NEW CUSTOMER",
-            "NEW_CONNECTION",
-            "ENQUIRY",
-            "Other",
-            "EXISTING CUSTOMER",
-            "EXISTING_CUSTOMER"
-          ])
-          .where("REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-          .where("IS__TASK_COMPLETED", isEqualTo: true)
-          .where("TASK_COMPLETED_BY_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("TASK_COMPLETED_BY_DATE",
-              isLessThan: Timestamp.fromDate(endOfDay))
-          .get();
-
-      final qShift1 = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-          .where("SHIFTED_REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-          .where("CALLED_STATUS", isEqualTo: "Completed")
-          .where("COMPLETED_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
-          .get();
-
-      final qShift2 = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-          .where("SHIFTED_REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-          .where("CALLED_STATUS", isEqualTo: "Completed")
-          .where("TASK_COMPLETED_BY_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("TASK_COMPLETED_BY_DATE",
-              isLessThan: Timestamp.fromDate(endOfDay))
-          .get();
-
-      final qShift1Completed = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-          .where("SHIFTED_REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-          .where("IS__TASK_COMPLETED", isEqualTo: true)
-          .where("COMPLETED_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
-          .get();
-
-      final qShift2Completed = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-          .where("SHIFTED_REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-          .where("IS__TASK_COMPLETED", isEqualTo: true)
-          .where("TASK_COMPLETED_BY_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("TASK_COMPLETED_BY_DATE",
-              isLessThan: Timestamp.fromDate(endOfDay))
-          .get();
-
-      fetchedDocs.addAll(q1.docs);
-      for (var doc in q2.docs) {
-        if (!fetchedDocs.any((d) => d.id == doc.id)) {
-          fetchedDocs.add(doc);
-        }
-      }
-      for (var doc in q1Completed.docs) {
-        if (!fetchedDocs.any((d) => d.id == doc.id)) {
-          fetchedDocs.add(doc);
-        }
-      }
-      for (var doc in q2Completed.docs) {
-        if (!fetchedDocs.any((d) => d.id == doc.id)) {
-          fetchedDocs.add(doc);
-        }
-      }
-      for (var doc in qShift1.docs) {
-        if (!fetchedDocs.any((d) => d.id == doc.id)) {
-          fetchedDocs.add(doc);
-        }
-      }
-      for (var doc in qShift2.docs) {
-        if (!fetchedDocs.any((d) => d.id == doc.id)) {
-          fetchedDocs.add(doc);
-        }
-      }
-      for (var doc in qShift1Completed.docs) {
-        if (!fetchedDocs.any((d) => d.id == doc.id)) {
-          fetchedDocs.add(doc);
-        }
-      }
-      for (var doc in qShift2Completed.docs) {
-        if (!fetchedDocs.any((d) => d.id == doc.id)) {
-          fetchedDocs.add(doc);
-        }
-      }
-    } else {
-      final q1 = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", whereIn: [
-            "TICKET",
-            "SHIFT_LOCATION",
-            "OTHERCALL",
-            "PRODUCT RETURN",
-            "Replacement",
-            "LostAdjustment",
-            "CancelAgreement",
-            "LostAgreement",
-            "TICKET",
-            "NEW CUSTOMER",
-            "NEW_CONNECTION",
-            "ENQUIRY",
-            "Other",
-            "Quality",
-            "EXISTING CUSTOMER",
-            "EXISTING_CUSTOMER"
-          ])
-          .where("REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
-          .where("CALLED_STATUS", whereIn: ["Completed","COMPLETED"])
-          .where("COMPLETED_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
-          .get();
-
-      final q2 = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", whereIn: [
-            "TICKET",
-            "SHIFT_LOCATION",
-            "OTHERCALL",
-            "PRODUCT RETURN",
-            "Replacement",
-            "LostAdjustment",
-            "CancelAgreement",
-            "LostAgreement",
-            "TICKET",
-            "NEW CUSTOMER",
-            "NEW_CONNECTION",
-            "ENQUIRY",
-            "Other",
-            "EXISTING CUSTOMER",
-            "EXISTING_CUSTOMER"
-          ])
-          .where("REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
-          .where("CALLED_STATUS", isEqualTo: "Completed")
-          .where("TASK_COMPLETED_BY_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("TASK_COMPLETED_BY_DATE",
-              isLessThan: Timestamp.fromDate(endOfDay))
-          .get();
-
-      final q1Completed = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", whereIn: [
-            "TICKET",
-            "SHIFT_LOCATION",
-            "OTHERCALL",
-            "PRODUCT RETURN",
-            "Replacement",
-            "LostAdjustment",
-            "CancelAgreement",
-            "LostAgreement",
-            "TICKET",
-            "NEW CUSTOMER",
-            "NEW_CONNECTION",
-            "ENQUIRY",
-            "Other",
-            "EXISTING CUSTOMER",
-            "EXISTING_CUSTOMER"
-          ])
-          .where("REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
-          .where("IS__TASK_COMPLETED", isEqualTo: true)
-          .where("COMPLETED_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
-          .get();
-
-      final q2Completed = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", whereIn: [
-            "TICKET",
-            "SHIFT_LOCATION",
-            "OTHERCALL",
-            "PRODUCT RETURN",
-            "Replacement",
-            "LostAdjustment",
-            "CancelAgreement",
-            "LostAgreement",
-            "TICKET",
-            "NEW CUSTOMER",
-            "NEW_CONNECTION",
-            "ENQUIRY",
-            "Other",
-            "EXISTING CUSTOMER",
-            "EXISTING_CUSTOMER"
-          ])
-          .where("REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
-          .where("IS__TASK_COMPLETED", isEqualTo: true)
-          .where("TASK_COMPLETED_BY_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("TASK_COMPLETED_BY_DATE",
-              isLessThan: Timestamp.fromDate(endOfDay))
-          .get();
-
-      final qShift1SE = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-          .where("SHIFTED_REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
-          .where("CALLED_STATUS", isEqualTo: "Completed")
-          .where("COMPLETED_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
-          .get();
-
-      final qShift2SE = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-          .where("SHIFTED_REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
-          .where("CALLED_STATUS", isEqualTo: "Completed")
-          .where("TASK_COMPLETED_BY_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("TASK_COMPLETED_BY_DATE",
-              isLessThan: Timestamp.fromDate(endOfDay))
-          .get();
-
-      final qShift1CompletedSE = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-          .where("SHIFTED_REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
-          .where("IS__TASK_COMPLETED", isEqualTo: true)
-          .where("COMPLETED_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
-          .get();
-
-      final qShift2CompletedSE = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-          .where("SHIFTED_REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
-          .where("IS__TASK_COMPLETED", isEqualTo: true)
-          .where("TASK_COMPLETED_BY_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("TASK_COMPLETED_BY_DATE",
-              isLessThan: Timestamp.fromDate(endOfDay))
-          .get();
-
-      fetchedDocs.addAll(q1.docs);
-      for (var doc in q2.docs) {
-        if (!fetchedDocs.any((d) => d.id == doc.id)) {
-          fetchedDocs.add(doc);
-        }
-      }
-      for (var doc in q1Completed.docs) {
-        if (!fetchedDocs.any((d) => d.id == doc.id)) {
-          fetchedDocs.add(doc);
-        }
-      }
-      for (var doc in q2Completed.docs) {
-        if (!fetchedDocs.any((d) => d.id == doc.id)) {
-          fetchedDocs.add(doc);
-        }
-      }
-      for (var doc in qShift1SE.docs) {
-        if (!fetchedDocs.any((d) => d.id == doc.id)) {
-          fetchedDocs.add(doc);
-        }
-      }
-      for (var doc in qShift2SE.docs) {
-        if (!fetchedDocs.any((d) => d.id == doc.id)) {
-          fetchedDocs.add(doc);
-        }
-      }
-      for (var doc in qShift1CompletedSE.docs) {
-        if (!fetchedDocs.any((d) => d.id == doc.id)) {
-          fetchedDocs.add(doc);
-        }
-      }
-      for (var doc in qShift2CompletedSE.docs) {
-        if (!fetchedDocs.any((d) => d.id == doc.id)) {
-          fetchedDocs.add(doc);
-        }
-      }
-    }
-
-    if (fetchedDocs.isNotEmpty) {
-      completedAssignedTasksList.clear();
-      for (var doc in fetchedDocs) {
-        try {
-          completedAssignedTasksList.add(
-            TicketModelSm.fromMap(doc.data(), doc.id),
-          );
-        } catch (e, stack) {
-          print("Error parsing completed assigned task ${doc.id}: $e");
-          print(stack);
-        }
-      }
-    }
-
-    QuerySnapshot<Map<String, dynamic>> replacementSnapshot = await db
-        .collection("CUSTOMER_CARE_LOGS")
-        .where("CALL_TYPE", whereIn: [
-          "Replacement",
-          "LostAdjustment",
-          "CancelAgreement",
-          "LostAgreement",
-        ])
-        .where("REGION_ID", isEqualTo: regionId)
-        .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-        .where("CALLED_STATUS", isEqualTo: "Completed")
-        .where("COMPLETED_DATE",
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
-        .get();
-
-    if (replacementSnapshot.docs.isNotEmpty) {
-      for (var doc in replacementSnapshot.docs) {
-        try {
-          completedAssignedTasksList.add(
-            TicketModelSm.fromMap(doc.data(), doc.id),
-          );
-        } catch (e, stack) {
-          print("Error parsing completed replacement task ${doc.id}: $e");
-          print(stack);
-        }
-      }
-    }
-    completedAssignedTasksList
-        .sort((a, b) => a.createdAt.compareTo(b.createdAt));
-    notifyListeners();
   }
 
   Future<void> fetchCompletedReturnProductDetails(
@@ -18593,7 +18737,8 @@ class SalesManProvider extends ChangeNotifier {
         } else {
           final snapshot = await db
               .collection("PHONE_ORDERS")
-              .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+              .where("FROM_WHERE",
+                  whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
               .where("REGION_ID", isEqualTo: regionId)
               .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
               .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
@@ -18603,7 +18748,8 @@ class SalesManProvider extends ChangeNotifier {
               .get();
           final rescheduleSnapshot = await db
               .collection("PHONE_ORDERS")
-              .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+              .where("FROM_WHERE",
+                  whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
               .where("REGION_ID", isEqualTo: regionId)
               .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
               .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
@@ -18632,7 +18778,8 @@ class SalesManProvider extends ChangeNotifier {
         } else {
           final snapshot = await db
               .collection("PHONE_ORDERS")
-              .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+              .where("FROM_WHERE",
+                  whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
               .where("REGION_ID", isEqualTo: regionId)
               .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
               .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
@@ -18658,7 +18805,8 @@ class SalesManProvider extends ChangeNotifier {
         } else {
           final snapshot = await db
               .collection("PHONE_ORDERS")
-              .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+              .where("FROM_WHERE",
+                  whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
               .where("REGION_ID", isEqualTo: regionId)
               .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
               .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
@@ -18684,7 +18832,8 @@ class SalesManProvider extends ChangeNotifier {
         } else {
           final snapshot = await db
               .collection("PHONE_ORDERS")
-              .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+              .where("FROM_WHERE",
+                  whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
               .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
               .where("REGION_ID", isEqualTo: regionId)
               .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
@@ -20831,7 +20980,8 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  static final SearchClient _client = SearchClient(
+  String _indexName = "";
+  SearchClient _client = SearchClient(
     appId: 'Z1LKBOALVV',
     apiKey: 'f164031d32ef57a50209bebddca37df1',
   );
@@ -20924,7 +21074,7 @@ class SalesManProvider extends ChangeNotifier {
 
       // Step 3: Build request
       final searchParams = SearchForHits(
-        indexName: 'customer care advanced search',
+        indexName: _indexName,
         query: searchQuery, // Using location for fuzzy search
         hitsPerPage: customersPageSize,
         page: page,
@@ -20933,7 +21083,7 @@ class SalesManProvider extends ChangeNotifier {
 
       final response = await _client.search(
           searchMethodParams: SearchMethodParams(requests: [searchParams]));
-
+      print(response);
       final result = response.results.first;
       final hits = result['hits'] as List;
 
@@ -21022,7 +21172,7 @@ class SalesManProvider extends ChangeNotifier {
       print("📌 Final Filters sent to Algolia: $filters");
 
       final searchParams = SearchForHits(
-        indexName: 'customer care advanced search',
+        indexName: _indexName,
         query: searchQuery,
         hitsPerPage: customersPageSize,
         page: page,
@@ -22806,5 +22956,28 @@ class SalesManProvider extends ChangeNotifier {
     }
     isFetchingComplaintProducts = false;
     notifyListeners();
+  }
+
+  Future<void> fetchAlgoliaConfig(String docId) async {
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('Algolia')
+          .doc('CUSTOMERS')
+          .get();
+
+      if (!snapshot.exists || snapshot.data() == null) {
+        return null;
+      }
+
+      AlgoliaConfigModel config = AlgoliaConfigModel.fromMap(snapshot.data()!);
+
+      _client = SearchClient(
+        appId: config.appId,
+        apiKey: config.apiKey,
+      );
+      _indexName = config.index;
+    } catch (e) {
+      throw Exception('Failed to fetch Algolia config: $e');
+    }
   }
 }

@@ -310,6 +310,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../../Constants/fontSize.dart';
 import '../../../../Branch Manager (web)/views/Accounts/DashboardScreen/widgets/amountCard.dart';
+import '../../../Controllers/financeManagerMainProvider.dart';
 import '../../../Controllers/finance_manager_controllers.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/model/modelClass.dart';
 
@@ -739,6 +740,7 @@ class Dashboardsection extends StatelessWidget {
                         children: [
                           GestureDetector(
                             onTap: () {
+
                               value1.downloadFinanceManagerHomeDetailsExcel(context);
                             },
                             child: Container(

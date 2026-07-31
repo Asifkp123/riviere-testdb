@@ -97,6 +97,7 @@ import 'loginScreenForGM.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 class SplashScreenForGM extends StatefulWidget {
   const SplashScreenForGM({super.key});
@@ -117,12 +118,24 @@ class _SplashScreenState extends State<SplashScreenForGM> {
   Future<void> _checkAuthAndNavigate() async {
     if (!mounted) return;
 
+    FirestoreLogger.I.setLocalContext(
+      moduleName: 'GeneralManagerWeb',
+      screenName: 'GM Splash Screen',
+    );
+
     final authProvider = Provider.of<AuthProviderForGM>(context, listen: false);
     final prefs = await SharedPreferences.getInstance();
 
     authProvider.fixedOtpChecking();
 
     final phoneNumber = prefs.getString("phoneNumber");
+
+    if (phoneNumber != null) {
+      FirestoreLogger.I.setGlobalContext(
+        userId: phoneNumber,
+        userRole: 'General Manager',
+      );
+    }
 
     if (phoneNumber == null) {
       authProvider.notifyOtpSendValue(false);

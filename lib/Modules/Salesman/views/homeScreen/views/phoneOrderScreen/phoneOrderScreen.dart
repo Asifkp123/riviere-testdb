@@ -39,6 +39,36 @@ class PhoneOrderScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+      final salesHomePro = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
+
+      if (salesmanPro.saleManPhoneOrdersList.isEmpty && !salesmanPro.phoneOrderLoader) {
+        final prefs = await SharedPreferences.getInstance();
+        final String? regionId = prefs.getString('regionId');
+        final String jobRole = userDesignation.isNotEmpty ? userDesignation : (prefs.getString('job_role') ?? 'Driver');
+        final String routeName = userRouteNumber.isNotEmpty ? userRouteNumber : (prefs.getString('route') ?? '');
+
+        if (regionId != null && regionId.isNotEmpty && routeName.isNotEmpty) {
+          DateTime now = DateTime.now();
+          DateTime firstDate = DateTime(now.year, now.month, now.day);
+          DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+          salesmanPro.updatePhoneOrderDate(now);
+          salesHomePro.selectCategoryPhoneOrder('Pending');
+
+          await salesmanPro.fetchPhoneOrdersForSalesMan(
+            regionId,
+            jobRole,
+            routeName,
+            'PENDING',
+            firstDate,
+            endDate,
+          );
+        }
+      }
+    });
+
     BranchManagerSalesProvider bmSalesProvider =
         Provider.of<BranchManagerSalesProvider>(context, listen: false);
     return Scaffold(

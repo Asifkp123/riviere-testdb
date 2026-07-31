@@ -94,6 +94,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 import '../../Customer App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import '../controllers/authProvider.dart';
 import '../views/LoginScreen/loginScreen.dart';
@@ -118,6 +119,10 @@ class _SplashScreenForAdminState extends State<SplashScreenForAdmin> {
 
   /// Handles localDB + delayed navigation safely
   Future<void> _initializeSplash() async {
+    FirestoreLogger.I.setLocalContext(
+      moduleName: 'AdminWeb',
+      screenName: 'Admin Splash Screen',
+    );
     // Check if this is likely a hot restart (initState called within threshold)
     final now = DateTime.now();
     final isHotRestart = _lastInitTime != null && 

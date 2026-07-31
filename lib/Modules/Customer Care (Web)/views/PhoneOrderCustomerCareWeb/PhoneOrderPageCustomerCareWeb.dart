@@ -8,10 +8,10 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/AddotherProduct_DropDown.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/PaymentType_Widget.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
+import '../../Controllers/CustomerCareWebMainProvider.dart';
+import '../../Widgets/AddotherProduct_DropDown.dart';
+import '../../Widgets/PaymentType_Widget.dart';
+import '../../Widgets/assignto_chckbox.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../Controllers/activityLogsProvider.dart';
@@ -853,6 +853,7 @@ class _PhoneOrderPageCustomerCareWebState
                                   color: Colors.blue)
                               : InkWell(
                                   onTap: () {
+                                    print('phone order submit button clicked');
                                     if (_formKey.currentState!.validate()) {
                                       final selectedJobRoll = value1
                                           .fetchPhoneOrderJobRolesList
@@ -1097,8 +1098,11 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                 } else if (provider
                         .fetchPhoneOrderJobRolesList[index].jobRollName ==
                     'Sales Manager') {
+                  final selectedRegionStr = (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.isNotEmpty)
+                      ? provider.selectedPhoneOrderRegionName!
+                      : provider.regionName;
                   await provider.fetchSalesMangerData(
-                      '', context, value.selectedCustomerRouteId);
+                      '', context, value.selectedCustomerRouteId, region: selectedRegionStr);
                   hideLoader(context);
                   selectStaffList(context, '', jobRolesList: provider.fetchPhoneOrderJobRolesList);
                 } else if (provider
@@ -1124,8 +1128,11 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                   //   }
                   // }
 
+                  final selectedRegionStr = (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.isNotEmpty)
+                      ? provider.selectedPhoneOrderRegionName!
+                      : (value.selectedCustomerRegion.isNotEmpty ? value.selectedCustomerRegion : provider.regionName);
                   await provider.fetchSalesExecitiveDataByRegion(
-                      '', context, regionId ?? '');
+                      '', context, regionId ?? '', regionName: selectedRegionStr);
                   hideLoader(context);
                   selectStaffListPhoneOrderSalesExecutive(context, '', jobRolesList: provider.fetchPhoneOrderJobRolesList);
                 } else {

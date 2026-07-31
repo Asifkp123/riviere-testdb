@@ -15542,9 +15542,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
                     ),
                   ],
                 ),
-              ],
-            ),
-          ];
+              ],   )];
         },
       ),
     );
@@ -15592,6 +15590,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
   List<Map<String, dynamic>> fmRegionSalesCashSheetSummaryRows = [];
   Map<String, double> fmRegionSalesCashSheetSummaryTotals = {};
   List<String> fmRegionSalesCashSheetExecutiveStaffNames = [];
+  List<Map<String, dynamic>> fmRegionSalesCashSheetExecutiveStaffRows = [];
 
   Future<void> downloadFinanceManagerHomeDetailsExcel(BuildContext context) async {
     try {
@@ -15603,6 +15602,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         isExcelLoadingFM = false;
         safeNotifyListeners();
         return;
+        
       }
 
       final data = await _prepareFinanceManagerHomeDetailsData(context, regionId);
@@ -15739,31 +15739,40 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       final billsDocs = uniqueBills.values.toList();
       final lostDocs = uniqueLost.values.toList();
 
-      final executivesSnapshot = await db
+      final staffSnapshot = await db
           .collection("STAFF_DETAILS")
           .where("STAFF_REGION_ID", isEqualTo: regionId)
-          .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
           .get();
 
-      Map<String, String> staffIdToName = {};
+      Map<String, Map<String, String>> staffIdToInfo = {};
       Map<String, List<String>> staffIdToRoutes = {};
       Map<String, String> routeExecutiveMap = {};
 
-      for (var doc in executivesSnapshot.docs) {
+      List<String> salesExecutives = [];
+
+      for (var doc in staffSnapshot.docs) {
         final d = doc.data();
         final sid = d['STAFF_ID']?.toString() ?? '';
         final sname = d['STAFF_NAME']?.toString() ?? '';
+        final role = d['STAFF_JOB_ROLE']?.toString() ?? '';
         final routes = (d['STAFF_ROUTE'] ?? []) as List;
         if (sid.isNotEmpty) {
-          staffIdToName[sid] = sname;
+          staffIdToInfo[sid] = {
+            'name': sname,
+            'role': role,
+          };
           staffIdToRoutes[sid] = routes.map((e) => e.toString()).toList();
-          for (var r in routes) {
-            routeExecutiveMap[r.toString()] = sname;
+          if (role == 'Sales Executive') {
+            for (var r in routes) {
+              routeExecutiveMap[r.toString()] = sname;
+            }
+            if (sname.isNotEmpty) salesExecutives.add(sname);
           }
         }
       }
 
       Map<String, Map<String, dynamic>> routeData = {};
+      Map<String, Map<String, dynamic>> staffData = {};
       Set<String> allPrices = {};
       Set<String> allCoupons = {};
       Set<String> allCouponBookHeaders = {};
@@ -15785,29 +15794,59 @@ print("clikedroute,,,,,,,,,,,,,,,,");
             'lossChargesQty': 0.0,
             'lossChargesAmnt': 0.0,
             'totalSalesAmount': 0.0,
+            'drivers': <String>{},
+            'salesmen': <String>{},
           };
         }
       }
 
-      final routesSnapshot = await db
-          .collection("ROUTES")
-          .where("REGION_ID", isEqualTo: regionId)
-          .get();
-      final routeList = routesSnapshot.docs
-          .map((doc) => doc.data()["ROUTE_NO"]?.toString().trim() ?? '')
-          .where((r) => r.isNotEmpty)
-          .toList();
-
-      for (var route in routeList) {
-        ensureRoute(route);
+      void ensureStaff(String staffName) {
+        if (!staffData.containsKey(staffName)) {
+          staffData[staffName] = {
+            'name': staffName,
+            'prices': <String, double>{},
+            'total': 0.0,
+            'coupons': <String, Map<String, double>>{},
+            'couponBooks': <String, Map<String, double>>{},
+            'foc': <String, double>{'OTHER FOC': 0.0, 'M-FOC': 0.0},
+            'products': <String, Map<String, double>>{},
+            'depositQty': 0.0,
+            'depositAmount': 0.0,
+            'lossChargesQty': 0.0,
+            'lossChargesAmnt': 0.0,
+            'totalSalesAmount': 0.0,
+          };
+        }
       }
 
-      for (var doc in lostDocs) {
-        final data = doc.data();
-        final String route = data['ROUTE_NUMBER']?.toString() ?? 'N/A';
-        ensureRoute(route);
-        var entry = routeData[route]!;
+      for (var execName in salesExecutives) {
+        ensureStaff(execName);
+      }
 
+      String getStaffKey(Map<String, dynamic> docData) {
+        final addedById = docData['ADDED_BY_ID']?.toString().trim() ?? '';
+        if (addedById.isNotEmpty && staffIdToInfo.containsKey(addedById)) {
+          final info = staffIdToInfo[addedById]!;
+          final name = info['name'] ?? '';
+          final role = info['role'] ?? '';
+          if (role.isNotEmpty) {
+            return '$name ($role)';
+          }
+          return name;
+        }
+        final addedByName = docData['ADDED_BY_NAME']?.toString().trim() ?? '';
+        if (addedByName.isNotEmpty) {
+          return addedByName;
+        }
+        final route = docData['ROUTE_NUMBER']?.toString().trim() ?? 'N/A';
+        final staticExec = routeExecutiveMap[route] ?? '';
+        if (staticExec.isNotEmpty) {
+          return staticExec;
+        }
+        return 'Unknown Staff';
+      }
+
+      void accumulateLostDoc(Map<String, dynamic> entry, Map<String, dynamic> data) {
         final agreementType = data["AGREEMENT_TYPE"] ?? "";
         final List<dynamic> agreements = data["AGREEMENTS"] != null
             ? List<dynamic>.from(data["AGREEMENTS"])
@@ -15832,7 +15871,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
           entry['lossChargesQty'] = (entry['lossChargesQty'] as double) + totalQty;
           entry['lossChargesAmnt'] = (entry['lossChargesAmnt'] as double) + amount;
           entry['totalSalesAmount'] = (entry['totalSalesAmount'] as double) + amount;
-          continue;
+          return;
         }
 
         if (agreementType == "LOST" && isCancelled && isLost) {
@@ -15857,10 +15896,10 @@ print("clikedroute,,,,,,,,,,,,,,,,");
           entry['lossChargesQty'] = (entry['lossChargesQty'] as double) + totalQty;
           entry['lossChargesAmnt'] = (entry['lossChargesAmnt'] as double) + amount;
           entry['totalSalesAmount'] = (entry['totalSalesAmount'] as double) + amount;
-          continue;
+          return;
         }
 
-        if (agreementType == "CANCEL" || (isCancelled && isLost)) continue;
+        if (agreementType == "CANCEL" || (isCancelled && isLost)) return;
 
         double totalQty = 0;
         if (data.containsKey("FOC_BOTTLES"))
@@ -15907,12 +15946,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         entry['totalSalesAmount'] = (entry['totalSalesAmount'] as double) + amount;
       }
 
-      for (var doc in billsDocs) {
-        final data = doc.data();
-        final String route = data['ROUTE_NUMBER']?.toString() ?? 'N/A';
-        ensureRoute(route);
-        var entry = routeData[route]!;
-
+      void accumulateBillDoc(Map<String, dynamic> entry, Map<String, dynamic> data) {
         double filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
         double couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
         double netFilled = filled - couponCount;
@@ -16037,81 +16071,85 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         }
       }
 
-      Map<String, Map<String, dynamic>> staffData = {};
+      final routesSnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_ID", isEqualTo: regionId)
+          .get();
+      final routeList = routesSnapshot.docs
+          .map((doc) => doc.data()["ROUTE_NO"]?.toString().trim() ?? '')
+          .where((r) => r.isNotEmpty)
+          .toList();
 
-      void ensureStaff(String staffName) {
-        if (!staffData.containsKey(staffName)) {
-          staffData[staffName] = {
-            'name': staffName,
-            'prices': <String, double>{},
-            'total': 0.0,
-            'coupons': <String, Map<String, double>>{},
-            'couponBooks': <String, Map<String, double>>{},
-            'foc': <String, double>{'OTHER FOC': 0.0, 'M-FOC': 0.0},
-            'products': <String, Map<String, double>>{},
-            'depositQty': 0.0,
-            'depositAmount': 0.0,
-            'lossChargesQty': 0.0,
-            'lossChargesAmnt': 0.0,
-            'totalSalesAmount': 0.0,
-          };
+      for (var route in routeList) {
+        ensureRoute(route);
+      }
+
+      for (var doc in lostDocs) {
+        final data = doc.data();
+        final String route = data['ROUTE_NUMBER']?.toString() ?? 'N/A';
+        final addedById = data['ADDED_BY_ID']?.toString().trim() ?? '';
+
+        bool isSalesExecutive = false;
+        String name = '';
+        if (addedById.isNotEmpty && staffIdToInfo.containsKey(addedById)) {
+          final info = staffIdToInfo[addedById]!;
+          final role = info['role'] ?? '';
+          name = info['name'] ?? '';
+          if (role == 'Sales Executive') {
+            isSalesExecutive = true;
+          }
+        }
+
+        if (isSalesExecutive) {
+          ensureStaff(name);
+          accumulateLostDoc(staffData[name]!, data);
+        } else {
+          ensureRoute(route);
+          accumulateLostDoc(routeData[route]!, data);
+          if (addedById.isNotEmpty && staffIdToInfo.containsKey(addedById)) {
+            final info = staffIdToInfo[addedById]!;
+            final role = info['role'] ?? '';
+            if (role == 'Driver') {
+              (routeData[route]!['drivers'] as Set<String>).add(name);
+            } else if (role == 'Salesman') {
+              (routeData[route]!['salesmen'] as Set<String>).add(name);
+            }
+          }
         }
       }
 
-      for (var route in routeData.keys) {
-        var rEntry = routeData[route]!;
-        String staffName = rEntry['executiveName'] ?? '';
-        if (staffName.isEmpty) continue;
+      for (var doc in billsDocs) {
+        final data = doc.data();
+        final String route = data['ROUTE_NUMBER']?.toString() ?? 'N/A';
+        final addedById = data['ADDED_BY_ID']?.toString().trim() ?? '';
 
-        ensureStaff(staffName);
-        var sEntry = staffData[staffName]!;
+        bool isSalesExecutive = false;
+        String name = '';
+        if (addedById.isNotEmpty && staffIdToInfo.containsKey(addedById)) {
+          final info = staffIdToInfo[addedById]!;
+          final role = info['role'] ?? '';
+          name = info['name'] ?? '';
+          if (role == 'Sales Executive') {
+            isSalesExecutive = true;
+          }
+        }
 
-        sEntry['total'] = (sEntry['total'] as double) + (rEntry['total'] as double);
-
-        // Prices
-        rEntry['prices'].forEach((k, v) {
-          sEntry['prices'][k] = (sEntry['prices'][k] ?? 0.0) + v;
-        });
-
-        // Coupons
-        rEntry['coupons'].forEach((k, v) {
-          final Map<String, double> vMap = Map<String, double>.from(v);
-          sEntry['coupons'].putIfAbsent(k, () => {'QTY': 0.0, 'AMT': 0.0});
-          sEntry['coupons'][k]['QTY'] = sEntry['coupons'][k]['QTY'] + vMap['QTY']!;
-          sEntry['coupons'][k]['AMT'] = sEntry['coupons'][k]['AMT'] + vMap['AMT']!;
-        });
-
-        // Coupon books
-        rEntry['couponBooks'].forEach((k, v) {
-          final Map<String, double> vMap = Map<String, double>.from(v);
-          sEntry['couponBooks'].putIfAbsent(k, () => {'QTY': 0.0, 'AMT': 0.0});
-          sEntry['couponBooks'][k]['QTY'] = sEntry['couponBooks'][k]['QTY'] + vMap['QTY']!;
-          sEntry['couponBooks'][k]['AMT'] = sEntry['couponBooks'][k]['AMT'] + vMap['AMT']!;
-        });
-
-        // FOC
-        rEntry['foc'].forEach((k, v) {
-          sEntry['foc'][k] = (sEntry['foc'][k] ?? 0.0) + v;
-        });
-
-        // Products
-        rEntry['products'].forEach((k, v) {
-          final Map<String, double> vMap = Map<String, double>.from(v);
-          sEntry['products'].putIfAbsent(k, () => {'QTY': 0.0, 'AMT': 0.0});
-          sEntry['products'][k]['QTY'] = sEntry['products'][k]['QTY'] + vMap['QTY']!;
-          sEntry['products'][k]['AMT'] = sEntry['products'][k]['AMT'] + vMap['AMT']!;
-        });
-
-        // Deposit
-        sEntry['depositQty'] = (sEntry['depositQty'] as double) + (rEntry['depositQty'] as double);
-        sEntry['depositAmount'] = (sEntry['depositAmount'] as double) + (rEntry['depositAmount'] as double);
-
-        // Loss
-        sEntry['lossChargesQty'] = (sEntry['lossChargesQty'] as double) + (rEntry['lossChargesQty'] as double);
-        sEntry['lossChargesAmnt'] = (sEntry['lossChargesAmnt'] as double) + (rEntry['lossChargesAmnt'] as double);
-
-        // Total Sales Amount
-        sEntry['totalSalesAmount'] = (sEntry['totalSalesAmount'] as double) + (rEntry['totalSalesAmount'] as double);
+        if (isSalesExecutive) {
+          ensureStaff(name);
+          accumulateBillDoc(staffData[name]!, data);
+        } else {
+          ensureRoute(route);
+          accumulateBillDoc(routeData[route]!, data);
+          if (addedById.isNotEmpty && staffIdToInfo.containsKey(addedById)) {
+            final info = staffIdToInfo[addedById]!;
+            final role = info['role'] ?? '';
+            if (role == 'Driver') {
+              (routeData[route]!['drivers'] as Set<String>).add(name);
+            } else if (role == 'Salesman') {
+              (routeData[route]!['salesmen'] as Set<String>).add(name);
+            }
+          }
+        }
       }
 
       // ---- Sort headers ----
@@ -16156,8 +16194,10 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       for (var route in sortedRoutes) {
         var entry = routeData[route]!;
 
+        String displayName = route;
+
         Map<String, dynamic> row = {
-          'name': route,
+          'name': displayName,
           'total': entry['total'],
         };
         colTotals['total'] = colTotals['total']! + (entry['total'] as double);
@@ -16195,6 +16235,8 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         for (var cb in sortedCouponBookHeaders) {
           double qty = couponBooks[cb]?['QTY'] ?? 0;
           double amt = couponBooks[cb]?['AMT'] ?? 0;
+          row['${cb}_QTY'] = qty;
+          row['${cb}_AMT'] = amt;
           colTotals['${cb}_QTY'] = colTotals['${cb}_QTY']! + qty;
           colTotals['${cb}_AMT'] = colTotals['${cb}_AMT']! + amt;
           totalCBAmt += amt;
@@ -16254,6 +16296,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
           'isBold': true,
           'total': sa['total'],
         };
+        colTotals['total'] = colTotals['total']! + (sa['total'] as double);
 
         // 5 Gallon prices
         Map<String, double> prices = sa['prices'] as Map<String, double>;
@@ -16264,6 +16307,8 @@ print("clikedroute,,,,,,,,,,,,,,,,");
           double amt = qty * numPrice;
           row['${p}_QTY'] = qty;
           row['${p}_AMT'] = amt;
+          colTotals['${p}_QTY'] = colTotals['${p}_QTY']! + qty;
+          colTotals['${p}_AMT'] = colTotals['${p}_AMT']! + amt;
           total5GallonAmt += amt;
         }
 
@@ -16271,8 +16316,12 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         Map<String, Map<String, double>> coupons =
             (sa['coupons'] as Map<String, Map<String, double>>?) ?? {};
         for (var c in sortedCoupons) {
-          row['${c}_QTY'] = coupons[c]?['QTY'] ?? 0;
-          row['${c}_AMT'] = coupons[c]?['AMT'] ?? 0;
+          double qty = coupons[c]?['QTY'] ?? 0;
+          double amt = coupons[c]?['AMT'] ?? 0;
+          row['${c}_QTY'] = qty;
+          row['${c}_AMT'] = amt;
+          colTotals['${c}_QTY'] = colTotals['${c}_QTY']! + qty;
+          colTotals['${c}_AMT'] = colTotals['${c}_AMT']! + amt;
         }
 
         // Coupon Books
@@ -16284,13 +16333,17 @@ print("clikedroute,,,,,,,,,,,,,,,,");
           double amt = couponBooks[cb]?['AMT'] ?? 0;
           row['${cb}_QTY'] = qty;
           row['${cb}_AMT'] = amt;
+          colTotals['${cb}_QTY'] = colTotals['${cb}_QTY']! + qty;
+          colTotals['${cb}_AMT'] = colTotals['${cb}_AMT']! + amt;
           totalCBAmt += amt;
         }
 
         // FOC
         Map<String, double> focs = (sa['foc'] as Map<String, double>?) ?? {};
         for (var f in focHeaders) {
-          row[f] = focs[f] ?? 0;
+          double val = focs[f] ?? 0;
+          row[f] = val;
+          colTotals[f] = colTotals[f]! + val;
         }
 
         // Products
@@ -16302,6 +16355,8 @@ print("clikedroute,,,,,,,,,,,,,,,,");
           double amt = prods[prod]?['AMT'] ?? 0;
           row['${prod}_QTY'] = qty;
           row['${prod}_AMT'] = amt;
+          colTotals['${prod}_QTY'] = colTotals['${prod}_QTY']! + qty;
+          colTotals['${prod}_AMT'] = colTotals['${prod}_AMT']! + amt;
           totalProductsAmt += amt;
         }
 
@@ -16310,16 +16365,21 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         double depAmt = (sa['depositAmount'] as double?) ?? 0;
         row['DEPOSIT_QTY'] = depQty;
         row['DEPOSIT_AMNT'] = depAmt;
+        colTotals['DEPOSIT_QTY'] = colTotals['DEPOSIT_QTY']! + depQty;
+        colTotals['DEPOSIT_AMNT'] = colTotals['DEPOSIT_AMNT']! + depAmt;
 
         // Loss Charges
         double lossQty = (sa['lossChargesQty'] as double?) ?? 0;
         double lossAmt = (sa['lossChargesAmnt'] as double?) ?? 0;
         row['LOSS_QTY'] = lossQty;
         row['LOSS_AMNT'] = lossAmt;
+        colTotals['LOSS_QTY'] = colTotals['LOSS_QTY']! + lossQty;
+        colTotals['LOSS_AMNT'] = colTotals['LOSS_AMNT']! + lossAmt;
 
         // Total Sales
         double finalTotal = total5GallonAmt + totalCBAmt + depAmt + lossAmt + totalProductsAmt;
         row['TOTAL_SALES'] = finalTotal;
+        colTotals['TOTAL_SALES'] = colTotals['TOTAL_SALES']! + finalTotal;
 
         finalRows.add(row);
       }
@@ -16371,7 +16431,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         dateText: dateText,
         dataRows: fmRegionSalesCashSheetSummaryRows,
         columnTotals: fmRegionSalesCashSheetSummaryTotals,
-        executiveStaffNames: fmRegionSalesCashSheetExecutiveStaffNames,
+        executiveStaffRows: fmRegionSalesCashSheetExecutiveStaffRows,
       );
     } catch (e) {
       print("Error downloading Finance Manager Sale By Cash Sheet Excel: $e");
@@ -16412,7 +16472,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         dateText: dateText,
         dataRows: fmRegionSalesCashSheetSummaryRows,
         columnTotals: fmRegionSalesCashSheetSummaryTotals,
-        executiveStaffNames: fmRegionSalesCashSheetExecutiveStaffNames,
+        executiveStaffRows: fmRegionSalesCashSheetExecutiveStaffRows,
         customFileName: "General_Manager_Sale_By_Cash_Sheet_$dateStr.xlsx",
       );
     } catch (e) {
@@ -16502,16 +16562,19 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       final List<QueryDocumentSnapshot<Map<String, dynamic>>> lostSnapshotDocs = uniqueLost.values.toList();
 
       final Map<String, Map<String, dynamic>> salesmanGroups = {};
+      final Map<String, Map<String, dynamic>> staffIdToInfo = {};
+      final Map<String, List<String>> staffIdToRoutes = {};
 
       void updateSalesmanData(
-          String id, String name, String route, String field, double value) {
-        String uniqueId = "$route-$id";
+          String id, String name, String route, String field, double value, {bool isSalesExec = false}) {
+        String uniqueId = isSalesExec ? "staff-$name" : "$route-$id";
 
         if (!salesmanGroups.containsKey(uniqueId)) {
           salesmanGroups[uniqueId] = {
             'sl': salesmanGroups.length + 1,
             'name': name,
             'route': route,
+            'isSalesExec': isSalesExec,
             'CASH_SALE_QTY': 0.0,
             'CASH_SALE_AMT': 0.0,
             'CARD_SALE_QTY': 0.0,
@@ -16541,6 +16604,8 @@ print("clikedroute,,,,,,,,,,,,,,,,");
             'TOTAL_CASH': 0.0,
             'ROUND_OFF': 0.0,
             'EXCESS_SHORT': 0.0,
+            'EXCESS': 0.0,
+            'SHORTAGE': 0.0,
             'LIQUID_CASH': 0.0,
           };
         }
@@ -16563,35 +16628,39 @@ print("clikedroute,,,,,,,,,,,,,,,,");
             .where((r) => r.isNotEmpty)
             .toList();
 
-        final executivesSnapshot = await db
-            .collection("STAFF_DETAILS")
-            .where("STAFF_REGION_ID", isEqualTo: regionId)
-            .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
-            .where("STATUS", isEqualTo: "ACTIVE")
+        final staffSnapshot = await db
+            .collection('STAFF_DETAILS')
+            .where('STAFF_REGION_ID', isEqualTo: regionId)
+            .where('STATUS', isEqualTo: 'ACTIVE')
             .get();
 
-        for (var doc in executivesSnapshot.docs) {
-          final data = doc.data();
-          final name = data['STAFF_NAME']?.toString() ?? '';
-          final sid = data['STAFF_ID']?.toString() ?? '';
-          final routes = data['STAFF_ROUTE'] ?? [];
-
-          allExecutiveStaff.add({
-            'id': sid,
-            'name': name,
-            'routes':
-                routes is List ? routes.map((r) => r.toString().trim()).toList() : [],
-          });
-
-          if (routes is List) {
-            for (var r in routes) {
-              executiveNames[r.toString().trim()] = name;
-              executiveIds[r.toString().trim()] = sid;
+        for (var doc in staffSnapshot.docs) {
+          final d = doc.data();
+          final sid = d['STAFF_ID']?.toString() ?? '';
+          final sname = d['STAFF_NAME']?.toString() ?? '';
+          final role = d['STAFF_JOB_ROLE']?.toString() ?? '';
+          final routes = (d['STAFF_ROUTE'] ?? []) as List;
+          if (sid.isNotEmpty) {
+            staffIdToInfo[sid] = {
+              'name': sname,
+              'role': role,
+            };
+            staffIdToRoutes[sid] = routes.map((e) => e.toString()).toList();
+            if (role == 'Sales Executive') {
+              allExecutiveStaff.add({
+                'id': sid,
+                'name': sname,
+                'routes': routes.map((r) => r.toString().trim()).toList(),
+              });
+              for (var r in routes) {
+                executiveNames[r.toString().trim()] = sname;
+                executiveIds[r.toString().trim()] = sid;
+              }
             }
           }
         }
       } catch (e) {
-        print("Error fetching executives or routes for cash sheet: $e");
+        print("Error fetching executives or routes for region: $e");
       }
 
       for (var doc in billsSnapshotDocs) {
@@ -16599,16 +16668,22 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         final String sroute = (billData['ROUTE_NUMBER'] ?? '').toString().trim();
 
         final String originalId =
-            (billData['ADDED_BY_ID'] ?? 'Unknown').toString();
+            (billData['ADDED_BY_ID'] ?? 'Unknown').toString().trim();
         final String originalName =
             (billData['ADDED_BY_NAME'] ?? billData['STAFF_NAME'] ?? 'Unknown')
-                .toString();
+                .toString().trim();
 
-        final String execId = executiveIds[sroute] ?? '';
-        final String execName = executiveNames[sroute] ?? '';
-
-        final String sid = execId.isNotEmpty ? execId : originalId;
-        final String sname = execName.isNotEmpty ? execName : originalName;
+        bool isSalesExecutive = false;
+        String sname = originalName;
+        String sid = originalId;
+        if (originalId.isNotEmpty && staffIdToInfo.containsKey(originalId)) {
+          final info = staffIdToInfo[originalId]!;
+          final role = info['role'] ?? '';
+          sname = info['name'] ?? originalName;
+          if (role == 'Sales Executive') {
+            isSalesExecutive = true;
+          }
+        }
 
         final dynamic paymentRaw = billData['PAYMENT_TYPE'];
         final List<dynamic> paymentList = paymentRaw is List
@@ -16640,25 +16715,25 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         double qty = filled - couponCount;
 
         if (isCash) {
-          updateSalesmanData(sid, sname, sroute, 'CASH_SALE_QTY', qty);
-          updateSalesmanData(sid, sname, sroute, 'CASH_SALE_AMT', qty * unitPrice);
+          updateSalesmanData(sid, sname, sroute, 'CASH_SALE_QTY', qty, isSalesExec: isSalesExecutive);
+          updateSalesmanData(sid, sname, sroute, 'CASH_SALE_AMT', qty * unitPrice, isSalesExec: isSalesExecutive);
         }
         if (isCard) {
-          updateSalesmanData(sid, sname, sroute, 'CARD_SALE_QTY', qty);
-          updateSalesmanData(sid, sname, sroute, 'CARD_SALE_AMT', qty * unitPrice);
+          updateSalesmanData(sid, sname, sroute, 'CARD_SALE_QTY', qty, isSalesExec: isSalesExecutive);
+          updateSalesmanData(sid, sname, sroute, 'CARD_SALE_AMT', qty * unitPrice, isSalesExec: isSalesExecutive);
         }
         if (isCredit) {
-          updateSalesmanData(sid, sname, sroute, 'CR_SALE_QTY', qty);
-          updateSalesmanData(sid, sname, sroute, 'CR_SALE_AMT', qty * unitPrice);
+          updateSalesmanData(sid, sname, sroute, 'CR_SALE_QTY', qty, isSalesExec: isSalesExecutive);
+          updateSalesmanData(sid, sname, sroute, 'CR_SALE_AMT', qty * unitPrice, isSalesExec: isSalesExecutive);
         }
 
-        updateSalesmanData(sid, sname, sroute, 'FREE_QTY', foc);
-        updateSalesmanData(sid, sname, sroute, 'FREE_AMT', 0.0);
+        updateSalesmanData(sid, sname, sroute, 'FREE_QTY', foc, isSalesExec: isSalesExecutive);
+        updateSalesmanData(sid, sname, sroute, 'FREE_AMT', 0.0, isSalesExec: isSalesExecutive);
 
-        updateSalesmanData(sid, sname, sroute, 'M_FOC_QTY', mfoc);
-        updateSalesmanData(sid, sname, sroute, 'M_FOC_AMT', 0.0);
+        updateSalesmanData(sid, sname, sroute, 'M_FOC_QTY', mfoc, isSalesExec: isSalesExecutive);
+        updateSalesmanData(sid, sname, sroute, 'M_FOC_AMT', 0.0, isSalesExec: isSalesExecutive);
 
-        updateSalesmanData(sid, sname, sroute, 'COUPON_LEAF_QTY', couponCount);
+        updateSalesmanData(sid, sname, sroute, 'COUPON_LEAF_QTY', couponCount, isSalesExec: isSalesExecutive);
 
         double couponAmt = 0.0;
         for (var entry in couponDetailsList) {
@@ -16669,26 +16744,26 @@ print("clikedroute,,,,,,,,,,,,,,,,");
             couponAmt += totalAmount;
           }
         }
-        updateSalesmanData(sid, sname, sroute, 'COUPON_LEAF_AMT', couponAmt);
+        updateSalesmanData(sid, sname, sroute, 'COUPON_LEAF_AMT', couponAmt, isSalesExec: isSalesExecutive);
 
         double vat = (customerPrice - unitPrice) * qty;
-        updateSalesmanData(sid, sname, sroute, 'VAT_COLLECTED', vat);
+        updateSalesmanData(sid, sname, sroute, 'VAT_COLLECTED', vat, isSalesExec: isSalesExecutive);
 
         updateSalesmanData(
-            sid, sname, sroute, 'TOTAL_CASH_NO_VAT', unitPrice * qty);
+            sid, sname, sroute, 'TOTAL_CASH_NO_VAT', unitPrice * qty, isSalesExec: isSalesExecutive);
 
         double cashFromBill = (billData['CASH'] ?? 0).toDouble();
         if (cashFromBill > 0) {
-          updateSalesmanData(sid, sname, sroute, 'TOTAL_CASH', cashFromBill);
+          updateSalesmanData(sid, sname, sroute, 'TOTAL_CASH', cashFromBill, isSalesExec: isSalesExecutive);
         }
 
         if (isCash) {
           updateSalesmanData(
-              sid, sname, sroute, 'TOTAL_5GLN_CASH', qty * unitPrice);
+              sid, sname, sroute, 'TOTAL_5GLN_CASH', qty * unitPrice, isSalesExec: isSalesExecutive);
         }
 
         if (isCard)
-          updateSalesmanData(sid, sname, sroute, 'CARD_SALES', qty);
+          updateSalesmanData(sid, sname, sroute, 'CARD_SALES', qty, isSalesExec: isSalesExecutive);
 
         if (billData['PRODUCTS'] is Map) {
           (billData['PRODUCTS'] as Map).forEach((key, product) {
@@ -16712,23 +16787,23 @@ print("clikedroute,,,,,,,,,,,,,,,,");
               double netAmount = isFacility ? 0 : vatAmount;
 
               if (name.contains('MANUAL PUMP')) {
-                updateSalesmanData(sid, sname, sroute, 'PUMP_AMNT', netAmount);
+                updateSalesmanData(sid, sname, sroute, 'PUMP_AMNT', netAmount, isSalesExec: isSalesExecutive);
               } else if (name.contains('HOT & COOL DISPENSER')) {
                 updateSalesmanData(
-                    sid, sname, sroute, 'COOLER_SALE', netAmount);
+                    sid, sname, sroute, 'COOLER_SALE', netAmount, isSalesExec: isSalesExecutive);
               } else if (name.contains('MINI WATER DISPENSER')) {
                 updateSalesmanData(
-                    sid, sname, sroute, 'DISPENSER_AMNT', netAmount);
+                    sid, sname, sroute, 'DISPENSER_AMNT', netAmount, isSalesExec: isSalesExecutive);
               } else if (name.contains('COUPON BOOK')) {
                 double price = (product['PRICE'] ?? 0).toDouble();
                 double lineAmount = vatAmount > 0 ? vatAmount : price * qty;
                 updateSalesmanData(
-                    sid, sname, sroute, 'COUPON_BOOK_SALE', lineAmount);
+                    sid, sname, sroute, 'COUPON_BOOK_SALE', lineAmount, isSalesExec: isSalesExecutive);
               } else if (category.contains('PET BOTTLE') ||
                   category.contains('TISSUE') ||
                   name.contains('330ML')) {
                 updateSalesmanData(
-                    sid, sname, sroute, 'PET_TISSUE_AMNT', netAmount);
+                    sid, sname, sroute, 'PET_TISSUE_AMNT', netAmount, isSalesExec: isSalesExecutive);
               }
             }
           });
@@ -16744,7 +16819,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
                   (value['COUPON_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
               final double lineAmount = vatAmount > 0 ? vatAmount : price * qty;
               updateSalesmanData(
-                  sid, sname, sroute, 'COUPON_BOOK_SALE', lineAmount);
+                  sid, sname, sroute, 'COUPON_BOOK_SALE', lineAmount, isSalesExec: isSalesExecutive);
             }
           });
         }
@@ -16759,7 +16834,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
                 (billData['FIVE_GALLON_BOTTLE']['DEPOSIT_PRICE'] ?? 0)
                     .toDouble();
             updateSalesmanData(
-                sid, sname, sroute, 'BOTTLE_DEPOSIT', depQty * depPrice);
+                sid, sname, sroute, 'BOTTLE_DEPOSIT', depQty * depPrice, isSalesExec: isSalesExecutive);
           }
         }
       }
@@ -16768,18 +16843,23 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         final data = doc.data();
         final String sroute = (data['ROUTE_NUMBER'] ?? '').toString().trim();
 
-        final String originalId = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
-        final String originalName =
-            (data['ADDED_BY_NAME'] ?? 'Unknown').toString();
+        final String originalId = (data['ADDED_BY_ID'] ?? 'Unknown').toString().trim();
+        final String originalName = (data['ADDED_BY_NAME'] ?? 'Unknown').toString().trim();
 
-        final String execId = executiveIds[sroute] ?? '';
-        final String execName = executiveNames[sroute] ?? '';
-
-        final String sid = execId.isNotEmpty ? execId : originalId;
-        final String sname = execName.isNotEmpty ? execName : originalName;
+        bool isSalesExecutive = false;
+        String sname = originalName;
+        String sid = originalId;
+        if (originalId.isNotEmpty && staffIdToInfo.containsKey(originalId)) {
+          final info = staffIdToInfo[originalId]!;
+          final role = info['role'] ?? '';
+          sname = info['name'] ?? originalName;
+          if (role == 'Sales Executive') {
+            isSalesExecutive = true;
+          }
+        }
 
         updateSalesmanData(sid, sname, sroute, 'LOSS_CHARGE',
-            (data['QUANTITY'] ?? 0).toDouble());
+            (data['QUANTITY'] ?? 0).toDouble(), isSalesExec: isSalesExecutive);
       }
 
       for (var staff in allExecutiveStaff) {
@@ -16789,9 +16869,9 @@ print("clikedroute,,,,,,,,,,,,,,,,");
 
         for (var r in sroutes) {
           String trimmedR = r.trim();
-          bool hasRoute = salesmanGroups.keys.any((key) => key.startsWith("$trimmedR-"));
+          bool hasRoute = salesmanGroups.keys.any((key) => key.startsWith("staff-$sname") || key.startsWith("$trimmedR-"));
           if (!hasRoute) {
-            updateSalesmanData(sid, sname, trimmedR, 'CASH_SALE_QTY', 0);
+            updateSalesmanData(sid, sname, trimmedR, 'CASH_SALE_QTY', 0, isSalesExec: true);
           }
         }
       }
@@ -16800,45 +16880,48 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         String trimmedR = r.trim();
         bool hasRoute = salesmanGroups.keys.any((key) => key.startsWith("$trimmedR-"));
         if (!hasRoute) {
-          updateSalesmanData('', '', trimmedR, 'CASH_SALE_QTY', 0);
+          updateSalesmanData('', '', trimmedR, 'CASH_SALE_QTY', 0, isSalesExec: false);
         }
       }
 
       fmRegionSalesCashSheetSummaryRows = [];
       fmRegionSalesCashSheetSummaryTotals = {
-        'CASH_SALE_QTY': 0,
-        'CASH_SALE_AMT': 0,
-        'CARD_SALE_QTY': 0,
-        'CARD_SALE_AMT': 0,
-        'CR_SALE_QTY': 0,
-        'CR_SALE_AMT': 0,
-        'FREE_QTY': 0,
-        'FREE_AMT': 0,
-        'M_FOC_QTY': 0,
-        'M_FOC_AMT': 0,
-        'COUPON_FOC_QTY': 0,
-        'COUPON_FOC_AMT': 0,
-        'COUPON_LEAF_QTY': 0,
-        'COUPON_LEAF_AMT': 0,
-        'TOTAL_BOTTLE': 0,
-        'TOTAL_5GLN_CASH': 0,
-        'BOTTLE_DEPOSIT': 0,
-        'LOSS_CHARGE': 0,
-        'COOLER_SALE': 0,
-        'PUMP_AMNT': 0,
-        'DISPENSER_AMNT': 0,
-        'COUPON_BOOK_SALE': 0,
-        'PET_TISSUE_AMNT': 0,
-        'TOTAL_CASH_NO_VAT': 0,
-        'VAT_COLLECTED': 0,
-        'CARD_SALES': 0,
-        'TOTAL_CASH': 0,
-        'LIQUID_CASH': 0,
-        'ROUND_OFF': 0,
-        'EXCESS_SHORT': 0,
+        'CASH_SALE_QTY': 0.0,
+        'CASH_SALE_AMT': 0.0,
+        'CARD_SALE_QTY': 0.0,
+        'CARD_SALE_AMT': 0.0,
+        'CR_SALE_QTY': 0.0,
+        'CR_SALE_AMT': 0.0,
+        'FREE_QTY': 0.0,
+        'FREE_AMT': 0.0,
+        'M_FOC_QTY': 0.0,
+        'M_FOC_AMT': 0.0,
+        'COUPON_FOC_QTY': 0.0,
+        'COUPON_FOC_AMT': 0.0,
+        'COUPON_LEAF_QTY': 0.0,
+        'COUPON_LEAF_AMT': 0.0,
+        'TOTAL_BOTTLE': 0.0,
+        'TOTAL_5GLN_CASH': 0.0,
+        'BOTTLE_DEPOSIT': 0.0,
+        'LOSS_CHARGE': 0.0,
+        'COOLER_SALE': 0.0,
+        'PUMP_AMNT': 0.0,
+        'DISPENSER_AMNT': 0.0,
+        'COUPON_BOOK_SALE': 0.0,
+        'PET_TISSUE_AMNT': 0.0,
+        'TOTAL_CASH_NO_VAT': 0.0,
+        'VAT_COLLECTED': 0.0,
+        'CARD_SALES': 0.0,
+        'TOTAL_CASH': 0.0,
+        'LIQUID_CASH': 0.0,
+        'ROUND_OFF': 0.0,
+        'EXCESS': 0.0,
+        'SHORTAGE': 0.0,
       };
 
+      // Aggregate salesmanGroups BY ROUTE or BY STAFF
       final Map<String, Map<String, dynamic>> routeAggregates = {};
+      final Map<String, Map<String, dynamic>> staffAggregates = {};
       final Map<String, Set<String>> routeToStaffNames = {};
 
       const List<String> numericKeys = [
@@ -16849,10 +16932,11 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         'BOTTLE_DEPOSIT', 'LOSS_CHARGE', 'COOLER_SALE', 'PUMP_AMNT',
         'DISPENSER_AMNT', 'COUPON_BOOK_SALE', 'PET_TISSUE_AMNT',
         'TOTAL_CASH_NO_VAT', 'VAT_COLLECTED', 'CARD_SALES', 'TOTAL_CASH',
-        'LIQUID_CASH', 'ROUND_OFF', 'EXCESS_SHORT',
+        'LIQUID_CASH', 'ROUND_OFF', 'EXCESS', 'SHORTAGE',
       ];
 
       salesmanGroups.forEach((uid, data) {
+        // Compute derived fields per staff-route entry
         final double cashQty    = (data['CASH_SALE_QTY']   ?? 0.0) as double;
         final double crQty      = (data['CR_SALE_QTY']     ?? 0.0) as double;
         final double freeQty    = (data['FREE_QTY']        ?? 0.0) as double;
@@ -16862,28 +16946,53 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         data['TOTAL_BOTTLE'] = cashQty + crQty + freeQty + mfocQty + cfocQty + cleafQty;
         data['LIQUID_CASH']  = data['TOTAL_CASH'] ?? 0.0;
 
+        final double excessShort = (data['EXCESS_SHORT'] ?? 0.0) as double;
+        data['EXCESS']   = excessShort > 0 ? excessShort : 0.0;
+        data['SHORTAGE'] = excessShort < 0 ? -excessShort : 0.0;
+
+        final bool isSalesExec = data['isSalesExec'] == true;
         final String route     = (data['route'] ?? '').toString().trim();
         final String staffName = (data['name']  ?? '').toString().trim();
 
-        if (route.isNotEmpty && staffName.isNotEmpty) {
-          routeToStaffNames.putIfAbsent(route, () => <String>{});
-          routeToStaffNames[route]!.add(staffName);
-        }
+        if (isSalesExec) {
+          if (staffName.isNotEmpty && staffName != 'Unknown') {
+            if (!staffAggregates.containsKey(staffName)) {
+              staffAggregates[staffName] = {'name': staffName, 'route': ''};
+              for (final k in numericKeys) { staffAggregates[staffName]![k] = 0.0; }
+              staffAggregates[staffName]!['TOTAL_BOTTLE'] = 0.0;
+            }
+            for (final k in numericKeys) {
+              staffAggregates[staffName]![k] =
+                  ((staffAggregates[staffName]![k] ?? 0.0) as double) + ((data[k] ?? 0.0) as double);
+            }
+            staffAggregates[staffName]!['TOTAL_BOTTLE'] =
+                ((staffAggregates[staffName]!['TOTAL_BOTTLE'] ?? 0.0) as double) +
+                    ((data['TOTAL_BOTTLE'] ?? 0.0) as double);
+          }
+        } else {
+          // Track staff per route for the signature section
+          if (route.isNotEmpty && staffName.isNotEmpty) {
+            routeToStaffNames.putIfAbsent(route, () => <String>{});
+            routeToStaffNames[route]!.add(staffName);
+          }
 
-        if (!routeAggregates.containsKey(route)) {
-          routeAggregates[route] = {'route': route};
-          for (final k in numericKeys) { routeAggregates[route]![k] = 0.0; }
-          routeAggregates[route]!['TOTAL_BOTTLE'] = 0.0;
+          // Aggregate into route-level row
+          if (!routeAggregates.containsKey(route)) {
+            routeAggregates[route] = {'route': route};
+            for (final k in numericKeys) { routeAggregates[route]![k] = 0.0; }
+            routeAggregates[route]!['TOTAL_BOTTLE'] = 0.0;
+          }
+          for (final k in numericKeys) {
+            routeAggregates[route]![k] =
+                ((routeAggregates[route]![k] ?? 0.0) as double) + ((data[k] ?? 0.0) as double);
+          }
+          routeAggregates[route]!['TOTAL_BOTTLE'] =
+              ((routeAggregates[route]!['TOTAL_BOTTLE'] ?? 0.0) as double) +
+                  ((data['TOTAL_BOTTLE'] ?? 0.0) as double);
         }
-        for (final k in numericKeys) {
-          routeAggregates[route]![k] =
-              ((routeAggregates[route]![k] ?? 0.0) as double) + ((data[k] ?? 0.0) as double);
-        }
-        routeAggregates[route]!['TOTAL_BOTTLE'] =
-            ((routeAggregates[route]!['TOTAL_BOTTLE'] ?? 0.0) as double) +
-                ((data['TOTAL_BOTTLE'] ?? 0.0) as double);
       });
 
+      // Sort routes and build final route-level summary rows
       final List<String> sortedRoutes = routeAggregates.keys.toList()..sort();
       int slNo = 1;
       for (final route in sortedRoutes) {
@@ -16895,6 +17004,20 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         });
       }
 
+      // Sort staff aggregates and build final staff-level summary rows
+      final List<String> sortedStaffNames = staffAggregates.keys.toList()..sort();
+      fmRegionSalesCashSheetExecutiveStaffRows = [];
+      for (final name in sortedStaffNames) {
+        final row = staffAggregates[name]!;
+        row['sl'] = slNo++;
+        fmRegionSalesCashSheetExecutiveStaffRows.add(row);
+        fmRegionSalesCashSheetSummaryTotals.forEach((key, value) {
+          fmRegionSalesCashSheetSummaryTotals[key] =
+              (value as double) + ((row[key] ?? 0.0) as double);
+        });
+      }
+
+      // Build unique staff signature rows (only list each unique staff member once)
       final Set<String> uniqueStaffNames = {};
       for (final route in sortedRoutes) {
         final staffSet = routeToStaffNames[route] ?? {};
@@ -16918,7 +17041,6 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       print("Error preparing Finance Manager Sales Cash Sheet summary: $e");
     }
   }
+
+
 }
-
-
-

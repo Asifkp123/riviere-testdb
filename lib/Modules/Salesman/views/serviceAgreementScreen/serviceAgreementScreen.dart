@@ -173,7 +173,7 @@ class ServiceAgreementScreenForExecutive extends StatelessWidget {
           builder: (context58, categoryProvider,child) {
             return Column(
               children: [
-                ServiceScreenTabbarExecutive(
+                ServiceScreenTabbar(
                   onCategorySelected: (category) {
                     DateTime day =DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -202,7 +202,7 @@ class ServiceAgreementScreenForExecutive extends StatelessWidget {
                 ),
                 sizedBoxHT10,
                 Expanded(
-                  child: ServiceAgreementForDriver(userId: userId, userName: userName, userPhone: userPhone,),
+                  child: ServiceAgreementForSalesMan(userId: userId, userName: userName, userPhone: userPhone,),
                 ),
               ],
             );

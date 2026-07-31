@@ -668,6 +668,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/app_date_button.dart';
+import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 
 class PriceRequestReportBM extends StatelessWidget {
   const PriceRequestReportBM({super.key});
@@ -879,6 +880,7 @@ class PriceRequestReportBM extends StatelessWidget {
 
           // Date Range
           Expanded(
+            flex: 1,
             child: AppDateButton(
               fromDate: provider.priceReqFromDate,
               toDate: provider.priceReqToDate,
@@ -901,14 +903,47 @@ class PriceRequestReportBM extends StatelessWidget {
 
           // Route dropdown
           Expanded(
+            flex: 1,
             child: Consumer<BranchManagerProvider>(
-              builder: (context, p, _) => _buildSimpleDropdown(
-                value: p.priceReqRoute,
-                options: ['Route', ...p.priceReqRouteList],
-                hint: 'Select Route',
-                onChanged: (val) {
-                  p.setPriceReqRoute(val);
-                },
+              builder: (context, p, _) => Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(30),
+                  boxShadow: [
+                    BoxShadow(
+                        color: Colors.grey.withOpacity(0.4),
+                        spreadRadius: 1,
+                        blurRadius: 2,
+                        offset: const Offset(0, 1)),
+                  ],
+                ),
+                child: CustomAutocomplete(
+                  showTitle: false,
+                  onChanged: (v) {
+                    if (v.isNotEmpty) {
+                      p.setPriceReqRoute(v);
+                    } else {
+                      p.setPriceReqRoute('Route');
+                    }
+                  },
+                  title: "",
+                  hintText: "Routes",
+                  hintTextSize: 14,
+                  hintTextColor: black1111,
+                  options: ['Route', ...p.priceReqRouteList],
+                  onSelected: (String? selection) {
+                    if (selection != null) {
+                      p.setPriceReqRoute(selection);
+                    }
+                  },
+                  borderRadius: 30,
+                  borderColor: grey9B9B,
+                  showShadow: false,
+                  titleStyle: const TextStyle(
+                    color: black1111,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                  ),
+                ),
               ),
             ),
           ),
@@ -1217,6 +1252,9 @@ class _WaterPriceTable extends StatelessWidget {
             DataColumn(label: _HeaderCell('Customer Name')),
             DataColumn(label: _HeaderCell('Phone')),
             DataColumn(label: _HeaderCell('Requested Price')),
+            DataColumn(label: _HeaderCell('Approved Price')),
+            DataColumn(label: _HeaderCell('Approved Staff Name')),
+            DataColumn(label: _HeaderCell('Approved Date & Time')),
             DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
@@ -1235,6 +1273,13 @@ class _WaterPriceTable extends StatelessWidget {
                 DataCell(_DataText(m.customerName)),
                 DataCell(_DataText(m.customerPhone)),
                 DataCell(_DataText(m.requestedPrice.toStringAsFixed(2))),
+                DataCell(_DataText(m.approvalStatus == 'APPROVED'
+                    ? m.approvedPrice.toStringAsFixed(2)
+                    : (m.approvalStatus == 'REJECTED' ? '0.00' : '—'))),
+                DataCell(_DataText(m.approvedByName.isEmpty ? '—' : m.approvedByName)),
+                DataCell(_DataText(m.approvedDate != null
+                    ? DateFormat('dd/MM/yyyy hh:mm a').format(m.approvedDate!)
+                    : '—')),
                 DataCell(_StatusBadge(status: m.approvalStatus)),
               ],
             );
@@ -1278,6 +1323,9 @@ class _PetBottleTable extends StatelessWidget {
             DataColumn(label: _HeaderCell('Phone')),
             DataColumn(label: _HeaderCell('Product')),
             DataColumn(label: _HeaderCell('Requested Price')),
+            DataColumn(label: _HeaderCell('Approved Price')),
+            DataColumn(label: _HeaderCell('Approved Staff Name')),
+            DataColumn(label: _HeaderCell('Approved Date & Time')),
             DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
@@ -1297,6 +1345,13 @@ class _PetBottleTable extends StatelessWidget {
                 DataCell(_DataText(m.customerPhone)),
                 DataCell(_DataText(m.productName)),
                 DataCell(_DataText(m.requestedPrice.toStringAsFixed(2))),
+                DataCell(_DataText(m.approvalStatus == 'APPROVED'
+                    ? m.approvedPrice.toStringAsFixed(2)
+                    : (m.approvalStatus == 'REJECTED' ? '0.00' : '—'))),
+                DataCell(_DataText(m.approvedByName.isEmpty ? '—' : m.approvedByName)),
+                DataCell(_DataText(m.approvedDate != null
+                    ? DateFormat('dd/MM/yyyy hh:mm a').format(m.approvedDate!)
+                    : '—')),
                 DataCell(_StatusBadge(status: m.approvalStatus)),
               ],
             );

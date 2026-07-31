@@ -8,6 +8,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/app_date_button.dart';
+import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 
 class FOCReportBM extends StatefulWidget {
   const FOCReportBM({super.key});
@@ -240,6 +241,7 @@ class _FOCReportBMState extends State<FOCReportBM> {
 
           // Date Range
           Expanded(
+            flex: 1,
             child: AppDateButton(
               fromDate: provider.focReqFromDate,
               toDate: provider.focReqToDate,
@@ -262,14 +264,47 @@ class _FOCReportBMState extends State<FOCReportBM> {
 
           // Route dropdown
           Expanded(
+            flex: 1,
             child: Consumer<BranchManagerProvider>(
-              builder: (context, p, _) => _buildSimpleDropdown(
-                value: p.focReqRoute,
-                options: ['All', ...p.focReqRouteList],
-                hint: 'Select Route',
-                onChanged: (val) {
-                  p.setFOCRRequestRoute(val);
-                },
+              builder: (context, p, _) => Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(30),
+                  boxShadow: [
+                    BoxShadow(
+                        color: Colors.grey.withOpacity(0.4),
+                        spreadRadius: 1,
+                        blurRadius: 2,
+                        offset: const Offset(0, 1)),
+                  ],
+                ),
+                child: CustomAutocomplete(
+                  showTitle: false,
+                  onChanged: (v) {
+                    if (v.isNotEmpty) {
+                      p.setFOCRRequestRoute(v);
+                    } else {
+                      p.setFOCRRequestRoute('All');
+                    }
+                  },
+                  title: "",
+                  hintText: "Routes",
+                  hintTextSize: 14,
+                  hintTextColor: black1111,
+                  options: ['All', ...p.focReqRouteList],
+                  onSelected: (String? selection) {
+                    if (selection != null) {
+                      p.setFOCRRequestRoute(selection);
+                    }
+                  },
+                  borderRadius: 30,
+                  borderColor: grey9B9B,
+                  showShadow: false,
+                  titleStyle: const TextStyle(
+                    color: black1111,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                  ),
+                ),
               ),
             ),
           ),
@@ -579,10 +614,14 @@ class _FOCTable extends StatelessWidget {
             DataColumn(label: _HeaderCell('Bottles')),
             DataColumn(label: _HeaderCell('Added By')),
             DataColumn(label: _HeaderCell('Date')),
+            DataColumn(label: _HeaderCell('Approved Price')),
+            DataColumn(label: _HeaderCell('Approved Staff Name')),
+            DataColumn(label: _HeaderCell('Approved Date & Time')),
             DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
             final item = list[i];
+            final status = (item.status ?? 'PENDING').toString().toUpperCase();
             return DataRow(
               color: MaterialStateProperty.all(
                   i.isEven ? Colors.white : const Color(0xFFF5F5F5)),
@@ -594,6 +633,11 @@ class _FOCTable extends StatelessWidget {
                 DataCell(_DataText(item.numberOfBottles?.toString() ?? '0')),
                 DataCell(_DataText(item.addedByName ?? '')),
                 DataCell(_DataText(item.addedDate ?? '')),
+                DataCell(_DataText(status == 'APPROVED'
+                    ? (item.approvedPrice != null && item.approvedPrice.toString().isNotEmpty ? item.approvedPrice.toString() : '0.00')
+                    : (status == 'REJECTED' ? '0.00' : '—'))),
+                DataCell(_DataText(item.approvedByName ?? '—')),
+                DataCell(_DataText(item.approvedDate ?? '—')),
                 DataCell(_StatusBadge(status: item.status ?? 'PENDING')),
               ],
             );
@@ -629,10 +673,14 @@ class _MarketingFOCTable extends StatelessWidget {
             DataColumn(label: _HeaderCell('Bottles')),
             DataColumn(label: _HeaderCell('Added By')),
             DataColumn(label: _HeaderCell('Date')),
+            DataColumn(label: _HeaderCell('Approved Price')),
+            DataColumn(label: _HeaderCell('Approved Staff Name')),
+            DataColumn(label: _HeaderCell('Approved Date & Time')),
             DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
             final item = list[i];
+            final status = (item.status ?? 'PENDING').toString().toUpperCase();
             return DataRow(
               color: MaterialStateProperty.all(
                   i.isEven ? Colors.white : const Color(0xFFF5F5F5)),
@@ -644,6 +692,11 @@ class _MarketingFOCTable extends StatelessWidget {
                 DataCell(_DataText(item.numberOfBottles?.toString() ?? '0')),
                 DataCell(_DataText(item.addedByName ?? '')),
                 DataCell(_DataText(item.addedDate ?? '')),
+                DataCell(_DataText(status == 'APPROVED'
+                    ? (item.approvedPrice != null && item.approvedPrice.toString().isNotEmpty ? item.approvedPrice.toString() : '0.00')
+                    : (status == 'REJECTED' ? '0.00' : '—'))),
+                DataCell(_DataText(item.approvedByName ?? '—')),
+                DataCell(_DataText(item.approvedDate ?? '—')),
                 DataCell(_StatusBadge(status: item.status ?? 'PENDING')),
               ],
             );
@@ -680,10 +733,14 @@ class _PetBottleFOCTable extends StatelessWidget {
             DataColumn(label: _HeaderCell('FOC Qty')),
             DataColumn(label: _HeaderCell('Added By')),
             DataColumn(label: _HeaderCell('Date')),
+            DataColumn(label: _HeaderCell('Approved Price')),
+            DataColumn(label: _HeaderCell('Approved Staff Name')),
+            DataColumn(label: _HeaderCell('Approved Date & Time')),
             DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
             final item = list[i];
+            final status = (item.status ?? 'PENDING').toString().toUpperCase();
             final products = item.petBottleProducts as Map<String, dynamic>?;
             final productNames = products?.values
                     .map((p) => (p as Map<String, dynamic>?)?['NAME'] ?? '')
@@ -710,6 +767,11 @@ class _PetBottleFOCTable extends StatelessWidget {
                 DataCell(_DataText('$totalFocQty')),
                 DataCell(_DataText(item.addedByName ?? '')),
                 DataCell(_DataText(item.addedDate ?? '')),
+                DataCell(_DataText(status == 'APPROVED'
+                    ? (item.approvedPrice != null && item.approvedPrice.toString().isNotEmpty ? item.approvedPrice.toString() : '0.00')
+                    : (status == 'REJECTED' ? '0.00' : '—'))),
+                DataCell(_DataText(item.approvedByName ?? '—')),
+                DataCell(_DataText(item.approvedDate ?? '—')),
                 DataCell(_StatusBadge(status: item.status ?? 'PENDING')),
               ],
             );

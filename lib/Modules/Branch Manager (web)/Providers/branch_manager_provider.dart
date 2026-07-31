@@ -1143,7 +1143,7 @@ class BranchManagerProvider extends ChangeNotifier {
         }
 
         // Add to activity list
-        activityBranchList.add(ActivityModel(
+        final activityObj = ActivityModel(
           startSerialNumber + i,
           // Correct serial number calculation
           doc.id,
@@ -1293,7 +1293,10 @@ class BranchManagerProvider extends ChangeNotifier {
           map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
           map['REJECTION_REMARK']?.toString() ?? "-",
           map['CANCELLED_BY_NAME']?.toString() ?? "-",
-        ));
+        );
+        activityObj.customerCode =
+            (map["CUSTOMER_CODE"] ?? map["CUSTOMER_CODE"])?.toString() ?? "";
+        activityBranchList.add(activityObj);
       } catch (e, stacktrace) {
         print(
             "Unable to fetch activity data for document ID ${docs[i].id}: $e");

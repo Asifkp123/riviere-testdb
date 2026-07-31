@@ -201,40 +201,40 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
                 }
               ),
               SizedBox(width: 16),
-              Consumer<StoreManagerNotificationProvider>(
-                builder: (context,provider,_) {
-                  return InkWell(
-                    onTap: (){
-                      provider.exportDamageToPdf(
-                        provider.vehicleDamageList,
-                        provider.customerDamageList,
-                        provider.selectedTabIndex
-                      );
-                    },
-                    child: Container(
-                      height: 40,
-                      width: 40,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        color: whiteFFFF,
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF000000).withOpacity(0.2),
-                            offset: const Offset(0, 4),
-                            blurRadius: 4,
-                            spreadRadius: -1,
-                          ),
-                        ],
-                      ),
-                      child: Image.asset(
-                        "assets/icons/pdf.png",
-                        scale: 5,
-                      ),
-                    ),
-                  );
-                }
-              ),
-              SizedBox(width: 16),
+              // Consumer<StoreManagerNotificationProvider>(
+              //   builder: (context,provider,_) {
+              //     return InkWell(
+              //       onTap: (){
+              //         provider.exportDamageToPdf(
+              //           provider.vehicleDamageList,
+              //           provider.customerDamageList,
+              //           provider.selectedTabIndex
+              //         );
+              //       },
+              //       child: Container(
+              //         height: 40,
+              //         width: 40,
+              //         decoration: BoxDecoration(
+              //           borderRadius: BorderRadius.circular(8),
+              //           color: whiteFFFF,
+              //           boxShadow: [
+              //             BoxShadow(
+              //               color: const Color(0xFF000000).withOpacity(0.2),
+              //               offset: const Offset(0, 4),
+              //               blurRadius: 4,
+              //               spreadRadius: -1,
+              //             ),
+              //           ],
+              //         ),
+              //         child: Image.asset(
+              //           "assets/icons/pdf.png",
+              //           scale: 5,
+              //         ),
+              //       ),
+              //     );
+              //   }
+              // ),
+              // SizedBox(width: 16),
 
               // Clear Button
               IconButton(
@@ -787,6 +787,36 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
                           ),
                         ),
                       ),
+                      SizedBox(
+                        width: 160,
+                        child: Text(
+                          'Remark Added Date',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 250,
+                        child: Text(
+                          'Remark',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 180,
+                        child: Text(
+                          'Remark Added By',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -918,6 +948,31 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
               }).toList(),
             ),
           ),
+          SizedBox(
+            width: 160,
+            child: Text(
+              damage.remarkAddedDate != null && damage.remarkAddedDate!.isNotEmpty
+                  ? (DateTime.tryParse(damage.remarkAddedDate!) != null
+                      ? DateFormat('dd/MM/yyyy\nhh:mm a').format(DateTime.tryParse(damage.remarkAddedDate!)!)
+                      : damage.remarkAddedDate!)
+                  : '-',
+              style: TextStyle(fontSize: 14),
+            ),
+          ),
+          SizedBox(
+            width: 250,
+            child: Text(
+              damage.damageRemark ?? '-',
+              style: TextStyle(fontSize: 14),
+            ),
+          ),
+          SizedBox(
+            width: 180,
+            child: Text(
+              damage.remarkAddedName ?? '-',
+              style: TextStyle(fontSize: 14),
+            ),
+          ),
         ],
       ),
     );
@@ -1011,6 +1066,31 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
             width: 80,
             child: Text(
               damage.filledFiveGallonBottle.toString(),
+              style: TextStyle(fontSize: 14),
+            ),
+          ),
+          SizedBox(
+            width: 160,
+            child: Text(
+              damage.remarkAddedDate != null && damage.remarkAddedDate!.isNotEmpty
+                  ? (DateTime.tryParse(damage.remarkAddedDate!) != null
+                      ? DateFormat('dd/MM/yyyy\nhh:mm a').format(DateTime.tryParse(damage.remarkAddedDate!)!)
+                      : damage.remarkAddedDate!)
+                  : '-',
+              style: TextStyle(fontSize: 14),
+            ),
+          ),
+          SizedBox(
+            width: 250,
+            child: Text(
+              damage.damageRemark ?? '-',
+              style: TextStyle(fontSize: 14),
+            ),
+          ),
+          SizedBox(
+            width: 180,
+            child: Text(
+              damage.remarkAddedName ?? '-',
               style: TextStyle(fontSize: 14),
             ),
           ),

@@ -1,26 +1,21 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../../../../../Constants/SearchableBottomSheetView.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/myColors.dart';
-import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../modalClass/Focrequest.dart';
 import '../../../modalClass/MissingAndExcessModel.dart';
 import '../focRequestsScreen.dart';
-import '../salesManager_Alert_Screen.dart';
 
 class PendingMarketingFocRequestsScreen extends StatelessWidget {
   final String addedById;
@@ -44,7 +39,7 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
-    var isWeb=width>600;
+    var isWeb = width > 600;
     return ListView(
       children: [
         sizedBoxHT10,
@@ -53,7 +48,7 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
           builder: (context32, salesManagerPro, child) {
             return Container(
               width: width,
-              height:isWeb?50:                     40,
+              height: isWeb ? 50 : 40,
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
               decoration: BoxDecoration(
                 color: Colors.white,
@@ -87,7 +82,7 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                     controller: controller,
                     focusNode: focusNode,
                     style: GoogleFonts.poppins(
-                      fontSize: isWeb?16:14,
+                      fontSize: isWeb ? 16 : 14,
                       color: Colors.black,
                     ),
                     // Prevent re-selection of the same route and clear focus
@@ -100,7 +95,7 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                       hintText: "Route/Staff",
                       hintStyle: GoogleFonts.poppins(
                         height: 1.4,
-                        fontSize:isWeb?16: 14,
+                        fontSize: isWeb ? 16 : 14,
                         color: Colors.black,
                       ),
                       border: InputBorder.none,
@@ -267,13 +262,13 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                               // } else {
                               salesManagerPro
                                   .fetchMarketingFOCStatusRouteWiseData(
-                                addedRegion,
-                                fromWhere.toUpperCase(),
-                                firstDate,
-                                endDate,
-                                salesManagerPro.selectedRoute,
-                                salesManagerPro.selectedType, context
-                              );
+                                      addedRegion,
+                                      fromWhere.toUpperCase(),
+                                      firstDate,
+                                      endDate,
+                                      salesManagerPro.selectedRoute,
+                                      salesManagerPro.selectedType,
+                                      context);
                               // }
                               // Refresh overview: fromDate + any active route/staff combined
                               salesManagerPro.fetchFOCRequestOverView(
@@ -309,7 +304,7 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                                   salesManagerPro.salesReportFromDate.isNotEmpty
                                       ? salesManagerPro.salesReportFromDate
                                       : "From Date",
-                              fontSize: isWeb?font15:font13,
+                              fontSize: isWeb ? font15 : font13,
                             ),
                             const SizedBox(width: 7),
                             const Icon(Icons.calendar_month_outlined,
@@ -362,14 +357,14 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                                 // } else {
                                 salesManagerPro
                                     .fetchMarketingFOCStatusRouteWiseData(
-                                  addedRegion,
-                                  fromWhere.toUpperCase(),
-                                  salesManagerPro.salesReportFromDateTime!,
-                                  endDate,
-                                  salesManagerPro.selectedRoute,
-                                  salesManagerPro.selectedType,
-                                    context
-                                );
+                                        addedRegion,
+                                        fromWhere.toUpperCase(),
+                                        salesManagerPro
+                                            .salesReportFromDateTime!,
+                                        endDate,
+                                        salesManagerPro.selectedRoute,
+                                        salesManagerPro.selectedType,
+                                        context);
                                 // }
                                 // Refresh overview: from + to + any active route/staff combined
                                 salesManagerPro.fetchFOCRequestOverView(
@@ -411,7 +406,7 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                               text: salesManagerPro.salesReportToDate.isNotEmpty
                                   ? salesManagerPro.salesReportToDate
                                   : "To Date",
-                              fontSize: isWeb?font15:font13,
+                              fontSize: isWeb ? font15 : font13,
                             ),
                             const SizedBox(width: 7),
                             const Icon(Icons.calendar_month_outlined,
@@ -471,7 +466,7 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
   }
 }
 
-class MarketingFOCRequestedPendingDetailCard extends StatelessWidget {
+class MarketingFOCRequestedPendingDetailCard extends StatefulWidget {
   const MarketingFOCRequestedPendingDetailCard({
     super.key,
     required this.customerType,
@@ -498,13 +493,180 @@ class MarketingFOCRequestedPendingDetailCard extends StatelessWidget {
   final String fromWhere;
 
   @override
+  State<MarketingFOCRequestedPendingDetailCard> createState() =>
+      _MarketingFOCRequestedPendingDetailCardState();
+}
+
+class _MarketingFOCRequestedPendingDetailCardState
+    extends State<MarketingFOCRequestedPendingDetailCard> {
+  late Future<int> _buildingConsumptionFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _buildingConsumptionFuture =
+        _fetchBuildingBottleConsumptionLast7Days(widget.customerType);
+  }
+
+  @override
+  void didUpdateWidget(
+      covariant MarketingFOCRequestedPendingDetailCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.customerType.buildingName !=
+            widget.customerType.buildingName ||
+        oldWidget.customerType.buildingNumber !=
+            widget.customerType.buildingNumber ||
+        oldWidget.customerType.customerId != widget.customerType.customerId) {
+      _buildingConsumptionFuture =
+          _fetchBuildingBottleConsumptionLast7Days(widget.customerType);
+    }
+  }
+
+  Future<int> _fetchBuildingBottleConsumptionLast7Days(
+      FOCCombinedModel customerType) async {
+    try {
+      final buildingName = customerType.buildingName?.trim() ?? '';
+      final buildingNumber = customerType.buildingNumber?.trim() ?? '';
+      final customerId = customerType.customerId?.trim() ?? '';
+
+      DateTime now = DateTime.now();
+      DateTime last7Days = now.subtract(const Duration(days: 7));
+
+      final db = FirebaseFirestore.instance;
+      Set<String> targetCustomerIds = {};
+
+      if (buildingName.isNotEmpty &&
+          buildingName != 'null' &&
+          buildingName != '-') {
+        final custSnap = await db
+            .collection('CUSTOMERS')
+            .where('BUILDING_NAME', isEqualTo: buildingName)
+            .get();
+        for (var doc in custSnap.docs) {
+          targetCustomerIds.add(doc.id);
+          final data = doc.data();
+          if (data['CUSTOMER_ID'] != null &&
+              data['CUSTOMER_ID'].toString().isNotEmpty) {
+            targetCustomerIds.add(data['CUSTOMER_ID'].toString());
+          }
+        }
+      }
+
+      if (targetCustomerIds.isEmpty &&
+          buildingNumber.isNotEmpty &&
+          buildingNumber != 'null' &&
+          buildingNumber != '-') {
+        final custSnap = await db
+            .collection('CUSTOMERS')
+            .where('BUILDING_NUMBER', isEqualTo: buildingNumber)
+            .get();
+        for (var doc in custSnap.docs) {
+          targetCustomerIds.add(doc.id);
+          final data = doc.data();
+          if (data['CUSTOMER_ID'] != null &&
+              data['CUSTOMER_ID'].toString().isNotEmpty) {
+            targetCustomerIds.add(data['CUSTOMER_ID'].toString());
+          }
+        }
+      }
+
+      if (customerId.isNotEmpty && customerId != 'null') {
+        targetCustomerIds.add(customerId);
+      }
+
+      int totalBottles = 0;
+      Set<String> processedBillIds = {};
+      List<QuerySnapshot<Map<String, dynamic>>> billSnapshots = [];
+
+      if (buildingName.isNotEmpty &&
+          buildingName != 'null' &&
+          buildingName != '-') {
+        final bNameSnap = await db
+            .collection('BILLS')
+            .where('BUILDING_NAME', isEqualTo: buildingName)
+            .get();
+        billSnapshots.add(bNameSnap);
+      }
+
+      if (buildingNumber.isNotEmpty &&
+          buildingNumber != 'null' &&
+          buildingNumber != '-') {
+        final bNumSnap = await db
+            .collection('BILLS')
+            .where('BUILDING_NUMBER', isEqualTo: buildingNumber)
+            .get();
+        billSnapshots.add(bNumSnap);
+      }
+
+      if (targetCustomerIds.isNotEmpty) {
+        final listIds = targetCustomerIds.toList();
+        for (var i = 0; i < listIds.length; i += 10) {
+          final chunk = listIds.sublist(
+              i, i + 10 > listIds.length ? listIds.length : i + 10);
+          final cSnap = await db
+              .collection('BILLS')
+              .where('CUSTOMER_ID', whereIn: chunk)
+              .get();
+          billSnapshots.add(cSnap);
+        }
+      }
+
+      for (var snap in billSnapshots) {
+        for (var doc in snap.docs) {
+          if (processedBillIds.contains(doc.id)) continue;
+          processedBillIds.add(doc.id);
+
+          final data = doc.data();
+          final status = (data['STATUS'] ?? '').toString().toUpperCase();
+          if (status == 'CANCELLED' || status == 'REJECTED') {
+            continue;
+          }
+
+          final rawDate = data['ADDED_BY_DATE'] ??
+              data['ADDED_DATE'] ??
+              data['DATE'] ??
+              data['CREATED_DATE'];
+          DateTime? docDate;
+          if (rawDate is Timestamp) {
+            docDate = rawDate.toDate();
+          } else if (rawDate is String) {
+            docDate = DateTime.tryParse(rawDate);
+          }
+
+          if (docDate != null && docDate.isBefore(last7Days)) {
+            continue;
+          }
+
+          final rawBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ??
+              data['DSR_BOTTLES'] ??
+              data['FIVE_GALLON_BOTTLE'] ??
+              data['TOTAL_BOTTLES'] ??
+              data['QUANTITY'] ??
+              0;
+
+          if (rawBottles is num) {
+            totalBottles += rawBottles.toInt();
+          } else if (rawBottles is String) {
+            totalBottles += int.tryParse(rawBottles) ?? 0;
+          }
+        }
+      }
+
+      return totalBottles;
+    } catch (e) {
+      print("Error calculating 7 days building bottle consumption: $e");
+      return 0;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final focProvider = Provider.of<SalesManagerHomeScreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    bool isApproved = focProvider.getApprovalStatus(id);
+    bool isApproved = focProvider.getApprovalStatus(widget.id);
 
-    print('${customerType.customerId} jFRFNRJFRF $id');
+    print('${widget.customerType.customerId} jFRFNRJFRF ${widget.id}');
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
       decoration: BoxDecoration(
@@ -520,7 +682,7 @@ class MarketingFOCRequestedPendingDetailCard extends StatelessWidget {
           //   fontweight: wt400,
           // ),
           Text_Widget(
-            text: customerType.remarks.toString(),
+            text: widget.customerType.remarks.toString(),
             fontSize: 13,
             fontweight: wt400,
             color: redF0303,
@@ -539,13 +701,14 @@ class MarketingFOCRequestedPendingDetailCard extends StatelessWidget {
                   children: [
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 3),
-                      child: _buildCustomerIcon(customerType.customerCategory),
+                      child: _buildCustomerIcon(
+                          widget.customerType.customerCategory),
                     ),
                     Padding(
                       padding:
                           const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
-                        text: customerType.customerCategory.toString(),
+                        text: widget.customerType.customerCategory.toString(),
                         fontSize: font11,
                         color: blue3F9D,
                       ),
@@ -554,9 +717,9 @@ class MarketingFOCRequestedPendingDetailCard extends StatelessWidget {
                 ),
               ),
               Text_Widget(
-                text: (fromWhere == "Pending"
-                            ? customerType.addedDate
-                            : customerType.requestedDate)
+                text: (widget.fromWhere == "Pending"
+                            ? widget.customerType.addedDate
+                            : widget.customerType.requestedDate)
                         ?.toString() ??
                     '',
                 fontSize: 13,
@@ -578,7 +741,7 @@ class MarketingFOCRequestedPendingDetailCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: Text_Widget(
-                      text: customerType.buildingName.toString(),
+                      text: widget.customerType.buildingName.toString(),
                       fontSize: font14,
                       fontweight: wt500,
                     ),
@@ -590,20 +753,20 @@ class MarketingFOCRequestedPendingDetailCard extends StatelessWidget {
           ),
           CustomerCardWidgetForSalesManager(
             showContactButtons: true,
-            roomNumber: customerType.roomNumber.toString(),
-            customereName: customerType.customerName.toString(),
-            customerPhone: customerType.customerPhone.toString(),
-            customerId: customerType.customerId.toString(),
-            bottlecount: customerType.numberOfBottles.toString(),
-            building: customerType.buildingNumber.toString(),
-            floor: customerType.floorNumber.toString(),
-            price: customerType.price.toString(),
-            customerlat: customerType.customerLat.toString(),
-            customerlong: customerType.customerLong.toString(),
-            routenumber: customerType.routeNumber,
+            roomNumber: widget.customerType.roomNumber.toString(),
+            customereName: widget.customerType.customerName.toString(),
+            customerPhone: widget.customerType.customerPhone.toString(),
+            customerId: widget.customerType.customerId.toString(),
+            bottlecount: widget.customerType.numberOfBottles.toString(),
+            building: widget.customerType.buildingNumber.toString(),
+            floor: widget.customerType.floorNumber.toString(),
+            price: widget.customerType.price.toString(),
+            customerlat: widget.customerType.customerLat.toString(),
+            customerlong: widget.customerType.customerLong.toString(),
+            routenumber: widget.customerType.routeNumber,
             // enquiryId:customerType.id ,
           ),
-          customerType.status == "REJECTED"
+          widget.customerType.status == "REJECTED"
               ? Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -614,7 +777,7 @@ class MarketingFOCRequestedPendingDetailCard extends StatelessWidget {
                       color: Colors.red,
                     ),
                     Text_Widget(
-                      text: customerType.numberOfBottles.toString(),
+                      text: widget.customerType.numberOfBottles.toString(),
                       fontSize: font13,
                       fontweight: wt600,
                       color: Colors.red,
@@ -634,7 +797,7 @@ class MarketingFOCRequestedPendingDetailCard extends StatelessWidget {
                       fontweight: wt500,
                       color: grey5454),
                   Text_Widget(
-                      text: customerType.addedByName ?? 'N/A',
+                      text: widget.customerType.addedByName ?? 'N/A',
                       fontSize: font13,
                       fontweight: wt600),
                 ],
@@ -657,22 +820,97 @@ class MarketingFOCRequestedPendingDetailCard extends StatelessWidget {
             ],
           ),
           sizedBoxHT8,
-          if (fromWhere == "Pending")
+          FutureBuilder<int>(
+            future: _buildingConsumptionFuture,
+            builder: (context, snapshot) {
+              final bottleCount = snapshot.data ?? 0;
+              final isLoading =
+                  snapshot.connectionState == ConnectionState.waiting;
+
+              return Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                margin: const EdgeInsets.only(top: 4, bottom: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF4F7FF),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFD0E1FD)),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.water_drop_outlined,
+                          color: blue3F9D,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                              text: "Building Consumed (Last 7 Days)",
+                              fontSize: font12,
+                              fontweight: wt600,
+                              color: black0000,
+                            ),
+                            Text_Widget(
+                              text: "Total bottle count for this building",
+                              fontSize: 10,
+                              fontweight: wt400,
+                              color: grey5454,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    isLoading
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: blue3F9D,
+                            ),
+                          )
+                        : Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: blue3F9D,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text_Widget(
+                              text: "$bottleCount",
+                              fontSize: font12,
+                              fontweight: wt600,
+                              color: whiteFFFF,
+                            ),
+                          ),
+                  ],
+                ),
+              );
+            },
+          ),
+          sizedBoxHT8,
+          if (widget.fromWhere == "Pending")
             Row(
               children: [
                 Expanded(
                   child: Consumer<RouteProvider>(
                       builder: (context1, value1, child) {
                     int updatedBottleCount =
-                        index < value1.valuesMissingCountFoc.length
-                            ? value1.valuesMissingCountFoc[index]
+                        widget.index < value1.valuesMissingCountFoc.length
+                            ? value1.valuesMissingCountFoc[widget.index]
                             : 0;
 
                     return Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         InkWell(
-                          onTap: () => value1.decrementMissingFoc(index),
+                          onTap: () => value1.decrementMissingFoc(widget.index),
                           child: const CircleAvatar(
                             radius: 15,
                             backgroundColor: blueF3FF,
@@ -689,7 +927,7 @@ class MarketingFOCRequestedPendingDetailCard extends StatelessWidget {
                           fontweight: wt500,
                         ),
                         InkWell(
-                          onTap: () => value1.incrementMissingFoc(index),
+                          onTap: () => value1.incrementMissingFoc(widget.index),
                           child: const CircleAvatar(
                             radius: 15,
                             backgroundColor: blueF3FF,
@@ -742,21 +980,21 @@ class MarketingFOCRequestedPendingDetailCard extends StatelessWidget {
 
                           if (shouldProceed != true) return;
                           DateTime day = DateTime.now();
-                          DateTime firstDate =
+                          DateTime firstDate = 
                               DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(
                               hours: 23, minutes: 59, seconds: 59));
                           await salesManagerPro
                               .changeStatusOfMarketingFocReject(
-                            customerType.enquiryId ?? "",
-                            id,
-                            addedId,
-                            addedByName,
-                            addedByPhone,
+                            widget.customerType.enquiryId ?? "",
+                            widget.id,
+                            widget.addedId,
+                            widget.addedByName,
+                            widget.addedByPhone,
                           );
                           // await salesManagerPro.removeMarketingApprovedItem(id, index, context);
                           // routeProvider.resetIncrementValue(index);
-                          focProvider.clearApprovalStatus(id);
+                          focProvider.clearApprovalStatus(widget.id);
 
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -770,8 +1008,9 @@ class MarketingFOCRequestedPendingDetailCard extends StatelessWidget {
                         },
                         child: Consumer<SalesManagerHomeScreenProvider>(
                           builder: (context55, focProvider, child) {
-                            bool isApproved = focProvider.getApprovalStatus(id);
-                            final isPending = status == 'PENDING';
+                            bool isApproved =
+                                focProvider.getApprovalStatus(widget.id);
+                            final isPending = widget.status == 'PENDING';
 
                             return Ink(
                               child: Container(
@@ -841,24 +1080,24 @@ class MarketingFOCRequestedPendingDetailCard extends StatelessWidget {
                           DateTime endDate = firstDate.add(const Duration(
                               hours: 23, minutes: 59, seconds: 59));
                           final updatedBottleCount =
-                              routeProvider.valuesMissingCountFoc[index];
-                          focProvider.toggleApprovalStatus(id);
+                              routeProvider.valuesMissingCountFoc[widget.index];
+                          focProvider.toggleApprovalStatus(widget.id);
                           await salesManagerPro
                               .changeStatusOfMarketingFocPending(
-                            customerType.enquiryId ?? "",
-                            id,
-                            addedId,
-                            addedByName,
-                            addedByPhone,
+                            widget.customerType.enquiryId ?? "",
+                            widget.id,
+                            widget.addedId,
+                            widget.addedByName,
+                            widget.addedByPhone,
                             context,
-                            addedRegion,
+                            widget.addedRegion,
                             updatedBottleCount,
-                            customerType.customerId ?? "",
-                            customerType.requestFrom ?? "",
+                            widget.customerType.customerId ?? "",
+                            widget.customerType.requestFrom ?? "",
                           );
                           // await salesManagerPro.removeMarketingApprovedItem(id, index, context);
                           // routeProvider.resetIncrementValue(index);
-                          focProvider.clearApprovalStatus(id);
+                          focProvider.clearApprovalStatus(widget.id);
 
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -872,8 +1111,9 @@ class MarketingFOCRequestedPendingDetailCard extends StatelessWidget {
                         },
                         child: Consumer<SalesManagerHomeScreenProvider>(
                           builder: (context55, focProvider, child) {
-                            bool isApproved = focProvider.getApprovalStatus(id);
-                            final isPending = status == 'PENDING';
+                            bool isApproved =
+                                focProvider.getApprovalStatus(widget.id);
+                            final isPending = widget.status == 'PENDING';
 
                             return Ink(
                               child: Container(

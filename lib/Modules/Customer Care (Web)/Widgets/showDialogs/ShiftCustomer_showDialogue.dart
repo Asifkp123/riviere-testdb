@@ -1038,6 +1038,17 @@ class _ShiftCustomer_showDialogueState extends State<ShiftCustomer_showDialogue>
                                               onChanged: (value) {
                                                 provider.selectedBuilding =
                                                     null;
+                                                provider.buildingNameShiftCustomerController.text = value;
+                                              },
+                                              validator: (value) {
+                                                final name = (value ?? provider.buildingNameShiftCustomerController.text).trim();
+                                                final number = provider.buildingNumberAutoController.text.isNotEmpty
+                                                    ? provider.buildingNumberAutoController.text.trim()
+                                                    : provider.buildingNumberShiftCustomerController.text.trim();
+                                                if (name.isEmpty && number.isEmpty) {
+                                                  return 'Enter Building Name or Number';
+                                                }
+                                                return null;
                                               },
                                             );
                                           },
@@ -1238,6 +1249,17 @@ class _ShiftCustomer_showDialogueState extends State<ShiftCustomer_showDialogue>
                                                     onChanged: (value) {
                                                       provider.selectedBuilding =
                                                           null;
+                                                      provider.buildingNumberShiftCustomerController.text = value;
+                                                    },
+                                                    validator: (value) {
+                                                      final number = (value ?? provider.buildingNumberShiftCustomerController.text).trim();
+                                                      final name = provider.buildingNameAutoController.text.isNotEmpty
+                                                          ? provider.buildingNameAutoController.text.trim()
+                                                          : provider.buildingNameShiftCustomerController.text.trim();
+                                                      if (name.isEmpty && number.isEmpty) {
+                                                        return 'Enter Building Name or Number';
+                                                      }
+                                                      return null;
                                                     },
                                                   );
                                                 },
@@ -2307,10 +2329,27 @@ class _ShiftCustomer_showDialogueState extends State<ShiftCustomer_showDialogue>
                                       builder: (context1, value10, child) {
                                         return InkWell(
                                           onTap: () async {
-                                            if (!_formKey.currentState!
-                                                .validate()) return;
+                                             if (!_formKey.currentState!
+                                                 .validate()) return;
 
-                                            if (provider.shiftingDate == null) {
+                                             final bName = value10.buildingNameAutoController.text.trim().isNotEmpty
+                                                 ? value10.buildingNameAutoController.text.trim()
+                                                 : value10.buildingNameShiftCustomerController.text.trim();
+                                             final bNumber = value10.buildingNumberAutoController.text.trim().isNotEmpty
+                                                 ? value10.buildingNumberAutoController.text.trim()
+                                                 : value10.buildingNumberShiftCustomerController.text.trim();
+
+                                             if (bName.isEmpty && bNumber.isEmpty) {
+                                               ScaffoldMessenger.of(context).showSnackBar(
+                                                 const SnackBar(
+                                                   content: Text("Enter Building Name or Number"),
+                                                   backgroundColor: Colors.red,
+                                                 ),
+                                               );
+                                               return;
+                                             }
+
+                                             if (provider.shiftingDate == null) {
                                               provider.setShiftingDateError(
                                                   "Please select a shifting date");
                                               return;
@@ -2857,14 +2896,19 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
                       'Route') {
                     // Fetch routes from ROUTES collection
                     await provider.fetchRoutesData(context);
+                    if (provider.routeController.text.trim().isNotEmpty) {
+                      provider.selectedPhoneOrderRouteId =
+                          provider.routeController.text.trim();
+                    }
                     // Show route selection alert
                     hideLoader(context);
                     showRouteSelectionAlertForShiftCustomer(context, provider);
                   } else if (provider
                           .fetchShiftLocationJobRolesList[index].jobRollName ==
                       'Sales Manager') {
+                    final selectedRegionStr = provider.regionName;
                     await provider.fetchSalesMangerData(
-                        '', context, value.selectedCustomerRouteId);
+                        '', context, value.selectedCustomerRouteId, region: selectedRegionStr);
                     print("im seletceddddddd ");
                     hideLoader(context);
                     selectStaffListShiftLocation(context, '');
@@ -2898,10 +2942,21 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
 
 void showRouteSelectionAlertForShiftCustomer(
     BuildContext context, CustomerCareWebMainProvider provider) {
+  if ((provider.selectedPhoneOrderRouteId == null ||
+          provider.selectedPhoneOrderRouteId!.isEmpty) &&
+      provider.routeController.text.trim().isNotEmpty) {
+    provider.selectedPhoneOrderRouteId = provider.routeController.text.trim();
+  }
+
+  final String initialSearch =
+      provider.selectedPhoneOrderRouteId ?? provider.routeController.text.trim();
+  final TextEditingController searchController =
+      TextEditingController(text: initialSearch);
+
   showDialog(
     context: context,
     builder: (context) {
-      String searchQuery = '';
+      String searchQuery = initialSearch;
 
       return StatefulBuilder(
         builder: (context, setState) {
@@ -2909,7 +2964,10 @@ void showRouteSelectionAlertForShiftCustomer(
           final filteredRoutes = provider.phoneOrderRoutesList.where((route) {
             final routeNumber =
                 route['routeNumber']?.toString().toLowerCase() ?? '';
-            return routeNumber.contains(searchQuery.toLowerCase());
+            final routeName =
+                route['routeName']?.toString().toLowerCase() ?? '';
+            final query = searchQuery.toLowerCase();
+            return routeNumber.contains(query) || routeName.contains(query);
           }).toList();
 
           return AlertDialog(
@@ -2921,6 +2979,7 @@ void showRouteSelectionAlertForShiftCustomer(
                 children: [
                   // Search TextField
                   TextField(
+                    controller: searchController,
                     decoration: InputDecoration(
                       hintText: 'Search route...',
                       prefixIcon: const Icon(Icons.search),
@@ -2949,9 +3008,24 @@ void showRouteSelectionAlertForShiftCustomer(
                                   final route = filteredRoutes[index];
                                   final routeNumber =
                                       route['routeNumber']?.toString() ?? 'N/A';
+                                  final routeName =
+                                      route['routeName']?.toString() ?? '';
+                                  final routeId =
+                                      route['routeId']?.toString() ?? '';
+
                                   final isSelected =
                                       provider.selectedPhoneOrderRouteId ==
-                                          routeNumber;
+                                              routeNumber ||
+                                          provider.selectedPhoneOrderRouteId ==
+                                              routeName ||
+                                          provider.selectedPhoneOrderRouteId ==
+                                              routeId ||
+                                          provider.routeController.text
+                                                  .trim() ==
+                                              routeNumber ||
+                                          provider.routeController.text
+                                                  .trim() ==
+                                              routeName;
 
                                   return Container(
                                     margin:

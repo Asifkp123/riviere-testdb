@@ -153,24 +153,24 @@ class ClearanceForm extends StatelessWidget {
                     onChanged: (val) => prov.setRoute(val),
                   ),
                   const SizedBox(height: 20),
-                  _buildLabel("Default Section"),
-                  _buildDropdown(
-                    hint: "Select Section",
-                    value: prov.importSection,
-                    items: const [
-                      {'id': 'Section A', 'name': 'Section A'},
-                      {'id': 'Section B', 'name': 'Section B'},
-                    ],
-                    onChanged: (val) => prov.setImportSection(val ?? 'Section A'),
-                  ),
-                  const SizedBox(height: 20),
-                  _buildLabel("Street Name (Optional)"),
-                  _buildTextField(
-                    controller: prov.importStreetNameController,
-                    hint: "Enter Street Name",
-                    onChanged: (val) {},
-                    isPhone: false,
-                  ),
+                  // _buildLabel("Default Section"),
+                  // _buildDropdown(
+                  //   hint: "Select Section",
+                  //   value: prov.importSection,
+                  //   items: const [
+                  //     {'id': 'Section A', 'name': 'Section A'},
+                  //     {'id': 'Section B', 'name': 'Section B'},
+                  //   ],
+                  //   onChanged: (val) => prov.setImportSection(val ?? 'Section A'),
+                  // ),
+                  // const SizedBox(height: 20),
+                  // _buildLabel("Street Name (Optional)"),
+                  // _buildTextField(
+                  //   controller: prov.importStreetNameController,
+                  //   hint: "Enter Street Name",
+                  //   onChanged: (val) {},
+                  //   isPhone: false,
+                  // ),
                   const SizedBox(height: 30),
                   InkWell(
                     onTap: () => prov.pickExcelFile(),
