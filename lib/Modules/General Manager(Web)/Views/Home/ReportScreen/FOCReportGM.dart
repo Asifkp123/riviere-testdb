@@ -1299,6 +1299,7 @@ class _FOCTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRejected = context.watch<GeneralProvider>().gmFocRequestStatus == 'REJECTED';
     return SizedBox(
       width: double.infinity,
       child: SingleChildScrollView(
@@ -1308,19 +1309,19 @@ class _FOCTable extends StatelessWidget {
           dataRowMaxHeight: double.infinity,
           headingRowColor: MaterialStateProperty.all(blueF3FF),
           border: TableBorder.all(color: Colors.white, width: 1.5),
-          columns: const [
-            DataColumn(label: _HeaderCell('SL')),
-            DataColumn(label: _HeaderCell('Customer')),
-            DataColumn(label: _HeaderCell('Phone')),
-            DataColumn(label: _HeaderCell('Region')),
-            DataColumn(label: _HeaderCell('Route')),
-            DataColumn(label: _HeaderCell('Bottles')),
-            DataColumn(label: _HeaderCell('Added By')),
-            DataColumn(label: _HeaderCell('Date')),
-            DataColumn(label: _HeaderCell('Approved Price')),
-            DataColumn(label: _HeaderCell('Approved Staff Name')),
-            DataColumn(label: _HeaderCell('Approved Date & Time')),
-            DataColumn(label: _HeaderCell('Status')),
+          columns: [
+            const DataColumn(label: _HeaderCell('SL')),
+            const DataColumn(label: _HeaderCell('Customer')),
+            const DataColumn(label: _HeaderCell('Phone')),
+            const DataColumn(label: _HeaderCell('Region')),
+            const DataColumn(label: _HeaderCell('Route')),
+            const DataColumn(label: _HeaderCell('Bottles')),
+            const DataColumn(label: _HeaderCell('Added By')),
+            const DataColumn(label: _HeaderCell('Date')),
+            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Price' : 'Approved Price')),
+            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Staff Name' : 'Approved Staff Name')),
+            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Date & Time' : 'Approved Date & Time')),
+            const DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
             final item = list[i];
@@ -1362,6 +1363,7 @@ class _MarketingFOCTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRejected = context.watch<GeneralProvider>().gmFocRequestStatus == 'REJECTED';
     return SizedBox(
       width: double.infinity,
       child: SingleChildScrollView(
@@ -1371,19 +1373,19 @@ class _MarketingFOCTable extends StatelessWidget {
           dataRowMaxHeight: double.infinity,
           headingRowColor: MaterialStateProperty.all(blueF3FF),
           border: TableBorder.all(color: Colors.white, width: 1.5),
-          columns: const [
-            DataColumn(label: _HeaderCell('SL')),
-            DataColumn(label: _HeaderCell('Customer')),
-            DataColumn(label: _HeaderCell('Phone')),
-            DataColumn(label: _HeaderCell('Region')),
-            DataColumn(label: _HeaderCell('Route')),
-            DataColumn(label: _HeaderCell('Bottles')),
-            DataColumn(label: _HeaderCell('Added By')),
-            DataColumn(label: _HeaderCell('Date')),
-            DataColumn(label: _HeaderCell('Approved Price')),
-            DataColumn(label: _HeaderCell('Approved Staff Name')),
-            DataColumn(label: _HeaderCell('Approved Date & Time')),
-            DataColumn(label: _HeaderCell('Status')),
+          columns: [
+            const DataColumn(label: _HeaderCell('SL')),
+            const DataColumn(label: _HeaderCell('Customer')),
+            const DataColumn(label: _HeaderCell('Phone')),
+            const DataColumn(label: _HeaderCell('Region')),
+            const DataColumn(label: _HeaderCell('Route')),
+            const DataColumn(label: _HeaderCell('Bottles')),
+            const DataColumn(label: _HeaderCell('Added By')),
+            const DataColumn(label: _HeaderCell('Date')),
+            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Price' : 'Approved Price')),
+            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Staff Name' : 'Approved Staff Name')),
+            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Date & Time' : 'Approved Date & Time')),
+            const DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
             final item = list[i];
@@ -1425,6 +1427,7 @@ class _PetBottleFOCTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRejected = context.watch<GeneralProvider>().gmFocRequestStatus == 'REJECTED';
     return SizedBox(
       width: double.infinity,
       child: SingleChildScrollView(
@@ -1434,20 +1437,20 @@ class _PetBottleFOCTable extends StatelessWidget {
           dataRowMaxHeight: double.infinity,
           headingRowColor: MaterialStateProperty.all(blueF3FF),
           border: TableBorder.all(color: Colors.white, width: 1.5),
-          columns: const [
-            DataColumn(label: _HeaderCell('SL')),
-            DataColumn(label: _HeaderCell('Customer')),
-            DataColumn(label: _HeaderCell('Phone')),
-            DataColumn(label: _HeaderCell('Region')),
-            DataColumn(label: _HeaderCell('Route')),
-            DataColumn(label: _HeaderCell('Product')),
-            DataColumn(label: _HeaderCell('FOC Qty')),
-            DataColumn(label: _HeaderCell('Added By')),
-            DataColumn(label: _HeaderCell('Date')),
-            DataColumn(label: _HeaderCell('Approved Price')),
-            DataColumn(label: _HeaderCell('Approved Staff Name')),
-            DataColumn(label: _HeaderCell('Approved Date & Time')),
-            DataColumn(label: _HeaderCell('Status')),
+          columns: [
+            const DataColumn(label: _HeaderCell('SL')),
+            const DataColumn(label: _HeaderCell('Customer')),
+            const DataColumn(label: _HeaderCell('Phone')),
+            const DataColumn(label: _HeaderCell('Region')),
+            const DataColumn(label: _HeaderCell('Route')),
+            const DataColumn(label: _HeaderCell('Product')),
+            const DataColumn(label: _HeaderCell('FOC Qty')),
+            const DataColumn(label: _HeaderCell('Added By')),
+            const DataColumn(label: _HeaderCell('Date')),
+            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Price' : 'Approved Price')),
+            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Staff Name' : 'Approved Staff Name')),
+            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Date & Time' : 'Approved Date & Time')),
+            const DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
             final item = list[i];
