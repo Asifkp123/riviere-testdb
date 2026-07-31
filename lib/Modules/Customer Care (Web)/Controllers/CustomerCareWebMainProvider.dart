@@ -1098,11 +1098,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
-      // 🔔 Send notification to Driver and Salesman assigned to the route
+      List<String> selectedExecIds = selectedExecutive.map((e) => e.agentID).where((id) => id.isNotEmpty).toList();
+
+      // 🔔 Send notification to Driver and Salesman (or multiple selected Sales Executives)
       sendPhoneOrderNotificationToDriverAndSalesman(
         customerId: customerId,
         routeId: routeId,
         routeNo: selectedPhoneOrderRouteId ?? routeId,
+        selectedStaffIds: selectedExecIds,
       );
 
       if (isEdit) {
@@ -1146,25 +1149,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  /// Send notification to Driver and Salesman matching STAFF_ROUTE / STAFF_ROUTE_ID via Backend API
+  /// Send notification to Driver, Salesman, or Multiple Selected Sales Executives via Backend API
   Future<void> sendPhoneOrderNotificationToDriverAndSalesman({
     required String customerId,
     required String routeId,
     required String routeNo,
+    List<String>? selectedStaffIds,
   }) async {
     try {
-      print("🔔 Calling backend notification endpoint for customer: $customerId, route: $routeNo");
+      print("🔔 Calling backend notification endpoint for customer: $customerId, route: $routeNo, selectedStaffIds: $selectedStaffIds");
 
-      // const String url = "http://192.168.0.166:8080/api/notifications/send-phone-order";
-      const String url = "${backendUrl}/api/notifications/send-phone-order";
+      const String backendUrl = "http://192.168.0.166:8080/api/notifications/send-phone-order";
 
       final response = await http.post(
-        Uri.parse(url),
+        Uri.parse(backendUrl),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "customerId": customerId,
           "routeId": routeId,
           "routeNo": routeNo,
+          "selectedStaffIds": selectedStaffIds ?? [],
         }),
       );
 
