@@ -15,6 +15,7 @@ class CouponModel {
   final int totalLeaf;
   final int currentStock;
   bool? isSelected;
+  final String itemCode;
 
   CouponModel({
     required this.couponId,
@@ -33,6 +34,7 @@ class CouponModel {
     this.totalLeaf = 0,
     this.currentStock = 0,
     this.isSelected,
+    this.itemCode = '',
   });
 
   factory CouponModel.fromJson(Map<String, dynamic> json) {
@@ -60,6 +62,7 @@ class CouponModel {
       currentStock: (json['CURRENT_STOCK'] ?? 0) is int
           ? json['CURRENT_STOCK'] ?? 0
           : int.tryParse(json['CURRENT_STOCK'].toString()) ?? 0,
+      itemCode: json['ITEM_CODE'] ?? '',
     );
   }
   factory CouponModel.fromMap(Map<String, dynamic> map) {
@@ -87,6 +90,7 @@ class CouponModel {
       currentStock: (map['CURRENT_STOCK'] ?? 0) is int
           ? map['CURRENT_STOCK'] ?? 0
           : int.tryParse(map['CURRENT_STOCK'].toString()) ?? 0,
+      itemCode: map['ITEM_CODE'] as String? ?? '',
     );
   }
 
@@ -100,6 +104,7 @@ class CouponModel {
       'OFFER_PRICE': offerPrice,
       'OFFER': offer,
       'REGION': region,
+      'ITEM_CODE': itemCode,
     };
   }
 
@@ -120,6 +125,7 @@ class CouponModel {
     int? totalLeaf,
     int? currentStock,
     bool? isSelected,
+    String? itemCode,
   }) {
     return CouponModel(
       couponId: couponId ?? this.couponId,
@@ -138,6 +144,7 @@ class CouponModel {
       totalLeaf: totalLeaf ?? this.totalLeaf,
       currentStock: currentStock ?? this.currentStock,
       isSelected: isSelected ?? this.isSelected,
+      itemCode: itemCode ?? this.itemCode,
     );
   }
 }

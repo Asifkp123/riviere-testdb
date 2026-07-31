@@ -7831,8 +7831,20 @@ class SalesManProvider extends ChangeNotifier {
 
         addToCustomerOrders(phoneOrderId, "sold", "${customerData.route}_$key");
       }
-      if (fromShiftLocation == "YES") {
-        addOtherCallCompletedStatus(phoneOrderId);
+      if (fromShiftLocation == "YES" ||
+          callType == "SHIFT_LOCATION" ||
+          callType == "Shift Location" ||
+          (ticketData != null &&
+              (ticketData.callType == "SHIFT_LOCATION" ||
+                  ticketData.callType == "Shift Location"))) {
+        salesMap["CALL_TYPE"] = "Shift Location";
+        if (fromShiftLocation == "YES") {
+          addOtherCallCompletedStatus(phoneOrderId);
+        }
+      } else if (callType != null && callType.isNotEmpty) {
+        salesMap["CALL_TYPE"] = callType;
+      } else if (ticketData != null && ticketData.callType.isNotEmpty) {
+        salesMap["CALL_TYPE"] = ticketData.callType;
       }
 
       print(vatValue);

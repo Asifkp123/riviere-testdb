@@ -18,6 +18,7 @@ class LoadedClass {
   String transferType;
   String transferId;
   String productImage;
+  String itemCode;
 
   LoadedClass({
     this.productId = '',
@@ -31,6 +32,7 @@ class LoadedClass {
     this.transferType = '',
     this.transferId = '',
     this.productImage = '',
+    this.itemCode = '',
   }) : controller = TextEditingController();
 }
 
@@ -48,6 +50,7 @@ class UnloadedClass {
   String transferType;
   String transferId;
   String productImage;
+  String itemCode;
   UnloadedClass({
     this.productId = '',
     this.additionalController,
@@ -60,6 +63,7 @@ class UnloadedClass {
     this.transferType = '',
     this.transferId = '',
     this.productImage = '',
+    this.itemCode = '',
   }) : controller = TextEditingController();
 }
 

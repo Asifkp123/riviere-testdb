@@ -844,7 +844,7 @@ class DriverProvider with ChangeNotifier {
           Map<String, RegionPrice> regionalPrices =
               _extractRegionalPrices(productMap);
 
-          LoadedClass loadedProduct = LoadedClass(
+           LoadedClass loadedProduct = LoadedClass(
             productId: productMap['PRODUCT_ID'] ?? '',
             productName: productMap['PRODUCT_NAME'] ?? '',
             productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
@@ -852,6 +852,7 @@ class DriverProvider with ChangeNotifier {
             productImage: productMap['PRODUCT_IMAGE'] ?? '',
             quantity: 0,
             regionalPrices: regionalPrices,
+            itemCode: productMap['ITEM_CODE'] ?? '',
           );
 
           UnloadedClass unloadedProduct = UnloadedClass(
@@ -862,6 +863,7 @@ class DriverProvider with ChangeNotifier {
             productImage: productMap['PRODUCT_IMAGE'] ?? '',
             quantity: 0,
             regionalPrices: regionalPrices,
+            itemCode: productMap['ITEM_CODE'] ?? '',
           );
 
           // Check product category
@@ -1424,6 +1426,8 @@ class DriverProvider with ChangeNotifier {
           "ID": LdocumentId,
           "FILLED_FIVE_GALLON_BOTTLE_ID": filledFiveGallonId,
           "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonId,
+          "FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE": fiveGallonList.isNotEmpty ? fiveGallonList.first.itemCode : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.itemCode : '',
           "FILLED_FIVE_GALLON_BOTTLE":
               int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
           "EMPTY_FIVE_GALLON_BOTTLE":
@@ -1491,6 +1495,8 @@ class DriverProvider with ChangeNotifier {
               int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
           "FILLED_FIVE_GALLON_BOTTLE_ID": filledFiveGallonId,
           "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonId,
+          "FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE": fiveGallonList.isNotEmpty ? fiveGallonList.first.itemCode : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.itemCode : '',
           "OTHER_PRODUCTS": unloadedProducts,
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
@@ -8949,6 +8955,7 @@ class DriverProvider with ChangeNotifier {
           productImage: productMap['PRODUCT_IMAGE'] ?? '',
           quantity: 0,
           regionalPrices: regionalPrices,
+          itemCode: productMap['ITEM_CODE'] ?? '',
         );
 
         loadingList.add(loadedProduct);
