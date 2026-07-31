@@ -1299,7 +1299,10 @@ class _FOCTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isRejected = context.watch<GeneralProvider>().gmFocRequestStatus == 'REJECTED';
+    final status = context.watch<GeneralProvider>().gmFocRequestStatus;
+    final isApproved = status == 'APPROVED';
+    final isRejected = status == 'REJECTED';
+    final isPending = !isApproved && !isRejected;
     return SizedBox(
       width: double.infinity,
       child: SingleChildScrollView(
@@ -1318,14 +1321,14 @@ class _FOCTable extends StatelessWidget {
             const DataColumn(label: _HeaderCell('Bottles')),
             const DataColumn(label: _HeaderCell('Added By')),
             const DataColumn(label: _HeaderCell('Date')),
-            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Price' : 'Approved Price')),
-            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Staff Name' : 'Approved Staff Name')),
-            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Date & Time' : 'Approved Date & Time')),
+            if (isApproved) const DataColumn(label: _HeaderCell('Approved Price')),
+            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Staff Name' : 'Approved Staff Name')),
+            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Date & Time' : 'Approved Date & Time')),
             const DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
             final item = list[i];
-            final status = (item.status ?? 'PENDING').toString().toUpperCase();
+            final itemStatus = (item.status ?? 'PENDING').toString().toUpperCase();
             return DataRow(
               color: MaterialStateProperty.all(
                   i.isEven ? Colors.white : const Color(0xFFF5F5F5)),
@@ -1338,11 +1341,14 @@ class _FOCTable extends StatelessWidget {
                 DataCell(_DataText(item.numberOfBottles?.toString() ?? '0')),
                 DataCell(_DataText(item.addedByName ?? '')),
                 DataCell(_DataText(item.addedDate ?? '')),
-                DataCell(_DataText(status == 'APPROVED'
-                    ? (item.approvedPrice != null && item.approvedPrice.toString().isNotEmpty ? item.approvedPrice.toString() : '0.00')
-                    : (status == 'REJECTED' ? '0.00' : '—'))),
-                DataCell(_DataText(item.approvedByName ?? '—')),
-                DataCell(_DataText(item.approvedDate ?? '—')),
+                if (isApproved)
+                  DataCell(_DataText(itemStatus == 'APPROVED'
+                      ? (item.approvedPrice != null && item.approvedPrice.toString().isNotEmpty ? item.approvedPrice.toString() : '0.00')
+                      : '—')),
+                if (!isPending)
+                  DataCell(_DataText(item.approvedByName ?? '—')),
+                if (!isPending)
+                  DataCell(_DataText(item.approvedDate ?? '—')),
                 DataCell(_StatusBadge(status: item.status ?? 'PENDING')),
               ],
             );
@@ -1363,7 +1369,10 @@ class _MarketingFOCTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isRejected = context.watch<GeneralProvider>().gmFocRequestStatus == 'REJECTED';
+    final status = context.watch<GeneralProvider>().gmFocRequestStatus;
+    final isApproved = status == 'APPROVED';
+    final isRejected = status == 'REJECTED';
+    final isPending = !isApproved && !isRejected;
     return SizedBox(
       width: double.infinity,
       child: SingleChildScrollView(
@@ -1382,14 +1391,14 @@ class _MarketingFOCTable extends StatelessWidget {
             const DataColumn(label: _HeaderCell('Bottles')),
             const DataColumn(label: _HeaderCell('Added By')),
             const DataColumn(label: _HeaderCell('Date')),
-            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Price' : 'Approved Price')),
-            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Staff Name' : 'Approved Staff Name')),
-            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Date & Time' : 'Approved Date & Time')),
+            if (isApproved) const DataColumn(label: _HeaderCell('Approved Price')),
+            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Staff Name' : 'Approved Staff Name')),
+            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Date & Time' : 'Approved Date & Time')),
             const DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
             final item = list[i];
-            final status = (item.status ?? 'PENDING').toString().toUpperCase();
+            final itemStatus = (item.status ?? 'PENDING').toString().toUpperCase();
             return DataRow(
               color: MaterialStateProperty.all(
                   i.isEven ? Colors.white : const Color(0xFFF5F5F5)),
@@ -1402,11 +1411,14 @@ class _MarketingFOCTable extends StatelessWidget {
                 DataCell(_DataText(item.numberOfBottles?.toString() ?? '0')),
                 DataCell(_DataText(item.addedByName ?? '')),
                 DataCell(_DataText(item.addedDate ?? '')),
-                DataCell(_DataText(status == 'APPROVED'
-                    ? (item.approvedPrice != null && item.approvedPrice.toString().isNotEmpty ? item.approvedPrice.toString() : '0.00')
-                    : (status == 'REJECTED' ? '0.00' : '—'))),
-                DataCell(_DataText(item.approvedByName ?? '—')),
-                DataCell(_DataText(item.approvedDate ?? '—')),
+                if (isApproved)
+                  DataCell(_DataText(itemStatus == 'APPROVED'
+                      ? (item.approvedPrice != null && item.approvedPrice.toString().isNotEmpty ? item.approvedPrice.toString() : '0.00')
+                      : '—')),
+                if (!isPending)
+                  DataCell(_DataText(item.approvedByName ?? '—')),
+                if (!isPending)
+                  DataCell(_DataText(item.approvedDate ?? '—')),
                 DataCell(_StatusBadge(status: item.status ?? 'PENDING')),
               ],
             );
@@ -1427,7 +1439,10 @@ class _PetBottleFOCTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isRejected = context.watch<GeneralProvider>().gmFocRequestStatus == 'REJECTED';
+    final status = context.watch<GeneralProvider>().gmFocRequestStatus;
+    final isApproved = status == 'APPROVED';
+    final isRejected = status == 'REJECTED';
+    final isPending = !isApproved && !isRejected;
     return SizedBox(
       width: double.infinity,
       child: SingleChildScrollView(
@@ -1447,14 +1462,14 @@ class _PetBottleFOCTable extends StatelessWidget {
             const DataColumn(label: _HeaderCell('FOC Qty')),
             const DataColumn(label: _HeaderCell('Added By')),
             const DataColumn(label: _HeaderCell('Date')),
-            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Price' : 'Approved Price')),
-            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Staff Name' : 'Approved Staff Name')),
-            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Date & Time' : 'Approved Date & Time')),
+            if (isApproved) const DataColumn(label: _HeaderCell('Approved Price')),
+            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Staff Name' : 'Approved Staff Name')),
+            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Date & Time' : 'Approved Date & Time')),
             const DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
             final item = list[i];
-            final status = (item.status ?? 'PENDING').toString().toUpperCase();
+            final itemStatus = (item.status ?? 'PENDING').toString().toUpperCase();
             final products = item.petBottleProducts as Map<String, dynamic>?;
             final productNames = products?.values
                     .map((p) => (p as Map<String, dynamic>?)?['NAME'] ?? '')
@@ -1482,11 +1497,14 @@ class _PetBottleFOCTable extends StatelessWidget {
                 DataCell(_DataText('$totalFocQty')),
                 DataCell(_DataText(item.addedByName ?? '')),
                 DataCell(_DataText(item.addedDate ?? '')),
-                DataCell(_DataText(status == 'APPROVED'
-                    ? (item.approvedPrice != null && item.approvedPrice.toString().isNotEmpty ? item.approvedPrice.toString() : '0.00')
-                    : (status == 'REJECTED' ? '0.00' : '—'))),
-                DataCell(_DataText(item.approvedByName ?? '—')),
-                DataCell(_DataText(item.approvedDate ?? '—')),
+                if (isApproved)
+                  DataCell(_DataText(itemStatus == 'APPROVED'
+                      ? (item.approvedPrice != null && item.approvedPrice.toString().isNotEmpty ? item.approvedPrice.toString() : '0.00')
+                      : '—')),
+                if (!isPending)
+                  DataCell(_DataText(item.approvedByName ?? '—')),
+                if (!isPending)
+                  DataCell(_DataText(item.approvedDate ?? '—')),
                 DataCell(_StatusBadge(status: item.status ?? 'PENDING')),
               ],
             );

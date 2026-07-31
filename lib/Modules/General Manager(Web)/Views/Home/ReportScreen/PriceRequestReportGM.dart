@@ -1187,7 +1187,10 @@ class _WaterPriceTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isRejected = context.watch<GeneralProvider>().gmPriceRequestStatus == 'REJECTED';
+    final status = context.watch<GeneralProvider>().gmPriceRequestStatus;
+    final isApproved = status == 'APPROVED';
+    final isRejected = status == 'REJECTED';
+    final isPending = !isApproved && !isRejected;
     return SizedBox(
       width: double.infinity,
       child: SingleChildScrollView(
@@ -1207,9 +1210,9 @@ class _WaterPriceTable extends StatelessWidget {
             const DataColumn(label: _HeaderCell('Customer Name')),
             const DataColumn(label: _HeaderCell('Phone')),
             const DataColumn(label: _HeaderCell('Requested Price')),
-            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Price' : 'Approved Price')),
-            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Staff Name' : 'Approved Staff Name')),
-            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Date & Time' : 'Approved Date & Time')),
+            if (isApproved) const DataColumn(label: _HeaderCell('Approved Price')),
+            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Staff Name' : 'Approved Staff Name')),
+            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Date & Time' : 'Approved Date & Time')),
             const DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
@@ -1229,13 +1232,14 @@ class _WaterPriceTable extends StatelessWidget {
                 DataCell(_DataText(m.customerName)),
                 DataCell(_DataText(m.customerPhone)),
                 DataCell(_DataText(m.requestedPrice.toStringAsFixed(2))),
-                DataCell(_DataText(m.approvalStatus == 'APPROVED'
-                    ? m.approvedPrice.toStringAsFixed(2)
-                    : (m.approvalStatus == 'REJECTED' ? '0.00' : '—'))),
-                DataCell(_DataText(m.approvedByName.isEmpty ? '—' : m.approvedByName)),
-                DataCell(_DataText(m.approvedDate != null
-                    ? DateFormat('dd/MM/yyyy hh:mm a').format(m.approvedDate!)
-                    : '—')),
+                if (isApproved)
+                  DataCell(_DataText(m.approvedPrice.toStringAsFixed(2))),
+                if (!isPending)
+                  DataCell(_DataText(m.approvedByName.isEmpty ? '—' : m.approvedByName)),
+                if (!isPending)
+                  DataCell(_DataText(m.approvedDate != null
+                      ? DateFormat('dd/MM/yyyy hh:mm a').format(m.approvedDate!)
+                      : '—')),
                 DataCell(_StatusBadge(status: m.approvalStatus)),
               ],
             );
@@ -1256,7 +1260,10 @@ class _PetBottleTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isRejected = context.watch<GeneralProvider>().gmPriceRequestStatus == 'REJECTED';
+    final status = context.watch<GeneralProvider>().gmPriceRequestStatus;
+    final isApproved = status == 'APPROVED';
+    final isRejected = status == 'REJECTED';
+    final isPending = !isApproved && !isRejected;
     return SizedBox(
       width: double.infinity,
       child: SingleChildScrollView(
@@ -1277,9 +1284,9 @@ class _PetBottleTable extends StatelessWidget {
             const DataColumn(label: _HeaderCell('Phone')),
             const DataColumn(label: _HeaderCell('Product')),
             const DataColumn(label: _HeaderCell('Requested Price')),
-            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Price' : 'Approved Price')),
-            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Staff Name' : 'Approved Staff Name')),
-            DataColumn(label: _HeaderCell(isRejected ? 'Rejected Date & Time' : 'Approved Date & Time')),
+            if (isApproved) const DataColumn(label: _HeaderCell('Approved Price')),
+            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Staff Name' : 'Approved Staff Name')),
+            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Date & Time' : 'Approved Date & Time')),
             const DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
@@ -1300,13 +1307,14 @@ class _PetBottleTable extends StatelessWidget {
                 DataCell(_DataText(m.customerPhone)),
                 DataCell(_DataText(m.productName)),
                 DataCell(_DataText(m.requestedPrice.toStringAsFixed(2))),
-                DataCell(_DataText(m.approvalStatus == 'APPROVED'
-                    ? m.approvedPrice.toStringAsFixed(2)
-                    : (m.approvalStatus == 'REJECTED' ? '0.00' : '—'))),
-                DataCell(_DataText(m.approvedByName.isEmpty ? '—' : m.approvedByName)),
-                DataCell(_DataText(m.approvedDate != null
-                    ? DateFormat('dd/MM/yyyy hh:mm a').format(m.approvedDate!)
-                    : '—')),
+                if (isApproved)
+                  DataCell(_DataText(m.approvedPrice.toStringAsFixed(2))),
+                if (!isPending)
+                  DataCell(_DataText(m.approvedByName.isEmpty ? '—' : m.approvedByName)),
+                if (!isPending)
+                  DataCell(_DataText(m.approvedDate != null
+                      ? DateFormat('dd/MM/yyyy hh:mm a').format(m.approvedDate!)
+                      : '—')),
                 DataCell(_StatusBadge(status: m.approvalStatus)),
               ],
             );
