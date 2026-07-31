@@ -87,10 +87,19 @@ class DbProviderForStoreOperator with ChangeNotifier {
 // for home screen routes ...
   Future<List<RouteModel>> getRouteNumbersByRegion(String regionName) async {
     try {
-      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+      // Try querying by REGION_ID first
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("ROUTES")
-          .where("REGION_NAME", isEqualTo: regionName)
+          .where("REGION_ID", isEqualTo: regionName)
           .get();
+
+      // If no routes found by ID, try by REGION_NAME
+      if (querySnapshot.docs.isEmpty) {
+        querySnapshot = await FirebaseFirestore.instance
+            .collection("ROUTES")
+            .where("REGION_NAME", isEqualTo: regionName)
+            .get();
+      }
 
       print("Found ${querySnapshot.docs.length} routes for region $regionName");
 
@@ -3287,12 +3296,18 @@ class DbProviderForStoreOperator with ChangeNotifier {
   Future<void> loadSavedStaffDetails() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? savedPhone = prefs.getString('staffPhoneNumber');
-      String? savedRegionId = prefs.getString('staffRegionId');
-      String? staffRegion = prefs.getString('staffRegionName');
-      String? staffName = prefs.getString('staffName');
-      String? staffImage = prefs.getString('staffImage');
-      String? staffId = prefs.getString('staffId');
+      String? savedPhone = prefs.getString('staffPhoneNumber') ??
+          prefs.getString('operatorPhoneNumber');
+      String? savedRegionId = prefs.getString('staffRegionId') ??
+          prefs.getString('operatorRegionId');
+      String? staffRegion = prefs.getString('staffRegionName') ??
+          prefs.getString('operatorRegion');
+      String? staffName =
+          prefs.getString('staffName') ?? prefs.getString('operatorName');
+      String? staffImage =
+          prefs.getString('staffImage') ?? prefs.getString('operatorImage');
+      String? staffId =
+          prefs.getString('staffId') ?? prefs.getString('operatorId');
       List<String>? savedStaffRoute = prefs.getStringList('staffRoute') ?? [];
       List<String>? savedStaffRouteId =
           prefs.getStringList('staffRouteId') ?? [];
@@ -3303,34 +3318,39 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print("Saved Staff Name: $staffName");
 
       if (savedPhone != null && savedPhone.isNotEmpty) {
-        if (savedRegionId != null && savedRegionId.isNotEmpty) {
-          currentStaffDetails = StaffDetailsClass(
-            "",
-            "",
-            "",
-            'Store Operator',
-            staffId ?? '',
-            staffRegion ?? '',
-            savedRegionId,
-            '',
-            '',
-            staffName ?? '',
-            staffImage ?? '',
-            savedPhone,
-            '',
-            '',
-            '',
-            savedStaffRoute,
-            savedStaffRouteId,
-            'YES',
-            '',
-            '',
-            '',
-            '',
-            0,
-          );
+        currentStaffDetails = StaffDetailsClass(
+          "",
+          "",
+          "",
+          'Store Operator',
+          staffId ?? '',
+          staffRegion ?? '',
+          savedRegionId ?? '',
+          '',
+          '',
+          staffName ?? '',
+          staffImage ?? '',
+          savedPhone,
+          '',
+          '',
+          '',
+          savedStaffRoute,
+          savedStaffRouteId,
+          'YES',
+          '',
+          '',
+          '',
+          '',
+          0,
+        );
 
-          await fetchSalesExecutives();
+        await fetchSalesExecutives();
+        String userRegion = currentStaffDetails?.staffRegionId ?? "";
+        if (userRegion.isEmpty) {
+          userRegion = currentStaffDetails?.staffRegion ?? "";
+        }
+        if (userRegion.isNotEmpty) {
+          await loadRoutesForRegionForReport(userRegion);
         }
       }
     } catch (e) {
@@ -3368,6 +3388,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
         print("Store Operator Region ${currentStaffDetails?.staffRegion}");
 
         await fetchSalesExecutives();
+        String userRegion = currentStaffDetails?.staffRegionId ?? "";
+        if (userRegion.isEmpty) {
+          userRegion = currentStaffDetails?.staffRegion ?? "";
+        }
+        if (userRegion.isNotEmpty) {
+          await loadRoutesForRegionForReport(userRegion);
+        }
 
         return true;
       } else {
@@ -4296,6 +4323,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print(
           "Fetching sales executives for region: ${currentStaffDetails?.staffRegionId}");
 
+      List<StaffDetailsClass> salesExecs = [];
+
       if (snapshot.docs.isNotEmpty) {
         for (var doc in snapshot.docs) {
           Map<String, dynamic> data = doc.data();
@@ -4305,8 +4334,62 @@ class DbProviderForStoreOperator with ChangeNotifier {
             if (staffName.isNotEmpty) {
               salesExecutiveNames.add(staffName);
             }
+
+            String addedDate = '';
+            if (data['ADDED_TIME'] != null) {
+              if (data['ADDED_TIME'] is Timestamp) {
+                addedDate = DateFormat('dd-MM-yyyy')
+                    .format((data['ADDED_TIME'] as Timestamp).toDate());
+              } else if (data['ADDED_TIME'] is String) {
+                addedDate = data['ADDED_TIME'];
+              }
+            }
+            String vacationFrom = '';
+            String vacationTo = '';
+
+            if (data['VACATION_FROM'] != null &&
+                data['VACATION_FROM'] is Timestamp) {
+              vacationFrom = DateFormat('dd-MM-yyyy')
+                  .format((data['VACATION_FROM'] as Timestamp).toDate());
+            }
+
+            if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
+              vacationTo = DateFormat('dd-MM-yyyy')
+                  .format((data['VACATION_TO'] as Timestamp).toDate());
+            }
+
+            salesExecs.add(StaffDetailsClass(
+              data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+              data['SECTION'] ?? '',
+              data['TRANSFER_TO_ROUTE_ID'] ?? '',
+              data['STAFF_JOB_ROLE'] ?? '',
+              data['STAFF_ID'] ?? '',
+              data['STAFF_REGION'] ?? '',
+              data['STAFF_REGION_ID'] ?? '',
+              data['STAFF_EMPLOYEE_ID'] ?? '',
+              data['STAFF_EMIRATES_ID'] ?? '',
+              data['STAFF_NAME'] ?? '',
+              data['STAFF_IMAGE_BASE64'] ?? '',
+              data['STAFF_PHONE_NUMBER'] ?? '',
+              data['STAFF_WHATSAPP_NUMBER'] ?? '',
+              data['STAFF_LATITUDE']?.toString() ?? '',
+              data['STAFF_LONGITUDE']?.toString() ?? '',
+              getStringList(data['STAFF_ROUTE']),
+              getStringList(data['STAFF_ROUTE_ID']),
+              data['ACTIVE_CUSTOMER'] ?? 'NO',
+              data['VACATION_STATUS'] ?? '',
+              addedDate,
+              vacationFrom,
+              vacationTo,
+              (data['CREDIT_LIMIT'] ?? 0).toDouble(),
+            ));
           }
         }
+      }
+
+      if (currentStaffDetails != null &&
+          currentStaffDetails!.staffRegion.isNotEmpty) {
+        regionSalesExecutives[currentStaffDetails!.staffRegion] = salesExecs;
       }
     } catch (e) {
       print("Error fetching sales executives: $e");

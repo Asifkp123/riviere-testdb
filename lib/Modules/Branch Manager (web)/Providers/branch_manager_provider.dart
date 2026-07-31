@@ -119,8 +119,8 @@ class BranchManagerProvider extends ChangeNotifier {
   }
 
   static final SearchClient credential = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: 'f164031d32ef57a50209bebddca37df1',
+    appId: 'KAB6856A75',
+    apiKey: 'bb2ba37e0cdad2bfdfc672867a895a65',
   );
 
   bool hasActiveFilters({
@@ -307,7 +307,7 @@ class BranchManagerProvider extends ChangeNotifier {
 
       //  Step 3: Build request
       final searchParams = SearchForHits(
-        indexName: 'customer care advanced search',
+        indexName: 'customers search in admin',
         query: queryText?.trim() ?? "",
         hitsPerPage: vacationCustomersPageSize,
         page: page,
@@ -12128,7 +12128,7 @@ class BranchManagerProvider extends ChangeNotifier {
       }
 
       final searchParams = SearchForHits(
-        indexName: 'bills filter',
+        indexName: 'deposit report in report admin',
         query: queryText?.trim() ?? "",
         hitsPerPage: customerConsumptionReportPageSize,
         page: page,
@@ -12158,8 +12158,8 @@ class BranchManagerProvider extends ChangeNotifier {
   }
 
   static final SearchClient _customerConsumptionReport = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: '4bcd5ec652fc2609c660fb3117e3cb7f',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
   void assignSerialNumbersCustomerConsumptionReport(
       List<CustomerConsumptionReportModel> list,
@@ -12493,7 +12493,7 @@ class BranchManagerProvider extends ChangeNotifier {
       }
 
       final searchParams = SearchForHits(
-        indexName: 'bills filter',
+        indexName: 'deposit report in report admin',
         query: queryText?.trim() ?? "",
         hitsPerPage: depositReportPageSize,
         page: page,
@@ -12620,8 +12620,8 @@ class BranchManagerProvider extends ChangeNotifier {
 
   TextEditingController enquirySearchController = TextEditingController();
   static final SearchClient _depositReport = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: '4bcd5ec652fc2609c660fb3117e3cb7f',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
   Future<void> fetchInitialNewEnquiryReport({
     String? queryText,

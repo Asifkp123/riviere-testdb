@@ -7990,8 +7990,8 @@ List<String> locationNamesTo=[];
   }
 
   static final SearchClient _dsrClearanceClient = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: '3bcd351950942b0e9a651040b7cb2a11',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
   // ==================================================================
 // STATE — add these fields to the same class that holds
@@ -8093,7 +8093,7 @@ List<String> locationNamesTo=[];
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
       final searchParams = SearchForHits(
-        indexName: 'dsrclearance',
+        indexName: 'dsr clearance report in report admin',
         query: queryText.trim(),
         hitsPerPage: dsrClearancePageSize,
         page: page,
@@ -9683,6 +9683,7 @@ List<String> locationNamesTo=[];
   void clearProductForm() {
     productNameController.clear();
     productDescriptionController.clear();
+    itemCodeController.clear();
 
     for (var region in _regionsList) {
       getPriceController(region.regionId).clear();
@@ -9986,6 +9987,7 @@ List<String> locationNamesTo=[];
   void clearForm() {
     productNameController.clear();
     productDescriptionController.clear();
+    itemCodeController.clear();
     selectedProductImage = null;
     selectedCategoryForProducts = 'Select Category';
     // Clear region-specific controllers
@@ -10352,7 +10354,8 @@ List<String> locationNamesTo=[];
         "ADDED_TIME": DateTime.now(),
         "PRODUCT_PRICE": productPrices,
         'SUB_CATEGORY_ID': '',
-        'SUB_CATEGORY_NAME': ''
+        'SUB_CATEGORY_NAME': '',
+        'ITEM_CODE': itemCodeController.text.trim(),
       };
 
       await db
@@ -10428,6 +10431,7 @@ List<String> locationNamesTo=[];
         "MINIMUM_STOCK": 0,
         "TOTAL_STOCK": 0,
         "LAST_UPDATE": DateTime.now(),
+        "ITEM_CODE": itemCodeController.text.trim(),
       };
 
       final batch = db.batch();
@@ -11167,6 +11171,7 @@ List<String> locationNamesTo=[];
         "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
         "PRODUCT_PRICE": productPrices,
+        "ITEM_CODE": itemCodeController.text.trim(),
       }, SetOptions(merge: true));
       session.trackWrite('PRODUCTS', 'doc');
       var stocksSnapshot = await db.collection("STOCKS").get();
@@ -11206,6 +11211,7 @@ List<String> locationNamesTo=[];
             "PRODUCT_DESCRIPTION": productDescriptionController.text,
             "PRODUCT_PRICE": productPrices,
             "UPDATED_AT": FieldValue.serverTimestamp(),
+            "ITEM_CODE": itemCodeController.text.trim(),
           },
           SetOptions(merge: true),
         );
@@ -11599,6 +11605,7 @@ List<String> locationNamesTo=[];
 
   // product controllers.......
   TextEditingController productNameController = TextEditingController();
+  TextEditingController itemCodeController = TextEditingController();
   TextEditingController couponSeriesController = TextEditingController();
   TextEditingController productDescriptionController = TextEditingController();
 
@@ -19864,12 +19871,14 @@ List<String> locationNamesTo=[];
   }
 
   ///search customers
-
   static final SearchClient _client = SearchClient(
-    appId: 'XV2UFU1W8C',
-    apiKey: '468a3d4be710482f82903645428056b7',
-    // apiKey: '13fdeb93b2b30e33cafb6ddaf1aca83b',
+    appId: 'KAB6856A75',
+    apiKey: 'bb2ba37e0cdad2bfdfc672867a895a65',
   );
+  // static final SearchClient                                                                                                                                                                                                                                             _client = SearchClient(
+  //   appId: 'KAB6856A75',
+  //   apiKey: 'bb2ba37e0cdad2bfdfc672867a895a65',
+  // );
   static final SearchClient _staff = SearchClient(
     appId: 'XV2UFU1W8C',
     apiKey: '468a3d4be710482f82903645428056b7',
@@ -22066,8 +22075,6 @@ print(uri);
           customerNameQuery: customerNameQuery,
           page: 0,
         );
-        print(results);
-        print("results");
         assignShiftedCustomerSerialNumbers(results,
             start:
                 shiftedCustomerCurrentPageIndex * shiftedCustomerPageSize + 1);
@@ -22290,15 +22297,13 @@ print(uri);
         hitsPerPage: shiftedCustomerPageSize,
         page: page,
         filters: filters,
-      );
-
-      final response = await _shifted.search(
+      );        final response = await _shifted.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
 
       final result = response.results.first;
       final hits = result['hits'] as List;
-      print(result);
+      print(response);
       print(hits);
       if (hits.isNotEmpty) {
         if (!isFromExcel) {
@@ -24011,7 +24016,6 @@ print(uri);
         customerLocation: selectedCustomerLocation,
         customerBuildingName: selectedBuilding,
         customerBuildingNumber: selectedBuildingNumber,
-        customIndexName: 'customers search in customers tab in admin',
       );
       print(results);
       print("results");
@@ -24237,7 +24241,7 @@ print(uri);
     String? customIndexName,
   })
   async {
-   // print("jhfvbgjegb"+fromWhere!);
+    // print("jhfvbgjegb"+fromWhere!);
 
     debugPrint('Search algolia');
     String? mappedStatusQuery = statusQuery;
@@ -24431,11 +24435,12 @@ print(uri);
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
       final searchParams = SearchForHits(
-        indexName: customIndexName ?? 'customers search in customers tab in admin',
+        indexName: customIndexName ?? 'customers search in admin',
         query: queryText.trim(),
         hitsPerPage: hitsPerPageLimit ?? customersPageSize,
         page: page,
         filters: filters,
+        disableTypoToleranceOnAttributes: const ['CUSTOMER_CODE'],
       );
 
       print("🔎 Querying Customer Algolia index: '${searchParams.indexName}' | query: '$queryText' | filters: $filters");
@@ -24464,7 +24469,7 @@ print(uri);
 
     // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
     // failed or returned 0 hits while queryText was set.
-   return [];
+    return [];
   }
 
 // ==================================================================
@@ -25200,9 +25205,8 @@ print(uri);
         buildingNumber: customerBuildingNumber,
         building: customerBuildingName,
         serviceDayQuery: serviceDay,
-        customIndexName: 'customers search in customers tab in admin',
+        customIndexName: 'customers search in admin',
       );
-
       assignSerialNumbers(
         results,
         start: pageIndex * customersPageSize + 1,
@@ -28219,7 +28223,7 @@ print(uri);
       }
 
       final searchParams = SearchForHits(
-        indexName: 'customers search in customers tab in admin',
+        indexName: 'customers search in admin',
         query: (queryText != null && queryText.trim().isNotEmpty)
             ? queryText.trim()
             : "",
@@ -30561,6 +30565,7 @@ print(uri);
     productDescriptionController.text =
         (coupon['DESCRIPTION'] ?? '').toString();
     couponSeriesController.text = (coupon['SERIAL_NUMBER'] ?? '').toString();
+    itemCodeController.text = (coupon['ITEM_CODE'] ?? '').toString();
 
     clearSelectedRegionsForProduct();
     closeRegionFilterExpandedForProduct();
@@ -30667,13 +30672,16 @@ print(uri);
     final jobRole = prefs.getString('job_role') ?? 'Unknown';
 
     try {
+      print("addCoupon: Start. isCouponEditMode = $isCouponEditMode");
       isLoadingAddCoupon = true;
       notifyListeners();
 
       /// = = = = = = = = = = = = = = = = = IMAGE = = = = = = = = = = = = = = = = =
       String productImageUrl = editingCouponImageUrl;
       if (selectedProductImage != null) {
+        print("addCoupon: Uploading product image...");
         productImageUrl = await uploadProductImageToFirebase();
+        print("addCoupon: Image uploaded successfully. URL: $productImageUrl");
       }
 
       /// = = = = = = = = = = = = = = = = = STOCK UPDATE FUNCTION = = = = = = = = = = = = = = = = =
@@ -30745,14 +30753,17 @@ print(uri);
           "SERIAL_NUMBER": couponSeriesController.text.trim(),
           "SYMBOL": "AED",
           "UPDATED_TIME": DateTime.now(),
+          "ITEM_CODE": itemCodeController.text.trim(),
         };
 
+        print("addCoupon [EDIT]: Updating coupon document $editingCouponDocId...");
         /// UPDATE COUPON
         await db
             .collection("COUPONS")
             .doc(editingCouponDocId)
             .set(couponData, SetOptions(merge: true));
             session.trackWrite('STOCKS', 'doc',1);
+        print("addCoupon [EDIT]: Coupon document updated. Updating stock...");
 
         /// UPDATE STOCK
         await updateStock(
@@ -30761,6 +30772,7 @@ print(uri);
           couponId: editingCouponId,
           couponData: couponData,
         );
+        print("addCoupon [EDIT]: Stock update complete.");
       }
 
       /// = = = = = = = = = = = = = = = = = ADD MODE = = = = = = = = = = = = = = = = =
@@ -30798,6 +30810,7 @@ print(uri);
             "ADDED_BY_NAME": userName,
             "ADDED_ADMIN_TYPE": jobRole,
             "ADDED_TIME": DateTime.now(),
+            "ITEM_CODE": itemCodeController.text.trim(),
             if (_selectedCouponProducts.isNotEmpty)
               "COUPON_PRODUCTS": {
                 for (var cp in _selectedCouponProducts)
@@ -30813,12 +30826,14 @@ print(uri);
               },
           };
 
+          print("addCoupon [ADD]: Adding coupon document $regionDocId for region $regionName...");
           /// ADD COUPON
           await db
               .collection("COUPONS")
               .doc(regionDocId)
               .set(couponData, SetOptions(merge: true));
               session.trackWrite('STOCKS', 'doc', 1);
+          print("addCoupon [ADD]: Coupon document added. Updating stock...");
 
           /// UPDATE STOCK (ALL STOCK DOCS IN REGION)
           await updateStock(
@@ -30827,16 +30842,21 @@ print(uri);
             couponId: couponId,
             couponData: couponData,
           );
+          print("addCoupon [ADD]: Stock update complete for region $regionName.");
         }
       }
 
       /// = = = = = = = = = = = = = = = = = REFRESH = = = = = = = = = = = = = = =
+      print("addCoupon: Refreshing admin coupons list...");
       await fetchAdminCoupons(showLoader: false);
+      print("addCoupon: Refresh complete. Clearing form controllers...");
       clearCoupon();
+      print("addCoupon: Form cleared. Flow complete successfully.");
     } catch (e) {
-      print("Error adding coupon: $e");
+      print("addCoupon: Error caught in addCoupon: $e");
       rethrow;
     } finally {
+      print("addCoupon: Finally block. Setting isLoadingAddCoupon = false.");
       isLoadingAddCoupon = false;
       notifyListeners();
       session.end();
@@ -30889,6 +30909,7 @@ print(uri);
           "REGION_ID": map["REGION_ID"] ?? "",
           "SYMBOL": map["SYMBOL"] ?? "AED",
           "ADDED_TIME": map["ADDED_TIME"],
+          "ITEM_CODE": map["ITEM_CODE"] ?? "",
         };
       }).toList();
 
@@ -30915,6 +30936,7 @@ print(uri);
     productNameController.clear();
     productDescriptionController.clear();
     couponSeriesController.clear();
+    itemCodeController.clear();
     selectedProductImage = null;
     isLoadingAddCoupon = false;
 
@@ -34847,7 +34869,7 @@ print(uri);
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-
+print('filter1:$filters');
       final searchParams = SearchForHits(
         indexName: 'lost adjustment report in report admin',
         query: queryText.trim(),
@@ -35988,24 +36010,16 @@ print('-------');
       if (fromPetBottle == "Yes") {
         filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
       }
-      if (foc != null && foc != "FOC") {
-        if (foc == "All") {
+      if (foc == 'FOC' && foc != "All") {
           filtersList.add('FOC_BOTTLES > 0');
-        } else {
-          filtersList.add('FOC_BOTTLES:"$foc"');
-        }
       }
       if (fromPetBottleFoc != null && fromPetBottleFoc != "") {
         if (fromPetBottleFoc == "All") {
           filtersList.add('PET_BOTTLE_FOC_COUNT > 0');
         }
       }
-      if (mFoc != null && mFoc != "MFOC") {
-        if (mFoc == "All") {
+      if (mFoc == "MFOC" && mFoc != "All") {
           filtersList.add('M_FOC_BOTTLES > 0');
-        } else {
-          filtersList.add('M_FOC_BOTTLES:"$mFoc"');
-        }
       }
       if (productCategory != null && productCategory != "Product") {
         if (productCategory == "All") {
@@ -36028,7 +36042,6 @@ print('-------');
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-
       final searchParams = SearchForHits(
         indexName: 'deposit report in report admin',
         query: queryText.trim(),
@@ -36043,7 +36056,7 @@ print('-------');
 
       final result = response.results.first;
       final hits = result['hits'] as List;
-
+      debugPrint("Consumption nbHits: ${result['nbHits']}");
       if (hits.isNotEmpty) {
         if (!isForExcel) {
           customerConsumptionReportDocCount = result['nbHits'] ?? hits.length;
@@ -39426,8 +39439,8 @@ return [];
   }
 
   static final SearchClient _couponIssueClient = SearchClient(
-    appId: 'XV2UFU1W8C',
-    apiKey: '468a3d4be710482f82903645428056b7',
+    appId: 'KAB6856A75',
+    apiKey: 'bb2ba37e0cdad2bfdfc672867a895a65',
   );
 // ---------------- SHARED HELPERS ----------------
 
@@ -39540,7 +39553,7 @@ return [];
       debugPrint("📌 Filters Sent: $filters");
 
       final searchParams = SearchForHits(
-        indexName: 'coupon issue report in report admin',
+        indexName: 'coupon issue report admin report',
         query: queryText.trim(),
         hitsPerPage: couponIssueReportPageSize,
         page: page,
