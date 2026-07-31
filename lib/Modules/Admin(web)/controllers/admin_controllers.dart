@@ -9683,6 +9683,7 @@ List<String> locationNamesTo=[];
   void clearProductForm() {
     productNameController.clear();
     productDescriptionController.clear();
+    itemCodeController.clear();
 
     for (var region in _regionsList) {
       getPriceController(region.regionId).clear();
@@ -9986,6 +9987,7 @@ List<String> locationNamesTo=[];
   void clearForm() {
     productNameController.clear();
     productDescriptionController.clear();
+    itemCodeController.clear();
     selectedProductImage = null;
     selectedCategoryForProducts = 'Select Category';
     // Clear region-specific controllers
@@ -10352,7 +10354,8 @@ List<String> locationNamesTo=[];
         "ADDED_TIME": DateTime.now(),
         "PRODUCT_PRICE": productPrices,
         'SUB_CATEGORY_ID': '',
-        'SUB_CATEGORY_NAME': ''
+        'SUB_CATEGORY_NAME': '',
+        'ITEM_CODE': itemCodeController.text.trim(),
       };
 
       await db
@@ -10428,6 +10431,7 @@ List<String> locationNamesTo=[];
         "MINIMUM_STOCK": 0,
         "TOTAL_STOCK": 0,
         "LAST_UPDATE": DateTime.now(),
+        "ITEM_CODE": itemCodeController.text.trim(),
       };
 
       final batch = db.batch();
@@ -11167,6 +11171,7 @@ List<String> locationNamesTo=[];
         "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
         "PRODUCT_PRICE": productPrices,
+        "ITEM_CODE": itemCodeController.text.trim(),
       }, SetOptions(merge: true));
       session.trackWrite('PRODUCTS', 'doc');
       var stocksSnapshot = await db.collection("STOCKS").get();
@@ -11206,6 +11211,7 @@ List<String> locationNamesTo=[];
             "PRODUCT_DESCRIPTION": productDescriptionController.text,
             "PRODUCT_PRICE": productPrices,
             "UPDATED_AT": FieldValue.serverTimestamp(),
+            "ITEM_CODE": itemCodeController.text.trim(),
           },
           SetOptions(merge: true),
         );
@@ -11599,6 +11605,7 @@ List<String> locationNamesTo=[];
 
   // product controllers.......
   TextEditingController productNameController = TextEditingController();
+  TextEditingController itemCodeController = TextEditingController();
   TextEditingController couponSeriesController = TextEditingController();
   TextEditingController productDescriptionController = TextEditingController();
 
