@@ -7990,8 +7990,8 @@ List<String> locationNamesTo=[];
   }
 
   static final SearchClient _dsrClearanceClient = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: '3bcd351950942b0e9a651040b7cb2a11',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
   // ==================================================================
 // STATE — add these fields to the same class that holds
@@ -8093,7 +8093,7 @@ List<String> locationNamesTo=[];
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
       final searchParams = SearchForHits(
-        indexName: 'dsrclearance',
+        indexName: 'dsr clearance report in report admin',
         query: queryText.trim(),
         hitsPerPage: dsrClearancePageSize,
         page: page,
@@ -19871,12 +19871,14 @@ List<String> locationNamesTo=[];
   }
 
   ///search customers
-
   static final SearchClient _client = SearchClient(
-    appId: 'XV2UFU1W8C',
-    apiKey: '468a3d4be710482f82903645428056b7',
-    // apiKey: '13fdeb93b2b30e33cafb6ddaf1aca83b',
+    appId: 'KAB6856A75',
+    apiKey: 'bb2ba37e0cdad2bfdfc672867a895a65',
   );
+  // static final SearchClient                                                                                                                                                                                                                                             _client = SearchClient(
+  //   appId: 'KAB6856A75',
+  //   apiKey: 'bb2ba37e0cdad2bfdfc672867a895a65',
+  // );
   static final SearchClient _staff = SearchClient(
     appId: 'XV2UFU1W8C',
     apiKey: '468a3d4be710482f82903645428056b7',
@@ -22073,8 +22075,6 @@ print(uri);
           customerNameQuery: customerNameQuery,
           page: 0,
         );
-        print(results);
-        print("results");
         assignShiftedCustomerSerialNumbers(results,
             start:
                 shiftedCustomerCurrentPageIndex * shiftedCustomerPageSize + 1);
@@ -22297,15 +22297,13 @@ print(uri);
         hitsPerPage: shiftedCustomerPageSize,
         page: page,
         filters: filters,
-      );
-
-      final response = await _shifted.search(
+      );        final response = await _shifted.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
 
       final result = response.results.first;
       final hits = result['hits'] as List;
-      print(result);
+      print(response);
       print(hits);
       if (hits.isNotEmpty) {
         if (!isFromExcel) {
@@ -24018,7 +24016,6 @@ print(uri);
         customerLocation: selectedCustomerLocation,
         customerBuildingName: selectedBuilding,
         customerBuildingNumber: selectedBuildingNumber,
-        customIndexName: 'customers search in customers tab in admin',
       );
       print(results);
       print("results");
@@ -24244,7 +24241,7 @@ print(uri);
     String? customIndexName,
   })
   async {
-   // print("jhfvbgjegb"+fromWhere!);
+    // print("jhfvbgjegb"+fromWhere!);
 
     debugPrint('Search algolia');
     String? mappedStatusQuery = statusQuery;
@@ -24438,11 +24435,12 @@ print(uri);
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
       final searchParams = SearchForHits(
-        indexName: customIndexName ?? 'customers search in customers tab in admin',
+        indexName: customIndexName ?? 'customers search in admin',
         query: queryText.trim(),
         hitsPerPage: hitsPerPageLimit ?? customersPageSize,
         page: page,
         filters: filters,
+        disableTypoToleranceOnAttributes: const ['CUSTOMER_CODE'],
       );
 
       print("🔎 Querying Customer Algolia index: '${searchParams.indexName}' | query: '$queryText' | filters: $filters");
@@ -24471,7 +24469,7 @@ print(uri);
 
     // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
     // failed or returned 0 hits while queryText was set.
-   return [];
+    return [];
   }
 
 // ==================================================================
@@ -25207,9 +25205,8 @@ print(uri);
         buildingNumber: customerBuildingNumber,
         building: customerBuildingName,
         serviceDayQuery: serviceDay,
-        customIndexName: 'customers search in customers tab in admin',
+        customIndexName: 'customers search in admin',
       );
-
       assignSerialNumbers(
         results,
         start: pageIndex * customersPageSize + 1,
@@ -28226,7 +28223,7 @@ print(uri);
       }
 
       final searchParams = SearchForHits(
-        indexName: 'customers search in customers tab in admin',
+        indexName: 'customers search in admin',
         query: (queryText != null && queryText.trim().isNotEmpty)
             ? queryText.trim()
             : "",
@@ -34872,7 +34869,7 @@ print(uri);
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-
+print('filter1:$filters');
       final searchParams = SearchForHits(
         indexName: 'lost adjustment report in report admin',
         query: queryText.trim(),
@@ -36013,24 +36010,16 @@ print('-------');
       if (fromPetBottle == "Yes") {
         filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
       }
-      if (foc != null && foc != "FOC") {
-        if (foc == "All") {
+      if (foc == 'FOC' && foc != "All") {
           filtersList.add('FOC_BOTTLES > 0');
-        } else {
-          filtersList.add('FOC_BOTTLES:"$foc"');
-        }
       }
       if (fromPetBottleFoc != null && fromPetBottleFoc != "") {
         if (fromPetBottleFoc == "All") {
           filtersList.add('PET_BOTTLE_FOC_COUNT > 0');
         }
       }
-      if (mFoc != null && mFoc != "MFOC") {
-        if (mFoc == "All") {
+      if (mFoc == "MFOC" && mFoc != "All") {
           filtersList.add('M_FOC_BOTTLES > 0');
-        } else {
-          filtersList.add('M_FOC_BOTTLES:"$mFoc"');
-        }
       }
       if (productCategory != null && productCategory != "Product") {
         if (productCategory == "All") {
@@ -36053,7 +36042,6 @@ print('-------');
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-
       final searchParams = SearchForHits(
         indexName: 'deposit report in report admin',
         query: queryText.trim(),
@@ -36068,7 +36056,7 @@ print('-------');
 
       final result = response.results.first;
       final hits = result['hits'] as List;
-
+      debugPrint("Consumption nbHits: ${result['nbHits']}");
       if (hits.isNotEmpty) {
         if (!isForExcel) {
           customerConsumptionReportDocCount = result['nbHits'] ?? hits.length;
@@ -39451,8 +39439,8 @@ return [];
   }
 
   static final SearchClient _couponIssueClient = SearchClient(
-    appId: 'XV2UFU1W8C',
-    apiKey: '468a3d4be710482f82903645428056b7',
+    appId: 'KAB6856A75',
+    apiKey: 'bb2ba37e0cdad2bfdfc672867a895a65',
   );
 // ---------------- SHARED HELPERS ----------------
 
@@ -39565,7 +39553,7 @@ return [];
       debugPrint("📌 Filters Sent: $filters");
 
       final searchParams = SearchForHits(
-        indexName: 'coupon issue report in report admin',
+        indexName: 'coupon issue report admin report',
         query: queryText.trim(),
         hitsPerPage: couponIssueReportPageSize,
         page: page,
