@@ -1098,14 +1098,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
-      List<String> selectedExecIds = selectedExecutive.map((e) => e.agentID).where((id) => id.isNotEmpty).toSet().toList();
+      List<String> selectedExecIds = selectedExecutive.map((e) => e.agentID).where((id) => id.isNotEmpty).toList();
+      List<String> selectedManagerIds = selectedAgents.map((e) => e.agentID).where((id) => id.isNotEmpty).toList();
+      List<String> allSelectedStaffIds = {...selectedExecIds, ...selectedManagerIds}.toList();
 
-      // 🔔 Send notification to Driver and Salesman (or multiple selected Sales Executives)
+      // 🔔 Send notification to Driver and Salesman (or selected Sales Executives & Sales Managers)
       sendPhoneOrderNotificationToDriverAndSalesman(
         customerId: customerId,
         routeId: routeId,
         routeNo: selectedPhoneOrderRouteId ?? routeId,
-        selectedStaffIds: selectedExecIds,
+        selectedStaffIds: allSelectedStaffIds,
       );
 
       if (isEdit) {

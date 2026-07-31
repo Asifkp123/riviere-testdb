@@ -1,12 +1,16 @@
+import 'dart:convert';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/navigator_key.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/assignedToMe_Screen.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
+import 'package:riviere/Providers/MainProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FcmNotificationService {
@@ -37,6 +41,15 @@ class FcmNotificationService {
         initSettings,
         onDidReceiveNotificationResponse: (NotificationResponse response) {
           print("🔔 Local notification tapped in Foreground");
+          if (response.payload != null && response.payload!.isNotEmpty) {
+            try {
+              final Map<String, dynamic> dataMap =
+                  Map<String, dynamic>.from(jsonDecode(response.payload!));
+              _handleNotificationClick(RemoteMessage(data: dataMap));
+            } catch (e) {
+              print("⚠️ Error parsing local notification payload: $e");
+            }
+          }
         },
       );
 
@@ -128,6 +141,7 @@ class FcmNotificationService {
           presentSound: true,
         ),
       ),
+      payload: jsonEncode(message.data),
     );
   }
 
@@ -142,6 +156,8 @@ class FcmNotificationService {
         final String regionId = prefs.getString('regionId') ??
             prefs.getString('staffRegionId') ??
             '';
+        final String regionName =
+            prefs.getString('region') ?? prefs.getString('staffRegion') ?? '';
         final String staffId = prefs.getString('staffId') ??
             prefs.getString('userId') ??
             prefs.getString('commonPhoneNumber') ??
@@ -158,13 +174,19 @@ class FcmNotificationService {
             prefs.getString('userRouteNumber') ??
             prefs.getString('route') ??
             '';
-        final String userRole = prefs.getString('userDesignation') ??
+        final String userRole = prefs.getString('job_role') ??
+            prefs.getString('userDesignation') ??
             prefs.getString('jobRole') ??
-            prefs.getString('job_role') ??
             'Driver';
 
+        final String roleUpper = userRole.toUpperCase();
+        final bool isSalesManager = roleUpper.contains('MANAGER') ||
+            roleUpper.contains('SALES MANAGER') ||
+            roleUpper.contains('SALES_MANAGER') ||
+            userRole.toLowerCase().contains('manager');
+
         print(
-            "🚀 Fetching PENDING Phone Orders for Route: $staffRoute, Region: $regionId");
+            "🚀 FCM Tap Handler - Role: $userRole (isSalesManager: $isSalesManager), Staff: $staffId, Region: $regionId");
 
         final context = navigatorKey.currentContext;
         if (context != null) {
@@ -185,8 +207,38 @@ class FcmNotificationService {
           salesManPro.updatePhoneOrderDate(now);
           salesManPro.resetSaleState();
 
-          final String regionName =
-              prefs.getString('region') ?? prefs.getString('staffRegion') ?? '';
+          if (isSalesManager) {
+            print(
+                "🚀 Sales Manager notification tap: opening AssignedToMeScreen for $staffId");
+            try {
+              final mainProvider =
+                  Provider.of<MainProvider>(context, listen: false);
+              final sPro = Provider.of<SalesManagerHomeScreenProvider>(context,
+                  listen: false);
+
+              mainProvider.setRouteForAssignedToMeCategory("Pending");
+              sPro.setTodayFilter();
+              await sPro.fetchCustomerTask(staffId);
+            } catch (e) {
+              print("⚠️ Error fetching customer tasks for Sales Manager: $e");
+            }
+
+            if (navigatorKey.currentState != null) {
+              navigatorKey.currentState!.push(
+                MaterialPageRoute(
+                  builder: (context) => AssignedToMeScreen(
+                    addedById: staffId,
+                    addedByName: staffName,
+                    addedByPhone: staffPhone,
+                    addedRegion: regionName,
+                    regionId: regionId,
+                  ),
+                ),
+              );
+              return;
+            }
+          }
+
           if (regionName.isNotEmpty) {
             try {
               await salesExecutiveProvider.fetchCouponRegionWise(regionName);
@@ -195,7 +247,6 @@ class FcmNotificationService {
             }
           }
 
-          final String roleUpper = userRole.toUpperCase();
           final bool isSalesExecutive =
               roleUpper.contains('EXECUTIVE') || userRole == 'Sales Executive';
 
@@ -257,20 +308,35 @@ class FcmNotificationService {
           }
         }
 
+        // Fallback navigation if context is null
         if (navigatorKey.currentState != null) {
-          navigatorKey.currentState!.push(
-            MaterialPageRoute(
-              builder: (context) => PhoneOrderScreen(
-                addedById: staffId,
-                addedByName: staffName,
-                addedByPhone: staffPhone,
-                userRouteNumber: staffRoute,
-                fromWhere: 'NOTIFICATION',
-                userDesignation: userRole,
-                isFromPhoneOrder: 'YES',
+          if (isSalesManager) {
+            navigatorKey.currentState!.push(
+              MaterialPageRoute(
+                builder: (context) => AssignedToMeScreen(
+                  addedById: staffId,
+                  addedByName: staffName,
+                  addedByPhone: staffPhone,
+                  addedRegion: regionName,
+                  regionId: regionId,
+                ),
               ),
-            ),
-          );
+            );
+          } else {
+            navigatorKey.currentState!.push(
+              MaterialPageRoute(
+                builder: (context) => PhoneOrderScreen(
+                  addedById: staffId,
+                  addedByName: staffName,
+                  addedByPhone: staffPhone,
+                  userRouteNumber: staffRoute,
+                  fromWhere: 'NOTIFICATION',
+                  userDesignation: userRole,
+                  isFromPhoneOrder: 'YES',
+                ),
+              ),
+            );
+          }
         }
       } catch (e) {
         print("❌ Error navigating on notification tap: $e");
