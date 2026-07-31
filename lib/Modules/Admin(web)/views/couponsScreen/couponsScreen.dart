@@ -193,7 +193,7 @@ class _CouponsScreenState extends State<CouponsScreen> {
                                   ),
                                 ),
                                 SizedBox(
-                                  height: 180,
+                                  height: 210,
                                   child: ListView.separated(
                                     scrollDirection: Axis.horizontal,
                                     itemCount: regionCoupons.length,
@@ -212,6 +212,7 @@ class _CouponsScreenState extends State<CouponsScreen> {
                                       final couponPrice =
                                           (coupon['COUPON_PRICE'] ?? 0).toString();
                                       final docId = (coupon['DOC_ID'] ?? '').toString();
+                                      final itemCode = (coupon['ITEM_CODE'] ?? '').toString();
 
                                       return SizedBox(
                                         width: 250,
@@ -304,6 +305,18 @@ class _CouponsScreenState extends State<CouponsScreen> {
                                                               color: grey5454,
                                                             ),
                                                           ),
+                                                        if (itemCode.isNotEmpty)
+                                                          Text(
+                                                            'Item Code: $itemCode',
+                                                            maxLines: 1,
+                                                            overflow: TextOverflow
+                                                                .ellipsis,
+                                                            style:
+                                                                const TextStyle(
+                                                              fontSize: 12,
+                                                              color: grey5454,
+                                                            ),
+                                                          ),
                                                         Text(
                                                           'Leaf: $leafCount  $symbol $couponPrice',
                                                           maxLines: 1,
@@ -325,41 +338,41 @@ class _CouponsScreenState extends State<CouponsScreen> {
                                               right: 8,
                                               child: Column(
                                                 children: [
-                                                  // Container(
-                                                  //   decoration: BoxDecoration(
-                                                  //     color: whiteFFFF,
-                                                  //     borderRadius: BorderRadius.circular(20),
-                                                  //     boxShadow: [
-                                                  //       BoxShadow(
-                                                  //         color: Colors.black.withOpacity(0.08),
-                                                  //         blurRadius: 4,
-                                                  //         offset: const Offset(0, 1),
-                                                  //       ),
-                                                  //     ],
-                                                  //   ),
-                                                  //   child: IconButton(
-                                                  //     iconSize: 16,
-                                                  //     padding: const EdgeInsets.all(8),
-                                                  //     constraints: const BoxConstraints(
-                                                  //       minWidth: 36,
-                                                  //       minHeight: 36,
-                                                  //     ),
-                                                  //     visualDensity: const VisualDensity(
-                                                  //       horizontal: -2,
-                                                  //       vertical: -2,
-                                                  //     ),
-                                                  //     icon: const Icon(
-                                                  //       Icons.edit_outlined,
-                                                  //       color: black1111,
-                                                  //     ),
-                                                  //     tooltip: 'Edit',
-                                                  //     onPressed: () {
-                                                  //       adminProvider.startCouponEdit(coupon);
-                                                  //       provider.showAddCouponScreen();
-                                                  //     },
-                                                  //   ),
-                                                  // ),
-                                                  // const SizedBox(height: 4),
+                                                  Container(
+                                                    decoration: BoxDecoration(
+                                                      color: whiteFFFF,
+                                                      borderRadius: BorderRadius.circular(20),
+                                                      boxShadow: [
+                                                        BoxShadow(
+                                                          color: Colors.black.withOpacity(0.08),
+                                                          blurRadius: 4,
+                                                          offset: const Offset(0, 1),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    child: IconButton(
+                                                      iconSize: 16,
+                                                      padding: const EdgeInsets.all(8),
+                                                      constraints: const BoxConstraints(
+                                                        minWidth: 36,
+                                                        minHeight: 36,
+                                                      ),
+                                                      visualDensity: const VisualDensity(
+                                                        horizontal: -2,
+                                                        vertical: -2,
+                                                      ),
+                                                      icon: const Icon(
+                                                        Icons.edit_outlined,
+                                                        color: black1111,
+                                                      ),
+                                                      tooltip: 'Edit',
+                                                      onPressed: () {
+                                                        adminProvider.startCouponEdit(coupon);
+                                                        provider.showAddCouponScreen();
+                                                      },
+                                                    ),
+                                                  ),
+                                                  const SizedBox(height: 4),
                                                   Container(
                                                     decoration: BoxDecoration(
                                                       color: whiteFFFF,

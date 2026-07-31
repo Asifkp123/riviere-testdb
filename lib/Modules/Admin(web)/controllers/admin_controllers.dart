@@ -30568,6 +30568,7 @@ print(uri);
     productDescriptionController.text =
         (coupon['DESCRIPTION'] ?? '').toString();
     couponSeriesController.text = (coupon['SERIAL_NUMBER'] ?? '').toString();
+    itemCodeController.text = (coupon['ITEM_CODE'] ?? '').toString();
 
     clearSelectedRegionsForProduct();
     closeRegionFilterExpandedForProduct();
@@ -30674,13 +30675,16 @@ print(uri);
     final jobRole = prefs.getString('job_role') ?? 'Unknown';
 
     try {
+      print("addCoupon: Start. isCouponEditMode = $isCouponEditMode");
       isLoadingAddCoupon = true;
       notifyListeners();
 
       /// = = = = = = = = = = = = = = = = = IMAGE = = = = = = = = = = = = = = = = =
       String productImageUrl = editingCouponImageUrl;
       if (selectedProductImage != null) {
+        print("addCoupon: Uploading product image...");
         productImageUrl = await uploadProductImageToFirebase();
+        print("addCoupon: Image uploaded successfully. URL: $productImageUrl");
       }
 
       /// = = = = = = = = = = = = = = = = = STOCK UPDATE FUNCTION = = = = = = = = = = = = = = = = =
@@ -30752,14 +30756,17 @@ print(uri);
           "SERIAL_NUMBER": couponSeriesController.text.trim(),
           "SYMBOL": "AED",
           "UPDATED_TIME": DateTime.now(),
+          "ITEM_CODE": itemCodeController.text.trim(),
         };
 
+        print("addCoupon [EDIT]: Updating coupon document $editingCouponDocId...");
         /// UPDATE COUPON
         await db
             .collection("COUPONS")
             .doc(editingCouponDocId)
             .set(couponData, SetOptions(merge: true));
             session.trackWrite('STOCKS', 'doc',1);
+        print("addCoupon [EDIT]: Coupon document updated. Updating stock...");
 
         /// UPDATE STOCK
         await updateStock(
@@ -30768,6 +30775,7 @@ print(uri);
           couponId: editingCouponId,
           couponData: couponData,
         );
+        print("addCoupon [EDIT]: Stock update complete.");
       }
 
       /// = = = = = = = = = = = = = = = = = ADD MODE = = = = = = = = = = = = = = = = =
@@ -30805,6 +30813,7 @@ print(uri);
             "ADDED_BY_NAME": userName,
             "ADDED_ADMIN_TYPE": jobRole,
             "ADDED_TIME": DateTime.now(),
+            "ITEM_CODE": itemCodeController.text.trim(),
             if (_selectedCouponProducts.isNotEmpty)
               "COUPON_PRODUCTS": {
                 for (var cp in _selectedCouponProducts)
@@ -30820,12 +30829,14 @@ print(uri);
               },
           };
 
+          print("addCoupon [ADD]: Adding coupon document $regionDocId for region $regionName...");
           /// ADD COUPON
           await db
               .collection("COUPONS")
               .doc(regionDocId)
               .set(couponData, SetOptions(merge: true));
               session.trackWrite('STOCKS', 'doc', 1);
+          print("addCoupon [ADD]: Coupon document added. Updating stock...");
 
           /// UPDATE STOCK (ALL STOCK DOCS IN REGION)
           await updateStock(
@@ -30834,16 +30845,21 @@ print(uri);
             couponId: couponId,
             couponData: couponData,
           );
+          print("addCoupon [ADD]: Stock update complete for region $regionName.");
         }
       }
 
       /// = = = = = = = = = = = = = = = = = REFRESH = = = = = = = = = = = = = = =
+      print("addCoupon: Refreshing admin coupons list...");
       await fetchAdminCoupons(showLoader: false);
+      print("addCoupon: Refresh complete. Clearing form controllers...");
       clearCoupon();
+      print("addCoupon: Form cleared. Flow complete successfully.");
     } catch (e) {
-      print("Error adding coupon: $e");
+      print("addCoupon: Error caught in addCoupon: $e");
       rethrow;
     } finally {
+      print("addCoupon: Finally block. Setting isLoadingAddCoupon = false.");
       isLoadingAddCoupon = false;
       notifyListeners();
       session.end();
@@ -30896,6 +30912,7 @@ print(uri);
           "REGION_ID": map["REGION_ID"] ?? "",
           "SYMBOL": map["SYMBOL"] ?? "AED",
           "ADDED_TIME": map["ADDED_TIME"],
+          "ITEM_CODE": map["ITEM_CODE"] ?? "",
         };
       }).toList();
 
@@ -30922,6 +30939,7 @@ print(uri);
     productNameController.clear();
     productDescriptionController.clear();
     couponSeriesController.clear();
+    itemCodeController.clear();
     selectedProductImage = null;
     isLoadingAddCoupon = false;
 
