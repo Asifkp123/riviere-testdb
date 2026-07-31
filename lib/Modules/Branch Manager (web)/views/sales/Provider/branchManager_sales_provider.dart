@@ -1,3 +1,4 @@
+import 'package:riviere/Services/firestore_logger.dart';
 import 'dart:typed_data';
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -93,6 +94,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
   bool loaderBool = false;
   Future<void> fetchBranchWiseSalesMan(String status) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchBranchWiseSalesMan',
+    );
     final isVacation = status == 'VACATION';
     if (isVacation) {
       vacationBranchWiseSalesManList.clear();
@@ -113,6 +117,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman')
         .where("STATUS", whereIn: const ["ACTIVE", "VACATION"])
         .get();
+        session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
 
     if (querySnapshot.docs.isNotEmpty) {
       for (var element in querySnapshot.docs) {
@@ -176,6 +181,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       loaderBool = false;
       notifyListeners();
     }
+    session.end();
   }
 
   bool isLoadingMoreSalesmen = false;
@@ -303,6 +309,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   }
 
   Future<void> searchBranchSalesManGM(String query) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'searchBranchSalesManGM',
+    );
     try {
       salesManSearchQuery = query;
 
@@ -322,6 +331,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .startAt([query]).endAt([query + '\uf8ff']);
 
       final snapshot = await searchQuery.get();
+      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
       List<BranchSalesManModel> searchResults = [];
 
       for (var doc in snapshot.docs) {
@@ -357,6 +367,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       loaderBool = false;
       notifyListeners();
       print("Salesman search error: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -393,6 +405,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   };
 
   Future<void> getSalesManCount() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getSalesManCount',
+    );
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String regionID = prefs.getString('regionId') ?? '';
 
@@ -403,6 +418,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman')
         .where("STATUS", whereIn: const ["ACTIVE", "VACATION"])
         .get();
+    session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
 
     int active = 0;
     int vacation = 0;
@@ -420,9 +436,13 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     notifyListeners();
 
     print(countMap); // For debugging
+    session.end();
   }
 
   Future<void> getSalesManCountGM() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getSalesManCountGM',
+    );
     // SharedPreferences prefs = await SharedPreferences.getInstance();
     // String regionID = prefs.getString('regionId') ?? '';
 
@@ -432,6 +452,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman')
         .where("STATUS", whereIn: const ["ACTIVE", "VACATION"])
         .get();
+    session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
 
     int active = 0;
     int vacation = 0;
@@ -449,6 +470,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     notifyListeners();
 
     print(countMap); // For debugging
+    session.end();
   }
 
   late BranchSalesManModel salesmanDetails;
@@ -462,6 +484,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   bool isLoadingCreditAmount = false;
 
   Future<void> fetchCreditAmount(String staffId, String routeNo) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCreditAmount',
+    );
     isLoadingCreditAmount = true;
     notifyListeners();
 
@@ -481,6 +506,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
       final aggregateSnapshot =
           await query.aggregate(sum('PENDING_AMOUNT')).get();
+      session.trackRead('CASHIER_SETTLEMENT', 'query', 1);
 
       totalCreditAmount = aggregateSnapshot.getSum('PENDING_AMOUNT') ?? 0.0;
 
@@ -490,11 +516,15 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     } finally {
       isLoadingCreditAmount = false;
       notifyListeners();
+      session.end();
     }
   }
 
   double totalCreditPaidAmount = 0.0;
   Future<void> fetchTotalPaidCreditAmount(String routeNo) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchTotalPaidCreditAmount',
+    );
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? regionId = prefs.getString('regionId');
 
@@ -513,6 +543,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
       final snapshot =
           await aggregateQuery.get(); // Get the AggregateQuerySnapshot
+      session.trackRead('CREDIT_SETTLEMENT', 'query', 1);
 
       totalCreditPaidAmount = snapshot.getSum('RECEIVED_AMOUNT') ??
           0.0; // Use getSum to retrieve the sum
@@ -521,6 +552,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     } catch (e) {
       print("Error fetching credit amount: $e");
       totalCreditPaidAmount = 0.0; // Reset on error
+    } finally {
+      session.end();
     }
 
     notifyListeners();
@@ -810,6 +843,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   bool isProcessingCustomers = false;
 
   Future<void> getBranchAllNewCustomers(String from, String routeNo) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getBranchAllNewCustomers',
+    );
     customerPages.clear();
     customerLastDocument = null;
     customerCurrentPageIndex = 0;
@@ -827,6 +863,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
       // 🔢 Count
       final countSnap = await query.count().get();
+      session.trackRead('QUERY', 'query', 1);
       customerDocCount = countSnap.count ?? 0;
 
       // 📥 First page
@@ -834,6 +871,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .orderBy('ADDED_DATE', descending: true)
           .limit(limit)
           .get();
+      session.trackRead('QUERY', 'query', snap.docs.length);
 
       if (snap.docs.isNotEmpty) {
         customerPages.add(snap.docs);
@@ -847,6 +885,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     isFetchingPage = false;
     loaderBool = false;
     notifyListeners();
+    session.end();
   }
 
   int gmLimit = 30; // Limit for GM screen infinite scroll
@@ -865,16 +904,21 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     isLoadingMoreCustomers = false;
     hasMoreCustomers = true;
     notifyListeners();
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getBranchAllNewCustomersGM',
+    );
 
     try {
       Query query = _baseCustomerQuery(regionID, from, routeNo);
 
       final countSnap = await query.count().get();
+      session.trackRead('QUERY', 'query', 1);
       customerDocCount = countSnap.count ?? 0;
       final snap = await query
           .orderBy('ADDED_DATE', descending: true)
           .limit(gmLimit)
           .get();
+      session.trackRead('QUERY', 'query', snap.docs.length);
 
       if (snap.docs.isNotEmpty) {
         customerPages.add(snap.docs);
@@ -889,6 +933,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     } catch (e) {
       debugPrint("Initial fetch error: $e");
       hasMoreCustomers = false;
+    } finally {
+      session.end();
     }
 
     isFetchingPage = false;
@@ -907,6 +953,10 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     loaderBool = true;
     notifyListeners();
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'loadMoreCustomersGM',
+    );
+
     try {
       Query query = _baseCustomerQuery(regionID, from, routeNo)
           .orderBy('ADDED_DATE', descending: true)
@@ -914,6 +964,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .limit(gmLimit);
 
       final snap = await query.get();
+      session.trackRead('QUERY', 'query', snap.docs.length);
 
       if (snap.docs.isNotEmpty) {
         customerPages.add(snap.docs);
@@ -928,6 +979,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint("Load more error: $e");
+    } finally {
+      session.end();
     }
 
     isLoadingMoreCustomers = false;
@@ -954,6 +1007,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     String from,
     String routeNo,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getBranchAllNewCustomersGMHome',
+    );
     customerPages.clear();
     customerLastDocument = null;
     customerCurrentPageIndex = 0;
@@ -969,11 +1025,13 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       Query query = _baseCustomerQueryGMHome(from, routeNo);
 
       final countSnap = await query.count().get();
+      session.trackRead('QUERY', 'query', 1);
       customerDocCount = countSnap.count ?? 0;
       final snap = await query
           .orderBy('ADDED_DATE', descending: true)
           .limit(gmLimit)
           .get();
+      session.trackRead('QUERY', 'query', snap.docs.length);
 
       if (snap.docs.isNotEmpty) {
         customerPages.add(snap.docs);
@@ -988,6 +1046,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     } catch (e) {
       debugPrint("Initial fetch error: $e");
       hasMoreCustomers = false;
+    } finally {
+      session.end();
     }
 
     isFetchingPage = false;
@@ -997,6 +1057,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   }
 
   Future<void> loadMoreCustomersGMHome(String from, String routeNo) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'loadMoreCustomersGMHome',
+    );
     if (isLoadingMoreCustomers ||
         !hasMoreCustomers ||
         customerLastDocument == null) return;
@@ -1012,6 +1075,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .limit(gmLimit);
 
       final snap = await query.get();
+      session.trackRead('QUERY', 'query', snap.docs.length);
 
       if (snap.docs.isNotEmpty) {
         customerPages.add(snap.docs);
@@ -1025,6 +1089,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint("Load more GMHome error: $e");
+    } finally {
+      session.end();
     }
 
     isLoadingMoreCustomers = false;
@@ -1108,6 +1174,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   }
 
   Future<void> _fetchNextPage(String from, String routeNo) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_fetchNextPage',
+    );
     if (isFetchingPage || customerLastDocument == null) return;
 
     isFetchingPage = true;
@@ -1124,6 +1193,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .limit(limit);
 
       final snap = await query.get();
+      session.trackRead('QUERY', 'query', snap.docs.length);
 
       if (snap.docs.isNotEmpty) {
         customerPages.add(snap.docs);
@@ -1131,6 +1201,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint("🔥 Page fetch error: $e");
+    } finally {
+      session.end();
     }
 
     isFetchingPage = false;
@@ -1146,6 +1218,10 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     loaderBool = true;
     notifyListeners();
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_fetchNextPageGM',
+    );
+
     try {
       Query query = _baseCustomerQuery(regionID, from, routeNo)
           .orderBy('ADDED_DATE', descending: true)
@@ -1153,6 +1229,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .limit(limit);
 
       final snap = await query.get();
+      session.trackRead('QUERY', 'query', snap.docs.length);
 
       if (snap.docs.isNotEmpty) {
         customerPages.add(snap.docs);
@@ -1160,6 +1237,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint("🔥 Page fetch error: $e");
+    } finally {
+      session.end();
     }
 
     isFetchingPage = false;
@@ -1168,6 +1247,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   }
 
   Future<void> _fetchNextPageGMHome(String from, String routeNo) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_fetchNextPageGMHome',
+    );
     if (isFetchingPage || customerLastDocument == null) return;
 
     isFetchingPage = true;
@@ -1181,6 +1263,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .limit(limit);
 
       final snap = await query.get();
+      session.trackRead('QUERY', 'query', snap.docs.length);
 
       if (snap.docs.isNotEmpty) {
         customerPages.add(snap.docs);
@@ -1386,6 +1469,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   // }
 
   Future<void> _appendCustomers(List<DocumentSnapshot> docs) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_appendCustomers',
+    );
     loaderBool = true;
     notifyListeners();
     DateTime now = DateTime.now().toUtc();
@@ -1437,6 +1523,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
             .where('ADDED_BY_DATE',
                 isLessThanOrEqualTo: Timestamp.fromDate(thisWeekEnd.toUtc()))
             .get();
+        session.trackRead('BILLS', 'query', allBillsSnap.docs.length);
 
         for (var doc in allBillsSnap.docs) {
           final billData = doc.data() as Map<String, dynamic>;
@@ -1505,10 +1592,15 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       print(s);
       loaderBool = false;
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
   Future<void> _processCustomers(List<DocumentSnapshot> docs) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_processCustomers',
+    );
     branchWiseNewCustomersList.clear();
     loaderBool = true;
     notifyListeners();
@@ -1570,6 +1662,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
             .where('ADDED_BY_DATE',
                 isLessThanOrEqualTo: Timestamp.fromDate(thisWeekEnd.toUtc()))
             .get();
+      session.trackRead('BILLS', 'query', allBillsSnap.docs.length);
 
         // 🗂️ Group bills by customer ID and week
         for (var doc in allBillsSnap.docs) {
@@ -1640,6 +1733,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       print(s);
       loaderBool = false;
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -1852,6 +1947,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   String? filterSelectedCategory;
 
   Future<void> fetchRoutesByRegion() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRoutesByRegion',
+    );
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String regionName = prefs.getString('region').toString();
     if (regionName.isEmpty) {
@@ -1863,6 +1961,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .collection("ROUTES")
           .where("REGION_NAME", isEqualTo: regionName)
           .get();
+      session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
 
       routeList.clear();
       for (var doc in querySnapshot.docs) {
@@ -1876,15 +1975,21 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       notifyListeners(); // Update the UI
     } catch (e) {
       print("Error fetching routes for region $regionName: $e");
+    } finally {
+      session.end();
     }
   }
 
   Future<void> fetchRoutesByRegionGM() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRoutesByRegionGM',
+    );
     try {
       final querySnapshot = await db
           .collection("ROUTES")
           // .where("REGION_NAME", isEqualTo: regionName)
           .get();
+      session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
 
       routeList.clear();
       for (var doc in querySnapshot.docs) {
@@ -1898,10 +2003,15 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       notifyListeners(); // Update the UI
     } catch (e) {
       // print("Error fetching routes for region $regionName: $e");
+    } finally {
+      session.end();
     }
   }
 
   Future<void> fetchRoutesByRegionGMHome({String? regionId}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRoutesByRegionGMHome',
+    );
     try {
       Query query = db.collection("ROUTES");
 
@@ -1910,6 +2020,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       }
 
       final querySnapshot = await query.get();
+      session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
 
       routeList.clear();
 
@@ -1921,6 +2032,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint("fetchRoutesByRegionGMHome error: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -1940,6 +2053,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
   bool excecutiveLoader = false;
   Future<void> getRegionWiseExcecutives(String status) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getRegionWiseExcecutives',
+    );
     final isVacation = status == 'VACATION';
     if (isVacation) {
       vacationBranchWiseExcecutivesList.clear();
@@ -1959,6 +2075,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
           .where('STATUS', whereIn: const ["ACTIVE", "VACATION"])
           .get();
+      session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -2007,6 +2124,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       excecutiveLoader = false;
       notifyListeners();
       print("Error fetching executives: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -2030,6 +2149,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       {bool isLoadMore = false}) async {
     final isVacation = status == 'VACATION';
     final targetList = isVacation ? vacationBranchWiseExcecutivesList : activeBranchWiseExcecutivesList;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getRegionWiseExcecutivesGM',
+    );
     try {
       if (isLoadMore) {
         isLoadingMoreExecutives = true;
@@ -2069,6 +2191,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         }
 
         QuerySnapshot querySnapshot = await query.get();
+        session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
 
         if (querySnapshot.docs.isNotEmpty) {
           _lastExecutiveDoc = querySnapshot.docs.last;
@@ -2140,6 +2263,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       isLoadingMoreExecutives = false;
       notifyListeners();
       print("Error fetching executives: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -2149,6 +2274,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   };
 
   Future<void> getSalesExcecutiveCount() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getSalesExcecutiveCount',
+    );
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String regionID = prefs.getString('regionId') ?? '';
 
@@ -2159,6 +2287,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
         .where('STATUS', whereIn: const ["ACTIVE", "VACATION"])
         .get();
+    session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
 
     int active = 0;
     int vacation = 0;
@@ -2176,9 +2305,13 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     notifyListeners();
 
     print(salesExecutiveCountBranchWiseMap); // For debugging
+    session.end();
   }
 
   Future<void> getSalesExcecutiveCountGM() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getSalesExcecutiveCountGM',
+    );
     try {
       Query baseQuery = db
           .collection('STAFF_DETAILS')
@@ -2194,6 +2327,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       }
 
       final querySnapshot = await baseQuery.get();
+      session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
 
       int active = 0;
       int vacation = 0;
@@ -2213,6 +2347,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       print(" Region Wise Count : $salesExecutiveCountBranchWiseMap");
     } catch (e) {
       print("Error in getSalesExcecutiveCountGM : $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -2245,6 +2381,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   final TextEditingController searchController = TextEditingController();
 
   Future<void> searchBranchWiseExecutivesGM(String query) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'searchBranchWiseExecutivesGM',
+    );
     try {
       searchQueryNew = query;
 
@@ -2274,6 +2413,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .startAt([query]).endAt([query + '\uf8ff']);
 
       QuerySnapshot snapshot = await searchQuery.get();
+      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
       List<BranchWiseExcecutiveModel> searchResults = [];
 
       for (var doc in snapshot.docs) {
@@ -2326,6 +2466,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   List<RouteDataModel> filterBranchRoutesList = [];
   bool regionLoader = false;
   Future<void> fetchRegionWiseAll() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRegionWiseAll',
+    );
     regionLoader = true;
     branchRoutesList.clear();
     filterBranchRoutesList.clear();
@@ -2341,6 +2484,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .collection("ROUTES")
           .where("REGION_ID", isEqualTo: regionID)
           .get();
+      session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
 
       branchRoutesList.clear();
       for (var doc in querySnapshot.docs) {
@@ -2357,6 +2501,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       regionLoader = false;
       notifyListeners();
       print("Error fetching routes for region $regionID: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -2366,6 +2512,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   int routesLimitGM = 8;
   List<RouteDataModel> allBranchRoutesList = [];
   Future<void> fetchRouteGM({bool isLoadMore = false}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRouteGM',
+    );
     try {
       if (isLoadMore) {
         isLoadingMoreRoutesGM = true;
@@ -2388,6 +2537,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       }
 
       final querySnapshot = await query.get();
+      session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isNotEmpty) {
         _lastRouteDocGM = querySnapshot.docs.last;
@@ -2420,6 +2570,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       isLoadingMoreRoutesGM = false;
       notifyListeners();
       print('Error fetching routes: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -2438,6 +2590,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   }
 
   Future<void> searchBranchRoutesGM(String query) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'searchBranchRoutesGM',
+    );
     searchQueryGM = query;
     if (query.isEmpty) {
       filterBranchRoutesList = List.from(branchRoutesList);
@@ -2449,6 +2604,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       Query searchQuery = db.collection("ROUTES");
 
       final querySnapshot = await searchQuery.get();
+      session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
 
       List<RouteDataModel> searchResults = [];
 
@@ -2470,6 +2626,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     } catch (e) {
       print('Error searching routes: $e');
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -2495,6 +2653,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   Future<void> getDashBoardCount(
     String routeNo,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getDashBoardCount',
+    );
     try {
       final prefs = await SharedPreferences.getInstance();
       final regionID = prefs.getString('regionId') ?? '';
@@ -2569,6 +2730,11 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         couponBillsQuery.aggregate(sum('COUPON_COUNT')).get(),
         couponBillsQuery.aggregate(sum('COUPON_LEAF_PRICE')).get(),
       ]);
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
       final totalSalesAmount =
           billAggregations[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
       final totalLostAmount = billAggregations[1].getSum('LOST_AMOUNT') ?? 0.0;
@@ -2589,6 +2755,10 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         serviceAgreementFuture,
         shortageExcessFuture,
       ]);
+      session.trackRead('CUSTOMERS', 'query', results[0].docs.length);
+      session.trackRead('ENQUIRIES', 'query', results[1].docs.length);
+      session.trackRead('SERVICE_AGREEMENTS', 'query', results[2].docs.length);
+      session.trackRead('SHORTAGE_OR_EXCESS', 'query', results[3].docs.length);
 
       // ✅ Assign to your dashboard map
       branchRouteHomeDashBordMap['NEW CUSTOMER'] = results[0].docs.length;
@@ -2600,10 +2770,15 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print('❌ Error in getDashBoardCount: $e');
+    } finally {
+      session.end();
     }
   }
 
   Future<void> getDashBoardCountGMRoute(String routeNo, String regionID) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getDashBoardCountGMRoute',
+    );
     try {
       final db = FirebaseFirestore.instance;
 
@@ -2669,6 +2844,11 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         couponBillsQuery.aggregate(sum('COUPON_COUNT')).get(),
         couponBillsQuery.aggregate(sum('COUPON_LEAF_PRICE')).get(),
       ]);
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
       final totalSalesAmount =
           billAggregations[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
       final totalLostAmount = billAggregations[1].getSum('LOST_AMOUNT') ?? 0.0;
@@ -2690,6 +2870,11 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         shortageExcessFuture,
       ]);
 
+      session.trackRead('CUSTOMERS', 'query', results[0].docs.length);
+      session.trackRead('ENQUIRIES', 'query', results[1].docs.length);
+      session.trackRead('SERVICE_AGREEMENTS', 'query', results[2].docs.length);
+      session.trackRead('SHORTAGE_OR_EXCESS', 'query', results[3].docs.length);
+
       // ✅ Assign to your dashboard map
       branchRouteHomeDashBordMap['NEW CUSTOMER'] = results[0].docs.length;
       branchRouteHomeDashBordMap['ENQUIRIES'] = results[1].docs.length;
@@ -2700,12 +2885,15 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print('❌ Error in getDashBoardCount: $e');
+    } finally {
+      session.end();
     }
   }
 
   Future<void> getDashBoardCountGM(
       // String routeNo,
       ) async {
+    final session = FirestoreLogger.I.startSession(functionName: "getDashBoardCountGM");
     try {
       final db = FirebaseFirestore.instance;
 
@@ -2767,6 +2955,12 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         couponBillsQuery.aggregate(sum('COUPON_COUNT')).get(),
         couponBillsQuery.aggregate(sum('COUPON_LEAF_PRICE')).get(),
       ]);
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
+
       final totalSalesAmount =
           billAggregations[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
       final totalLostAmount = billAggregations[1].getSum('LOST_AMOUNT') ?? 0.0;
@@ -2788,6 +2982,11 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         shortageExcessFuture,
       ]);
 
+      session.trackRead('CUSTOMERS', 'query', results[0].docs.length);
+      session.trackRead('ENQUIRIES', 'query', results[1].docs.length);
+      session.trackRead('SERVICE_AGREEMENTS', 'query', results[2].docs.length);
+      session.trackRead('SHORTAGE_OR_EXCESS', 'query', results[3].docs.length);
+
       branchRouteHomeDashBordMap['NEW CUSTOMER'] = results[0].docs.length;
       branchRouteHomeDashBordMap['ENQUIRIES'] = results[1].docs.length;
       branchRouteHomeDashBordMap['SERVICE AGREEMENTS'] = results[2].docs.length;
@@ -2797,10 +2996,15 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print('Error in getDashBoardCount: $e');
+    } finally {
+      session.end();
     }
   }
 
   Future<void> getDashBoardCountAdmin(String routeNo, String regionID) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getDashBoardCountAdmin',
+    );
     try {
       print('ADMIN REGION ID: $regionID');
       print('ADMIN ROUTE NO: $routeNo');
@@ -2863,6 +3067,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         billsBaseQuery.aggregate(sum('LOST_AMOUNT')).get(),
         billsBaseQuery.aggregate(sum('DEPOSIT_TOTAL')).get(),
       ]);
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
       final totalSalesAmount =
           billAggregations[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
       final totalLostAmount = billAggregations[1].getSum('LOST_AMOUNT') ?? 0.0;
@@ -2879,6 +3086,11 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         shortageExcessFuture,
       ]);
 
+      session.trackRead('CUSTOMERS', 'query', results[0].docs.length);
+      session.trackRead('ENQUIRIES', 'query', results[1].docs.length);
+      session.trackRead('SERVICE_AGREEMENTS', 'query', results[2].docs.length);
+      session.trackRead('SHORTAGE_OR_EXCESS', 'query', results[3].docs.length);
+
       // ✅ Assign to your dashboard map
       branchRouteHomeDashBordMap['NEW CUSTOMER'] = results[0].docs.length;
       branchRouteHomeDashBordMap['ENQUIRIES'] = results[1].docs.length;
@@ -2891,10 +3103,15 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print(' Error in getDashBoardCount: $e');
+    } finally {
+      session.end();
     }
   }
 
   Future<void> getDashBoardCountRegionWise() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getDashBoardCountRegionWise',
+    );
     try {
       final prefs = await SharedPreferences.getInstance();
       final regionID = prefs.getString('regionId') ?? '';
@@ -2965,6 +3182,13 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         couponBillsQuery.aggregate(sum('COUPON_COUNT')).get(),
         couponBillsQuery.aggregate(sum('COUPON_LEAF_PRICE')).get(),
       ]);
+
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
+
       final totalSalesAmount =
           billAggregations[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
       final totalLostAmount = billAggregations[1].getSum('LOST_AMOUNT') ?? 0.0;
@@ -3006,6 +3230,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print('❌ Error in getDashBoardCount: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -3026,10 +3252,13 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   }) async {
     totalProductSales = 0;
 
+    final session = FirestoreLogger.I.startSession(functionName: "fetchProductSalesAmount");
+
     try {
       final productSnapshot = await db.collection("PRODUCTS").where(
           "PRODUCT_CATEGORY_NAME",
           whereIn: ['Pet Bottles', 'Accessories']).get();
+      session.trackRead('PRODUCTS', 'query', productSnapshot.docs.length);
 
       final productPricesMap = <String, double>{};
 
@@ -3052,6 +3281,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .collection("PRODUCTS")
           .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
           .get();
+      session.trackRead('PRODUCTS', 'query', fiveGallonSnapshot.docs.length);
 
       if (fiveGallonSnapshot.docs.isNotEmpty) {
         final doc = fiveGallonSnapshot.docs.first;
@@ -3072,6 +3302,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .orderBy("ADDED_BY_DATE", descending: true)
           .get();
+      session.trackRead('BILLS', 'query', billSnapshot.docs.length);
 
       for (var bill in billSnapshot.docs) {
         final billData = bill.data();
@@ -3105,6 +3336,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("Error in fetchProductSalesAmount: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -3117,10 +3350,13 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   }) async {
     totalProductSales = 0;
 
+    final session = FirestoreLogger.I.startSession(functionName: "fetchProductSalesAmountRoute");
+
     try {
       final productSnapshot = await db.collection("PRODUCTS").where(
           "PRODUCT_CATEGORY_NAME",
           whereIn: ['Pet Bottles', 'Accessories']).get();
+      session.trackRead("PRODUCTS", "query", productSnapshot.docs.length);
 
       final productPricesMap = <String, double>{};
 
@@ -3143,6 +3379,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .collection("PRODUCTS")
           .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
           .get();
+      session.trackRead("PRODUCTS", "query", fiveGallonSnapshot.docs.length);
 
       if (fiveGallonSnapshot.docs.isNotEmpty) {
         final doc = fiveGallonSnapshot.docs.first;
@@ -3164,6 +3401,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .orderBy("ADDED_BY_DATE", descending: true)
           .get();
+      session.trackRead("BILLS", "query", billSnapshot.docs.length);
 
       for (var bill in billSnapshot.docs) {
         final billData = bill.data();
@@ -3197,6 +3435,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("Error in fetchProductSalesAmount: $e");
+    } finally {
+      session.end();
     }
   }
 }
