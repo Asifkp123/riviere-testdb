@@ -20193,6 +20193,7 @@ print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
             'quantity': loadingQty,
             'serialNumber': coupon.serialNumber,
             'TYPE': 'LOADING',
+            'ITEM_CODE': coupon.itemCode,
           });
         }
 
@@ -20203,6 +20204,7 @@ print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
             'quantity': unloadingQty,
             'serialNumber': coupon.serialNumber,
             'TYPE': 'UNLOADING',
+            'ITEM_CODE': coupon.itemCode,
           });
         }
       }

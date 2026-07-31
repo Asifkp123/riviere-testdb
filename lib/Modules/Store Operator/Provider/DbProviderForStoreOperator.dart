@@ -660,6 +660,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
           productImage: productMap['PRODUCT_IMAGE'] ?? '',
           quantity: 0,
+          itemCode: productMap['ITEM_CODE'] ?? '',
         );
 
         UnloadedClass unloadedProduct = UnloadedClass(
@@ -670,6 +671,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
           productImage: productMap['PRODUCT_IMAGE'] ?? '',
           quantity: 0,
+          itemCode: productMap['ITEM_CODE'] ?? '',
         );
 
         loadingList.add(loadedProduct);
@@ -1029,6 +1031,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 'quantity': product['quantity'],
                 'transferType': 'LOADED',
                 'transferId': '',
+                'ITEM_CODE': product['ITEM_CODE'] ?? '',
               };
 
               if (product['remark'] != null &&
@@ -1053,6 +1056,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 'quantity': product['quantity'],
                 'transferType': 'UNLOADED',
                 'transferId': '',
+                'ITEM_CODE': product['ITEM_CODE'] ?? '',
               };
 
               if (product['remark'] != null &&
@@ -1069,6 +1073,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 'quantity': product['quantity'],
                 'transferType': 'UNLOADED',
                 'transferId': '',
+                'ITEM_CODE': product['ITEM_CODE'] ?? '',
               };
 
               unloadedProducts.add(productData);
@@ -1082,6 +1087,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 'quantity': product['quantity'],
                 'transferType': 'UNLOADED',
                 'transferId': '',
+                'ITEM_CODE': product['ITEM_CODE'] ?? '',
               };
 
               if (product['productName'] == 'Others' &&
@@ -1124,6 +1130,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           'quantity': int.parse(product.controller.text),
           'transferType': 'LOADED',
           'transferId': '',
+          'ITEM_CODE': product.itemCode,
         };
         loadedProducts.add(productData);
       }
@@ -1136,6 +1143,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           'quantity': int.parse(product.controller.text),
           'transferType': 'UNLOADED',
           'transferId': '',
+          'ITEM_CODE': product.itemCode,
         };
 
         unloadedProducts.add(productData);
@@ -1204,6 +1212,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
               : '',
           "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
               ? emptyFiveGallonList.first.productId
+              : '',
+          "FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE": filledFiveGallonList.isNotEmpty
+              ? filledFiveGallonList.first.itemCode
+              : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE": emptyFiveGallonList.isNotEmpty
+              ? emptyFiveGallonList.first.itemCode
               : '',
           "OTHER_PRODUCTS": loadedProducts,
           "ADDED_BY": currentStaffDetails?.staffId,
@@ -1281,6 +1295,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
               : '',
           "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
               ? emptyFiveGallonList.first.productId
+              : '',
+          "FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE": filledFiveGallonList.isNotEmpty
+              ? filledFiveGallonList.first.itemCode
+              : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE": emptyFiveGallonList.isNotEmpty
+              ? emptyFiveGallonList.first.itemCode
               : '',
           "OTHER_PRODUCTS": unloadedProducts,
           "ADDED_BY": currentStaffDetails?.staffId,
@@ -1707,6 +1727,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
                       productCategory: "Pet Bottles",
                       quantity: quantity,
                       transferType: "LOADED",
+                      itemCode: product["ITEM_CODE"] ?? "",
                       transferId: transferId));
 
                   // Add to pet bottles loading list
@@ -1715,7 +1736,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
                     'productName': productName,
                     'quantity': quantity,
                     'transferType': 'LOADED',
-                    'transferId': transferId
+                    'transferId': transferId,
+                    'itemCode': product["ITEM_CODE"] ?? "",
                   });
                 } else if (category.toLowerCase() == "accessories") {
                   // Add to loaded accessories map
@@ -1729,6 +1751,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
                       productCategory: "Accessories",
                       quantity: quantity,
                       transferType: "LOADED",
+                      itemCode: product["ITEM_CODE"] ?? "",
                       transferId: transferId));
 
                   // Add to accessories loading list
@@ -1737,7 +1760,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
                     'productName': productName,
                     'quantity': quantity,
                     'transferType': 'LOADED',
-                    'transferId': transferId
+                    'transferId': transferId,
+                    'itemCode': product["ITEM_CODE"] ?? "",
                   });
                 }
               }
@@ -1807,6 +1831,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
                         productCategory: "Pet Bottles",
                         quantity: quantity,
                         transferType: "UNLOADED",
+                        itemCode: product["ITEM_CODE"] ?? "",
                         transferId: transferId));
                   } else {
                     // FIXED: If product exists, add its quantity
@@ -1846,6 +1871,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
                         productCategory: "Accessories",
                         quantity: quantity,
                         transferType: "UNLOADED",
+                        itemCode: product["ITEM_CODE"] ?? "",
                         transferId: transferId));
                   } else {
                     // FIXED: If product exists, add its quantity
@@ -1875,9 +1901,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
         if (balance > 0) {
           // Find product ID from one of the loaded items
           String productId = "";
+          String itemCode = "";
           for (var item in petBottlesLoadingList) {
             if (item['productName'] == productName) {
               productId = item['productId'] ?? "";
+              itemCode = item['itemCode'] ?? "";
               break;
             }
           }
@@ -1893,6 +1921,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               productName: productName,
               productCategory: "Pet Bottles",
               quantity: balance,
+              itemCode: itemCode,
               transferType: "BALANCE"));
         }
       });
@@ -1905,9 +1934,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
         if (balance > 0) {
           // Find product ID from one of the loaded items
           String productId = "";
+          String itemCode = "";
           for (var item in accessoriesLoadingList) {
             if (item['productName'] == productName) {
               productId = item['productId'] ?? "";
+              itemCode = item['itemCode'] ?? "";
               break;
             }
           }
@@ -1923,6 +1954,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               productName: productName,
               productCategory: "Accessories",
               quantity: balance,
+              itemCode: itemCode,
               transferType: "BALANCE"));
         }
       });
@@ -2302,6 +2334,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       Map<String, int> petBottleStocks = {};
       Map<String, int> accessoriesStocks = {};
       Map<String, String> productIds = {}; // To store product IDs
+      Map<String, String> productItemCodes = {}; // To store product item codes
 
       // Process each document
       for (var doc in querySnapshot.docs) {
@@ -2386,12 +2419,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
             String productId =
                 productData["PRODUCT_ID"] ?? productData["ID"] ?? "";
             int stock = productData["STOCK"] ?? productData["QUANTITY"] ?? 0;
+            String itemCode = productData["ITEM_CODE"] ?? productData["itemCode"] ?? "";
 
             // print("Processing product: $productName, Category: $productCategory, Stock: $stock");
 
             // Store product ID for later use
             if (productName.isNotEmpty) {
               productIds[productName] = productId;
+              productItemCodes[productName] = itemCode;
             }
 
             if (stock > 0) {
@@ -2408,6 +2443,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
                     productCategory: "Pet Bottles",
                     quantity: stock,
                     transferType: "LOADED",
+                    itemCode: itemCode,
                     transferId: doc.id));
 
                 // Add to pet bottles loading list
@@ -2416,7 +2452,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
                   'productName': productName,
                   'quantity': stock,
                   'transferType': 'LOADED',
-                  'transferId': doc.id
+                  'transferId': doc.id,
+                  'itemCode': itemCode,
                 });
               } else if (productCategory
                       .toLowerCase()
@@ -2435,6 +2472,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
                     productCategory: "Accessories",
                     quantity: stock,
                     transferType: "LOADED",
+                    itemCode: itemCode,
                     transferId: doc.id));
 
                 // Add to accessories loading list
@@ -2443,7 +2481,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
                   'productName': productName,
                   'quantity': stock,
                   'transferType': 'LOADED',
-                  'transferId': doc.id
+                  'transferId': doc.id,
+                  'itemCode': itemCode,
                 });
               } else {
                 // Handle "Others" category
@@ -2456,6 +2495,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
                     productCategory: "Others",
                     quantity: stock,
                     transferType: "LOADED",
+                    itemCode: itemCode,
                     transferId: doc.id));
 
                 accessoriesLoadingListForRoute.add({
@@ -2463,7 +2503,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
                   'productName': productName,
                   'quantity': stock,
                   'transferType': 'LOADED',
-                  'transferId': doc.id
+                  'transferId': doc.id,
+                  'itemCode': itemCode,
                 });
               }
             }
@@ -2518,6 +2559,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       petBottleStocks.forEach((productName, stock) {
         if (stock > 0) {
           String productId = productIds[productName] ?? "";
+          String itemCode = productItemCodes[productName] ?? "";
 
           petBottlesBalanceListForRoute.add({
             'productId': productId,
@@ -2530,6 +2572,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               productName: productName,
               productCategory: "Pet Bottles",
               quantity: stock,
+              itemCode: itemCode,
               transferType: "BALANCE"));
         }
       });
@@ -2537,6 +2580,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       accessoriesStocks.forEach((productName, stock) {
         if (stock > 0) {
           String productId = productIds[productName] ?? "";
+          String itemCode = productItemCodes[productName] ?? "";
 
           accessoriesBalanceListForRoute.add({
             'productId': productId,
@@ -2549,6 +2593,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               productName: productName,
               productCategory: "Accessories",
               quantity: stock,
+              itemCode: itemCode,
               transferType: "BALANCE"));
         }
       });
@@ -3460,6 +3505,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             productCategory: product['productCategory'] ?? '',
             productId: product['productId'] ?? '',
             quantity: product['quantity'] ?? 0,
+            itemCode: product['ITEM_CODE'] ?? product['itemCode'] ?? '',
           );
 
           loadedItem.controller.text = loadedItem.quantity.toString();

@@ -10,6 +10,7 @@ class CouponModel {
   final String regionId;
   final String region;
   final String symbol;
+  final String itemCode;
 
   CouponModel({
     required this.couponId,
@@ -23,6 +24,7 @@ class CouponModel {
     required this.regionId,
     required this.region,
     required this.symbol,
+    this.itemCode = '',
   });
 
   factory CouponModel.fromJson(Map<String, dynamic> json) {
@@ -38,6 +40,7 @@ class CouponModel {
       regionId: json['REGION_ID'] ?? '',
       region: json['REGION'] ?? '',
       symbol: json['SYMBOL'] ?? '',
+      itemCode: json['ITEM_CODE'] ?? '',
     );
   }
 }

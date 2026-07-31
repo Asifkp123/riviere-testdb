@@ -14314,6 +14314,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                 'quantity': product['quantity'],
                 'transferType': 'LOADED',
                 'transferId': '',
+                'ITEM_CODE': product['ITEM_CODE'] ?? '',
               });
             }
           }
@@ -14331,6 +14332,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                 'quantity': product['quantity'],
                 'transferType': 'UNLOADED',
                 'transferId': '',
+                'ITEM_CODE': product['ITEM_CODE'] ?? '',
               });
             }
           }
@@ -14383,6 +14385,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           'quantity': int.parse(product.controller.text),
           'transferType': 'LOADED',
           'transferId': '',
+          'ITEM_CODE': product.itemCode,
         };
         loadedProducts.add(productData);
       }
@@ -14395,6 +14398,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           'quantity': int.parse(product.controller.text),
           'transferType': 'UNLOADED',
           'transferId': '',
+          'ITEM_CODE': product.itemCode,
         };
         unloadedProducts.add(productData);
       }
@@ -14477,6 +14481,11 @@ class SalesExecutiveProvider with ChangeNotifier {
               fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
           "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
               ? emptyFiveGallonList.first.productId
+              : '',
+          "FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE":
+              fiveGallonList.isNotEmpty ? fiveGallonList.first.itemCode : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE": emptyFiveGallonList.isNotEmpty
+              ? emptyFiveGallonList.first.itemCode
               : '',
           "FILLED_FIVE_GALLON_BOTTLE":
               int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
@@ -15608,6 +15617,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
             productImage: productMap['PRODUCT_IMAGE'] ?? '',
             quantity: 0,
+            itemCode: productMap['ITEM_CODE'] ?? '',
             // regionalPrices: regionalPrices,
           );
 
@@ -15618,6 +15628,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
             productImage: productMap['PRODUCT_IMAGE'] ?? '',
             quantity: 0,
+            itemCode: productMap['ITEM_CODE'] ?? '',
             // regionalPrices: regionalPrices,
           );
 
@@ -15637,6 +15648,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                     ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                     : DateTime.now(),
                 regionalPrices,
+                productMap['ITEM_CODE'] ?? '',
               );
               accessoriesListForRoute.add(accessoryProduct);
               loadingList.add(loadedProduct);
@@ -15659,6 +15671,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                     ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                     : DateTime.now(),
                 regionalPrices,
+                productMap['ITEM_CODE'] ?? '',
               );
               petBottlesListForRoute.add(petBottleProduct);
               returnPetBottlesListForSe.add(loadedProduct);
@@ -15681,6 +15694,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                     ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                     : DateTime.now(),
                 regionalPrices,
+                productMap['ITEM_CODE'] ?? '',
               );
               fiveGallonList.add(fiveGallonProduct);
               loadingList.add(loadedProduct);

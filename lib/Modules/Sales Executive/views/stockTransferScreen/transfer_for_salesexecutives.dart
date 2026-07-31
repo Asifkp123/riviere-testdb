@@ -53,7 +53,6 @@ class TransferForSalesExecutives extends StatelessWidget {
               .where((item) => item.productCategory == "Accessories" || item.productCategory == "Others")
               .toList();
 
-
           return Scaffold(
             appBar: Appbar_Widget(
               title: 'Stock Transfer',
@@ -453,6 +452,7 @@ class TransferForSalesExecutives extends StatelessWidget {
                         int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Pet Bottles',
                         'productImage': item.productImage,
+                        'ITEM_CODE': item.itemCode,
                       })
                           .toList();
                   
@@ -465,6 +465,7 @@ class TransferForSalesExecutives extends StatelessWidget {
                         int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Accessories',
                         'productImage': item.productImage,
+                        'ITEM_CODE': item.itemCode,
                       })
                           .toList();
                   
@@ -479,6 +480,7 @@ class TransferForSalesExecutives extends StatelessWidget {
                         int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Pet Bottles',
                         'productImage': item.productImage,
+                        'ITEM_CODE': item.itemCode,
                       })
                           .toList();
                   
@@ -493,6 +495,7 @@ class TransferForSalesExecutives extends StatelessWidget {
                         int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Accessories',
                         'productImage': item.productImage,
+                        'ITEM_CODE': item.itemCode,
                       })
                           .toList();
                       List<Map<String, dynamic>> loadedOthersData = value.loadingList
@@ -505,6 +508,7 @@ class TransferForSalesExecutives extends StatelessWidget {
                         'productCategory': 'Others',
                         'productId': item.productId ?? '',
                         'productImage': item.productImage,
+                        'ITEM_CODE': item.itemCode,
                       })
                           .toList();
                   
@@ -518,6 +522,7 @@ class TransferForSalesExecutives extends StatelessWidget {
                         'productCategory': 'Others',
                         'productId': item.productId ?? '',
                         'productImage': item.productImage,
+                        'ITEM_CODE': item.itemCode,
                       })
                           .toList();
                   
