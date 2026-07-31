@@ -703,7 +703,7 @@ class PriceRequestReportBM extends StatelessWidget {
               builder: (context, provider, _) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _buildTitleBar(context, sidebarProvider),
+                  _buildTitleBar(context, sidebarProvider, provider),
                   sizedBoxHT10,
                   _buildFiltersRow(context, provider),
                   sizedBoxHT10,
@@ -816,7 +816,7 @@ class PriceRequestReportBM extends StatelessWidget {
   // ─── TITLE BAR ───────────────────────────────────────────
 
   Widget _buildTitleBar(
-      BuildContext context, DashboardScreenProviderForAdmin sidebarProvider) {
+      BuildContext context, DashboardScreenProviderForAdmin sidebarProvider, BranchManagerProvider provider) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       decoration: BoxDecoration(
@@ -859,7 +859,7 @@ class PriceRequestReportBM extends StatelessWidget {
           const Spacer(),
           InkWell(
             onTap: () {
-
+              provider.downloadExcelPriceReport();
             },
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

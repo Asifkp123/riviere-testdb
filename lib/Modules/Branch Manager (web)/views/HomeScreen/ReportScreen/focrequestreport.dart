@@ -74,7 +74,7 @@ class _FOCReportBMState extends State<FOCReportBM> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _buildTitleBar(context, sidebarProvider),
+                    _buildTitleBar(context, sidebarProvider, provider),
                     sizedBoxHT10,
                     _buildFiltersRow(context, provider),
                     sizedBoxHT10,
@@ -180,7 +180,7 @@ class _FOCReportBMState extends State<FOCReportBM> {
   // ─── TITLE BAR ───────────────────────────────────────────
 
   Widget _buildTitleBar(
-      BuildContext context, DashboardScreenProviderForAdmin sidebarProvider) {
+      BuildContext context, DashboardScreenProviderForAdmin sidebarProvider, BranchManagerProvider provider) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       decoration: BoxDecoration(
@@ -220,7 +220,7 @@ class _FOCReportBMState extends State<FOCReportBM> {
           const Spacer(),
           InkWell(
             onTap: () {
-
+              provider.downloadExcelFOCReport();
             },
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

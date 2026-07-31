@@ -15684,6 +15684,72 @@ class BranchManagerProvider extends ChangeNotifier {
     }
   }
 
+  // ─── DOWNLOAD FILTERED FOC REPORT AS EXCEL ───────────────
+  Future<void> downloadExcelFOCReport() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final regionId = prefs.getString('regionId') ?? '';
+      if (regionId.isEmpty) {
+        debugPrint('ERROR: regionId is empty for FOC report export!');
+        return;
+      }
+
+      final Map<String, String> queryParams = {
+        'regionId': regionId,
+        'type': _focRequestType,
+        'status': _focRequestStatus,
+        'route': _focReqRoute,
+      };
+
+      if (_focReqFromDate != null) {
+        queryParams['fromDate'] = _focReqFromDate!.toIso8601String();
+      }
+      if (_focReqToDate != null) {
+        queryParams['toDate'] = DateTime(_focReqToDate!.year,
+                _focReqToDate!.month, _focReqToDate!.day, 23, 59, 59)
+            .toIso8601String();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/price-foc/foc-report/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      debugPrint("📡 Calling API for FOC Report Excel: $uri");
+
+      final response = await http.get(uri);
+      if (response.statusCode != 200) {
+        debugPrint('❌ FOC report excel download failed: ${response.statusCode} ${response.body}');
+        return;
+      }
+
+      final bytes = response.bodyBytes;
+      if (kIsWeb) {
+        final typeStr = _focRequestType.toLowerCase().replaceAll('petbottle', 'pet_bottle');
+        final statusStr = _focRequestStatus.toLowerCase();
+        String fileName = "foc_report_${typeStr}_${statusStr}.xlsx";
+
+        final contentDisposition = response.headers['content-disposition'];
+        if (contentDisposition != null) {
+          final match = RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+          if (match != null && match.group(1) != null) {
+            fileName = match.group(1)!;
+          }
+        }
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e) {
+      debugPrint('downloadFilteredFOCReportAsExcel error: $e');
+    }
+  }
+
   // ─── PRICE REQUEST FETCH — INITIAL ──────────────────────
   Future<void> fetchPriceRequestReport() async {
     try {
@@ -15871,6 +15937,71 @@ class BranchManagerProvider extends ChangeNotifier {
           petBottleRequestList.add(model);
         }
       }
+    }
+  }
+
+  // ─── DOWNLOAD FILTERED PRICE REQUEST REPORT AS EXCEL ────
+  Future<void> downloadExcelPriceReport() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final regionId = prefs.getString('regionId') ?? '';
+      if (regionId.isEmpty) {
+        debugPrint('ERROR: regionId is empty for price request report export!');
+        return;
+      }
+
+      final Map<String, String> queryParams = {
+        'regionId': regionId,
+        'type': _priceRequestType,
+        'status': _priceRequestStatus,
+        'route': _priceReqRoute,
+        if (_priceRequestSearchText.isNotEmpty) 'searchText': _priceRequestSearchText,
+      };
+
+      if (_priceReqFromDate != null) {
+        queryParams['fromDate'] = _priceReqFromDate!.toIso8601String();
+      }
+      if (_priceReqToDate != null) {
+        queryParams['toDate'] = _priceReqToDate!.toIso8601String();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/price-foc/price-request-report/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      debugPrint("📡 Calling API for Price Request Excel: $uri");
+
+      final response = await http.get(uri);
+      if (response.statusCode != 200) {
+        debugPrint('❌ Price request excel download failed: ${response.statusCode} ${response.body}');
+        return;
+      }
+
+      final bytes = response.bodyBytes;
+      if (kIsWeb) {
+        final typeStr = _priceRequestType.toLowerCase().replaceAll('petbottle', 'pet_bottle');
+        final statusStr = _priceRequestStatus.toLowerCase();
+        String fileName = "price_request_report_${typeStr}_${statusStr}.xlsx";
+
+        final contentDisposition = response.headers['content-disposition'];
+        if (contentDisposition != null) {
+          final match = RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+          if (match != null && match.group(1) != null) {
+            fileName = match.group(1)!;
+          }
+        }
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e) {
+      debugPrint('downloadFilteredPriceRequestReportAsExcel error: $e');
     }
   }
 
