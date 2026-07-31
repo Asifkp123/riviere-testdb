@@ -27,6 +27,7 @@ import '../../../Salesman/views/salesReportScreen.dart/creditCustomerDetailed_sc
 import '../../../Salesman/views/salesReportScreen.dart/focMfocReportScreen.dart';
 import '../../../Salesman/views/salesReportScreen.dart/penaltyScreen.dart';
 import '../../../Sales Executive/models/salesReportModelForSe.dart';
+import '../../../Salesman/views/salesReportScreen.dart/salesByCardScreen.dart';
 import '../../controller/salesExecutiveHomeScreenProvider.dart';
 import '../../coupon_book_for_executive.dart';
 
@@ -37,7 +38,7 @@ class ReportDashboard_Screen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print('userId in dashboard: ${userId}');
+    print('userId in dashbosdsdsdsdard: ${userId}');
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -335,6 +336,31 @@ class ReportDashboard_Screen extends StatelessWidget {
             }),
           );
         }),
+        Consumer2<SalesExecutiveProvider,SalesExecutiveHomeScreenProvider>(
+          builder: (context23, saleExPro,salesEXHomePro, child) {
+            return InkWell(
+              onTap: () {
+                print('Online Payments tapped');
+                DateTime day = DateTime.now();
+                DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(salesEXHomePro.datePickerDashBoardController.text);
+                DateTime firstDate = DateTime(parsedDate.year, parsedDate.month, parsedDate.day);
+                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                saleExPro.salesByOnlineDateCt.text = DateFormat('dd-MM-yyyy').format(parsedDate);
+                print('Online Payments tapped1222222222222');
+                saleExPro.fetchSalesByOnlineForSalesman(userId, firstDate, endDate);
+                print('Online Payments tapped1222222222222');
+                callNext(SalesByOnlineScreenForExecutive(userId: userId), context);
+              },
+              child: Container_Widget(
+                backgroundColor: yellowF395,
+                title: 'Online Payments',
+                paymentData: "${saleExPro.amountFormat(saleExPro.totalSalesByOnlineAmount)}AED",
+                countData: saleExPro.totalCountByOnline.toString(),
+                textColor: pink1fFA0,
+              ),
+            );
+          },
+        ),
         Consumer2<SaleReportScreenProvider, SalesExecutiveHomeScreenProvider>(
             builder: (context22, reportPro, salesEXHomePro, child) {
               return InkWell(
