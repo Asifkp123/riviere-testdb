@@ -338,41 +338,41 @@ class _CouponsScreenState extends State<CouponsScreen> {
                                               right: 8,
                                               child: Column(
                                                 children: [
-                                                  Container(
-                                                    decoration: BoxDecoration(
-                                                      color: whiteFFFF,
-                                                      borderRadius: BorderRadius.circular(20),
-                                                      boxShadow: [
-                                                        BoxShadow(
-                                                          color: Colors.black.withOpacity(0.08),
-                                                          blurRadius: 4,
-                                                          offset: const Offset(0, 1),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                    child: IconButton(
-                                                      iconSize: 16,
-                                                      padding: const EdgeInsets.all(8),
-                                                      constraints: const BoxConstraints(
-                                                        minWidth: 36,
-                                                        minHeight: 36,
-                                                      ),
-                                                      visualDensity: const VisualDensity(
-                                                        horizontal: -2,
-                                                        vertical: -2,
-                                                      ),
-                                                      icon: const Icon(
-                                                        Icons.edit_outlined,
-                                                        color: black1111,
-                                                      ),
-                                                      tooltip: 'Edit',
-                                                      onPressed: () {
-                                                        adminProvider.startCouponEdit(coupon);
-                                                        provider.showAddCouponScreen();
-                                                      },
-                                                    ),
-                                                  ),
-                                                  const SizedBox(height: 4),
+                                                  // Container(
+                                                  //   decoration: BoxDecoration(
+                                                  //     color: whiteFFFF,
+                                                  //     borderRadius: BorderRadius.circular(20),
+                                                  //     boxShadow: [
+                                                  //       BoxShadow(
+                                                  //         color: Colors.black.withOpacity(0.08),
+                                                  //         blurRadius: 4,
+                                                  //         offset: const Offset(0, 1),
+                                                  //       ),
+                                                  //     ],
+                                                  //   ),
+                                                  //   child: IconButton(
+                                                  //     iconSize: 16,
+                                                  //     padding: const EdgeInsets.all(8),
+                                                  //     constraints: const BoxConstraints(
+                                                  //       minWidth: 36,
+                                                  //       minHeight: 36,
+                                                  //     ),
+                                                  //     visualDensity: const VisualDensity(
+                                                  //       horizontal: -2,
+                                                  //       vertical: -2,
+                                                  //     ),
+                                                  //     icon: const Icon(
+                                                  //       Icons.edit_outlined,
+                                                  //       color: black1111,
+                                                  //     ),
+                                                  //     tooltip: 'Edit',
+                                                  //     onPressed: () {
+                                                  //       adminProvider.startCouponEdit(coupon);
+                                                  //       provider.showAddCouponScreen();
+                                                  //     },
+                                                  //   ),
+                                                  // ),
+                                                  // const SizedBox(height: 4),
                                                   Container(
                                                     decoration: BoxDecoration(
                                                       color: whiteFFFF,
