@@ -1098,7 +1098,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
-      List<String> selectedExecIds = selectedExecutive.map((e) => e.agentID).where((id) => id.isNotEmpty).toList();
+      List<String> selectedExecIds = selectedExecutive.map((e) => e.agentID).where((id) => id.isNotEmpty).toSet().toList();
 
       // 🔔 Send notification to Driver and Salesman (or multiple selected Sales Executives)
       sendPhoneOrderNotificationToDriverAndSalesman(
