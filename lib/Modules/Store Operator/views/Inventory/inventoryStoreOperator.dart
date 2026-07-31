@@ -402,7 +402,7 @@ class _InventoryStoreOperatorState extends State<InventoryStoreOperator> {
       },
       child: Container(
         height: 46,
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+        padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 12.0),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(8.0),
@@ -412,15 +412,21 @@ class _InventoryStoreOperatorState extends State<InventoryStoreOperator> {
             const Icon(
               Icons.calendar_month,
               color: Color(0xff2C3F9D),
-              size: 24.0,
+              size: 22.0,
             ),
-            const SizedBox(width: 12.0),
-            Text(
-              "${DateFormat('dd MMM yyyy').format(currentFrom)} - ${DateFormat('dd MMM yyyy').format(currentTo)}",
-              style: const TextStyle(
-                fontSize: 14.0,
-                color: Colors.black87,
-                fontWeight: FontWeight.w400,
+            const SizedBox(width: 8.0),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  "${DateFormat('dd MMM yyyy').format(currentFrom)} - ${DateFormat('dd MMM yyyy').format(currentTo)}",
+                  style: const TextStyle(
+                    fontSize: 14.0,
+                    color: Colors.black87,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
               ),
             ),
           ],
@@ -726,7 +732,11 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
       ),
       child: Consumer<DbProviderForStoreOperator>(
         builder: (context, provider, child) {
-          String userRegion = provider.currentStaffDetails?.staffRegion ?? "";
+          String userRegion = provider.currentStaffDetails?.staffRegionId ?? "";
+          if (userRegion.isEmpty) {
+            userRegion = provider.currentStaffDetails?.staffRegion ?? "";
+          }
+          print("RouteSelectionWidget build: userRegion = '$userRegion', assignedRoutesForReport = ${provider.assignedRoutesForReport}, isLoading = $_isLoading");
           if (userRegion.isNotEmpty && provider.assignedRoutesForReport.isEmpty && !_isLoading) {
             _isLoading = true;
             WidgetsBinding.instance.addPostFrameCallback((_) async {

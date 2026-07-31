@@ -202,12 +202,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
                             sizedBoxHT10,
                             buildTextField('Description', 'Riviere 500ml Bottle',
                                 270, 50, 3,addValue.productDescriptionController,
-                              // validator: (value) {
-                              //   if (value == null || value.trim().isEmpty) {
-                              //     return 'Please enter a product description';
-                              //   }
-                              //   return null;
-                              // },
+                            ),
+                            sizedBoxHT10,
+                            buildTextField('Item Code', 'Item Code',
+                                270, null, null,addValue.itemCodeController,
                             ),
                             sizedBoxHT10,
                             RegionFilterDropdown(),

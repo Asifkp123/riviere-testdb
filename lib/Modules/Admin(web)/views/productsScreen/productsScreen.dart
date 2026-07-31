@@ -255,6 +255,8 @@ class ProductScreen extends StatelessWidget {
                             selectedProduct.productName;
                         proValue.productDescriptionController.text =
                             selectedProduct.productDescription;
+                        proValue.itemCodeController.text =
+                            selectedProduct.itemCode;
 
                         final dubaiPrices =
                             selectedProduct.getPriceForRegion("Dubai");
@@ -413,7 +415,7 @@ class ProductScreen extends StatelessWidget {
                               //         productPrice: allRegionPricesAccessories,
                               //         docId: product.docId,
                               //       ),
-                              //       context);
+                      //       context);
                               // },
 
                               onTap: () {
@@ -422,6 +424,8 @@ class ProductScreen extends StatelessWidget {
                                     product.productName;
                                 proValue.productDescriptionController.text =
                                     product.productDescription;
+                                proValue.itemCodeController.text =
+                                    product.itemCode;
 
                                 Map<String, dynamic> allRegionPrices = {
                                   "currentRegionPrice": {
@@ -552,6 +556,8 @@ class ProductScreen extends StatelessWidget {
                                 product.productName;
                             proValue.productDescriptionController.text =
                                 product.productDescription;
+                            proValue.itemCodeController.text =
+                                product.itemCode;
 
                             Map<String, dynamic> allRegionPricesAccessories = {
                               "currentRegionPrice": {
@@ -663,6 +669,8 @@ class ProductScreen extends StatelessWidget {
                                 product.productName;
                             proValue.productDescriptionController.text =
                                 product.productDescription;
+                            proValue.itemCodeController.text =
+                                product.itemCode;
 
                             Map<String, dynamic> allRegionPricesAccessories = {
                               "currentRegionPrice": {
@@ -773,6 +781,8 @@ class ProductScreen extends StatelessWidget {
                                 product.productName;
                             proValue.productDescriptionController.text =
                                 product.productDescription;
+                            proValue.itemCodeController.text =
+                                product.itemCode;
 
                             Map<String, dynamic> allRegionPricesAccessories = {
                               "currentRegionPrice": {
@@ -883,6 +893,8 @@ class ProductScreen extends StatelessWidget {
                                 product.productName;
                             proValue.productDescriptionController.text =
                                 product.productDescription;
+                            proValue.itemCodeController.text =
+                                product.itemCode;
 
                             Map<String, dynamic> allRegionPricesAccessories = {
                               "currentRegionPrice": {
