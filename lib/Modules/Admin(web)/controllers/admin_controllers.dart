@@ -7990,8 +7990,8 @@ List<String> locationNamesTo=[];
   }
 
   static final SearchClient _dsrClearanceClient = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: '3bcd351950942b0e9a651040b7cb2a11',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
   // ==================================================================
 // STATE — add these fields to the same class that holds
@@ -8093,7 +8093,7 @@ List<String> locationNamesTo=[];
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
       final searchParams = SearchForHits(
-        indexName: 'dsrclearance',
+        indexName: 'dsr clearance report in report admin',
         query: queryText.trim(),
         hitsPerPage: dsrClearancePageSize,
         page: page,
@@ -19864,11 +19864,14 @@ List<String> locationNamesTo=[];
   }
 
   ///search customers
-
-  static final SearchClient                                                                                                                                                                                                                                             _client = SearchClient(
+  static final SearchClient _client = SearchClient(
     appId: 'KAB6856A75',
     apiKey: 'bb2ba37e0cdad2bfdfc672867a895a65',
   );
+  // static final SearchClient                                                                                                                                                                                                                                             _client = SearchClient(
+  //   appId: 'KAB6856A75',
+  //   apiKey: 'bb2ba37e0cdad2bfdfc672867a895a65',
+  // );
   static final SearchClient _staff = SearchClient(
     appId: 'XV2UFU1W8C',
     apiKey: '468a3d4be710482f82903645428056b7',
@@ -22234,7 +22237,7 @@ print(uri);
   }) async {
     try {
       final filterableFields = <String, dynamic?>{
-        // 'CALL_TYPE': callType,
+        'CALL_TYPE': callType,
         'CALLED_STATUS': "Completed",
         'REGION': (regionQuery != null && regionQuery != "Region") ? regionQuery : null,
         'SHIFTED_REGION':
@@ -24006,7 +24009,6 @@ print(uri);
         customerLocation: selectedCustomerLocation,
         customerBuildingName: selectedBuilding,
         customerBuildingNumber: selectedBuildingNumber,
-        customIndexName: 'customers search in customers tab in admin',
       );
       print(results);
       print("results");
@@ -25196,9 +25198,8 @@ print(uri);
         buildingNumber: customerBuildingNumber,
         building: customerBuildingName,
         serviceDayQuery: serviceDay,
-        customIndexName: 'customers search in customers tab in admin',
+        customIndexName: 'customers search in admin',
       );
-
       assignSerialNumbers(
         results,
         start: pageIndex * customersPageSize + 1,
@@ -39413,8 +39414,8 @@ return [];
   }
 
   static final SearchClient _couponIssueClient = SearchClient(
-    appId: 'XV2UFU1W8C',
-    apiKey: '468a3d4be710482f82903645428056b7',
+    appId: 'KAB6856A75',
+    apiKey: 'bb2ba37e0cdad2bfdfc672867a895a65',
   );
 // ---------------- SHARED HELPERS ----------------
 
@@ -39527,7 +39528,7 @@ return [];
       debugPrint("📌 Filters Sent: $filters");
 
       final searchParams = SearchForHits(
-        indexName: 'coupon issue report in report admin',
+        indexName: 'coupon issue report admin report',
         query: queryText.trim(),
         hitsPerPage: couponIssueReportPageSize,
         page: page,

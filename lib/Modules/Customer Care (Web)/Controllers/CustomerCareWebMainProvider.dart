@@ -6144,9 +6144,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  static final SearchClient _client = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: 'f164031d32ef57a50209bebddca37df1',
+  static final SearchClient enquiryClient = SearchClient(
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
+  );
+
+  static final SearchClient customerClient = SearchClient(
+    appId: 'KAB6856A75',
+    apiKey: 'bb2ba37e0cdad2bfdfc672867a895a65',
   );
 
 // Define this once and listen to it from your UI or call manually in the function
@@ -6635,9 +6640,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final targetPage = page ?? searchCurrentPage;
 
+      final client = selectedSearchType == "ENQUIRY"
+          ? enquiryClient
+          : customerClient;
+
       final indexToUse = selectedSearchType == "ENQUIRY"
-          ? 'enquiry filters'
-          : 'customer care advanced search';
+          ? 'new enquiries report in report admin'
+          : 'customers search in admin';
 
       /// ✅ SEARCH PARAMS
       final searchParams = SearchForHits(
@@ -6656,7 +6665,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("   Restricted attributes: $searchableAttributes");
       print("----------------------------------------------------------------");
 
-      final response = await _client.search(
+      final response = await client.search(
         searchMethodParams: SearchMethodParams(
           requests: [searchParams],
         ),
@@ -6783,7 +6792,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     });
 
     return SearchForHits(
-      indexName: 'customer care advanced search',
+      indexName: 'customers search in admin',
       query: combinedQuery,
       hitsPerPage: pageSize,
       page: searchCurrentPage,
@@ -6793,7 +6802,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   /// Executes Algolia search with the given parameters
   Future<dynamic> _executeAlgoliaSearch(SearchForHits searchParams) async {
-    return await _client.search(
+    return await customerClient.search(
       searchMethodParams: SearchMethodParams(
         requests: [searchParams],
       ),
@@ -6810,7 +6819,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // No filters for fallback
     );
 
-    return await _client.search(
+    return await customerClient.search(
       searchMethodParams: SearchMethodParams(
         requests: [fallbackParams],
       ),
@@ -28531,7 +28540,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // 🔹 Step 4: Main Algolia search
       final searchParams = SearchForHits(
-        indexName: 'customer care advanced search',
+        indexName: 'customers search in admin',
         query: queryText?.trim() ?? "",
         hitsPerPage: customersPageSize,
         page: page,
@@ -28544,7 +28553,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         ],
       );
 
-      final response = await _client.search(
+      final response = await customerClient.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
 
@@ -28628,11 +28637,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (baseFilters != null) baseFilters,
         'CUSTOMER_STATUS:"$status"',
       ].join(' AND ');
-      return _client.search(
+      return customerClient.search(
         searchMethodParams: SearchMethodParams(
           requests: [
             SearchForHits(
-                indexName: 'customer care advanced search',
+                indexName: 'customers search in admin',
                 query: queryText?.trim() ?? "",
                 hitsPerPage: 0,
                 filters: filter,
