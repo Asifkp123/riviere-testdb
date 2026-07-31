@@ -1038,6 +1038,17 @@ class _ShiftCustomer_showDialogueState extends State<ShiftCustomer_showDialogue>
                                               onChanged: (value) {
                                                 provider.selectedBuilding =
                                                     null;
+                                                provider.buildingNameShiftCustomerController.text = value;
+                                              },
+                                              validator: (value) {
+                                                final name = (value ?? provider.buildingNameShiftCustomerController.text).trim();
+                                                final number = provider.buildingNumberAutoController.text.isNotEmpty
+                                                    ? provider.buildingNumberAutoController.text.trim()
+                                                    : provider.buildingNumberShiftCustomerController.text.trim();
+                                                if (name.isEmpty && number.isEmpty) {
+                                                  return 'Enter Building Name or Number';
+                                                }
+                                                return null;
                                               },
                                             );
                                           },
@@ -1238,6 +1249,17 @@ class _ShiftCustomer_showDialogueState extends State<ShiftCustomer_showDialogue>
                                                     onChanged: (value) {
                                                       provider.selectedBuilding =
                                                           null;
+                                                      provider.buildingNumberShiftCustomerController.text = value;
+                                                    },
+                                                    validator: (value) {
+                                                      final number = (value ?? provider.buildingNumberShiftCustomerController.text).trim();
+                                                      final name = provider.buildingNameAutoController.text.isNotEmpty
+                                                          ? provider.buildingNameAutoController.text.trim()
+                                                          : provider.buildingNameShiftCustomerController.text.trim();
+                                                      if (name.isEmpty && number.isEmpty) {
+                                                        return 'Enter Building Name or Number';
+                                                      }
+                                                      return null;
                                                     },
                                                   );
                                                 },
@@ -2307,10 +2329,27 @@ class _ShiftCustomer_showDialogueState extends State<ShiftCustomer_showDialogue>
                                       builder: (context1, value10, child) {
                                         return InkWell(
                                           onTap: () async {
-                                            if (!_formKey.currentState!
-                                                .validate()) return;
+                                             if (!_formKey.currentState!
+                                                 .validate()) return;
 
-                                            if (provider.shiftingDate == null) {
+                                             final bName = value10.buildingNameAutoController.text.trim().isNotEmpty
+                                                 ? value10.buildingNameAutoController.text.trim()
+                                                 : value10.buildingNameShiftCustomerController.text.trim();
+                                             final bNumber = value10.buildingNumberAutoController.text.trim().isNotEmpty
+                                                 ? value10.buildingNumberAutoController.text.trim()
+                                                 : value10.buildingNumberShiftCustomerController.text.trim();
+
+                                             if (bName.isEmpty && bNumber.isEmpty) {
+                                               ScaffoldMessenger.of(context).showSnackBar(
+                                                 const SnackBar(
+                                                   content: Text("Enter Building Name or Number"),
+                                                   backgroundColor: Colors.red,
+                                                 ),
+                                               );
+                                               return;
+                                             }
+
+                                             if (provider.shiftingDate == null) {
                                               provider.setShiftingDateError(
                                                   "Please select a shifting date");
                                               return;

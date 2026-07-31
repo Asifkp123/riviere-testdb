@@ -5296,12 +5296,15 @@ class SalesManProvider extends ChangeNotifier {
       switch (orderStatus) {
         case "PENDING":
           if (jobRole == "Sales Executive" || jobRole == "SALES_EXECUTIVE") {
+            print("here reacheddd");
             // If you actually need BOTH Pending + Rescheduled
             final pendingQuery = await db
                 .collection("PHONE_ORDERS")
                 .where("REGION_ID", isEqualTo: regionId)
-                .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
-                // .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+                .where("FROM_WHERE",
+                whereIn: ['SALES_EXECUTIVE', 'Sales Executive','CUSTOMER_CARE'])
+                // .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                .where("ASSIGNED_STAFF_ID", arrayContains: userId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
                 .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
                 .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -5311,8 +5314,8 @@ class SalesManProvider extends ChangeNotifier {
             final rescheduledQuery = await db
                 .collection("PHONE_ORDERS")
                 .where("REGION_ID", isEqualTo: regionId)
-                .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
-                // .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+                // .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                .where("ASSIGNED_STAFF_ID", arrayContains: userId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: "Rescheduled")
                 .where('PHONE_ORDER_DELIVERY_DATE',
                     isGreaterThanOrEqualTo: firstDate)

@@ -1,10 +1,16 @@
+import 'dart:convert';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/navigator_key.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/assignedToMe_Screen.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
+import 'package:riviere/Providers/MainProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FcmNotificationService {
@@ -14,11 +20,76 @@ class FcmNotificationService {
   FcmNotificationService._internal();
 
   bool _isInitialized = false;
+  final FlutterLocalNotificationsPlugin _localNotifications =
+      FlutterLocalNotificationsPlugin();
 
-  /// Initializes FCM listeners for Background, Terminated, and Foreground tap events
-  void initNotificationListeners() {
+  /// Initializes FCM listeners and requests notification permission from user
+  void initNotificationListeners() async {
     if (_isInitialized) return;
     _isInitialized = true;
+
+    try {
+      // 1. Initialize Local Notification Plugin & Android High Importance Channel
+      const AndroidInitializationSettings androidSettings =
+          AndroidInitializationSettings('@mipmap/ic_launcher');
+      const InitializationSettings initSettings = InitializationSettings(
+        android: androidSettings,
+        iOS: DarwinInitializationSettings(),
+      );
+
+      await _localNotifications.initialize(
+        initSettings,
+        onDidReceiveNotificationResponse: (NotificationResponse response) {
+          print("🔔 Local notification tapped in Foreground");
+          if (response.payload != null && response.payload!.isNotEmpty) {
+            try {
+              final Map<String, dynamic> dataMap =
+                  Map<String, dynamic>.from(jsonDecode(response.payload!));
+              _handleNotificationClick(RemoteMessage(data: dataMap));
+            } catch (e) {
+              print("⚠️ Error parsing local notification payload: $e");
+            }
+          }
+        },
+      );
+
+      const AndroidNotificationChannel channel = AndroidNotificationChannel(
+        'high_importance_channel',
+        'High Importance Notifications',
+        description: 'This channel is used for important push notifications.',
+        importance: Importance.high,
+      );
+
+      await _localNotifications
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>()
+          ?.createNotificationChannel(channel);
+
+      // 2. Request Notification Permission from User (Prompts permission dialog on Android 13+ & iOS)
+      NotificationSettings settings =
+          await FirebaseMessaging.instance.requestPermission(
+        alert: true,
+        announcement: false,
+        badge: true,
+        carPlay: false,
+        criticalAlert: false,
+        provisional: false,
+        sound: true,
+      );
+
+      print(
+          '🔔 User Notification Permission Status: ${settings.authorizationStatus}');
+
+      // 3. Enable Foreground Notification Presentation Options
+      await FirebaseMessaging.instance
+          .setForegroundNotificationPresentationOptions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+    } catch (e) {
+      print('⚠️ Error requesting notification permission: $e');
+    }
 
     // 1. App in Background: Notification tapped while app is minimized
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
@@ -37,12 +108,41 @@ class FcmNotificationService {
       }
     });
 
-    // 3. App Foreground: Notification received while app is actively being used
+    // 3. App Foreground: Show local heads-up status bar notification banner
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       print(
           "🔔 FCM Notification received in Foreground: ${message.notification?.title}");
-      _showForegroundSnackBar(message);
+      _showLocalNotificationBanner(message);
     });
+  }
+
+  /// Shows status bar push notification banner when app is open in Foreground
+  void _showLocalNotificationBanner(RemoteMessage message) {
+    final notification = message.notification;
+    if (notification == null) return;
+
+    _localNotifications.show(
+      notification.hashCode,
+      notification.title,
+      notification.body,
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'high_importance_channel',
+          'High Importance Notifications',
+          channelDescription:
+              'This channel is used for important push notifications.',
+          importance: Importance.high,
+          priority: Priority.high,
+          icon: '@mipmap/ic_launcher',
+        ),
+        iOS: DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: true,
+          presentSound: true,
+        ),
+      ),
+      payload: jsonEncode(message.data),
+    );
   }
 
   /// Handles notification tap and navigates directly to PhoneOrderScreen
@@ -56,6 +156,8 @@ class FcmNotificationService {
         final String regionId = prefs.getString('regionId') ??
             prefs.getString('staffRegionId') ??
             '';
+        final String regionName =
+            prefs.getString('region') ?? prefs.getString('staffRegion') ?? '';
         final String staffId = prefs.getString('staffId') ??
             prefs.getString('userId') ??
             prefs.getString('commonPhoneNumber') ??
@@ -72,13 +174,19 @@ class FcmNotificationService {
             prefs.getString('userRouteNumber') ??
             prefs.getString('route') ??
             '';
-        final String userRole = prefs.getString('userDesignation') ??
+        final String userRole = prefs.getString('job_role') ??
+            prefs.getString('userDesignation') ??
             prefs.getString('jobRole') ??
-            prefs.getString('job_role') ??
             'Driver';
 
+        final String roleUpper = userRole.toUpperCase();
+        final bool isSalesManager = roleUpper.contains('MANAGER') ||
+            roleUpper.contains('SALES MANAGER') ||
+            roleUpper.contains('SALES_MANAGER') ||
+            userRole.toLowerCase().contains('manager');
+
         print(
-            "🚀 Fetching PENDING Phone Orders for Route: $staffRoute, Region: $regionId");
+            "🚀 FCM Tap Handler - Role: $userRole (isSalesManager: $isSalesManager), Staff: $staffId, Region: $regionId");
 
         final context = navigatorKey.currentContext;
         if (context != null) {
@@ -86,6 +194,10 @@ class FcmNotificationService {
               Provider.of<SalesManProvider>(context, listen: false);
           final salesHomePro =
               Provider.of<SalesmenHomescreenProvider>(context, listen: false);
+          final salesExecutiveProvider =
+              Provider.of<SalesExecutiveProvider>(context, listen: false);
+
+          salesManPro.buildingSearchClear();
 
           DateTime now = DateTime.now();
           DateTime firstDate = DateTime(now.year, now.month, now.day);
@@ -94,9 +206,66 @@ class FcmNotificationService {
 
           salesManPro.updatePhoneOrderDate(now);
           salesManPro.resetSaleState();
-          salesHomePro.selectCategoryPhoneOrder('Pending');
 
-          if (regionId.isNotEmpty && staffRoute.isNotEmpty) {
+          if (isSalesManager) {
+            print(
+                "🚀 Sales Manager notification tap: opening AssignedToMeScreen for $staffId");
+            try {
+              final mainProvider =
+                  Provider.of<MainProvider>(context, listen: false);
+              final sPro = Provider.of<SalesManagerHomeScreenProvider>(context,
+                  listen: false);
+
+              mainProvider.setRouteForAssignedToMeCategory("Pending");
+              sPro.setTodayFilter();
+              await sPro.fetchCustomerTask(staffId);
+            } catch (e) {
+              print("⚠️ Error fetching customer tasks for Sales Manager: $e");
+            }
+
+            if (navigatorKey.currentState != null) {
+              navigatorKey.currentState!.push(
+                MaterialPageRoute(
+                  builder: (context) => AssignedToMeScreen(
+                    addedById: staffId,
+                    addedByName: staffName,
+                    addedByPhone: staffPhone,
+                    addedRegion: regionName,
+                    regionId: regionId,
+                  ),
+                ),
+              );
+              return;
+            }
+          }
+
+          if (regionName.isNotEmpty) {
+            try {
+              await salesExecutiveProvider.fetchCouponRegionWise(regionName);
+            } catch (e) {
+              print("⚠️ Error fetching coupon region wise: $e");
+            }
+          }
+
+          final bool isSalesExecutive =
+              roleUpper.contains('EXECUTIVE') || userRole == 'Sales Executive';
+
+          final String selectedRoute = staffRoute.isNotEmpty
+              ? staffRoute
+              : (salesExecutiveProvider.homeSelectedRoute.isNotEmpty
+                  ? salesExecutiveProvider.homeSelectedRoute
+                  : '');
+
+          if (isSalesExecutive) {
+            await salesManPro.fetchPhoneOrdersForSalesMan(
+              regionId,
+              'Sales Executive',
+              selectedRoute,
+              "PENDING",
+              firstDate,
+              endDate,
+            );
+          } else {
             await salesManPro.fetchPhoneOrdersForSalesMan(
               regionId,
               userRole,
@@ -106,27 +275,55 @@ class FcmNotificationService {
               endDate,
             );
           }
+
+          salesHomePro.selectCategoryPhoneOrder('Pending');
+
+          if (staffId.isNotEmpty) {
+            try {
+              await salesManPro.markOrdersAsViewed(staffId);
+            } catch (e) {
+              print("⚠️ Error marking orders as viewed: $e");
+            }
+          }
+
+          if (navigatorKey.currentState != null) {
+            navigatorKey.currentState!.push(
+              MaterialPageRoute(
+                builder: (context) => PhoneOrderScreen(
+                  addedById: staffId,
+                  addedByName: staffName,
+                  addedByPhone: staffPhone,
+                  userRouteNumber:
+                      selectedRoute.isNotEmpty ? selectedRoute : staffRoute,
+                  fromWhere: isSalesExecutive
+                      ? 'SALES_EXECUTIVE'
+                      : (roleUpper.contains('DRIVER') ? 'DRIVER' : 'SALESMAN'),
+                  userDesignation:
+                      isSalesExecutive ? 'Sales Executive' : userRole,
+                  isFromPhoneOrder: 'YES',
+                ),
+              ),
+            );
+            return;
+          }
         }
 
+        // Fallback navigation if context is null
         if (navigatorKey.currentState != null) {
-          navigatorKey.currentState!.push(
-            MaterialPageRoute(
-              builder: (context) => PhoneOrderScreen(
-                addedById: staffId,
-                addedByName: staffName,
-                addedByPhone: staffPhone,
-                userRouteNumber: staffRoute,
-                fromWhere: userRole == 'Driver' ? 'DRIVER' : 'SALESMAN',
-                userDesignation: userRole,
-                isFromPhoneOrder: 'true',
+          if (isSalesManager) {
+            navigatorKey.currentState!.push(
+              MaterialPageRoute(
+                builder: (context) => AssignedToMeScreen(
+                  addedById: staffId,
+                  addedByName: staffName,
+                  addedByPhone: staffPhone,
+                  addedRegion: regionName,
+                  regionId: regionId,
+                ),
               ),
-            ),
-          );
-        } else {
-          print(
-              "⚠️ navigatorKey.currentState is null. Retrying in 1 second...");
-          Future.delayed(const Duration(seconds: 1), () {
-            navigatorKey.currentState?.push(
+            );
+          } else {
+            navigatorKey.currentState!.push(
               MaterialPageRoute(
                 builder: (context) => PhoneOrderScreen(
                   addedById: staffId,
@@ -135,48 +332,15 @@ class FcmNotificationService {
                   userRouteNumber: staffRoute,
                   fromWhere: 'NOTIFICATION',
                   userDesignation: userRole,
-                  isFromPhoneOrder: 'true',
+                  isFromPhoneOrder: 'YES',
                 ),
               ),
             );
-          });
+          }
         }
       } catch (e) {
         print("❌ Error navigating on notification tap: $e");
       }
-    }
-  }
-
-  /// Displays an in-app banner/SnackBar when notification arrives in Foreground
-  void _showForegroundSnackBar(RemoteMessage message) {
-    final context = navigatorKey.currentContext;
-    if (context != null) {
-      final title = message.notification?.title ?? "New Notification";
-      final body = message.notification?.body ?? "";
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, color: Colors.white)),
-              Text(body, style: const TextStyle(color: Colors.white70)),
-            ],
-          ),
-          backgroundColor: Colors.blueAccent,
-          duration: const Duration(seconds: 4),
-          action: SnackBarAction(
-            label: "VIEW",
-            textColor: Colors.white,
-            onPressed: () {
-              _handleNotificationClick(message);
-            },
-          ),
-        ),
-      );
     }
   }
 }

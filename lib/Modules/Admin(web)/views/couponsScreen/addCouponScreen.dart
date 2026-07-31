@@ -218,6 +218,15 @@ class _AddCouponScreenState extends State<AddCouponScreen> {
                               ),
                               sizedBoxHT10,
                               buildTextField(
+                                'Item Code',
+                                'Item Code',
+                                270,
+                                null,
+                                null,
+                                addValue.itemCodeController,
+                              ),
+                              sizedBoxHT10,
+                              buildTextField(
                                 'Description',
                                 '58 Gallon Bottle',
                                 270,
