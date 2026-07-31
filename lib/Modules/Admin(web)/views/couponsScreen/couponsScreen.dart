@@ -193,7 +193,7 @@ class _CouponsScreenState extends State<CouponsScreen> {
                                   ),
                                 ),
                                 SizedBox(
-                                  height: 180,
+                                  height: 210,
                                   child: ListView.separated(
                                     scrollDirection: Axis.horizontal,
                                     itemCount: regionCoupons.length,
@@ -212,6 +212,7 @@ class _CouponsScreenState extends State<CouponsScreen> {
                                       final couponPrice =
                                           (coupon['COUPON_PRICE'] ?? 0).toString();
                                       final docId = (coupon['DOC_ID'] ?? '').toString();
+                                      final itemCode = (coupon['ITEM_CODE'] ?? '').toString();
 
                                       return SizedBox(
                                         width: 250,
@@ -295,6 +296,18 @@ class _CouponsScreenState extends State<CouponsScreen> {
                                                         if (series.isNotEmpty)
                                                           Text(
                                                             'Serial: $series',
+                                                            maxLines: 1,
+                                                            overflow: TextOverflow
+                                                                .ellipsis,
+                                                            style:
+                                                                const TextStyle(
+                                                              fontSize: 12,
+                                                              color: grey5454,
+                                                            ),
+                                                          ),
+                                                        if (itemCode.isNotEmpty)
+                                                          Text(
+                                                            'Item Code: $itemCode',
                                                             maxLines: 1,
                                                             overflow: TextOverflow
                                                                 .ellipsis,
