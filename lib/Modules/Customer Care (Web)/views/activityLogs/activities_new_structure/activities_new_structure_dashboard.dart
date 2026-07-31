@@ -4620,12 +4620,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(
                   child: _buildDetailItem('Bottle needed in new location',
                       activity.requiredBottles.toString())),
-              Expanded(
-                  child: _buildDetailItem(
-                      'Customer',
-                      activity.customerName.isNotEmpty
-                          ? activity.customerName
-                          : '-')),
+              
             ],
           ),
           const SizedBox(height: 16),
@@ -4633,12 +4628,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           // Fourth Row: Customer Phone, Booking Agent, Booking Date, Assigned To, Sales Manager
           Row(
             children: [
-              Expanded(
-                  child: _buildDetailItem(
-                      'Customer Phone',
-                      activity.customerMainPhoneNumber.isNotEmpty
-                          ? activity.customerMainPhoneNumber
-                          : '-')),
+          
               Expanded(
                   child: _buildDetailItem('Booking Agent', activity.agentName)),
               Expanded(
