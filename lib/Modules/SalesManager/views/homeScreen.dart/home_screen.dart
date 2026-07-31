@@ -24,11 +24,11 @@ import 'focRequestsScreen.dart';
 import 'missing_excess_Adjustment_Screen.dart';
 
 class SalesManagerHomeScreen extends StatelessWidget {
- final String addedById;
- final String addedByName;
- final String addedByPhone;
- final String addedRegion;
- final String regionId;
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+  final String addedRegion;
+  final String regionId;
   SalesManagerHomeScreen(
       {super.key,
       required this.addedById,
@@ -199,8 +199,6 @@ class SalesManagerHomeScreen extends StatelessWidget {
                 const SizedBox(
                   height: 16,
                 ),
-
-
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -212,13 +210,12 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             builder: (context2, sPro, child) {
                           return InkWell(
                             onTap: () async {
-
                               value.setRouteForAssignedToMeCategory("Pending");
-                                sPro.setTodayFilter();
-                                sPro.fetchCustomerTask(addedById);
+                              sPro.setTodayFilter();
+                              sPro.fetchCustomerTask(addedById);
 
                               callNext(
-                                    AssignedToMeScreen(
+                                  AssignedToMeScreen(
                                     addedById: addedById,
                                     addedByName: addedByName,
                                     addedByPhone: addedByPhone,
@@ -342,11 +339,9 @@ class SalesManagerHomeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-
                 const SizedBox(
                   height: 14,
                 ),
-
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -514,7 +509,6 @@ class SalesManagerHomeScreen extends StatelessWidget {
                 const SizedBox(
                   height: 14,
                 ),
-
                 Row(
                   children: [
                     Expanded(
@@ -624,7 +618,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             salesManagerPro.fetchFOCStatusWiseData(addedRegion,
                                 'PENDING', firstDate, endDate, context);
                             salesManagerPro.resetFocDate();
-                            salesManagerPro.getSalesManagerRoutesAndExecutives(regionId);
+                            salesManagerPro
+                                .getSalesManagerRoutesAndExecutives(regionId);
                             salesManagerPro.selectRouteNumber("All",
                                 displayName: 'All', type: 'route');
                             salesManagerPro
@@ -834,7 +829,6 @@ class SalesManagerHomeScreen extends StatelessWidget {
                 const SizedBox(
                   height: 14,
                 ),
-
                 Row(
                   children: [
                     Expanded(
@@ -852,7 +846,11 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             smHPro.updateDiscountPrice('Pending');
                             smHPro.setSelectedDiscountPriceType("WATER_PRICE");
                             smHPro.fetchDiscountPriceOverView();
-                            callNext( DiscountPriceScreen(regionId: regionId,), context);
+                            callNext(
+                                DiscountPriceScreen(
+                                  regionId: regionId,
+                                ),
+                                context);
                           },
                           child: Container(
                             width: width / 2.3,

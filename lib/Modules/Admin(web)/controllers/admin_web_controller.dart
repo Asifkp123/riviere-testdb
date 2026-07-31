@@ -1093,7 +1093,7 @@ class AdminWebProvider with ChangeNotifier {
         int totalPages = 1;
         do {
           final searchParams = SearchForHits(
-            indexName: 'enquiry filters',
+            indexName: 'new enquiries report in report admin',
             query: searchController.text.trim(),
             hitsPerPage: 1000,
             page: page,
@@ -2687,7 +2687,7 @@ class AdminWebProvider with ChangeNotifier {
       }
 
       final searchParams = SearchForHits(
-        indexName: 'enquiry filters',
+        indexName: 'new enquiries report in report admin',
         query: queryText?.trim() ?? "",
         hitsPerPage: hitsPerPageOverride ?? enquiryPageSize,
         page: page,
@@ -2892,7 +2892,7 @@ class AdminWebProvider with ChangeNotifier {
       }
 
       final searchParams = SearchForHits(
-        indexName: 'enquiry filters',
+        indexName: 'new enquiries report in report admin',
         query: queryText?.trim() ?? "",
         hitsPerPage: enquiryPageSize,
         page: page,
@@ -3064,8 +3064,8 @@ class AdminWebProvider with ChangeNotifier {
   }
 
   static final SearchClient _service = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: '3ca200ef387f4e30b765b2a82093ca4e',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
 
   void selectToDate(BuildContext context) async {

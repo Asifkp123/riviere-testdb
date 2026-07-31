@@ -45,6 +45,7 @@ class ProductClass {
   final String productAddedByName;
   final DateTime addedTime;
   final Map<String, RegionPrice> regionalPrices;
+  final String itemCode;
 
   ProductClass(
       this.productId,
@@ -57,6 +58,7 @@ class ProductClass {
       this.productAddedByName,
       this.addedTime,
       this.regionalPrices,
+      [this.itemCode = '']
       );
 
   factory ProductClass.fromFirestore(Map<String, dynamic> data) {
@@ -87,6 +89,7 @@ class ProductClass {
           ? (data["ADDED_TIME"] as Timestamp).toDate()
           : DateTime.now(),
       regionalPrices,
+      data["ITEM_CODE"] ?? "",
     );
   }
 
