@@ -30910,8 +30910,22 @@ print(uri);
           "SYMBOL": map["SYMBOL"] ?? "AED",
           "ADDED_TIME": map["ADDED_TIME"],
           "ITEM_CODE": map["ITEM_CODE"] ?? "",
+          "INDEX": map["INDEX"] ?? map["INDEX_NUMBER"] ?? map["SORT_INDEX"] ?? 999,
         };
       }).toList();
+
+      int parseCouponIndex(dynamic val) {
+        if (val == null) return 999;
+        if (val is num) return val.toInt();
+        if (val is String) return int.tryParse(val) ?? 999;
+        return 999;
+      }
+
+      adminCouponsList.sort((a, b) {
+        final idxA = parseCouponIndex(a["INDEX"]);
+        final idxB = parseCouponIndex(b["INDEX"]);
+        return idxA.compareTo(idxB);
+      });
 
       // Debug: Print regional coupon counts
       final Map<String, int> regionalCounts = {};
@@ -30919,7 +30933,7 @@ print(uri);
         String r = coupon["REGION"] ?? "Unknown Region";
         regionalCounts[r] = (regionalCounts[r] ?? 0) + 1;
         print(
-            "Coupon Found: Name: ${coupon['NAME']}, Region: $r, DocID: ${coupon['DOC_ID']}");
+            "Coupon Found: Name: ${coupon['NAME']}, Region: $r, DocID: ${coupon['DOC_ID']}, Index: ${coupon['INDEX']}");
       }
       print("Regional Coupon Summary: $regionalCounts");
     } catch (e) {
@@ -30928,6 +30942,144 @@ print(uri);
     } finally {
       isLoadingAdminCoupons = false;
       notifyListeners();
+      session.end();
+    }
+  }
+
+  List<Map<String, dynamic>> rearrangeCouponsList = [];
+  bool isSavingCouponOrder = false;
+  String rearrangeRegionName = '';
+
+  int _parseCouponIndex(dynamic val) {
+    if (val == null) return 999;
+    if (val is num) return val.toInt();
+    if (val is String) return int.tryParse(val) ?? 999;
+    return 999;
+  }
+
+  void initRearrangeCoupons(String regionName, List<Map<String, dynamic>> coupons) {
+    rearrangeRegionName = regionName;
+    rearrangeCouponsList = List<Map<String, dynamic>>.from(coupons);
+    rearrangeCouponsList.sort((a, b) {
+      final idxA = _parseCouponIndex(a['INDEX']);
+      final idxB = _parseCouponIndex(b['INDEX']);
+      return idxA.compareTo(idxB);
+    });
+    notifyListeners();
+  }
+
+  void reorderCoupons(int oldIndex, int newIndex) {
+    if (oldIndex < newIndex) {
+      newIndex -= 1;
+    }
+    final item = rearrangeCouponsList.removeAt(oldIndex);
+    rearrangeCouponsList.insert(newIndex, item);
+    notifyListeners();
+  }
+
+
+  Future<bool> saveCouponOrder() async {
+    if (isSavingCouponOrder) return false;
+    isSavingCouponOrder = true;
+    notifyListeners();
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'saveCouponOrder',
+    );
+    try {
+      final WriteBatch batch = db.batch();
+      for (int i = 0; i < rearrangeCouponsList.length; i++) {
+        final docId = (rearrangeCouponsList[i]["DOC_ID"] ?? "").toString();
+        if (docId.isNotEmpty) {
+          final docRef = db.collection("COUPONS").doc(docId);
+          batch.set(docRef, {"INDEX": i}, SetOptions(merge: true));
+          session.trackWrite('COUPONS', 'doc', 1);
+        }
+      }
+
+      try {
+        final stocksSnap = await db.collection("STOCKS").get();
+        for (var stockDoc in stocksSnap.docs) {
+          for (int i = 0; i < rearrangeCouponsList.length; i++) {
+            final cId = (rearrangeCouponsList[i]["COUPON_ID"] ?? rearrangeCouponsList[i]["DOC_ID"] ?? "").toString();
+            if (cId.isNotEmpty) {
+              final prodRef = stockDoc.reference.collection("PRODUCTS").doc(cId);
+              batch.set(prodRef, {"INDEX": i}, SetOptions(merge: true));
+            }
+          }
+        }
+      } catch (err) {
+        print("Note: STOCKS index update error: $err");
+      }
+
+      await batch.commit();
+
+      // Update local memory indices
+      for (int i = 0; i < rearrangeCouponsList.length; i++) {
+        final docId = (rearrangeCouponsList[i]["DOC_ID"] ?? "").toString();
+        rearrangeCouponsList[i]["INDEX"] = i;
+        final idx = adminCouponsList.indexWhere((c) => (c["DOC_ID"] ?? "").toString() == docId);
+        if (idx != -1) {
+          adminCouponsList[idx]["INDEX"] = i;
+        }
+      }
+
+      // Re-sort local memory list
+      adminCouponsList.sort((a, b) {
+        final idxA = _parseCouponIndex(a["INDEX"]);
+        final idxB = _parseCouponIndex(b["INDEX"]);
+        return idxA.compareTo(idxB);
+      });
+
+      notifyListeners();
+      return true;
+    } catch (e) {
+      print("Error saving coupon order: $e");
+      return false;
+    } finally {
+      isSavingCouponOrder = false;
+      notifyListeners();
+      session.end();
+    }
+  }
+
+  Future<void> updateCouponIndexes(List<Map<String, dynamic>> reorderedCoupons) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateCouponIndexes',
+    );
+    try {
+      final WriteBatch batch = db.batch();
+      for (int i = 0; i < reorderedCoupons.length; i++) {
+        final docId = (reorderedCoupons[i]["DOC_ID"] ?? "").toString();
+        if (docId.isNotEmpty) {
+          final docRef = db.collection("COUPONS").doc(docId);
+          batch.update(docRef, {"INDEX": i});
+          session.trackWrite('COUPONS', 'doc', 1);
+        }
+      }
+      await batch.commit();
+
+      // Update local memory indices
+      for (int i = 0; i < reorderedCoupons.length; i++) {
+        final docId = (reorderedCoupons[i]["DOC_ID"] ?? "").toString();
+        final idx = adminCouponsList.indexWhere((c) => (c["DOC_ID"] ?? "").toString() == docId);
+        if (idx != -1) {
+          adminCouponsList[idx]["INDEX"] = i;
+        }
+      }
+
+      // Re-sort local memory list
+      adminCouponsList.sort((a, b) {
+        final idxA = (a["INDEX"] as num?)?.toInt() ?? 999;
+        final idxB = (b["INDEX"] as num?)?.toInt() ?? 999;
+        return idxA.compareTo(idxB);
+      });
+
+      notifyListeners();
+    } catch (e) {
+      print("Error updating coupon indexes: $e");
+      rethrow;
+    } finally {
       session.end();
     }
   }

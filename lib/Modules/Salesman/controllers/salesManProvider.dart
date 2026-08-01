@@ -4993,6 +4993,41 @@ class SalesManProvider extends ChangeNotifier {
           .set(orderMap, SetOptions(merge: true));
     }
 
+    // 🔔 Send push notification to target staff on the customer's route
+    try {
+      const String nodeBackendBaseUrl =
+          "https://riviere-clound-functions-286707382981.us-central1.run.app";
+      String backendUrl =
+          "$nodeBackendBaseUrl/api/notifications/send-phone-order";
+
+      bool isSalesExecutive = (fromWhere == "Sales Executive" ||
+          fromWhere == "SALES_EXECUTIVE" ||
+          fromWhere == "SALESEXECUTIVE");
+
+      await http.post(
+        Uri.parse(backendUrl),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "customerId": customerData.customerId,
+          "customerName": customerData.customerName,
+          "routeId": customerData.routeId ?? customerData.route,
+          "routeNo": customerData.route,
+          "selectedStaffIds": [],
+          "targetRole":
+              isSalesExecutive ? "Sales Executive" : "Driver/Salesman",
+          "assignedByName": addedByName,
+          "bottleCount": fiveGallonBottles,
+          "deliveryDate": phoneOrderSelectDate ?? "",
+          "deliveryTime": selectedDeliveryTime ?? "",
+          "grandTotal": grandTotal,
+        }),
+      );
+      print(
+          "✅ Notification trigger sent for phone order creation: ${customerData.customerName}, Route: ${customerData.route}, targetRole: ${isSalesExecutive ? 'Sales Executive' : 'Driver/Salesman'}");
+    } catch (e) {
+      print("⚠️ Error triggering notification on phone order creation: $e");
+    }
+
     // Uncomment if needed
     // await db.collection("CUSTOMER_CARE_LOGS").doc(key).set(phoneMap, SetOptions(merge: true));
     // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap, SetOptions(merge: true));
@@ -5301,8 +5336,11 @@ class SalesManProvider extends ChangeNotifier {
             final pendingQuery = await db
                 .collection("PHONE_ORDERS")
                 .where("REGION_ID", isEqualTo: regionId)
-                .where("FROM_WHERE",
-                whereIn: ['SALES_EXECUTIVE', 'Sales Executive','CUSTOMER_CARE'])
+                .where("FROM_WHERE", whereIn: [
+                  'SALES_EXECUTIVE',
+                  'Sales Executive',
+                  'CUSTOMER_CARE'
+                ])
                 // .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                 .where("ASSIGNED_STAFF_ID", arrayContains: userId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
@@ -6359,7 +6397,8 @@ class SalesManProvider extends ChangeNotifier {
     double cardAmount =
         double.tryParse(paymentControllers["Card"]?.text ?? "0") ?? 0.0;
     log("6.1.4: cardAmount = $cardAmount");
-    double bankAmountNew = selectedPaymentTypes.length == 1 && selectedPaymentTypes.contains("Online")
+    double bankAmountNew = selectedPaymentTypes.length == 1 &&
+            selectedPaymentTypes.contains("Online")
         ? salesDetailsGrandTotal
         : double.tryParse(paymentControllers["Online"]?.text ?? "0") ?? 0.0;
     bankTransferAmountNew = bankAmountNew;
@@ -6377,7 +6416,8 @@ class SalesManProvider extends ChangeNotifier {
     // ------------- TOTAL ENTERED ------------------
     log("6.1.8: Starting TOTAL ENTERED calculation");
     // double totalEntered = cashAmount + cardAmount + couponDiscount;
-    double totalEntered = cashAmount + cardAmount + couponDiscount + bankAmountNew;
+    double totalEntered =
+        cashAmount + cardAmount + couponDiscount + bankAmountNew;
     log("6.1.9: totalEntered = $totalEntered (cash + card + coupon)");
 
     // ------------- CALCULATE GRAND TOTAL ----------
@@ -7622,7 +7662,9 @@ class SalesManProvider extends ChangeNotifier {
       }
 
       // Update BUILDING_LOCATION with map address (shiftingLocation or shiftedLocation fallback)
-      String? buildingMapLoc = (shiftingLocation != null && shiftingLocation.trim().isNotEmpty && shiftingLocation.trim() != '-')
+      String? buildingMapLoc = (shiftingLocation != null &&
+              shiftingLocation.trim().isNotEmpty &&
+              shiftingLocation.trim() != '-')
           ? shiftingLocation
           : shiftedLocation;
       if (buildingMapLoc != null &&
@@ -7632,7 +7674,8 @@ class SalesManProvider extends ChangeNotifier {
           !buildingMapLoc.contains('37.4219983') &&
           !buildingMapLoc.contains('-122.084')) {
         updateData['BUILDING_LOCATION'] = buildingMapLoc.trim();
-        updateData['BUILDING_LOCATION_LOWERCASE'] = buildingMapLoc.trim().toLowerCase();
+        updateData['BUILDING_LOCATION_LOWERCASE'] =
+            buildingMapLoc.trim().toLowerCase();
       }
 
       if (shiftedMainRoad != null) {
@@ -7649,13 +7692,21 @@ class SalesManProvider extends ChangeNotifier {
           "DEBUG: updateCustomerFromShiftedFields called for customerId: $customerId");
 
       // Fallback: If shiftingLocation or shiftedDeliveryDay is null, try to fetch them directly from the task document
-      if ((shiftingLocation == null || shiftingLocation.trim().isEmpty || shiftingLocation.trim() == '-') && taskDocId != null && taskDocId.isNotEmpty) {
-        print("DEBUG: shiftingLocation is missing, fetching directly from log source: $taskDocId");
+      if ((shiftingLocation == null ||
+              shiftingLocation.trim().isEmpty ||
+              shiftingLocation.trim() == '-') &&
+          taskDocId != null &&
+          taskDocId.isNotEmpty) {
+        print(
+            "DEBUG: shiftingLocation is missing, fetching directly from log source: $taskDocId");
         try {
           DocumentSnapshot taskDoc =
               await db.collection('CUSTOMER_CARE_LOGS').doc(taskDocId).get();
           if (!taskDoc.exists) {
-            taskDoc = await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(taskDocId).get();
+            taskDoc = await db
+                .collection('CUSTOMER_CARE_PENDING_TASKS')
+                .doc(taskDocId)
+                .get();
           }
           if (taskDoc.exists) {
             var taskData = taskDoc.data() as Map<String, dynamic>;
@@ -7668,8 +7719,10 @@ class SalesManProvider extends ChangeNotifier {
                 !logShiftingLoc.contains('-122.084')) {
               shiftingLocation = logShiftingLoc.trim();
               updateData['BUILDING_LOCATION'] = shiftingLocation;
-              updateData['BUILDING_LOCATION_LOWERCASE'] = shiftingLocation!.toLowerCase();
-              print("DEBUG: Successfully recovered SHIFTING_LOCATION from source: $shiftingLocation");
+              updateData['BUILDING_LOCATION_LOWERCASE'] =
+                  shiftingLocation!.toLowerCase();
+              print(
+                  "DEBUG: Successfully recovered SHIFTING_LOCATION from source: $shiftingLocation");
             }
           }
         } catch (e) {
@@ -7684,7 +7737,10 @@ class SalesManProvider extends ChangeNotifier {
           DocumentSnapshot taskDoc =
               await db.collection('CUSTOMER_CARE_LOGS').doc(taskDocId).get();
           if (!taskDoc.exists) {
-            taskDoc = await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(taskDocId).get();
+            taskDoc = await db
+                .collection('CUSTOMER_CARE_PENDING_TASKS')
+                .doc(taskDocId)
+                .get();
           }
           if (taskDoc.exists) {
             var taskData = taskDoc.data() as Map<String, dynamic>;
@@ -7742,8 +7798,10 @@ class SalesManProvider extends ChangeNotifier {
     isSaleInProgress = false;
     notifyListeners();
   }
+
   double bankTransferAmountNew = 0.0;
   String? bankTransferTypeNew;
+  String? cardTypeNew;
   Future<void> addDailySales(
     BuildContext context,
     CustomerDetailsModel customerData,
@@ -7753,8 +7811,7 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  })
-  async {
+  }) async {
     try {
       print(ticketData);
       print("DEBUG: context is $context");
@@ -8038,20 +8095,20 @@ class SalesManProvider extends ChangeNotifier {
                 String textValue = paymentControllers[paymentType]?.text ?? '0';
                 double parsedValue =
                     textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
-              //   if (paymentType.toUpperCase() == "COUPON") {
-              //     salesMap["COUPON"] = couponDiscount;
-              //   } else {
-              //     salesMap[paymentType.toUpperCase()] = parsedValue;
-              //   }
-              //   if (parsedValue > 0 &&
-              //       !paymentTypeList.contains(paymentType.toUpperCase())) {
-              //     // paymentTypeList.add(paymentType.toUpperCase());
-              //     if (paymentType == "Cash") {
-              //       salesMap["RECEIVABLE_AMOUNT"] = parsedValue;
-              //     }
-              //     paymentTypeListNew.add(paymentType.toUpperCase());
-              //   }
-              // }
+                //   if (paymentType.toUpperCase() == "COUPON") {
+                //     salesMap["COUPON"] = couponDiscount;
+                //   } else {
+                //     salesMap[paymentType.toUpperCase()] = parsedValue;
+                //   }
+                //   if (parsedValue > 0 &&
+                //       !paymentTypeList.contains(paymentType.toUpperCase())) {
+                //     // paymentTypeList.add(paymentType.toUpperCase());
+                //     if (paymentType == "Cash") {
+                //       salesMap["RECEIVABLE_AMOUNT"] = parsedValue;
+                //     }
+                //     paymentTypeListNew.add(paymentType.toUpperCase());
+                //   }
+                // }
                 if (paymentType.toUpperCase() == "COUPON") {
                   salesMap["COUPON"] = couponDiscount;
                 } else if (paymentType == "Online") {
@@ -8066,7 +8123,8 @@ class SalesManProvider extends ChangeNotifier {
                   if (paymentType != "Online") {
                     paymentTypeListNew.add(paymentType.toUpperCase());
                   }
-                }}
+                }
+              }
             } else {
               String selectedType = selectedPaymentTypes.first.toUpperCase();
 
@@ -8122,17 +8180,20 @@ class SalesManProvider extends ChangeNotifier {
         paymentTypeListNew.add("COUPON");
       }
 
-
       // salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
       if (selectedPaymentTypes.contains("Online")) {
         double bankAmt = selectedPaymentTypes.length == 1
             ? salesDetailsGrandTotal
-            : (double.tryParse(paymentControllers["Online"]?.text ?? "0") ?? 0.0);
+            : (double.tryParse(paymentControllers["Online"]?.text ?? "0") ??
+                0.0);
         salesMap["BANK_AMOUNT"] = bankAmt;
         salesMap["BANK_TYPE"] = {"TYPE": bankTransferTypeNew ?? ""};
         if (!paymentTypeListNew.contains("ONLINE")) {
           paymentTypeListNew.add("ONLINE");
         }
+      }
+      if (selectedPaymentTypes.contains("Card")) {
+        salesMap["CARD_TYPE"] = {"TYPE": cardTypeNew ?? ""};
       }
       salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
 
@@ -8503,7 +8564,7 @@ class SalesManProvider extends ChangeNotifier {
         }
       }
       salesMap["CUSTOMER_STATUS"] = newCustomerStatus;
-      print("efjnhjfbvhf"+newCustomerStatus);
+      print("efjnhjfbvhf" + newCustomerStatus);
 
       // Ensure M_FOC_BOTTLES is set before saving (final check)
       // if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
@@ -15422,6 +15483,9 @@ class SalesManProvider extends ChangeNotifier {
           coolerCouponIds.add(couponId);
         }
 
+        final num rawIndex = map["INDEX"] ?? map["INDEX_NUMBER"] ?? map["SORT_INDEX"] ?? 999;
+        final int indexVal = rawIndex is num ? rawIndex.toInt() : int.tryParse(rawIndex.toString()) ?? 999;
+
         couponsDataList.add(CouponDetailsModel(
           couponId,
           map["COUPON_IMAGE"] ?? "",
@@ -15439,8 +15503,10 @@ class SalesManProvider extends ChangeNotifier {
           map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
           map["SERIAL_NUMBER"] ?? '',
           couponProducts: couponProductsMap,
+          index: indexVal,
         ));
       }
+      couponsDataList.sort((a, b) => a.index.compareTo(b.index));
       print("couponsDataList.map((e) => e.couponName");
 
       notifyListeners();
@@ -15507,6 +15573,24 @@ class SalesManProvider extends ChangeNotifier {
           .collection("PRODUCTS")
           .get();
 
+      Map<String, int> couponIndexMap = {};
+      try {
+        final masterCouponsSnap = await db.collection("COUPONS").get();
+        for (var cDoc in masterCouponsSnap.docs) {
+          final cData = cDoc.data();
+          final cId = (cData["COUPON_ID"] ?? cDoc.id).toString();
+          final rawIdx = cData["INDEX"] ?? cData["INDEX_NUMBER"] ?? cData["SORT_INDEX"];
+          if (cId.isNotEmpty && rawIdx != null) {
+            final int idxVal = rawIdx is num
+                ? rawIdx.toInt()
+                : (rawIdx is String ? int.tryParse(rawIdx) ?? 999 : 999);
+            couponIndexMap[cId] = idxVal;
+          }
+        }
+      } catch (err) {
+        print("Error fetching master coupons for index mapping: $err");
+      }
+
       if (stockQuery.docs.isNotEmpty) {
         print("hiiii");
         print("hiiii11111111111111111111111");
@@ -15553,6 +15637,14 @@ class SalesManProvider extends ChangeNotifier {
               coolerCouponIds.add(couponId);
             }
 
+            final num? rawIndex = map["INDEX"] ?? map["INDEX_NUMBER"] ?? map["SORT_INDEX"];
+            int indexVal = 999;
+            if (couponId.isNotEmpty && couponIndexMap.containsKey(couponId)) {
+              indexVal = couponIndexMap[couponId]!;
+            } else if (rawIndex != null) {
+              indexVal = rawIndex is num ? rawIndex.toInt() : (rawIndex is String ? int.tryParse(rawIndex.toString()) ?? 999 : 999);
+            }
+
             couponsDataList.add(CouponDetailsModel(
               couponId,
               map["COUPON_IMAGE"] ?? "",
@@ -15570,9 +15662,11 @@ class SalesManProvider extends ChangeNotifier {
               map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
               map["SERIAL_NUMBER"] ?? '',
               couponProducts: couponProductsMap,
+              index: indexVal,
             ));
           }
         }
+        couponsDataList.sort((a, b) => a.index.compareTo(b.index));
         print(couponsDataList.map((e) => e.couponName));
         print("joooad");
         notifyListeners();
@@ -17121,7 +17215,7 @@ class SalesManProvider extends ChangeNotifier {
             ])
             .where("REGION_ID", isEqualTo: regionId)
             .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-            .where("CALLED_STATUS", whereIn: ["Completed","COMPLETED"])
+            .where("CALLED_STATUS", whereIn: ["Completed", "COMPLETED"])
             .where("COMPLETED_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
             .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
@@ -17300,7 +17394,7 @@ class SalesManProvider extends ChangeNotifier {
             ])
             .where("REGION_ID", isEqualTo: regionId)
             .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
-            .where("CALLED_STATUS", whereIn: ["Completed","COMPLETED"])
+            .where("CALLED_STATUS", whereIn: ["Completed", "COMPLETED"])
             .where("COMPLETED_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
             .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
@@ -21492,6 +21586,24 @@ class SalesManProvider extends ChangeNotifier {
       couponsByRegionList.clear();
       notifyListeners();
 
+      Map<String, int> couponIndexMap = {};
+      try {
+        final masterCouponsSnap = await db.collection("COUPONS").get();
+        for (var cDoc in masterCouponsSnap.docs) {
+          final cData = cDoc.data();
+          final cId = (cData["COUPON_ID"] ?? cDoc.id).toString();
+          final rawIdx = cData["INDEX"] ?? cData["INDEX_NUMBER"] ?? cData["SORT_INDEX"];
+          if (cId.isNotEmpty && rawIdx != null) {
+            final int idxVal = rawIdx is num
+                ? rawIdx.toInt()
+                : (rawIdx is String ? int.tryParse(rawIdx) ?? 999 : 999);
+            couponIndexMap[cId] = idxVal;
+          }
+        }
+      } catch (err) {
+        print("Error fetching master coupons for index mapping in fetchCouponsByRegion: $err");
+      }
+
       final snapshot = await FirebaseFirestore.instance
           .collection("STOCKS")
           .doc(salesmanId)
@@ -21501,13 +21613,18 @@ class SalesManProvider extends ChangeNotifier {
         couponsByRegionList.clear();
         for (var doc in snapshot.docs) {
           Map<dynamic, dynamic> map = doc.data();
-          if (map["COUPON_ID"] != null &&
-              map["COUPON_ID"].toString().isNotEmpty) {
+          final String cId = (map["COUPON_ID"] ?? "").toString();
+          if (cId.isNotEmpty) {
+            int? overrideIdx = couponIndexMap[cId];
             couponsByRegionList.add(
-              SimpleCouponModel.fromMap(doc.data()),
+              SimpleCouponModel.fromMap(
+                Map<String, dynamic>.from(doc.data()),
+                indexOverride: overrideIdx,
+              ),
             );
           }
         }
+        couponsByRegionList.sort((a, b) => a.index.compareTo(b.index));
       }
       isLoadingCoupons = false;
       notifyListeners();
