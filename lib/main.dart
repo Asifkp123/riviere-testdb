@@ -100,6 +100,7 @@ import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.da
 import 'Modules/Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'Modules/Head Cashier/views/splashScreenForHeadCasher/splashScreenForHeadCasher.dart';
 import 'Modules/Riviere/Controllers/authProviderForRiviere.dart';
+import 'Modules/Riviere/Views/splashScreenForRiviere.dart';
 import 'Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/SalesManagerReportController.dart';
@@ -634,7 +635,7 @@ class _MyAppState extends State<MyApp> {
             //   home: SplashScreenForGM(),
             //  home: SplashScreenForBranchManager(),
             // home: LoginScreen(),.
-            // home: SplashScreenForRiviere(),
+            home: SplashScreenForRiviere(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
