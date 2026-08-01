@@ -1160,10 +1160,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }) async {
     try {
       print("🔔 Calling backend notification endpoint for customer: $customerId, route: $routeNo, selectedStaffIds: $selectedStaffIds");
-      const String nodeBackendBaseUrl =
-          "https://riviere-clound-functions-286707382981.us-central1.run.app";
-       String backendUrl = "$nodeBackendBaseUrl/api/notifications/send-phone-order";
-      // const String backendUrl = "http://192.168.0.166:8080/api/notifications/send-phone-order";
+      // const String nodeBackendBaseUrl =
+      //     "https://riviere-clound-functions-286707382981.us-central1.run.app";
+      String backendUrl = "http://192.168.0.166:8080/api/notifications/send-phone-order";
 
       final response = await http.post(
         Uri.parse(backendUrl),
