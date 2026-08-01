@@ -121,6 +121,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
     'Date',
     'Time',
     'Particulars',
+    'Item Code',
     'Products', 
     'Count',
     // 'Balance'
@@ -130,6 +131,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
     'Date',
     'Time',
     'Particulars',
+    'Item Code',
     'Products',
     'Count',
     // 'Balance'
@@ -139,6 +141,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
     'Time',
     'Approved Date & Time',
     'Routes',
+    'Item Code',
     'Products',
     'Loaded',
     'Unloaded',
@@ -150,6 +153,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
     'Time',
     'Approved Date & Time',
     'Executive',
+    'Item Code',
     'Products',
     'Loaded',
     'Unloaded',
@@ -161,6 +165,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
     'Time',
     'Approved Date & Time',
     'Particulars',
+    'Item Code',
     'Products',
     'Loaded',
     'Unloaded',
@@ -229,30 +234,14 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                     final currentRow = sortedRows[index];
                     final rowLength = currentRow.length;
 
-                    String docIndex = '';
-                    if (rowLength > 8) {
-                      docIndex = currentRow[8];
-                    } else if (rowLength > 7) {
-                      docIndex = currentRow[7];
-                    } else if (rowLength > 6) {
-                      docIndex = currentRow[6];
-                    } else {
-                      print('Debug: No DocIndex available for this row');
-                    }
+                    String docIndex = currentRow.isNotEmpty ? currentRow.last : '';
 
                     int serialNumber = int.tryParse(docIndex) ?? 1;
 
                     bool isFirstRowOfGroup = index == 0;
                     if (index > 0 && docIndex.isNotEmpty) {
                       final previousRow = sortedRows[index - 1];
-                      String previousDocIndex = '';
-                      if (previousRow.length > 8) {
-                        previousDocIndex = previousRow[8];
-                      } else if (previousRow.length > 7) {
-                        previousDocIndex = previousRow[7];
-                      } else if (previousRow.length > 6) {
-                        previousDocIndex = previousRow[6];
-                      }
+                      String previousDocIndex = previousRow.isNotEmpty ? previousRow.last : '';
                       isFirstRowOfGroup = docIndex != previousDocIndex;
                     }
                     return DataRow(

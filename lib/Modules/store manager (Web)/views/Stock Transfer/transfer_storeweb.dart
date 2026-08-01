@@ -23,7 +23,6 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
   final String? executiveName;
   // final bool routeVisible;
   final bool executiveVisible;
-
   const StockTransferPageStoreManagerWeb({
     super.key,
     this.routeNumber,

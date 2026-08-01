@@ -20186,26 +20186,43 @@ print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
                     '') ??
             0;
 
-        if (loadingQty > 0) {
-          couponsData.add({
-            'couponId': coupon.couponId,
-            'couponName': coupon.name,
-            'quantity': loadingQty,
-            'serialNumber': coupon.serialNumber,
-            'TYPE': 'LOADING',
-            'ITEM_CODE': coupon.itemCode,
-          });
-        }
+        if (loadingQty > 0 || unloadingQty > 0) {
+          String itemCode = coupon.itemCode;
+          if (itemCode.isEmpty) {
+            try {
+              final couponDoc = await db
+                  .collection("COUPONS")
+                  .doc(coupon.couponId)
+                  .get();
+              if (couponDoc.exists) {
+                itemCode = couponDoc.data()?['ITEM_CODE'] ?? '';
+              }
+            } catch (e) {
+              print("Error fetching coupon item code in cashier: $e");
+            }
+          }
 
-        if (unloadingQty > 0) {
-          couponsData.add({
-            'couponId': coupon.couponId,
-            'couponName': coupon.name,
-            'quantity': unloadingQty,
-            'serialNumber': coupon.serialNumber,
-            'TYPE': 'UNLOADING',
-            'ITEM_CODE': coupon.itemCode,
-          });
+          if (loadingQty > 0) {
+            couponsData.add({
+              'couponId': coupon.couponId,
+              'couponName': coupon.name,
+              'quantity': loadingQty,
+              'serialNumber': coupon.serialNumber,
+              'TYPE': 'LOADING',
+              'ITEM_CODE': itemCode,
+            });
+          }
+
+          if (unloadingQty > 0) {
+            couponsData.add({
+              'couponId': coupon.couponId,
+              'couponName': coupon.name,
+              'quantity': unloadingQty,
+              'serialNumber': coupon.serialNumber,
+              'TYPE': 'UNLOADING',
+              'ITEM_CODE': itemCode,
+            });
+          }
         }
       }
 
