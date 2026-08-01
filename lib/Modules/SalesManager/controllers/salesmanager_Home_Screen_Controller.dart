@@ -1345,6 +1345,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       // 🔔 Send push notification to Driver and Salesman on assigned Route (or selected Sales Executive)
       try {
         String customerId = '';
+        String customerName = '';
         final taskSnap = await docRef.get();
         if (taskSnap.exists) {
           final data = taskSnap.data() as Map<String, dynamic>?;
@@ -1353,17 +1354,23 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
                 data['CUSTOMER_CARE_ID'] ??
                 data['CUSTOMER_DOC_ID'] ??
                 '';
+            customerName = data['CUSTOMER_NAME'] ?? data['NAME'] ?? '';
           }
         }
-        if (customerId.isEmpty) {
+        if (customerId.isEmpty || customerName.isEmpty) {
           final phoneSnap = await phoneRef.get();
           if (phoneSnap.exists) {
             final pData = phoneSnap.data() as Map<String, dynamic>?;
             if (pData != null) {
-              customerId = pData['CUSTOMER_ID'] ??
-                  pData['CUSTOMER_CARE_ID'] ??
-                  pData['CUSTOMER_DOC_ID'] ??
-                  '';
+              if (customerId.isEmpty) {
+                customerId = pData['CUSTOMER_ID'] ??
+                    pData['CUSTOMER_CARE_ID'] ??
+                    pData['CUSTOMER_DOC_ID'] ??
+                    '';
+              }
+              if (customerName.isEmpty) {
+                customerName = pData['CUSTOMER_NAME'] ?? pData['NAME'] ?? '';
+              }
             }
           }
         }
@@ -1385,6 +1392,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           headers: {"Content-Type": "application/json"},
           body: jsonEncode({
             "customerId": customerId.isNotEmpty ? customerId : taskId,
+            "customerName": customerName,
             "routeId": selectedRouteId ?? "",
             "routeNo": selectedRouteName ?? "",
             "selectedStaffIds": targetExecutiveIds,

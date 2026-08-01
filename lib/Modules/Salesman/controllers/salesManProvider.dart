@@ -4993,21 +4993,28 @@ class SalesManProvider extends ChangeNotifier {
           .set(orderMap, SetOptions(merge: true));
     }
 
-    // 🔔 Send push notification to Drivers and Salesmen on the customer's route
+    // 🔔 Send push notification to target staff on the customer's route
     try {
       const String nodeBackendBaseUrl =
           "https://riviere-clound-functions-286707382981.us-central1.run.app";
       String backendUrl =
           "$nodeBackendBaseUrl/api/notifications/send-phone-order";
 
+      bool isSalesExecutive = (fromWhere == "Sales Executive" ||
+          fromWhere == "SALES_EXECUTIVE" ||
+          fromWhere == "SALESEXECUTIVE");
+
       await http.post(
         Uri.parse(backendUrl),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "customerId": customerData.customerId,
+          "customerName": customerData.customerName,
           "routeId": customerData.routeId ?? customerData.route,
           "routeNo": customerData.route,
           "selectedStaffIds": [],
+          "targetRole":
+              isSalesExecutive ? "Sales Executive" : "Driver/Salesman",
           "assignedByName": addedByName,
           "bottleCount": fiveGallonBottles,
           "deliveryDate": phoneOrderSelectDate ?? "",
@@ -5016,7 +5023,7 @@ class SalesManProvider extends ChangeNotifier {
         }),
       );
       print(
-          "✅ Notification trigger sent for phone order creation: ${customerData.customerName}, Route: ${customerData.route}");
+          "✅ Notification trigger sent for phone order creation: ${customerData.customerName}, Route: ${customerData.route}, targetRole: ${isSalesExecutive ? 'Sales Executive' : 'Driver/Salesman'}");
     } catch (e) {
       print("⚠️ Error triggering notification on phone order creation: $e");
     }
