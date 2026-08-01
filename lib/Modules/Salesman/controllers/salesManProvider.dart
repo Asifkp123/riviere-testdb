@@ -7794,6 +7794,7 @@ class SalesManProvider extends ChangeNotifier {
 
   double bankTransferAmountNew = 0.0;
   String? bankTransferTypeNew;
+  String? cardTypeNew;
   Future<void> addDailySales(
     BuildContext context,
     CustomerDetailsModel customerData,
@@ -8183,6 +8184,9 @@ class SalesManProvider extends ChangeNotifier {
         if (!paymentTypeListNew.contains("ONLINE")) {
           paymentTypeListNew.add("ONLINE");
         }
+      }
+      if (selectedPaymentTypes.contains("Card")) {
+        salesMap["CARD_TYPE"] = {"TYPE": cardTypeNew ?? ""};
       }
       salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
 

@@ -803,7 +803,6 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                   ),
 
                   const SizedBox(height: 10),
-
                   Row(
                     children: [
                       Expanded(
