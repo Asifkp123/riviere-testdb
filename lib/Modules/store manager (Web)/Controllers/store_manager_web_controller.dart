@@ -1366,6 +1366,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
             productImage: productMap['PRODUCT_IMAGE'] ?? '',
             quantity: 0,
+            itemCode: productMap['ITEM_CODE'] ?? '',
           );
 
           UnloadedClassStoreManager unloadedProduct = UnloadedClassStoreManager(
@@ -1375,6 +1376,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
             productImage: productMap['PRODUCT_IMAGE'] ?? '',
             quantity: 0,
+            itemCode: productMap['ITEM_CODE'] ?? '',
           );
           Map<String, RegionPrice> regionalPrices =
               _extractRegionalPrices(productMap);
@@ -1395,7 +1397,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                   productMap['ADDED_TIME'] != null
                       ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                       : DateTime.now(),
-                  regionalPrices);
+                  regionalPrices,
+                  productMap['ITEM_CODE'] ?? '');
               accessoriesList.add(accessoryProduct);
               loadingList.add(loadedProduct);
               unloadedList.add(unloadedProduct);
@@ -1419,7 +1422,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                   productMap['ADDED_TIME'] != null
                       ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                       : DateTime.now(),
-                  regionalPrices);
+                  regionalPrices,
+                  productMap['ITEM_CODE'] ?? '');
               petBottlesList.add(petBottleProduct);
               loadingList.add(loadedProduct);
               unloadedList.add(unloadedProduct);
@@ -1443,7 +1447,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                   productMap['ADDED_TIME'] != null
                       ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                       : DateTime.now(),
-                  regionalPrices);
+                  regionalPrices,
+                  productMap['ITEM_CODE'] ?? '');
               fiveGallonList.add(fiveGallonProduct);
               loadingList.add(loadedProduct);
               unloadedList.add(unloadedProduct);
@@ -1468,6 +1473,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                     ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                     : DateTime.now(),
                 regionalPrices,
+                productMap['ITEM_CODE'] ?? '',
               );
               fiveGallonDamageList.add(damageProduct);
               unloadedList.add(unloadedProduct);
@@ -1486,7 +1492,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                   productMap['ADDED_TIME'] != null
                       ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                       : DateTime.now(),
-                  regionalPrices);
+                  regionalPrices,
+                  productMap['ITEM_CODE'] ?? '');
               sparePartsList.add(spareProduct);
               break;
             case 'Service':
@@ -1503,7 +1510,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                   productMap['ADDED_TIME'] != null
                       ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                       : DateTime.now(),
-                  regionalPrices);
+                  regionalPrices,
+                  productMap['ITEM_CODE'] ?? '');
               unloadedList.add(unloadedProduct);
               break;
           }
@@ -5538,6 +5546,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                 : DateTime.now(),
             regionalPrices,
+            productMap['ITEM_CODE'] ?? '',
           );
 
           inventoryProducts.add(product);
@@ -9424,7 +9433,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                 "productId": productId,
                 "productName": product.productName,
                 "quantity": quantityToAdd,
-                "productCategory": product.productCategoryName
+                "productCategory": product.productCategoryName,
+                "ITEM_CODE": product.itemCode,
               });
               print(
                   " Added to productList: ${product.productName} - $quantityToAdd");
@@ -9450,6 +9460,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   "couponId": coupon.couponId,
                   "couponName": coupon.name,
                   "quantity": quantityToAdd,
+                  "ITEM_CODE": coupon.itemCode,
                 });
                 print("Added coupon: ${coupon.name} - $quantityToAdd");
               }
@@ -9495,6 +9506,11 @@ class StoreManagerWebProvider with ChangeNotifier {
               fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
           "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
               ? emptyFiveGallonList.first.productId
+              : '',
+          "FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE":
+              fiveGallonList.isNotEmpty ? fiveGallonList.first.itemCode : (filledFiveGallonList.isNotEmpty ? filledFiveGallonList.first.itemCode : ''),
+          "EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE": emptyFiveGallonList.isNotEmpty
+              ? emptyFiveGallonList.first.itemCode
               : '',
           if (couponList.isNotEmpty) "TRANSFER_TYPE": "COUPON",
           ...((selectedUnit == "Purchase")
@@ -9546,6 +9562,11 @@ class StoreManagerWebProvider with ChangeNotifier {
               fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
           "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
               ? emptyFiveGallonList.first.productId
+              : '',
+          "FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE":
+              fiveGallonList.isNotEmpty ? fiveGallonList.first.itemCode : (filledFiveGallonList.isNotEmpty ? filledFiveGallonList.first.itemCode : ''),
+          "EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE": emptyFiveGallonList.isNotEmpty
+              ? emptyFiveGallonList.first.itemCode
               : '',
           if (couponList.isNotEmpty) "TRANSFER_TYPE": "COUPON",
           ...((selectedUnit == "Purchase")
@@ -10496,6 +10517,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             'quantity': int.parse(product.controller.text),
             'transferType': 'LOADED',
             'transferId': transferId,
+            'ITEM_CODE': product.itemCode,
           });
         }
       }
@@ -10508,6 +10530,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             'quantity': int.parse(couponQuantityControllers[coupon.couponId]!.text),
             'transferType': 'LOADED',
             'transferId': transferId,
+            'ITEM_CODE': coupon.itemCode,
           });
         }
       }
@@ -10521,6 +10544,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             'quantity': int.parse(product.controller.text),
             'transferType': 'UNLOADED',
             'transferId': transferId,
+            'ITEM_CODE': product.itemCode,
           });
         }
       }
@@ -10543,6 +10567,11 @@ class StoreManagerWebProvider with ChangeNotifier {
               fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
           "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
               ? emptyFiveGallonList.first.productId
+              : '',
+          "FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE":
+              fiveGallonList.isNotEmpty ? fiveGallonList.first.itemCode : (filledFiveGallonList.isNotEmpty ? filledFiveGallonList.first.itemCode : ''),
+          "EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE": emptyFiveGallonList.isNotEmpty
+              ? emptyFiveGallonList.first.itemCode
               : '',
           "FILLED_FIVE_GALLON_BOTTLE":
               int.tryParse(loadedFiveGallonBottleWareHouseController.text) ?? 0,
@@ -10621,6 +10650,16 @@ class StoreManagerWebProvider with ChangeNotifier {
           "TRANSFER_TYPE": "UNLOADED",
           "TRANSFER_ID": transferId,
           "ID": unloadedDocumentId,
+          "FILLED_FIVE_GALLON_BOTTLE_ID":
+              fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
+              ? emptyFiveGallonList.first.productId
+              : '',
+          "FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE":
+              fiveGallonList.isNotEmpty ? fiveGallonList.first.itemCode : (filledFiveGallonList.isNotEmpty ? filledFiveGallonList.first.itemCode : ''),
+          "EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE": emptyFiveGallonList.isNotEmpty
+              ? emptyFiveGallonList.first.itemCode
+              : '',
           "FILLED_FIVE_GALLON_BOTTLE":
               int.tryParse(unloadedFiveGallonBottleWareHouseController.text) ??
                   0,
@@ -11608,6 +11647,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             'quantity': int.parse(product.controller.text),
             'transferType': 'LOADED',
             'transferId': transferId,
+            'ITEM_CODE': product.itemCode,
           });
         }
       }
@@ -11621,6 +11661,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             'quantity': int.parse(product.controller.text),
             'transferType': 'UNLOADED',
             'transferId': transferId,
+            'ITEM_CODE': product.itemCode,
           };
 
           if (product.productName == 'Others' &&
@@ -11661,6 +11702,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                     'quantity': product['quantity'],
                     'transferType': 'UNLOADED',
                     'transferId': transferId,
+                    'ITEM_CODE': product['ITEM_CODE'] ?? product['itemCode'] ?? '',
                   };
 
                   if (product['productName'] == 'Others' &&
@@ -11706,6 +11748,11 @@ class StoreManagerWebProvider with ChangeNotifier {
               fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
           "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
               ? emptyFiveGallonList.first.productId
+              : '',
+          "FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE":
+              fiveGallonList.isNotEmpty ? fiveGallonList.first.itemCode : (filledFiveGallonList.isNotEmpty ? filledFiveGallonList.first.itemCode : ''),
+          "EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE": emptyFiveGallonList.isNotEmpty
+              ? emptyFiveGallonList.first.itemCode
               : '',
           "OTHER_PRODUCTS": loadedProducts,
           "ADDED_BY": currentStaffDetails?.staffId,
@@ -11760,10 +11807,15 @@ class StoreManagerWebProvider with ChangeNotifier {
           "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
           "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
           "TRANSFER_TYPE": "UNLOADED",
-          "FILLED_FIVE_GALLON_BOTTLE_ID":
+           "FILLED_FIVE_GALLON_BOTTLE_ID":
               fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
           "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
               ? emptyFiveGallonList.first.productId
+              : '',
+          "FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE":
+              fiveGallonList.isNotEmpty ? fiveGallonList.first.itemCode : (filledFiveGallonList.isNotEmpty ? filledFiveGallonList.first.itemCode : ''),
+          "EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE": emptyFiveGallonList.isNotEmpty
+              ? emptyFiveGallonList.first.itemCode
               : '',
           "TRANSFER_ID": (loadedProductsWithQuantity.isNotEmpty ||
                   (int.tryParse(loadingFiveGallonBottleController.text) ?? 0) >
@@ -17131,7 +17183,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               "couponId": coupon.couponId,
               "couponName": coupon.name,
               "quantity": quantityToTransfer,
-              // "serialNumber": coupon.serialNumber,
+              "ITEM_CODE": coupon.itemCode,
             });
           }
         }

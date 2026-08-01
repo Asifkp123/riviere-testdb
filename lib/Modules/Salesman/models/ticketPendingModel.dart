@@ -67,6 +67,7 @@ class TicketModelSm {
   double? shiftedStreetLat;
   double? shiftedStreetLong;
   String? shiftedLocation;
+  String? shiftingLocation;
   String? shiftedMainRoad;
   String? shiftedBuildingId;
   String? assignedRegion;
@@ -140,6 +141,7 @@ class TicketModelSm {
     this.shiftedStreetLat,
     this.shiftedStreetLong,
     this.shiftedLocation,
+    this.shiftingLocation,
     this.shiftedMainRoad,
     this.shiftedBuildingId,
     this.assignedRegion,
@@ -271,6 +273,7 @@ class TicketModelSm {
               map['SHIFTED_LOCATION'].toString().trim().toLowerCase() != 'unknown addresss')
           ? map['SHIFTED_LOCATION'].toString()
           : (map['SHIFTING_LOCATION']?.toString() ?? ''),
+      shiftingLocation: map['SHIFTING_LOCATION']?.toString(),
       shiftedMainRoad: map['SHIFTED_MAIN_ROAD']?.toString(),
       shiftedBuildingId: map['SHIFTED_BUILDING_ID']?.toString(),
       assignedRegion: map['ASSIGNED_REGION']?.toString(),

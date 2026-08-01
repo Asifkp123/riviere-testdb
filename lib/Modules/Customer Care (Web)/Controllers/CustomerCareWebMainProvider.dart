@@ -1098,11 +1098,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
-      // 🔔 Send notification to Driver and Salesman assigned to the route
+      List<String> selectedExecIds = selectedExecutive.map((e) => e.agentID).where((id) => id.isNotEmpty).toList();
+      List<String> selectedManagerIds = selectedAgents.map((e) => e.agentID).where((id) => id.isNotEmpty).toList();
+      List<String> allSelectedStaffIds = {...selectedExecIds, ...selectedManagerIds}.toList();
+
+      // 🔔 Send notification to Driver and Salesman (or selected Sales Executives & Sales Managers)
       sendPhoneOrderNotificationToDriverAndSalesman(
         customerId: customerId,
         routeId: routeId,
         routeNo: selectedPhoneOrderRouteId ?? routeId,
+        selectedStaffIds: allSelectedStaffIds,
       );
 
       if (isEdit) {
@@ -1146,25 +1151,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  /// Send notification to Driver and Salesman matching STAFF_ROUTE / STAFF_ROUTE_ID via Backend API
+  /// Send notification to Driver, Salesman, or Multiple Selected Sales Executives via Backend API
   Future<void> sendPhoneOrderNotificationToDriverAndSalesman({
     required String customerId,
     required String routeId,
     required String routeNo,
+    List<String>? selectedStaffIds,
   }) async {
     try {
-      print("🔔 Calling backend notification endpoint for customer: $customerId, route: $routeNo");
+      print("🔔 Calling backend notification endpoint for customer: $customerId, route: $routeNo, selectedStaffIds: $selectedStaffIds");
 
-      // const String url = "http://192.168.0.166:8080/api/notifications/send-phone-order";
-      const String url = "${backendUrl}/api/notifications/send-phone-order";
+      const String backendUrl = "http://192.168.0.166:8080/api/notifications/send-phone-order";
 
       final response = await http.post(
-        Uri.parse(url),
+        Uri.parse(backendUrl),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "customerId": customerId,
           "routeId": routeId,
           "routeNo": routeNo,
+          "selectedStaffIds": selectedStaffIds ?? [],
         }),
       );
 
@@ -6144,9 +6150,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  static final SearchClient _client = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: 'f164031d32ef57a50209bebddca37df1',
+  static final SearchClient enquiryClient = SearchClient(
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
+  );
+
+  static final SearchClient customerClient = SearchClient(
+    appId: 'KAB6856A75',
+    apiKey: 'bb2ba37e0cdad2bfdfc672867a895a65',
   );
 
 // Define this once and listen to it from your UI or call manually in the function
@@ -6635,9 +6646,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final targetPage = page ?? searchCurrentPage;
 
+      final client = selectedSearchType == "ENQUIRY"
+          ? enquiryClient
+          : customerClient;
+
       final indexToUse = selectedSearchType == "ENQUIRY"
-          ? 'enquiry filters'
-          : 'customer care advanced search';
+          ? 'new enquiries report in report admin'
+          : 'customers search in admin';
 
       /// ✅ SEARCH PARAMS
       final searchParams = SearchForHits(
@@ -6656,7 +6671,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("   Restricted attributes: $searchableAttributes");
       print("----------------------------------------------------------------");
 
-      final response = await _client.search(
+      final response = await client.search(
         searchMethodParams: SearchMethodParams(
           requests: [searchParams],
         ),
@@ -6783,7 +6798,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     });
 
     return SearchForHits(
-      indexName: 'customer care advanced search',
+      indexName: 'customers search in admin',
       query: combinedQuery,
       hitsPerPage: pageSize,
       page: searchCurrentPage,
@@ -6793,7 +6808,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   /// Executes Algolia search with the given parameters
   Future<dynamic> _executeAlgoliaSearch(SearchForHits searchParams) async {
-    return await _client.search(
+    return await customerClient.search(
       searchMethodParams: SearchMethodParams(
         requests: [searchParams],
       ),
@@ -6810,7 +6825,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // No filters for fallback
     );
 
-    return await _client.search(
+    return await customerClient.search(
       searchMethodParams: SearchMethodParams(
         requests: [fallbackParams],
       ),
@@ -20926,12 +20941,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             DateFormat('dd-MM-yyyy').format(shiftingDate!);
       }
 
-      // SHIFTING_LOCATION from MapProvider
+      // SHIFTING_LOCATION from MapProvider (ignoring mock/emulator default coordinates)
       final addr = mapPro.address.trim();
-      if (addr.isNotEmpty) {
+      bool isMockEmulator = addr.contains('37.4219983') || addr.contains('-122.084') || addr == 'Unknown address';
+      if (addr.isNotEmpty && !isMockEmulator) {
         updatedData['SHIFTING_LOCATION'] = addr;
-      } else if (mapPro.selectedLocation != null) {
-        // Fallback: if address is empty but location is selected, use coordinates as string
+      } else if (mapPro.selectedLocation != null && 
+                 mapPro.selectedLocation!.latitude != 37.4219983 && 
+                 mapPro.selectedLocation!.longitude != -122.084) {
         updatedData['SHIFTING_LOCATION'] =
             '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
       }
@@ -28531,7 +28548,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // 🔹 Step 4: Main Algolia search
       final searchParams = SearchForHits(
-        indexName: 'customer care advanced search',
+        indexName: 'customers search in admin',
         query: queryText?.trim() ?? "",
         hitsPerPage: customersPageSize,
         page: page,
@@ -28544,7 +28561,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         ],
       );
 
-      final response = await _client.search(
+      final response = await customerClient.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
 
@@ -28628,11 +28645,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (baseFilters != null) baseFilters,
         'CUSTOMER_STATUS:"$status"',
       ].join(' AND ');
-      return _client.search(
+      return customerClient.search(
         searchMethodParams: SearchMethodParams(
           requests: [
             SearchForHits(
-                indexName: 'customer care advanced search',
+                indexName: 'customers search in admin',
                 query: queryText?.trim() ?? "",
                 hitsPerPage: 0,
                 filters: filter,

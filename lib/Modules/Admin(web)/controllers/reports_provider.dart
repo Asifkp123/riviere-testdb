@@ -760,8 +760,8 @@ return [];
   /// coupon customers report section
 
   static final SearchClient _couponCustomerClient = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: '4bcd5ec652fc2609c660fb3117e3cb7f',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
   int couponCustomerPageSize = 30;
   int couponCustomerCurrentPageIndex = 0;
@@ -1012,7 +1012,7 @@ print(page);
       debugPrint("📌 UI Algolia Filters: $filters, Page: $page");
 
       final searchParams = SearchForHits(
-        indexName: 'bills filter',
+        indexName: 'deposit report in report admin',
         query: queryText.trim(),
         hitsPerPage: couponCustomerPageSize,
         page: page,
@@ -2038,7 +2038,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
     try {
       while (hasMore) {
         final searchParams = SearchForHits(
-          indexName: 'bills filter',
+          indexName: 'deposit report in report admin',
           query: queryText,
           hitsPerPage: hitsPerPage,
           page: page,
@@ -3288,7 +3288,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
 
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-
+print('filtereer:$filters');
       final finalHitsPerPage = hitsPerPage ?? lostAdjustmentPageSize;
 
       final params = SearchForHits(
@@ -5026,7 +5026,7 @@ return [];
     try {
       while (hasMore) {
         final searchParams = SearchForHits(
-          indexName: 'bills filter',
+          indexName: 'deposit report in report admin',
           query: queryText,
           hitsPerPage: hitsPerPage,
           page: page,
@@ -5333,8 +5333,8 @@ return [];
   }
 
   static final SearchClient _customerConsumptionReport = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: '4bcd5ec652fc2609c660fb3117e3cb7f',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
   // ---------------- SHARED HELPERS ----------------
 
@@ -5460,7 +5460,7 @@ return [];
       debugPrint("📌 Algolia Filters Sent: $filters");
 
       final searchParams = SearchForHits(
-        indexName: 'bills filter',
+        indexName: 'deposit report in report admin',
         query: queryText.trim(),
         hitsPerPage: couponRedemptionReportPageSize,
         page: page,

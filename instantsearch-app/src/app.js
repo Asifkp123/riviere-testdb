@@ -1,12 +1,12 @@
 const { algoliasearch, instantsearch } = window;
 
 const searchClient = algoliasearch(
-  'Z1LKBOALVV',
-  '2892b1a8200c1d1940f26be9561846f2'
+  'KAB6856A75',
+  'bb2ba37e0cdad2bfdfc672867a895a65'
 );
 
 const search = instantsearch({
-  indexName: 'customer care advanced search',
+  indexName: 'customers search in admin',
   searchClient,
   future: { preserveSharedStateOnUnmount: true },
   insights: true,

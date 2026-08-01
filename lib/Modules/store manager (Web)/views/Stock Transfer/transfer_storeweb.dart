@@ -2403,6 +2403,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                     'quantity': int.tryParse(item.controller.text) ?? 0,
                                     'productCategory': 'Others',
                                     'productImage': item.productImage,
+                                    'ITEM_CODE': item.itemCode,
                                   })
                                       .toList();
 
@@ -2415,6 +2416,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                     'quantity': int.tryParse(item.controller.text) ?? 0,
                                     'productCategory': 'Others',
                                     'productImage': item.productImage,
+                                    'ITEM_CODE': item.itemCode,
                                   })
                                       .toList();
                                   List<Map<String, dynamic>> unloadedDamageData = value1.unloadedList
@@ -2428,6 +2430,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                     'productCategory': item.productCategory,
                                     'productId': item.productId,
                                     'productImage': item.productImage,
+                                    'ITEM_CODE': item.itemCode,
                                     if (item.productName == "Others" && item.additionalController != null)
                                       'remark': item.additionalController!.text,
                                   })
@@ -2442,6 +2445,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                     'productCategory': 'Service',
                                     'productId': item.productId,
                                     'productImage': item.productImage,
+                                    'ITEM_CODE': item.itemCode,
                                   })
                                       .toList();
                                   List<Map<String, dynamic>>
@@ -2462,6 +2466,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                     'productCategory':
                                     'Pet Bottles',
                                     'productImage': item.productImage,
+                                    'ITEM_CODE': item.itemCode,
                                   })
                                       .toList();
 
@@ -2482,6 +2487,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                     'productCategory':
                                     'Accessories',
                                     'productImage': item.productImage,
+                                    'ITEM_CODE': item.itemCode,
                                   })
                                       .toList();
 
@@ -2505,6 +2511,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                     'productCategory':
                                     'Pet Bottles',
                                     'productImage': item.productImage,
+                                    'ITEM_CODE': item.itemCode,
                                   })
                                       .toList();
 
@@ -2528,6 +2535,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                     'productCategory':
                                     'Accessories',
                                     'productImage': item.productImage,
+                                    'ITEM_CODE': item.itemCode,
                                   })
                                       .toList();
 
@@ -2687,6 +2695,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       'quantity': int.tryParse(item.controller.text) ?? 0,
                                       'productCategory': 'Others',
                                       'productImage': item.productImage,
+                                      'ITEM_CODE': item.itemCode,
                                     })
                                         .toList();
 
@@ -2699,6 +2708,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       'quantity': int.tryParse(item.controller.text) ?? 0,
                                       'productCategory': 'Others',
                                       'productImage': item.productImage,
+                                      'ITEM_CODE': item.itemCode,
                                     })
                                         .toList();
                                     List<Map<String, dynamic>> unloadedServiceCoolerData = provider.unloadedList
@@ -2711,6 +2721,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       'productCategory': 'Service',
                                       'productId': item.productId,
                                       'productImage': item.productImage,
+                                      'ITEM_CODE': item.itemCode,
                                     })
                                         .toList();
                                     List<Map<String, dynamic>> unloadedDamageData = value1.unloadedList
@@ -2724,6 +2735,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       'productCategory': item.productCategory,
                                       'productId': item.productId,
                                       'productImage': item.productImage,
+                                      'ITEM_CODE': item.itemCode,
                                       if (item.productName == "Others" && item.additionalController != null)
                                         'remark': item.additionalController!.text,
                                     })
@@ -2738,6 +2750,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       'quantity': int.tryParse(item.controller.text) ?? 0,
                                       'productCategory': 'Pet Bottles',
                                       'productImage': item.productImage,
+                                      'ITEM_CODE': item.itemCode,
                                     })
                                         .toList();
 
@@ -2750,6 +2763,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       'quantity': int.tryParse(item.controller.text) ?? 0,
                                       'productCategory': 'Accessories',
                                       'productImage': item.productImage,
+                                      'ITEM_CODE': item.itemCode,
                                     })
                                         .toList();
 
@@ -2762,6 +2776,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       'quantity': int.tryParse(item.controller.text) ?? 0,
                                       'productCategory': 'Pet Bottles',
                                       'productImage': item.productImage,
+                                      'ITEM_CODE': item.itemCode,
                                     })
                                         .toList();
                                     List<Map<String, dynamic>> unloadedAccessoriesData = provider.unloadedList
@@ -2773,6 +2788,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       'quantity': int.tryParse(item.controller.text) ?? 0,
                                       'productCategory': 'Accessories',
                                       'productImage': item.productImage,
+                                      'ITEM_CODE': item.itemCode,
                                     })
                                         .toList();
 
