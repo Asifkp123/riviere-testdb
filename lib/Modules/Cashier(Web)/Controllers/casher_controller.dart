@@ -4559,6 +4559,9 @@ class CashierProvider with ChangeNotifier {
   double couponReceivedCash = 0.0;
   double cashToCardTransfer = 0.0;
   double cardToCashTransfer = 0.0;
+  double totalSalesByOnlineAmount = 0;
+  int totalCountByOnline = 0;
+  List<Map<String, dynamic>> customersByOnlineList = [];
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,
       {bool isSalesmenRequired = false})
@@ -4608,6 +4611,8 @@ class CashierProvider with ChangeNotifier {
       couponReceivedCash = 0;
       cashToCardTransfer = 0.0;
       cardToCashTransfer = 0.0;
+      totalSalesByOnlineAmount = 0;
+      totalCountByOnline = 0;
       cashierSalesReportAmountList.clear();
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? cashierId = prefs.getString("userId");
@@ -4863,6 +4868,22 @@ class CashierProvider with ChangeNotifier {
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
             .aggregate(sum('TRANSFER_AMOUNT'))
             .get(),
+        db
+            .collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
+            .aggregate(sum('BANK_AMOUNT'))
+            .get(),
+
+        db
+            .collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
+            .where("BANK_AMOUNT", isGreaterThan: 0)
+            .count()
+            .get(),
       ]);
 
       QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
@@ -4977,6 +4998,9 @@ class CashierProvider with ChangeNotifier {
           (results[24].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
       cardToCashTransfer =
           (results[25].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
+      totalSalesByOnlineAmount =
+          (results[26].getSum('BANK_AMOUNT') ?? 0).toDouble();
+      totalCountByOnline = results[27].count ?? 0;
       print(
           '${totalSalesCouponAmount} NFKRFNKRFNKRFN $lostBillsTotal $startDate $endDate $userId');
       print("fsddfddddddddddddddddd");
@@ -5127,10 +5151,7 @@ class CashierProvider with ChangeNotifier {
             "$lostBillsTotal Lost Bill $totalSalesAmount nvmmmmmmmmmmmmmmmf  ");
         cashierSalesReportAmountList = [
           totalSalesAmount,
-          (totalSalesByCashAmount +
-                  totalSalesByCardAmount +
-                  couponReceivedCash) -
-              depositReturnedAmount.abs(),
+          (totalSalesByCashAmount+totalSalesByOnlineAmount + totalSalesByCardAmount + couponReceivedCash) - depositReturnedAmount.abs(),
           totalSalesByCashAmount + couponReceivedCash, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
@@ -5140,6 +5161,7 @@ class CashierProvider with ChangeNotifier {
           shortageAmount,
           depositReturnedAmount,
           totalCouponBookSaleAmount,
+          totalSalesByOnlineAmount,
           // excessAmount,
         ];
         cashierSalesReportCountList = [
@@ -5154,7 +5176,8 @@ class CashierProvider with ChangeNotifier {
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
           depositReturnedCount,
-          totalCouponBookSaleCount
+          totalCouponBookSaleCount,
+          totalCountByOnline,
           // excessCount,
         ];
       } else {
@@ -5162,10 +5185,7 @@ class CashierProvider with ChangeNotifier {
 
         cashierSalesReportAmountList = [
           (totalSalesAmount), // index 0
-          (totalSalesByCashAmount +
-                  totalSalesByCardAmount +
-                  couponReceivedCash) -
-              depositReturnedAmount.abs(), // index 1 total received amount
+          (totalSalesByCashAmount + totalSalesByCardAmount +totalSalesByOnlineAmount + couponReceivedCash) - depositReturnedAmount.abs(), // index 1 total received amount
           totalSalesByCashAmount + couponReceivedCash, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
@@ -5174,7 +5194,8 @@ class CashierProvider with ChangeNotifier {
           totalPenalty, // 7
           shortageAmount,
           depositReturnedAmount,
-          totalCouponBookSaleAmount
+          totalCouponBookSaleAmount,
+          totalSalesByOnlineAmount,
 
           // excessAmount,
         ];
@@ -5191,7 +5212,8 @@ class CashierProvider with ChangeNotifier {
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
           depositReturnedCount,
-          totalCouponBookSaleCount
+          totalCouponBookSaleCount,
+          totalCountByOnline,
           // excessCount,
         ];
       }
@@ -11192,6 +11214,15 @@ class CashierProvider with ChangeNotifier {
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
             .get();
         break;
+      case "ONLINE":
+        billsSnapshot = await db
+            .collection('BILLS')
+            .where("ADDED_BY_ID", isEqualTo: staffId)
+            .where("BANK_AMOUNT", isGreaterThan: 0)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
+            .get();
+        break;
     }
     final serviceSnapshot = await db
         .collection('SERVICE_AGREEMENTS')
@@ -11223,10 +11254,11 @@ class CashierProvider with ChangeNotifier {
         totalAmount = (data["TOTAL_PRICE"] ?? 0).toDouble();
       } else if (fromWhere == "CREDIT") {
         totalAmount = (data["GRAND_TOTAL"] ?? 0).toDouble();
+      } else if (fromWhere == "ONLINE") {
+        totalAmount = (data["BANK_AMOUNT"] ?? 0).toDouble();
       } else {
         totalAmount = (data[fromWhere] ?? 0).toDouble();
       }
-
       List<Map<String, dynamic>> productsList = [];
       if (data.containsKey("FOC_BOTTLES")) {
         final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
@@ -11516,6 +11548,7 @@ class CashierProvider with ChangeNotifier {
         //     ? data["ADDED_BY_DATE"].toDate()
         //     : DateTime.now(),
         'products': productsList,
+        'paymentMethod': (data["BANK_TYPE"] is Map) ? (data["BANK_TYPE"]["TYPE"] ?? "") : "",
         'time': data["ADDED_BY_DATE"] != null
             ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
             : DateTime.now(),
@@ -11876,6 +11909,17 @@ class CashierProvider with ChangeNotifier {
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
             .get();
         break;
+      case "ONLINE":
+        billsSnapshot = await db
+            .collection('BILLS')
+            .where("ROUTE_NUMBER", isEqualTo: routeId)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("BANK_AMOUNT", isGreaterThan: 0)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
+            .get();
+        break;
     }
     final serviceSnapshot = await db
         .collection('SERVICE_AGREEMENTS')
@@ -11909,10 +11953,11 @@ class CashierProvider with ChangeNotifier {
         totalAmount = (data["TOTAL_PRICE"] ?? 0).toDouble();
       } else if (fromWhere == "CREDIT") {
         totalAmount = (data["GRAND_TOTAL"] ?? 0).toDouble();
+      } else if (fromWhere == "ONLINE") {          // ★ NEW
+        totalAmount = (data["BANK_AMOUNT"] ?? 0).toDouble();
       } else {
         totalAmount = (data[fromWhere] ?? 0).toDouble();
       }
-
       List<Map<String, dynamic>> productsList = [];
       if (data.containsKey("FOC_BOTTLES")) {
         final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
@@ -12202,6 +12247,7 @@ class CashierProvider with ChangeNotifier {
         //     ? data["ADDED_BY_DATE"].toDate()
         //     : DateTime.now(),
         'products': productsList,
+        'paymentMethod': (data["BANK_TYPE"] is Map) ? (data["BANK_TYPE"]["TYPE"] ?? "") : "",
         'time': data["ADDED_BY_DATE"] != null
             ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
             : DateTime.now(),
@@ -12934,6 +12980,7 @@ class CashierProvider with ChangeNotifier {
           'route': data["ROUTE_NUMBER"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
+          'by online': (data["BANK_AMOUNT"] ?? 0).toDouble(),
           // 'by coupon': (data["COUPON"] ?? 0).toDouble(),
           'by coupon': () {
             double couponTotal = 0.0;
@@ -13536,7 +13583,8 @@ class CashierProvider with ChangeNotifier {
     regionId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     print("called aaa");
 
     final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
@@ -13867,6 +13915,7 @@ class CashierProvider with ChangeNotifier {
           'route': data["ROUTE_NUMBER"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
+          'by online': (data["BANK_AMOUNT"] ?? 0).toDouble(),
           // 'by coupon': (data["COUPON"] ?? 0).toDouble(),
           'by coupon': () {
             double couponTotal = 0.0;
@@ -17318,6 +17367,26 @@ class CashierProvider with ChangeNotifier {
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
             .aggregate(sum('TRANSFER_AMOUNT'))
             .get(),
+        db                                                                    // ★ NEW — index 26
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
+            .aggregate(sum('BANK_AMOUNT'))
+            .get(),
+
+        db                                                                    // ★ NEW — index 27
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
+            .where("BANK_AMOUNT", isGreaterThan: 0)
+            .count()
+            .get(),
       ]);
 
       saleByCouponAmount = 0.0;
@@ -17429,7 +17498,9 @@ class CashierProvider with ChangeNotifier {
           (results[24].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
       cardToCashTransfer =
           (results[25].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
-      print('${returnTotal} mkmknkref ');
+      totalSalesByOnlineAmount = (results[26].getSum('BANK_AMOUNT') ?? 0).toDouble();      // ★ NEW
+      totalCountByOnline = results[27].count ?? 0;
+      print('${totalSalesByOnlineAmount} mkmknkref ');
       print('${cashToCardTransfer} mkmksdasdasasdasdasdankref ');
       print('${cardToCashTransfer} mkmknkresdaf ');
       print('${returnTotal} mkmknkrefroutecliktimeeeeee ');
@@ -17589,7 +17660,7 @@ class CashierProvider with ChangeNotifier {
           // totalSalesAmount + totalVatAmount, // index 0 totel sale amount
           // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
           (totalSalesByCashAmount +
-                  totalSalesByCardAmount +
+                  totalSalesByCardAmount +totalSalesByOnlineAmount+
                   couponReceivedCash) -
               depositReturnedAmount.abs(),
           totalSalesByCashAmount + couponReceivedCash, // index 2
@@ -17601,6 +17672,7 @@ class CashierProvider with ChangeNotifier {
           shortageAmount,
           depositReturnedAmount,
           totalCouponBookSaleAmount,
+          totalSalesByOnlineAmount,
           // excessAmount,
         ];
         cashierSalesReportCountList = [
@@ -17615,7 +17687,8 @@ class CashierProvider with ChangeNotifier {
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
           depositReturnedCount,
-          totalCouponBookSaleCount
+          totalCouponBookSaleCount,
+          totalCountByOnline,
           // excessCount,
         ];
       } else {
@@ -17624,7 +17697,7 @@ class CashierProvider with ChangeNotifier {
         cashierSalesReportAmountList = [
           (totalSalesAmount), // index 0
           (totalSalesByCashAmount +
-                  totalSalesByCardAmount +
+                  totalSalesByCardAmount +totalSalesByOnlineAmount+
                   couponReceivedCash) -
               depositReturnedAmount.abs(), // index 1 total received amount
           totalSalesByCashAmount + couponReceivedCash, // index 2
@@ -17635,7 +17708,8 @@ class CashierProvider with ChangeNotifier {
           totalPenalty, // 7
           shortageAmount,
           depositReturnedAmount,
-          totalCouponBookSaleAmount
+          totalCouponBookSaleAmount,
+          totalSalesByOnlineAmount,
 
           // excessAmount,
         ];
@@ -17652,7 +17726,8 @@ class CashierProvider with ChangeNotifier {
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
           depositReturnedCount,
-          totalCouponBookSaleCount
+          totalCouponBookSaleCount,
+          totalCountByOnline,
           // excessCount,
         ];
       }
@@ -20222,24 +20297,43 @@ class CashierProvider with ChangeNotifier {
                     '') ??
             0;
 
-        if (loadingQty > 0) {
-          couponsData.add({
-            'couponId': coupon.couponId,
-            'couponName': coupon.name,
-            'quantity': loadingQty,
-            'serialNumber': coupon.serialNumber,
-            'TYPE': 'LOADING',
-          });
-        }
+        if (loadingQty > 0 || unloadingQty > 0) {
+          String itemCode = coupon.itemCode;
+          if (itemCode.isEmpty) {
+            try {
+              final couponDoc = await db
+                  .collection("COUPONS")
+                  .doc(coupon.couponId)
+                  .get();
+              if (couponDoc.exists) {
+                itemCode = couponDoc.data()?['ITEM_CODE'] ?? '';
+              }
+            } catch (e) {
+              print("Error fetching coupon item code in cashier: $e");
+            }
+          }
 
-        if (unloadingQty > 0) {
-          couponsData.add({
-            'couponId': coupon.couponId,
-            'couponName': coupon.name,
-            'quantity': unloadingQty,
-            'serialNumber': coupon.serialNumber,
-            'TYPE': 'UNLOADING',
-          });
+          if (loadingQty > 0) {
+            couponsData.add({
+              'couponId': coupon.couponId,
+              'couponName': coupon.name,
+              'quantity': loadingQty,
+              'serialNumber': coupon.serialNumber,
+              'TYPE': 'LOADING',
+              'ITEM_CODE': itemCode,
+            });
+          }
+
+          if (unloadingQty > 0) {
+            couponsData.add({
+              'couponId': coupon.couponId,
+              'couponName': coupon.name,
+              'quantity': unloadingQty,
+              'serialNumber': coupon.serialNumber,
+              'TYPE': 'UNLOADING',
+              'ITEM_CODE': itemCode,
+            });
+          }
         }
       }
 

@@ -37,6 +37,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
     double coupon;
     double bankAmount;
     String bankType;
+    String cardType;
     int couponCount;
     double credit;
     double couponBook;
@@ -84,6 +85,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
       required this.coupon,
       required this.bankAmount,
       required this.bankType,
+      this.cardType = '',
       required this.couponCount,
       required this.credit,
       required this.couponBook,
@@ -301,6 +303,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
         coupon: (map["COUPON"] ?? 0).toDouble(),
         bankAmount: (map["BANK_AMOUNT"] ?? 0).toDouble(),
         bankType: _safeString(map["BANK_TYPE"]),
+        cardType: _safeString(map["CARD_TYPE"]),
         couponCount: (map["NUMBER_OF_COUPONS"] ?? 0).toInt(),
         credit: (map["CREDIT"] ?? 0).toDouble(),
         couponBook: (map["COUPON"] ?? 0).toDouble(),

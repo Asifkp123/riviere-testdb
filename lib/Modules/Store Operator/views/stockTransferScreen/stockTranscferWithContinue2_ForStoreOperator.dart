@@ -2253,6 +2253,7 @@ final isWeb=width>600;
                   int.tryParse(item.controller.text) ?? 0,
                   'productCategory': 'Pet Bottles',
                   'productImage': item.productImage,
+                  'ITEM_CODE': item.itemCode,
                 })
                     .toList();
 
@@ -2269,6 +2270,7 @@ final isWeb=width>600;
                   int.tryParse(item.controller.text) ?? 0,
                   'productCategory': 'Accessories',
                   'productImage': item.productImage,
+                  'ITEM_CODE': item.itemCode,
                 })
                     .toList();
 
@@ -2284,6 +2286,7 @@ final isWeb=width>600;
                   int.tryParse(item.controller.text) ?? 0,
                   'productCategory': 'Pet Bottles',
                   'productImage': item.productImage,
+                  'ITEM_CODE': item.itemCode,
                 })
                     .toList();
 
@@ -2299,6 +2302,7 @@ final isWeb=width>600;
                   int.tryParse(item.controller.text) ?? 0,
                   'productCategory': 'Accessories',
                   'productImage': item.productImage,
+                  'ITEM_CODE': item.itemCode,
                 })
                     .toList();
                 List<Map<String, dynamic>> unloadedServiceCoolerData = value.unloadedList
@@ -2311,6 +2315,7 @@ final isWeb=width>600;
                   'productCategory': 'Service',
                   'productId': item.productId,
                   'productImage': item.productImage,
+                  'ITEM_CODE': item.itemCode,
                 })
                     .toList();
                 List<Map<String, dynamic>> loadedServiceCoolerData = value.loadingList
@@ -2323,6 +2328,7 @@ final isWeb=width>600;
                   'productCategory': 'Service',
                   'productId': item.productId,
                   'productImage': item.productImage,
+                  'ITEM_CODE': item.itemCode,
                 })
                     .toList();
                 List<Map<String, dynamic>> loadedOthersData = value.loadingList
@@ -2337,6 +2343,7 @@ final isWeb=width>600;
                   'productCategory': 'Others',  // Force category to Others
                   'productId': item.productId,
                   'productImage': item.productImage,
+                  'ITEM_CODE': item.itemCode,
                 })
                     .toList();
 
@@ -2352,6 +2359,7 @@ final isWeb=width>600;
                   'productCategory': 'Others',
                   'productId': item.productId,
                   'productImage': item.productImage,
+                  'ITEM_CODE': item.itemCode,
                 })
                     .toList();
                 List<Map<String, dynamic>> unloadedDamageData = value.unloadedList
@@ -2365,6 +2373,7 @@ final isWeb=width>600;
                   'productCategory': item.productCategory,
                   'productId': item.productId,
                   'productImage': item.productImage,
+                  'ITEM_CODE': item.itemCode,
                   if (item.productName == "Others" && item.additionalController != null)
                     'remark': item.additionalController!.text,
                 })

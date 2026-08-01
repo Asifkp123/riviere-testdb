@@ -49,7 +49,7 @@ class Transfer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
+   final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
 
     return Consumer<DriverProvider>(
@@ -453,7 +453,7 @@ class Transfer extends StatelessWidget {
                           int.tryParse(item.controller.text) ?? 0,
                           'productCategory': 'Pet Bottles',
                           'productImage': item.productImage,
-                
+                          'ITEM_CODE': item.itemCode,
                         })
                             .toList();
                 
@@ -468,6 +468,7 @@ class Transfer extends StatelessWidget {
                           int.tryParse(item.controller.text) ?? 0,
                           'productCategory': 'Accessories',
                           'productImage': item.productImage,
+                          'ITEM_CODE': item.itemCode,
                         })
                             .toList();
                 
@@ -482,6 +483,7 @@ class Transfer extends StatelessWidget {
                           int.tryParse(item.controller.text) ?? 0,
                           'productCategory': 'Pet Bottles',
                           'productImage': item.productImage,
+                          'ITEM_CODE': item.itemCode,
                         })
                             .toList();
                 
@@ -496,6 +498,7 @@ class Transfer extends StatelessWidget {
                           int.tryParse(item.controller.text) ?? 0,
                           'productCategory': 'Accessories',
                           'productImage': item.productImage,
+                          'ITEM_CODE': item.itemCode,
                         })
                             .toList();
                         List<Map<String, dynamic>> loadedOthersData = value.loadingList
@@ -508,6 +511,7 @@ class Transfer extends StatelessWidget {
                           'productCategory': 'Others',
                           'productId': item.productId ?? '',
                           'productImage': item.productImage,
+                          'ITEM_CODE': item.itemCode,
                         })
                             .toList();
                 
@@ -521,6 +525,7 @@ class Transfer extends StatelessWidget {
                           'productCategory': 'Others',
                           'productId': item.productId ?? '',
                           'productImage': item.productImage,
+                          'ITEM_CODE': item.itemCode,
                         })
                             .toList();
                 

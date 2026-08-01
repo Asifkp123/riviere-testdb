@@ -127,6 +127,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
     "Shortage",
     "Deposit Returned",
     "Coupon Book Sale",
+    "Online Payments",
   ];
 
   List<String> headimage = [
@@ -159,6 +160,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
         red70000,
         greenC5000,
         violet13A2,
+    Colors.purple,
       ];
 
   List<String> get headname => [
@@ -173,7 +175,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
         "Shortage",
         "Deposit Returned",
         "Coupon Book Sale",
-      ];
+    "Online Payments",
+  ];
 
   final List<Color> colors = [
     orange770A,
@@ -2629,6 +2632,24 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                     fromWhere: 'CASHIER'),
                                                 context);
                                           }
+                                          else if (index == 11) {                          // ★ NEW BLOCK
+                                            print("Online Payments clicked here");
+                                            await Future.wait([
+                                              cashierPro.fetchCustomersByRoute(
+                                                widget.routeNumber,
+                                                'ONLINE',
+                                                widget.regionId,
+                                              ),
+                                              Future.delayed(const Duration(
+                                                  milliseconds: 500)),
+                                            ]);
+                                            Navigator.pop(context);
+                                            callNext(
+                                              SalesByOnlineForCashier(
+                                                  fromWhere: 'CASHIER'),
+                                              context,
+                                            );
+                                          }
                                         } finally {
                                           _isTapping = false;
                                         }
@@ -2843,7 +2864,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                 DepositReturn(
                                                     fromWhere: 'CASHIER'),
                                                 context);
-                                          } else if (index == 10) {
+                                          }
+                                          else if (index == 10) {
                                             final isRouteSelection =
                                                 widget.fromWhere == 'ROUTE';
                                             final String targetId =
@@ -2881,6 +2903,23 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             Navigator.pop(context);
                                             callNext(
                                               const CouponBookSaleForCashier(
+                                                  fromWhere: 'CASHIER'),
+                                              context,
+                                            );
+                                          }
+                                          else if (index == 11) {                          // ★ NEW BLOCK
+                                            print("Online Payments clicked here");
+                                            await Future.wait([
+                                              cashierPro.fetchCustomersByPaymentType(
+                                                cashierPro.searchStaffId,
+                                                'ONLINE'
+                                              ),
+                                              Future.delayed(const Duration(
+                                                  milliseconds: 500)),
+                                            ]);
+                                            Navigator.pop(context);
+                                            callNext(
+                                              SalesByOnlineForCashier(
                                                   fromWhere: 'CASHIER'),
                                               context,
                                             );
@@ -4877,6 +4916,51 @@ Map<String, dynamic> prepareTableData(
           }
         }
       }
+      bool hasOnline = paymentList.any(                                       // ★ NEW BLOCK
+              (p) => p.toString().toUpperCase() == 'ONLINE');
+
+      if (hasOnline) {
+        final double onlineQty = totalQty - couponCount;
+
+        if (onlineQty > 0 && customerPrice > 0) {
+          const onlineMode = 'ONLINE';
+          double unitPrice;
+          double itemTaxable;
+          double itemVat = 0;
+          double itemNet = 0;
+
+          if (billTaxCategory == 'INCLUDING') {
+            unitPrice = customerPrice / 1.05;
+            itemTaxable = onlineQty * unitPrice;
+            itemNet = onlineQty * customerPrice;
+            itemVat = itemNet - itemTaxable;
+          } else {
+            unitPrice = customerPrice;
+            itemTaxable = onlineQty * unitPrice;
+            itemVat = itemTaxable * 0.05;
+            itemNet = itemTaxable + itemVat;
+          }
+
+          final key = '$itemName-$onlineMode-$customerPrice-$billTaxCategory';
+          if (groupedData.containsKey(key)) {
+            groupedData[key]!['qty'] += onlineQty;
+            groupedData[key]!['taxable'] += itemTaxable;
+            groupedData[key]!['vat'] += itemVat;
+            groupedData[key]!['net'] += itemNet;
+          } else {
+            groupedData[key] = {
+              'item': itemName,
+              'mode': onlineMode,
+              'qty': onlineQty,
+              'customerPrice': customerPrice,
+              'price': unitPrice,
+              'taxable': itemTaxable,
+              'vat': itemVat,
+              'net': itemNet,
+            };
+          }
+        }
+      }
     }
 
     /// Process DEPOSIT and FACILITY data
@@ -5364,12 +5448,13 @@ Map<String, dynamic> prepareTableData(
     switch (mode.toUpperCase()) {
       case 'CASH':     return 1;
       case 'CARD':     return 2;
-      case 'COUPON':   return 3;
-      case 'CREDIT':   return 4;
-      case 'FOC':      return 5;
-      case 'M_FOC':    return 6;
-      case 'FACILITY': return 7;
-      default:         return 8;
+      case 'ONLINE':   return 3;
+      case 'COUPON':   return 4;
+      case 'CREDIT':   return 5;
+      case 'FOC':      return 6;
+      case 'M_FOC':    return 7;
+      case 'FACILITY': return 8;
+      default:         return 9;
     }
   }
 

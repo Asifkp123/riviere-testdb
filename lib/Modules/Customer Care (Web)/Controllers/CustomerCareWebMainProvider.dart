@@ -1160,8 +1160,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }) async {
     try {
       print("🔔 Calling backend notification endpoint for customer: $customerId, route: $routeNo, selectedStaffIds: $selectedStaffIds");
-
-      const String backendUrl = "http://192.168.0.166:8080/api/notifications/send-phone-order";
+      const String nodeBackendBaseUrl =
+          "https://riviere-clound-functions-286707382981.us-central1.run.app";
+      String backendUrl = "$nodeBackendBaseUrl/api/notifications/send-phone-order";
 
       final response = await http.post(
         Uri.parse(backendUrl),
@@ -20941,12 +20942,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             DateFormat('dd-MM-yyyy').format(shiftingDate!);
       }
 
-      // SHIFTING_LOCATION from MapProvider
+      // SHIFTING_LOCATION from MapProvider (ignoring mock/emulator default coordinates)
       final addr = mapPro.address.trim();
-      if (addr.isNotEmpty) {
+      bool isMockEmulator = addr.contains('37.4219983') || addr.contains('-122.084') || addr == 'Unknown address';
+      if (addr.isNotEmpty && !isMockEmulator) {
         updatedData['SHIFTING_LOCATION'] = addr;
-      } else if (mapPro.selectedLocation != null) {
-        // Fallback: if address is empty but location is selected, use coordinates as string
+      } else if (mapPro.selectedLocation != null && 
+                 mapPro.selectedLocation!.latitude != 37.4219983 && 
+                 mapPro.selectedLocation!.longitude != -122.084) {
         updatedData['SHIFTING_LOCATION'] =
             '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
       }

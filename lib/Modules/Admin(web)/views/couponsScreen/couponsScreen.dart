@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/views/couponsScreen/rearrangeCouponsScreen.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -180,16 +182,66 @@ class _CouponsScreenState extends State<CouponsScreen> {
                             final regionName = groupedEntries[regionIndex].key;
                             final regionCoupons = groupedEntries[regionIndex].value;
 
+                            // Sort coupons strictly according to index
+                            regionCoupons.sort((a, b) {
+                              final rawA = a['INDEX'];
+                              final rawB = b['INDEX'];
+                              final idxA = rawA is num ? rawA.toInt() : (rawA is String ? int.tryParse(rawA) ?? 999 : 999);
+                              final idxB = rawB is num ? rawB.toInt() : (rawB is String ? int.tryParse(rawB) ?? 999 : 999);
+                              return idxA.compareTo(idxB);
+                            });
+
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: 8, top: 6),
-                                  child: Text_Widget(
-                                    text: regionName,
-                                    fontSize: 18,
-                                    fontweight: wt600,
-                                    color: black1111,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: regionName,
+                                        fontSize: 18,
+                                        fontweight: wt600,
+                                        color: black1111,
+                                      ),
+                                      InkWell(
+                                        onTap: () {
+                                          adminProvider.initRearrangeCoupons(
+                                            regionName,
+                                            regionCoupons,
+                                          );
+                                          callNext(
+                                            const RearrangeCouponsScreen(),
+                                            context,
+                                          );
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 12, vertical: 6),
+                                          decoration: BoxDecoration(
+                                            color: blue3F9D.withOpacity(0.08),
+                                            borderRadius: BorderRadius.circular(20),
+                                            border: Border.all(
+                                                color: blue3F9D.withOpacity(0.3)),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Icon(Icons.swap_vert,
+                                                  size: 16, color: blue3F9D),
+                                              const SizedBox(width: 6),
+                                              Text_Widget(
+                                                text: "Rearrange Order",
+                                                fontSize: 13,
+                                                fontweight: wt500,
+                                                color: blue3F9D,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                                 SizedBox(
