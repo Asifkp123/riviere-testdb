@@ -219,9 +219,11 @@ class _FOCReportBMState extends State<FOCReportBM> {
           ),
           const Spacer(),
           InkWell(
-            onTap: () {
-              provider.downloadExcelFOCReport();
-            },
+            onTap: provider.isDownloadingFOCExcel
+                ? null
+                : () {
+                    provider.downloadExcelFOCReport(context);
+                  },
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
@@ -239,26 +241,46 @@ class _FOCReportBMState extends State<FOCReportBM> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Image.asset(
-                    "assets/web/images/excel icon.png",
-                    height: 20,
-                    width: 20,
-                    color: const Color(0xff238D3E),
-                    errorBuilder: (context, error, stackTrace) {
-                      return const Icon(
-                        Icons.download,
+                  if (provider.isDownloadingFOCExcel) ...[
+                    const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
                         color: Color(0xff238D3E),
-                        size: 20,
-                      );
-                    },
-                  ),
-                  sizedBoxWT5,
-                  Text_Widget(
-                    text: "Download Excel",
-                    fontSize: 14,
-                    fontweight: wt600,
-                    color: const Color(0xff238D3E),
-                  ),
+                      ),
+                    ),
+                    sizedBoxWT5,
+                    Text_Widget(
+                      text: provider.focExcelProgress > 0
+                          ? "Downloading ${provider.focExcelProgress.toStringAsFixed(0)}%"
+                          : "Downloading...",
+                      fontSize: 14,
+                      fontweight: wt600,
+                      color: const Color(0xff238D3E),
+                    ),
+                  ] else ...[
+                    Image.asset(
+                      "assets/web/images/excel icon.png",
+                      height: 20,
+                      width: 20,
+                      color: const Color(0xff238D3E),
+                      errorBuilder: (context, error, stackTrace) {
+                        return const Icon(
+                          Icons.download,
+                          color: Color(0xff238D3E),
+                          size: 20,
+                        );
+                      },
+                    ),
+                    sizedBoxWT5,
+                    Text_Widget(
+                      text: "Download Excel",
+                      fontSize: 14,
+                      fontweight: wt600,
+                      color: const Color(0xff238D3E),
+                    ),
+                  ],
                 ],
               ),
             ),
