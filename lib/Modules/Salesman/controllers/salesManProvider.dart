@@ -6392,10 +6392,14 @@ class SalesManProvider extends ChangeNotifier {
     // ------------- PAYMENT VALUES ----------------
     log("6.1.2: Starting PAYMENT VALUES extraction");
     double cashAmount =
-        double.tryParse(paymentControllers["Cash"]?.text ?? "0") ?? 0.0;
+        selectedPaymentTypes.length == 1 && selectedPaymentTypes.contains("Cash")
+            ? salesDetailsGrandTotal
+            : double.tryParse(paymentControllers["Cash"]?.text ?? "0") ?? 0.0;
     log("6.1.3: cashAmount = $cashAmount");
     double cardAmount =
-        double.tryParse(paymentControllers["Card"]?.text ?? "0") ?? 0.0;
+        selectedPaymentTypes.length == 1 && selectedPaymentTypes.contains("Card")
+            ? salesDetailsGrandTotal
+            : double.tryParse(paymentControllers["Card"]?.text ?? "0") ?? 0.0;
     log("6.1.4: cardAmount = $cardAmount");
     double bankAmountNew = selectedPaymentTypes.length == 1 &&
             selectedPaymentTypes.contains("Online")
@@ -6527,6 +6531,9 @@ class SalesManProvider extends ChangeNotifier {
     couponIDController.clear();
     selectedCoupons.clear();
     couponLeafPriceController.clear();
+    bankTransferTypeNew = null;
+    bankTransferAmountNew = 0.0;
+    cardTypeNew = null;
     errorText1 = null;
     errorText2 = null;
     errorText3 = null;

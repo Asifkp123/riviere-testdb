@@ -1243,19 +1243,18 @@ class _CompletedSalesDetailsScreenState
                                     double cardAmount = 0.0;
                                     double bankAmount = 0.0;
                                     String bankType = '';
+                                    String cardType = '';
                                     bool hasPaymentDetails = false;
 
-                                    // if (billData != null) {
-                                    //   cashAmount = (billData['CASH'] as num?)?.toDouble() ?? 0.0;
-                                    //   cardAmount = (billData['CARD'] as num?)?.toDouble() ?? 0.0;
-                                    //   hasPaymentDetails = true;
-                                    // }
                                     if (billData != null) {
                                       cashAmount = (billData['CASH'] as num?)?.toDouble() ?? 0.0;
                                       cardAmount = (billData['CARD'] as num?)?.toDouble() ?? 0.0;
                                       bankAmount = (billData['BANK_AMOUNT'] as num?)?.toDouble() ?? 0.0;
                                       bankType = (billData['BANK_TYPE'] is Map)
                                           ? (billData['BANK_TYPE']['TYPE'] ?? '').toString()
+                                          : '';
+                                      cardType = (billData['CARD_TYPE'] is Map)
+                                          ? (billData['CARD_TYPE']['TYPE'] ?? '').toString()
                                           : '';
                                       hasPaymentDetails = true;
                                     }
@@ -1569,7 +1568,7 @@ class _CompletedSalesDetailsScreenState
                                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                 children: [
                                                   Text_Widget(
-                                                    text: 'Card',
+                                                    text: cardType.isNotEmpty ? 'Card ($cardType)' : 'Card',
                                                     fontSize: font13,
                                                     fontweight: wt500,
                                                     color: grey5454,
