@@ -9,6 +9,7 @@ import '../../../../Constants/my_functions.dart';
 import '../../../Sales Executive/controller/authProviderForSE.dart';
 import '../../../SalesManager/controllers/authProviderForSalesManager.dart';
 import '../../controllers/authProviderForSalesMan.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 import '../loginScreen/loginScreenForSalesMan.dart';
 
 class SplashScreenForSalesMan extends StatefulWidget {
@@ -30,6 +31,10 @@ class _SplashScreenForSalesManState extends State<SplashScreenForSalesMan> {
   @override
   void initState() {
     super.initState();
+    FirestoreLogger.I.setLocalContext(
+      moduleName: 'Salesman',
+      screenName: 'Salesman Splash Screen',
+    );
     localDB();
     AuthProviderForSE authProviderForSE=Provider.of<AuthProviderForSE>(context,listen: false);
     // authProviderForSE.lockAppRiviere();
