@@ -17179,11 +17179,25 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (quantity.isNotEmpty && quantity.trim().isNotEmpty) {
           int quantityToTransfer = int.parse(quantity.trim());
           if (quantityToTransfer > 0) {
+            String itemCode = coupon.itemCode;
+            if (itemCode.isEmpty) {
+              try {
+                final couponDoc = await FirebaseFirestore.instance
+                    .collection("COUPONS")
+                    .doc(coupon.couponId)
+                    .get();
+                if (couponDoc.exists) {
+                  itemCode = couponDoc.data()?['ITEM_CODE'] ?? '';
+                }
+              } catch (e) {
+                print("Error fetching coupon item code: $e");
+              }
+            }
             couponList.add({
               "couponId": coupon.couponId,
               "couponName": coupon.name,
               "quantity": quantityToTransfer,
-              "ITEM_CODE": coupon.itemCode,
+              "ITEM_CODE": itemCode,
             });
           }
         }
