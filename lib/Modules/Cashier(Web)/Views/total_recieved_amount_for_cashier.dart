@@ -319,7 +319,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
               builder: (context32,cashier,child) {
                 return Text_Widget(
                   text: "${amountFormat(
-                      (cashier.totalSalesByCashAmount + cashier.totalSalesByCardAmount+cashier.couponReceivedCash) - cashier.depositReturnedAmount.abs()
+                      (cashier.totalSalesByCashAmount + cashier.totalSalesByCardAmount+cashier.totalSalesByOnlineAmount+cashier.couponReceivedCash) - cashier.depositReturnedAmount.abs()
                   )} AED",
                   fontSize: 32,
                   fontweight: wt800,
@@ -512,6 +512,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Product',
       'Price',
       'Qty',
+      'Online',
       'Cash',
       'Card',
       'Coupon',
@@ -531,6 +532,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Product': 2.8,
       'Price': 1.0,
       'Qty': 0.9,
+      'Online': 1.1,
       'Cash': 1.1,
       'Card': 1.1,
       'Coupon': 1.1,
@@ -585,7 +587,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
     final flexMap = {
       'SL No.': 0.7, 'Customer Name': 2.0, 'Mobile number': 1.6,'Route': 1.5,
       'Customer Id': 1.5, 'Product': 2.8, 'Price': 1.0, 'Qty': 0.9,
-      'Cash': 1.1, 'Card': 1.1, 'Coupon': 1.1, 'Total': 1.2, 'Time': 1.2,
+      'Online': 1.1, 'Cash': 1.1, 'Card': 1.1, 'Coupon': 1.1, 'Total': 1.2, 'Time': 1.2,
     };
 
     final double totalCash = ((row['by cash'] ?? 0) as num).toDouble();
@@ -739,6 +741,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
               _buildCell(product['productName'] ?? '', flexMap['Product']!, alignLeft: true),
               _buildCell(((product['price'] ?? 0) as num).toDouble().toStringAsFixed(2), flexMap['Price']!),
               _buildCell((product['qty'] ?? 0).toString(), flexMap['Qty']!),
+              _buildCell(i == 0 ? '${((row['by online'] ?? 0) as num).toDouble().toStringAsFixed(2)} ' : '0.00', flexMap['Online']!),   // ★ NEW
               _buildCell(cashShare > 0 ? '${cashShare.toStringAsFixed(2)} AED' : '0.00', flexMap['Cash']!),
               _buildCell(cardShare > 0 ? '${cardShare.toStringAsFixed(2)} AED' : '0.00', flexMap['Card']!),
               _buildCell(couponColValue > 0 ? '${couponColValue.toStringAsFixed(2)} AED' : '0.00', flexMap['Coupon']!),
@@ -789,6 +792,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Product',
       'Price',
       'Qty',
+      'Online',
       'Cash',
       'Card',
       'Coupon',
@@ -969,6 +973,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
         sheet.getRangeByIndex(rowIndex, 6).setText((product['productName'] ?? '').toString());
         sheet.getRangeByIndex(rowIndex, 7).setNumber(((product['price'] ?? 0) as num).toDouble());
         sheet.getRangeByIndex(rowIndex, 8).setNumber(((product['qty'] ?? 0) as num).toDouble());
+        sheet.getRangeByIndex(rowIndex, 9).setNumber(i == 0 ? ((row['by online'] ?? 0) as num).toDouble() : 0.0);   // ★ NEW — Online
         sheet.getRangeByIndex(rowIndex, 9).setNumber(cashShare);
         sheet.getRangeByIndex(rowIndex, 10).setNumber(cardShare);
         sheet.getRangeByIndex(rowIndex, 11).setNumber(couponColValue);
