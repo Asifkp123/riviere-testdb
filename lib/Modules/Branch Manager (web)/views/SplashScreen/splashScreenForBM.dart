@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:riviere/Services/firestore_logger.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../Sales Executive/controller/authProviderForSE.dart';
 import '../../Branch Controller/authProviderForBM.dart';
@@ -29,6 +30,10 @@ class _SplashScreenForBranchManager extends State<SplashScreenForBranchManager> 
   @override
   void initState() {
     super.initState();
+    FirestoreLogger.I.setLocalContext(
+      moduleName: 'BranchManagerWeb',
+      screenName: 'BM Splash Screen',
+    );
     localDB();
     _initializeApp();
   }

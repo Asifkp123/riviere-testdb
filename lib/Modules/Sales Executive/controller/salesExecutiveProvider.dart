@@ -12179,8 +12179,11 @@ class SalesExecutiveProvider with ChangeNotifier {
   double totalPetBottleAmount = 0;
   int totalPetBottleCount = 0;
 
+  double totalSalesByOnlineAmount = 0;  
+  int totalCountByOnline = 0;
   Future<void> fetchSalesReportForSalesExecutive(
-      String userId, var startDate, var endDate) async {
+      String userId, var startDate, var endDate)
+  async {
     print("sdfdsfdsfdsfsd");
     // Prevent multiple simultaneous executions
     if (isFetchingSalesReport) {
@@ -12206,6 +12209,10 @@ class SalesExecutiveProvider with ChangeNotifier {
       bottleLostCount = 0;
       totalPetBottleAmount = 0;
       totalPetBottleCount = 0;
+      totalPetBottleAmount = 0;
+      totalPetBottleCount = 0;
+      totalSalesByOnlineAmount = 0;   // ★ NEW
+      totalCountByOnline = 0;         // ★ NEW
       // Use Future.wait to run queries in parallel
       String startStr =
           "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
@@ -12346,6 +12353,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
             .get(), // 17
+        billsBaseQuery.aggregate(sum('BANK_AMOUNT')).get(),
+        billsBaseQuery.where("BANK_AMOUNT", isGreaterThan: 0).count().get(),
       ]);
 
       // Process results
@@ -12369,7 +12378,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       totalPetBottleAmount =
           (results[15].getSum('PETBOTTLE_TOTAL_AMOUNT') ?? 0).toDouble();
       totalPetBottleCount = results[16].count ?? 0;
-
+      totalSalesByOnlineAmount =
+          (results[18].getSum('BANK_AMOUNT') ?? 0).toDouble();
+      totalCountByOnline = results[19].count ?? 0;
       double saleByCouponAmount = 0;
 
       final couponSaleBills = await billsBaseQuery
@@ -12479,7 +12490,18 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
     });
   }
-
+  void searchByOnlineReport(String query) {                    // ★ NEW
+    filterSalesByOnlineList = salesByOnlineList
+        .where((element) =>
+    element.buildingName.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerType.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerName.toLowerCase().contains(query.toLowerCase()) ||
+        element.phone.toString().contains(query.toString()) ||
+        element.roomNumber.toString().contains(query) ||
+        element.floorNumber.toString().contains(query))
+        .toList();
+    notifyListeners();
+  }
   searchSaleReport(
     String query,
   ) {
@@ -26852,6 +26874,101 @@ class SalesExecutiveProvider with ChangeNotifier {
       session.end();
     }
   }
+  List<SalesReportModelForSe> salesByOnlineList = [];
+  List<SalesReportModelForSe> filterSalesByOnlineList = [];
+  List<Map<String, dynamic>> aggregatedOnlineProductsList = [];
+  bool isLoadingOnlinePayments = false;
+  TextEditingController salesByOnlineDateCt = TextEditingController(
+    text: DateFormat('dd-MM-yyyy').format(DateTime.now()),
+  );
+  double totalOnlinePayments = 0;
+  int totalOnlinePaymentsCount = 0;
+
+  Future<void> fetchSalesByOnlineForSalesman(
+      String userId,
+      DateTime startDate,
+      DateTime endDate,
+      )
+  async {
+    try {
+      print("🟡 [ONLINE DEBUG] fetchSalesByOnlineForSalesman CALLED");   // ★ NEW
+      print("🟡 [ONLINE DEBUG] userId = $userId");                       // ★ NEW
+      print("🟡 [ONLINE DEBUG] startDate = $startDate");                 // ★ NEW
+      print("🟡 [ONLINE DEBUG] endDate = $endDate");                     // ★ NEW
+
+      aggregatedOnlineProductsList.clear();
+      isLoadingOnlinePayments = true;
+      notifyListeners();
+
+      filterSalesByOnlineList.clear();
+      salesByOnlineList.clear();
+      totalOnlinePayments = 0;
+      totalOnlinePaymentsCount = 0;
+
+      String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
+      print("🟡 [ONLINE DEBUG] startDateStr = $startDateStr");   // ★ NEW
+      print("🟡 [ONLINE DEBUG] endDateStr = $endDateStr");       // ★ NEW
+
+      final salesAmount = await db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
+          .aggregate(sum('BANK_AMOUNT'))
+          .get();
+
+      totalOnlinePayments = salesAmount.getSum('BANK_AMOUNT') ?? 0;
+      print("🟡 [ONLINE DEBUG] totalOnlinePayments = $totalOnlinePayments");   // ★ NEW
+
+      final salesCount = await db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
+          .where("BANK_AMOUNT", isGreaterThan: 0)
+          .count()
+          .get();
+
+      totalOnlinePaymentsCount = salesCount.count ?? 0;
+      print("🟡 [ONLINE DEBUG] totalOnlinePaymentsCount = $totalOnlinePaymentsCount");   // ★ NEW
+      notifyListeners();
+
+      // ★ NEW — no-date-filter check, just userId + BANK_AMOUNT>0, to isolate if date range is the problem
+      final debugCheck = await db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("BANK_AMOUNT", isGreaterThan: 0)
+          .get();
+      print("🟡 [ONLINE DEBUG] docs with BANK_AMOUNT>0 for this user (NO date filter) = ${debugCheck.docs.length}");
+      for (var d in debugCheck.docs) {
+        print("🟡 [ONLINE DEBUG]   doc=${d.id} ADDED_BY_DATE=${d.data()['ADDED_BY_DATE']} BANK_AMOUNT=${d.data()['BANK_AMOUNT']}");
+      }
+
+      final snapshot = await db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
+          .where("BANK_AMOUNT", isGreaterThan: 0)
+          .orderBy('ADDED_BY_DATE', descending: true)
+          .get();
+
+      print("🟡 [ONLINE DEBUG] final snapshot docs.length = ${snapshot.docs.length}");   // ★ NEW
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var element in snapshot.docs) {
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          salesByOnlineList.add(SalesReportModelForSe.fromMap(map));
+        }
+        filterSalesByOnlineList = List.from(salesByOnlineList);
+      }
+    } catch (e, stack) {
+      print("🔴 [ONLINE DEBUG] ERROR: $e");         // ★ CHANGED — visible error
+      print("🔴 [ONLINE DEBUG] STACK: $stack");     // ★ NEW
+    } finally {
+      isLoadingOnlinePayments = false;
+      notifyListeners();
+    }
+  }
+
 }
 
 class Region {
