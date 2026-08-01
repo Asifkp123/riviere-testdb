@@ -15422,6 +15422,9 @@ class SalesManProvider extends ChangeNotifier {
           coolerCouponIds.add(couponId);
         }
 
+        final num rawIndex = map["INDEX"] ?? map["INDEX_NUMBER"] ?? map["SORT_INDEX"] ?? 999;
+        final int indexVal = rawIndex is num ? rawIndex.toInt() : int.tryParse(rawIndex.toString()) ?? 999;
+
         couponsDataList.add(CouponDetailsModel(
           couponId,
           map["COUPON_IMAGE"] ?? "",
@@ -15439,8 +15442,10 @@ class SalesManProvider extends ChangeNotifier {
           map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
           map["SERIAL_NUMBER"] ?? '',
           couponProducts: couponProductsMap,
+          index: indexVal,
         ));
       }
+      couponsDataList.sort((a, b) => a.index.compareTo(b.index));
       print("couponsDataList.map((e) => e.couponName");
 
       notifyListeners();
@@ -15507,6 +15512,24 @@ class SalesManProvider extends ChangeNotifier {
           .collection("PRODUCTS")
           .get();
 
+      Map<String, int> couponIndexMap = {};
+      try {
+        final masterCouponsSnap = await db.collection("COUPONS").get();
+        for (var cDoc in masterCouponsSnap.docs) {
+          final cData = cDoc.data();
+          final cId = (cData["COUPON_ID"] ?? cDoc.id).toString();
+          final rawIdx = cData["INDEX"] ?? cData["INDEX_NUMBER"] ?? cData["SORT_INDEX"];
+          if (cId.isNotEmpty && rawIdx != null) {
+            final int idxVal = rawIdx is num
+                ? rawIdx.toInt()
+                : (rawIdx is String ? int.tryParse(rawIdx) ?? 999 : 999);
+            couponIndexMap[cId] = idxVal;
+          }
+        }
+      } catch (err) {
+        print("Error fetching master coupons for index mapping: $err");
+      }
+
       if (stockQuery.docs.isNotEmpty) {
         print("hiiii");
         print("hiiii11111111111111111111111");
@@ -15553,6 +15576,14 @@ class SalesManProvider extends ChangeNotifier {
               coolerCouponIds.add(couponId);
             }
 
+            final num? rawIndex = map["INDEX"] ?? map["INDEX_NUMBER"] ?? map["SORT_INDEX"];
+            int indexVal = 999;
+            if (couponId.isNotEmpty && couponIndexMap.containsKey(couponId)) {
+              indexVal = couponIndexMap[couponId]!;
+            } else if (rawIndex != null) {
+              indexVal = rawIndex is num ? rawIndex.toInt() : (rawIndex is String ? int.tryParse(rawIndex.toString()) ?? 999 : 999);
+            }
+
             couponsDataList.add(CouponDetailsModel(
               couponId,
               map["COUPON_IMAGE"] ?? "",
@@ -15570,9 +15601,11 @@ class SalesManProvider extends ChangeNotifier {
               map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
               map["SERIAL_NUMBER"] ?? '',
               couponProducts: couponProductsMap,
+              index: indexVal,
             ));
           }
         }
+        couponsDataList.sort((a, b) => a.index.compareTo(b.index));
         print(couponsDataList.map((e) => e.couponName));
         print("joooad");
         notifyListeners();
@@ -21492,6 +21525,24 @@ class SalesManProvider extends ChangeNotifier {
       couponsByRegionList.clear();
       notifyListeners();
 
+      Map<String, int> couponIndexMap = {};
+      try {
+        final masterCouponsSnap = await db.collection("COUPONS").get();
+        for (var cDoc in masterCouponsSnap.docs) {
+          final cData = cDoc.data();
+          final cId = (cData["COUPON_ID"] ?? cDoc.id).toString();
+          final rawIdx = cData["INDEX"] ?? cData["INDEX_NUMBER"] ?? cData["SORT_INDEX"];
+          if (cId.isNotEmpty && rawIdx != null) {
+            final int idxVal = rawIdx is num
+                ? rawIdx.toInt()
+                : (rawIdx is String ? int.tryParse(rawIdx) ?? 999 : 999);
+            couponIndexMap[cId] = idxVal;
+          }
+        }
+      } catch (err) {
+        print("Error fetching master coupons for index mapping in fetchCouponsByRegion: $err");
+      }
+
       final snapshot = await FirebaseFirestore.instance
           .collection("STOCKS")
           .doc(salesmanId)
@@ -21501,13 +21552,18 @@ class SalesManProvider extends ChangeNotifier {
         couponsByRegionList.clear();
         for (var doc in snapshot.docs) {
           Map<dynamic, dynamic> map = doc.data();
-          if (map["COUPON_ID"] != null &&
-              map["COUPON_ID"].toString().isNotEmpty) {
+          final String cId = (map["COUPON_ID"] ?? "").toString();
+          if (cId.isNotEmpty) {
+            int? overrideIdx = couponIndexMap[cId];
             couponsByRegionList.add(
-              SimpleCouponModel.fromMap(doc.data()),
+              SimpleCouponModel.fromMap(
+                Map<String, dynamic>.from(doc.data()),
+                indexOverride: overrideIdx,
+              ),
             );
           }
         }
+        couponsByRegionList.sort((a, b) => a.index.compareTo(b.index));
       }
       isLoadingCoupons = false;
       notifyListeners();
