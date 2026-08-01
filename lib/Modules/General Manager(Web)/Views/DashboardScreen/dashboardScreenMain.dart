@@ -314,7 +314,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           financeProvider.resetRegionToAll();
           financeProvider.refreshSettlement();
           financeProviderM.resetTabToAll();
-          financeProvider.fetchCashierSettlementReportAlgolia(
+          financeProvider.fetchCashierSettlementReportFirestore(
               singleDate: DateTime.now(),
               regionId: "All",
               routeNo: '',
@@ -332,7 +332,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           financeProviderM.resetTabToAll();
           financeProvider.refreshSettlement();
           financeProvider.setDefaultTodayDateCredit();
-          financeProvider.fetchCreditSettlementReportAlgolia(
+          financeProvider.fetchCreditSettlementReportFirestore(
               singleDate: DateTime.now(),
               regionId: "All",
               routeNo: '',

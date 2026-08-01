@@ -9,6 +9,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/views/bulk_change/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
@@ -122,6 +123,13 @@ class ChangeScreen extends StatelessWidget {
                         const SizedBox(width: 10),
                         _RefreshButton(provider: provider),
                         _ClearAllButton(provider: provider),
+                        Consumer<AdminProvider>(
+                          builder: (context,adminPro,child) {
+                            return Expanded(
+                              child: buildFirebaseIndexLink(context, adminPro.customerFirebaseIndex),
+                            );
+                          }
+                        ),
                       ],
                     ),
                     const SizedBox(height: 30),
@@ -1116,7 +1124,54 @@ class _RefreshButton extends StatelessWidget {
     );
   }
 }
+Widget buildFirebaseIndexLink(BuildContext context, String errorText) {
+  final urlMatch = RegExp(r'https?://[^\s]+').firstMatch(errorText);
 
+  if (urlMatch == null) {
+    return const SizedBox.shrink(); // no link found, show nothing (or an error message)
+  }
+
+  final link = urlMatch.group(0)!;
+
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 15),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          "Missing Firestore index. Tap below to create it:",
+          style: TextStyle(color: Colors.redAccent, fontSize: 13),
+        ),
+        const SizedBox(height: 4),
+        SizedBox(
+          height: 40, // ~2 lines, scrollable if longer
+          child: SingleChildScrollView(
+            child: InkWell(
+              onTap: () async {
+                final uri = Uri.parse(link);
+                if (await canLaunchUrl(uri)) {
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text("Could not open link")),
+                  );
+                }
+              },
+              child: Text(
+                link,
+                style: const TextStyle(
+                  color: Colors.blue,
+                  decoration: TextDecoration.underline,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
 class _ClearAllButton extends StatelessWidget {
   final AdminProvider provider;
   const _ClearAllButton({required this.provider});

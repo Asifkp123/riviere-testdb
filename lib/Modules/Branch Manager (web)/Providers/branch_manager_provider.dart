@@ -11023,8 +11023,8 @@ class BranchManagerProvider extends ChangeNotifier {
   );
 
   static final SearchClient _service = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: 'd0a20899f1be38ea6ce4d1e6fb5b2d2a',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
   void clearServiceAgreementReports() {
     selectedCustomerTypeForReport = "Customer Type";
@@ -11973,7 +11973,7 @@ class BranchManagerProvider extends ChangeNotifier {
       print(queryText);
       print("queryTextqueryTextqueryTextqueryText");
       final searchParams = SearchForHits(
-        indexName: 'service agreement advanced search',
+        indexName: 'service agreement in report admin',
         query: queryText?.trim() ?? "",
         hitsPerPage: serviceAgreementPageSize,
         page: page,
@@ -12766,7 +12766,7 @@ class BranchManagerProvider extends ChangeNotifier {
 
       //  Step 3: Build request
       final searchParams = SearchForHits(
-        indexName: 'new enquiry reports filter base',
+        indexName: 'new enquiries report in report admin',
         query: queryText?.trim() ?? "",
         hitsPerPage: newEnquiryPageSize,
         page: page,
@@ -12811,8 +12811,8 @@ class BranchManagerProvider extends ChangeNotifier {
   }
 
   static final SearchClient _enquiry = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: 'd015ad1a7b7ac9600a1cb621c8b83fb9',
+    appId: 'XV2UFU1W8C',
+    apiKey: '468a3d4be710482f82903645428056b7',
   );
 
   ///new enquiry report section

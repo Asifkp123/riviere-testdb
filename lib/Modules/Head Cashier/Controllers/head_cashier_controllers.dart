@@ -299,97 +299,104 @@ class HeadCashierProvider with ChangeNotifier {
       notifyListeners();
       print(
           "$regionId--$_selectedRouteNo--$selectedStaffId--$startCreditHeadDate--$endCreditHeadDate--$_selectedMonth--");
-      Query query = db
-          .collection('CREDIT_SETTLEMENT')
-          .where('REGION_ID', isEqualTo: regionId)
-          .where('TYPE', isEqualTo: "SETTLED");
 
-      // Add route filter if route is selected
-      if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
-        print('Route ----- $_selectedRouteNo');
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
-        final routeInt = int.tryParse(_selectedRouteNo!);
+      // Shared base filters applied to every query variant
+      Query buildBaseQuery() {
+        Query q = db
+            .collection('CREDIT_SETTLEMENT')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TYPE', isEqualTo: "SETTLED");
 
-        query = query.where('ROUTE_NUMBER',
-            whereIn: [
-              routeInt, // matches int
-              _selectedRouteNo, // matches string
-              [_selectedRouteNo], // matches list of string
-              routeInt != null ? [routeInt] : null, // matches list of int
-            ].whereType<Object>().toList());
+        if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
+          final routeInt = int.tryParse(_selectedRouteNo!);
+          q = q.where('ROUTE_NUMBER',
+              whereIn: [
+                routeInt,
+                _selectedRouteNo,
+                [_selectedRouteNo],
+                routeInt != null ? [routeInt] : null,
+              ].whereType<Object>().toList());
+        }
+
+        if (selectedStaffId != null && selectedStaffId!.isNotEmpty) {
+          q = q.where('STAFF_ID', isEqualTo: selectedStaffId);
+        }
+
+        return q;
       }
 
-      // Add staff filter if staff is selected
-      if (selectedStaffId != null && selectedStaffId!.isNotEmpty) {
-        print(' FIJRJFRF ');
-        query = query.where('STAFF_ID', isEqualTo: selectedStaffId);
-      }
+      DateTime? rangeStart;
+      DateTime? rangeEnd;
 
-      // Add date filter if date is selected (single day)
       if (startCreditHeadDate != null && endCreditHeadDate != null) {
+        print("date filter");
+        rangeStart = DateTime(startCreditHeadDate!.year,
+            startCreditHeadDate!.month, startCreditHeadDate!.day, 0, 0, 0);
+        rangeEnd = DateTime(endCreditHeadDate!.year, endCreditHeadDate!.month,
+            endCreditHeadDate!.day, 23, 59, 59);
+      } else if (_selectedMonth != null) {
         print("month filter");
-        // Set start of the selected day (00:00:00)
-
-        DateTime startOfDay = DateTime(
-          startCreditHeadDate!.year,
-          startCreditHeadDate!.month,
-          startCreditHeadDate!.day,
-          0,
-          0,
-          0,
-        );
-
-        // Set end of the selected day (23:59:59)
-        DateTime endOfDay = DateTime(
-          endCreditHeadDate!.year,
-          endCreditHeadDate!.month,
-          endCreditHeadDate!.day,
-          23,
-          59,
-          59,
-        );
-
-        query = query
-            .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where('ADDED_BY_DATE',
-                isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
-      }
-      // Add month filter if month is selected (entire month)
-      else if (_selectedMonth != null) {
-        print(' jnnjnjnjjn ');
-        // First day of the selected month at 00:00:00
-        DateTime startOfMonth = DateTime(
-          _selectedMonth!.year,
-          _selectedMonth!.month,
-          1,
-          0,
-          0,
-          0,
-        );
-
-        // Last day of the selected month at 23:59:59
-        DateTime endOfMonth = DateTime(
-          _selectedMonth!.year,
-          _selectedMonth!.month + 1,
-          0, // Day 0 gives us the last day of previous month
-          23, 59, 59,
-        );
-
-        query = query
-            .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfMonth))
-            .where('ADDED_BY_DATE',
-                isLessThanOrEqualTo: Timestamp.fromDate(endOfMonth));
+        rangeStart =
+            DateTime(_selectedMonth!.year, _selectedMonth!.month, 1, 0, 0, 0);
+        rangeEnd = DateTime(
+            _selectedMonth!.year, _selectedMonth!.month + 1, 0, 23, 59, 59);
       }
 
-      // Add ordering
-      query = query.orderBy('SETTLEMENT_DATE', descending: true);
+      List<QueryDocumentSnapshot> allDocs = [];
 
-      final snapshot = await query.get();
+      if (rangeStart != null && rangeEnd != null) {
+        // Query 1: ADDED_BY_DATE stored as Timestamp
+        // NOTE: orderBy removed — Firestore forbids ordering by a different
+        // field than the one you're range-filtering on. We sort client-side.
+        Query timestampQuery = buildBaseQuery()
+            .where('ADDED_BY_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(rangeStart))
+            .where('ADDED_BY_DATE',
+            isLessThanOrEqualTo: Timestamp.fromDate(rangeEnd));
 
-      creditSettlements = snapshot.docs.map((doc) {
+        // Query 2: ADDED_BY_DATE stored as String
+        String startStr = formatter.format(rangeStart);
+        String endStr = formatter.format(rangeEnd);
+        Query stringQuery = buildBaseQuery()
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+
+        final results = await Future.wait([
+          timestampQuery.get(),
+          stringQuery.get(),
+        ]);
+
+        print(
+            "Timestamp-type docs: ${results[0].docs.length}, String-type docs: ${results[1].docs.length}");
+
+        allDocs = [...results[0].docs, ...results[1].docs];
+      } else {
+        final snapshot =
+        await buildBaseQuery().orderBy('SETTLEMENT_DATE', descending: true).get();
+        allDocs = snapshot.docs;
+      }
+
+      print("Total docs fetched: ${allDocs.length}");
+
+      creditSettlements = allDocs.map((doc) {
         final data = doc.data() as Map<String, dynamic>;
+
+        DateTime parsedAddedByDate;
+        final rawDate = data['ADDED_BY_DATE'];
+        if (rawDate is Timestamp) {
+          parsedAddedByDate = rawDate.toDate();
+        } else if (rawDate is String && rawDate.isNotEmpty) {
+          try {
+            parsedAddedByDate = formatter.parse(rawDate);
+          } catch (_) {
+            parsedAddedByDate = DateTime.now();
+          }
+        } else {
+          parsedAddedByDate = DateTime.now();
+        }
+
         return CreditSettlementModel(
           id: doc.id,
           salesmanId: data['STAFF_ID'] ?? '',
@@ -399,9 +406,7 @@ class HeadCashierProvider with ChangeNotifier {
           totalCredit: (data['TOTAL_CREDIT'] ?? 0.0).toDouble(),
           receivedAmount: (data['RECEIVED_AMOUNT'] ?? 0.0).toDouble(),
           pendingAmount: (data['PENDING_AMOUNT'] ?? 0.0).toDouble(),
-          addedByDate: data['ADDED_BY_DATE'] != null
-              ? (data['ADDED_BY_DATE'] as Timestamp).toDate()
-              : DateTime.now(),
+          addedByDate: parsedAddedByDate,
           addedByName: data['ADDED_BY_NAME'] ?? '',
           employeeId: data['EMPLOYEE_ID'] ?? '',
           cashierId: data['CASHIER_ID'] ?? '',
@@ -415,27 +420,38 @@ class HeadCashierProvider with ChangeNotifier {
         );
       }).toList();
 
+      // Deduplicate in case a doc somehow matched both variant queries
+      final seenIds = <String>{};
+      creditSettlements =
+          creditSettlements.where((s) => seenIds.add(s.id)).toList();
+
+      // Client-side sort by SETTLEMENT_DATE since Firestore orderBy was dropped
+      // for the range-filter path
+      creditSettlements.sort((a, b) => b.settlementDate.compareTo(a.settlementDate));
+
       filteredSettlements = List.from(creditSettlements);
       print(filteredSettlements.length);
       for (CreditSettlementModel i in filteredSettlements) {
         print(i.salesmanRoute);
         print("i.salesmanRoute");
       }
+
       getCreditSettlementCardTotals(
         fromDate: startCreditHeadDate,
         toDate: endCreditHeadDate,
       );
 
       notifyListeners();
-    } catch (e) {
+    } catch (e, stack) {
       print('Error fetching credit settlements: $e');
+      print('Stack: $stack');
       creditSettlements = [];
       filteredSettlements = [];
     } finally {
       isLoadingSettlements = false;
       notifyListeners();
     }
-  } // Add these properties
+  }
 
   double totalCreditAmount = 0.0;
   double totalReceivedAmount = 0.0;

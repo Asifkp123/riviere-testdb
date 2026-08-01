@@ -8303,12 +8303,8 @@ class CashierProvider with ChangeNotifier {
       print("Role: $role | Region ID: $regionId");
       final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
-      Query query = db
-          .collection('CREDIT_SETTLEMENT')
-          .where('REGION_ID', isEqualTo: regionId)
-          .where('TYPE', isEqualTo: "SETTLED");
-      print(regionId);
-print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
+      List<QueryDocumentSnapshot> allDocs = [];
+
       if (filterStartDate != null && filterEndDate != null) {
         DateTime start = DateTime(
             filterStartDate!.year, filterStartDate!.month, filterStartDate!.day);
@@ -8320,20 +8316,59 @@ print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
 
         print("Querying from: $startStr to $endStr");
 
-        query = query
+        // Query 1: ADDED_BY_DATE stored as String
+        Query stringQuery = db
+            .collection('CREDIT_SETTLEMENT')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TYPE', isEqualTo: "SETTLED")
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+
+        // Query 2: ADDED_BY_DATE stored as Timestamp
+        Query timestampQuery = db
+            .collection('CREDIT_SETTLEMENT')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TYPE', isEqualTo: "SETTLED")
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(end));
+
+        final results = await Future.wait([
+          stringQuery.get(),
+          timestampQuery.get(),
+        ]);
+
+        allDocs = [...results[0].docs, ...results[1].docs];
+        print("String-type docs: ${results[0].docs.length}, Timestamp-type docs: ${results[1].docs.length}");
       } else {
         print("No date filter applied - fetching all");
+        final snapshot = await db
+            .collection('CREDIT_SETTLEMENT')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TYPE', isEqualTo: "SETTLED")
+            .get();
+        allDocs = snapshot.docs;
       }
 
-      query = query.orderBy('ADDED_BY_DATE', descending: true);
+      print("Total docs fetched: ${allDocs.length}");
 
-      final snapshot = await query.get();
-      print("Docs fetched: ${snapshot.docs.length}");
-
-      creditSettlements = snapshot.docs.map((doc) {
+      creditSettlements = allDocs.map((doc) {
         final data = doc.data() as Map<String, dynamic>;
+
+        // Handle ADDED_BY_DATE being either a String or a Timestamp
+        DateTime parsedAddedByDate;
+        final rawDate = data['ADDED_BY_DATE'];
+        if (rawDate is Timestamp) {
+          parsedAddedByDate = rawDate.toDate();
+        } else if (rawDate is String && rawDate.isNotEmpty) {
+          try {
+            parsedAddedByDate = formatter.parse(rawDate);
+          } catch (_) {
+            parsedAddedByDate = DateTime.now();
+          }
+        } else {
+          parsedAddedByDate = DateTime.now();
+        }
+
         return CreditSettlementModel(
           id: doc.id,
           salesmanId: data['STAFF_ID'] ?? '',
@@ -8343,9 +8378,7 @@ print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
           totalCredit: (data['TOTAL_CREDIT'] ?? 0.0).toDouble(),
           receivedAmount: (data['RECEIVED_AMOUNT'] ?? 0.0).toDouble(),
           pendingAmount: (data['PENDING_AMOUNT'] ?? 0.0).toDouble(),
-          addedByDate: data['ADDED_BY_DATE'] != null
-              ? (data['ADDED_BY_DATE'] as Timestamp).toDate()
-              : DateTime.now(),
+          addedByDate: parsedAddedByDate,
           addedByName: data['ADDED_BY_NAME'] ?? '',
           employeeId: data['EMPLOYEE_ID'] ?? '',
           cashierId: data['CASHIER_ID'] ?? '',
@@ -8359,15 +8392,18 @@ print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
         );
       }).toList();
 
+      // Sort client-side since we merged two queries (each already sorted, but merge breaks order)
+      creditSettlements.sort((a, b) => b.addedByDate.compareTo(a.addedByDate));
+
       filteredSettlements = List.from(creditSettlements);
+
       if (role == "BM") {
-        // For Branch Manager - use different logic if needed
         getCreditSettlementCardTotalsBM(
           fromDate: filterStartDate,
-          toDate: filterEndDate,regionId: regionId,
+          toDate: filterEndDate,
+          regionId: regionId,
         );
       } else {
-
         getCreditSettlementCardTotals(
           fromDate: filterStartDate,
           toDate: filterEndDate,
