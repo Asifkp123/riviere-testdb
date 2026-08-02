@@ -16217,7 +16217,7 @@ class BranchManagerProvider extends ChangeNotifier {
         if (context != null && context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text("The requested URL was not found on this server."),
+              content: Text("Excel download failed. Server unavailable"),
               backgroundColor: Colors.red_6,
             ),
           );
@@ -16271,7 +16271,7 @@ class BranchManagerProvider extends ChangeNotifier {
       if (context != null && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("The requested URL was not found on this server."),
+            content: Text("Excel download failed. Server unavailable"),
             backgroundColor: Colors.red_6,
           ),
         );
@@ -16535,7 +16535,7 @@ class BranchManagerProvider extends ChangeNotifier {
         if (context != null && context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(errMsg),
+              content: Text("Excel download failed. Server unavailable"),
               backgroundColor: Colors.red_6,
             ),
           );
@@ -16589,7 +16589,7 @@ class BranchManagerProvider extends ChangeNotifier {
       if (context != null && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("The requested URL was not found on this server."),
+            content: Text("Excel download failed. Server unavailable"),
             backgroundColor: Colors.red_6,
           ),
         );

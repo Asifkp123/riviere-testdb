@@ -2096,7 +2096,7 @@ class GeneralProvider extends ChangeNotifier {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("Failed to download Excel report."),
+              content: Text("Excel download failed. Server unavailable"),
               backgroundColor: Colors.red,
             ),
           );
@@ -2149,7 +2149,10 @@ class GeneralProvider extends ChangeNotifier {
       debugPrint('downloadGMPriceRequestReportAsExcel error: $e');
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error downloading Excel: $e')),
+          const SnackBar(
+            content: Text("Excel download failed. Server unavailable"),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     } finally {
@@ -2207,7 +2210,7 @@ class GeneralProvider extends ChangeNotifier {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("Failed to download Excel report."),
+              content: Text("Excel download failed. Server unavailable"),
               backgroundColor: Colors.red,
             ),
           );
@@ -2260,7 +2263,10 @@ class GeneralProvider extends ChangeNotifier {
       debugPrint('downloadGMFOCReportAsExcel error: $e');
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error downloading Excel: $e')),
+          const SnackBar(
+            content: Text("Excel download failed. Server unavailable"),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     } finally {

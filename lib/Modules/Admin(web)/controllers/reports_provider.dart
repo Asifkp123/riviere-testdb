@@ -7813,7 +7813,7 @@ return [];
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("Failed to download Excel report."),
+              content: Text("Excel download failed. Server unavailable"),
               backgroundColor: Colors.red,
             ),
           );
@@ -7866,7 +7866,10 @@ return [];
       debugPrint('downloadAdminPriceRequestReportAsExcel error: $e');
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error downloading Excel: $e')),
+          const SnackBar(
+            content: Text("Excel download failed. Server unavailable"),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     } finally {
@@ -7924,7 +7927,7 @@ return [];
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("Failed to download Excel report."),
+              content: Text("Excel download failed. Server unavailable"),
               backgroundColor: Colors.red,
             ),
           );
@@ -7977,7 +7980,10 @@ return [];
       debugPrint('downloadAdminFOCReportAsExcel error: $e');
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error downloading Excel: $e')),
+          const SnackBar(
+            content: Text("Excel download failed. Server unavailable"),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     } finally {
