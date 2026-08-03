@@ -1396,7 +1396,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "routeId": selectedRouteId ?? "",
             "routeNo": selectedRouteName ?? "",
             "selectedStaffIds": targetExecutiveIds,
+            "targetRole": taskAssignedBySm == "Sales Executive"
+                ? "Sales Executive"
+                : "Driver/Salesman",
             "assignedByName": userName ?? "",
+            "notificationTitle": callType == "TICKET"
+                ? "New Ticket Assigned"
+                : "New Task Assigned",
+            "notificationType": callType == "TICKET" ? "TICKET" : "PHONE_ORDER",
           }),
         );
         print(

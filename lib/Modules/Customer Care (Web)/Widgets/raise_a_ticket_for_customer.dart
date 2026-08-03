@@ -18,7 +18,8 @@ class RaiseATicketForCustomer extends StatefulWidget {
   const RaiseATicketForCustomer({super.key, required this.cusId});
 
   @override
-  State<RaiseATicketForCustomer> createState() => _RaiseATicketForCustomerState();
+  State<RaiseATicketForCustomer> createState() =>
+      _RaiseATicketForCustomerState();
 }
 
 class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
@@ -404,10 +405,14 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
 
                                   final jobRoleError =
                                       value10.validateJobAssignment(
-                                          rolesList: value10.fetchRaiseTicketJobRolesList,
-                                          selectedAgents: value10.selectedAgents,
-                                          selectedExecutive: value10.selectedExecutive,
-                                          selectedRouteId: value10.selectedPhoneOrderRouteId);
+                                          rolesList: value10
+                                              .fetchRaiseTicketJobRolesList,
+                                          selectedAgents:
+                                              value10.selectedAgents,
+                                          selectedExecutive:
+                                              value10.selectedExecutive,
+                                          selectedRouteId: value10
+                                              .selectedPhoneOrderRouteId);
 
                                   if (jobRoleError != null) {
                                     ScaffoldMessenger.of(context).showSnackBar(
@@ -445,9 +450,9 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
 
                                       final customerData = customerDoc.data()!;
 
-                             
                                       await value10.addCustomerComplaint(
-                                        customerData['CUSTOMER_ID'] ?? widget.cusId,
+                                        customerData['CUSTOMER_ID'] ??
+                                            widget.cusId,
                                         customerData['CUSTOMER_NAME'] ?? '',
                                         value10.chosenComplaint ?? '',
                                         value10.selectedSubOption ?? '',
@@ -459,7 +464,6 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                                       );
 
                                       if (!context.mounted) return;
-
 
                                       final result =
                                           await value10.addTicketToFirestore(

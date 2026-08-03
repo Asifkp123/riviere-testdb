@@ -10,7 +10,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/MainProvider.dart';
-import '../../../Admin(web)/models/adminModels.dart';
+import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import '../../../Cashier(Web)/Views/coupon_book_sale_for_cashier.dart';
 import '../../../Cashier(Web)/Views/penalty_for_cashier.dart';
 import '../../../Cashier(Web)/Views/sales_by_cash_for_cashier.dart';

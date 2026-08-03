@@ -9,7 +9,7 @@ import '../model/routeModelHeadCashier.dart';
 import 'package:pdf/widgets.dart' as pw;
 // import 'dart:html' as html;
 import '../model/CorporateRequestModelClass.dart';
-import '../../Admin(web)/models/adminModels.dart';
+import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import '../../Cashier(Web)/Controllers/casher_controller.dart';
 import 'HeadCashierMainProvider.dart';
 
@@ -91,6 +91,7 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     }
   }
   void setSelectedIndex(int index) {
+    showBankTransferDetailScreenHC = false;
     showCorporateCustomer2DetailScreen = false;
     showCreditSheetScreen = false;
     _selectedIndex = index;
@@ -158,6 +159,7 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
   bool? showCouponBookSaleDetailScreen;
   bool? showTotalSalesAmountDetailScreen;
   bool? showTotalReceivedDetailScreen;
+  bool? showBankTransferDetailScreenHC;
   bool? showCorporateCustomer2DetailScreen;
   bool? showCorporateCustomerInvoiceScreen;
   bool? showPaymentHistoryScreen;
@@ -281,6 +283,14 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
 
   String customerId = "";
   CorporateCustomerModel? customer;
+  dynamic selectedBankTransfer;
+
+  void showBankTransferCustomerScreen(dynamic transfer) {
+    selectedBankTransfer = transfer;
+    showBankTransferDetailScreenHC = true;
+    notifyListeners();
+  }
+
   void showCorporateCustomer2Screen(String id, CorporateCustomerModel cop) {
     customer = cop;
     showCorporateCustomer2DetailScreen = true;

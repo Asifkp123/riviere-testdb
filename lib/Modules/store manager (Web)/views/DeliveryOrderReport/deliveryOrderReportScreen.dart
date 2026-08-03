@@ -46,42 +46,268 @@ class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
     'Excess',
   ];
 
+  // Widget _buildDataTable(List<Map<String, dynamic>> routeData,
+  //     Map<String, dynamic>? totalRow, BuildContext context) {
+  //   final double tableWidth = MediaQuery.of(context).size.width - 32;
+  //
+  //   List<Map<String, dynamic>> filteredRouteData = routeData;
+  //   final provider =
+  //       Provider.of<StoreManagerWebProvider>(context, listen: false);
+  //   bool isExecutiveFilterActive =
+  //       provider.selectedSalesExecutiveIds.isNotEmpty;
+  //
+  //   List<List<String>> rows = filteredRouteData.map((route) {
+  //     String routeName = route['routeName']?.toString() ?? '';
+  //     List<String> row = [
+  //       routeName,
+  //     ];
+  //
+  //     if (isExecutiveFilterActive) {
+  //       List<String> matchedNames = [];
+  //       for (String id in provider.selectedSalesExecutiveIds) {
+  //         if (provider.executiveRoutesMap[id]?.contains(routeName) ?? false) {
+  //           int idx = provider.salesExecutiveIds.indexOf(id);
+  //           if (idx != -1 && idx < provider.salesExecutiveNames.length) {
+  //             matchedNames.add(provider.salesExecutiveNames[idx]);
+  //           }
+  //         }
+  //       }
+  //       row.add(matchedNames.join(', '));
+  //     }
+  //
+  //     row.addAll([
+  //       route['totalLoad']?.toString() ?? '0',
+  //       route['balance']?.toString() ?? '0',
+  //       route['damage']?.toString() ?? '0',
+  //       route['totalSales']?.toString() ?? '0',
+  //       // (route['totalSalesAmount'] as double? ?? 0.0).toStringAsFixed(2),
+  //       // route['empty']?.toString() ?? '0',
+  //       route['emptyUnloaded']?.toString() ?? '0',
+  //       route['newAgreements']?.toString() ?? '0',
+  //       route['extraAgreements']?.toString() ?? '0',
+  //       route['depositCount']?.toString() ?? '0',
+  //       (route['depositAmount'] as double? ?? 0.0).toStringAsFixed(2),
+  //       route['returnAgreements']?.toString() ?? '0',
+  //       route['depositReturnCount']?.toString() ?? '0',
+  //       (route['depositReturnAmount'] as double? ?? 0.0).toStringAsFixed(2),
+  //       route['cancelAgreements']?.toString() ?? '0',
+  //       route['lostAgreements']?.toString() ?? '0',
+  //       route['missing']?.toString() ?? '0',
+  //       route['excess']?.toString() ?? '0',
+  //     ]);
+  //     return row;
+  //   }).toList();
+  //
+  //   if (filteredRouteData.isNotEmpty) {
+  //     Map<String, dynamic> calculatedTotal = {
+  //       'routeName': 'Total',
+  //       'totalLoad': filteredRouteData.fold(
+  //           0, (sum, route) => sum + (route['totalLoad'] as int? ?? 0)),
+  //       'balance': filteredRouteData.fold(
+  //           0, (sum, route) => sum + (route['balance'] as int? ?? 0)),
+  //       'damage': filteredRouteData.fold(
+  //           0, (sum, route) => sum + (route['damage'] as int? ?? 0)),
+  //       'totalSales': filteredRouteData.fold(
+  //           0, (sum, route) => sum + (route['totalSales'] as int? ?? 0)),
+  //       // 'totalSalesAmount': filteredRouteData.fold(0.0, (sum, route) => sum + (route['totalSalesAmount'] as double? ?? 0.0)),
+  //       // 'empty': filteredRouteData.fold(0, (sum, route) => sum + (route['empty'] as int? ?? 0)),
+  //       'emptyUnloaded': filteredRouteData.fold(
+  //           0, (sum, route) => sum + (route['emptyUnloaded'] as int? ?? 0)),
+  //       'newAgreements': filteredRouteData.fold(
+  //           0, (sum, route) => sum + (route['newAgreements'] as int? ?? 0)),
+  //       'extraAgreements': filteredRouteData.fold(
+  //           0, (sum, route) => sum + (route['extraAgreements'] as int? ?? 0)),
+  //       'depositCount': filteredRouteData.fold(
+  //           0, (sum, route) => sum + (route['depositCount'] as int? ?? 0)),
+  //       'depositAmount': filteredRouteData.fold(0.0,
+  //           (sum, route) => sum + (route['depositAmount'] as double? ?? 0.0)),
+  //       'returnAgreements': filteredRouteData.fold(
+  //           0, (sum, route) => sum + (route['returnAgreements'] as int? ?? 0)),
+  //       'depositReturnCount': filteredRouteData.fold(0,
+  //           (sum, route) => sum + (route['depositReturnCount'] as int? ?? 0)),
+  //       'depositReturnAmount': filteredRouteData.fold(
+  //           0.0,
+  //           (sum, route) =>
+  //               sum + (route['depositReturnAmount'] as double? ?? 0.0)),
+  //       'cancelAgreements': filteredRouteData.fold(
+  //           0, (sum, route) => sum + (route['cancelAgreements'] as int? ?? 0)),
+  //       'lostAgreements': filteredRouteData.fold(
+  //           0, (sum, route) => sum + (route['lostAgreements'] as int? ?? 0)),
+  //       'missing': filteredRouteData.fold(
+  //           0, (sum, route) => sum + (route['missing'] as int? ?? 0)),
+  //       'excess': filteredRouteData.fold(
+  //           0, (sum, route) => sum + (route['excess'] as int? ?? 0)),
+  //     };
+  //
+  //     List<String> totalRowList = [
+  //       'Total',
+  //     ];
+  //
+  //     if (isExecutiveFilterActive) {
+  //       totalRowList.add('');
+  //     }
+  //
+  //     totalRowList.addAll([
+  //       calculatedTotal['totalLoad']?.toString() ?? '0',
+  //       calculatedTotal['balance']?.toString() ?? '0',
+  //       calculatedTotal['damage']?.toString() ?? '0',
+  //       calculatedTotal['totalSales']?.toString() ?? '0',
+  //       // calculatedTotal['totalSalesAmount']?.toStringAsFixed(2) ?? '0',
+  //       // calculatedTotal['empty']?.toString() ?? '0',
+  //       calculatedTotal['emptyUnloaded']?.toString() ?? '0',
+  //       calculatedTotal['newAgreements']?.toString() ?? '0',
+  //       calculatedTotal['extraAgreements']?.toString() ?? '0',
+  //       calculatedTotal['depositCount']?.toString() ?? '0',
+  //       calculatedTotal['depositAmount']?.toStringAsFixed(2) ?? '0',
+  //       calculatedTotal['returnAgreements']?.toString() ?? '0',
+  //       calculatedTotal['depositReturnCount']?.toString() ?? '0',
+  //       calculatedTotal['depositReturnAmount']?.toStringAsFixed(2) ?? '0',
+  //       calculatedTotal['cancelAgreements']?.toString() ?? '0',
+  //       calculatedTotal['lostAgreements']?.toString() ?? '0',
+  //       calculatedTotal['missing']?.toString() ?? '0',
+  //       calculatedTotal['excess']?.toString() ?? '0',
+  //     ]);
+  //
+  //     rows.add(totalRowList);
+  //   }
+  //
+  //   if (rows.isEmpty) {
+  //     if (provider.isLoadingTable) {
+  //       return const SizedBox.shrink();
+  //     }
+  //     return Center(
+  //       child: Text(
+  //         'No data available for the selected filters.',
+  //         style: TextStyle(
+  //           color: Colors.grey.shade600,
+  //           fontSize: 16,
+  //           fontWeight: FontWeight.w500,
+  //         ),
+  //       ),
+  //     );
+  //   }
+  //
+  //   return SizedBox(
+  //     width: double.infinity,
+  //     child: SingleChildScrollView(
+  //       scrollDirection: Axis.horizontal,
+  //       child: ConstrainedBox(
+  //         constraints: BoxConstraints(minWidth: tableWidth),
+  //         child: Theme(
+  //           data: Theme.of(context).copyWith(
+  //             dataTableTheme: DataTableThemeData(
+  //               headingTextStyle: const TextStyle(
+  //                 fontSize: 14,
+  //                 fontWeight: FontWeight.w500,
+  //                 color: Colors.white,
+  //               ),
+  //               dataTextStyle: const TextStyle(fontSize: 14),
+  //               horizontalMargin: 12,
+  //               columnSpacing: 20,
+  //               dividerThickness: 0.5,
+  //               headingRowColor:
+  //                   MaterialStateProperty.all(const Color(0xFFE3F2FD)),
+  //             ),
+  //           ),
+  //           child: DataTable(
+  //             border: TableBorder.all(
+  //               color: Colors.white,
+  //               width: 1.5,
+  //             ),
+  //             decoration: const BoxDecoration(
+  //               color: Colors.white,
+  //             ),
+  //             columns: [
+  //               const DataColumn(
+  //                 label: Text(
+  //                   'SL',
+  //                   style: TextStyle(
+  //                     color: Color(0xFF111111),
+  //                     fontSize: 14,
+  //                     fontWeight: FontWeight.w600,
+  //                   ),
+  //                 ),
+  //               ),
+  //               ...(() {
+  //                 List<String> cols = List.from(allColumns);
+  //                 if (isExecutiveFilterActive) {
+  //                   cols.insert(1, 'Executive');
+  //                 }
+  //                 return cols;
+  //               }())
+  //                   .map((column) => DataColumn(
+  //                         label: Text(
+  //                           column,
+  //                           style: const TextStyle(
+  //                             color: Color(0xFF111111),
+  //                             fontSize: 14,
+  //                             fontWeight: FontWeight.w600,
+  //                           ),
+  //                         ),
+  //                       )),
+  //             ],
+  //             rows: List.generate(
+  //               rows.length,
+  //               (index) => DataRow(
+  //                 color: MaterialStateProperty.all(
+  //                   rows[index][0] == 'Total'
+  //                       ? Colors.grey.shade200
+  //                       : (index.isEven
+  //                           ? Colors.white
+  //                           : const Color(0xFFF5F5F5)),
+  //                 ),
+  //                 cells: [
+  //                   DataCell(Text(
+  //                     rows[index][0] == 'Total' ? '' : '${index + 1}',
+  //                     style: TextStyle(
+  //                       color: const Color(0xFF545454),
+  //                       fontSize: 14,
+  //                       fontWeight: rows[index][0] == 'Total'
+  //                           ? FontWeight.w700
+  //                           : FontWeight.w600,
+  //                     ),
+  //                   )),
+  //                   ...rows[index].map((cell) => DataCell(Text(
+  //                         cell,
+  //                         style: TextStyle(
+  //                           color: const Color(0xFF545454),
+  //                           fontSize: 14,
+  //                           fontWeight: rows[index][0] == 'Total'
+  //                               ? FontWeight.w700
+  //                               : FontWeight.w600,
+  //                         ),
+  //                       ))),
+  //                 ],
+  //               ),
+  //             ),
+  //           ),
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
   Widget _buildDataTable(List<Map<String, dynamic>> routeData,
       Map<String, dynamic>? totalRow, BuildContext context) {
     final double tableWidth = MediaQuery.of(context).size.width - 32;
 
-    List<Map<String, dynamic>> filteredRouteData = routeData;
-    final provider =
-        Provider.of<StoreManagerWebProvider>(context, listen: false);
-    bool isExecutiveFilterActive =
+    final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+    final bool isExecutiveFilterActive =
         provider.selectedSalesExecutiveIds.isNotEmpty;
 
-    List<List<String>> rows = filteredRouteData.map((route) {
-      String routeName = route['routeName']?.toString() ?? '';
-      List<String> row = [
-        routeName,
-      ];
+    List<Map<String, dynamic>> filteredRouteData = routeData;
 
-      if (isExecutiveFilterActive) {
-        List<String> matchedNames = [];
-        for (String id in provider.selectedSalesExecutiveIds) {
-          if (provider.executiveRoutesMap[id]?.contains(routeName) ?? false) {
-            int idx = provider.salesExecutiveIds.indexOf(id);
-            if (idx != -1 && idx < provider.salesExecutiveNames.length) {
-              matchedNames.add(provider.salesExecutiveNames[idx]);
-            }
-          }
-        }
-        row.add(matchedNames.join(', '));
-      }
+    List<List<String>> rows = filteredRouteData.map((route) {
+      // In executive mode this is already the executive's name (backend sets it).
+      // In route mode this is the route number.
+      String primaryLabel = route['routeName']?.toString() ?? '';
+
+      List<String> row = [primaryLabel];
 
       row.addAll([
         route['totalLoad']?.toString() ?? '0',
         route['balance']?.toString() ?? '0',
         route['damage']?.toString() ?? '0',
         route['totalSales']?.toString() ?? '0',
-        // (route['totalSalesAmount'] as double? ?? 0.0).toStringAsFixed(2),
-        // route['empty']?.toString() ?? '0',
         route['emptyUnloaded']?.toString() ?? '0',
         route['newAgreements']?.toString() ?? '0',
         route['extraAgreements']?.toString() ?? '0',
@@ -100,92 +326,58 @@ class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
 
     if (filteredRouteData.isNotEmpty) {
       Map<String, dynamic> calculatedTotal = {
-        'routeName': 'Total',
-        'totalLoad': filteredRouteData.fold(
-            0, (sum, route) => sum + (route['totalLoad'] as int? ?? 0)),
-        'balance': filteredRouteData.fold(
-            0, (sum, route) => sum + (route['balance'] as int? ?? 0)),
-        'damage': filteredRouteData.fold(
-            0, (sum, route) => sum + (route['damage'] as int? ?? 0)),
-        'totalSales': filteredRouteData.fold(
-            0, (sum, route) => sum + (route['totalSales'] as int? ?? 0)),
-        // 'totalSalesAmount': filteredRouteData.fold(0.0, (sum, route) => sum + (route['totalSalesAmount'] as double? ?? 0.0)),
-        // 'empty': filteredRouteData.fold(0, (sum, route) => sum + (route['empty'] as int? ?? 0)),
-        'emptyUnloaded': filteredRouteData.fold(
-            0, (sum, route) => sum + (route['emptyUnloaded'] as int? ?? 0)),
-        'newAgreements': filteredRouteData.fold(
-            0, (sum, route) => sum + (route['newAgreements'] as int? ?? 0)),
-        'extraAgreements': filteredRouteData.fold(
-            0, (sum, route) => sum + (route['extraAgreements'] as int? ?? 0)),
-        'depositCount': filteredRouteData.fold(
-            0, (sum, route) => sum + (route['depositCount'] as int? ?? 0)),
-        'depositAmount': filteredRouteData.fold(0.0,
-            (sum, route) => sum + (route['depositAmount'] as double? ?? 0.0)),
-        'returnAgreements': filteredRouteData.fold(
-            0, (sum, route) => sum + (route['returnAgreements'] as int? ?? 0)),
-        'depositReturnCount': filteredRouteData.fold(0,
-            (sum, route) => sum + (route['depositReturnCount'] as int? ?? 0)),
-        'depositReturnAmount': filteredRouteData.fold(
-            0.0,
-            (sum, route) =>
-                sum + (route['depositReturnAmount'] as double? ?? 0.0)),
-        'cancelAgreements': filteredRouteData.fold(
-            0, (sum, route) => sum + (route['cancelAgreements'] as int? ?? 0)),
-        'lostAgreements': filteredRouteData.fold(
-            0, (sum, route) => sum + (route['lostAgreements'] as int? ?? 0)),
-        'missing': filteredRouteData.fold(
-            0, (sum, route) => sum + (route['missing'] as int? ?? 0)),
-        'excess': filteredRouteData.fold(
-            0, (sum, route) => sum + (route['excess'] as int? ?? 0)),
+        'totalLoad': filteredRouteData.fold(0, (sum, r) => sum + (r['totalLoad'] as int? ?? 0)),
+        'balance': filteredRouteData.fold(0, (sum, r) => sum + (r['balance'] as int? ?? 0)),
+        'damage': filteredRouteData.fold(0, (sum, r) => sum + (r['damage'] as int? ?? 0)),
+        'totalSales': filteredRouteData.fold(0, (sum, r) => sum + (r['totalSales'] as int? ?? 0)),
+        'emptyUnloaded': filteredRouteData.fold(0, (sum, r) => sum + (r['emptyUnloaded'] as int? ?? 0)),
+        'newAgreements': filteredRouteData.fold(0, (sum, r) => sum + (r['newAgreements'] as int? ?? 0)),
+        'extraAgreements': filteredRouteData.fold(0, (sum, r) => sum + (r['extraAgreements'] as int? ?? 0)),
+        'depositCount': filteredRouteData.fold(0, (sum, r) => sum + (r['depositCount'] as int? ?? 0)),
+        'depositAmount': filteredRouteData.fold(0.0, (sum, r) => sum + (r['depositAmount'] as double? ?? 0.0)),
+        'returnAgreements': filteredRouteData.fold(0, (sum, r) => sum + (r['returnAgreements'] as int? ?? 0)),
+        'depositReturnCount': filteredRouteData.fold(0, (sum, r) => sum + (r['depositReturnCount'] as int? ?? 0)),
+        'depositReturnAmount': filteredRouteData.fold(0.0, (sum, r) => sum + (r['depositReturnAmount'] as double? ?? 0.0)),
+        'cancelAgreements': filteredRouteData.fold(0, (sum, r) => sum + (r['cancelAgreements'] as int? ?? 0)),
+        'lostAgreements': filteredRouteData.fold(0, (sum, r) => sum + (r['lostAgreements'] as int? ?? 0)),
+        'missing': filteredRouteData.fold(0, (sum, r) => sum + (r['missing'] as int? ?? 0)),
+        'excess': filteredRouteData.fold(0, (sum, r) => sum + (r['excess'] as int? ?? 0)),
       };
 
-      List<String> totalRowList = [
+      rows.add([
         'Total',
-      ];
-
-      if (isExecutiveFilterActive) {
-        totalRowList.add('');
-      }
-
-      totalRowList.addAll([
-        calculatedTotal['totalLoad']?.toString() ?? '0',
-        calculatedTotal['balance']?.toString() ?? '0',
-        calculatedTotal['damage']?.toString() ?? '0',
-        calculatedTotal['totalSales']?.toString() ?? '0',
-        // calculatedTotal['totalSalesAmount']?.toStringAsFixed(2) ?? '0',
-        // calculatedTotal['empty']?.toString() ?? '0',
-        calculatedTotal['emptyUnloaded']?.toString() ?? '0',
-        calculatedTotal['newAgreements']?.toString() ?? '0',
-        calculatedTotal['extraAgreements']?.toString() ?? '0',
-        calculatedTotal['depositCount']?.toString() ?? '0',
-        calculatedTotal['depositAmount']?.toStringAsFixed(2) ?? '0',
-        calculatedTotal['returnAgreements']?.toString() ?? '0',
-        calculatedTotal['depositReturnCount']?.toString() ?? '0',
-        calculatedTotal['depositReturnAmount']?.toStringAsFixed(2) ?? '0',
-        calculatedTotal['cancelAgreements']?.toString() ?? '0',
-        calculatedTotal['lostAgreements']?.toString() ?? '0',
-        calculatedTotal['missing']?.toString() ?? '0',
-        calculatedTotal['excess']?.toString() ?? '0',
+        calculatedTotal['totalLoad'].toString(),
+        calculatedTotal['balance'].toString(),
+        calculatedTotal['damage'].toString(),
+        calculatedTotal['totalSales'].toString(),
+        calculatedTotal['emptyUnloaded'].toString(),
+        calculatedTotal['newAgreements'].toString(),
+        calculatedTotal['extraAgreements'].toString(),
+        calculatedTotal['depositCount'].toString(),
+        (calculatedTotal['depositAmount'] as double).toStringAsFixed(2),
+        calculatedTotal['returnAgreements'].toString(),
+        calculatedTotal['depositReturnCount'].toString(),
+        (calculatedTotal['depositReturnAmount'] as double).toStringAsFixed(2),
+        calculatedTotal['cancelAgreements'].toString(),
+        calculatedTotal['lostAgreements'].toString(),
+        calculatedTotal['missing'].toString(),
+        calculatedTotal['excess'].toString(),
       ]);
-
-      rows.add(totalRowList);
     }
 
     if (rows.isEmpty) {
-      if (provider.isLoadingTable) {
-        return const SizedBox.shrink();
-      }
+      if (provider.isLoadingTable) return const SizedBox.shrink();
       return Center(
         child: Text(
           'No data available for the selected filters.',
-          style: TextStyle(
-            color: Colors.grey.shade600,
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-          ),
+          style: TextStyle(color: Colors.grey.shade600, fontSize: 16, fontWeight: FontWeight.w500),
         ),
       );
     }
+
+    // "Route" column becomes "Executive" when the executive filter is active.
+    final List<String> displayColumns = List.from(allColumns);
+    displayColumns[0] = isExecutiveFilterActive ? 'Executive' : 'Route';
 
     return SizedBox(
       width: double.infinity,
@@ -196,65 +388,35 @@ class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
           child: Theme(
             data: Theme.of(context).copyWith(
               dataTableTheme: DataTableThemeData(
-                headingTextStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                ),
+                headingTextStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.white),
                 dataTextStyle: const TextStyle(fontSize: 14),
                 horizontalMargin: 12,
                 columnSpacing: 20,
                 dividerThickness: 0.5,
-                headingRowColor:
-                    MaterialStateProperty.all(const Color(0xFFE3F2FD)),
+                headingRowColor: MaterialStateProperty.all(const Color(0xFFE3F2FD)),
               ),
             ),
             child: DataTable(
-              border: TableBorder.all(
-                color: Colors.white,
-                width: 1.5,
-              ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-              ),
+              border: TableBorder.all(color: Colors.white, width: 1.5),
+              decoration: const BoxDecoration(color: Colors.white),
               columns: [
                 const DataColumn(
-                  label: Text(
-                    'SL',
-                    style: TextStyle(
-                      color: Color(0xFF111111),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  label: Text('SL', style: TextStyle(color: Color(0xFF111111), fontSize: 14, fontWeight: FontWeight.w600)),
                 ),
-                ...(() {
-                  List<String> cols = List.from(allColumns);
-                  if (isExecutiveFilterActive) {
-                    cols.insert(1, 'Executive');
-                  }
-                  return cols;
-                }())
-                    .map((column) => DataColumn(
-                          label: Text(
-                            column,
-                            style: const TextStyle(
-                              color: Color(0xFF111111),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        )),
+                ...displayColumns.map((column) => DataColumn(
+                  label: Text(
+                    column,
+                    style: const TextStyle(color: Color(0xFF111111), fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
+                )),
               ],
               rows: List.generate(
                 rows.length,
-                (index) => DataRow(
+                    (index) => DataRow(
                   color: MaterialStateProperty.all(
                     rows[index][0] == 'Total'
                         ? Colors.grey.shade200
-                        : (index.isEven
-                            ? Colors.white
-                            : const Color(0xFFF5F5F5)),
+                        : (index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
                   ),
                   cells: [
                     DataCell(Text(
@@ -262,21 +424,17 @@ class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
                       style: TextStyle(
                         color: const Color(0xFF545454),
                         fontSize: 14,
-                        fontWeight: rows[index][0] == 'Total'
-                            ? FontWeight.w700
-                            : FontWeight.w600,
+                        fontWeight: rows[index][0] == 'Total' ? FontWeight.w700 : FontWeight.w600,
                       ),
                     )),
                     ...rows[index].map((cell) => DataCell(Text(
-                          cell,
-                          style: TextStyle(
-                            color: const Color(0xFF545454),
-                            fontSize: 14,
-                            fontWeight: rows[index][0] == 'Total'
-                                ? FontWeight.w700
-                                : FontWeight.w600,
-                          ),
-                        ))),
+                      cell,
+                      style: TextStyle(
+                        color: const Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: rows[index][0] == 'Total' ? FontWeight.w700 : FontWeight.w600,
+                      ),
+                    ))),
                   ],
                 ),
               ),
@@ -583,174 +741,181 @@ class _RouteSelection2WidgetState extends State<RouteSelection2Widget> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: whiteFFFF,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: Colors.grey.withOpacity(0.23),
-          width: 1,
-        ),
-      ),
-      child: Consumer<StoreManagerWebProvider>(
-        builder: (context, provider, child) {
-          return Autocomplete<String>(
-            optionsBuilder: (TextEditingValue textEditingValue) {
-              if (provider.assignedRoutes.isEmpty) {
-                return ['No assigned routes'];
-              }
-              return provider.assignedRoutes
-                  .map((route) =>
-                      route.toString().replaceAll('[', '').replaceAll(']', ''))
-                  .toSet()
-                  .where((String route) => route
-                      .toLowerCase()
-                      .contains(textEditingValue.text.toLowerCase()))
-                  .toList();
-            },
-            displayStringForOption: (String option) => option,
-            fieldViewBuilder: (BuildContext context,
-                TextEditingController fieldTextEditingController,
-                FocusNode fieldFocusNode,
-                VoidCallback onFieldSubmitted) {
-              final parentValue =
-                  Provider.of<StoreManagerWebProvider>(context, listen: false);
-              parentValue.routeController = fieldTextEditingController;
-
-              return TextField(
-                textAlign: TextAlign.left,
-                focusNode: fieldFocusNode,
-                controller: fieldTextEditingController,
-                onChanged: (v) {
-                  if (v.isEmpty) {
-                    provider.selectType('');
-                    fieldTextEditingController.clear();
-                    provider.lastRouteDocument = null;
-                    provider.hasMoreRoutes = true;
-                    provider.routeDataList.clear();
-                    provider.totalRowData = null;
-
-                    provider.getDeliveryOrder(
-                        provider.fromDateDelivery ?? DateTime.now(),
-                        provider.toDateDelivery ?? DateTime.now());
-                    fieldFocusNode.unfocus();
-                  }
-                },
-                onTap: () {
-                  if (fieldTextEditingController.text.isEmpty) {
-                    fieldFocusNode.requestFocus();
-                  }
-                },
-                decoration: InputDecoration(
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-                  border: const OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(8)),
-                    borderSide: BorderSide.none,
-                  ),
-                  hintText: " Routes",
-                  hintStyle: TextStyle(
-                    color: grey5454,
-                    fontSize: 14,
-                    fontFamily: 'Poppins',
-                    fontWeight: wt500,
-                    height: 0,
-                  ),
-                  suffixIcon: provider.selectedForStock.isEmpty
-                      ? GestureDetector(
-                          onTap: () => fieldFocusNode.requestFocus(),
-                          child: const Icon(Icons.keyboard_arrow_down,
-                              color: grey5454),
-                        )
-                      : GestureDetector(
-                          onTap: () {
-                            provider.selectType('');
-                            fieldTextEditingController.clear();
-                            provider.lastRouteDocument = null;
-                            provider.hasMoreRoutes = true;
-                            provider.routeDataList.clear();
-                            provider.totalRowData = null;
-
-                            provider.getDeliveryOrder(
-                                provider.fromDateDelivery ?? DateTime.now(),
-                                provider.toDateDelivery ?? DateTime.now());
-                            fieldFocusNode.unfocus();
-                          },
-                          child: const Icon(Icons.clear,
-                              size: 19, color: grey5454),
-                        ),
+    return Consumer<StoreManagerWebProvider>(
+      builder: (context, provider, child) {
+        final isExecutiveActive = provider.selectedSalesExecutiveIds.isNotEmpty;
+        return IgnorePointer(
+          ignoring: isExecutiveActive,
+          child: Opacity(
+            opacity: isExecutiveActive ? 0.5 : 1.0,
+            child: Container(
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: Colors.grey.withOpacity(0.23),
+                  width: 1,
                 ),
-                style: TextStyle(fontWeight: wt400, fontSize: 14),
-              );
-            },
-            onSelected: (String selection) {
-              provider.selectType(selection);
+              ),
+              child: Autocomplete<String>(
+                optionsBuilder: (TextEditingValue textEditingValue) {
+                  if (provider.assignedRoutes.isEmpty) {
+                    return ['No assigned routes'];
+                  }
+                  return provider.assignedRoutes
+                      .map((route) =>
+                          route.toString().replaceAll('[', '').replaceAll(']', ''))
+                      .toSet()
+                      .where((String route) => route
+                          .toLowerCase()
+                          .contains(textEditingValue.text.toLowerCase()))
+                      .toList();
+                },
+                displayStringForOption: (String option) => option,
+                fieldViewBuilder: (BuildContext context,
+                    TextEditingController fieldTextEditingController,
+                    FocusNode fieldFocusNode,
+                    VoidCallback onFieldSubmitted) {
+                  final parentValue =
+                      Provider.of<StoreManagerWebProvider>(context, listen: false);
+                  parentValue.routeController = fieldTextEditingController;
 
-              DateTime startDate;
-              DateTime endDate;
+                  return TextField(
+                    textAlign: TextAlign.left,
+                    focusNode: fieldFocusNode,
+                    controller: fieldTextEditingController,
+                    onChanged: (v) {
+                      if (v.isEmpty) {
+                        provider.selectType('');
+                        fieldTextEditingController.clear();
+                        provider.lastRouteDocument = null;
+                        provider.hasMoreRoutes = true;
+                        provider.routeDataList.clear();
+                        provider.totalRowData = null;
 
-              if (provider.fromDateDelivery != null &&
-                  provider.toDateDelivery != null) {
-                startDate = provider.fromDateDelivery!;
-                endDate = provider.toDateDelivery!;
-              } else {
-                final today = DateTime.now();
-                startDate = DateTime(today.year, today.month, today.day);
-                endDate = startDate;
-                provider.fromDateDelivery = startDate;
-                provider.toDateDelivery = endDate;
-              }
-              provider.getDeliveryOrder(startDate, endDate);
-              FocusScope.of(context).unfocus();
-            },
-            optionsViewBuilder: (BuildContext context,
-                AutocompleteOnSelected<String> onSelected,
-                Iterable<String> options) {
-              return Align(
-                alignment: Alignment.topLeft,
-                child: Material(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: Colors.white,
-                    ),
-                    width: widget.width - 20,
-                    height: 200,
-                    child: ListView.builder(
-                      padding: const EdgeInsets.all(10.0),
-                      itemCount: options.length,
-                      itemBuilder: (BuildContext context, int index) {
-                        final String option = options.elementAt(index);
-                        return GestureDetector(
-                          onTap: () {
-                            onSelected(option);
-                          },
-                          child: Container(
-                            color: Colors.white,
-                            height: 50,
-                            width: widget.width - 30,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  option,
-                                  style: TextStyle(
-                                      fontWeight: wt500, color: grey5454),
-                                ),
-                                const SizedBox(height: 10),
-                              ],
+                        provider.getDeliveryOrder(
+                            provider.fromDateDelivery ?? DateTime.now(),
+                            provider.toDateDelivery ?? DateTime.now());
+                        fieldFocusNode.unfocus();
+                      }
+                    },
+                    onTap: () {
+                      if (fieldTextEditingController.text.isEmpty) {
+                        fieldFocusNode.requestFocus();
+                      }
+                    },
+                    decoration: InputDecoration(
+                      contentPadding:
+                          const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                      border: const OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                        borderSide: BorderSide.none,
+                      ),
+                      hintText: " Routes",
+                      hintStyle: TextStyle(
+                        color: grey5454,
+                        fontSize: 14,
+                        fontFamily: 'Poppins',
+                        fontWeight: wt500,
+                        height: 0,
+                      ),
+                      suffixIcon: provider.selectedForStock.isEmpty
+                          ? GestureDetector(
+                              onTap: () => fieldFocusNode.requestFocus(),
+                              child: const Icon(Icons.keyboard_arrow_down,
+                                  color: grey5454),
+                            )
+                          : GestureDetector(
+                              onTap: () {
+                                provider.selectType('');
+                                fieldTextEditingController.clear();
+                                provider.lastRouteDocument = null;
+                                provider.hasMoreRoutes = true;
+                                provider.routeDataList.clear();
+                                provider.totalRowData = null;
+
+                                provider.getDeliveryOrder(
+                                    provider.fromDateDelivery ?? DateTime.now(),
+                                    provider.toDateDelivery ?? DateTime.now());
+                                fieldFocusNode.unfocus();
+                              },
+                              child: const Icon(Icons.clear,
+                                  size: 19, color: grey5454),
                             ),
-                          ),
-                        );
-                      },
                     ),
-                  ),
-                ),
-              );
-            },
-          );
-        },
-      ),
+                    style: TextStyle(fontWeight: wt400, fontSize: 14),
+                  );
+                },
+                onSelected: (String selection) {
+                  provider.selectType(selection);
+
+                  DateTime startDate;
+                  DateTime endDate;
+
+                  if (provider.fromDateDelivery != null &&
+                      provider.toDateDelivery != null) {
+                    startDate = provider.fromDateDelivery!;
+                    endDate = provider.toDateDelivery!;
+                  } else {
+                    final today = DateTime.now();
+                    startDate = DateTime(today.year, today.month, today.day);
+                    endDate = startDate;
+                    provider.fromDateDelivery = startDate;
+                    provider.toDateDelivery = endDate;
+                  }
+                  provider.getDeliveryOrder(startDate, endDate);
+                  FocusScope.of(context).unfocus();
+                },
+                optionsViewBuilder: (BuildContext context,
+                    AutocompleteOnSelected<String> onSelected,
+                    Iterable<String> options) {
+                  return Align(
+                    alignment: Alignment.topLeft,
+                    child: Material(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color: Colors.white,
+                        ),
+                        width: widget.width - 20,
+                        height: 200,
+                        child: ListView.builder(
+                          padding: const EdgeInsets.all(10.0),
+                          itemCount: options.length,
+                          itemBuilder: (BuildContext context, int index) {
+                            final String option = options.elementAt(index);
+                            return GestureDetector(
+                              onTap: () {
+                                onSelected(option);
+                              },
+                              child: Container(
+                                color: Colors.white,
+                                height: 50,
+                                width: widget.width - 30,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      option,
+                                      style: TextStyle(
+                                          fontWeight: wt500, color: grey5454),
+                                    ),
+                                    const SizedBox(height: 10),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -788,183 +953,190 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: whiteFFFF,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: Colors.grey.withOpacity(0.23),
-          width: 1,
-        ),
-      ),
-      child: Consumer<StoreManagerWebProvider>(
-        builder: (context, provider, child) {
-          return Autocomplete<String>(
-            optionsBuilder: (TextEditingValue textEditingValue) {
-              if (provider.assignedRoutes.isEmpty) {
-                return ['No assigned routes'];
-              }
-              return provider.assignedRoutes
-                  .map((route) =>
-                      route.toString().replaceAll('[', '').replaceAll(']', ''))
-                  .toSet()
-                  .where((String route) => route
-                      .toLowerCase()
-                      .contains(textEditingValue.text.toLowerCase()))
-                  .toList();
-            },
-            displayStringForOption: (String option) => option,
-            fieldViewBuilder: (BuildContext context,
-                TextEditingController fieldTextEditingController,
-                FocusNode fieldFocusNode,
-                VoidCallback onFieldSubmitted) {
-              final parentValue =
-                  Provider.of<StoreManagerWebProvider>(context, listen: false);
-              parentValue.routeController = fieldTextEditingController;
-
-              return TextField(
-                textAlign: TextAlign.left,
-                focusNode: fieldFocusNode,
-                controller: fieldTextEditingController,
-                onChanged: (v) {
-                  if (v.isEmpty) {
-                    provider.selectType('');
-                    fieldTextEditingController.clear();
-                    provider.lastRouteDocument = null;
-                    provider.hasMoreRoutes = true;
-                    provider.productDataList.clear();
-                    provider.productTotalRow = null;
-
-                    provider.getProductsReport(
-                        provider.fromDateProducts ?? DateTime.now(),
-                        provider.toDateProducts ?? DateTime.now());
-                    fieldFocusNode.unfocus();
-                  }
-                },
-                onTap: () {
-                  if (fieldTextEditingController.text.isEmpty) {
-                    fieldFocusNode.requestFocus();
-                  }
-                },
-                decoration: InputDecoration(
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-                  border: const OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(8)),
-                    borderSide: BorderSide.none,
-                  ),
-                  hintText: " Routes",
-                  hintStyle: TextStyle(
-                    color: grey5454,
-                    fontSize: 14,
-                    fontFamily: 'Poppins',
-                    fontWeight: wt500,
-                    height: 0,
-                  ),
-                  suffixIcon: provider.selectedForStock.isEmpty
-                      ? GestureDetector(
-                          onTap: () => fieldFocusNode.requestFocus(),
-                          child: const Icon(Icons.keyboard_arrow_down,
-                              color: grey5454),
-                        )
-                      : GestureDetector(
-                          onTap: () {
-                            provider.selectType('');
-                            fieldTextEditingController.clear();
-                            provider.lastRouteDocument = null;
-                            provider.hasMoreRoutes = true;
-                            provider.productDataList.clear();
-                            provider.productTotalRow = null;
-                            fieldFocusNode.unfocus();
-
-                            provider.getProductsReport(
-                                provider.fromDateProducts ?? DateTime.now(),
-                                provider.toDateProducts ?? DateTime.now());
-                          },
-                          child: const Icon(Icons.clear,
-                              size: 19, color: grey5454),
-                        ),
+    return Consumer<StoreManagerWebProvider>(
+      builder: (context, provider, child) {
+        final isExecutiveActive = provider.selectedSalesExecutiveIds.isNotEmpty;
+        return IgnorePointer(
+          ignoring: isExecutiveActive,
+          child: Opacity(
+            opacity: isExecutiveActive ? 0.5 : 1.0,
+            child: Container(
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: Colors.grey.withOpacity(0.23),
+                  width: 1,
                 ),
-                style: TextStyle(fontWeight: wt400, fontSize: 14),
-              );
-            },
-            onSelected: (String selection) {
-              provider.selectType(selection);
+              ),
+              child: Autocomplete<String>(
+                optionsBuilder: (TextEditingValue textEditingValue) {
+                  if (provider.assignedRoutes.isEmpty) {
+                    return ['No assigned routes'];
+                  }
+                  return provider.assignedRoutes
+                      .map((route) =>
+                          route.toString().replaceAll('[', '').replaceAll(']', ''))
+                      .toSet()
+                      .where((String route) => route
+                          .toLowerCase()
+                          .contains(textEditingValue.text.toLowerCase()))
+                      .toList();
+                },
+                displayStringForOption: (String option) => option,
+                fieldViewBuilder: (BuildContext context,
+                    TextEditingController fieldTextEditingController,
+                    FocusNode fieldFocusNode,
+                    VoidCallback onFieldSubmitted) {
+                  final parentValue =
+                      Provider.of<StoreManagerWebProvider>(context, listen: false);
+                  parentValue.routeController = fieldTextEditingController;
 
-              DateTime startDate;
-              DateTime endDate;
+                  return TextField(
+                    textAlign: TextAlign.left,
+                    focusNode: fieldFocusNode,
+                    controller: fieldTextEditingController,
+                    onChanged: (v) {
+                      if (v.isEmpty) {
+                        provider.selectType('');
+                        fieldTextEditingController.clear();
+                        provider.lastRouteDocument = null;
+                        provider.hasMoreRoutes = true;
+                        provider.productDataList.clear();
+                        provider.productTotalRow = null;
 
-              if (provider.fromDateProducts != null &&
-                  provider.toDateProducts != null) {
-                startDate = provider.fromDateProducts!;
-                endDate = provider.toDateProducts!;
-              } else {
-                // 🔥 Default to TODAY if no date selected
-                final today = DateTime.now();
-                startDate = DateTime(today.year, today.month, today.day);
-                endDate = startDate;
-                provider.fromDateProducts = startDate;
-                provider.toDateProducts = endDate;
-              }
+                        provider.getProductsReport(
+                            provider.fromDateProducts ?? DateTime.now(),
+                            provider.toDateProducts ?? DateTime.now());
+                        fieldFocusNode.unfocus();
+                      }
+                    },
+                    onTap: () {
+                      if (fieldTextEditingController.text.isEmpty) {
+                        fieldFocusNode.requestFocus();
+                      }
+                    },
+                    decoration: InputDecoration(
+                      contentPadding:
+                          const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                      border: const OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                        borderSide: BorderSide.none,
+                      ),
+                      hintText: " Routes",
+                      hintStyle: TextStyle(
+                        color: grey5454,
+                        fontSize: 14,
+                        fontFamily: 'Poppins',
+                        fontWeight: wt500,
+                        height: 0,
+                      ),
+                      suffixIcon: provider.selectedForStock.isEmpty
+                          ? GestureDetector(
+                              onTap: () => fieldFocusNode.requestFocus(),
+                              child: const Icon(Icons.keyboard_arrow_down,
+                                  color: grey5454),
+                            )
+                          : GestureDetector(
+                              onTap: () {
+                                provider.selectType('');
+                                fieldTextEditingController.clear();
+                                provider.lastRouteDocument = null;
+                                provider.hasMoreRoutes = true;
+                                provider.productDataList.clear();
+                                provider.productTotalRow = null;
+                                fieldFocusNode.unfocus();
 
-              // 🔥 Reset pagination when filter changes
-              provider.lastRouteDocument = null;
-              provider.hasMoreRoutes = true;
-              provider.productDataList.clear();
-              provider.productTotalRow = null;
-
-              provider.getProductsReport(startDate, endDate);
-
-              FocusScope.of(context).unfocus();
-            },
-            optionsViewBuilder: (BuildContext context,
-                AutocompleteOnSelected<String> onSelected,
-                Iterable<String> options) {
-              return Align(
-                alignment: Alignment.topLeft,
-                child: Material(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: Colors.white,
-                    ),
-                    width: widget.width - 20,
-                    height: 200,
-                    child: ListView.builder(
-                      padding: const EdgeInsets.all(10.0),
-                      itemCount: options.length,
-                      itemBuilder: (BuildContext context, int index) {
-                        final String option = options.elementAt(index);
-                        return GestureDetector(
-                          onTap: () {
-                            onSelected(option);
-                          },
-                          child: Container(
-                            color: Colors.white,
-                            height: 50,
-                            width: widget.width - 30,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  option,
-                                  style: TextStyle(
-                                      fontWeight: wt500, color: grey5454),
-                                ),
-                                const SizedBox(height: 10),
-                              ],
+                                provider.getProductsReport(
+                                    provider.fromDateProducts ?? DateTime.now(),
+                                    provider.toDateProducts ?? DateTime.now());
+                              },
+                              child: const Icon(Icons.clear,
+                                  size: 19, color: grey5454),
                             ),
-                          ),
-                        );
-                      },
                     ),
-                  ),
-                ),
-              );
-            },
-          );
-        },
-      ),
+                    style: TextStyle(fontWeight: wt400, fontSize: 14),
+                  );
+                },
+                onSelected: (String selection) {
+                  provider.selectType(selection);
+
+                  DateTime startDate;
+                  DateTime endDate;
+
+                  if (provider.fromDateProducts != null &&
+                      provider.toDateProducts != null) {
+                    startDate = provider.fromDateProducts!;
+                    endDate = provider.toDateProducts!;
+                  } else {
+                    // 🔥 Default to TODAY if no date selected
+                    final today = DateTime.now();
+                    startDate = DateTime(today.year, today.month, today.day);
+                    endDate = startDate;
+                    provider.fromDateProducts = startDate;
+                    provider.toDateProducts = endDate;
+                  }
+
+                  // 🔥 Reset pagination when filter changes
+                  provider.lastRouteDocument = null;
+                  provider.hasMoreRoutes = true;
+                  provider.productDataList.clear();
+                  provider.productTotalRow = null;
+
+                  provider.getProductsReport(startDate, endDate);
+
+                  FocusScope.of(context).unfocus();
+                },
+                optionsViewBuilder: (BuildContext context,
+                    AutocompleteOnSelected<String> onSelected,
+                    Iterable<String> options) {
+                  return Align(
+                    alignment: Alignment.topLeft,
+                    child: Material(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color: Colors.white,
+                        ),
+                        width: widget.width - 20,
+                        height: 200,
+                        child: ListView.builder(
+                          padding: const EdgeInsets.all(10.0),
+                          itemCount: options.length,
+                          itemBuilder: (BuildContext context, int index) {
+                            final String option = options.elementAt(index);
+                            return GestureDetector(
+                              onTap: () {
+                                onSelected(option);
+                              },
+                              child: Container(
+                                color: Colors.white,
+                                height: 50,
+                                width: widget.width - 30,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      option,
+                                      style: TextStyle(
+                                          fontWeight: wt500, color: grey5454),
+                                    ),
+                                    const SizedBox(height: 10),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -2188,46 +2360,52 @@ Widget _buildSalesExecutiveDropdown(BuildContext context, String from) {
       final names = provider.salesExecutiveNames;
       final ids = provider.salesExecutiveIds;
       final selected = provider.selectedSalesExecutiveIds;
+      final isRouteActive = provider.selectedForStock.isNotEmpty;
 
       return InkWell(
-        onTap: () => _showSalesExecutiveFilterDialog(
-            context, provider, names, ids, from),
+        onTap: isRouteActive
+            ? null
+            : () => _showSalesExecutiveFilterDialog(
+                context, provider, names, ids, from),
         borderRadius: BorderRadius.circular(8),
-        child: Container(
-          height: 50,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.grey.shade300),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.08),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                selected.isEmpty
-                    ? 'Select Executive'
-                    : '${selected.length} selected',
-                style: TextStyle(
-                  fontSize: 15,
-                  color: selected.isEmpty
-                      ? Colors.grey.shade600
-                      : const Color(0xFF111111),
-                  fontWeight:
-                      selected.isEmpty ? FontWeight.w400 : FontWeight.w600,
+        child: Opacity(
+          opacity: isRouteActive ? 0.5 : 1.0,
+          child: Container(
+            height: 50,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.grey.shade300),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.08),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Icon(Icons.arrow_drop_down,
-                  color: Colors.grey.shade600, size: 23),
-            ],
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  selected.isEmpty
+                      ? 'Select Executive'
+                      : '${selected.length} selected',
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: selected.isEmpty
+                        ? Colors.grey.shade600
+                        : const Color(0xFF111111),
+                    fontWeight:
+                        selected.isEmpty ? FontWeight.w400 : FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(Icons.arrow_drop_down,
+                    color: Colors.grey.shade600, size: 23),
+              ],
+            ),
           ),
         ),
       );
