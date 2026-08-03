@@ -1,3 +1,4 @@
+import 'package:riviere/Services/firestore_logger.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -20,10 +21,14 @@ class CustomerDetailsProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
   void fetchInHandProductData(String customerId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchInHandProductData',
+    );
     inHandProductIsLoading = true;
     notifyListeners();
     try {
       final doc = await FirebaseFirestore.instance.collection('CUSTOMERS').doc(customerId).get();
+      session.trackRead('CUSTOMERS', 'query', 1);
       if (doc.exists) {
         inHandProductData = doc.data()?['inHandProducts'] ?? {};
         print('InHandProductData: $inHandProductData');
@@ -34,6 +39,8 @@ class CustomerDetailsProvider with ChangeNotifier {
     } catch (e) {
       print('Error fetching inHandProductData: $e');
       inHandProductData = {};
+    } finally {
+      session.end();
     }
     inHandProductIsLoading = false;
     notifyListeners();
@@ -303,6 +310,9 @@ class CustomerDetailsProvider with ChangeNotifier {
       String customerId,
       String regionId, String addedById, String addedByPhone,
       String addedByType, String addedByName) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'submitShiftLocation',
+        );
     try {
       showDialog(
         context: context,
@@ -340,6 +350,7 @@ class CustomerDetailsProvider with ChangeNotifier {
       };
       DocumentSnapshot customerDoc =
       await db.collection("CUSTOMERS").doc(customerId).get();
+      session.trackRead('CUSTOMERS', 'query', 1);
 
       if (!customerDoc.exists) {
 
@@ -394,11 +405,14 @@ class CustomerDetailsProvider with ChangeNotifier {
 
       String key = DateTime.now().millisecondsSinceEpoch.toString();
       db.collection("CUSTOMER_LOGS").doc(key).set(shiftData, SetOptions(merge: true));
+      session.trackWrite('CUSTOMERS', 'doc',1);
       // db.collection("CUSTOMER_CARE_LOGS").doc(key).set(shiftData, SetOptions(merge: true));
+      session.trackWrite('CUSTOMERS', 'doc',1);
       await db
           .collection('SHIFT_LOCATION_REQUEST')
           .doc(requestId)
           .set(requestData);
+          session.trackWrite('CUSTOMERS', 'doc');
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -422,6 +436,8 @@ class CustomerDetailsProvider with ChangeNotifier {
         ),
       );
       print('Error submitting location shift request: $e');
+    }finally {
+      session.end();
     }
   }
 
@@ -974,6 +990,9 @@ class CustomerDetailsProvider with ChangeNotifier {
   double weeklyAverage = 0.0;
 
   Future<double> weeklyAverageConsumption(String customerId,) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'weeklyAverageConsumption',
+    );
     // 1. Aggregate total bottles
     weeklyAverage = 0.0;
     final aggSnap = await db
@@ -981,6 +1000,7 @@ class CustomerDetailsProvider with ChangeNotifier {
         .where('CUSTOMER_ID', isEqualTo: customerId)
         .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
         .get();
+    session.trackRead('BILLS', 'query', 1);
     final totalBottles = (aggSnap.getSum('FILLED_FIVE_GALLON_BOTTLE'))?.toDouble();
     if (totalBottles == 0) return 0.0;
 
@@ -990,11 +1010,13 @@ class CustomerDetailsProvider with ChangeNotifier {
         .where('FILLED_FIVE_GALLON_BOTTLE', isGreaterThan: 0)
         .aggregate(count())
         .get();
+    session.trackRead('BILLS', 'query', 1);
     final deliveryCount = countAgg.count ?? 0;
     if (deliveryCount == 0) return 0.0;
     weeklyAverage = totalBottles! / deliveryCount;
     print("weeklyAverage $weeklyAverage");
     notifyListeners();
+    session.end();
     return totalBottles! / deliveryCount;
   }
 
@@ -1063,6 +1085,9 @@ class CustomerDetailsProvider with ChangeNotifier {
   // }
   Future<void> fetchCustomerActivities(String customerId,
       {DateTime? startDate, DateTime? endDate}) async {
+        final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCustomerActivities',
+    );
     customerActivityList.clear();
     
     DateTime start = startDate ?? DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
@@ -1074,6 +1099,7 @@ class CustomerDetailsProvider with ChangeNotifier {
         .where('CREATED_AT', isLessThanOrEqualTo: end)
         .orderBy('CREATED_AT', descending: true)
         .get();
+    session.trackRead('CUSTOMER_LOGS', 'query', querySnapshot.docs.length);
 
     if (querySnapshot.docs.isNotEmpty) {
       customerActivityList.clear();
@@ -1090,6 +1116,7 @@ class CustomerDetailsProvider with ChangeNotifier {
       print('No customer activities found for customerId: $customerId');
       notifyListeners();
     }
+    session.end();
   }
 
 

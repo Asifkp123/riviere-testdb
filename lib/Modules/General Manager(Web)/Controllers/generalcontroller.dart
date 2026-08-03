@@ -1,7 +1,11 @@
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:universal_html/html.dart' as html;
+import 'package:riviere/utils/api_urls.dart';
 import 'package:riviere/Services/firestore_logger.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Models/WaterPriceRequestModel.dart';
@@ -2023,6 +2027,250 @@ class GeneralProvider extends ChangeNotifier {
       debugPrint('fetchMoreGMPriceRequestReport error: $e');
     } finally {
       _isLoadingMoreGMPriceRequests = false;
+      notifyListeners();
+    }
+  }
+
+  // ==================== EXCEL REPORT DOWNLOAD (GM) ====================
+
+  bool _isDownloadingGMPriceExcel = false;
+  bool get isDownloadingGMPriceExcel => _isDownloadingGMPriceExcel;
+  double _gmPriceExcelProgress = 0.0;
+  double get gmPriceExcelProgress => _gmPriceExcelProgress;
+
+  bool _isDownloadingGMFocExcel = false;
+  bool get isDownloadingGMFocExcel => _isDownloadingGMFocExcel;
+  double _gmFocExcelProgress = 0.0;
+  double get gmFocExcelProgress => _gmFocExcelProgress;
+
+  Future<void> downloadGMPriceRequestReportAsExcel(BuildContext context) async {
+    if (!hasGMPriceRequestFilterSelected) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Please select filters"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+      return;
+    }
+    try {
+      _isDownloadingGMPriceExcel = true;
+      _gmPriceExcelProgress = 0.0;
+      notifyListeners();
+
+      final Map<String, String> queryParams = {
+        'region': _gmPriceReqRegion,
+        'type': _gmPriceRequestType,
+        'status': _gmPriceRequestStatus,
+        'route': _gmPriceReqRoute,
+      };
+
+      if (_gmPriceReqFromDate != null) {
+        queryParams['fromDate'] = _gmPriceReqFromDate!.toIso8601String();
+      }
+
+      if (_gmPriceReqToDate != null) {
+        queryParams['toDate'] = DateTime(_gmPriceReqToDate!.year,
+                _gmPriceReqToDate!.month, _gmPriceReqToDate!.day, 23, 59, 59)
+            .toIso8601String();
+      }
+
+      if (_gmPriceRequestSearchText.trim().isNotEmpty) {
+        queryParams['searchText'] = _gmPriceRequestSearchText.trim();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/price-foc-gm/price-request-report/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      debugPrint("📡 Calling API for GM Price Request Report Excel: $uri");
+
+      final client = http.Client();
+      final request = http.Request('GET', uri);
+      final streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        final errMsg = 'GM Price request report excel download failed: ${streamedResponse.statusCode}';
+        debugPrint('❌ $errMsg');
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Excel download failed. Server unavailable"),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        client.close();
+        return;
+      }
+
+      final totalBytes = streamedResponse.contentLength ?? 0;
+      final bytesList = <int>[];
+      int receivedBytes = 0;
+
+      await for (final chunk in streamedResponse.stream) {
+        bytesList.addAll(chunk);
+        receivedBytes += chunk.length;
+        if (totalBytes > 0) {
+          _gmPriceExcelProgress = (receivedBytes / totalBytes) * 100;
+        } else {
+          _gmPriceExcelProgress = (receivedBytes / (receivedBytes + 5000)) * 100;
+        }
+        notifyListeners();
+      }
+      client.close();
+
+      final bytes = Uint8List.fromList(bytesList);
+      if (kIsWeb) {
+        final typeStr = _gmPriceRequestType.toLowerCase().replaceAll('petbottle', 'pet_bottle');
+        final statusStr = _gmPriceRequestStatus.toLowerCase();
+        String fileName = "price_request_report_gm_${typeStr}_${statusStr}.xlsx";
+
+        final contentDisposition = streamedResponse.headers['content-disposition'];
+        if (contentDisposition != null) {
+          final match = RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+          if (match != null && match.group(1) != null) {
+            fileName = match.group(1)!;
+          }
+        }
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e) {
+      debugPrint('downloadGMPriceRequestReportAsExcel error: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Excel download failed. Server unavailable"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      _isDownloadingGMPriceExcel = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> downloadGMFOCReportAsExcel(BuildContext context) async {
+    if (!hasGMFocFilterSelected) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Please select filters"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+      return;
+    }
+    try {
+      _isDownloadingGMFocExcel = true;
+      _gmFocExcelProgress = 0.0;
+      notifyListeners();
+
+      final Map<String, String> queryParams = {
+        'region': _gmFocReqRegion,
+        'type': _gmFocRequestType,
+        'status': _gmFocRequestStatus,
+        'route': _gmFocReqRoute,
+      };
+
+      if (_gmFocReqFromDate != null) {
+        queryParams['fromDate'] = _gmFocReqFromDate!.toIso8601String();
+      }
+
+      if (_gmFocReqToDate != null) {
+        queryParams['toDate'] = DateTime(_gmFocReqToDate!.year,
+                _gmFocReqToDate!.month, _gmFocReqToDate!.day, 23, 59, 59)
+            .toIso8601String();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/price-foc-gm/foc-report/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      debugPrint("📡 Calling API for GM FOC Report Excel: $uri");
+
+      final client = http.Client();
+      final request = http.Request('GET', uri);
+      final streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        final errMsg = 'GM FOC report excel download failed: ${streamedResponse.statusCode}';
+        debugPrint('❌ $errMsg');
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Excel download failed. Server unavailable"),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        client.close();
+        return;
+      }
+
+      final totalBytes = streamedResponse.contentLength ?? 0;
+      final bytesList = <int>[];
+      int receivedBytes = 0;
+
+      await for (final chunk in streamedResponse.stream) {
+        bytesList.addAll(chunk);
+        receivedBytes += chunk.length;
+        if (totalBytes > 0) {
+          _gmFocExcelProgress = (receivedBytes / totalBytes) * 100;
+        } else {
+          _gmFocExcelProgress = (receivedBytes / (receivedBytes + 5000)) * 100;
+        }
+        notifyListeners();
+      }
+      client.close();
+
+      final bytes = Uint8List.fromList(bytesList);
+      if (kIsWeb) {
+        final typeStr = _gmFocRequestType.toLowerCase().replaceAll('petbottle', 'pet_bottle');
+        final statusStr = _gmFocRequestStatus.toLowerCase();
+        String fileName = "foc_report_gm_${typeStr}_${statusStr}.xlsx";
+
+        final contentDisposition = streamedResponse.headers['content-disposition'];
+        if (contentDisposition != null) {
+          final match = RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+          if (match != null && match.group(1) != null) {
+            fileName = match.group(1)!;
+          }
+        }
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e) {
+      debugPrint('downloadGMFOCReportAsExcel error: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Excel download failed. Server unavailable"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      _isDownloadingGMFocExcel = false;
       notifyListeners();
     }
   }

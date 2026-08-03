@@ -13,7 +13,7 @@ import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:excel/excel.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Colors;
 import 'package:intl/intl.dart';
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
@@ -15767,6 +15767,9 @@ class BranchManagerProvider extends ChangeNotifier {
   List<WaterPriceRequestModel> waterPriceRequestList = [];
   List<PetBottlePriceRequestModel> petBottleRequestList = [];
 
+  bool _isDownloadingPriceExcel = false;
+  double _priceExcelProgress = 0.0;
+
   // Getters
   String get priceRequestType => _priceRequestType;
   String get priceRequestStatus => _priceRequestStatus;
@@ -15779,6 +15782,8 @@ class BranchManagerProvider extends ChangeNotifier {
   bool get hasMorePriceRequests => _hasMorePriceRequests;
   bool get isPriceRequestFetched => _isPriceRequestFetched;
   List<String> get priceReqRouteList => _priceReqRouteList;
+  bool get isDownloadingPriceExcel => _isDownloadingPriceExcel;
+  double get priceExcelProgress => _priceExcelProgress;
 
   // Setters
   void setPriceRequestType(String type) {
@@ -15868,6 +15873,9 @@ class BranchManagerProvider extends ChangeNotifier {
   List<FOCCombinedModel> marketingFOCList = [];
   List<FOCCombinedModel> petBottleFOCList = [];
 
+  bool _isDownloadingFOCExcel = false;
+  double _focExcelProgress = 0.0;
+
   // Getters
   String get focRequestType => _focRequestType;
   String get focRequestStatus => _focRequestStatus;
@@ -15879,6 +15887,8 @@ class BranchManagerProvider extends ChangeNotifier {
   bool get hasMoreFOC => _hasMoreFOC;
   bool get isFocReportFetched => _isFocReportFetched;
   List<String> get focReqRouteList => _priceReqRouteList;
+  bool get isDownloadingFOCExcel => _isDownloadingFOCExcel;
+  double get focExcelProgress => _focExcelProgress;
 
   // Setters
   void setFOCRRequestType(String type) {
@@ -16155,12 +16165,24 @@ class BranchManagerProvider extends ChangeNotifier {
   }
 
   // ─── DOWNLOAD FILTERED FOC REPORT AS EXCEL ───────────────
-  Future<void> downloadExcelFOCReport() async {
+  Future<void> downloadExcelFOCReport([BuildContext? context]) async {
     try {
+      _isDownloadingFOCExcel = true;
+      _focExcelProgress = 0.0;
+      notifyListeners();
+
       final prefs = await SharedPreferences.getInstance();
       final regionId = prefs.getString('regionId') ?? '';
       if (regionId.isEmpty) {
         debugPrint('ERROR: regionId is empty for FOC report export!');
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Region ID is missing!'),
+              backgroundColor: Colors.red_6,
+            ),
+          );
+        }
         return;
       }
 
@@ -16185,19 +16207,48 @@ class BranchManagerProvider extends ChangeNotifier {
 
       debugPrint("📡 Calling API for FOC Report Excel: $uri");
 
-      final response = await http.get(uri);
-      if (response.statusCode != 200) {
-        debugPrint('❌ FOC report excel download failed: ${response.statusCode} ${response.body}');
+      final client = http.Client();
+      final request = http.Request('GET', uri);
+      final streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        final errMsg = 'FOC report excel download failed: ${streamedResponse.statusCode}';
+        debugPrint('❌ $errMsg');
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("Excel download failed. Server unavailable"),
+              backgroundColor: Colors.red_6,
+            ),
+          );
+        }
+        client.close();
         return;
       }
 
-      final bytes = response.bodyBytes;
+      final totalBytes = streamedResponse.contentLength ?? 0;
+      final bytesList = <int>[];
+      int receivedBytes = 0;
+
+      await for (final chunk in streamedResponse.stream) {
+        bytesList.addAll(chunk);
+        receivedBytes += chunk.length;
+        if (totalBytes > 0) {
+          _focExcelProgress = (receivedBytes / totalBytes) * 100;
+        } else {
+          _focExcelProgress = (receivedBytes / (receivedBytes + 5000)) * 100;
+        }
+        notifyListeners();
+      }
+      client.close();
+
+      final bytes = Uint8List.fromList(bytesList);
       if (kIsWeb) {
         final typeStr = _focRequestType.toLowerCase().replaceAll('petbottle', 'pet_bottle');
         final statusStr = _focRequestStatus.toLowerCase();
         String fileName = "foc_report_${typeStr}_${statusStr}.xlsx";
 
-        final contentDisposition = response.headers['content-disposition'];
+        final contentDisposition = streamedResponse.headers['content-disposition'];
         if (contentDisposition != null) {
           final match = RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
           if (match != null && match.group(1) != null) {
@@ -16217,6 +16268,18 @@ class BranchManagerProvider extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint('downloadFilteredFOCReportAsExcel error: $e');
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Excel download failed. Server unavailable"),
+            backgroundColor: Colors.red_6,
+          ),
+        );
+      }
+    } finally {
+      _isDownloadingFOCExcel = false;
+      _focExcelProgress = 0.0;
+      notifyListeners();
     }
   }
 
@@ -16421,12 +16484,24 @@ class BranchManagerProvider extends ChangeNotifier {
   }
 
   // ─── DOWNLOAD FILTERED PRICE REQUEST REPORT AS EXCEL ────
-  Future<void> downloadExcelPriceReport() async {
+  Future<void> downloadExcelPriceReport([BuildContext? context]) async {
     try {
+      _isDownloadingPriceExcel = true;
+      _priceExcelProgress = 0.0;
+      notifyListeners();
+
       final prefs = await SharedPreferences.getInstance();
       final regionId = prefs.getString('regionId') ?? '';
       if (regionId.isEmpty) {
         debugPrint('ERROR: regionId is empty for price request report export!');
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Region ID is missing!'),
+              backgroundColor: Colors.red_6,
+            ),
+          );
+        }
         return;
       }
 
@@ -16450,19 +16525,48 @@ class BranchManagerProvider extends ChangeNotifier {
 
       debugPrint("📡 Calling API for Price Request Excel: $uri");
 
-      final response = await http.get(uri);
-      if (response.statusCode != 200) {
-        debugPrint('❌ Price request excel download failed: ${response.statusCode} ${response.body}');
+      final client = http.Client();
+      final request = http.Request('GET', uri);
+      final streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        final errMsg = 'The requested URL was not found on this server';
+        debugPrint('❌ $errMsg');
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("Excel download failed. Server unavailable"),
+              backgroundColor: Colors.red_6,
+            ),
+          );
+        }
+        client.close();
         return;
       }
 
-      final bytes = response.bodyBytes;
+      final totalBytes = streamedResponse.contentLength ?? 0;
+      final bytesList = <int>[];
+      int receivedBytes = 0;
+
+      await for (final chunk in streamedResponse.stream) {
+        bytesList.addAll(chunk);
+        receivedBytes += chunk.length;
+        if (totalBytes > 0) {
+          _priceExcelProgress = (receivedBytes / totalBytes) * 100;
+        } else {
+          _priceExcelProgress = (receivedBytes / (receivedBytes + 5000)) * 100;
+        }
+        notifyListeners();
+      }
+      client.close();
+
+      final bytes = Uint8List.fromList(bytesList);
       if (kIsWeb) {
         final typeStr = _priceRequestType.toLowerCase().replaceAll('petbottle', 'pet_bottle');
         final statusStr = _priceRequestStatus.toLowerCase();
         String fileName = "price_request_report_${typeStr}_${statusStr}.xlsx";
 
-        final contentDisposition = response.headers['content-disposition'];
+        final contentDisposition = streamedResponse.headers['content-disposition'];
         if (contentDisposition != null) {
           final match = RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
           if (match != null && match.group(1) != null) {
@@ -16482,6 +16586,18 @@ class BranchManagerProvider extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint('downloadFilteredPriceRequestReportAsExcel error: $e');
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Excel download failed. Server unavailable"),
+            backgroundColor: Colors.red_6,
+          ),
+        );
+      }
+    } finally {
+      _isDownloadingPriceExcel = false;
+      _priceExcelProgress = 0.0;
+      notifyListeners();
     }
   }
 

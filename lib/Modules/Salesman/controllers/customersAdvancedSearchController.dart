@@ -1,3 +1,4 @@
+import 'package:riviere/Services/firestore_logger.dart';
 import 'dart:async';
 
 import 'package:algolia_client_search/algolia_client_search.dart';
@@ -194,6 +195,9 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
   // Firestore Fetch Autocomplete Lists
   Future<void> fetchBuildingsRouteWise(
       String regionId, String routeNumber) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'fetchBuildingsRouteWise',
+        );
     try {
       routeBuildingList.clear();
       routeBuildingNumberList.clear();
@@ -203,6 +207,7 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .get();
+          session.trackRead('BUILDINGS', 'query', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, AdvanceSearchModel> uniqueBuildingsMap = {};
@@ -239,11 +244,16 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint("Error fetching buildings: $e");
+    }finally {
+      session.end();
     }
   }
 
   Future<void> fetchLocationRouteWise(
       String regionId, String routeNumber) async {
+        final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchLocationRouteWise',
+    );
     try {
       routeLocationList.clear();
 
@@ -252,6 +262,7 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
           .where("LOCATION_REGION_ID", isEqualTo: regionId)
           .where("LOCATION_ROUTE", isEqualTo: routeNumber)
           .get();
+          session.trackRead('LOCATIONS', 'query', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, AdvanceLocationModel> uniqueBuildingsMap = {};
@@ -277,11 +288,16 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint("Error fetching locations: $e");
+    }finally {
+      session.end();
     }
   }
 
   Future<void> fetchBuildingsFloorsWise(
       String regionId, String routeNumber) async {
+        final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchBuildingsFloorsWise',
+    );
     try {
       filterRouteFloorNumbersList.clear();
       routeFloorNumbersList.clear();
@@ -290,6 +306,7 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .get();
+        session.trackRead('FLOOR_NUMBERS', 'query', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isNotEmpty) {
         for (var doc in querySnapshot.docs) {
@@ -310,10 +327,16 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
     } catch (e) {
       debugPrint("Error fetching floors: $e");
     }
+    finally {
+      session.end();
+    }
   }
 
   Future<void> fetchBuildingsRoomsWise(
       String regionId, String routeNumber) async {
+        final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchBuildingsRoomsWise',
+    );
     try {
       routeRoomNumbersList.clear();
 
@@ -322,6 +345,7 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .get();
+      session.trackRead('ROOM_NUMBERS', 'query', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isNotEmpty) {
         routeRoomNumbersList = querySnapshot.docs.map((element) {
@@ -341,6 +365,9 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint("Error fetching rooms: $e");
+    }
+    finally {
+      session.end();
     }
   }
 
