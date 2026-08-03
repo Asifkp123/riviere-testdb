@@ -955,6 +955,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'SEARCHABLE_FIELD': prefixes.toList(),
         'SELECTED_CHANNEL': selectedActionLabel,
       };
+      
+      if (_radioVal == "Bank Transfer") {
+        if (!isEdit) {
+          phoneOrderData['BANK_TRANSFER_STATUS'] = 'PENDING';
+        } else {
+          phoneOrderData['BANK_TRANSFER_STATUS'] = oldDocData?['BANK_TRANSFER_STATUS'] ?? 'PENDING';
+        }
+      }
+      
       if (selectedAgents.isEmpty && selectedExecutive.isEmpty) {
         if (selectedPhoneOrderRouteId != null) {
           phoneOrderData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;

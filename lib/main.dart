@@ -126,6 +126,7 @@ import 'Modules/stock_clear/stocke clearence portal.dart';
 import 'Modules/store manager (Web)/Controllers/StoreManagerNotificationController.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
+import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
 
@@ -636,8 +637,8 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForCashier(),
             // home: SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
-            home: SplashScreenForCashier(),
-            // home: SplashScreenForHeadCashier(),
+            // home: SplashScreenForCashier(),
+            home: SplashScreenForHeadCashier(),
             // home: SplashScreenForFinanceManager(),
             //  home: SplashScreenForGM(),
             // home: LoginScreen(),.
