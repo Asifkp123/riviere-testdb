@@ -4,8 +4,8 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
 import '../../../Models/newProductModel.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 
@@ -43,7 +43,9 @@ class AddOtherProductDropDown extends StatelessWidget {
                           fontweight: wt500,
                           color: blue3F9D,
                         ),
-                       const  SizedBox(width: 250,),
+                        const SizedBox(
+                          width: 250,
+                        ),
                         InkWell(
                           onTap: () {
                             provider.toggleAddOtherProducts();
@@ -71,7 +73,6 @@ class AddOtherProductDropDown extends StatelessWidget {
                         ),
                       ],
                     ),
-
                     if (provider.showAddOtherProducts)
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -254,9 +255,9 @@ class AddOtherProductDropDown extends StatelessWidget {
               spacing: 10,
               runSpacing: 10,
               children: items
-                  .where((item) =>
-              !(title == "Accessories" &&
-                  item.productName.toLowerCase() == 'filled five gallon bottle'))
+                  .where((item) => !(title == "Accessories" &&
+                      item.productName.toLowerCase() ==
+                          'filled five gallon bottle'))
                   .map((item) {
                 bool isSelected = provider.isProductSelected(item.productId);
 
@@ -346,6 +347,9 @@ class AddOtherProductDropDown extends StatelessWidget {
     double height,
     BuildContext context,
   ) {
+    final sortedItems = List<CouponModelNew>.from(items)
+      ..sort((a, b) => a.index.compareTo(b.index));
+
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, provider, child) {
         return Column(
@@ -361,7 +365,7 @@ class AddOtherProductDropDown extends StatelessWidget {
             Wrap(
               spacing: 10,
               runSpacing: 10,
-              children: items.map((item) {
+              children: sortedItems.map((item) {
                 bool isSelected =
                     provider.isCoupenProductSelected(item.couponId);
 
@@ -388,9 +392,7 @@ class AddOtherProductDropDown extends StatelessWidget {
                       color:
                           isSelected ? const Color(0xFFE9F6FF) : Colors.white,
                       border: Border.all(
-                        color: isSelected
-                            ? const Color(0xFF0A84FF)
-                            : Colors.grey.shade300,
+                        color: isSelected ? Colors.amber : Colors.grey.shade300,
                         width: 1.5,
                       ),
                       borderRadius: BorderRadius.circular(10),

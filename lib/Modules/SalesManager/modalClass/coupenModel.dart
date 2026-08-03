@@ -16,6 +16,7 @@ class CouponModel {
   final int currentStock;
   bool? isSelected;
   final String itemCode;
+  final int index;
 
   CouponModel({
     required this.couponId,
@@ -35,9 +36,15 @@ class CouponModel {
     this.currentStock = 0,
     this.isSelected,
     this.itemCode = '',
+    this.index = 999,
   });
 
   factory CouponModel.fromJson(Map<String, dynamic> json) {
+    final rawIndex = json['INDEX'] ?? json['INDEX_NUMBER'] ?? json['SORT_INDEX'];
+    final int idxVal = rawIndex is num
+        ? rawIndex.toInt()
+        : (rawIndex is String ? int.tryParse(rawIndex) ?? 999 : 999);
+
     return CouponModel(
       couponId: json['COUPON_ID'] ?? "-",
       name: json['NAME'] ?? "-",
@@ -63,9 +70,15 @@ class CouponModel {
           ? json['CURRENT_STOCK'] ?? 0
           : int.tryParse(json['CURRENT_STOCK'].toString()) ?? 0,
       itemCode: json['ITEM_CODE'] ?? '',
+      index: idxVal,
     );
   }
   factory CouponModel.fromMap(Map<String, dynamic> map) {
+    final rawIndex = map['INDEX'] ?? map['INDEX_NUMBER'] ?? map['SORT_INDEX'];
+    final int idxVal = rawIndex is num
+        ? rawIndex.toInt()
+        : (rawIndex is String ? int.tryParse(rawIndex) ?? 999 : 999);
+
     return CouponModel(
       couponId: map['COUPON_ID'] as String? ?? '',
       name: map['NAME'] as String? ?? '',
@@ -91,6 +104,7 @@ class CouponModel {
           ? map['CURRENT_STOCK'] ?? 0
           : int.tryParse(map['CURRENT_STOCK'].toString()) ?? 0,
       itemCode: map['ITEM_CODE'] as String? ?? '',
+      index: idxVal,
     );
   }
 
@@ -105,6 +119,7 @@ class CouponModel {
       'OFFER': offer,
       'REGION': region,
       'ITEM_CODE': itemCode,
+      'INDEX': index,
     };
   }
 
@@ -126,6 +141,7 @@ class CouponModel {
     int? currentStock,
     bool? isSelected,
     String? itemCode,
+    int? index,
   }) {
     return CouponModel(
       couponId: couponId ?? this.couponId,
@@ -145,6 +161,7 @@ class CouponModel {
       currentStock: currentStock ?? this.currentStock,
       isSelected: isSelected ?? this.isSelected,
       itemCode: itemCode ?? this.itemCode,
+      index: index ?? this.index,
     );
   }
 }
