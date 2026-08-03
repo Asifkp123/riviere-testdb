@@ -4469,7 +4469,6 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                     ),
                     child: Column(
                       children: [
-                        sizedBoxHT3,
                         Row(
                           children: [
                             Text_Widget(
@@ -5847,7 +5846,6 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
   Widget _buildOrderSummaryContent() {
     final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
     return Container(
-      margin: const EdgeInsets.only(top: 16),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
       decoration: BoxDecoration(
         color: whiteFFFF,
@@ -5856,16 +5854,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       child: Column(
         children: [
           Container(
-            margin: const EdgeInsets.only(top: 16),
-            padding: const EdgeInsets.symmetric(
-                horizontal: 0, vertical: 13),
             decoration: BoxDecoration(
               color: whiteFFFF,
               borderRadius: BorderRadius.circular(24),
             ),
             child: Column(
               children: [
-                sizedBoxHT3,
                 Row(
                   children: [
                     Text_Widget(
