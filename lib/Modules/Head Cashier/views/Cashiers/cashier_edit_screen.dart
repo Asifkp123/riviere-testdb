@@ -8,7 +8,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Admin(web)/models/adminModels.dart';
+import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import '../../../Admin(web)/views/addStaffScreen/widgets/TextField.dart';
 import '../../Controllers/HeadCashierMainProvider.dart';
 import '../../Controllers/headCashierDashboardScreenController.dart';

@@ -9539,4 +9539,24 @@ class HeadCashierMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  Future<void> updateBankTransferStatus(String phoneOrderId, String status) async {
+    try {
+      final db = FirebaseFirestore.instance;
+      final updateData = {
+        'BANK_TRANSFER_STATUS': status,
+      };
+
+      WriteBatch batch = db.batch();
+
+      batch.set(db.collection('PHONE_ORDERS').doc(phoneOrderId), updateData, SetOptions(merge: true));
+      batch.set(db.collection('CUSTOMER_LOGS').doc(phoneOrderId), updateData, SetOptions(merge: true));
+      batch.set(db.collection('CUSTOMER_CARE_LOGS').doc(phoneOrderId), updateData, SetOptions(merge: true));
+
+      await batch.commit();
+
+    } catch (e) {
+      print('Error updating bank transfer status: $e');
+    }
+  }
 }
