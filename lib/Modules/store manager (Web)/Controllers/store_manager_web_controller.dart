@@ -16960,6 +16960,8 @@ class StoreManagerWebProvider with ChangeNotifier {
               (doc) => CouponModel.fromJson(doc.data() as Map<String, dynamic>))
           .toList();
 
+      fetchedData.sort((a, b) => a.index.compareTo(b.index));
+
       regionCoupons = fetchedData;
       couponTransferList = List.from(fetchedData);
 

@@ -162,6 +162,7 @@ class CouponModelNew {
   final String regionId;
   final String symbol;
   final String documentId;
+  final int index;
 
   CouponModelNew({
     required this.couponId,
@@ -174,20 +175,27 @@ class CouponModelNew {
     required this.regionId,
     required this.symbol,
     required this.documentId,
+    this.index = 999,
   });
 
   factory CouponModelNew.fromFirestore(Map<String, dynamic> data, String docId) {
+    final rawIndex = data['INDEX'] ?? data['INDEX_NUMBER'] ?? data['SORT_INDEX'];
+    final int idxVal = rawIndex is num
+        ? rawIndex.toInt()
+        : (rawIndex is String ? int.tryParse(rawIndex) ?? 999 : 999);
+
     return CouponModelNew(
       couponId: data['COUPON_ID'] ?? '',
       couponImage: data['COUPON_IMAGE'] ?? '',
-      couponOfferPrice: data['COUPON_OFFER_PRICE'] ?? 0,
-      couponPrice: data['COUPON_PRICE'] ?? 0,
+      couponOfferPrice: (data['COUPON_OFFER_PRICE'] as num?)?.toDouble() ?? 0,
+      couponPrice: (data['COUPON_PRICE'] as num?)?.toDouble() ?? 0,
       description: data['DESCRIPTION'] ?? '',
       name: data['NAME'] ?? '',
       region: data['REGION'] ?? '',
       regionId: data['REGION_ID'] ?? '',
       symbol: data['SYMBOL'] ?? '',
       documentId: docId,
+      index: idxVal,
     );
   }
 }

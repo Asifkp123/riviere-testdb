@@ -1382,10 +1382,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           targetExecutiveIds.add(selectedExecutiveId!);
         }
 
-        const String nodeBackendBaseUrl =
-            "https://riviere-clound-functions-286707382981.us-central1.run.app";
+        // const String nodeBackendBaseUrl =
+        //     "https://riviere-clound-functions-286707382981.us-central1.run.app";
         String backendUrl =
-            "$nodeBackendBaseUrl/api/notifications/send-phone-order";
+            "http://192.168.0.166:8080/api/notifications/send-phone-order";
 
         await http.post(
           Uri.parse(backendUrl),
@@ -1396,7 +1396,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "routeId": selectedRouteId ?? "",
             "routeNo": selectedRouteName ?? "",
             "selectedStaffIds": targetExecutiveIds,
+            "targetRole": taskAssignedBySm == "Sales Executive"
+                ? "Sales Executive"
+                : "Driver/Salesman",
             "assignedByName": userName ?? "",
+            "notificationTitle": callType == "TICKET"
+                ? "New Ticket Assigned"
+                : "New Task Assigned",
+            "notificationType": callType == "TICKET" ? "TICKET" : "PHONE_ORDER",
           }),
         );
         print(
