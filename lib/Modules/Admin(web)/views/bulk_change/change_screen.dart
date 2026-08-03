@@ -125,9 +125,7 @@ class ChangeScreen extends StatelessWidget {
                         _ClearAllButton(provider: provider),
                         Consumer<AdminProvider>(
                           builder: (context,adminPro,child) {
-                            return Expanded(
-                              child: buildFirebaseIndexLink(context, adminPro.customerFirebaseIndex),
-                            );
+                            return buildFirebaseIndexLink(context, adminPro.customerFirebaseIndex);
                           }
                         ),
                       ],
