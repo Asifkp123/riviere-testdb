@@ -639,7 +639,7 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home: SplashScreenForFinanceManager(),
-            //  home: SplashScreenForGM(),
+             home: SplashScreenForGM(),
             // home: LoginScreen(),.
             // home: SplashScreenForRiviere(),
             // home: LoopScreen(),
@@ -647,7 +647,7 @@ class _MyAppState extends State<MyApp> {
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const StockClearPortal(),
             // home: SplashScreenForAdmin(),
-             home: SplashScreenForAdmin(),
+            //  home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),
