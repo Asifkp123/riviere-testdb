@@ -16,6 +16,7 @@ class CouponDetailsModel {
   String serialNumber;
   Map<String, dynamic> couponProducts;
   int selectedQuantity;
+  int index;
 
   CouponDetailsModel(
       this.couponId,
@@ -34,7 +35,8 @@ class CouponDetailsModel {
       this.couponLeafCalculationPrice,
       this.serialNumber,
       {this.selectedQuantity = 0,
-      this.couponProducts = const {}}
+      this.couponProducts = const {},
+      this.index = 999}
       );
 
   CouponDetailsModel copyWith({
@@ -55,6 +57,7 @@ class CouponDetailsModel {
     String? serialNumber,
     int? selectedQuantity,
     Map<String, dynamic>? couponProducts,
+    int? index,
   }) {
     return CouponDetailsModel(
       couponId ?? this.couponId,
@@ -74,7 +77,7 @@ class CouponDetailsModel {
       serialNumber ?? this.serialNumber,
       selectedQuantity: selectedQuantity ?? this.selectedQuantity,
       couponProducts: couponProducts ?? this.couponProducts,
-
+      index: index ?? this.index,
     );
   }
 }

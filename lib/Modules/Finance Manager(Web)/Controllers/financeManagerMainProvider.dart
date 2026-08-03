@@ -2071,7 +2071,88 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       notifyListeners();
     }
   }
+  Future<void> fetchCashierSettlementReportFirestore({
+    String? regionId,
+    String? routeNo,
+    String? staffJobRole,
+    String? staffId,
+    String? cashierId,
+    DateTime? singleDate,
+    DateTime? selectedMonth,
+  }) async {
+    try {
+      hasInitialDataFetch = true;
+      notifyListeners();
 
+      debugPrint("Fetching settlement via Firestore...");
+      debugPrint(cashierId);
+
+      Query<Map<String, dynamic>> query =
+      FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
+
+      final filterableFields = {
+        'REGION_ID': (regionId == null || regionId == "All") ? null : regionId,
+        'ROUTE_NUMBER': (routeNo == null || routeNo == "") ? null : routeNo,
+        'STAFF_JOB_ROLE': (staffJobRole == null || staffJobRole == "") ? null : staffJobRole,
+        'STAFF_ID': (staffId == null || staffId == "") ? null : staffId,
+        'CASHIER_ID': (cashierId == null || cashierId == "") ? null : cashierId,
+      };
+
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+          query = query.where(key, isEqualTo: value);
+        }
+      });
+
+      // Date range on ADDED_DATE (explicit range, else default last 6 months)
+      DateTime start;
+      DateTime end;
+
+      if (startSettlementDate != null && endSettlementDate != null) {
+        start = DateTime(
+          startSettlementDate!.year,
+          startSettlementDate!.month,
+          startSettlementDate!.day,
+          0, 0, 0,
+        );
+        end = DateTime(
+          endSettlementDate!.year,
+          endSettlementDate!.month,
+          endSettlementDate!.day,
+          23, 59, 59,
+        );
+      } else {
+        // 🔹 Default: last 6 months
+        final now = DateTime.now();
+        start = DateTime(now.year, now.month - 6, now.day, 0, 0, 0);
+        end = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      }
+
+      query = query
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: start.millisecondsSinceEpoch)
+          .where('ADDED_DATE', isLessThanOrEqualTo: end.millisecondsSinceEpoch);
+
+      final snapshot = await query.limit(10000).get();
+
+      debugPrint("Firestore settlements found: ${snapshot.docs.length}");
+
+      settlementReportList = snapshot.docs.map((doc) {
+        final map = doc.data();
+        return SettlementReportClass.fromJson(map);
+      }).toList();
+
+      filteredSettlementReport = settlementReportList;
+
+      clearCreditSettlementSearch();
+      hasInitialDataFetch = false;
+      notifyListeners();
+    } catch (e, st) {
+      debugPrint("Error in fetchCashierSettlementReportFirestore: $e\n$st");
+      settlementReportList = [];
+      hasInitialDataFetch = false;
+      notifyListeners();
+    }
+  }
   Future<void> fetchCashierSettlementReportAlgolia({
     String? regionId,
     String? routeNo,
@@ -2220,6 +2301,99 @@ print("clikedroute,,,,,,,,,,,,,,,,");
     final today = DateTime.now();
     startSettlementDate = DateTime(today.year, today.month, today.day);
     endSettlementDate = DateTime(today.year, today.month, today.day);
+  }
+  Future<void> fetchCreditSettlementReportFirestore({
+    String? regionId,
+    String? routeNo,
+    String? staffJobRole,
+    String? staffId,
+    String? cashierId,
+    DateTime? singleDate,
+    DateTime? selectedMonth,
+  }) async {
+    try {
+      hasInitialDataFetchCredit = true;
+      notifyListeners();
+
+      debugPrint("Fetching CREDIT settlement via Firestore...");
+
+      Query<Map<String, dynamic>> query = FirebaseFirestore.instance
+          .collection('CREDIT_SETTLEMENT')
+          .where('TYPE', isEqualTo: 'SETTLED');
+
+      final filterableFields = {
+        'REGION_ID': (regionId == null || regionId == "All") ? null : regionId,
+        'STAFF_ROUTE': (routeNo == null || routeNo == "") ? null : routeNo,
+        'STAFF_JOB_ROLE': (staffJobRole == null || staffJobRole == "") ? null : staffJobRole,
+        'STAFF_ID': (staffId == null || staffId == "") ? null : staffId,
+        'CASHIER_ID': (cashierId == null || cashierId == "") ? null : cashierId,
+      };
+
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+          query = query.where(key, isEqualTo: value);
+        }
+      });
+
+      // Date range filter — Firestore only allows one range field per query,
+      // so SETTLEMENT_DATE and ADDED_DATE are mutually exclusive here.
+      if (startSettlementDate != null && endSettlementDate != null) {
+        final start = DateTime(
+          startSettlementDate!.year,
+          startSettlementDate!.month,
+          startSettlementDate!.day,
+          0, 0, 0,
+        );
+        final end = DateTime(
+          endSettlementDate!.year,
+          endSettlementDate!.month,
+          endSettlementDate!.day,
+          23, 59, 59,
+        );
+
+        query = query
+            .where('SETTLEMENT_DATE', isGreaterThanOrEqualTo: start.millisecondsSinceEpoch)
+            .where('SETTLEMENT_DATE', isLessThanOrEqualTo: end.millisecondsSinceEpoch);
+      } else {
+        // ✅ Default: today only
+        final now = DateTime.now();
+        final todayStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
+        final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+        query = query
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: todayStart.millisecondsSinceEpoch)
+            .where('ADDED_DATE', isLessThanOrEqualTo: todayEnd.millisecondsSinceEpoch);
+      }
+
+      final snapshot = await query.limit(10000).get();
+
+      debugPrint("Firestore CREDIT settlements found: ${snapshot.docs.length}");
+
+      creditSettlementReportList = snapshot.docs.map((doc) {
+        final map = doc.data();
+        return SettlementReportClass.fromJson(map);
+      }).toList();
+
+      filteredCreditReport = creditSettlementReportList;
+      baseFilteredList = creditSettlementReportList;
+
+      clearCreditSettlementSearch();
+      getCreditSettlementCardTotals(
+        fromDate: startSettlementDate,
+        toDate: endSettlementDate,
+        regionId: regionId,
+      );
+
+      hasInitialDataFetchCredit = false;
+      notifyListeners();
+    } catch (e, st) {
+      debugPrint("Error in fetchCreditSettlementReportFirestore: $e\n$st");
+      creditSettlementReportList = [];
+      filteredCreditReport = [];
+      baseFilteredList = [];
+      hasInitialDataFetchCredit = false;
+      notifyListeners();
+    }
   }
   Future<void> fetchCreditSettlementReportAlgolia({
     String? regionId,

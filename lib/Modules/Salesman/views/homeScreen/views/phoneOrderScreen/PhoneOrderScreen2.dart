@@ -336,6 +336,8 @@ class PhoneOrderScreen2 extends StatelessWidget {
                   return const Center(child: Text("No Coupons Available"));
                 }
 
+                provider.couponsByRegionList.sort((a, b) => a.index.compareTo(b.index));
+
                 return ListView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),

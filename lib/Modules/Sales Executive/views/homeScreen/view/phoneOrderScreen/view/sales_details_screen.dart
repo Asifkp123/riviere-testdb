@@ -86,7 +86,11 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       final salesExecutivePro =
           Provider.of<SalesExecutiveProvider>(context, listen: false);
 
-      // await salesmanPro.fetchCouponsStaff(widget.addedById);
+      if (widget.addedById.isNotEmpty) {
+        await salesmanPro.fetchCouponsStaff(widget.addedById);
+      } else if (widget.customerData.regionId.isNotEmpty) {
+        await salesmanPro.fetchCoupons(widget.customerData.regionId);
+      }
       await salesExecutivePro.fetchPetBottlesAndAccessories(widget.customerData.region);
       salesmanPro.fetchPetBottlesAndTissue();
       salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.products, clearFirst: true);
@@ -3531,6 +3535,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                     ),
                     child: Consumer2<SalesManProvider,SalesExecutiveProvider>(
                       builder: (context, salesManPro,salesExPro, child) {
+                        salesManPro.couponsDataList.sort((a, b) => a.index.compareTo(b.index));
                         final totalCoupons = salesManPro.couponsDataList.length;
                         final visibleCount = salesManPro.couponViewMore
                             ? totalCoupons
