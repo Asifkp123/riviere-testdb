@@ -1,3 +1,4 @@
+import 'package:riviere/Services/firestore_logger.dart';
 import 'dart:developer';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -362,6 +363,9 @@ print("dsssssssssssssssssssssssssss");
   bool isLoadingAmounts = false;
 
   Future<void> getShortageExcessAmountsForCashPayable() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getShortageExcessAmountsForCashPayable',
+    );
     try {
       isLoadingAmounts = true;
       notifyListeners();
@@ -388,6 +392,7 @@ print("dsssssssssssssssssssssssssss");
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("ROUTE_ID", arrayContains: routeId)
           .get();
+      session.trackRead('SHORTAGE_OR_EXCESS', 'query', querySnapshot.docs.length);
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -414,6 +419,8 @@ print("dsssssssssssssssssssssssssss");
       print("Error fetching shortage/excess amounts: $error");
       isLoadingAmounts = false;
       notifyListeners();
+    }finally {
+      session.end();
     }
   }
 
@@ -498,6 +505,9 @@ print("dsssssssssssssssssssssssssss");
   }
 
   Future<void> fetchCreditReportForSalesman(String userId, DateTime startDate, DateTime endDate) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCreditReportForSalesman',
+    );
     if (!isLoadCreditSalesReport) {
       return;
     }
@@ -512,6 +522,7 @@ print("dsssssssssssssssssssssssssss");
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .orderBy("ADDED_BY_DATE", descending: true)  // Ensure index exists
           .get();
+      session.trackRead('BILLS', 'query', value.docs.length);
 
       if (value.docs.isNotEmpty) {
         salesCreditReportListForSalesman.clear();
@@ -527,6 +538,7 @@ print("dsssssssssssssssssssssssssss");
     } finally {
       loadCreditSalesReport(false);
       notifyListeners();
+      session.end();
     }
   }
 
@@ -1236,6 +1248,9 @@ print(1111111111111);
       DateTime endDate
       )
   async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSalesByFocForSalesman',
+    );
     try {
       notifyFocPaymentsLoader(true);
       filterSalesByFocList.clear();
@@ -1252,6 +1267,7 @@ print(1111111111111);
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .get();
+      session.trackRead('BILLS', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
@@ -1281,6 +1297,7 @@ print(1111111111111);
     } finally {
       notifyFocPaymentsLoader(false);
       notifyListeners();
+      session.end();
     }
   }
 
@@ -1309,6 +1326,9 @@ print(1111111111111);
 
   Future<void> fetchPetBottleSalesForSalesman(
       String userId, DateTime startDate, DateTime endDate) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'fetchPetBottleSalesForSalesman',
+        );
     try {
       print(userId);
       print("userIduserId");
@@ -1333,6 +1353,7 @@ print(1111111111111);
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .aggregate(sum('PETBOTTLE_TOTAL_AMOUNT'))
           .get();
+          session.trackRead('BILLS', 'query', 1);
 
       totalPetBottleAmount =
           (salesAmount.getSum('PETBOTTLE_TOTAL_AMOUNT') ?? 0).toDouble();
@@ -1345,6 +1366,7 @@ print(1111111111111);
           .where("PETBOTTLE_TOTAL_AMOUNT", isGreaterThan: 0)
           .count()
           .get();
+          session.trackRead('BILLS', 'query', 1);
 
       totalPetBottleCount = salesCount.count ?? 0;
 
@@ -1356,6 +1378,7 @@ print(1111111111111);
           .where("PETBOTTLE_TOTAL_AMOUNT", isGreaterThan: 0)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
+          session.trackRead('BILLS', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
@@ -1370,6 +1393,7 @@ print(1111111111111);
     } finally {
       isLoadingPetBottleSales = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -1837,6 +1861,9 @@ int totalCardPaymentsCount=0;
       DateTime startDate,
       DateTime endDate
       ) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'fetchSalesByCardForSalesman',
+        );
     try {
       // Start loading state
       aggregatedProductsList.clear();
@@ -1856,6 +1883,7 @@ int totalCardPaymentsCount=0;
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .aggregate(sum('CARD'))
           .get();
+          session.trackRead('BILLS', 'query', 1);
 
       totalCardPayments = salesAmount.getSum('CARD') ?? 0;
 
@@ -1867,6 +1895,7 @@ int totalCardPaymentsCount=0;
           .where("CARD", isGreaterThan: 0)
           .count()
           .get();
+          session.trackRead('BILLS', 'query', 1);
 
       totalCardPaymentsCount = salesCount.count ?? 0;
       notifyListeners();
@@ -1879,6 +1908,7 @@ int totalCardPaymentsCount=0;
           .where("CARD", isGreaterThan: 0)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
+          session.trackRead('BILLS', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
@@ -1894,6 +1924,7 @@ int totalCardPaymentsCount=0;
     } finally {
       notifyCardPaymentsLoader(false);
       notifyListeners();
+      session.end();
     }
   }
 
@@ -2114,6 +2145,9 @@ int totalCardPaymentsCount=0;
       DateTime startDate,
       DateTime endDate
       ) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'fetchPenaltyReportForSalesman',
+        );
     try {
       // Start loading state
       notifyPenaltyPaymentsLoader(true);
@@ -2133,6 +2167,7 @@ int totalCardPaymentsCount=0;
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .aggregate(sum('TOTAL_PRICE'))
           .get();
+          session.trackRead('SERVICE_AGREEMENTS', 'query', 1);
       totalPenaltyPayments = salesAmount.getSum('TOTAL_PRICE') ?? 0;
 
       // Get total card payment count
@@ -2143,6 +2178,7 @@ int totalCardPaymentsCount=0;
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .count()
           .get();
+          session.trackRead('SERVICE_AGREEMENTS', 'query', 1);
 
       totalTotalPaymentsCount = salesCount.count ?? 0;
       notifyListeners();
@@ -2155,6 +2191,7 @@ int totalCardPaymentsCount=0;
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
+      session.trackRead('SERVICE_AGREEMENTS', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
@@ -2169,6 +2206,7 @@ int totalCardPaymentsCount=0;
     } finally {
       notifyPenaltyPaymentsLoader(false);
       notifyListeners();
+      session.end();
     }
   }
 
@@ -2539,6 +2577,9 @@ for(var item in filterCorporateReportList){
     notifyListeners();
   }
   Future<void> fetchDepositCustomers(String userId, DateTime startDate, DateTime endDate) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchDepositCustomers',
+    );
     loadDepositReturnedReport(true);
     depositReturnedTotalAmount = 0;
     depositReturned = 0;
@@ -2557,6 +2598,7 @@ for(var item in filterCorporateReportList){
           .where("RETURN_AMOUNT", isLessThan: 0)
           .count()
           .get();
+          session.trackRead('SERVICE_AGREEMENTS', 'query', 1);
       depositReturned = queryCount.count ?? 0;
 
       // Get total credit amount
@@ -2568,6 +2610,7 @@ for(var item in filterCorporateReportList){
           .where("RETURN_AMOUNT", isLessThan: 0)
           .aggregate(sum('RETURN_AMOUNT'))
           .get();
+          session.trackRead('SERVICE_AGREEMENTS', 'query', 1);
       depositReturnedTotalAmount = queryAmount.getSum('RETURN_AMOUNT') ?? 0;
       print("$depositReturnedTotalAmount dfgdhh");
 
@@ -2580,6 +2623,7 @@ for(var item in filterCorporateReportList){
           .where("RETURN_AMOUNT", isLessThan: 0)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
+          session.trackRead('SERVICE_AGREEMENTS', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
         filterDepositReturnedList.clear();
@@ -2599,6 +2643,8 @@ for(var item in filterCorporateReportList){
     } catch (e) {
       debugPrint("Error fetching credit customer report: $e");
       loadDepositReturnedReport(false);
+    }finally {
+      session.end();
     }
   }
 
@@ -2620,6 +2666,9 @@ for(var item in filterCorporateReportList){
   }
 
   Future<void> fetchCreditCustomerReportForSalesman(String userId, DateTime startDate, DateTime endDate) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCreditCustomerReportForSalesman',
+    );
     loadCreditCustomerReport(true);
     creditCustomerTotalAmount = 0;
     creditCustomerCount = 0;
@@ -2637,6 +2686,7 @@ for(var item in filterCorporateReportList){
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
           .count()
           .get();
+          session.trackRead('BILLS', 'query', 1);
       creditCustomerCount = queryCount.count ?? 0;
 
       // Get total credit amount
@@ -2647,6 +2697,7 @@ for(var item in filterCorporateReportList){
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
           .aggregate(sum('CREDIT'))
           .get();
+          session.trackRead('BILLS', 'query', 1);
       creditCustomerTotalAmount = queryAmount.getSum('CREDIT') ?? 0;
       print(creditCustomerTotalAmount.toString()+"uhiukhkjhnjkhn");
 
@@ -2658,6 +2709,7 @@ for(var item in filterCorporateReportList){
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
+          session.trackRead('BILLS', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
         filterCreditCustomerList.clear();
@@ -2676,6 +2728,8 @@ for(var item in filterCorporateReportList){
     } catch (e) {
       debugPrint("Error fetching credit customer report: $e");
       loadCreditCustomerReport(false);
+    } finally {
+      session.end();
     }
   }
 

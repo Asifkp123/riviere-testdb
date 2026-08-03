@@ -23330,7 +23330,7 @@ print(uri);
     buildingNumberList.clear();
     salesExecutives.clear();
     salesMan.clear();
-
+    customerFirebaseIndex='';
     filterCustomersReportList.clear();
     customersDocCount = 0;
     customersCurrentPageIndex = 0;
@@ -23361,7 +23361,7 @@ print(uri);
     bulkSerachController.clear();
     buildingNumberList.clear();
     locationNamesFrom.clear();
-
+    customerFirebaseIndex='';
     buildingList.clear();
     selectedRegionTo = 'Region';
     selectedRouteTo = '';
@@ -24932,7 +24932,7 @@ print(uri);
       mFoc: mFoc,
     );
   }
-
+String customerFirebaseIndex='';
   Future<List<CustomerReportModel>> _searchAllCustomersFirestoreCursorPaginated({
     String? fromWhere,
     String? fromPetBottle,
@@ -25146,6 +25146,8 @@ print(uri);
           .toList();
     } catch (e, st) {
       debugPrint("❌ Firestore cursor pagination error (Customers, no queryText path): $e\n$st");
+      customerFirebaseIndex = e.toString();
+      notifyListeners();
       return [];
     }
   }
@@ -40665,8 +40667,8 @@ return [];
   }
 
   SearchClient get _serviceRequestReport => SearchClient(
-        appId: 'Z1LKBOALVV',
-        apiKey: '3d7358ed57299cedff2a2771150d11ef',
+    appId: 'KAB6856A75',
+    apiKey: 'bb2ba37e0cdad2bfdfc672867a895a65',
       );
 
   Future<List<SpareServiceRequestModel>> searchAllServiceRequestReport({
@@ -40758,7 +40760,7 @@ return [];
       debugPrint('📡 [Algolia Filter] $finalFilter');
 
       final searchParams = SearchForHits(
-        indexName: 'service request',
+        indexName: 'service request report filter',
         query: queryText?.trim() ?? "",
         hitsPerPage: serviceRequestReportPageSize,
         page: page,

@@ -453,7 +453,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                       return GestureDetector(
                         onTap: () {
                           // financePro.fetchCashiersByJobRole();
-                          financePro.fetchCashierSettlementReportAlgolia(
+                          financePro.fetchCashierSettlementReportFirestore(
                             regionId: value.selectedRegionId,
                             singleDate: value.selectedToDate,
                             routeNo: value.selectedRoute,
@@ -492,7 +492,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                           financeManagePro.selectTab("All");
                           financePro.refreshSettlement();
                           // financePro.clearSelectedCashier();
-                          financePro.fetchCashierSettlementReportAlgolia(
+                          financePro.fetchCashierSettlementReportFirestore(
                             regionId: '',
                             singleDate: DateTime.now(),
                             routeNo: '',
@@ -848,7 +848,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                       return GestureDetector(
                         onTap: () {
                           // financePro.fetchCashiersByJobRole();
-                          financePro.fetchCreditSettlementReportAlgolia(
+                          financePro.fetchCreditSettlementReportFirestore(
                             regionId: value.selectedRegionId,
                             singleDate: value.selectedToDate,
                             routeNo: value.selectedRoute,
@@ -887,7 +887,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                           financeManagePro.selectTab("All");
                           financePro.refreshSettlement();
                           // financePro.clearSelectedCashier();
-                          financePro.fetchCreditSettlementReportAlgolia(
+                          financePro.fetchCreditSettlementReportFirestore(
                             regionId: "All",
                             singleDate: DateTime.now(),
                             routeNo: '',

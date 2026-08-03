@@ -409,7 +409,7 @@ class FinanceSettlementTabGM extends StatelessWidget {
                         return GestureDetector(
                           onTap: () {
                             // financePro.fetchCashiersByJobRole();
-                            financePro.fetchCashierSettlementReportAlgolia(
+                            financePro.fetchCashierSettlementReportFirestore(
                               regionId: financePro.selectedRegionId,
                               singleDate: financePro.selectedToDate,
                               routeNo: financePro.selectedRoute,
@@ -448,7 +448,7 @@ class FinanceSettlementTabGM extends StatelessWidget {
                             financeManagePro.selectTab("All");
                             financePro.refreshSettlement();
                             // financePro.clearSelectedCashier();
-                            financePro.fetchCashierSettlementReportAlgolia(
+                            financePro.fetchCashierSettlementReportFirestore(
                               regionId: '',
                               singleDate: DateTime.now(),
                               routeNo: '',
@@ -650,7 +650,7 @@ class CustomTabBarForFM extends StatelessWidget {
                     tabProvider.selectTab(tab);
 
                     if (tab == "All") {
-                      value.fetchCashierSettlementReportAlgolia(
+                      value.fetchCashierSettlementReportFirestore(
                         regionId: '',
                         singleDate: DateTime.now(),
                         routeNo: '',
@@ -676,7 +676,7 @@ class CustomTabBarForFM extends StatelessWidget {
 
                       if (regionId != null) {
                        await value.setSelectedRegion(regionId, regionName!);
-                       value.fetchCashierSettlementReportAlgolia(regionId: regionId, singleDate: value.selectedToDate,
+                       value.fetchCashierSettlementReportFirestore(regionId: regionId, singleDate: value.selectedToDate,
                        );
                         value.getRoutesByRegion(context, regionId);
                         value.fetchCashiersByJobRole();

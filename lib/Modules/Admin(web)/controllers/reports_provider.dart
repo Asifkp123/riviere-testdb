@@ -7366,6 +7366,12 @@ return [];
   bool get isAdminFocReportFetched => _isAdminFocReportFetched;
   bool get isFetchingMoreAdminFOC => _isFetchingMoreAdminFOC;
   bool get hasMoreAdminFOC => _hasMoreAdminFOC;
+  bool get hasAdminFocFilterSelected {
+    final hasRegion = _adminFocReqRegion != 'Region' && _adminFocReqRegion != 'All' && _adminFocReqRegion.trim().isNotEmpty;
+    final hasRoute = _adminFocReqRoute != 'Route' && _adminFocReqRoute != 'All' && _adminFocReqRoute.trim().isNotEmpty;
+    final hasDate = _adminFocReqFromDate != null || _adminFocReqToDate != null;
+    return hasRegion || hasRoute || hasDate;
+  }
 
   void setAdminFocRequestType(String type) {
     _adminFocRequestType = type;
@@ -7739,6 +7745,250 @@ return [];
           adminPetBottleFOCList.add(model);
         }
       }
+    }
+  }
+
+  // ==================== EXCEL REPORT DOWNLOAD (ADMIN) ====================
+
+  bool _isDownloadingAdminPriceExcel = false;
+  bool get isDownloadingAdminPriceExcel => _isDownloadingAdminPriceExcel;
+  double _adminPriceExcelProgress = 0.0;
+  double get adminPriceExcelProgress => _adminPriceExcelProgress;
+
+  bool _isDownloadingAdminFocExcel = false;
+  bool get isDownloadingAdminFocExcel => _isDownloadingAdminFocExcel;
+  double _adminFocExcelProgress = 0.0;
+  double get adminFocExcelProgress => _adminFocExcelProgress;
+
+  Future<void> downloadAdminPriceRequestReportAsExcel(BuildContext context) async {
+    if (!hasAdminPriceRequestFilterSelected) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Please select filters"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+      return;
+    }
+    try {
+      _isDownloadingAdminPriceExcel = true;
+      _adminPriceExcelProgress = 0.0;
+      notifyListeners();
+
+      final Map<String, String> queryParams = {
+        'region': _adminPriceReqRegion,
+        'type': _adminPriceRequestType,
+        'status': _adminPriceRequestStatus,
+        'route': _adminPriceReqRoute,
+      };
+
+      if (_adminPriceReqFromDate != null) {
+        queryParams['fromDate'] = _adminPriceReqFromDate!.toIso8601String();
+      }
+
+      if (_adminPriceReqToDate != null) {
+        queryParams['toDate'] = DateTime(_adminPriceReqToDate!.year,
+                _adminPriceReqToDate!.month, _adminPriceReqToDate!.day, 23, 59, 59)
+            .toIso8601String();
+      }
+
+      if (adminPriceRequestSearchController.text.trim().isNotEmpty) {
+        queryParams['searchText'] = adminPriceRequestSearchController.text.trim();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/price-foc-admin/price-request-report/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      debugPrint("📡 Calling API for Admin Price Request Report Excel: $uri");
+
+      final client = http.Client();
+      final request = http.Request('GET', uri);
+      final streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        final errMsg = 'Admin Price request report excel download failed: ${streamedResponse.statusCode}';
+        debugPrint('❌ $errMsg');
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Excel download failed. Server unavailable"),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        client.close();
+        return;
+      }
+
+      final totalBytes = streamedResponse.contentLength ?? 0;
+      final bytesList = <int>[];
+      int receivedBytes = 0;
+
+      await for (final chunk in streamedResponse.stream) {
+        bytesList.addAll(chunk);
+        receivedBytes += chunk.length;
+        if (totalBytes > 0) {
+          _adminPriceExcelProgress = (receivedBytes / totalBytes) * 100;
+        } else {
+          _adminPriceExcelProgress = (receivedBytes / (receivedBytes + 5000)) * 100;
+        }
+        notifyListeners();
+      }
+      client.close();
+
+      final bytes = Uint8List.fromList(bytesList);
+      if (kIsWeb) {
+        final typeStr = _adminPriceRequestType.toLowerCase().replaceAll('petbottle', 'pet_bottle');
+        final statusStr = _adminPriceRequestStatus.toLowerCase();
+        String fileName = "price_request_report_admin_${typeStr}_${statusStr}.xlsx";
+
+        final contentDisposition = streamedResponse.headers['content-disposition'];
+        if (contentDisposition != null) {
+          final match = RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+          if (match != null && match.group(1) != null) {
+            fileName = match.group(1)!;
+          }
+        }
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e) {
+      debugPrint('downloadAdminPriceRequestReportAsExcel error: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Excel download failed. Server unavailable"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      _isDownloadingAdminPriceExcel = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> downloadAdminFOCReportAsExcel(BuildContext context) async {
+    if (!hasAdminFocFilterSelected) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Please select filters"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+      return;
+    }
+    try {
+      _isDownloadingAdminFocExcel = true;
+      _adminFocExcelProgress = 0.0;
+      notifyListeners();
+
+      final Map<String, String> queryParams = {
+        'region': _adminFocReqRegion,
+        'type': _adminFocRequestType,
+        'status': _adminFocRequestStatus,
+        'route': _adminFocReqRoute,
+      };
+
+      if (_adminFocReqFromDate != null) {
+        queryParams['fromDate'] = _adminFocReqFromDate!.toIso8601String();
+      }
+
+      if (_adminFocReqToDate != null) {
+        queryParams['toDate'] = DateTime(_adminFocReqToDate!.year,
+                _adminFocReqToDate!.month, _adminFocReqToDate!.day, 23, 59, 59)
+            .toIso8601String();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/price-foc-admin/foc-report/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      debugPrint("📡 Calling API for Admin FOC Report Excel: $uri");
+
+      final client = http.Client();
+      final request = http.Request('GET', uri);
+      final streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        final errMsg = 'Admin FOC report excel download failed: ${streamedResponse.statusCode}';
+        debugPrint('❌ $errMsg');
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Excel download failed. Server unavailable"),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        client.close();
+        return;
+      }
+
+      final totalBytes = streamedResponse.contentLength ?? 0;
+      final bytesList = <int>[];
+      int receivedBytes = 0;
+
+      await for (final chunk in streamedResponse.stream) {
+        bytesList.addAll(chunk);
+        receivedBytes += chunk.length;
+        if (totalBytes > 0) {
+          _adminFocExcelProgress = (receivedBytes / totalBytes) * 100;
+        } else {
+          _adminFocExcelProgress = (receivedBytes / (receivedBytes + 5000)) * 100;
+        }
+        notifyListeners();
+      }
+      client.close();
+
+      final bytes = Uint8List.fromList(bytesList);
+      if (kIsWeb) {
+        final typeStr = _adminFocRequestType.toLowerCase().replaceAll('petbottle', 'pet_bottle');
+        final statusStr = _adminFocRequestStatus.toLowerCase();
+        String fileName = "foc_report_admin_${typeStr}_${statusStr}.xlsx";
+
+        final contentDisposition = streamedResponse.headers['content-disposition'];
+        if (contentDisposition != null) {
+          final match = RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+          if (match != null && match.group(1) != null) {
+            fileName = match.group(1)!;
+          }
+        }
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e) {
+      debugPrint('downloadAdminFOCReportAsExcel error: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Excel download failed. Server unavailable"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      _isDownloadingAdminFocExcel = false;
+      notifyListeners();
     }
   }
 }
