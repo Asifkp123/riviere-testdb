@@ -20528,7 +20528,7 @@ print(searchParams);
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode(body),
       );
-
+print(response.statusCode);
       if (response.statusCode != 200) {
         debugPrint('selectAllCustomersId failed: ${response.statusCode} ${response.body}');
         isSelectAllBulkCustomer = false;

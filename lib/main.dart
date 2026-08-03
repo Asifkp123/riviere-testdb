@@ -79,7 +79,6 @@ import 'Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import 'Modules/Admin(web)/views/splashforAdmin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Branch Manager (web)/Providers/branch_manager_provider.dart';
-import 'Modules/Branch Manager (web)/views/SplashScreen/splashScreenForBM.dart';
 import 'Modules/Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart';
@@ -101,7 +100,6 @@ import 'Modules/Finance Manager(Web)/views/splashScreenForFinanceManager.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
-import 'Modules/General Manager(Web)/Views/LoginScreen/splashScreenForGM.dart';
 import 'Modules/Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'Modules/Head Cashier/views/splashScreenForHeadCasher/splashScreenForHeadCasher.dart';
 import 'Modules/Riviere/Controllers/authProviderForRiviere.dart';
@@ -126,6 +124,7 @@ import 'Modules/stock_clear/stocke clearence portal.dart';
 import 'Modules/store manager (Web)/Controllers/StoreManagerNotificationController.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
+import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
 
@@ -617,6 +616,7 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForStoreOperator(),
             // home: SplashScreenForStoreManager(),
             // home: StockClearPortal(),
+            // home: StockClearPortal(),
             // home: const SplashScreenForSE(),
             // home: const SplashScreen(),
             // home:DashboardScreenForBM(),
@@ -651,7 +651,6 @@ class _MyAppState extends State<MyApp> {
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),
-            // home: SplashScreenForAdmin(),
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
             // home: LoginScreenForCashier(),
             // home: LoginScreenForHC(),

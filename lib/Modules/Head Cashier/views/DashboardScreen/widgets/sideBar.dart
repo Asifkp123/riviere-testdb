@@ -122,6 +122,15 @@ final String regionId;
               // );
             },
           ),
+          SidebarItem(
+            icon: "assets/finantialManager/creditsettlement.png", // Replace with bank transfer icon if available
+            label: 'Bank Transfer',
+            selected: sidebarProvider.selectedIndex == 6,
+            onTap: () {
+              sidebarProvider.setSelectedIndex(6);
+              sidebarProvider.clearDate();
+            },
+          ),
         ],
       ),
     );

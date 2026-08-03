@@ -4868,6 +4868,54 @@ Map<String, dynamic> prepareTableData(
         }
       }
 
+      // bool hasCashOrCard = paymentList.any((p) {
+      //   final mode = p.toString().toUpperCase();
+      //   return mode == 'CASH' || mode == 'CARD';
+      // });
+      //
+      // if (hasCashOrCard) {
+      //   final double cashQty = totalQty - couponCount;
+      //
+      //   if (cashQty > 0 && customerPrice > 0) {
+      //     const cashMode = 'CASH';
+      //     double unitPrice;
+      //     double itemTaxable;
+      //     double itemVat = 0;
+      //     double itemNet = 0;
+      //
+      //     if (billTaxCategory == 'INCLUDING') {
+      //       unitPrice = customerPrice / 1.05;
+      //       itemTaxable = cashQty * unitPrice;
+      //       itemNet = cashQty * customerPrice;
+      //       itemVat = itemNet - itemTaxable;
+      //     } else {
+      //       unitPrice = customerPrice;
+      //       itemTaxable = cashQty * unitPrice;
+      //       itemVat = itemTaxable * 0.05;
+      //       itemNet = itemTaxable + itemVat;
+      //     }
+      //
+      //     // final key = '$itemName-$cashMode-$customerPrice';
+      //     final key = '$itemName-$cashMode-$customerPrice-$billTaxCategory';
+      //     if (groupedData.containsKey(key)) {
+      //       groupedData[key]!['qty'] += cashQty;
+      //       groupedData[key]!['taxable'] += itemTaxable;
+      //       groupedData[key]!['vat'] += itemVat;
+      //       groupedData[key]!['net'] += itemNet;
+      //     } else {
+      //       groupedData[key] = {
+      //         'item': itemName,
+      //         'mode': cashMode,
+      //         'qty': cashQty,
+      //         'customerPrice': customerPrice,
+      //         'price': unitPrice,
+      //         'taxable': itemTaxable,
+      //         'vat': itemVat,
+      //         'net': itemNet,
+      //       };
+      //     }
+      //   }
+      // }
       bool hasCashOrCard = paymentList.any((p) {
         final mode = p.toString().toUpperCase();
         return mode == 'CASH' || mode == 'CARD';
@@ -4895,7 +4943,12 @@ Map<String, dynamic> prepareTableData(
             itemNet = itemTaxable + itemVat;
           }
 
-          // final key = '$itemName-$cashMode-$customerPrice';
+          final double bankAmountToSubtract =
+          paymentList.any((p) => p.toString().toUpperCase() == 'ONLINE')
+              ? (billData['BANK_AMOUNT'] ?? 0).toDouble()
+              : 0.0;
+          itemNet -= bankAmountToSubtract;
+
           final key = '$itemName-$cashMode-$customerPrice-$billTaxCategory';
           if (groupedData.containsKey(key)) {
             groupedData[key]!['qty'] += cashQty;
@@ -4916,13 +4969,15 @@ Map<String, dynamic> prepareTableData(
           }
         }
       }
-      bool hasOnline = paymentList.any(                                       // ★ NEW BLOCK
+      bool hasOnline = paymentList.any(
               (p) => p.toString().toUpperCase() == 'ONLINE');
 
       if (hasOnline) {
+        final double bankAmount = (billData['BANK_AMOUNT'] ?? 0)
+            .toDouble();
         final double onlineQty = totalQty - couponCount;
 
-        if (onlineQty > 0 && customerPrice > 0) {
+        if (onlineQty > 0 && bankAmount > 0) {
           const onlineMode = 'ONLINE';
           double unitPrice;
           double itemTaxable;
@@ -4930,18 +4985,18 @@ Map<String, dynamic> prepareTableData(
           double itemNet = 0;
 
           if (billTaxCategory == 'INCLUDING') {
-            unitPrice = customerPrice / 1.05;
-            itemTaxable = onlineQty * unitPrice;
-            itemNet = onlineQty * customerPrice;
+            itemNet = bankAmount;
+            itemTaxable = itemNet / 1.05;
             itemVat = itemNet - itemTaxable;
+            unitPrice = onlineQty > 0 ? itemNet / onlineQty : 0;
           } else {
-            unitPrice = customerPrice;
-            itemTaxable = onlineQty * unitPrice;
+            itemTaxable = bankAmount;
             itemVat = itemTaxable * 0.05;
             itemNet = itemTaxable + itemVat;
+            unitPrice = onlineQty > 0 ? itemTaxable / onlineQty : 0;
           }
 
-          final key = '$itemName-$onlineMode-$customerPrice-$billTaxCategory';
+          final key = '$itemName-$onlineMode-$bankAmount-$billTaxCategory';
           if (groupedData.containsKey(key)) {
             groupedData[key]!['qty'] += onlineQty;
             groupedData[key]!['taxable'] += itemTaxable;
@@ -4952,7 +5007,7 @@ Map<String, dynamic> prepareTableData(
               'item': itemName,
               'mode': onlineMode,
               'qty': onlineQty,
-              'customerPrice': customerPrice,
+              'customerPrice': unitPrice,
               'price': unitPrice,
               'taxable': itemTaxable,
               'vat': itemVat,
@@ -4962,7 +5017,6 @@ Map<String, dynamic> prepareTableData(
         }
       }
     }
-
     /// Process DEPOSIT and FACILITY data
     if (billData['FIVE_GALLON_BOTTLE'] != null &&
         billData['FIVE_GALLON_BOTTLE'] is Map) {

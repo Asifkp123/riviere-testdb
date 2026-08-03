@@ -1,3 +1,4 @@
+import 'package:riviere/Modules/Head Cashier/model/BankTransferModel.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -348,7 +349,7 @@ class HeadCashierProvider with ChangeNotifier {
 
       if (rangeStart != null && rangeEnd != null) {
         // Query 1: ADDED_BY_DATE stored as Timestamp
-        // NOTE: orderBy removed — Firestore forbids ordering by a different
+        // NOTE: orderBy removed â€” Firestore forbids ordering by a different
         // field than the one you're range-filtering on. We sort client-side.
         Query timestampQuery = buildBaseQuery()
             .where('ADDED_BY_DATE',
@@ -468,7 +469,7 @@ class HeadCashierProvider with ChangeNotifier {
   }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final regionId = prefs.getString('staffRegionId') ?? "Unknown"; // ← REGION_ID
+      final regionId = prefs.getString('staffRegionId') ?? "Unknown"; // â† REGION_ID
       print("regionId....................." + regionId);
       print("fromDate: $fromDate");
       print("toDate: $toDate");
@@ -478,37 +479,37 @@ class HeadCashierProvider with ChangeNotifier {
       // Card 1
       Query creditQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId); // ← REGION_ID
+          .where('REGION_ID', isEqualTo: regionId); // â† REGION_ID
 
       // Card 2
       Query settledQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId) // ← REGION_ID
+          .where('REGION_ID', isEqualTo: regionId) // â† REGION_ID
           .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
 
       // Today Credit
       Query todayCreditQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId); // ← REGION_ID
+          .where('REGION_ID', isEqualTo: regionId); // â† REGION_ID
 
       // cashierSettlement
       Query cashierSettlementQuery = db
           .collection("CASHIER_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId); // ← REGION_ID
+          .where('REGION_ID', isEqualTo: regionId); // â† REGION_ID
 
       // Balance queries
       Query balanceCreditQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId); // ← REGION_ID
+          .where('REGION_ID', isEqualTo: regionId); // â† REGION_ID
 
       Query balanceSettledQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId) // ← REGION_ID
+          .where('REGION_ID', isEqualTo: regionId) // â† REGION_ID
           .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
 
       Query balanceCashierQuery = db
           .collection("CASHIER_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId); // ← REGION_ID
+          .where('REGION_ID', isEqualTo: regionId); // â† REGION_ID
 
       if (fromDate != null && toDate != null) {
         DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
@@ -609,7 +610,7 @@ class HeadCashierProvider with ChangeNotifier {
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: todayStartStr)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: todayEndStr);
 
-        // balance — fetch all, no date filter
+        // balance â€” fetch all, no date filter
         print("No date filter - fetching all");
       }
 
@@ -979,7 +980,7 @@ class HeadCashierProvider with ChangeNotifier {
         _staffList.add(staff);
       }
 
-      // 🔥 VERY IMPORTANT FIX
+      // ðŸ”¥ VERY IMPORTANT FIX
       _hasSearched = true;
 
       notifyListeners();
@@ -1066,8 +1067,10 @@ class HeadCashierProvider with ChangeNotifier {
     final sheet = excel['Settlements'];
 
     // Title
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
-        'Cashier Settlements Report';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value =
+    'Cashier Settlements Report';
     sheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
         .cellStyle = CellStyle(bold: true, fontSize: 14);
@@ -1087,7 +1090,7 @@ class HeadCashierProvider with ChangeNotifier {
 
     for (var i = 0; i < headers.length; i++) {
       final cell =
-          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
       cell.value = headers[i];
       cell.cellStyle =
           CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
@@ -1144,4 +1147,200 @@ class HeadCashierProvider with ChangeNotifier {
       print('Error downloading Excel: $e');
     }
   }
+  List<BankTransferModel> _bankTransfers = [];
+  List<BankTransferModel> get bankTransfers => _bankTransfers;
+
+  bool _isLoadingBankTransfers = false;
+  bool get isLoadingBankTransfers => _isLoadingBankTransfers;
+
+  int _bankTransferSelectedTab = 0;
+  int get bankTransferSelectedTab => _bankTransferSelectedTab;
+
+  String _bankTransferSearchQuery = '';
+  String get bankTransferSearchQuery => _bankTransferSearchQuery;
+
+  String? _bankTransferSelectedRoute;
+  String? get bankTransferSelectedRoute => _bankTransferSelectedRoute;
+
+  DateTime? _bankTransferStartDate;
+  DateTime? get bankTransferStartDate => _bankTransferStartDate;
+
+  DateTime? _bankTransferEndDate;
+  DateTime? get bankTransferEndDate => _bankTransferEndDate;
+
+  void setBankTransferTab(int index) {
+    _bankTransferSelectedTab = index;
+    notifyListeners();
+  }
+
+  void setBankTransferSearchQuery(String query) {
+    _bankTransferSearchQuery = query.toLowerCase().trim();
+    notifyListeners();
+  }
+
+  void setBankTransferRoute(String? route) {
+    _bankTransferSelectedRoute = route;
+    notifyListeners();
+  }
+
+  void setBankTransferDates(DateTime? start, DateTime? end) {
+    _bankTransferStartDate = start;
+    _bankTransferEndDate = end;
+    notifyListeners();
+  }
+
+  void clearBankTransferFilters() {
+    _bankTransferSearchQuery = '';
+    _bankTransferSelectedRoute = null;
+    _bankTransferStartDate = null;
+    _bankTransferEndDate = null;
+    fetchBankTransfers();
+    notifyListeners();
+  }
+
+  List<BankTransferModel> get filteredBankTransfers {
+    final statuses = ['PENDING', 'APPROVED', 'REJECTED'];
+    final status = statuses[_bankTransferSelectedTab];
+
+    return _bankTransfers.where((e) {
+      if (e.status != status) return false;
+      if (_bankTransferSelectedRoute != null && e.route != _bankTransferSelectedRoute) return false;
+      if (_bankTransferStartDate != null && e.date.isBefore(_bankTransferStartDate!)) return false;
+      if (_bankTransferEndDate != null &&
+          e.date.isAfter(_bankTransferEndDate!.add(const Duration(days: 1)))) return false;
+      if (_bankTransferSearchQuery.isNotEmpty) {
+        return e.customerName.toLowerCase().contains(_bankTransferSearchQuery) ||
+            e.referenceNo.toLowerCase().contains(_bankTransferSearchQuery) ||
+            e.bankName.toLowerCase().contains(_bankTransferSearchQuery);
+      }
+      return true;
+    }).toList();
+  }
+
+  List<String> get bankTransferRoutes {
+    final routes = _bankTransfers.map((e) => e.route).toSet().toList();
+    routes.sort();
+    return routes;
+  }
+
+  void updateBankTransferStatusInList(String customerId, String status) {
+    int index = _bankTransfers.indexWhere((element) => element.customerId == customerId);
+    if (index != -1) {
+      _bankTransfers[index].status = status;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchBankTransfers() async {
+    _isLoadingBankTransfers = true;
+    notifyListeners();
+
+    try {
+      if (_bankTransferStartDate == null && _bankTransferEndDate == null) {
+        final now = DateTime.now();
+        _bankTransferStartDate = DateTime(now.year, now.month, now.day);
+        _bankTransferEndDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      }
+
+      final querySnapshot = await db
+          .collection('CUSTOMER_CARE_LOGS')
+          .where('PAYMENT_TYPE', isEqualTo: 'Bank Transfer')
+          .where('CALL_TYPE', isEqualTo: 'PHONEORDER')
+          .get();
+
+      List<BankTransferModel> temp = [];
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+        
+        if (data['ADDED_DATE'] != null) {
+           DateTime docDate;
+           if (data['ADDED_DATE'] is Timestamp) {
+             docDate = (data['ADDED_DATE'] as Timestamp).toDate();
+           } else {
+             docDate = DateTime.parse(data['ADDED_DATE'].toString());
+           }
+           
+           if (_bankTransferStartDate != null && docDate.isBefore(_bankTransferStartDate!)) continue;
+           if (_bankTransferEndDate != null && docDate.isAfter(_bankTransferEndDate!.add(const Duration(days: 1)))) continue;
+           
+           temp.add(BankTransferModel(
+             doc.id,
+             data['EMAIL']?.toString() ?? '', // email
+             data['STAFF_ID']?.toString() ?? '', // staffId
+             data['STAFF_NAME']?.toString() ?? '', // staffName
+             data['STAFF_PHONE']?.toString() ?? data['STAFF_PHONE_NUMBER']?.toString() ?? '', // staffPhoneNumber
+             data['ADDED_DATE']?.toString() ?? '', // addedDate
+             data['ADDED_BY_ADMIN_TYPE']?.toString() ?? '', // addedByAdminType
+             data['DESIGNATION']?.toString() ?? '', // designation
+             data['AUTHORITY_NAME']?.toString() ?? '', // authorityName
+             data['CUSTOMER_STATUS']?.toString() ?? '', // customerStatus
+             data['CUSTOMER_NAME']?.toString() ?? 'Unknown', // customerName
+             data['CUSTOMER_PHONE']?.toString() ?? '', // customerPhone
+             data['CUSTOMER_CATEGORY']?.toString() ?? '', // customerCategory
+             data['DSR']?.toString() ?? '', // dsr
+             data['BUILDING_NAME']?.toString() ?? '', // buildingName
+             data['BUILDING_NUMBER']?.toString() ?? '', // buildingNumber
+             docDate, // addedTime
+             [], // fiveGallonBottle
+             data['EMAIL_ID']?.toString() ?? '', // emailId
+             data['BACHELOR']?.toString() ?? '', // bachelor
+             data['EXISTING_CUSTOMER']?.toString() ?? '', // existingCustomer
+             data['WHATSAPP_NUMBER']?.toString() ?? '', // whatsappNumber
+             data['REGION']?.toString() ?? '', // region
+             data['REGION_ID']?.toString() ?? '', // regionId
+             data['ROUTE_NUMBER']?.toString() ?? data['ROUTE']?.toString() ?? 'Unknown', // routeNumber
+             data['STREET_NAME']?.toString() ?? '', // streetName
+             data['MAIN_ROAD']?.toString() ?? '', // mainRoad
+             data['LANDMARK']?.toString() ?? '', // landMark
+             data['FLOOR']?.toString() ?? '', // floor
+             data['ROOM_NUMBER']?.toString() ?? '', // roomNumber
+             data['DND_STATUS']?.toString() ?? '', // dndStatus
+             data['REMARKS']?.toString() ?? '', // remarks
+             data['DELIVERY_DAY']?.toString() ?? '', // deliveryDay
+             data['LOCATION']?.toString() ?? '', // location
+             double.tryParse(data['CUSTOMER_PRICE']?.toString() ?? '0') ?? 0.0, // customerPrice
+             double.tryParse(data['TOTAL_PRICE']?.toString() ?? '0') ?? 0.0, // totalPrice
+             double.tryParse(data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? '0') ?? 0.0, // currentWeeklyConsumption
+             double.tryParse(data['CURRENT_PRIZE']?.toString() ?? '0') ?? 0.0, // currentPrize
+             double.tryParse(data['LATITUDE']?.toString() ?? '0') ?? 0.0, // latitude
+             double.tryParse(data['LONGITUDE']?.toString() ?? '0') ?? 0.0, // longitude
+             data['BUILDING_LOCATION']?.toString() ?? '', // buildingLocation
+             data['CURRENT_SUPPLIER']?.toString() ?? '', // currentSupplier
+             data['FOLLOW_UP_DATE'] != null ? (data['FOLLOW_UP_DATE'] is Timestamp ? (data['FOLLOW_UP_DATE'] as Timestamp).toDate() : DateTime.tryParse(data['FOLLOW_UP_DATE'].toString()) ?? docDate) : docDate, // followUpDate
+             double.tryParse(data['TOTAL_AMOUNT']?.toString() ?? data['AMOUNT']?.toString() ?? '0') ?? 0.0, // totalAmount
+             data['CUSTOMER_ID']?.toString() ?? '', // customerId
+             data['PAYMENT_STATUS']?.toString() ?? data['BANK_TRANSFER_STATUS']?.toString() ?? 'PENDING', // paymentStatus
+             data['PAYMENT_UPDATED_DATE'] != null ? (data['PAYMENT_UPDATED_DATE'] is Timestamp ? (data['PAYMENT_UPDATED_DATE'] as Timestamp).toDate() : DateTime.tryParse(data['PAYMENT_UPDATED_DATE'].toString())) : null, // paymentUpdatedDate
+             data['PAYMENT_METHOD']?.toString() ?? '', // paymenMethod
+             double.tryParse(data['GRAND_TOTAL']?.toString() ?? '0') ?? 0.0, // grandTotal
+             int.tryParse(data['DSR_BOTTLES']?.toString() ?? '0') ?? 0, // dsrBottles
+             data['LAST_SERVICE_DATE'] != null ? (data['LAST_SERVICE_DATE'] is Timestamp ? (data['LAST_SERVICE_DATE'] as Timestamp).toDate() : DateTime.tryParse(data['LAST_SERVICE_DATE'].toString())) : null, // lastServiceDate
+             data['DUE_DATE']?.toString() ?? '', // dueDate
+             data['ROUTE_ID']?.toString() ?? '', // routeId
+             data['PO_NUMBER']?.toString() ?? '', // poNumber
+             data['PAYMENT_TERM']?.toString() ?? '', // paymentTerm
+             data['ROUTE']?.toString() ?? 'Unknown', // route
+             data['BANK_NAME']?.toString() ?? 'Unknown', // bankName
+             data['PAYMENT_REFERENCE']?.toString() ?? data['REFERENCE_NO']?.toString() ?? 'Unknown', // referenceNo
+             double.tryParse(data['TOTAL_AMOUNT']?.toString() ?? data['AMOUNT']?.toString() ?? '0') ?? 0.0, // amount
+             docDate, // date
+             data['BANK_TRANSFER_STATUS']?.toString() ?? 'PENDING', // status
+             data['TRANSACTION_IMAGE'], // transactionImage
+             data['ASSIGNED_TO']?.toString() ?? '', // assignedTo
+             data['ADDED_BY_NAME']?.toString() ?? data['STAFF_NAME']?.toString() ?? '', // addedByName
+           ));
+        }
+      }
+
+      _bankTransfers = temp;
+
+    } catch (e) {
+      print("Error fetching bank transfers: \$e");
+    } finally {
+      _isLoadingBankTransfers = false;
+      notifyListeners();
+    }
+  }
 }
+
+

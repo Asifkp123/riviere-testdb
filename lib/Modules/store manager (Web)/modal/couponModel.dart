@@ -11,6 +11,7 @@ class CouponModel {
   final String region;
   final String symbol;
   final String itemCode;
+  final int index;
 
   CouponModel({
     required this.couponId,
@@ -25,9 +26,15 @@ class CouponModel {
     required this.region,
     required this.symbol,
     this.itemCode = '',
+    this.index = 999,
   });
 
   factory CouponModel.fromJson(Map<String, dynamic> json) {
+    final rawIndex = json['INDEX'] ?? json['INDEX_NUMBER'] ?? json['SORT_INDEX'];
+    final int idxVal = rawIndex is num
+        ? rawIndex.toInt()
+        : (rawIndex is String ? int.tryParse(rawIndex) ?? 999 : 999);
+
     return CouponModel(
       couponId: json['COUPON_ID'] ?? '',
       name: json['NAME'] ?? '',
@@ -41,6 +48,7 @@ class CouponModel {
       region: json['REGION'] ?? '',
       symbol: json['SYMBOL'] ?? '',
       itemCode: json['ITEM_CODE'] ?? '',
+      index: idxVal,
     );
   }
 }

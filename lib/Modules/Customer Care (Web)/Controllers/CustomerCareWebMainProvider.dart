@@ -441,7 +441,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       phoneOrderRoutesList = snapshot.docs.map((doc) {
         final data = doc.data() as Map<String, dynamic>?;
-        print("📋 Route ${doc.id} data: $data");
 
         return {
           'routeId': doc.id,
@@ -762,6 +761,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       {bool isEditDetails = false}) async {
     if (!context.mounted) return;
 
+    final sw = Stopwatch()..start();
+    print("⏱️ [addCustomerPhoneOrder] START (isEdit: $isEdit, docID: $docID)");
+
     addCustomerPhoneOrderLoading = true;
     notifyListeners();
 
@@ -772,6 +774,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           Provider.of<PendingTasksProvider>(context, listen: false);
       final prefs = await SharedPreferences.getInstance();
       final db = FirebaseFirestore.instance;
+      print("⏱️ [addCustomerPhoneOrder] SharedPreferences & setup: ${sw.elapsedMilliseconds} ms");
 
       final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
         (role) => role.isJobRollSelected,
@@ -802,19 +805,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       /// ✅ FIX: USE customerId PARAMETER
 
-      final customerDoc = await db
+      final customerDocFuture = db
           .collection('CUSTOMERS')
           .doc(activityLogsPro.selectedCustomerID)
           .get();
 
+      final oldDocFuture = isEdit
+          ? db.collection('PHONE_ORDERS').doc(phoneOrderId).get()
+          : null;
+
+      final customerDoc = await customerDocFuture;
       final customerData = customerDoc.data() ?? {};
+      print("⏱️ [addCustomerPhoneOrder] Customer doc fetched: ${sw.elapsedMilliseconds} ms");
 
       /// -------- OLD PRODUCTS (FOR EDIT) --------
       Map<String, dynamic> oldProducts = {};
       Map<String, dynamic>? oldDocData;
-      if (isEdit) {
-        final oldDoc =
-            await db.collection('PHONE_ORDERS').doc(phoneOrderId).get();
+      if (isEdit && oldDocFuture != null) {
+        final oldDoc = await oldDocFuture;
         oldDocData = oldDoc.data();
         oldProducts = (oldDocData?['PRODUCTS'] as Map<String, dynamic>?) ?? {};
 
@@ -828,6 +836,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 (oldDocData?['PRODUCTS'] as Map<String, dynamic>?) ?? {};
           }
         }
+        print("⏱️ [addCustomerPhoneOrder] Edit old doc fetched: ${sw.elapsedMilliseconds} ms");
       }
 
       Map<String, Map<String, dynamic>> convertProductsToMap(
@@ -955,6 +964,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'SEARCHABLE_FIELD': prefixes.toList(),
         'SELECTED_CHANNEL': selectedActionLabel,
       };
+
+      if (_radioVal == "Bank Transfer") {
+        if (!isEdit) {
+          phoneOrderData['BANK_TRANSFER_STATUS'] = 'PENDING';
+        } else {
+          phoneOrderData['BANK_TRANSFER_STATUS'] = oldDocData?['BANK_TRANSFER_STATUS'] ?? 'PENDING';
+        }
+      }
+
       if (selectedAgents.isEmpty && selectedExecutive.isEmpty) {
         if (selectedPhoneOrderRouteId != null) {
           phoneOrderData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
@@ -1007,100 +1025,63 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (compressedImage != null) {
         phoneOrderData['TRANSACTION_IMAGE'] = Blob(compressedImage!);
         phoneOrderData['PHONE_ORDER_PAYMENT_STATUS'] = "PAID";
+        print("⏱️ [addCustomerPhoneOrder] compressedImage present! Size: ${compressedImage!.length} bytes");
       }
+
+      final prefixesList = (phoneOrderData['SEARCHABLE_FIELD'] as List?) ?? [];
+      print("⏱️ [addCustomerPhoneOrder] SEARCHABLE_FIELD count: ${prefixesList.length}");
+
       final phoneOrderRef = db.collection('PHONE_ORDERS').doc(phoneOrderId);
       final customerLogRef = db.collection('CUSTOMER_LOGS').doc(phoneOrderId);
       final carePendingDoc =
           db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId);
-      final batch = db.batch();
+      final careLogsDoc = db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId);
+
+      final List<Future<void>> writeFutures = [
+        customerLogRef.set(phoneOrderData, SetOptions(merge: true)),
+        phoneOrderRef.set(phoneOrderData, SetOptions(merge: true)),
+      ];
 
       if (isEdit) {
         final removedIds =
             oldProducts.keys.toSet().difference(newProducts.keys.toSet());
 
         for (final pid in removedIds) {
-          batch.update(phoneOrderRef, {
-            'PRODUCTS.$pid': FieldValue.delete(),
-          });
-
-          batch.update(customerLogRef, {
-            'PRODUCTS.$pid': FieldValue.delete(),
-          });
-
-          // ✅ THIS WAS MISSING
-          batch.update(carePendingDoc, {
-            'PRODUCTS.$pid': FieldValue.delete(),
-          });
+          writeFutures.add(phoneOrderRef.update({'PRODUCTS.$pid': FieldValue.delete()}));
+          writeFutures.add(customerLogRef.update({'PRODUCTS.$pid': FieldValue.delete()}));
+          writeFutures.add(carePendingDoc.update({'PRODUCTS.$pid': FieldValue.delete()}));
         }
-      }
 
-      batch.set(customerLogRef, phoneOrderData, SetOptions(merge: true));
-      batch.set(phoneOrderRef, phoneOrderData, SetOptions(merge: true));
-
-      await batch.commit();
-
-      print(phoneOrderId);
-      print("phoneOrderId1234");
-      final careLogsDoc = db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId);
-      // phoneOrderData.remove('PRODUCTS');
-      if (isEdit) {
         if (designationID != selectedJobRoll.jobRollID) {
-          print("here reached");
-          try {
-            print(
-                "📝 Attempting to write to CUSTOMER_CARE_LOGS: $phoneOrderId");
-            print("📝 phoneOrderData keys: ${phoneOrderData.keys.toList()}");
-            print(
-                "📝 designationID: $designationID, selectedJobRoll.jobRollID: ${selectedJobRoll.jobRollID}");
-            await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
-            print("✅ Successfully wrote to CUSTOMER_CARE_LOGS");
-
-            // Verify the write
-            final verifyDoc = await careLogsDoc.get();
-            if (verifyDoc.exists) {
-              print("✅ Verified: Document exists in CUSTOMER_CARE_LOGS");
-              print(
-                  "✅ Document data keys: ${verifyDoc.data()?.keys.toList() ?? 'null'}");
-            } else {
-              print("⚠️ WARNING: Document not found after write!");
-            }
-          } catch (e, stackTrace) {
-            print("❌ ERROR writing to CUSTOMER_CARE_LOGS: $e");
-            print("❌ Stack trace: $stackTrace");
-            rethrow; // Re-throw to be caught by outer catch block
-          }
-          await carePendingDoc.delete();
+          writeFutures.add(careLogsDoc.set(phoneOrderData, SetOptions(merge: true)));
+          writeFutures.add(carePendingDoc.delete());
         } else {
-          await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
+          writeFutures.add(carePendingDoc.set(phoneOrderData, SetOptions(merge: true)));
         }
       } else {
         if (designationID == selectedJobRoll.jobRollID) {
-          await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
+          writeFutures.add(carePendingDoc.set(phoneOrderData, SetOptions(merge: true)));
         } else {
-          try {
-            print(
-                "📝 Attempting to write to CUSTOMER_CARE_LOGS (new order): $phoneOrderId");
-            await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
-            print("✅ Successfully wrote to CUSTOMER_CARE_LOGS (new order)");
-
-            // Verify the write
-            final verifyDoc = await careLogsDoc.get();
-            if (verifyDoc.exists) {
-              print("✅ Verified: Document exists in CUSTOMER_CARE_LOGS");
-            } else {
-              print("⚠️ WARNING: Document not found after write!");
-            }
-          } catch (e, stackTrace) {
-            print("❌ ERROR writing to CUSTOMER_CARE_LOGS (new order): $e");
-            print("❌ Stack trace: $stackTrace");
-            rethrow;
-          }
+          writeFutures.add(careLogsDoc.set(phoneOrderData, SetOptions(merge: true)));
         }
       }
 
-      List<String> selectedExecIds = selectedExecutive.map((e) => e.agentID).where((id) => id.isNotEmpty).toList();
-      List<String> selectedManagerIds = selectedAgents.map((e) => e.agentID).where((id) => id.isNotEmpty).toList();
-      List<String> allSelectedStaffIds = {...selectedExecIds, ...selectedManagerIds}.toList();
+      print("⏱️ [addCustomerPhoneOrder] Executing ${writeFutures.length} parallel Firestore writes: ${sw.elapsedMilliseconds} ms...");
+
+      // Parallel writes via Future.wait
+      await Future.wait(writeFutures);
+      print("⏱️ [addCustomerPhoneOrder] 💥 Parallel writes DONE: ${sw.elapsedMilliseconds} ms");
+
+      List<String> selectedExecIds = selectedExecutive
+          .map((e) => e.agentID)
+          .where((id) => id.isNotEmpty)
+          .toList();
+      List<String> selectedManagerIds = selectedAgents
+          .map((e) => e.agentID)
+          .where((id) => id.isNotEmpty)
+          .toList();
+      List<String> allSelectedStaffIds =
+          {...selectedExecIds, ...selectedManagerIds}.toList();
 
       // 🔔 Send notification to Driver and Salesman (or selected Sales Executives & Sales Managers)
       sendPhoneOrderNotificationToDriverAndSalesman(
@@ -1109,15 +1090,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         routeNo: selectedPhoneOrderRouteId ?? routeId,
         selectedStaffIds: allSelectedStaffIds,
       );
+      print("⏱️ [addCustomerPhoneOrder] Notification triggered: ${sw.elapsedMilliseconds} ms");
 
       if (isEdit) {
         final pendingTaskNew =
             Provider.of<PendingTaskProviderNew>(context, listen: false);
-        await pendingTasksProvider.fetchInitalPendingTasks(
+        // Non-blocking fetch in background
+        pendingTasksProvider.fetchInitalPendingTasks(
             pendingTaskNew.selectedCategory, context);
       }
 
       activityLogsPro.fetchLastThreeActivityLogs(customerId);
+      print("⏱️ [addCustomerPhoneOrder] activityLogs triggered: ${sw.elapsedMilliseconds} ms");
 
       clearPhoneOrder();
       clearCustomerMessage();
@@ -1126,6 +1110,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       //   back(context);
       // }
       back(context);
+      print("⏱️ [addCustomerPhoneOrder] UI reset & back(context) executed: ${sw.elapsedMilliseconds} ms");
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1146,6 +1131,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         );
       }
     } finally {
+      print("⏱️ [addCustomerPhoneOrder] 🏁 TOTAL EXECUTION TIME: ${sw.elapsedMilliseconds} ms");
+      sw.stop();
       addCustomerPhoneOrderLoading = false;
       notifyListeners();
     }
@@ -1159,10 +1146,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     List<String>? selectedStaffIds,
   }) async {
     try {
-      print("🔔 Calling backend notification endpoint for customer: $customerId, route: $routeNo, selectedStaffIds: $selectedStaffIds");
+      print(
+          "🔔 Calling backend notification endpoint for customer: $customerId, route: $routeNo, selectedStaffIds: $selectedStaffIds");
       const String nodeBackendBaseUrl =
           "https://riviere-clound-functions-286707382981.us-central1.run.app";
-      String backendUrl = "$nodeBackendBaseUrl/api/notifications/send-phone-order";
+      String backendUrl =
+          "$nodeBackendBaseUrl/api/notifications/send-phone-order";
 
       final response = await http.post(
         Uri.parse(backendUrl),
@@ -1175,7 +1164,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }),
       );
 
-      print("✅ Backend Notification response (${response.statusCode}): ${response.body}");
+      print(
+          "✅ Backend Notification response (${response.statusCode}): ${response.body}");
     } catch (e) {
       print("❌ Error calling backend notification endpoint: $e");
     }
@@ -1187,7 +1177,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     required String customerName,
     required String workLocation,
   }) async {
-    print("🔔 Sending FCM notification to Driver & Salesman tokens for route: $workLocation $customerName");
+    print(
+        "🔔 Sending FCM notification to Driver & Salesman tokens for route: $workLocation $customerName");
 
     try {
       const String postUrl =
@@ -1206,7 +1197,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             "token": token,
             "notification": {
               "title": "New Phone Order Placed",
-              "body": "New phone order placed for customer $customerName (Route: $workLocation).",
+              "body":
+                  "New phone order placed for customer $customerName (Route: $workLocation).",
             },
             "data": {
               "click_action": "FLUTTER_NOTIFICATION_CLICK",
@@ -3576,7 +3568,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           fiveGallonListNew.add(fiveGallonProduct);
         }
 
-
         // Add it directly to selectedProductsForCC (automatically selected)
         if (!selectedProductsForCC
             .any((p) => p.productID == 'FIVE_GALLON_BOTTLE_$region')) {
@@ -4552,7 +4543,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["TIME"] = formattedTime;
       map["SECTION"] = sectionNo ?? "";
       map["CREATED_AT"] = getUAETimestamp();
-      map["EFFECTIVE_DATE"] = selectedDeliveryDate ;
+      map["EFFECTIVE_DATE"] = selectedDeliveryDate;
       map["DATE"] = getUAETimestamp();
       map["ADDED_BY_DATE"] = now;
       map["ADDED_DATE"] = now;
@@ -4750,7 +4741,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // final phone = prefs.getString('phone');
       //
       //map["ADDED_BY_ID"] =
-          // (userId != null && userId.isNotEmpty) ? userId : (docid ?? "");
+      // (userId != null && userId.isNotEmpty) ? userId : (docid ?? "");
       //
       //map["ADDED_BY_PHONE"] =// (phoneNumber != null && phoneNumber.isNotEmpty)
       //     ? phoneNumber
@@ -6647,9 +6638,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final targetPage = page ?? searchCurrentPage;
 
-      final client = selectedSearchType == "ENQUIRY"
-          ? enquiryClient
-          : customerClient;
+      final client =
+          selectedSearchType == "ENQUIRY" ? enquiryClient : customerClient;
 
       final indexToUse = selectedSearchType == "ENQUIRY"
           ? 'new enquiries report in report admin'
@@ -10828,10 +10818,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _selectedStatusFilter = null;
     // Reset date filters
     if (resetDate) {
-      fromDate =
-          DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
-      toDate =
-          DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+      fromDate = DateTime(
+          DateTime.now().year, DateTime.now().month, DateTime.now().day);
+      toDate = DateTime(
+          DateTime.now().year, DateTime.now().month, DateTime.now().day);
       selectedWeek = "Select Week";
       selectedActivityMonth = "Select Month";
     }
@@ -12127,7 +12117,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             }
           }
         }
-
 
         String deliveryDate = "-";
         if (map["DELIVARY_DATE"] != null) {
@@ -16183,6 +16172,53 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
       clearCustomerMessage();
 
+      // 🔔 Send push notification based on selected Assign To role
+      try {
+        const String nodeBackendBaseUrl =
+            "https://riviere-clound-functions-286707382981.us-central1.run.app";
+        String backendUrl =
+            "$nodeBackendBaseUrl/api/notifications/send-phone-order";
+
+        List<String> targetStaffIds = [];
+        if (selectedRole == 'Sales Manager') {
+          targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
+        } else if (selectedRole == 'Sales Executive') {
+          targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+        }
+
+        String assignedRouteStr = selectedRole == 'Route'
+            ? (selectedPhoneOrderRouteId != null &&
+                    selectedPhoneOrderRouteId!.isNotEmpty
+                ? selectedPhoneOrderRouteId!
+                : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
+                    .toString())
+            : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
+                .toString();
+
+        await http.post(
+          Uri.parse(backendUrl),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode({
+            "customerId": pro.selectedCustomerID,
+            "customerName": customerData['CUSTOMER_NAME'] ?? '',
+            "routeNo": assignedRouteStr,
+            "selectedStaffIds": targetStaffIds,
+            "targetRole": selectedRole == 'Sales Executive'
+                ? 'Sales Executive'
+                : (selectedRole == 'Route' ? 'Driver/Salesman' : null),
+            "assignedByName": forwardedByName,
+            "notificationTitle": "New Ticket Raised",
+            "notificationType": "TICKET",
+            "mainIssue": _mainComplaint ?? "",
+            "subIssue": _subComplaint ?? "",
+          }),
+        );
+        print(
+            "✅ Notification trigger sent for Ticket creation: Customer: ${customerData['CUSTOMER_NAME']}, Role: $selectedRole, Staff: $targetStaffIds");
+      } catch (notifErr) {
+        print("⚠️ Error triggering notification on ticket creation: $notifErr");
+      }
+
       return TicketResult(success: true, message: 'Ticket raised successfully');
     } catch (e) {
       return TicketResult(
@@ -16307,10 +16343,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ADDED_DATE': getUAEDateTime(),
 
         // MODIFIED: Only set DATE, TIME, CREATED_AT if creating new
-        if (!isEditing)
-          'DATE': getUAEDateTime().toString().split(' ')[0],
-        if (!isEditing)
-          'TIME': getUAEDateTime().toString().split(' ')[1],
+        if (!isEditing) 'DATE': getUAEDateTime().toString().split(' ')[0],
+        if (!isEditing) 'TIME': getUAEDateTime().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
         // 'ISSUE': selectedComplaint,
@@ -16333,8 +16367,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (!isEditing) 'CREATED_AT': getUAETimestamp(),
         'EFFECTIVE_DATE': selectedDate ??
             (isEditing
-                ? (oldDocData?['EFFECTIVE_DATE'] ??
-                    getUAETimestamp()) : getUAETimestamp()),
+                ? (oldDocData?['EFFECTIVE_DATE'] ?? getUAETimestamp())
+                : getUAETimestamp()),
         'DELIVERY_DATE_MILLIES':
             selectedDate ?? oldDocData?['DELIVERY_DATE_MILLIES'],
         'CALL_TYPE': "OTHERCALL",
@@ -17421,7 +17455,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final snapshot = await FirebaseFirestore.instance
           .collection('PRODUCTS')
           .where('PRODUCT_CATEGORY_NAME',
-          isEqualTo: 'Five Gallon Filled Damage Bottle')
+              isEqualTo: 'Five Gallon Filled Damage Bottle')
           .get();
       complaintReasonProducts = snapshot.docs
           .map((doc) => ComplaintProductModel.fromMap(doc.data()))
@@ -20426,7 +20460,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("DSR_IN_SHIFT: ${ticketData['DSR_IN_SHIFT']}");
     print("REQUIRED_BOTTLES: ${ticketData['REQUIRED_BOTTLES']}");
     print("---------------------------------------");
-   // print()
+    // print()
 
     final writes = <Future>[];
     if (designationID == selectedJobRoll.jobRollID) {
@@ -20944,18 +20978,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // SHIFTING_LOCATION from MapProvider (ignoring mock/emulator default coordinates)
       final addr = mapPro.address.trim();
-      bool isMockEmulator = addr.contains('37.4219983') || addr.contains('-122.084') || addr == 'Unknown address';
+      bool isMockEmulator = addr.contains('37.4219983') ||
+          addr.contains('-122.084') ||
+          addr == 'Unknown address';
       if (addr.isNotEmpty && !isMockEmulator) {
         updatedData['SHIFTING_LOCATION'] = addr;
-      } else if (mapPro.selectedLocation != null && 
-                 mapPro.selectedLocation!.latitude != 37.4219983 && 
-                 mapPro.selectedLocation!.longitude != -122.084) {
+      } else if (mapPro.selectedLocation != null &&
+          mapPro.selectedLocation!.latitude != 37.4219983 &&
+          mapPro.selectedLocation!.longitude != -122.084) {
         updatedData['SHIFTING_LOCATION'] =
             '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
       }
 
-      final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
-      updatedData['SHIFTED_LOCATION'] = salesExPro.enquiryCustomerLocationCt.text.trim();
+      final salesExPro =
+          Provider.of<SalesExecutiveProvider>(context, listen: false);
+      updatedData['SHIFTED_LOCATION'] =
+          salesExPro.enquiryCustomerLocationCt.text.trim();
 
       // Always save all shift details, even if empty (set to "" or 0)
       updatedData['SHIFTED_STREET_NAME'] =
@@ -22855,7 +22893,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // }
 
   Future<void> fetchSalesMangerData(
-      String query, BuildContext context, String routeId, {String region = ''}) async {
+      String query, BuildContext context, String routeId,
+      {String region = ''}) async {
     print("Fetching Sales Manager for Route ID: $routeId, region: $region");
 
     try {
@@ -22873,16 +22912,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
           if (regTrim.isNotEmpty) {
-            final staffRegion = data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
-            final staffRegionId = data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
+            final staffRegion =
+                data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
+            final staffRegionId =
+                data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
 
             bool regionMatches = false;
             if (data['STAFF_REGION'] is List) {
               final list = data['STAFF_REGION'] as List;
-              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == regTrim);
+              regionMatches =
+                  list.any((e) => e.toString().trim().toLowerCase() == regTrim);
             } else if (data['STAFF_REGION_ID'] is List) {
               final list = data['STAFF_REGION_ID'] as List;
-              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == regTrim);
+              regionMatches =
+                  list.any((e) => e.toString().trim().toLowerCase() == regTrim);
             } else {
               regionMatches = (staffRegion == regTrim ||
                   staffRegionId == regTrim ||
@@ -22913,8 +22956,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchSalesExecitiveData(String query, BuildContext context,
-      String routeId, String routeNO, {String region = ''}) async {
+  Future<void> fetchSalesExecitiveData(
+      String query, BuildContext context, String routeId, String routeNO,
+      {String region = ''}) async {
     print(
         "Fetching Sales Executive for Route ID: $routeId, Route NO: $routeNO, Region: $region");
 
@@ -23000,21 +23044,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
           if (targetRegion.isNotEmpty) {
-            final staffRegion = data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
-            final staffRegionId = data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
+            final staffRegion =
+                data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
+            final staffRegionId =
+                data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
 
             bool regionMatches = false;
             if (data['STAFF_REGION'] is List) {
               final list = data['STAFF_REGION'] as List;
-              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegion);
+              regionMatches = list.any(
+                  (e) => e.toString().trim().toLowerCase() == targetRegion);
             } else if (data['STAFF_REGION_ID'] is List) {
               final list = data['STAFF_REGION_ID'] as List;
-              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegion);
+              regionMatches = list.any(
+                  (e) => e.toString().trim().toLowerCase() == targetRegion);
             } else {
               regionMatches = (staffRegion == targetRegion ||
                   staffRegionId == targetRegion ||
                   staffRegion.contains(targetRegion) ||
-                  (staffRegion.isNotEmpty && targetRegion.contains(staffRegion)));
+                  (staffRegion.isNotEmpty &&
+                      targetRegion.contains(staffRegion)));
             }
 
             if (!regionMatches) continue;
@@ -23042,8 +23091,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchSalesExecitiveDataByRegion(
-      String query, BuildContext context, String regionId, {String regionName = ''}) async {
-    print("Fetching Sales Executive for Region ID: $regionId, Region Name: $regionName");
+      String query, BuildContext context, String regionId,
+      {String regionName = ''}) async {
+    print(
+        "Fetching Sales Executive for Region ID: $regionId, Region Name: $regionName");
 
     try {
       isLoadingExecutive = true;
@@ -23056,7 +23107,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
-        print("Fetched ${querySnapshot.docs.length} Sales Executives, filtering by region: '$regionName' / '$regionId'");
+        print(
+            "Fetched ${querySnapshot.docs.length} Sales Executives, filtering by region: '$regionName' / '$regionId'");
         final targetRegionName = regionName.trim().toLowerCase();
         final targetRegionId = regionId.trim().toLowerCase();
 
@@ -23064,8 +23116,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
           if (targetRegionName.isNotEmpty || targetRegionId.isNotEmpty) {
-            final staffRegion = data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
-            final staffRegionId = data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
+            final staffRegion =
+                data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
+            final staffRegionId =
+                data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
 
             bool regionMatches = false;
 
@@ -23073,15 +23127,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             if (targetRegionName.isNotEmpty) {
               if (data['STAFF_REGION'] is List) {
                 final list = data['STAFF_REGION'] as List;
-                regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegionName);
+                regionMatches = list.any((e) =>
+                    e.toString().trim().toLowerCase() == targetRegionName);
               } else if (data['STAFF_REGION_ID'] is List) {
                 final list = data['STAFF_REGION_ID'] as List;
-                regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegionName);
+                regionMatches = list.any((e) =>
+                    e.toString().trim().toLowerCase() == targetRegionName);
               } else {
                 regionMatches = (staffRegion == targetRegionName ||
                     staffRegionId == targetRegionName ||
                     staffRegion.contains(targetRegionName) ||
-                    (staffRegion.isNotEmpty && targetRegionName.contains(staffRegion)));
+                    (staffRegion.isNotEmpty &&
+                        targetRegionName.contains(staffRegion)));
               }
             }
 
@@ -23089,15 +23146,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             if (!regionMatches && targetRegionId.isNotEmpty) {
               if (data['STAFF_REGION'] is List) {
                 final list = data['STAFF_REGION'] as List;
-                regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegionId);
+                regionMatches = list.any(
+                    (e) => e.toString().trim().toLowerCase() == targetRegionId);
               } else if (data['STAFF_REGION_ID'] is List) {
                 final list = data['STAFF_REGION'] as List;
-                regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegionId);
+                regionMatches = list.any(
+                    (e) => e.toString().trim().toLowerCase() == targetRegionId);
               } else {
                 regionMatches = (staffRegion == targetRegionId ||
                     staffRegionId == targetRegionId ||
                     staffRegionId.contains(targetRegionId) ||
-                    (staffRegionId.isNotEmpty && targetRegionId.contains(staffRegionId)));
+                    (staffRegionId.isNotEmpty &&
+                        targetRegionId.contains(staffRegionId)));
               }
             }
 
@@ -23247,8 +23307,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
         'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
-      
-
         'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '',
@@ -27994,21 +28052,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
           if (targetRegion.isNotEmpty) {
-            final staffRegion = data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
-            final staffRegionId = data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
+            final staffRegion =
+                data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
+            final staffRegionId =
+                data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
 
             bool regionMatches = false;
             if (data['STAFF_REGION'] is List) {
               final list = data['STAFF_REGION'] as List;
-              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegion);
+              regionMatches = list.any(
+                  (e) => e.toString().trim().toLowerCase() == targetRegion);
             } else if (data['STAFF_REGION_ID'] is List) {
               final list = data['STAFF_REGION_ID'] as List;
-              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegion);
+              regionMatches = list.any(
+                  (e) => e.toString().trim().toLowerCase() == targetRegion);
             } else {
               regionMatches = (staffRegion == targetRegion ||
                   staffRegionId == targetRegion ||
                   staffRegion.contains(targetRegion) ||
-                  (staffRegion.isNotEmpty && targetRegion.contains(staffRegion)));
+                  (staffRegion.isNotEmpty &&
+                      targetRegion.contains(staffRegion)));
             }
 
             if (!regionMatches) continue;
@@ -28705,7 +28768,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (regionId.isNotEmpty) {
         firestoreQuery = firestoreQuery.where('REGION', isEqualTo: regionId);
       }
-      final activeRoute = (routeNumber != null && routeNumber.isNotEmpty) ? routeNumber : routeNo;
+      final activeRoute = (routeNumber != null && routeNumber.isNotEmpty)
+          ? routeNumber
+          : routeNo;
       if (activeRoute.isNotEmpty) {
         firestoreQuery =
             firestoreQuery.where('ROUTE_NUMBER', isEqualTo: activeRoute);
@@ -28735,7 +28800,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<BuildingNewModel> buildingNumberSuggestions = [];
   bool isSearchingBuildingNumbers = false;
 
-  Future<void> searchBuildingNumbers(String query, {String? routeNumber}) async {
+  Future<void> searchBuildingNumbers(String query,
+      {String? routeNumber}) async {
     if (query.isEmpty) {
       buildingNumberSuggestions = [];
       notifyListeners();
@@ -28751,7 +28817,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (regionId.isNotEmpty) {
         firestoreQuery = firestoreQuery.where('REGION', isEqualTo: regionId);
       }
-      final activeRoute = (routeNumber != null && routeNumber.isNotEmpty) ? routeNumber : routeNo;
+      final activeRoute = (routeNumber != null && routeNumber.isNotEmpty)
+          ? routeNumber
+          : routeNo;
       if (activeRoute.isNotEmpty) {
         firestoreQuery =
             firestoreQuery.where('ROUTE_NUMBER', isEqualTo: activeRoute);
@@ -28795,7 +28863,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       Query firestoreQuery = FirebaseFirestore.instance.collection('LOCATIONS');
 
       if (_regionName.isNotEmpty) {
-        firestoreQuery = firestoreQuery.where('LOCATION_REGION', isEqualTo: _regionName);
+        firestoreQuery =
+            firestoreQuery.where('LOCATION_REGION', isEqualTo: _regionName);
       }
 
       final snapshot = await firestoreQuery.limit(500).get();
