@@ -149,7 +149,7 @@ void _handleSidebarTap(
         financeProvider.resetRegionToAll();
         financeProvider.refreshSettlement();
         financeProviderM.resetTabToAll();
-        financeProvider.fetchCashierSettlementReportAlgolia(singleDate:null,regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
+        financeProvider.fetchCashierSettlementReportFirestore(singleDate:null,regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
         break;
 
       case 3:
@@ -160,7 +160,7 @@ void _handleSidebarTap(
         financeProviderM.resetTabToAll();
         financeProvider.refreshSettlement();
         financeProvider.setDefaultTodayDateCredit();
-        financeProvider.fetchCreditSettlementReportAlgolia(singleDate:null,regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
+        financeProvider.fetchCreditSettlementReportFirestore(singleDate:null,regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
         break;
 
       case 4:

@@ -539,7 +539,7 @@ class CreditSettlementGM extends StatelessWidget {
                             return GestureDetector(
                               onTap: () {
                                 // financePro.fetchCashiersByJobRole();
-                                financePro.fetchCreditSettlementReportAlgolia(
+                                financePro.fetchCreditSettlementReportFirestore(
                                   regionId: financePro.selectedRegionId,
                                   singleDate: financePro.selectedToDate,
                                   routeNo: financePro.selectedRoute,
@@ -581,7 +581,7 @@ class CreditSettlementGM extends StatelessWidget {
                                 financePro.setDefaultTodayDateCredit();
                                 // financePro.clearSelectedCashier();
                                 financePro.setDefaultTodayDateCredit();
-                                financePro.fetchCreditSettlementReportAlgolia(
+                                financePro.fetchCreditSettlementReportFirestore(
                                   regionId: "All",
                                   singleDate:null,
                                   routeNo: '',
@@ -913,7 +913,7 @@ class CustomTabBarForFM extends StatelessWidget {
                           value.fetchCashiersByJobRole();
                           value.setDefaultTodayDateCredit();
                           value.setDefaultTodayDateCredit();
-                          value.fetchCreditSettlementReportAlgolia(singleDate: DateTime.now(),regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
+                          value.fetchCreditSettlementReportFirestore(singleDate: DateTime.now(),regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
                         } else {
                           String? regionId;
                           String? regionName;
@@ -928,7 +928,7 @@ class CustomTabBarForFM extends StatelessWidget {
                           if (regionId != null) {
                             await value.setSelectedRegion(regionId, regionName!);
                             value.setDefaultTodayDateCredit();
-                            value.fetchCreditSettlementReportAlgolia(regionId: regionId,singleDate: value.selectedToDate,);
+                            value.fetchCreditSettlementReportFirestore(regionId: regionId,singleDate: value.selectedToDate,);
                             value.getRoutesByRegion(context, regionId);
                             value.fetchCashiersByJobRole();
                             // value.fetchCreditSettlementReport(regionId: regionId);

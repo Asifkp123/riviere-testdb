@@ -984,6 +984,10 @@ class CustomerProvider extends ChangeNotifier {
     if (query.docs.isNotEmpty) {
       for (var element in query.docs) {
         final map = element.data();
+        final rawIndex = map["INDEX"] ?? map["INDEX_NUMBER"] ?? map["SORT_INDEX"] ?? 999;
+        final int indexVal = rawIndex is num
+            ? rawIndex.toInt()
+            : (rawIndex is String ? int.tryParse(rawIndex) ?? 999 : 999);
 
         final coupon = CouponDetailsModel(
           map["COUPON_ID"] ?? "",
@@ -1001,6 +1005,7 @@ class CustomerProvider extends ChangeNotifier {
           map["STOCK"] ?? 0,
           map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
           map["SERIAL_NUMBER"] ?? '',
+          index: indexVal,
         );
 
         couponsDataList.add(coupon);
@@ -1009,6 +1014,8 @@ class CustomerProvider extends ChangeNotifier {
           specialCouponsList.add(coupon);
         }
       }
+      couponsDataList.sort((a, b) => a.index.compareTo(b.index));
+      specialCouponsList.sort((a, b) => a.index.compareTo(b.index));
     }
 
     couponListLoader = false;
@@ -1971,6 +1978,11 @@ class CustomerProvider extends ChangeNotifier {
       final couponsSnapshot = await db.collection("COUPONS").get();
       for (var doc in couponsSnapshot.docs) {
         final data = doc.data();
+        final rawIndex = data["INDEX"] ?? data["INDEX_NUMBER"] ?? data["SORT_INDEX"] ?? 999;
+        final int indexVal = rawIndex is num
+            ? rawIndex.toInt()
+            : (rawIndex is String ? int.tryParse(rawIndex) ?? 999 : 999);
+
         allCouponsList.add(CouponDetailsModel(
           data['COUPON_ID']?.toString() ?? doc.id,
           data['COUPON_IMAGE']?.toString() ?? data['IMAGE']?.toString() ?? '',
@@ -1998,8 +2010,10 @@ class CustomerProvider extends ChangeNotifier {
                   data['COUPON_LEAF_CALCULATION_PRICE']?.toString() ?? '0') ??
               0,
           data['SERIAL_NUMBER']?.toString() ?? '',
+          index: indexVal,
         ));
       }
+      allCouponsList.sort((a, b) => a.index.compareTo(b.index));
     } catch (e) {
       debugPrint("Fetch all products/coupons error: $e");
     }

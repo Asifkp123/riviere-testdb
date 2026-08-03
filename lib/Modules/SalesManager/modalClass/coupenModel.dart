@@ -161,6 +161,7 @@ class SimpleCouponModel {
   final String regionId;
   final String serialNumber;
   final String symbol;
+  final int index;
 
   int quantity;
   final int stock;
@@ -177,11 +178,17 @@ class SimpleCouponModel {
     required this.regionId,
     required this.serialNumber,
     required this.symbol,
+    this.index = 999,
     this.quantity = 0,
     required this.stock,
   });
 
-  factory SimpleCouponModel.fromMap(Map<String, dynamic> map) {
+  factory SimpleCouponModel.fromMap(Map<String, dynamic> map, {int? indexOverride}) {
+    final rawIndex = indexOverride ?? map['INDEX'] ?? map['INDEX_NUMBER'] ?? map['SORT_INDEX'];
+    final int idxVal = rawIndex is num
+        ? rawIndex.toInt()
+        : (rawIndex is String ? int.tryParse(rawIndex) ?? 999 : 999);
+
     return SimpleCouponModel(
       bottleCount: (map['BOTTLE_COUNT'] as num?)?.toInt() ?? 0,
       couponId: map['COUPON_ID'] ?? '',
@@ -194,6 +201,7 @@ class SimpleCouponModel {
       regionId: map['REGION_ID'] ?? '',
       serialNumber: map['SERIAL_NUMBER'] ?? '',
       symbol: map['SYMBOL'] ?? '',
+      index: idxVal,
       quantity: 0,
       stock: (map['STOCK'] as num?)?.toInt() ?? 0,
     );

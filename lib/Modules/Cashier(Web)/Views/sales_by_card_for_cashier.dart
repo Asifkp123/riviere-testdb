@@ -835,3 +835,427 @@ class SalesByCardForCashier extends StatelessWidget {
 
 
 }
+class SalesByOnlineForCashier extends StatelessWidget {
+  String fromWhere;
+  SalesByOnlineForCashier({super.key, required this.fromWhere});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, BoxConstraints constraints) {
+        return Scaffold(
+          backgroundColor: whiteFFFF,
+          body: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    InkWell(
+                      onTap: () => back(context),
+                      child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                    ),
+                    const SizedBox(width: 10),
+                    Text_Widget(
+                      text: 'Online Payments',
+                      fontSize: 16,
+                      fontweight: wt600,
+                      color: black1111,
+                    ),
+                  ],
+                ),
+                sizedBoxHT10,
+                Expanded(
+                  child: Row(
+                    children: [
+                      constraints.maxWidth > 1000
+                          ? Expanded(flex: 1, child: _buildSummarySection())
+                          : _buildSummarySection(),
+                      sizedBoxWT10,
+                      Expanded(
+                        flex: 4,
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            boxShadow: [
+                              BoxShadow(
+                                offset: const Offset(0, 4),
+                                blurRadius: 10,
+                                spreadRadius: -2,
+                                color: Colors.black.withOpacity(0.1),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            children: [
+                              Expanded(child: _buildMainTableSection(context)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSummarySection() {
+    return Container(
+      width: 230,
+      margin: const EdgeInsets.all(10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                padding: const EdgeInsets.all(6),
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: blue8ED0,
+                ),
+                child: Image.asset('assets/images/cashierRoute.png'),
+              ),
+              sizedBoxWT5,
+              Consumer<CashierProvider>(
+                builder: (context32, cashierPro, child) {
+                  return Text_Widget(
+                    text: cashierPro.searchStaffRoute.isNotEmpty ? cashierPro.searchStaffRoute.join(',') : '',
+                    fontSize: 14,
+                    fontweight: wt600,
+                    color: black1111,
+                  );
+                },
+              ),
+            ],
+          ),
+          sizedBoxHT10,
+          _buildOnlineHeader(),
+          sizedBoxHT10,
+          Consumer<CashierProvider>(
+            builder: (context32, cashierPro, child) {
+              return cashierPro.isRouteReportSelected
+                  ? const SizedBox()
+                  : _buildSalesmanCard(
+                cashierPro.searchStaffType,
+                cashierPro.searchStaffName ?? '',
+                Colors.black,
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSalesmanCard(String title, String value, Color valueColor) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(13),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            offset: const Offset(0, 4),
+            blurRadius: 10,
+            spreadRadius: -2,
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: TextStyle(fontSize: 12, fontWeight: wt500, color: grey5454)),
+          sizedBoxHT3,
+          Text(value, style: TextStyle(fontSize: 14, fontWeight: wt500, color: valueColor)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOnlineHeader() {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(13),
+        image: const DecorationImage(
+          image: AssetImage('assets/images/Component 22.png'),
+          fit: BoxFit.cover,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            offset: const Offset(0, 16),
+            blurRadius: 16,
+            spreadRadius: -2,
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEBEBEB),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.account_balance, size: 18, color: pink1fFA0),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Online Payments',
+                    style: TextStyle(fontSize: 14, fontWeight: wt600, color: black1111),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 15),
+          Consumer<CashierProvider>(
+            builder: (context21, cashierPro, child) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSummaryColumn('${cashierPro.totalCountByOnline}', 'Count'),
+                  _buildSummaryColumn('${amountFormat(cashierPro.totalSalesByOnlineAmount)} AED', 'Payments'),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummaryColumn(String value, String label) {
+    final isAED = value.contains('AED');
+    return Column(
+      children: [
+        isAED
+            ? RichText(
+          text: TextSpan(
+            children: [
+              TextSpan(
+                text: value.split(' ')[0],
+                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: pink1fFA0),
+              ),
+              const TextSpan(
+                text: ' AED',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: grey5454),
+              ),
+            ],
+          ),
+        )
+            : Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: pink1fFA0)),
+        const SizedBox(height: 8),
+        Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: grey5454)),
+      ],
+    );
+  }
+
+  Widget _buildMainTableSection(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    return Column(
+      children: [
+        _buildTableHeader(),
+        Expanded(
+          child: Consumer<CashierProvider>(
+            builder: (context34, cashierPro, child) {
+              return cashierPro.customersByPaymentTypeList.isNotEmpty          // ★ FIXED
+                  ? ListView.builder(
+                itemCount: cashierPro.customersByPaymentTypeList.length,       // ★ FIXED
+                itemBuilder: (context, index) =>
+                    _buildPaymentRow(cashierPro.customersByPaymentTypeList[index], index),  // ★ FIXED
+              )
+                  : Container(
+                height: height / 2,
+                alignment: Alignment.center,
+                child: Text_Widget(text: "No Data found", fontSize: font14, fontweight: wt500, color: Colors.black),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTableHeader() {
+    const headers = [
+      'SL No.',
+      'Customer Name',
+      'Route',
+      'Mobile number',
+      'Customer Id',
+      'Product',
+      "Type",
+      'Price',
+      'Qty',
+      'Amount',
+      'Time'
+    ];
+
+    final flexMap = {
+      'SL No.': 0.5,
+      'Customer Name': 2,
+      'Route': 1.2,
+      'Mobile number': 1.5,
+      'Customer Id': 1.2,
+      'Product': 2,
+      'Type': 2,
+      'Price': 1,
+      'Qty': 0.8,
+      'Amount': 1.2,
+      'Time': 1.2,
+    };
+
+    return Container(
+      color: blueF3FF,
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      child: Row(
+        children: headers.map((header) {
+          final flex = flexMap[header] ?? 1;
+          final isLeftAlign = ['Customer Name', 'Product'].contains(header);
+          return Expanded(
+            flex: flex.round(),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Align(
+                alignment: isLeftAlign ? Alignment.centerLeft : Alignment.center,
+                child: Text(
+                  header,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: black1111),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
+    List<Map<String, dynamic>> productList = [];
+    if (row['products'] != null && row['products'] is List) {
+      productList = List<Map<String, dynamic>>.from(row['products']);
+    }
+    if (productList.isEmpty) {
+      productList.add({'productName': '', 'price': 0.0, 'qty': 0});
+    }
+    final isEvenRow = index % 2 == 0;
+
+    return Column(
+      children: List.generate(productList.length, (i) {
+        final product = productList[i];
+        return Container(
+          color: isEvenRow ? Colors.grey.shade50 : Colors.white,
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+          child: Row(
+            children: [
+              // SL No.
+              _buildCell(i == 0 ? '${index + 1}' : '', flex: 0.5, center: true),
+              // Customer Name
+              _buildCell(i == 0 ? (row['customer name'] ?? '') : '', flex: 2, left: true),
+              // Route
+              _buildCell(i == 0 ? (row['route'] ?? '') : '', flex: 1.2, center: true),
+              // Mobile number
+              _buildCell(i == 0 ? (row['customer phone'] ?? '') : '', flex: 1.5, center: true),
+              // Customer Id
+              _buildCell(i == 0 ? (row['customer id'] ?? '') : '', flex: 1.2, center: true),
+              // Product (name only – Type ഇ ഇ )
+              Expanded(
+                flex: 2,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      product['productName'] ?? '',
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.black),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              // Type (paymentMethod) – first product row-ൽ മാത്രം
+              _buildCell(
+                i == 0 ? (row['paymentMethod'] ?? '').toString() : '',
+                flex: 2,
+                center: true,
+              ),
+              // Price
+              _buildCell(
+                (product['price'] ?? 0).toStringAsFixed(2),
+                flex: 1,
+                center: true,
+              ),
+              // Qty
+              _buildCell(
+                (product['qty'] ?? 0).toString(),
+                flex: 0.8,
+                center: true,
+              ),
+
+              _buildCell(
+                i == 0 ? '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED' : '',
+                flex: 1.2,
+                center: true,
+              ),
+
+              _buildCell(
+                i == 0
+                    ? (row['time'] is DateTime
+                    ? outputTimeFormat.format(row['time'])
+                    : 'N/A')
+                    : '',
+                flex: 1.2,
+                center: true,
+              ),
+            ],
+          ),
+        );
+      }),
+    );
+  }
+
+  Widget _buildCell(String text, {required double flex, bool left = false, bool center = false}) {
+    return Expanded(
+      flex: flex.round(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Align(
+          alignment: left ? Alignment.centerLeft : (center ? Alignment.center : Alignment.centerRight),
+          child: Text(
+            text,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.black),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

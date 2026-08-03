@@ -1342,6 +1342,69 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .set(taskMap, SetOptions(merge: true));
       await phoneRef.set(phoneMap, SetOptions(merge: true));
 
+      // 🔔 Send push notification to Driver and Salesman on assigned Route (or selected Sales Executive)
+      try {
+        String customerId = '';
+        String customerName = '';
+        final taskSnap = await docRef.get();
+        if (taskSnap.exists) {
+          final data = taskSnap.data() as Map<String, dynamic>?;
+          if (data != null) {
+            customerId = data['CUSTOMER_ID'] ??
+                data['CUSTOMER_CARE_ID'] ??
+                data['CUSTOMER_DOC_ID'] ??
+                '';
+            customerName = data['CUSTOMER_NAME'] ?? data['NAME'] ?? '';
+          }
+        }
+        if (customerId.isEmpty || customerName.isEmpty) {
+          final phoneSnap = await phoneRef.get();
+          if (phoneSnap.exists) {
+            final pData = phoneSnap.data() as Map<String, dynamic>?;
+            if (pData != null) {
+              if (customerId.isEmpty) {
+                customerId = pData['CUSTOMER_ID'] ??
+                    pData['CUSTOMER_CARE_ID'] ??
+                    pData['CUSTOMER_DOC_ID'] ??
+                    '';
+              }
+              if (customerName.isEmpty) {
+                customerName = pData['CUSTOMER_NAME'] ?? pData['NAME'] ?? '';
+              }
+            }
+          }
+        }
+
+        List<String> targetExecutiveIds = [];
+        if (taskAssignedBySm == "Sales Executive" &&
+            selectedExecutiveId != null &&
+            selectedExecutiveId!.isNotEmpty) {
+          targetExecutiveIds.add(selectedExecutiveId!);
+        }
+
+        const String nodeBackendBaseUrl =
+            "https://riviere-clound-functions-286707382981.us-central1.run.app";
+        String backendUrl =
+            "$nodeBackendBaseUrl/api/notifications/send-phone-order";
+
+        await http.post(
+          Uri.parse(backendUrl),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode({
+            "customerId": customerId.isNotEmpty ? customerId : taskId,
+            "customerName": customerName,
+            "routeId": selectedRouteId ?? "",
+            "routeNo": selectedRouteName ?? "",
+            "selectedStaffIds": targetExecutiveIds,
+            "assignedByName": userName ?? "",
+          }),
+        );
+        print(
+            "✅ Notification trigger sent for assigned Route: ${selectedRouteName}, Execs: $targetExecutiveIds by Sales Manager: $userName");
+      } catch (e) {
+        print("⚠️ Error triggering notification on task assign: $e");
+      }
+
       pendingCustomerCareList.removeWhere((task) => task.id == taskId);
       filteredPendingCustomerCareList.removeWhere((task) => task.id == taskId);
 
@@ -1735,9 +1798,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       final filteredPhoneDocs = phoneOrdersSnapshot.docs.where((doc) {
         final data = doc.data() as Map<String, dynamic>?;
         if (data == null) return false;
-        final fromWhere = (data['FROM_WHERE'] ?? data['fromWhere'] ?? '').toString().toUpperCase();
-        final addedAdminType = (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
-        final addedByType = (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
+        final fromWhere = (data['FROM_WHERE'] ?? data['fromWhere'] ?? '')
+            .toString()
+            .toUpperCase();
+        final addedAdminType =
+            (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
+        final addedByType =
+            (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
         return fromWhere != 'SALES_EXECUTIVE' &&
             fromWhere != 'SALES EXECUTIVE' &&
             addedAdminType != 'SALES EXECUTIVE' &&
@@ -1764,9 +1831,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       List<Map<String, dynamic>> rawData = [];
       for (final doc in querySnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        final addedAdminType = (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
-        final addedByType = (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
-        final addedByRole = (data['ADDED_BY_ROLE'] ?? data['JOB_ROLE'] ?? '').toString().toUpperCase();
+        final addedAdminType =
+            (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
+        final addedByType =
+            (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
+        final addedByRole = (data['ADDED_BY_ROLE'] ?? data['JOB_ROLE'] ?? '')
+            .toString()
+            .toUpperCase();
         if (addedAdminType == 'SALES EXECUTIVE' ||
             addedByType == 'SALES EXECUTIVE' ||
             addedByRole == 'SALES EXECUTIVE' ||
@@ -1784,9 +1855,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       List<String> billCustomerIds = billQuerySnapshot.docs
           .where((doc) {
             final data = doc.data() as Map<String, dynamic>;
-            final addedAdminType = (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
-            final addedByType = (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
-            final addedByRole = (data['ADDED_BY_ROLE'] ?? data['JOB_ROLE'] ?? '').toString().toUpperCase();
+            final addedAdminType =
+                (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
+            final addedByType =
+                (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
+            final addedByRole =
+                (data['ADDED_BY_ROLE'] ?? data['JOB_ROLE'] ?? '')
+                    .toString()
+                    .toUpperCase();
             if (addedAdminType == 'SALES EXECUTIVE' ||
                 addedByType == 'SALES EXECUTIVE' ||
                 addedByRole == 'SALES EXECUTIVE' ||
@@ -1796,7 +1872,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
                 addedByType == 'SE') {
               return false;
             }
-            final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
+            final fromWhere =
+                (data['FROM_WHERE'] ?? '').toString().toUpperCase();
             final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
             return fromWhere != "PHONE_ORDER" &&
                 fromWhere != "PHONE ORDER" &&
@@ -1819,9 +1896,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       for (final doc in cancelBillQuerySnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        final addedAdminType = (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
-        final addedByType = (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
-        final addedByRole = (data['ADDED_BY_ROLE'] ?? data['JOB_ROLE'] ?? '').toString().toUpperCase();
+        final addedAdminType =
+            (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
+        final addedByType =
+            (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
+        final addedByRole = (data['ADDED_BY_ROLE'] ?? data['JOB_ROLE'] ?? '')
+            .toString()
+            .toUpperCase();
         if (addedAdminType == 'SALES EXECUTIVE' ||
             addedByType == 'SALES EXECUTIVE' ||
             addedByRole == 'SALES EXECUTIVE' ||
@@ -1857,13 +1938,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       ];
 
       List<Map<String, dynamic>> withdrewFilteredCustomers = rawData
-          .where((customerData) =>
-              withdrewCancelBillCustomerIds.contains(customerData["id"]?.toString()))
+          .where((customerData) => withdrewCancelBillCustomerIds
+              .contains(customerData["id"]?.toString()))
           .toList();
 
       List<Map<String, dynamic>> unavailableFilteredCustomers = rawData
-          .where((customerData) =>
-              unavailableCancelBillCustomerIds.contains(customerData["id"]?.toString()))
+          .where((customerData) => unavailableCancelBillCustomerIds
+              .contains(customerData["id"]?.toString()))
           .toList();
 
       List<Map<String, dynamic>> cancelFilteredCustomers = [
@@ -1876,7 +1957,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           billCompletedBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
       withdrewCustomersCount = withdrewFilteredCustomers.length;
       unavailableCustomersCount = unavailableFilteredCustomers.length;
-      cancelledCustomersCount = withdrewCustomersCount + unavailableCustomersCount;
+      cancelledCustomersCount =
+          withdrewCustomersCount + unavailableCustomersCount;
 
       totalWithdrewBottlesCount = 0;
       totalUnavailableBottlesCount = 0;
@@ -1901,7 +1983,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           totalWithdrewBottlesCount += amt;
         }
       }
-      totalCancelledBottlesCount = totalWithdrewBottlesCount + totalUnavailableBottlesCount;
+      totalCancelledBottlesCount =
+          totalWithdrewBottlesCount + totalUnavailableBottlesCount;
 
       totalPendingBottlesCount = rawData
           .where((e) =>
@@ -2001,20 +2084,31 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     if (regionQuery != null)
       _gmRegionSearchQuery = regionQuery.trim().toLowerCase();
 
+    final Set<String> seenKeys = {};
     if (_gmRouteSearchQuery.isEmpty && _gmRegionSearchQuery.isEmpty) {
-      _filteredGmRouteProgressBars = List.from(_gmRouteProgressBarsCount);
+      _filteredGmRouteProgressBars = _gmRouteProgressBarsCount.where((item) {
+        final key = "${item.routeNumber.trim().toLowerCase()}_${item.regionId.trim().toLowerCase()}_${item.regionName.trim().toLowerCase()}";
+        if (seenKeys.contains(key)) return false;
+        seenKeys.add(key);
+        return true;
+      }).toList();
       notifyListeners();
       return;
     }
 
-    // First filter locally in already loaded routes
+    // First filter locally in already loaded routes with deduplication
     _filteredGmRouteProgressBars = _gmRouteProgressBarsCount.where((item) {
       final matchesRoute = _gmRouteSearchQuery.isEmpty ||
           item.routeNumber.toLowerCase().contains(_gmRouteSearchQuery);
       final matchesRegion = _gmRegionSearchQuery.isEmpty ||
           item.regionName.toLowerCase().contains(_gmRegionSearchQuery) ||
           item.regionId.toLowerCase().contains(_gmRegionSearchQuery);
-      return matchesRoute && matchesRegion;
+      if (!matchesRoute || !matchesRegion) return false;
+
+      final key = "${item.routeNumber.trim().toLowerCase()}_${item.regionId.trim().toLowerCase()}_${item.regionName.trim().toLowerCase()}";
+      if (seenKeys.contains(key)) return false;
+      seenKeys.add(key);
+      return true;
     }).toList();
     notifyListeners();
 
@@ -2043,20 +2137,36 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       List<QueryDocumentSnapshot> newDocs = matchingDocs.where((doc) {
         final data = doc.data() as Map<String, dynamic>;
-        final rNo = (data['ROUTE_NO'] ?? data['ROUTE_NUMBER'] ?? '').toString();
-        return !_gmRouteProgressBarsCount
-            .any((item) => item.routeNumber == rNo);
+        final rNo = (data['ROUTE_NO'] ?? data['ROUTE_NUMBER'] ?? '').toString().trim().toLowerCase();
+        final regId = (data['REGION_ID'] ?? '').toString().trim().toLowerCase();
+        final regName = (data['REGION_NAME'] ?? data['REGION'] ?? '').toString().trim().toLowerCase();
+
+        return !_gmRouteProgressBarsCount.any((item) {
+          final itemRNo = item.routeNumber.trim().toLowerCase();
+          final itemRegId = item.regionId.trim().toLowerCase();
+          final itemRegName = item.regionName.trim().toLowerCase();
+          return itemRNo == rNo &&
+              ((regId.isNotEmpty && itemRegId == regId) ||
+               (regName.isNotEmpty && itemRegName == regName) ||
+               (regId.isEmpty && regName.isEmpty));
+        });
       }).toList();
 
       if (newDocs.isNotEmpty) {
         _processGmRoutesBatch(newDocs);
+        final Set<String> updatedKeys = {};
         _filteredGmRouteProgressBars = _gmRouteProgressBarsCount.where((item) {
           final matchesRoute = _gmRouteSearchQuery.isEmpty ||
               item.routeNumber.toLowerCase().contains(_gmRouteSearchQuery);
           final matchesRegion = _gmRegionSearchQuery.isEmpty ||
               item.regionName.toLowerCase().contains(_gmRegionSearchQuery) ||
               item.regionId.toLowerCase().contains(_gmRegionSearchQuery);
-          return matchesRoute && matchesRegion;
+          if (!matchesRoute || !matchesRegion) return false;
+
+          final key = "${item.routeNumber.trim().toLowerCase()}_${item.regionId.trim().toLowerCase()}_${item.regionName.trim().toLowerCase()}";
+          if (updatedKeys.contains(key)) return false;
+          updatedKeys.add(key);
+          return true;
         }).toList();
         notifyListeners();
       }
@@ -2079,8 +2189,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     _gmRegionSearchQuery = '';
 
     String today = DateFormat('EEEE').format(startDate);
-    DateTime startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
-    DateTime endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
+    DateTime startOfDay =
+        DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+    DateTime endOfDay =
+        DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
     final startDateStr =
         "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
     final endDateStr =
@@ -2125,10 +2237,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       String endDateStr) async {
     FirebaseFirestore db = FirebaseFirestore.instance;
 
-    List<String> routeNumbers = routeDocs.map((doc) {
-      final data = doc.data() as Map<String, dynamic>;
-      return (data['ROUTE_NO'] ?? data['ROUTE_NUMBER'] ?? '').toString();
-    }).where((r) => r.isNotEmpty).toList();
+    List<String> routeNumbers = routeDocs
+        .map((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return (data['ROUTE_NO'] ?? data['ROUTE_NUMBER'] ?? '').toString();
+        })
+        .where((r) => r.isNotEmpty)
+        .toList();
 
     if (routeNumbers.isEmpty) {
       _processGmRoutesBatch(routeDocs);
@@ -2149,10 +2264,16 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .get();
         for (final doc in snap.docs) {
           final data = doc.data() as Map<String, dynamic>;
-          final addedAdminType = (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
-          final addedByType = (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
-          final addedByRole = (data['ADDED_BY_ROLE'] ?? data['JOB_ROLE'] ?? '').toString().toUpperCase();
-          final fromWhere = (data['FROM_WHERE'] ?? data['fromWhere'] ?? '').toString().toUpperCase();
+          final addedAdminType =
+              (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
+          final addedByType =
+              (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
+          final addedByRole = (data['ADDED_BY_ROLE'] ?? data['JOB_ROLE'] ?? '')
+              .toString()
+              .toUpperCase();
+          final fromWhere = (data['FROM_WHERE'] ?? data['fromWhere'] ?? '')
+              .toString()
+              .toUpperCase();
           if (addedAdminType == 'SALES EXECUTIVE' ||
               addedByType == 'SALES EXECUTIVE' ||
               addedByRole == 'SALES EXECUTIVE' ||
@@ -2212,11 +2333,18 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         ]);
 
         bool _isSEorPhoneBill(Map<String, dynamic> data) {
-          final addedAdminType = (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
-          final addedByType = (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
-          final addedByRole = (data['ADDED_BY_ROLE'] ?? data['JOB_ROLE'] ?? '').toString().toUpperCase();
-          final fromWhere = (data['FROM_WHERE'] ?? data['fromWhere'] ?? '').toString().toUpperCase();
-          final phoneOrderId = (data['PHONE_ORDER_ID'] ?? data['phoneOrderId'] ?? '').toString();
+          final addedAdminType =
+              (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
+          final addedByType =
+              (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
+          final addedByRole = (data['ADDED_BY_ROLE'] ?? data['JOB_ROLE'] ?? '')
+              .toString()
+              .toUpperCase();
+          final fromWhere = (data['FROM_WHERE'] ?? data['fromWhere'] ?? '')
+              .toString()
+              .toUpperCase();
+          final phoneOrderId =
+              (data['PHONE_ORDER_ID'] ?? data['phoneOrderId'] ?? '').toString();
           if (addedAdminType == 'SALES EXECUTIVE' ||
               addedByType == 'SALES EXECUTIVE' ||
               addedByRole == 'SALES EXECUTIVE' ||
@@ -2300,8 +2428,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     notifyListeners();
 
     String today = DateFormat('EEEE').format(startDate);
-    DateTime startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
-    DateTime endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
+    DateTime startOfDay =
+        DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+    DateTime endOfDay =
+        DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
     final startDateStr =
         "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
     final endDateStr =
@@ -2352,6 +2482,19 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       String regionId = data['REGION_ID']?.toString() ?? '';
 
       if (routeNumber.isEmpty) continue;
+
+      final bool isDuplicate = _gmRouteProgressBarsCount.any((item) {
+        final sameRoute = item.routeNumber.trim().toLowerCase() == routeNumber.trim().toLowerCase();
+        final sameRegId = regionId.isNotEmpty && item.regionId.isNotEmpty
+            ? item.regionId.trim().toLowerCase() == regionId.trim().toLowerCase()
+            : true;
+        final sameRegName = regionName.isNotEmpty && item.regionName.isNotEmpty
+            ? item.regionName.trim().toLowerCase() == regionName.trim().toLowerCase()
+            : true;
+        return sameRoute && sameRegId && sameRegName;
+      });
+
+      if (isDuplicate) continue;
 
       int totalRouteCustomers = _gmRouteCustCountMap[routeNumber] ?? 0;
       int deliveredCount = _gmRouteDeliveredCountMap[routeNumber] ?? 0;
@@ -2447,7 +2590,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       deliveredProgressItems = [];
       pendingProgressItems = [];
 
-      final url = Uri.parse(  "$backendUrl/api/today-delivery-overview"
+      final url = Uri.parse(
+        "$backendUrl/api/today-delivery-overview"
         // "http://localhost:8080/api/today-delivery-overview"
         "?regionId=$regionId"
         "&startDate=${startDate.toIso8601String()}"
@@ -2528,8 +2672,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           List<int>.from(data['cancelledProgressItems'] ?? []);
       deliveredProgressItems =
           List<int>.from(data['deliveredProgressItems'] ?? []);
-      pendingProgressItems =
-          List<int>.from(data['pendingProgressItems'] ?? []);
+      pendingProgressItems = List<int>.from(data['pendingProgressItems'] ?? []);
 
       notifyListeners();
 
@@ -2664,7 +2807,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       smCurrentPercent = 0;
       totalPetBottles = 0;
 
-      final url = Uri.parse(  "$backendUrl/api/today-delivery-overview"
+      final url = Uri.parse(
+        "$backendUrl/api/today-delivery-overview"
         // "http://localhost:8080/api/today-delivery-overview"
         "?regionId=$regionId"
         "&startDate=${startDate.toIso8601String()}"
@@ -2757,8 +2901,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       deliveredProgressItems =
           List<int>.from(data['deliveredProgressItems'] ?? []);
 
-      pendingProgressItems =
-          List<int>.from(data['pendingProgressItems'] ?? []);
+      pendingProgressItems = List<int>.from(data['pendingProgressItems'] ?? []);
 
       notifyListeners();
 
@@ -2794,337 +2937,128 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalCustomersCount = 0;
     completedCustomersCount = 0;
     cancelledCustomersCount = 0;
+    withdrewCustomersCount = 0;
+    unavailableCustomersCount = 0;
     totalBottlesCount = 0;
     totalCompletedBottlesCount = 0;
     totalCancelledBottlesCount = 0;
+    totalWithdrewBottlesCount = 0;
+    totalUnavailableBottlesCount = 0;
+    totalPendingBottlesCount = 0;
     totalPhoneOrders = 0;
     completedPhoneOrders = 0;
     cancelledPhoneOrders = 0;
+    smCurrentPercent = 0;
+    totalPetBottles = 0;
+    totalBuildings = 0;
+    totalDeliveredBuilding = 0;
+    totalPendingBuilding = 0;
+    totalCancelledBuildings = 0;
 
-    // Build the list of weekdays spanned by this period (max 7)
-    List<String> weekdays = [];
-    DateTime tempDate = startDate;
-    while (tempDate.isBefore(endDate) || tempDate.isAtSameMomentAs(endDate)) {
-      String dayName = DateFormat('EEEE').format(tempDate);
-      if (!weekdays.contains(dayName)) {
-        weekdays.add(dayName);
-      }
-      if (weekdays.length == 7) break;
-      tempDate = tempDate.add(const Duration(days: 1));
-    }
-
-    final startOfDay =
-        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
-    final endOfDay =
-        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
-
-    Query custQuery = db
-        .collection('CUSTOMERS')
-        .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE');
-
-    if (startDate == endDate) {
-      final today = DateFormat('EEEE').format(startDate);
-      custQuery = custQuery.where('DELIVERY_DAY', arrayContains: today);
-    } else if (weekdays.isNotEmpty) {
-      custQuery = custQuery.where('DELIVERY_DAY', arrayContainsAny: weekdays);
-    }
-
-    Query billQueryTS = db
-        .collection('BILLS')
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate);
-
-    Query billQueryStr = db
-        .collection('BILLS')
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay);
-
-    Query phoneQueryTS = db
-        .collection('PHONE_ORDERS')
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
-
-    Query phoneQueryStr = db
-        .collection('PHONE_ORDERS')
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay);
-
-    if (selectedRegionIdForSalesOverview.isNotEmpty &&
-        selectedRegionIdForSalesOverview != "all") {
-      custQuery = custQuery.where('REGION_ID',
-          isEqualTo: selectedRegionIdForSalesOverview);
-      billQueryTS = billQueryTS.where('REGION_ID',
-          isEqualTo: selectedRegionIdForSalesOverview);
-      billQueryStr = billQueryStr.where('REGION_ID',
-          isEqualTo: selectedRegionIdForSalesOverview);
-      phoneQueryTS = phoneQueryTS.where('REGION_ID',
-          isEqualTo: selectedRegionIdForSalesOverview);
-      phoneQueryStr = phoneQueryStr.where('REGION_ID',
-          isEqualTo: selectedRegionIdForSalesOverview);
-    }
+    buildingOverView = [];
+    totalProgressItems = [];
+    cancelledProgressItems = [];
+    deliveredProgressItems = [];
+    pendingProgressItems = [];
 
     try {
-      final results = await Future.wait([
-        custQuery.get(),
-        billQueryTS.get(),
-        billQueryStr.get(),
-        phoneQueryTS.get(),
-        phoneQueryStr.get(),
-      ]);
+      final url = Uri.parse(
+        "$backendUrl/api/today-delivery-overview-gm"
+        // "http://localhost:8080/api/today-delivery-overview-gm"
+        "?regionId=$selectedRegionIdForSalesOverview"
+        "&startDate=${startDate.toIso8601String()}"
+        "&endDate=${endDate.toIso8601String()}",
+      );
 
-      final custSnap = results[0];
-      final billSnapTS = results[1];
-      final billSnapStr = results[2];
-      final phoneSnapTS = results[3];
-      final phoneSnapStr = results[4];
+      final response = await http.get(url);
 
-      // Merge and cache BILLS
-      final Map<String, QueryDocumentSnapshot> billDocsMap = {};
-      for (final doc in billSnapTS.docs) {
-        billDocsMap[doc.id] = doc;
-      }
-      for (final doc in billSnapStr.docs) {
-        billDocsMap[doc.id] = doc;
-      }
-      final allBillDocs = billDocsMap.values.toList();
-      final List<Map<String, dynamic>> billSnapData =
-          allBillDocs.map((b) => b.data() as Map<String, dynamic>).toList();
-
-      // Merge and cache PHONE_ORDERS
-      final Map<String, QueryDocumentSnapshot> phoneDocsMap = {};
-      for (final doc in phoneSnapTS.docs) {
-        phoneDocsMap[doc.id] = doc;
-      }
-      for (final doc in phoneSnapStr.docs) {
-        phoneDocsMap[doc.id] = doc;
-      }
-      final allPhoneDocs = phoneDocsMap.values.toList();
-      final List<Map<String, dynamic>> phoneSnapData =
-          allPhoneDocs.map((p) => p.data() as Map<String, dynamic>).toList();
-
-      final custById = <String, Map<String, dynamic>>{};
-      for (final doc in custSnap.docs) {
-        try {
-          final data = doc.data() as Map<String, dynamic>;
-          final addedAdminType = (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
-          final addedByType = (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
-          final addedByRole = (data['ADDED_BY_ROLE'] ?? data['JOB_ROLE'] ?? '').toString().toUpperCase();
-          if (addedAdminType == 'SALES EXECUTIVE' ||
-              addedByType == 'SALES EXECUTIVE' ||
-              addedByRole == 'SALES EXECUTIVE' ||
-              addedAdminType == 'SALESEXECUTIVE' ||
-              addedByType == 'SALESEXECUTIVE' ||
-              addedAdminType == 'SE' ||
-              addedByType == 'SE') {
-            continue;
-          }
-          data['id'] = doc.id;
-          custById[doc.id] = data;
-        } catch (e) {
-          print("Error processing customer doc ${doc.id}: $e");
-        }
+      if (response.statusCode != 200) {
+        throw Exception("Failed to load dashboard data");
       }
 
-      // Add any unscheduled/new billed customer to custById
-      for (final data in billSnapData) {
-        final addedAdminType = (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
-        final addedByType = (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
-        if (addedAdminType == 'SALES EXECUTIVE' || addedByType == 'SALES EXECUTIVE') continue;
-        if (isPhoneOrderDoc(data)) continue;
-        final customerId = data['CUSTOMER_ID'] as String?;
-        if (customerId == null || customerId.isEmpty) continue;
-        if (!custById.containsKey(customerId)) {
-          final buildingId = data['BUILDING_ID'] as String? ?? '';
-          final buildingName = data['BUILDING_NAME'] as String? ?? '';
-          final dsrBottles =
-              data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-          custById[customerId] = {
-            'id': customerId,
-            'CUSTOMER_ID': customerId,
-            'BUILDING_ID': buildingId,
-            'BUILDING_NAME': buildingName,
-            'DSR_BOTTLES': dsrBottles,
-          };
-        }
+      final body = jsonDecode(response.body);
+
+      if (body['success'] != true) {
+        throw Exception(body['message'] ?? "Something went wrong");
       }
 
-      totalCustomersCount = custById.length;
+      final data = body['data'];
 
-      totalBottlesCount = custById.values.fold<num>(0, (p, e) {
-        try {
-          final value = e['DSR_BOTTLES'];
-          if (value is int) return p + value;
-          if (value is double) return p + value;
-          if (value is num) return p + value;
-        } catch (err) {
-          print("Error calculating bottles: $err");
-        }
-        return p;
-      }).toDouble();
+      // ===============================
+      // ASSIGN EXISTING VARIABLES
+      // ===============================
+      totalCustomersCount = (data['totalCustomersCount'] ?? 0);
+      completedCustomersCount = (data['completedCustomersCount'] ?? 0);
+      cancelledCustomersCount = (data['cancelledCustomersCount'] ?? 0);
+      withdrewCustomersCount = (data['withdrewCustomersCount'] ?? 0);
+      unavailableCustomersCount = (data['unavailableCustomersCount'] ?? 0);
 
-      final completedBillsData = billSnapData.where((b) {
-        if (b['STATUS'] != 'COMPLETED') return false;
-        final addedAdminType = (b['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
-        final addedByType = (b['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
-        if (addedAdminType == 'SALES EXECUTIVE' || addedByType == 'SALES EXECUTIVE') return false;
-        return !isPhoneOrderDoc(b);
-      }).toList();
+      totalBottlesCount = (data['totalBottlesCount'] ?? 0).toDouble();
 
-      final completedCustIds = completedBillsData
-          .map((data) => (data['CUSTOMER_ID'] as String?) ?? '')
-          .where((id) => id.isNotEmpty)
-          .toSet();
+      totalCompletedBottlesCount =
+          (data['totalCompletedBottlesCount'] ?? 0).toDouble();
 
-      final cancelledBillsData = billSnapData.where((b) {
-        if (b['STATUS'] != 'CANCELLED') return false;
-        if (isPhoneOrderDoc(b)) return false;
-        final addedAdminType = (b['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
-        final addedByType = (b['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
-        if (addedAdminType == 'SALES EXECUTIVE' || addedByType == 'SALES EXECUTIVE') return false;
-        final custId = (b['CUSTOMER_ID'] as String?) ?? '';
-        return !completedCustIds.contains(custId);
-      }).toList();
+      totalCancelledBottlesCount =
+          (data['totalCancelledBottlesCount'] ?? 0).toDouble();
 
-      final cancelledCustIds = cancelledBillsData
-          .map((data) => (data['CUSTOMER_ID'] as String?) ?? '')
-          .where((id) => id.isNotEmpty)
-          .toSet();
+      totalWithdrewBottlesCount =
+          (data['totalWithdrewBottlesCount'] ?? 0).toDouble();
 
-      completedCustomersCount =
-          custById.keys.where(completedCustIds.contains).length;
-      totalCompletedBottlesCount = 0;
-      final allCompletedBillsGM = billSnapData.where((b) {
-        if (b['STATUS'] != 'COMPLETED') return false;
-        final addedAdminType = (b['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
-        final addedByType = (b['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
-        final fromWhere = (b['FROM_WHERE'] ?? b['fromWhere'] ?? '').toString().toUpperCase();
-        if (addedAdminType == 'SALES EXECUTIVE' ||
-            addedByType == 'SALES EXECUTIVE' ||
-            addedAdminType == 'SALESEXECUTIVE' ||
-            addedByType == 'SALESEXECUTIVE' ||
-            addedAdminType == 'SE' ||
-            addedByType == 'SE' ||
-            fromWhere == 'SALES_EXECUTIVE' ||
-            fromWhere == 'SALES EXECUTIVE') return false;
-        return !isPhoneOrderDoc(b);
-      }).toList();
+      totalUnavailableBottlesCount =
+          (data['totalUnavailableBottlesCount'] ?? 0).toDouble();
 
-      for (var billData in allCompletedBillsGM) {
-        try {
-          final bottleData =
-              billData["FILLED_FIVE_GALLON_BOTTLE"] ?? billData["DSR_BOTTLES"];
-          int bottleCount = 0;
-          if (bottleData is int)
-            bottleCount = bottleData;
-          else if (bottleData is double)
-            bottleCount = bottleData.toInt();
-          else if (bottleData is String)
-            bottleCount = int.tryParse(bottleData) ?? 0;
+      totalPendingBottlesCount =
+          (data['totalPendingBottlesCount'] ?? 0).toDouble();
 
-          final focBottleData = billData["FOC_BOTTLES"];
-          int focBottleCount = 0;
-          if (focBottleData is int)
-            focBottleCount = focBottleData;
-          else if (focBottleData is double)
-            focBottleCount = focBottleData.toInt();
-          else if (focBottleData is String)
-            focBottleCount = int.tryParse(focBottleData) ?? 0;
+      totalPhoneOrders = (data['totalPhoneOrders'] ?? 0);
+      completedPhoneOrders = (data['completedPhoneOrders'] ?? 0);
+      cancelledPhoneOrders = (data['cancelledPhoneOrders'] ?? 0);
 
-          final mfocBottleData = billData["M_FOC_BOTTLES"];
-          int mfocBottleCount = 0;
-          if (mfocBottleData is int)
-            mfocBottleCount = mfocBottleData;
-          else if (mfocBottleData is double)
-            mfocBottleCount = mfocBottleData.toInt();
-          else if (mfocBottleData is String)
-            mfocBottleCount = int.tryParse(mfocBottleData) ?? 0;
+      smCurrentPercent = (data['smCurrentPercent'] ?? 0).toDouble();
 
-          totalCompletedBottlesCount +=
-              (bottleCount + focBottleCount + mfocBottleCount);
-        } catch (e) {
-          print("Error calculating completed bottles: $e");
-        }
-      }
+      totalPetBottles = (data['totalProgressItems']?[3] ?? 0);
 
-      final withdrewCustIds = cancelledBillsData
-          .where((data) => (data['CANCELLATION_TYPE'] ?? '') != 'Unavailable')
-          .map((data) => (data['CUSTOMER_ID'] as String?) ?? '')
-          .where((id) => id.isNotEmpty)
-          .toSet();
+      // ===============================
+      // BUILDING OVERVIEW
+      // ===============================
+      final buildingData = data['buildingOverView'] ?? {};
+      buildingOverView = [
+        ChartData(
+          delivered: buildingData['delivered'] ?? 0,
+          pending: buildingData['pending'] ?? 0,
+          cancelled: buildingData['cancelled'] ?? 0,
+        ),
+      ];
 
-      final unavailableCustIds = cancelledBillsData
-          .where((data) => (data['CANCELLATION_TYPE'] ?? '') == 'Unavailable')
-          .map((data) => (data['CUSTOMER_ID'] as String?) ?? '')
-          .where((id) => id.isNotEmpty)
-          .toSet();
+      totalBuildings = data['totalBuildings'] ??
+          buildingData['total'] ??
+          ((buildingData['delivered'] ?? 0) +
+              (buildingData['pending'] ?? 0) +
+              (buildingData['cancelled'] ?? 0));
+      totalDeliveredBuilding =
+          data['totalDeliveredBuilding'] ?? buildingData['delivered'] ?? 0;
+      totalPendingBuilding =
+          data['totalPendingBuilding'] ?? buildingData['pending'] ?? 0;
+      totalCancelledBuildings =
+          data['totalCancelledBuildings'] ?? buildingData['cancelled'] ?? 0;
 
-      withdrewCustomersCount =
-          custById.keys.where(withdrewCustIds.contains).length;
-      unavailableCustomersCount =
-          custById.keys.where(unavailableCustIds.contains).length;
-      cancelledCustomersCount = withdrewCustomersCount + unavailableCustomersCount;
+      // ===============================
+      // PROGRESS ARRAYS
+      // ===============================
+      totalProgressItems = List<int>.from(data['totalProgressItems'] ?? []);
 
-      totalWithdrewBottlesCount = 0;
-      totalUnavailableBottlesCount = 0;
-      for (var billData in cancelledBillsData) {
-        try {
-          final bottleData =
-              billData["DSR_BOTTLES"] ?? billData["FILLED_FIVE_GALLON_BOTTLE"];
-          int bottleCount = 0;
-          if (bottleData is int)
-            bottleCount = bottleData;
-          else if (bottleData is double)
-            bottleCount = bottleData.toInt();
-          else if (bottleData is String)
-            bottleCount = int.tryParse(bottleData) ?? 0;
+      cancelledProgressItems =
+          List<int>.from(data['cancelledProgressItems'] ?? []);
 
-          final focBottleData = billData["FOC_BOTTLES"];
-          int focBottleCount = 0;
-          if (focBottleData is int)
-            focBottleCount = focBottleData;
-          else if (focBottleData is double)
-            focBottleCount = focBottleData.toInt();
-          else if (focBottleData is String)
-            focBottleCount = int.tryParse(focBottleData) ?? 0;
+      deliveredProgressItems =
+          List<int>.from(data['deliveredProgressItems'] ?? []);
 
-          final count = (bottleCount + focBottleCount).toDouble();
-          if ((billData["CANCELLATION_TYPE"] ?? '') == 'Unavailable') {
-            totalUnavailableBottlesCount += count;
-          } else {
-            totalWithdrewBottlesCount += count;
-          }
-        } catch (e) {
-          print("Error calculating cancelled bottles: $e");
-        }
-      }
-      totalCancelledBottlesCount = totalWithdrewBottlesCount + totalUnavailableBottlesCount;
+      pendingProgressItems =
+          List<int>.from(data['pendingProgressItems'] ?? []);
 
-      final filteredPhoneSnapData = phoneSnapData.where((data) {
-        final fromWhere = (data['FROM_WHERE'] ?? data['fromWhere'] ?? '').toString().toUpperCase();
-        final addedAdminType = (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
-        final addedByType = (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
-        return fromWhere != 'SALES_EXECUTIVE' &&
-            fromWhere != 'SALES EXECUTIVE' &&
-            addedAdminType != 'SALES EXECUTIVE' &&
-            addedByType != 'SALES EXECUTIVE' &&
-            addedAdminType != 'SALESEXECUTIVE' &&
-            addedByType != 'SALESEXECUTIVE' &&
-            addedAdminType != 'SE' &&
-            addedByType != 'SE';
-      }).toList();
+      notifyListeners();
 
-      totalPhoneOrders = filteredPhoneSnapData.length;
-      completedPhoneOrders = filteredPhoneSnapData
-          .where((data) => data['PHONE_ORDER_STATUS'] == 'COMPLETED')
-          .length;
-      cancelledPhoneOrders = filteredPhoneSnapData
-          .where((data) => data['PHONE_ORDER_STATUS'] == 'CANCELLED')
-          .length;
-
-      await updatePercentage();
-      await fetchTodayOverViewGM(
-          custById.values.toList(), completedBillsData, cancelledBillsData);
-      await fetchPetBottlesOverviewGM(custSnap.docs);
+      print("GM Dashboard loaded successfully from backend");
     } catch (e) {
       print("Error in fetchTodayDeliveriesCountGM: $e");
     } finally {

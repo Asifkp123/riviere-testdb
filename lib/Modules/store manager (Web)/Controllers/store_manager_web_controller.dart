@@ -1366,7 +1366,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
             productImage: productMap['PRODUCT_IMAGE'] ?? '',
             quantity: 0,
-            itemCode: productMap['ITEM_CODE'] ?? '',
+            itemCode: productMap['ITEM_CODE'] ?? productMap['itemCode'] ?? '',
           );
 
           UnloadedClassStoreManager unloadedProduct = UnloadedClassStoreManager(
@@ -1376,7 +1376,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
             productImage: productMap['PRODUCT_IMAGE'] ?? '',
             quantity: 0,
-            itemCode: productMap['ITEM_CODE'] ?? '',
+            itemCode: productMap['ITEM_CODE'] ?? productMap['itemCode'] ?? '',
           );
           Map<String, RegionPrice> regionalPrices =
               _extractRegionalPrices(productMap);
@@ -1398,7 +1398,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                       ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                       : DateTime.now(),
                   regionalPrices,
-                  productMap['ITEM_CODE'] ?? '');
+                  productMap['ITEM_CODE'] ?? productMap['itemCode'] ?? '');
               accessoriesList.add(accessoryProduct);
               loadingList.add(loadedProduct);
               unloadedList.add(unloadedProduct);
@@ -1423,7 +1423,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                       ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                       : DateTime.now(),
                   regionalPrices,
-                  productMap['ITEM_CODE'] ?? '');
+                  productMap['ITEM_CODE'] ?? productMap['itemCode'] ?? '');
               petBottlesList.add(petBottleProduct);
               loadingList.add(loadedProduct);
               unloadedList.add(unloadedProduct);
@@ -1448,7 +1448,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                       ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                       : DateTime.now(),
                   regionalPrices,
-                  productMap['ITEM_CODE'] ?? '');
+                  productMap['ITEM_CODE'] ?? productMap['itemCode'] ?? '');
               fiveGallonList.add(fiveGallonProduct);
               loadingList.add(loadedProduct);
               unloadedList.add(unloadedProduct);
@@ -1473,7 +1473,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                     ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                     : DateTime.now(),
                 regionalPrices,
-                productMap['ITEM_CODE'] ?? '',
+                productMap['ITEM_CODE'] ?? productMap['itemCode'] ?? '',
               );
               fiveGallonDamageList.add(damageProduct);
               unloadedList.add(unloadedProduct);
@@ -1493,7 +1493,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                       ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                       : DateTime.now(),
                   regionalPrices,
-                  productMap['ITEM_CODE'] ?? '');
+                  productMap['ITEM_CODE'] ?? productMap['itemCode'] ?? '');
               sparePartsList.add(spareProduct);
               break;
             case 'Service':
@@ -1511,7 +1511,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                       ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                       : DateTime.now(),
                   regionalPrices,
-                  productMap['ITEM_CODE'] ?? '');
+                  productMap['ITEM_CODE'] ?? productMap['itemCode'] ?? '');
               unloadedList.add(unloadedProduct);
               break;
           }
@@ -5548,7 +5548,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                 : DateTime.now(),
             regionalPrices,
-            productMap['ITEM_CODE'] ?? '',
+            productMap['ITEM_CODE'] ?? productMap['itemCode'] ?? '',
           );
 
           inventoryProducts.add(product);
@@ -7367,11 +7367,13 @@ class StoreManagerWebProvider with ChangeNotifier {
           List<List<String>> tempRows = [];
 
           if (emptyBottles > 0 && (productId == null || productId == 'All' || selectedProductType == 'EMPTY_BOTTLE')) {
-            tempRows.add([dateStr, timeStr, particulars, 'Empty 5 Gallon Bottle', emptyBottles.toString(), '0', '']);
+            String itemCode = data['EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['emptyFiveGallonBottleItemCode']?.toString() ?? '';
+            tempRows.add([dateStr, timeStr, particulars, itemCode, 'Empty 5 Gallon Bottle', emptyBottles.toString(), '0', '']);
           }
 
           if (filledBottles > 0 && (productId == null || productId == 'All' || selectedProductType == 'FILLED_BOTTLE')) {
-            tempRows.add([dateStr, timeStr, particulars, 'Filled 5 Gallon Bottle', filledBottles.toString(), '0', '']);
+            String itemCode = data['FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['filledFiveGallonBottleItemCode']?.toString() ?? '';
+            tempRows.add([dateStr, timeStr, particulars, itemCode, 'Filled 5 Gallon Bottle', filledBottles.toString(), '0', '']);
           }
 
           if (data['OTHER_PRODUCTS'] != null) {
@@ -7381,10 +7383,12 @@ class StoreManagerWebProvider with ChangeNotifier {
               if (productId == null || productId == 'All' || productId == currentProductId) {
                 int qty = product['quantity'] ?? 0;
                 if (qty > 0) {
+                  String itemCode = product['ITEM_CODE'] ?? product['itemCode'] ?? '';
                   tempRows.add([
                     dateStr,
                     timeStr,
                     particulars,
+                    itemCode,
                     product['productName'] ?? 'Unknown Product',
                     qty.toString(),
                     '0',
@@ -7401,10 +7405,12 @@ class StoreManagerWebProvider with ChangeNotifier {
             for (var coupon in coupons) {
               int qty = coupon['quantity'] ?? 0;
               if (qty > 0) {
+                String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
                 tempRows.add([
                   dateStr,
                   timeStr,
                   particulars,
+                  itemCode,
                   coupon['couponName'] ?? 'Unknown Coupon',
                   qty.toString(),
                   '0',
@@ -7416,7 +7422,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           for (var row in tempRows) {
             docIndex++;
-            row[6] = docIndex.toString();
+            row[row.length - 1] = docIndex.toString();
             rows.add(row);
           }
 
@@ -7907,7 +7913,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         "page": isRefresh ? 1 : currentPageRoute,
         "pageSize": pageSizeRoute,
         "productId": productId,
-        "allProducts": allProducts.map((p) => {"id": p.productId, "name": p.productName}).toList(),
+        "allProducts": allProducts.map((p) => {"id": p.productId, "name": p.productName, "itemCode": p.itemCode}).toList(),
       };
 
       final rows = await compute(_processRouteReports, params);
@@ -8018,11 +8024,13 @@ class StoreManagerWebProvider with ChangeNotifier {
               selectedProductName == "Filled 5 Gallon Bottle" ||
               selectedProductName == "Filled Five Gallon Bottle") &&
           filled > 0) {
+        String itemCode = data['FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['filledFiveGallonBottleItemCode']?.toString() ?? '';
         rows.add([
           formattedDate,
           formattedTime,
           approvedDateTimeStr,
           routeNumber,
+          itemCode,
           "Filled 5 Gallon Bottle",
           transferType == 'LOADED' ? filled.toString() : '0',
           transferType == 'UNLOADED' ? filled.toString() : '0',
@@ -8038,11 +8046,13 @@ class StoreManagerWebProvider with ChangeNotifier {
               selectedProductName == "Empty 5 Gallon Bottle" ||
               selectedProductName == "Empty Five Gallon Bottle") &&
           empty > 0) {
+        String itemCode = data['EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['emptyFiveGallonBottleItemCode']?.toString() ?? '';
         rows.add([
           formattedDate,
           formattedTime,
           approvedDateTimeStr,
           routeNumber,
+          itemCode,
           "Empty 5 Gallon Bottle",
           transferType == 'LOADED' ? empty.toString() : '0',
           transferType == 'UNLOADED' ? empty.toString() : '0',
@@ -8069,12 +8079,14 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
 
           String productTransferType = product['transferType'] ?? transferType;
+          String itemCode = product['ITEM_CODE'] ?? product['itemCode'] ?? '';
 
           rows.add([
             formattedDate,
             formattedTime,
             approvedDateTimeStr,
             routeNumber,
+            itemCode,
             productName,
             productTransferType == 'LOADED' ? quantity.toString() : '0',
             productTransferType == 'UNLOADED' ? quantity.toString() : '0',
@@ -8601,11 +8613,13 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         if (productId == null || selectedProductType == 'FILLED_BOTTLE') {
           if (loadedFiveGallonBottle > 0) {
+            String itemCode = data['FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['filledFiveGallonBottleItemCode']?.toString() ?? '';
             rows.add([
               formattedDate,
               formattedTime,
               approvedDateTimeStr,
               executiveName,
+              itemCode,
               "Filled 5 Gallon Bottle",
               transferType.toUpperCase() == 'LOADED' ? loadedFiveGallonBottle.toString() : '0',
               transferType.toUpperCase() == 'UNLOADED' ? loadedFiveGallonBottle.toString() : '0',
@@ -8616,11 +8630,13 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         if (productId == null || selectedProductType == 'EMPTY_BOTTLE') {
           if (emptyFiveGallonBottle > 0) {
+            String itemCode = data['EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['emptyFiveGallonBottleItemCode']?.toString() ?? '';
             rows.add([
               formattedDate,
               formattedTime,
               approvedDateTimeStr,
               executiveName,
+              itemCode,
               "Empty 5 Gallon Bottle",
               transferType.toUpperCase() == 'LOADED' ? emptyFiveGallonBottle.toString() : '0',
               transferType.toUpperCase() == 'UNLOADED' ? emptyFiveGallonBottle.toString() : '0',
@@ -8640,11 +8656,13 @@ class StoreManagerWebProvider with ChangeNotifier {
           String productName = product['productName'] ?? '';
 
           if (quantity > 0) {
+            String itemCode = product['ITEM_CODE'] ?? product['itemCode'] ?? '';
             rows.add([
               formattedDate,
               formattedTime,
               approvedDateTimeStr,
               executiveName,
+              itemCode,
               productName,
               pTransferType.toUpperCase() == 'LOADED' ? quantity.toString() : '0',
               pTransferType.toUpperCase() == 'UNLOADED' ? quantity.toString() : '0',
@@ -8902,11 +8920,13 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         if (productId == null || isFiveGallonBottleProduct) {
           if (loadedFiveGallonBottle > 0 && ((!isFilledBottle && !isEmptyBottle) || isFilledBottle)) {
+            String itemCode = data['FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['filledFiveGallonBottleItemCode']?.toString() ?? '';
             newRows.add([
               formattedDate,
               formattedTime,
               approvedDateTimeStr,
               transferTo,
+              itemCode,
               "Filled 5 Gallon Bottle",
               loadedFiveGallonBottle.toString(),
               '0',
@@ -8916,11 +8936,13 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
 
           if (emptyFiveGallonBottle > 0 && ((!isFilledBottle && !isEmptyBottle) || isEmptyBottle)) {
+            String itemCode = data['EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['emptyFiveGallonBottleItemCode']?.toString() ?? '';
             newRows.add([
               formattedDate,
               formattedTime,
               approvedDateTimeStr,
               transferTo,
+              itemCode,
               "Empty 5 Gallon Bottle",
               emptyFiveGallonBottle.toString(),
               '0',
@@ -8943,11 +8965,13 @@ class StoreManagerWebProvider with ChangeNotifier {
             String productName = product['productName'] ?? '';
 
             if (quantity > 0) {
+              String itemCode = product['ITEM_CODE'] ?? product['itemCode'] ?? '';
               newRows.add([
                 formattedDate,
                 formattedTime,
                 approvedDateTimeStr,
                 transferTo,
+                itemCode,
                 productName,
                 transferType == 'LOADED' ? quantity.toString() : '0',
                 transferType == 'UNLOADED' ? quantity.toString() : '0',
@@ -9865,7 +9889,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                 "productId": productId,
                 "productName": product.productName,
                 "quantity": quantityToReduce,
-                "productCategory": product.productCategoryName
+                "productCategory": product.productCategoryName,
+                "ITEM_CODE": product.itemCode,
               });
               print(
                   "Added to productList for OUT: ${product.productName} - $quantityToReduce");
@@ -10066,6 +10091,11 @@ class StoreManagerWebProvider with ChangeNotifier {
             fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
         "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
             ? emptyFiveGallonList.first.productId
+            : '',
+        "FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE":
+            fiveGallonList.isNotEmpty ? fiveGallonList.first.itemCode : (filledFiveGallonList.isNotEmpty ? filledFiveGallonList.first.itemCode : ''),
+        "EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE": emptyFiveGallonList.isNotEmpty
+            ? emptyFiveGallonList.first.itemCode
             : '',
         "TRANSFER_TYPE": "INVENTORY_OUT",
         ...((selectedUnit == "Purchase")
@@ -17181,11 +17211,25 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (quantity.isNotEmpty && quantity.trim().isNotEmpty) {
           int quantityToTransfer = int.parse(quantity.trim());
           if (quantityToTransfer > 0) {
+            String itemCode = coupon.itemCode;
+            if (itemCode.isEmpty) {
+              try {
+                final couponDoc = await FirebaseFirestore.instance
+                    .collection("COUPONS")
+                    .doc(coupon.couponId)
+                    .get();
+                if (couponDoc.exists) {
+                  itemCode = couponDoc.data()?['ITEM_CODE'] ?? '';
+                }
+              } catch (e) {
+                print("Error fetching coupon item code: $e");
+              }
+            }
             couponList.add({
               "couponId": coupon.couponId,
               "couponName": coupon.name,
               "quantity": quantityToTransfer,
-              "ITEM_CODE": coupon.itemCode,
+              "ITEM_CODE": itemCode,
             });
           }
         }
@@ -17739,6 +17783,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             reportCouponList.add({
               'couponId': couponDoc.id,
               'name': couponData['NAME'] ?? '',
+              'itemCode': couponData['ITEM_CODE'] ?? couponData['itemCode'] ?? '',
             });
           }
         }
@@ -17804,14 +17849,18 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     // 1. Fetch Coupon IDs and Names
     Map<String, String> couponIdToName = {};
+    Map<String, String> couponIdToItemCode = {};
     try {
       final couponsQuery =
       await FirebaseFirestore.instance.collection('COUPONS').get();
       for (var doc in couponsQuery.docs) {
-        final name = doc.data()['NAME']?.toString() ??
-            doc.data()['COUPON_NAME']?.toString() ??
+        final data = doc.data();
+        final name = data['NAME']?.toString() ??
+            data['COUPON_NAME']?.toString() ??
             'Unknown';
+        final itemCode = data['ITEM_CODE']?.toString() ?? data['itemCode']?.toString() ?? '';
         couponIdToName[doc.id] = name;
+        couponIdToItemCode[doc.id] = itemCode;
       }
     } catch (e) {
       print("Error fetching COUPONS: $e");
@@ -17844,7 +17893,9 @@ class StoreManagerWebProvider with ChangeNotifier {
                 data['PRODUCT_NAME']?.toString() ??
                 'Unknown';
             if (!couponIdToName.containsKey(couponId)) {
+              final itemCode = data['ITEM_CODE']?.toString() ?? data['itemCode']?.toString() ?? '';
               couponIdToName[couponId] = name;
+              couponIdToItemCode[couponId] = itemCode;
             }
             closingStock[couponId] = (data['STOCK'] as num?)?.toInt() ?? 0;
           }
@@ -18070,6 +18121,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     Map<String, Map<String, dynamic>> groupedByName = {};
     for (var couponId in displayCouponIds) {
       final name = (couponIdToName[couponId] ?? 'Unknown').trim();
+      final itemCode = (couponIdToItemCode[couponId] ?? '').trim();
       if (groupedByName.containsKey(name)) {
         // Merge: add values for this couponId into the existing row
         groupedByName[name]!['openingStock'] += openingStock[couponId] ?? 0;
@@ -18081,6 +18133,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       } else {
         groupedByName[name] = {
           'couponName': name,
+          'itemCode': itemCode,
           'openingStock': openingStock[couponId] ?? 0,
           'soldQuantity': soldQuantity[couponId] ?? 0,
           'inHandRouteExe': routeExeInHand[couponId] ?? 0,
@@ -18203,18 +18256,21 @@ class StoreManagerWebProvider with ChangeNotifier {
             pw.Table(
               border: pw.TableBorder.all(),
               columnWidths: {
-                0: const pw.FlexColumnWidth(3), // Item Description
-                1: const pw.FlexColumnWidth(2), // Opening Stock
-                2: const pw.FlexColumnWidth(2), // Sold Quantity
-                3: const pw.FlexColumnWidth(2), // In Hand (Route & Exe)
-                4: const pw.FlexColumnWidth(2), // In Hand (Cashier)
-                5: const pw.FlexColumnWidth(2), // Damage Quantity
-                6: const pw.FlexColumnWidth(2), // Closing Stock
+                0: const pw.FlexColumnWidth(2), // Item Code
+                1: const pw.FlexColumnWidth(3), // Item Description
+                2: const pw.FlexColumnWidth(2), // Opening Stock
+                3: const pw.FlexColumnWidth(2), // Sold Quantity
+                4: const pw.FlexColumnWidth(2), // In Hand (Route & Exe)
+                5: const pw.FlexColumnWidth(2), // In Hand (Cashier)
+                6: const pw.FlexColumnWidth(2), // Damage Quantity
+                7: const pw.FlexColumnWidth(2), // Closing Stock
               },
               children: [
                 // Header Row
                 pw.TableRow(
                   children: [
+                    tableCell("Item Code", boldFont,
+                        isHeader: true, alignLeft: true),
                     tableCell("Item Description", boldFont,
                         isHeader: true, alignLeft: true),
                     tableCell("Opening Stock", boldFont, isHeader: true),
@@ -18232,6 +18288,9 @@ class StoreManagerWebProvider with ChangeNotifier {
                   return pw.TableRow(
                     children: [
                       tableCell(
+                          item['itemCode']?.toString() ?? '', normalFont,
+                          alignLeft: true),
+                      tableCell(
                           item['couponName']?.toString() ?? '', normalFont,
                           alignLeft: true),
                       tableCell(item['openingStock'].toString(), normalFont),
@@ -18246,6 +18305,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 // Total Row
                 pw.TableRow(
                   children: [
+                    tableCell("", boldFont, isHeader: true),
                     tableCell("Total", boldFont,
                         isHeader: true, alignLeft: true),
                     tableCell(totalOpening.toString(), boldFont,
@@ -18357,7 +18417,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       row += 2;
 
       /// ================= MAIN HEADER =================
-      int totalColumns = 7;
+      int totalColumns = 8;
 
       final xlsio.Range headerRange =
           sheet.getRangeByIndex(row, 1, row, totalColumns);
@@ -18374,15 +18434,16 @@ class StoreManagerWebProvider with ChangeNotifier {
       int tableStartRow = row;
 
       /// ================= TABLE HEADER =================
-      sheet.getRangeByIndex(row, 1).setText("Item Description");
-      sheet.getRangeByIndex(row, 2).setText("Opening Stock");
-      sheet.getRangeByIndex(row, 3).setText("Sold Quantity");
+      sheet.getRangeByIndex(row, 1).setText("Item Code");
+      sheet.getRangeByIndex(row, 2).setText("Item Description");
+      sheet.getRangeByIndex(row, 3).setText("Opening Stock");
+      sheet.getRangeByIndex(row, 4).setText("Sold Quantity");
       sheet
-          .getRangeByIndex(row, 4)
+          .getRangeByIndex(row, 5)
           .setText("In Hand Quantity (ROUTE & Executive)");
-      sheet.getRangeByIndex(row, 5).setText("In Hand Quantity (Cashier)");
-      sheet.getRangeByIndex(row, 6).setText("Damage Quantity");
-      sheet.getRangeByIndex(row, 7).setText("Closing Stock");
+      sheet.getRangeByIndex(row, 6).setText("In Hand Quantity (Cashier)");
+      sheet.getRangeByIndex(row, 7).setText("Damage Quantity");
+      sheet.getRangeByIndex(row, 8).setText("Closing Stock");
 
       // Header Styling
       final xlsio.Range tableHeaderRange =
@@ -18391,48 +18452,39 @@ class StoreManagerWebProvider with ChangeNotifier {
       tableHeaderRange.cellStyle.backColor = '#F2F2F2';
       tableHeaderRange.cellStyle.hAlign = xlsio.HAlignType.center;
 
-      row++;
-
       /// ================= DATA ROWS =================
       for (var item in reportRows) {
-        sheet
-            .getRangeByIndex(row, 1)
-            .setText(item['couponName']?.toString() ?? '');
-        sheet
-            .getRangeByIndex(row, 2)
-            .setNumber((item['openingStock'] as int? ?? 0).toDouble());
-        sheet
-            .getRangeByIndex(row, 3)
-            .setNumber((item['soldQuantity'] as int? ?? 0).toDouble());
-        sheet
-            .getRangeByIndex(row, 4)
-            .setNumber((item['inHandRouteExe'] as int? ?? 0).toDouble());
-        sheet
-            .getRangeByIndex(row, 5)
-            .setNumber((item['inHandCashier'] as int? ?? 0).toDouble());
-        sheet
-            .getRangeByIndex(row, 6)
-            .setNumber((item['damageQuantity'] as int? ?? 0).toDouble());
-        sheet
-            .getRangeByIndex(row, 7)
-            .setNumber((item['closingStock'] as int? ?? 0).toDouble());
         row++;
+        sheet.getRangeByIndex(row, 1).setText(item['itemCode']?.toString() ?? '');
+        sheet.getRangeByIndex(row, 2).setText(item['couponName']?.toString() ?? '');
+        sheet.getRangeByIndex(row, 3).setNumber(
+            double.tryParse(item['openingStock']?.toString() ?? '0') ?? 0);
+        sheet.getRangeByIndex(row, 4).setNumber(
+            double.tryParse(item['soldQuantity']?.toString() ?? '0') ?? 0);
+        sheet.getRangeByIndex(row, 5).setNumber(
+            double.tryParse(item['inHandRouteExe']?.toString() ?? '0') ?? 0);
+        sheet.getRangeByIndex(row, 6).setNumber(
+            double.tryParse(item['inHandCashier']?.toString() ?? '0') ?? 0);
+        sheet.getRangeByIndex(row, 7).setNumber(
+            double.tryParse(item['damageQuantity']?.toString() ?? '0') ?? 0);
+        sheet.getRangeByIndex(row, 8).setNumber(
+            double.tryParse(item['closingStock']?.toString() ?? '0') ?? 0);
       }
 
-      /// ================= TOTAL ROW =================
-      sheet.getRangeByIndex(row, 1).setText("Total");
-      sheet.getRangeByIndex(row, 1).cellStyle.bold = true;
-      sheet.getRangeByIndex(row, 2).setNumber(totalOpening.toDouble());
+      /// ================= TOTALS ROW =================
+      row++;
+      sheet.getRangeByIndex(row, 1).setText("");
+      sheet.getRangeByIndex(row, 2).setText("Total");
       sheet.getRangeByIndex(row, 2).cellStyle.bold = true;
-      sheet.getRangeByIndex(row, 3).setNumber(totalSold.toDouble());
+      sheet.getRangeByIndex(row, 3).setNumber(totalOpening.toDouble());
       sheet.getRangeByIndex(row, 3).cellStyle.bold = true;
-      sheet.getRangeByIndex(row, 4).setNumber(totalRouteExe.toDouble());
+      sheet.getRangeByIndex(row, 4).setNumber(totalSold.toDouble());
       sheet.getRangeByIndex(row, 4).cellStyle.bold = true;
-      sheet.getRangeByIndex(row, 5).setNumber(totalCashier.toDouble());
+      sheet.getRangeByIndex(row, 5).setNumber(totalRouteExe.toDouble());
       sheet.getRangeByIndex(row, 5).cellStyle.bold = true;
-      sheet.getRangeByIndex(row, 6).setNumber(totalDamage.toDouble());
+      sheet.getRangeByIndex(row, 6).setNumber(totalCashier.toDouble());
       sheet.getRangeByIndex(row, 6).cellStyle.bold = true;
-      sheet.getRangeByIndex(row, 7).setNumber(totalClosing.toDouble());
+      sheet.getRangeByIndex(row, 7).setNumber(totalDamage.toDouble());
       sheet.getRangeByIndex(row, 7).cellStyle.bold = true;
       row++;
 
