@@ -21907,7 +21907,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         final coupon = CouponModelNew.fromFirestore(data, doc.id);
 
         couponsListNewForPhoneOrder.add(coupon);
-
+      }
+      couponsListNewForPhoneOrder.sort((a, b) => a.index.compareTo(b.index));
+      for (var coupon in couponsListNewForPhoneOrder) {
         allProductNames.add(ProductSelection(
           productId: coupon.documentId,
           productName: coupon.name,
@@ -22247,6 +22249,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           final coupon = CouponModelNew.fromFirestore(
               doc.data() as Map<String, dynamic>, doc.id);
           tempCouponsPhoneOrder.add(coupon);
+        }
+        tempCouponsPhoneOrder.sort((a, b) => a.index.compareTo(b.index));
+        for (var coupon in tempCouponsPhoneOrder) {
           tempAllProductNames.add(ProductSelection(
               productId: coupon.documentId, productName: coupon.name));
         }
