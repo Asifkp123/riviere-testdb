@@ -361,13 +361,12 @@ class CouponTransferReportScreen extends StatelessWidget {
   }
 
   Widget _buildReportResults(StoreManagerWebProvider provider) {
-    List<String> couponColumns = provider.selectedReportCoupon == 'All'
-        ? provider.reportCouponList.map((c) => c['name'].toString()).toList()
+    List<Map<String, dynamic>> couponColumns = provider.selectedReportCoupon == 'All'
+        ? provider.reportCouponList
         : [
             provider.reportCouponList
                 .firstWhere((c) =>
-                    c['couponId'] == provider.selectedReportCoupon)['name']
-                .toString()
+                    c['couponId'] == provider.selectedReportCoupon)
           ];
 
     return Column(
@@ -403,7 +402,7 @@ class CouponTransferReportScreen extends StatelessWidget {
   }
 
   Widget _buildDataTable(
-      StoreManagerWebProvider provider, List<String> couponColumns) {
+      StoreManagerWebProvider provider, List<Map<String, dynamic>> couponColumns) {
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: greyEBEB),
@@ -448,16 +447,21 @@ class CouponTransferReportScreen extends StatelessWidget {
                 color: black1111,
               ),
             )),
-            ...couponColumns.map((name) => DataColumn(
+            ...couponColumns.map((coupon) {
+              String name = coupon['name']?.toString() ?? '';
+              String itemCode = coupon['itemCode']?.toString() ?? '';
+              String displayText = itemCode.isNotEmpty ? "$itemCode - $name" : name;
+              return DataColumn(
                     label: Text(
-                  name,
+                  displayText,
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
                     color: Colors.purple,
                   ),
                   overflow: TextOverflow.ellipsis,
-                ))),
+                ));
+            }),
           ],
           rows: provider.filteredReportData.map((item) {
             return DataRow(cells: [
@@ -473,9 +477,7 @@ class CouponTransferReportScreen extends StatelessWidget {
                 item['particular'] ?? '',
                 style: GoogleFonts.poppins(fontSize: 13),
               )),
-              ...couponColumns.map((name) {
-                var coupon = provider.reportCouponList
-                    .firstWhere((c) => c['name'] == name);
+              ...couponColumns.map((coupon) {
                 String count = (item['coupons'] != null &&
                         item['coupons'][coupon['couponId']] != null)
                     ? item['coupons'][coupon['couponId']].toString()
