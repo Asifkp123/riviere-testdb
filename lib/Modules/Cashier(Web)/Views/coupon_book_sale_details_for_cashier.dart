@@ -457,14 +457,19 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
               ),
               sizedBoxWT5,
               Consumer<CashierProvider>(
-                builder: (context, cashierPro, child) {
-                  return Text_Widget(
-                    text: cashierPro.searchStaffRoute.isNotEmpty
-                        ? cashierPro.searchStaffRoute.join(',')
-                        : '',
-                    fontSize: 14,
-                    fontweight: wt600,
-                    color: black1111,
+                builder: (context32, cashierPro, child) {
+                  return Expanded(                          // ← add this
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Text_Widget(
+                        text: cashierPro.searchStaffRoute.isNotEmpty
+                            ? cashierPro.searchStaffRoute.join(',')
+                            : '',
+                        fontSize: 14,
+                        fontweight: wt600,
+                        color: black1111,
+                      ),
+                    ),
                   );
                 },
               )
