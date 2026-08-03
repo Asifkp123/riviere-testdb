@@ -1169,9 +1169,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }) async {
     try {
       print("🔔 Calling backend notification endpoint for customer: $customerId, route: $routeNo, selectedStaffIds: $selectedStaffIds");
-      const String nodeBackendBaseUrl =
-          "https://riviere-clound-functions-286707382981.us-central1.run.app";
-      String backendUrl = "$nodeBackendBaseUrl/api/notifications/send-phone-order";
+      // const String nodeBackendBaseUrl =
+      //     "https://riviere-clound-functions-286707382981.us-central1.run.app";
+      String backendUrl = "http://192.168.0.166:8080/api/notifications/send-phone-order";
 
       final response = await http.post(
         Uri.parse(backendUrl),
@@ -16192,6 +16192,53 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
       clearCustomerMessage();
 
+      // 🔔 Send push notification based on selected Assign To role
+      try {
+        // const String nodeBackendBaseUrl =
+        //     "https://riviere-clound-functions-286707382981.us-central1.run.app";
+        String backendUrl =
+            "http://192.168.0.166:8080/api/notifications/send-phone-order";
+
+        List<String> targetStaffIds = [];
+        if (selectedRole == 'Sales Manager') {
+          targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
+        } else if (selectedRole == 'Sales Executive') {
+          targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+        }
+
+        String assignedRouteStr = selectedRole == 'Route'
+            ? (selectedPhoneOrderRouteId != null &&
+                    selectedPhoneOrderRouteId!.isNotEmpty
+                ? selectedPhoneOrderRouteId!
+                : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
+                    .toString())
+            : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
+                .toString();
+
+        await http.post(
+          Uri.parse(backendUrl),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode({
+            "customerId": pro.selectedCustomerID,
+            "customerName": customerData['CUSTOMER_NAME'] ?? '',
+            "routeNo": assignedRouteStr,
+            "selectedStaffIds": targetStaffIds,
+            "targetRole": selectedRole == 'Sales Executive'
+                ? 'Sales Executive'
+                : (selectedRole == 'Route' ? 'Driver/Salesman' : null),
+            "assignedByName": forwardedByName,
+            "notificationTitle": "New Ticket Raised",
+            "notificationType": "TICKET",
+            "mainIssue": _mainComplaint ?? "",
+            "subIssue": _subComplaint ?? "",
+          }),
+        );
+        print(
+            "✅ Notification trigger sent for Ticket creation: Customer: ${customerData['CUSTOMER_NAME']}, Role: $selectedRole, Staff: $targetStaffIds");
+      } catch (notifErr) {
+        print("⚠️ Error triggering notification on ticket creation: $notifErr");
+      }
+
       return TicketResult(success: true, message: 'Ticket raised successfully');
     } catch (e) {
       return TicketResult(
@@ -21869,7 +21916,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         final coupon = CouponModelNew.fromFirestore(data, doc.id);
 
         couponsListNewForPhoneOrder.add(coupon);
-
+      }
+      couponsListNewForPhoneOrder.sort((a, b) => a.index.compareTo(b.index));
+      for (var coupon in couponsListNewForPhoneOrder) {
         allProductNames.add(ProductSelection(
           productId: coupon.documentId,
           productName: coupon.name,
@@ -22209,6 +22258,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           final coupon = CouponModelNew.fromFirestore(
               doc.data() as Map<String, dynamic>, doc.id);
           tempCouponsPhoneOrder.add(coupon);
+        }
+        tempCouponsPhoneOrder.sort((a, b) => a.index.compareTo(b.index));
+        for (var coupon in tempCouponsPhoneOrder) {
           tempAllProductNames.add(ProductSelection(
               productId: coupon.documentId, productName: coupon.name));
         }
