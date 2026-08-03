@@ -32,7 +32,7 @@ import 'package:printing/printing.dart';
 import '../../../utils/api_urls.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../../Sales Executive/models/salesReportModelForSe.dart';
-import '../../Store Operator/modals/class.dart';
+import 'package:riviere/Modules/Store Operator/modals/class.dart';
 import '../Services/cashier_homescreen_excel_service.dart';
 import '../Services/regionsalesreport/region_sales_report_excel_service.dart';
 import '../Services/regionsalesreport/region_sales_report_pdf_service.dart';
@@ -19827,32 +19827,96 @@ class CashierProvider with ChangeNotifier {
           .collection("PRODUCTS")
           .get();
 
+      Map<String, int> couponIndexMap = {};
+      try {
+        final masterCouponsSnap = await db.collection("COUPONS").get();
+        for (var cDoc in masterCouponsSnap.docs) {
+          final cData = cDoc.data();
+          final cId = (cData["COUPON_ID"] ?? cDoc.id).toString();
+          final cName = (cData["NAME"] ?? cData["PRODUCT_NAME"] ?? "").toString().trim().toLowerCase();
+          final rawIdx = cData["INDEX"] ?? cData["INDEX_NUMBER"] ?? cData["SORT_INDEX"];
+          if (rawIdx != null) {
+            final int idxVal = rawIdx is num
+                ? rawIdx.toInt()
+                : (rawIdx is String ? int.tryParse(rawIdx) ?? 999 : 999);
+            couponIndexMap[cId] = idxVal;
+            couponIndexMap[cDoc.id] = idxVal;
+            if (cName.isNotEmpty) {
+              couponIndexMap[cName] = idxVal;
+            }
+          }
+        }
+      } catch (err) {
+        print("Error fetching master coupons for index mapping: $err");
+      }
+
       cashierCouponsData.clear();
 
       for (var productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productData = productDoc.data();
 
-        String couponId = productData['COUPON_ID'] ?? '';
-        if (couponId.isNotEmpty) {
-          String productName =
-              productData['NAME'] ?? productData['PRODUCT_NAME'];
-          int stock = productData['STOCK'] ?? 0;
-          String serialNumber = productData['SERIAL_NUMBER'] ?? '';
-          int leafCount = productData['LEAF_COUNT'] ?? 0;
-          int couponPrice = productData['COUPON_PRICE'] ?? 0;
-          String couponImage = productData['COUPON_IMAGE'] ?? '';
+        String rawCouponId = (productData['COUPON_ID'] ?? '').toString();
+        String productName = (productData['NAME'] ?? productData['PRODUCT_NAME'] ?? '').toString();
+        String productNameKey = productName.trim().toLowerCase();
 
-          cashierCouponsData[couponId] = {
-            'couponId': couponId,
-            'productName': productName,
-            'quantity': stock,
-            'serialNumber': serialNumber,
-            'leafCount': leafCount,
-            'couponPrice': couponPrice,
-            'couponImage': couponImage,
-          };
+        String couponId = rawCouponId;
+        if (couponId.isEmpty) {
+          String candidateId = (productData['PRODUCT_ID'] ?? productDoc.id).toString();
+          if (couponIndexMap.containsKey(candidateId) || (productNameKey.isNotEmpty && couponIndexMap.containsKey(productNameKey))) {
+            couponId = candidateId;
+          } else {
+            continue; // Skip non-coupon products
+          }
         }
+
+        int stock = (productData['STOCK'] ?? productData['QUANTITY'] ?? 0) is num
+            ? (productData['STOCK'] ?? productData['QUANTITY'] ?? 0).toInt()
+            : int.tryParse((productData['STOCK'] ?? productData['QUANTITY'] ?? 0).toString()) ?? 0;
+
+        String serialNumber = productData['SERIAL_NUMBER']?.toString() ?? '';
+        int leafCount = (productData['LEAF_COUNT'] ?? 0) is num
+            ? (productData['LEAF_COUNT'] ?? 0).toInt()
+            : int.tryParse((productData['LEAF_COUNT'] ?? 0).toString()) ?? 0;
+        int couponPrice = (productData['COUPON_PRICE'] ?? productData['PRICE'] ?? 0) is num
+            ? (productData['COUPON_PRICE'] ?? productData['PRICE'] ?? 0).toInt()
+            : int.tryParse((productData['COUPON_PRICE'] ?? productData['PRICE'] ?? 0).toString()) ?? 0;
+        String couponImage = productData['COUPON_IMAGE']?.toString() ?? productData['IMAGE_URL']?.toString() ?? '';
+
+        int indexVal = couponIndexMap[couponId] ??
+            couponIndexMap[productDoc.id] ??
+            couponIndexMap[productNameKey] ??
+            999;
+        if (indexVal == 999) {
+          final rawIndex = productData['INDEX'] ?? productData['INDEX_NUMBER'] ?? productData['SORT_INDEX'];
+          indexVal = rawIndex is num
+              ? rawIndex.toInt()
+              : (rawIndex is String ? int.tryParse(rawIndex) ?? 999 : 999);
+        }
+
+        cashierCouponsData[couponId] = {
+          'couponId': couponId,
+          'productName': productName,
+          'quantity': stock,
+          'serialNumber': serialNumber,
+          'leafCount': leafCount,
+          'couponPrice': couponPrice,
+          'couponImage': couponImage,
+          'index': indexVal,
+        };
       }
+
+      final sortedEntries = cashierCouponsData.entries.toList()
+        ..sort((a, b) {
+          int idxA = (a.value['index'] is num)
+              ? (a.value['index'] as num).toInt()
+              : (int.tryParse(a.value['index']?.toString() ?? '') ?? 999);
+          int idxB = (b.value['index'] is num)
+              ? (b.value['index'] as num).toInt()
+              : (int.tryParse(b.value['index']?.toString() ?? '') ?? 999);
+          return idxA.compareTo(idxB);
+        });
+
+      cashierCouponsData = Map.fromEntries(sortedEntries);
 
       // print(" Fetched ${cashierCouponsData.length} coupons");
       isLoadingCouponStock = false;
@@ -20009,15 +20073,46 @@ class CashierProvider with ChangeNotifier {
           .collection("PRODUCTS")
           .get();
 
+      Map<String, int> couponIndexMap = {};
+      try {
+        final masterCouponsSnap = await db.collection("COUPONS").get();
+        for (var cDoc in masterCouponsSnap.docs) {
+          final cData = cDoc.data();
+          final cId = (cData["COUPON_ID"] ?? cDoc.id).toString();
+          final rawIdx = cData["INDEX"] ?? cData["INDEX_NUMBER"] ?? cData["SORT_INDEX"];
+          if (rawIdx != null) {
+            final int idxVal = rawIdx is num
+                ? rawIdx.toInt()
+                : (rawIdx is String ? int.tryParse(rawIdx) ?? 999 : 999);
+            couponIndexMap[cId] = idxVal;
+            couponIndexMap[cDoc.id] = idxVal;
+          }
+        }
+      } catch (err) {
+        print("Error fetching master coupons for index mapping: $err");
+      }
+
       couponList.clear();
       for (var productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productData = productDoc.data();
         String couponId = productData['COUPON_ID'] ?? '';
         if (couponId.isNotEmpty) {
-          CouponModel coupon = CouponModel.fromJson(productData);
+          int indexVal = couponIndexMap[couponId] ?? couponIndexMap[productDoc.id] ?? 999;
+          if (indexVal == 999) {
+            final rawIndex = productData['INDEX'] ?? productData['INDEX_NUMBER'] ?? productData['SORT_INDEX'];
+            indexVal = rawIndex is num
+                ? rawIndex.toInt()
+                : (rawIndex is String ? int.tryParse(rawIndex) ?? 999 : 999);
+          }
+
+          Map<String, dynamic> mergedData = Map.from(productData);
+          mergedData['INDEX'] = indexVal;
+
+          CouponModel coupon = CouponModel.fromJson(mergedData);
           couponList.add(coupon);
         }
       }
+      couponList.sort((a, b) => a.index.compareTo(b.index));
 
       loadingCouponControllers.clear();
       unloadingCouponControllers.clear();

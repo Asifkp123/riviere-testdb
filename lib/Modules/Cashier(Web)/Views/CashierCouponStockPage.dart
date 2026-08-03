@@ -11,7 +11,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Store%20Operator/modals/class.dart';
+import 'package:riviere/Modules/Store Operator/modals/class.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
@@ -633,16 +633,34 @@ void showCouponStockDialog(BuildContext context, String cashierId) {
                           const SizedBox(height: 10),
 
                           // Coupons List
-                          ListView.separated(
-                            itemCount: provider.cashierCouponsData.length,
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            separatorBuilder: (context, index) => const SizedBox(height: 8),
-                            itemBuilder: (BuildContext context, int index) {
-                              String couponId = provider.cashierCouponsData.keys.elementAt(index);
-                              Map<String, dynamic> couponItem = provider.cashierCouponsData[couponId]!;
+                          Builder(
+                            builder: (context) {
+                              List<Map<String, dynamic>> sortedList =
+                                  provider.cashierCouponsData.values
+                                      .map((e) => Map<String, dynamic>.from(e))
+                                      .toList();
+                              sortedList.sort((a, b) {
+                                int idxA = (a['index'] is num)
+                                    ? (a['index'] as num).toInt()
+                                    : (int.tryParse(a['index']?.toString() ?? '') ?? 999);
+                                int idxB = (b['index'] is num)
+                                    ? (b['index'] as num).toInt()
+                                    : (int.tryParse(b['index']?.toString() ?? '') ?? 999);
+                                return idxA.compareTo(idxB);
+                              });
 
-                              return _buildCouponContainer(couponItem);
+                              return ListView.separated(
+                                itemCount: sortedList.length,
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                separatorBuilder: (context, index) =>
+                                    const SizedBox(height: 8),
+                                itemBuilder: (BuildContext context, int index) {
+                                  Map<String, dynamic> couponItem =
+                                      sortedList[index];
+                                  return _buildCouponContainer(couponItem);
+                                },
+                              );
                             },
                           ),
                         ],
