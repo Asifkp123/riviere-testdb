@@ -1098,9 +1098,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
-      List<String> selectedExecIds = selectedExecutive.map((e) => e.agentID).where((id) => id.isNotEmpty).toList();
-      List<String> selectedManagerIds = selectedAgents.map((e) => e.agentID).where((id) => id.isNotEmpty).toList();
-      List<String> allSelectedStaffIds = {...selectedExecIds, ...selectedManagerIds}.toList();
+      List<String> selectedExecIds = selectedExecutive
+          .map((e) => e.agentID)
+          .where((id) => id.isNotEmpty)
+          .toList();
+      List<String> selectedManagerIds = selectedAgents
+          .map((e) => e.agentID)
+          .where((id) => id.isNotEmpty)
+          .toList();
+      List<String> allSelectedStaffIds =
+          {...selectedExecIds, ...selectedManagerIds}.toList();
 
       // 🔔 Send notification to Driver and Salesman (or selected Sales Executives & Sales Managers)
       sendPhoneOrderNotificationToDriverAndSalesman(
@@ -1159,10 +1166,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     List<String>? selectedStaffIds,
   }) async {
     try {
-      print("🔔 Calling backend notification endpoint for customer: $customerId, route: $routeNo, selectedStaffIds: $selectedStaffIds");
-      // const String nodeBackendBaseUrl =
-      //     "https://riviere-clound-functions-286707382981.us-central1.run.app";
-      String backendUrl = "http://192.168.0.166:8080/api/notifications/send-phone-order";
+      print(
+          "🔔 Calling backend notification endpoint for customer: $customerId, route: $routeNo, selectedStaffIds: $selectedStaffIds");
+      const String nodeBackendBaseUrl =
+          "https://riviere-clound-functions-286707382981.us-central1.run.app";
+      String backendUrl =
+          "$nodeBackendBaseUrl/api/notifications/send-phone-order";
 
       final response = await http.post(
         Uri.parse(backendUrl),
@@ -1175,7 +1184,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }),
       );
 
-      print("✅ Backend Notification response (${response.statusCode}): ${response.body}");
+      print(
+          "✅ Backend Notification response (${response.statusCode}): ${response.body}");
     } catch (e) {
       print("❌ Error calling backend notification endpoint: $e");
     }
@@ -1187,7 +1197,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     required String customerName,
     required String workLocation,
   }) async {
-    print("🔔 Sending FCM notification to Driver & Salesman tokens for route: $workLocation $customerName");
+    print(
+        "🔔 Sending FCM notification to Driver & Salesman tokens for route: $workLocation $customerName");
 
     try {
       const String postUrl =
@@ -1206,7 +1217,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             "token": token,
             "notification": {
               "title": "New Phone Order Placed",
-              "body": "New phone order placed for customer $customerName (Route: $workLocation).",
+              "body":
+                  "New phone order placed for customer $customerName (Route: $workLocation).",
             },
             "data": {
               "click_action": "FLUTTER_NOTIFICATION_CLICK",
@@ -3576,7 +3588,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           fiveGallonListNew.add(fiveGallonProduct);
         }
 
-
         // Add it directly to selectedProductsForCC (automatically selected)
         if (!selectedProductsForCC
             .any((p) => p.productID == 'FIVE_GALLON_BOTTLE_$region')) {
@@ -4552,7 +4563,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["TIME"] = formattedTime;
       map["SECTION"] = sectionNo ?? "";
       map["CREATED_AT"] = getUAETimestamp();
-      map["EFFECTIVE_DATE"] = selectedDeliveryDate ;
+      map["EFFECTIVE_DATE"] = selectedDeliveryDate;
       map["DATE"] = getUAETimestamp();
       map["ADDED_BY_DATE"] = now;
       map["ADDED_DATE"] = now;
@@ -4750,7 +4761,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // final phone = prefs.getString('phone');
       //
       //map["ADDED_BY_ID"] =
-          // (userId != null && userId.isNotEmpty) ? userId : (docid ?? "");
+      // (userId != null && userId.isNotEmpty) ? userId : (docid ?? "");
       //
       //map["ADDED_BY_PHONE"] =// (phoneNumber != null && phoneNumber.isNotEmpty)
       //     ? phoneNumber
@@ -6647,9 +6658,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final targetPage = page ?? searchCurrentPage;
 
-      final client = selectedSearchType == "ENQUIRY"
-          ? enquiryClient
-          : customerClient;
+      final client =
+          selectedSearchType == "ENQUIRY" ? enquiryClient : customerClient;
 
       final indexToUse = selectedSearchType == "ENQUIRY"
           ? 'new enquiries report in report admin'
@@ -10828,10 +10838,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _selectedStatusFilter = null;
     // Reset date filters
     if (resetDate) {
-      fromDate =
-          DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
-      toDate =
-          DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+      fromDate = DateTime(
+          DateTime.now().year, DateTime.now().month, DateTime.now().day);
+      toDate = DateTime(
+          DateTime.now().year, DateTime.now().month, DateTime.now().day);
       selectedWeek = "Select Week";
       selectedActivityMonth = "Select Month";
     }
@@ -12127,7 +12137,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             }
           }
         }
-
 
         String deliveryDate = "-";
         if (map["DELIVARY_DATE"] != null) {
@@ -16185,10 +16194,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // 🔔 Send push notification based on selected Assign To role
       try {
-        // const String nodeBackendBaseUrl =
-        //     "https://riviere-clound-functions-286707382981.us-central1.run.app";
+        const String nodeBackendBaseUrl =
+            "https://riviere-clound-functions-286707382981.us-central1.run.app";
         String backendUrl =
-            "http://192.168.0.166:8080/api/notifications/send-phone-order";
+            "$nodeBackendBaseUrl/api/notifications/send-phone-order";
 
         List<String> targetStaffIds = [];
         if (selectedRole == 'Sales Manager') {
@@ -16354,10 +16363,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ADDED_DATE': getUAEDateTime(),
 
         // MODIFIED: Only set DATE, TIME, CREATED_AT if creating new
-        if (!isEditing)
-          'DATE': getUAEDateTime().toString().split(' ')[0],
-        if (!isEditing)
-          'TIME': getUAEDateTime().toString().split(' ')[1],
+        if (!isEditing) 'DATE': getUAEDateTime().toString().split(' ')[0],
+        if (!isEditing) 'TIME': getUAEDateTime().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
         // 'ISSUE': selectedComplaint,
@@ -16380,8 +16387,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (!isEditing) 'CREATED_AT': getUAETimestamp(),
         'EFFECTIVE_DATE': selectedDate ??
             (isEditing
-                ? (oldDocData?['EFFECTIVE_DATE'] ??
-                    getUAETimestamp()) : getUAETimestamp()),
+                ? (oldDocData?['EFFECTIVE_DATE'] ?? getUAETimestamp())
+                : getUAETimestamp()),
         'DELIVERY_DATE_MILLIES':
             selectedDate ?? oldDocData?['DELIVERY_DATE_MILLIES'],
         'CALL_TYPE': "OTHERCALL",
@@ -17468,7 +17475,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final snapshot = await FirebaseFirestore.instance
           .collection('PRODUCTS')
           .where('PRODUCT_CATEGORY_NAME',
-          isEqualTo: 'Five Gallon Filled Damage Bottle')
+              isEqualTo: 'Five Gallon Filled Damage Bottle')
           .get();
       complaintReasonProducts = snapshot.docs
           .map((doc) => ComplaintProductModel.fromMap(doc.data()))
@@ -20473,7 +20480,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("DSR_IN_SHIFT: ${ticketData['DSR_IN_SHIFT']}");
     print("REQUIRED_BOTTLES: ${ticketData['REQUIRED_BOTTLES']}");
     print("---------------------------------------");
-   // print()
+    // print()
 
     final writes = <Future>[];
     if (designationID == selectedJobRoll.jobRollID) {
@@ -20991,18 +20998,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // SHIFTING_LOCATION from MapProvider (ignoring mock/emulator default coordinates)
       final addr = mapPro.address.trim();
-      bool isMockEmulator = addr.contains('37.4219983') || addr.contains('-122.084') || addr == 'Unknown address';
+      bool isMockEmulator = addr.contains('37.4219983') ||
+          addr.contains('-122.084') ||
+          addr == 'Unknown address';
       if (addr.isNotEmpty && !isMockEmulator) {
         updatedData['SHIFTING_LOCATION'] = addr;
-      } else if (mapPro.selectedLocation != null && 
-                 mapPro.selectedLocation!.latitude != 37.4219983 && 
-                 mapPro.selectedLocation!.longitude != -122.084) {
+      } else if (mapPro.selectedLocation != null &&
+          mapPro.selectedLocation!.latitude != 37.4219983 &&
+          mapPro.selectedLocation!.longitude != -122.084) {
         updatedData['SHIFTING_LOCATION'] =
             '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
       }
 
-      final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
-      updatedData['SHIFTED_LOCATION'] = salesExPro.enquiryCustomerLocationCt.text.trim();
+      final salesExPro =
+          Provider.of<SalesExecutiveProvider>(context, listen: false);
+      updatedData['SHIFTED_LOCATION'] =
+          salesExPro.enquiryCustomerLocationCt.text.trim();
 
       // Always save all shift details, even if empty (set to "" or 0)
       updatedData['SHIFTED_STREET_NAME'] =
@@ -22902,7 +22913,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // }
 
   Future<void> fetchSalesMangerData(
-      String query, BuildContext context, String routeId, {String region = ''}) async {
+      String query, BuildContext context, String routeId,
+      {String region = ''}) async {
     print("Fetching Sales Manager for Route ID: $routeId, region: $region");
 
     try {
@@ -22920,16 +22932,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
           if (regTrim.isNotEmpty) {
-            final staffRegion = data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
-            final staffRegionId = data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
+            final staffRegion =
+                data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
+            final staffRegionId =
+                data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
 
             bool regionMatches = false;
             if (data['STAFF_REGION'] is List) {
               final list = data['STAFF_REGION'] as List;
-              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == regTrim);
+              regionMatches =
+                  list.any((e) => e.toString().trim().toLowerCase() == regTrim);
             } else if (data['STAFF_REGION_ID'] is List) {
               final list = data['STAFF_REGION_ID'] as List;
-              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == regTrim);
+              regionMatches =
+                  list.any((e) => e.toString().trim().toLowerCase() == regTrim);
             } else {
               regionMatches = (staffRegion == regTrim ||
                   staffRegionId == regTrim ||
@@ -22960,8 +22976,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchSalesExecitiveData(String query, BuildContext context,
-      String routeId, String routeNO, {String region = ''}) async {
+  Future<void> fetchSalesExecitiveData(
+      String query, BuildContext context, String routeId, String routeNO,
+      {String region = ''}) async {
     print(
         "Fetching Sales Executive for Route ID: $routeId, Route NO: $routeNO, Region: $region");
 
@@ -23047,21 +23064,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
           if (targetRegion.isNotEmpty) {
-            final staffRegion = data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
-            final staffRegionId = data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
+            final staffRegion =
+                data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
+            final staffRegionId =
+                data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
 
             bool regionMatches = false;
             if (data['STAFF_REGION'] is List) {
               final list = data['STAFF_REGION'] as List;
-              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegion);
+              regionMatches = list.any(
+                  (e) => e.toString().trim().toLowerCase() == targetRegion);
             } else if (data['STAFF_REGION_ID'] is List) {
               final list = data['STAFF_REGION_ID'] as List;
-              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegion);
+              regionMatches = list.any(
+                  (e) => e.toString().trim().toLowerCase() == targetRegion);
             } else {
               regionMatches = (staffRegion == targetRegion ||
                   staffRegionId == targetRegion ||
                   staffRegion.contains(targetRegion) ||
-                  (staffRegion.isNotEmpty && targetRegion.contains(staffRegion)));
+                  (staffRegion.isNotEmpty &&
+                      targetRegion.contains(staffRegion)));
             }
 
             if (!regionMatches) continue;
@@ -23089,8 +23111,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchSalesExecitiveDataByRegion(
-      String query, BuildContext context, String regionId, {String regionName = ''}) async {
-    print("Fetching Sales Executive for Region ID: $regionId, Region Name: $regionName");
+      String query, BuildContext context, String regionId,
+      {String regionName = ''}) async {
+    print(
+        "Fetching Sales Executive for Region ID: $regionId, Region Name: $regionName");
 
     try {
       isLoadingExecutive = true;
@@ -23103,7 +23127,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
-        print("Fetched ${querySnapshot.docs.length} Sales Executives, filtering by region: '$regionName' / '$regionId'");
+        print(
+            "Fetched ${querySnapshot.docs.length} Sales Executives, filtering by region: '$regionName' / '$regionId'");
         final targetRegionName = regionName.trim().toLowerCase();
         final targetRegionId = regionId.trim().toLowerCase();
 
@@ -23111,8 +23136,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
           if (targetRegionName.isNotEmpty || targetRegionId.isNotEmpty) {
-            final staffRegion = data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
-            final staffRegionId = data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
+            final staffRegion =
+                data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
+            final staffRegionId =
+                data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
 
             bool regionMatches = false;
 
@@ -23120,15 +23147,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             if (targetRegionName.isNotEmpty) {
               if (data['STAFF_REGION'] is List) {
                 final list = data['STAFF_REGION'] as List;
-                regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegionName);
+                regionMatches = list.any((e) =>
+                    e.toString().trim().toLowerCase() == targetRegionName);
               } else if (data['STAFF_REGION_ID'] is List) {
                 final list = data['STAFF_REGION_ID'] as List;
-                regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegionName);
+                regionMatches = list.any((e) =>
+                    e.toString().trim().toLowerCase() == targetRegionName);
               } else {
                 regionMatches = (staffRegion == targetRegionName ||
                     staffRegionId == targetRegionName ||
                     staffRegion.contains(targetRegionName) ||
-                    (staffRegion.isNotEmpty && targetRegionName.contains(staffRegion)));
+                    (staffRegion.isNotEmpty &&
+                        targetRegionName.contains(staffRegion)));
               }
             }
 
@@ -23136,15 +23166,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             if (!regionMatches && targetRegionId.isNotEmpty) {
               if (data['STAFF_REGION'] is List) {
                 final list = data['STAFF_REGION'] as List;
-                regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegionId);
+                regionMatches = list.any(
+                    (e) => e.toString().trim().toLowerCase() == targetRegionId);
               } else if (data['STAFF_REGION_ID'] is List) {
                 final list = data['STAFF_REGION'] as List;
-                regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegionId);
+                regionMatches = list.any(
+                    (e) => e.toString().trim().toLowerCase() == targetRegionId);
               } else {
                 regionMatches = (staffRegion == targetRegionId ||
                     staffRegionId == targetRegionId ||
                     staffRegionId.contains(targetRegionId) ||
-                    (staffRegionId.isNotEmpty && targetRegionId.contains(staffRegionId)));
+                    (staffRegionId.isNotEmpty &&
+                        targetRegionId.contains(staffRegionId)));
               }
             }
 
@@ -23294,8 +23327,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
         'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
-      
-
         'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '',
@@ -28041,21 +28072,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
           if (targetRegion.isNotEmpty) {
-            final staffRegion = data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
-            final staffRegionId = data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
+            final staffRegion =
+                data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
+            final staffRegionId =
+                data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
 
             bool regionMatches = false;
             if (data['STAFF_REGION'] is List) {
               final list = data['STAFF_REGION'] as List;
-              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegion);
+              regionMatches = list.any(
+                  (e) => e.toString().trim().toLowerCase() == targetRegion);
             } else if (data['STAFF_REGION_ID'] is List) {
               final list = data['STAFF_REGION_ID'] as List;
-              regionMatches = list.any((e) => e.toString().trim().toLowerCase() == targetRegion);
+              regionMatches = list.any(
+                  (e) => e.toString().trim().toLowerCase() == targetRegion);
             } else {
               regionMatches = (staffRegion == targetRegion ||
                   staffRegionId == targetRegion ||
                   staffRegion.contains(targetRegion) ||
-                  (staffRegion.isNotEmpty && targetRegion.contains(staffRegion)));
+                  (staffRegion.isNotEmpty &&
+                      targetRegion.contains(staffRegion)));
             }
 
             if (!regionMatches) continue;
@@ -28752,7 +28788,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (regionId.isNotEmpty) {
         firestoreQuery = firestoreQuery.where('REGION', isEqualTo: regionId);
       }
-      final activeRoute = (routeNumber != null && routeNumber.isNotEmpty) ? routeNumber : routeNo;
+      final activeRoute = (routeNumber != null && routeNumber.isNotEmpty)
+          ? routeNumber
+          : routeNo;
       if (activeRoute.isNotEmpty) {
         firestoreQuery =
             firestoreQuery.where('ROUTE_NUMBER', isEqualTo: activeRoute);
@@ -28782,7 +28820,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<BuildingNewModel> buildingNumberSuggestions = [];
   bool isSearchingBuildingNumbers = false;
 
-  Future<void> searchBuildingNumbers(String query, {String? routeNumber}) async {
+  Future<void> searchBuildingNumbers(String query,
+      {String? routeNumber}) async {
     if (query.isEmpty) {
       buildingNumberSuggestions = [];
       notifyListeners();
@@ -28798,7 +28837,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (regionId.isNotEmpty) {
         firestoreQuery = firestoreQuery.where('REGION', isEqualTo: regionId);
       }
-      final activeRoute = (routeNumber != null && routeNumber.isNotEmpty) ? routeNumber : routeNo;
+      final activeRoute = (routeNumber != null && routeNumber.isNotEmpty)
+          ? routeNumber
+          : routeNo;
       if (activeRoute.isNotEmpty) {
         firestoreQuery =
             firestoreQuery.where('ROUTE_NUMBER', isEqualTo: activeRoute);
@@ -28842,7 +28883,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       Query firestoreQuery = FirebaseFirestore.instance.collection('LOCATIONS');
 
       if (_regionName.isNotEmpty) {
-        firestoreQuery = firestoreQuery.where('LOCATION_REGION', isEqualTo: _regionName);
+        firestoreQuery =
+            firestoreQuery.where('LOCATION_REGION', isEqualTo: _regionName);
       }
 
       final snapshot = await firestoreQuery.limit(500).get();
