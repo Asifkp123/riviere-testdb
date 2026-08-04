@@ -1186,7 +1186,7 @@ class HeadCashierProvider with ChangeNotifier {
   void setBankTransferDates(DateTime? start, DateTime? end) {
     _bankTransferStartDate = start;
     _bankTransferEndDate = end;
-    notifyListeners();
+    fetchBankTransfers();
   }
 
   void clearBankTransferFilters() {
@@ -1194,6 +1194,7 @@ class HeadCashierProvider with ChangeNotifier {
     _bankTransferSelectedRoute = null;
     _bankTransferStartDate = null;
     _bankTransferEndDate = null;
+    _bankTransferSelectedTab = 0;
     fetchBankTransfers();
     notifyListeners();
   }
@@ -1211,7 +1212,9 @@ class HeadCashierProvider with ChangeNotifier {
       if (_bankTransferSearchQuery.isNotEmpty) {
         return e.customerName.toLowerCase().contains(_bankTransferSearchQuery) ||
             e.referenceNo.toLowerCase().contains(_bankTransferSearchQuery) ||
-            e.bankName.toLowerCase().contains(_bankTransferSearchQuery);
+            e.bankName.toLowerCase().contains(_bankTransferSearchQuery) ||
+            e.customerPhone.toLowerCase().contains(_bankTransferSearchQuery) ||
+            e.customerId.toLowerCase().contains(_bankTransferSearchQuery);
       }
       return true;
     }).toList();
@@ -1242,15 +1245,22 @@ class HeadCashierProvider with ChangeNotifier {
         _bankTransferEndDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
       }
 
-      final querySnapshot = await db
+      final prefs = await SharedPreferences.getInstance();
+      final regionId = prefs.getString('staffRegionId') ?? prefs.getString('regionId') ?? '';
+
+      Query query = db
           .collection('CUSTOMER_CARE_LOGS')
-          .where('PAYMENT_TYPE', isEqualTo: 'Bank Transfer')
-          .where('CALL_TYPE', isEqualTo: 'PHONEORDER')
-          .get();
+          .where('REGION_ID', isEqualTo: regionId)
+      .where('PAYMENT_TYPE', isEqualTo: 'Bank Transfer')
+          .where('CALL_TYPE', isEqualTo: 'PHONEORDER');
+
+
+
+      final querySnapshot = await query.get();
 
       List<BankTransferModel> temp = [];
       for (var doc in querySnapshot.docs) {
-        final data = doc.data();
+        final data = doc.data() as Map<String, dynamic>;
         
         if (data['ADDED_DATE'] != null) {
            DateTime docDate;
@@ -1277,6 +1287,7 @@ class HeadCashierProvider with ChangeNotifier {
              data['CUSTOMER_NAME']?.toString() ?? 'Unknown', // customerName
              data['CUSTOMER_PHONE']?.toString() ?? '', // customerPhone
              data['CUSTOMER_CATEGORY']?.toString() ?? '', // customerCategory
+             data['CUSTOMER_CODE']?.toString() ?? '', // customerCode
              data['DSR']?.toString() ?? '', // dsr
              data['BUILDING_NAME']?.toString() ?? '', // buildingName
              data['BUILDING_NUMBER']?.toString() ?? '', // buildingNumber
@@ -1322,7 +1333,7 @@ class HeadCashierProvider with ChangeNotifier {
              data['ROUTE']?.toString() ?? 'Unknown', // route
              data['BANK_NAME']?.toString() ?? 'Unknown', // bankName
              data['PAYMENT_REFERENCE']?.toString() ?? data['REFERENCE_NO']?.toString() ?? 'Unknown', // referenceNo
-             double.tryParse(data['TOTAL_AMOUNT']?.toString() ?? data['AMOUNT']?.toString() ?? '0') ?? 0.0, // amount
+             double.tryParse(data['BANK_TRANSFER_AMOUNT']?.toString() ?? data['TOTAL_AMOUNT']?.toString() ?? data['AMOUNT']?.toString() ?? data['GRAND_TOTAL']?.toString() ?? '0') ?? 0.0, // amount
              docDate, // date
              data['BANK_TRANSFER_STATUS']?.toString() ?? 'PENDING', // status
              data['TRANSACTION_IMAGE'], // transactionImage

@@ -32,7 +32,8 @@ class _HeadCashierBankTransferScreenState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<HeadCashierProvider>(context, listen: false);
-      provider.fetchBankTransfers();
+      provider.clearBankTransferFilters();
+      _searchCtrl.clear();
       _searchCtrl.addListener(() {
         provider.setBankTransferSearchQuery(_searchCtrl.text);
       });
@@ -113,7 +114,7 @@ class _HeadCashierBankTransferScreenState
                       },
                     )
                   : null,
-              hintText: 'Search customer, ref, bank...',
+              hintText: 'Search customer, ref, bank, phone, code...',
               hintStyle: const TextStyle(color: Colors.grey, fontSize: 13),
               filled: true,
               fillColor: Colors.grey.shade50,
@@ -395,8 +396,8 @@ class _HeadCashierBankTransferScreenState
           ),
           child: _tableRow(
             cells: const [
-              'sl', 'Customer name', 'Phone number', 'route',
-              'date', 'banktransfer amount', 'status'
+              'sl', 'Customer name', 'Code', 'Phone number', 'route',
+              'date', 'Amount', 'status'
             ],
             isHeader: true,
             statusColor: statusColor,
@@ -425,6 +426,7 @@ class _HeadCashierBankTransferScreenState
                   cells: [
                     '${i + 1}',
                     e.customerName,
+                    e.customerCode.isNotEmpty ? e.customerCode : e.customerId,
                     e.customerPhone,
                     e.route,
                     DateFormat('dd MMM yyyy').format(e.date),
@@ -476,7 +478,7 @@ class _HeadCashierBankTransferScreenState
     required Color statusColor,
     bool isEven = false,
   }) {
-    const flexes = [1, 3, 3, 2, 2, 3, 2];
+    const flexes = [1, 3, 2, 3, 2, 2, 3, 2];
     return Container(
       color: isHeader
           ? Colors.transparent
