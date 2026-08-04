@@ -20494,7 +20494,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }),
     );
 
-    await Future.wait(writes);
+    // await Future.wait(writes);
 
     // 🔔 Send push notification for Location Shift
     try {
@@ -20536,7 +20536,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("⚠️ Error triggering push notification for location shift: $e");
     }
 
-    pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
+    // pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
     clearCustomerMessage();
     isShiftLocationLoading = false;
 
