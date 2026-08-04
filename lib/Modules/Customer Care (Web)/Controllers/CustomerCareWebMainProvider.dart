@@ -16770,6 +16770,41 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .set(ticketData, SetOptions(merge: true));
       }
 
+      // 🔔 Send push notification for Service Request
+      try {
+        String backendUrl =
+            "http://192.168.0.166:8080/api/notifications/send-phone-order";
+
+        List<String> targetStaffIds = [];
+        if (selectedRole == 'Sales Manager') {
+          targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
+        } else if (selectedRole == 'Sales Executive') {
+          targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+        }
+
+        await http.post(
+          Uri.parse(backendUrl),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode({
+            "customerId": pro.selectedCustomerID,
+            "customerName": customerData['CUSTOMER_NAME'] ?? '',
+            "routeNo": customerData['ROUTE_NUMBER']?.toString() ?? '',
+            "routeId": customerData['ROUTE_ID']?.toString() ?? '',
+            "targetRole": selectedRole,
+            "selectedStaffIds": targetStaffIds,
+            "assignedByName": forwardedByName,
+            "notificationTitle": "New Service Request",
+            "notificationType": "TICKET",
+            "callType": "SERVICE_REQUEST",
+            "mainIssue": selectedComplaintForComplaintForm ?? "Service Request",
+          }),
+        );
+        print(
+            "✅ Service Request notification sent successfully for role: $selectedRole, targetStaff: $targetStaffIds");
+      } catch (e) {
+        print("⚠️ Error triggering push notification for service request: $e");
+      }
+
       // Clear fields after submission
       clearServiceRequest();
       clearCustomerMessage();
