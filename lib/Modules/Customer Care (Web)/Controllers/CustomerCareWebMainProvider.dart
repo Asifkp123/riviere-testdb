@@ -20490,6 +20490,46 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     await Future.wait(writes);
 
+    // 🔔 Send push notification for Location Shift
+    try {
+      // const String nodeBackendBaseUrl =
+      //     "https://riviere-clound-functions-286707382981.us-central1.run.app";
+      String backendUrl =
+          "http://192.168.0.166:8080/api/notifications/send-phone-order";
+
+      List<String> targetStaffIds = [];
+      if (selectedRole == 'Sales Manager') {
+        targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
+      } else if (selectedRole == 'Sales Executive') {
+        targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+      }
+
+      final String targetRouteNo = (routeNo != null && routeNo!.trim().isNotEmpty)
+          ? routeNo!.trim()
+          : (ticketData['SHIFTED_ROUTE']?.toString() ?? '');
+
+      await http.post(
+        Uri.parse(backendUrl),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "customerId": pro.selectedCustomerID,
+          "customerName": customerData['CUSTOMER_NAME'] ?? '',
+          "routeNo": targetRouteNo,
+          "routeId": routeIdValue,
+          "targetRole": selectedRole,
+          "selectedStaffIds": targetStaffIds,
+          "assignedByName": forwardedByName,
+          "notificationTitle": "Location Shift Request",
+          "notificationType": "TICKET",
+          "mainIssue": "Location Shift",
+        }),
+      );
+      print(
+          "✅ Location shift notification trigger sent successfully for role: $selectedRole, targetStaff: $targetStaffIds, route: $targetRouteNo");
+    } catch (e) {
+      print("⚠️ Error triggering push notification for location shift: $e");
+    }
+
     pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
     clearCustomerMessage();
     isShiftLocationLoading = false;
