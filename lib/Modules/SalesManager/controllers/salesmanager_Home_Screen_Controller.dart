@@ -1400,10 +1400,17 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
                 ? "Sales Executive"
                 : "Driver/Salesman",
             "assignedByName": userName ?? "",
-            "notificationTitle": callType == "TICKET"
-                ? "New Ticket Assigned"
-                : "New Task Assigned",
-            "notificationType": callType == "TICKET" ? "TICKET" : "PHONE_ORDER",
+            "callType": callType,
+            "mainIssue": callType,
+            "notificationTitle": callType == "SHIFT_LOCATION"
+                ? "Location Shift Assigned"
+                : (callType == "TICKET"
+                    ? "New Ticket Assigned"
+                    : "New Task Assigned"),
+            "notificationType":
+                (callType == "TICKET" || callType == "SHIFT_LOCATION")
+                    ? "TICKET"
+                    : "PHONE_ORDER",
           }),
         );
         print(

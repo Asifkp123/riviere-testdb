@@ -20492,10 +20492,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // 🔔 Send push notification for Location Shift
     try {
-      // const String nodeBackendBaseUrl =
-      //     "https://riviere-clound-functions-286707382981.us-central1.run.app";
+      const String nodeBackendBaseUrl =
+          "https://riviere-clound-functions-286707382981.us-central1.run.app";
       String backendUrl =
-          "http://192.168.0.166:8080/api/notifications/send-phone-order";
+          "$nodeBackendBaseUrl/api/notifications/send-phone-order";
 
       List<String> targetStaffIds = [];
       if (selectedRole == 'Sales Manager') {
