@@ -2087,7 +2087,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       debugPrint("Fetching settlement via Firestore...");
       debugPrint(cashierId);
 
-      Query<Map<String, dynamic>> query =
+      Query<Map<String, dynamic>> baseQuery =
       FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
 
       final filterableFields = {
@@ -2100,7 +2100,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
 
       filterableFields.forEach((key, value) {
         if (value != null && value.toString().trim().isNotEmpty) {
-          query = query.where(key, isEqualTo: value);
+          baseQuery = baseQuery.where(key, isEqualTo: value);
         }
       });
 
@@ -2122,24 +2122,45 @@ print("clikedroute,,,,,,,,,,,,,,,,");
           23, 59, 59,
         );
       } else {
-        // 🔹 Default: last 6 months
         final now = DateTime.now();
         start = DateTime(now.year, now.month - 6, now.day, 0, 0, 0);
         end = DateTime(now.year, now.month, now.day, 23, 59, 59);
       }
 
-      query = query
+      // --- Timestamp (numeric) variant ---
+      final Query<Map<String, dynamic>> timestampQuery = baseQuery
           .where('ADDED_DATE', isGreaterThanOrEqualTo: start.millisecondsSinceEpoch)
-          .where('ADDED_DATE', isLessThanOrEqualTo: end.millisecondsSinceEpoch);
+          .where('ADDED_DATE', isLessThanOrEqualTo: end.millisecondsSinceEpoch)
+          .limit(10000);
 
-      final snapshot = await query.limit(10000).get();
+      // --- String date variant ---
+      // Adjust format to match however ADDED_DATE strings are actually stored.
+      // ISO 8601 (yyyy-MM-dd or full timestamp) sorts correctly lexicographically.
+      final String startStr = _toIsoDateString(start);
+      final String endStr = _toIsoDateString(end);
 
-      debugPrint("Firestore settlements found: ${snapshot.docs.length}");
+      final Query<Map<String, dynamic>> stringQuery = baseQuery
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endStr)
+          .limit(10000);
 
-      settlementReportList = snapshot.docs.map((doc) {
-        final map = doc.data();
-        return SettlementReportClass.fromJson(map);
-      }).toList();
+      final results = await Future.wait([
+        timestampQuery.get(),
+        stringQuery.get(),
+      ]);
+
+      final Map<String, Map<String, dynamic>> mergedDocs = {};
+      for (final snapshot in results) {
+        for (final doc in snapshot.docs) {
+          mergedDocs[doc.id] = doc.data();
+        }
+      }
+
+      debugPrint("Firestore settlements found: ${mergedDocs.length}");
+
+      settlementReportList = mergedDocs.values
+          .map((map) => SettlementReportClass.fromJson(map))
+          .toList();
 
       filteredSettlementReport = settlementReportList;
 
@@ -2152,6 +2173,13 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       hasInitialDataFetch = false;
       notifyListeners();
     }
+  }
+
+// Helper: format DateTime to a lexicographically-sortable ISO string.
+// Adjust this to match your actual stored string format exactly.
+  String _toIsoDateString(DateTime dt) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${dt.year}-${two(dt.month)}-${two(dt.day)}T${two(dt.hour)}:${two(dt.minute)}:${two(dt.second)}';
   }
   Future<void> fetchCashierSettlementReportAlgolia({
     String? regionId,
@@ -2352,8 +2380,8 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         );
 
         query = query
-            .where('SETTLEMENT_DATE', isGreaterThanOrEqualTo: start.millisecondsSinceEpoch)
-            .where('SETTLEMENT_DATE', isLessThanOrEqualTo: end.millisecondsSinceEpoch);
+            .where('SETTLEMENT_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+            .where('SETTLEMENT_DATE', isLessThanOrEqualTo: Timestamp.fromDate(end));
       } else {
         // ✅ Default: today only
         final now = DateTime.now();
@@ -2361,8 +2389,8 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
 
         query = query
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: todayStart.millisecondsSinceEpoch)
-            .where('ADDED_DATE', isLessThanOrEqualTo: todayEnd.millisecondsSinceEpoch);
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(todayStart))
+            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(todayEnd));
       }
 
       final snapshot = await query.limit(10000).get();
@@ -2395,6 +2423,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       notifyListeners();
     }
   }
+
   Future<void> fetchCreditSettlementReportAlgolia({
     String? regionId,
     String? routeNo,

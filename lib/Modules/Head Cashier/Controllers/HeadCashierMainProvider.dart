@@ -5648,14 +5648,16 @@ class HeadCashierMainProvider with ChangeNotifier {
 
 /// cloud function
 
-
+  double totalSalesByOnlineAmount = 0;
+  int totalCountByOnline = 0;
   Future<void> fetchSeOrRouteSalesReportForCashier(
       String regionId,
       DateTime startDate,
       DateTime endDate,
       String? routeNumber, {
         String? staffId,
-      }) async {
+      })
+  async {
     print("🚀 Function Started: fetchSeOrRouteSalesReportForCashier");
 
     if (isFetchingSalesReport) return;
@@ -5699,7 +5701,8 @@ class HeadCashierMainProvider with ChangeNotifier {
     totalDepositReturnBottles = 0;
     newcouponCount = 0;
     saleByCouponAmount = 0;
-
+    totalSalesByOnlineAmount = 0;    // ★ NEW
+    totalCountByOnline = 0;
     try {
       final queryParams = <String, String>{
         "regionId": regionId,
@@ -5770,7 +5773,10 @@ class HeadCashierMainProvider with ChangeNotifier {
       newcouponCount = data["newcouponCount"] ?? 0;
       totalSalesCouponCount = data["totalSalesCouponCount"] ?? 0;
       totalSalesCouponAmount = (data["totalSalesCouponAmount"] ?? 0).toDouble();
-
+      totalSalesByOnlineAmount = (data["totalSalesByOnlineAmount"] ?? 0).toDouble();   // ★ NEW
+      totalCountByOnline = data["totalCountByOnline"] ?? 0;
+      debugPrint("🌐 totalSalesByOnlineAmount: $totalSalesByOnlineAmount");
+      debugPrint("🌐 totalCountByOnline: $totalCountByOnline");
       debugPrint("✅ Sales report fetched successfully");
 
       notifyListeners();

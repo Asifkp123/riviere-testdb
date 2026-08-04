@@ -1077,6 +1077,48 @@ class StatsGridForHeadCashier extends StatelessWidget {
         //       amount: mainprovider.excessAmount.toString(),
         //       color: Color(0xFFF0FFF4)),
         // ),
+        InkWell(                                                              // ★ NEW BLOCK
+          onTap: () async {
+            final dateProvider =
+            Provider.of<HeadCashierDashboardScreenProvider>(context,
+                listen: false);
+            final start = dateProvider.startDateForRegionSalesReport;
+            final end = dateProvider.endDateForRegionSalesReport;
+            if (start == null || end == null) {
+              print("Date range not selected");
+              return;
+            }
+
+            DateTime firstDate = DateTime(start.year, start.month, start.day);
+            DateTime endDate = DateTime(
+              end.year,
+              end.month,
+              end.day,
+              23,
+              59,
+              59,
+              999,
+            );
+            await _showLoadingAndExecute(context, () async {
+              await mainprovider.fetchCustomersByPaymentTypeForCashier(
+                  'ONLINE',
+                  adminRegionId,
+                  mainprovider.selectedSalesReportRoute ?? "",
+                  firstDate,
+                  endDate,
+                  staffId: cash.selectedSalesExecutiveId);
+            });
+            callNext(SalesByOnlineForCashier(fromWhere: 'sale'), context);
+          },
+          child: StatCardForHeadCashier(
+            color: const Color(0xFFFCE4F5),
+            title: 'Online Payments',
+            count: mainprovider.totalCountByOnline.toString(),
+            amount: mainprovider.totalSalesByOnlineAmount.toStringAsFixed(4),
+            icon: "assets/finantialManager/salesbycard.png",
+            themeColor: pink1fFA0,
+          ),
+        ),
         InkWell(
           onTap: () async {
             print(' JR FHJBRHJRF ');

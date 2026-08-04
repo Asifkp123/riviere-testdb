@@ -51,9 +51,11 @@ class _AssignedToMeScreenState extends State<AssignedToMeScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final mainProvider = Provider.of<MainProvider>(context, listen: false);
-      final salesManagerProvider = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+      final salesManagerProvider =
+          Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
       salesManagerProvider.setTodayFilter();
-      String selectedCategory = mainProvider.selectedRouteCategoryForAssignedToMe;
+      String selectedCategory =
+          mainProvider.selectedRouteCategoryForAssignedToMe;
       if (selectedCategory == "Pending") {
         salesManagerProvider.fetchCustomerTask(widget.addedById);
       } else if (selectedCategory == "Assigned") {
@@ -102,7 +104,8 @@ class _AssignedToMeScreenState extends State<AssignedToMeScreen> {
                     onTabIndexChanged: (index) async {
                       value.setPageIndex(index);
                       if (index == 0) {
-                        salesManagerProvider.fetchCustomerTask(widget.addedById);
+                        salesManagerProvider
+                            .fetchCustomerTask(widget.addedById);
                       } else if (index == 1) {
                         salesManagerProvider
                             .fetchCustomerTaskAssigned(widget.addedById);
@@ -126,7 +129,8 @@ class _AssignedToMeScreenState extends State<AssignedToMeScreen> {
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 10, horizontal: 16),
                         margin: const EdgeInsets.symmetric(horizontal: 15),
                         decoration: BoxDecoration(
                           color: Colors.white,
@@ -136,13 +140,15 @@ class _AssignedToMeScreenState extends State<AssignedToMeScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text_Widget(
-                              text: salesManagerProvider.dateController.text.isEmpty
+                              text: salesManagerProvider
+                                      .dateController.text.isEmpty
                                   ? "Select Date"
                                   : salesManagerProvider.dateController.text,
                               fontSize: 14,
                             ),
                             const SizedBox(width: 8),
-                            if (salesManagerProvider.dateController.text.isNotEmpty)
+                            if (salesManagerProvider
+                                .dateController.text.isNotEmpty)
                               GestureDetector(
                                 onTap: () {
                                   salesManagerProvider.clearTaskDateFilter(
@@ -150,10 +156,12 @@ class _AssignedToMeScreenState extends State<AssignedToMeScreen> {
                                     selectedCategoryForAssignedToMe,
                                   );
                                 },
-                                child: const Icon(Icons.close, color: Colors.red, size: 18),
+                                child: const Icon(Icons.close,
+                                    color: Colors.red, size: 18),
                               )
                             else
-                              const Icon(Icons.calendar_month, color: Colors.grey, size: 18),
+                              const Icon(Icons.calendar_month,
+                                  color: Colors.grey, size: 18),
                           ],
                         ),
                       ),
@@ -201,9 +209,8 @@ Widget pending(
 
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-print(from);
-print("assssssssssssssssssssss");
-
+  print(from);
+  print("assssssssssssssssssssss");
 
   const String addedByType = "Customer Care";
 
@@ -275,8 +282,7 @@ print("assssssssssssssssssssss");
                       }
                       if (task.callType == "PHONEORDER") {
                         callNext(
-                            CustomerDetailsScreen(customerData: task),
-                            context);
+                            CustomerDetailsScreen(customerData: task), context);
                       }
                     },
                     child: Container(
@@ -327,8 +333,6 @@ print("assssssssssssssssssssss");
                                   ],
                                 ),
                               ),
-
-
                               if ((task.callType == "SHIFT_LOCATION" ||
                                       task.callType == "NEW_CONNECTION" ||
                                       task.callType == "ENQUIRY" ||
@@ -340,7 +344,8 @@ print("assssssssssssssssssssss");
                                   onTap: () async {
                                     if (task.callType == "SHIFT_LOCATION") {
                                       callNext(
-                                          EditShiftLocationScreen(taskData: task),
+                                          EditShiftLocationScreen(
+                                              taskData: task),
                                           context);
                                     } else {
                                       SalesExecutiveProvider provider =
@@ -362,12 +367,14 @@ print("assssssssssssssssssssss");
                                       provider.fetchPetBottlesAndAccessories(
                                           task.region);
                                       provider.fetchLocation(
-                                          provider.homeSelectedRoute, task.region);
+                                          provider.homeSelectedRoute,
+                                          task.region);
                                       provider.fetchBuildings(task.region,
                                           provider.homeSelectedRoute, '',
                                           fromLoc: true);
 
-                                      provider.updateIndex('Residence Customer');
+                                      provider
+                                          .updateIndex('Residence Customer');
                                       provider.setSelectedCategory(
                                           'Residence Customer');
                                       provider.fetchWaterPriceByRegion();
@@ -377,24 +384,32 @@ print("assssssssssssssssssssss");
                                       String jobRole =
                                           prefs.getString('job_role') ?? '';
 
-                                       final Future<dynamic> fetchFuture;
-                                       if (task.callType == "EXISTING CUSTOMER" ||
-                                           task.callType == "EXISTING_CUSTOMER") {
-                                         String targetId = (task.customerId.isNotEmpty && task.customerId != "-")
-                                             ? task.customerId
-                                             : task.id;
-                                         fetchFuture = provider
-                                             .getCustomerDetailsFromCustomers(targetId);
-                                       } else {
-                                         fetchFuture = provider
-                                             .getCustomerDetailsFromEnquiries(task.id);
-                                       }
+                                      final Future<dynamic> fetchFuture;
+                                      if (task.callType ==
+                                              "EXISTING CUSTOMER" ||
+                                          task.callType ==
+                                              "EXISTING_CUSTOMER") {
+                                        String targetId =
+                                            (task.customerId.isNotEmpty &&
+                                                    task.customerId != "-")
+                                                ? task.customerId
+                                                : task.id;
+                                        fetchFuture = provider
+                                            .getCustomerDetailsFromCustomers(
+                                                targetId);
+                                      } else {
+                                        fetchFuture = provider
+                                            .getCustomerDetailsFromEnquiries(
+                                                task.id);
+                                      }
 
                                       fetchFuture.then((customerDetailsModel) {
-                                        Navigator.pop(context); // Dismiss loader
+                                        Navigator.pop(
+                                            context); // Dismiss loader
                                         if (customerDetailsModel != null) {
                                           provider.setCustomerWaterPrice(
-                                              customerDetailsModel.customerPrice);
+                                              customerDetailsModel
+                                                  .customerPrice);
                                           provider.initializeControllers(
                                               customerDetailsModel);
 
@@ -404,23 +419,35 @@ print("assssssssssssssssssssss");
                                               userId: addedById,
                                               userName: addedByName,
                                               userPhone: addedByPhone,
-                                              customerPhone: customerDetailsModel
-                                                  .customerPhone,
+                                              customerPhone:
+                                                  customerDetailsModel
+                                                      .customerPhone,
                                               region: task.region,
                                               regionId: task.regionId,
-                                              fromWhere: task.callType == "NEW_CONNECTION"
+                                              fromWhere: task.callType ==
+                                                      "NEW_CONNECTION"
                                                   ? 'NEW_CONNECTION'
                                                   : 'EDIT',
-                                              enquiryId: customerDetailsModel.enquiryId != null && customerDetailsModel.enquiryId.isNotEmpty
-                                                  ? customerDetailsModel.enquiryId
-                                                  : customerDetailsModel.customerId,
-                                              userJobRole: jobRole.isNotEmpty ? jobRole : 'Sales Manager',
+                                              enquiryId: customerDetailsModel
+                                                              .enquiryId !=
+                                                          null &&
+                                                      customerDetailsModel
+                                                          .enquiryId.isNotEmpty
+                                                  ? customerDetailsModel
+                                                      .enquiryId
+                                                  : customerDetailsModel
+                                                      .customerId,
+                                              userJobRole: jobRole.isNotEmpty
+                                                  ? jobRole
+                                                  : 'Sales Manager',
                                               taskId: task.id,
                                               isFromTask: true,
-                                              isFromCustReq: task.callType == "NEW_CONNECTION"
+                                              isFromCustReq: task.callType ==
+                                                      "NEW_CONNECTION"
                                                   ? false
                                                   : true,
-                                              customerId: customerDetailsModel.customerId,
+                                              customerId: customerDetailsModel
+                                                  .customerId,
                                               logId: task.id,
                                             ),
                                             context,
@@ -436,7 +463,8 @@ print("assssssssssssssssssssss");
                                         print("Error: $e");
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(SnackBar(
-                                                content: Text('Error loading details: $e')));
+                                                content: Text(
+                                                    'Error loading details: $e')));
                                       });
                                     }
                                   },
@@ -479,7 +507,6 @@ print("assssssssssssssssssssss");
                                   fontSize: 12,
                                 ),
                               ),
-
                             ],
                           ),
 
@@ -616,9 +643,7 @@ print("assssssssssssssssssssss");
 
                           // Date and Time (shown for all task types)
                           Row(
-
                             children: [
-
                               Text(
                                 task.formattedDate,
                                 style: GoogleFonts.inter(
@@ -790,12 +815,14 @@ print("assssssssssssssssssssss");
                               ],
                             ),
                           ),
-                          if (from == "Assigned" && task.callType == "PHONEORDER")
+                          if (from == "Assigned" &&
+                              task.callType == "PHONEORDER")
                             Padding(
                               padding: const EdgeInsets.only(bottom: 10),
                               child: Row(
                                 children: [
-                                  Icon(Icons.assignment_ind, size: 20, color: Colors.black),
+                                  Icon(Icons.assignment_ind,
+                                      size: 20, color: Colors.black),
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
@@ -810,7 +837,8 @@ print("assssssssssssssssssssss");
                                 ],
                               ),
                             ),
-                          task.customerName.isNotEmpty && task.customerName != '-'
+                          task.customerName.isNotEmpty &&
+                                  task.customerName != '-'
                               ? Padding(
                                   padding: const EdgeInsets.only(bottom: 10),
                                   child: Row(
@@ -876,9 +904,14 @@ print("assssssssssssssssssssss");
                                   Expanded(
                                     child: Text(
                                       task.callType == "PHONEORDER"
-                                          ? ((task.complaintBrief == null || task.complaintBrief!.trim().isEmpty || task.complaintBrief!.trim() == '-')
-                                          ? task.customerMessage
-                                          : task.complaintBrief!)
+                                          ? ((task.complaintBrief == null ||
+                                                  task.complaintBrief!
+                                                      .trim()
+                                                      .isEmpty ||
+                                                  task.complaintBrief!.trim() ==
+                                                      '-')
+                                              ? task.customerMessage
+                                              : task.complaintBrief!)
                                           : task.complaintBrief!,
                                       style: GoogleFonts.poppins(
                                         color: Colors.black,
@@ -1475,21 +1508,24 @@ class _RouteSelectionScreenState extends State<RouteSelectionScreen> {
                   route.routeName.toLowerCase().contains(query);
             }).toList();
 
-            final filteredExecutives = provider.salesExecutivesList.where((executive) {
+            final filteredExecutives =
+                provider.salesExecutivesList.where((executive) {
               return executive.userName.toLowerCase().contains(query);
             }).toList();
 
             return Column(
               children: [
                 sizedBoxHT12,
-                if (provider.needTaskCheckBox && widget.callType != "PHONEORDER")
+                if (provider.needTaskCheckBox &&
+                    widget.callType != "PHONEORDER")
                   CheckBoxList(
                     items: provider.taskAssignList,
                     onChanged: provider.updateItem,
                   ),
                 // Search Field
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: TextField(
                     controller: _searchController,
                     onChanged: (value) {
@@ -1511,7 +1547,8 @@ class _RouteSelectionScreenState extends State<RouteSelectionScreen> {
                           : null,
                       filled: true,
                       fillColor: Colors.white,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                      contentPadding: const EdgeInsets.symmetric(
+                          vertical: 12, horizontal: 16),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide(
@@ -1568,7 +1605,7 @@ class _RouteSelectionScreenState extends State<RouteSelectionScreen> {
                                   final route = filteredRoutes[index];
                                   bool isSelected =
                                       provider.selectedRouteId == route.routeId;
- 
+
                                   return Container(
                                     margin: const EdgeInsets.only(bottom: 12),
                                     decoration: BoxDecoration(
@@ -1623,12 +1660,11 @@ class _RouteSelectionScreenState extends State<RouteSelectionScreen> {
                                 padding: const EdgeInsets.all(16),
                                 itemCount: filteredExecutives.length,
                                 itemBuilder: (context, index) {
-                                  final executive =
-                                      filteredExecutives[index];
+                                  final executive = filteredExecutives[index];
                                   bool isSelected =
                                       provider.selectedExecutiveId ==
                                           executive.userId;
- 
+
                                   return Container(
                                     margin: const EdgeInsets.only(bottom: 12),
                                     decoration: BoxDecoration(
@@ -1664,7 +1700,7 @@ class _RouteSelectionScreenState extends State<RouteSelectionScreen> {
                                   );
                                 },
                               ),
-                  ),   //   ),
+                  ), //   ),
                 // Bottom Buttons
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -1700,8 +1736,11 @@ class _RouteSelectionScreenState extends State<RouteSelectionScreen> {
                                   print(
                                       'bottleCount: "${provider.bottleCount}"');
 
-                                  if ((provider.isAssignedToSalesEx && provider.selectedExecutiveId == null) ||
-                                      (!provider.isAssignedToSalesEx && provider.selectedRouteId == null)) {
+                                  if ((provider.isAssignedToSalesEx &&
+                                          provider.selectedExecutiveId ==
+                                              null) ||
+                                      (!provider.isAssignedToSalesEx &&
+                                          provider.selectedRouteId == null)) {
                                     print('❌ No selection made');
                                     showSnackbar(
                                         context, "Please select at least one");

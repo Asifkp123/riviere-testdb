@@ -205,151 +205,157 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                 sizedBoxHT10,
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const SizedBox(
-                              width: 16,
-                            ),
-                            Text_Widget(
-                              text: 'Service ',
-                              fontSize: font11,
-                              color: grey5454,
-                              fontweight: wt400,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(
-                          height: 2,
-                        ),
-                        Consumer<CustomerCareWebMainProvider>(
-                          builder: (context, value199, child) {
-                            print("dddddddddddd");
-                            print(value199.complaintList.length);
-                            if (value199.isLoadingComplaints) {
-                              return const Center(child: CircularProgressIndicator());
-                            }
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const SizedBox(
+                                width: 16,
+                              ),
+                              Text_Widget(
+                                text: 'Service ',
+                                fontSize: font11,
+                                color: grey5454,
+                                fontweight: wt400,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(
+                            height: 2,
+                          ),
+                          Consumer<CustomerCareWebMainProvider>(
+                            builder: (context, value199, child) {
+                              print("dddddddddddd");
+                              print(value199.complaintList.length);
+                              if (value199.isLoadingComplaints) {
+                                return const Center(child: CircularProgressIndicator());
+                              }
 
-                            return Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                color: whiteFFFF,
-                              ),
-                              child: Builder(
-                                builder: (context) {
-                                  print('Service Dropdown Debug:');
-                                  print('selectedComplaintForComplaintForm: ${value199.selectedComplaintForComplaintForm}');
-                                  print('complaintList length: ${value199.complaintList.length}');
-                                  print('complaintList: ${value199.complaintList}');
-                                  return DropDownButton_Widget(
-                                    width:width/4,
-                                    label: 'Select Complaint',
-                                    items: value199.complaintList,
-                                    initialValue: value199.selectedComplaintForComplaintForm, // ✅ important
-                                    onChanged: (String? selectedItem) {
-                                      if (selectedItem != null) {
-                                        value199.complaintSelection(selectedItem);
-                                      }
-                                    },
-                                  );
-                                },
-                              ),
-                            );
-                          },
-                        ),
-                      ],
+                              return Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  color: whiteFFFF,
+                                ),
+                                child: Builder(
+                                  builder: (context) {
+                                    print('Service Dropdown Debug:');
+                                    print('selectedComplaintForComplaintForm: ${value199.selectedComplaintForComplaintForm}');
+                                    print('complaintList length: ${value199.complaintList.length}');
+                                    print('complaintList: ${value199.complaintList}');
+                                    return DropDownButton_Widget(
+                                      width: double.infinity,
+                                      label: 'Select Complaint',
+                                      items: value199.complaintList,
+                                      initialValue: value199.selectedComplaintForComplaintForm, // ✅ important
+                                      onChanged: (String? selectedItem) {
+                                        if (selectedItem != null) {
+                                          value199.complaintSelection(selectedItem);
+                                        }
+                                      },
+                                    );
+                                  },
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
                     ),
-                    Consumer<CustomerCareWebMainProvider>(
-                      builder: (context,value12, child) {
-                        return value12.selectedServiceImage != null
-                            ? Tooltip(
-                          message: "Tap to change image",
-                          preferBelow: false,
-                          verticalOffset: -32,
-                          child: GestureDetector(
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Consumer<CustomerCareWebMainProvider>(
+                        builder: (context,value12, child) {
+                          return value12.selectedServiceImage != null
+                              ? Tooltip(
+                            message: "Tap to change image",
+                            preferBelow: false,
+                            verticalOffset: -32,
+                            child: GestureDetector(
+                              onTap: () {
+                                value12.pickTicketImage(context, "service_request", "", 0);
+                              },
+                              child:
+                              Stack(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 10),
+                                    height: height / 4,
+                                    width: double.infinity,
+                                    decoration: BoxDecoration(
+                                      color: whiteF4F4,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Image.memory(
+                                      value12.selectedServiceImage!,
+                                      fit: BoxFit.contain,
+                                    ),
+                                  ),
+                                  Positioned(
+                                    top: 4,
+                                    right: 4,
+                                    child: InkWell(
+                                      onTap: () {
+                                        value12.clearSelectedImage(); // <-- you need to implement this in your provider
+                                      },
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: Colors.black54,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        padding: const EdgeInsets.all(4),
+                                        child: const Icon(
+                                          Icons.close,
+                                          size: 18,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                              : InkWell(
                             onTap: () {
                               value12.pickTicketImage(context, "service_request", "", 0);
                             },
-                            child:
-                            Stack(
+                            child: Column(
                               children: [
+                                SizedBox(height: 18,),
+
                                 Container(
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
-                                  height: height / 4,
-                                  width: width / 4,
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                                  height: height / 15.5,
+                                  width: double.infinity,
                                   decoration: BoxDecoration(
-                                    color: whiteF4F4,
+                                    color: blueDBF3,
                                     borderRadius: BorderRadius.circular(12),
                                   ),
-                                  child: Image.memory(
-                                    value12.selectedServiceImage!,
-                                    fit: BoxFit.contain,
-                                  ),
-                                ),
-                                Positioned(
-                                  top: 4,
-                                  right: 4,
-                                  child: InkWell(
-                                    onTap: () {
-                                      value12.clearSelectedImage(); // <-- you need to implement this in your provider
-                                    },
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: Colors.black54,
-                                        shape: BoxShape.circle,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: Text_Widget(
+                                          text: "Upload Photo",
+                                          fontSize: font11,
+                                          fontweight: wt400,
+                                          color: black1111,
+                                        ),
                                       ),
-                                      padding: const EdgeInsets.all(4),
-                                      child: const Icon(
-                                        Icons.close,
-                                        size: 18,
-                                        color: Colors.white,
-                                      ),
-                                    ),
+                                      Icon(Icons.add_photo_alternate_outlined, color: violet3F9D),
+                                    ],
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-                        )
-                            : InkWell(
-                          onTap: () {
-                            value12.pickTicketImage(context, "service_request", "", 0);
-                          },
-                          child: Column(
-                            children: [
-                              SizedBox(height: 18,),
-
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                                height: height / 15.5,
-                                width: width / 4,
-                                decoration: BoxDecoration(
-                                  color: blueDBF3,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: Text_Widget(
-                                        text: "Upload Photo",
-                                        fontSize: font11,
-                                        fontweight: wt400,
-                                        color: black1111,
-                                      ),
-                                    ),
-                                    Icon(Icons.add_photo_alternate_outlined, color: violet3F9D),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }
+                          );
+                        }
+                      ),
                     )
                   ],
                 ),
