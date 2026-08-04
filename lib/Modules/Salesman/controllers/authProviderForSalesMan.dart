@@ -482,7 +482,6 @@ class AuthProviderForSalesMan with ChangeNotifier {
     () async {}();
 
     final salesManProvider = Provider.of<SalesManProvider>(context, listen: false);
-    final salesManRequestProvider = Provider.of<Servicerequestcontrollers>(context, listen: false);
     final salesmanHomeProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
     final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
     AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
@@ -493,7 +492,6 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
     salesManProvider.clearCachedSection();
     salesmanHomeProvider.toggleModeBuildingList();
-
     print('${staffRouteId.first} uuuuuu $staffRoute $staffRegionId '+staffSection);
     await Future.wait([
       salesManProvider.fetchSaleBuildings('pending', firstDate, endDate, staffRouteId.first, staffRoute, staffRegionId, staffSection),
@@ -502,9 +500,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     salesManProvider.fetchBuildingsFloorsWise(staffRegionId, staffRoute),
     salesManProvider.fetchBuildingsRoomsWise(staffRegionId, staffRoute),
     salesExecutiveProvider.fetchDeliveryDays(),
-
-
-    // salesManRequestProvider.fetchPendingServiceRequests(staffRoute,staffRegionId),
+      // salesManRequestProvider.fetchPendingServiceRequests(staffRoute,staffRegionId),
     ]);
 ///16-03 commented
     // salesExecutiveProvider.fetchDeliveryDays();

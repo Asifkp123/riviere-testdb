@@ -44,6 +44,8 @@ class SalesManPhoneOrderModel {
   String acknowledgmentStatus;
   String isPetBottleCustomer;
   String isNewCustomerEnquiry;
+  String paymentMode;
+  String bankTransferStatus;
 
 
   SalesManPhoneOrderModel(
@@ -88,6 +90,8 @@ class SalesManPhoneOrderModel {
       this.acknowledgmentStatus,
       this.isPetBottleCustomer,
       this.isNewCustomerEnquiry,
+      this.paymentMode,
+      this.bankTransferStatus,
       );
 
   factory SalesManPhoneOrderModel.fromMap(
@@ -170,6 +174,8 @@ class SalesManPhoneOrderModel {
       map["ACKNOWLEDGMENT_STATUS"] ?? "PENDING",
       map["PET_BOTTLE_CUSTOMER"] ?? "",
       map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
+      map["PAYMENT_TYPE"] is List ? (map["PAYMENT_TYPE"] as List).join(", ") : (map["PAYMENT_TYPE"]?.toString() ?? map["PAYMENT_MODE"]?.toString() ?? ""),
+      map["BANK_TRANSFER_STATUS"] ?? "",
     );
   }
 }

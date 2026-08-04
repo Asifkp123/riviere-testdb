@@ -291,6 +291,7 @@ class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
     final double tableWidth = MediaQuery.of(context).size.width - 32;
 
     final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+    final bool isRouteFilterActive = provider.selectedForStock.isNotEmpty;
     final bool isExecutiveFilterActive =
         provider.selectedSalesExecutiveIds.isNotEmpty;
 
@@ -377,8 +378,13 @@ class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
 
     // "Route" column becomes "Executive" when the executive filter is active.
     final List<String> displayColumns = List.from(allColumns);
-    displayColumns[0] = isExecutiveFilterActive ? 'Executive' : 'Route';
-
+    if (isRouteFilterActive && isExecutiveFilterActive) {
+      displayColumns[0] = 'Route/Executive';
+    } else if (isExecutiveFilterActive) {
+      displayColumns[0] = 'Executive';
+    } else {
+      displayColumns[0] = 'Route';
+    }
     return SizedBox(
       width: double.infinity,
       child: SingleChildScrollView(
@@ -741,181 +747,174 @@ class _RouteSelection2WidgetState extends State<RouteSelection2Widget> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<StoreManagerWebProvider>(
-      builder: (context, provider, child) {
-        final isExecutiveActive = provider.selectedSalesExecutiveIds.isNotEmpty;
-        return IgnorePointer(
-          ignoring: isExecutiveActive,
-          child: Opacity(
-            opacity: isExecutiveActive ? 0.5 : 1.0,
-            child: Container(
-              decoration: BoxDecoration(
-                color: whiteFFFF,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: Colors.grey.withOpacity(0.23),
-                  width: 1,
-                ),
-              ),
-              child: Autocomplete<String>(
-                optionsBuilder: (TextEditingValue textEditingValue) {
-                  if (provider.assignedRoutes.isEmpty) {
-                    return ['No assigned routes'];
+    return Container(
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: Colors.grey.withOpacity(0.23),
+          width: 1,
+        ),
+      ),
+      child: Consumer<StoreManagerWebProvider>(
+        builder: (context, provider, child) {
+          return Autocomplete<String>(
+            optionsBuilder: (TextEditingValue textEditingValue) {
+              if (provider.assignedRoutes.isEmpty) {
+                return ['No assigned routes'];
+              }
+              return provider.assignedRoutes
+                  .map((route) =>
+                      route.toString().replaceAll('[', '').replaceAll(']', ''))
+                  .toSet()
+                  .where((String route) => route
+                      .toLowerCase()
+                      .contains(textEditingValue.text.toLowerCase()))
+                  .toList();
+            },
+            displayStringForOption: (String option) => option,
+            fieldViewBuilder: (BuildContext context,
+                TextEditingController fieldTextEditingController,
+                FocusNode fieldFocusNode,
+                VoidCallback onFieldSubmitted) {
+              final parentValue =
+                  Provider.of<StoreManagerWebProvider>(context, listen: false);
+              parentValue.routeController = fieldTextEditingController;
+
+              return TextField(
+                textAlign: TextAlign.left,
+                focusNode: fieldFocusNode,
+                controller: fieldTextEditingController,
+                onChanged: (v) {
+                  if (v.isEmpty) {
+                    provider.selectType('');
+                    fieldTextEditingController.clear();
+                    provider.lastRouteDocument = null;
+                    provider.hasMoreRoutes = true;
+                    provider.routeDataList.clear();
+                    provider.totalRowData = null;
+
+                    provider.getDeliveryOrder(
+                        provider.fromDateDelivery ?? DateTime.now(),
+                        provider.toDateDelivery ?? DateTime.now());
+                    fieldFocusNode.unfocus();
                   }
-                  return provider.assignedRoutes
-                      .map((route) =>
-                          route.toString().replaceAll('[', '').replaceAll(']', ''))
-                      .toSet()
-                      .where((String route) => route
-                          .toLowerCase()
-                          .contains(textEditingValue.text.toLowerCase()))
-                      .toList();
                 },
-                displayStringForOption: (String option) => option,
-                fieldViewBuilder: (BuildContext context,
-                    TextEditingController fieldTextEditingController,
-                    FocusNode fieldFocusNode,
-                    VoidCallback onFieldSubmitted) {
-                  final parentValue =
-                      Provider.of<StoreManagerWebProvider>(context, listen: false);
-                  parentValue.routeController = fieldTextEditingController;
-
-                  return TextField(
-                    textAlign: TextAlign.left,
-                    focusNode: fieldFocusNode,
-                    controller: fieldTextEditingController,
-                    onChanged: (v) {
-                      if (v.isEmpty) {
-                        provider.selectType('');
-                        fieldTextEditingController.clear();
-                        provider.lastRouteDocument = null;
-                        provider.hasMoreRoutes = true;
-                        provider.routeDataList.clear();
-                        provider.totalRowData = null;
-
-                        provider.getDeliveryOrder(
-                            provider.fromDateDelivery ?? DateTime.now(),
-                            provider.toDateDelivery ?? DateTime.now());
-                        fieldFocusNode.unfocus();
-                      }
-                    },
-                    onTap: () {
-                      if (fieldTextEditingController.text.isEmpty) {
-                        fieldFocusNode.requestFocus();
-                      }
-                    },
-                    decoration: InputDecoration(
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-                      border: const OutlineInputBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(8)),
-                        borderSide: BorderSide.none,
-                      ),
-                      hintText: " Routes",
-                      hintStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: 14,
-                        fontFamily: 'Poppins',
-                        fontWeight: wt500,
-                        height: 0,
-                      ),
-                      suffixIcon: provider.selectedForStock.isEmpty
-                          ? GestureDetector(
-                              onTap: () => fieldFocusNode.requestFocus(),
-                              child: const Icon(Icons.keyboard_arrow_down,
-                                  color: grey5454),
-                            )
-                          : GestureDetector(
-                              onTap: () {
-                                provider.selectType('');
-                                fieldTextEditingController.clear();
-                                provider.lastRouteDocument = null;
-                                provider.hasMoreRoutes = true;
-                                provider.routeDataList.clear();
-                                provider.totalRowData = null;
-
-                                provider.getDeliveryOrder(
-                                    provider.fromDateDelivery ?? DateTime.now(),
-                                    provider.toDateDelivery ?? DateTime.now());
-                                fieldFocusNode.unfocus();
-                              },
-                              child: const Icon(Icons.clear,
-                                  size: 19, color: grey5454),
-                            ),
-                    ),
-                    style: TextStyle(fontWeight: wt400, fontSize: 14),
-                  );
-                },
-                onSelected: (String selection) {
-                  provider.selectType(selection);
-
-                  DateTime startDate;
-                  DateTime endDate;
-
-                  if (provider.fromDateDelivery != null &&
-                      provider.toDateDelivery != null) {
-                    startDate = provider.fromDateDelivery!;
-                    endDate = provider.toDateDelivery!;
-                  } else {
-                    final today = DateTime.now();
-                    startDate = DateTime(today.year, today.month, today.day);
-                    endDate = startDate;
-                    provider.fromDateDelivery = startDate;
-                    provider.toDateDelivery = endDate;
+                onTap: () {
+                  if (fieldTextEditingController.text.isEmpty) {
+                    fieldFocusNode.requestFocus();
                   }
-                  provider.getDeliveryOrder(startDate, endDate);
-                  FocusScope.of(context).unfocus();
                 },
-                optionsViewBuilder: (BuildContext context,
-                    AutocompleteOnSelected<String> onSelected,
-                    Iterable<String> options) {
-                  return Align(
-                    alignment: Alignment.topLeft,
-                    child: Material(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: Colors.white,
-                        ),
-                        width: widget.width - 20,
-                        height: 200,
-                        child: ListView.builder(
-                          padding: const EdgeInsets.all(10.0),
-                          itemCount: options.length,
-                          itemBuilder: (BuildContext context, int index) {
-                            final String option = options.elementAt(index);
-                            return GestureDetector(
-                              onTap: () {
-                                onSelected(option);
-                              },
-                              child: Container(
-                                color: Colors.white,
-                                height: 50,
-                                width: widget.width - 30,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      option,
-                                      style: TextStyle(
-                                          fontWeight: wt500, color: grey5454),
-                                    ),
-                                    const SizedBox(height: 10),
-                                  ],
-                                ),
-                              ),
-                            );
+                decoration: InputDecoration(
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                  border: const OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                    borderSide: BorderSide.none,
+                  ),
+                  hintText: " Routes",
+                  hintStyle: TextStyle(
+                    color: grey5454,
+                    fontSize: 14,
+                    fontFamily: 'Poppins',
+                    fontWeight: wt500,
+                    height: 0,
+                  ),
+                  suffixIcon: provider.selectedForStock.isEmpty
+                      ? GestureDetector(
+                          onTap: () => fieldFocusNode.requestFocus(),
+                          child: const Icon(Icons.keyboard_arrow_down,
+                              color: grey5454),
+                        )
+                      : GestureDetector(
+                          onTap: () {
+                            provider.selectType('');
+                            fieldTextEditingController.clear();
+                            provider.lastRouteDocument = null;
+                            provider.hasMoreRoutes = true;
+                            provider.routeDataList.clear();
+                            provider.totalRowData = null;
+
+                            provider.getDeliveryOrder(
+                                provider.fromDateDelivery ?? DateTime.now(),
+                                provider.toDateDelivery ?? DateTime.now());
+                            fieldFocusNode.unfocus();
                           },
+                          child: const Icon(Icons.clear,
+                              size: 19, color: grey5454),
                         ),
-                      ),
+                ),
+                style: TextStyle(fontWeight: wt400, fontSize: 14),
+              );
+            },
+            onSelected: (String selection) {
+              provider.selectType(selection);
+
+              DateTime startDate;
+              DateTime endDate;
+
+              if (provider.fromDateDelivery != null &&
+                  provider.toDateDelivery != null) {
+                startDate = provider.fromDateDelivery!;
+                endDate = provider.toDateDelivery!;
+              } else {
+                final today = DateTime.now();
+                startDate = DateTime(today.year, today.month, today.day);
+                endDate = startDate;
+                provider.fromDateDelivery = startDate;
+                provider.toDateDelivery = endDate;
+              }
+              provider.getDeliveryOrder(startDate, endDate);
+              FocusScope.of(context).unfocus();
+            },
+            optionsViewBuilder: (BuildContext context,
+                AutocompleteOnSelected<String> onSelected,
+                Iterable<String> options) {
+              return Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: Colors.white,
                     ),
-                  );
-                },
-              ),
-            ),
-          ),
-        );
-      },
+                    width: widget.width - 20,
+                    height: 200,
+                    child: ListView.builder(
+                      padding: const EdgeInsets.all(10.0),
+                      itemCount: options.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        final String option = options.elementAt(index);
+                        return GestureDetector(
+                          onTap: () {
+                            onSelected(option);
+                          },
+                          child: Container(
+                            color: Colors.white,
+                            height: 50,
+                            width: widget.width - 30,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  option,
+                                  style: TextStyle(
+                                      fontWeight: wt500, color: grey5454),
+                                ),
+                                const SizedBox(height: 10),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }
@@ -953,190 +952,183 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<StoreManagerWebProvider>(
-      builder: (context, provider, child) {
-        final isExecutiveActive = provider.selectedSalesExecutiveIds.isNotEmpty;
-        return IgnorePointer(
-          ignoring: isExecutiveActive,
-          child: Opacity(
-            opacity: isExecutiveActive ? 0.5 : 1.0,
-            child: Container(
-              decoration: BoxDecoration(
-                color: whiteFFFF,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: Colors.grey.withOpacity(0.23),
-                  width: 1,
-                ),
-              ),
-              child: Autocomplete<String>(
-                optionsBuilder: (TextEditingValue textEditingValue) {
-                  if (provider.assignedRoutes.isEmpty) {
-                    return ['No assigned routes'];
+    return Container(
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: Colors.grey.withOpacity(0.23),
+          width: 1,
+        ),
+      ),
+      child: Consumer<StoreManagerWebProvider>(
+        builder: (context, provider, child) {
+          return Autocomplete<String>(
+            optionsBuilder: (TextEditingValue textEditingValue) {
+              if (provider.assignedRoutes.isEmpty) {
+                return ['No assigned routes'];
+              }
+              return provider.assignedRoutes
+                  .map((route) =>
+                      route.toString().replaceAll('[', '').replaceAll(']', ''))
+                  .toSet()
+                  .where((String route) => route
+                      .toLowerCase()
+                      .contains(textEditingValue.text.toLowerCase()))
+                  .toList();
+            },
+            displayStringForOption: (String option) => option,
+            fieldViewBuilder: (BuildContext context,
+                TextEditingController fieldTextEditingController,
+                FocusNode fieldFocusNode,
+                VoidCallback onFieldSubmitted) {
+              final parentValue =
+                  Provider.of<StoreManagerWebProvider>(context, listen: false);
+              parentValue.routeController = fieldTextEditingController;
+
+              return TextField(
+                textAlign: TextAlign.left,
+                focusNode: fieldFocusNode,
+                controller: fieldTextEditingController,
+                onChanged: (v) {
+                  if (v.isEmpty) {
+                    provider.selectType('');
+                    fieldTextEditingController.clear();
+                    provider.lastRouteDocument = null;
+                    provider.hasMoreRoutes = true;
+                    provider.productDataList.clear();
+                    provider.productTotalRow = null;
+
+                    provider.getProductsReport(
+                        provider.fromDateProducts ?? DateTime.now(),
+                        provider.toDateProducts ?? DateTime.now());
+                    fieldFocusNode.unfocus();
                   }
-                  return provider.assignedRoutes
-                      .map((route) =>
-                          route.toString().replaceAll('[', '').replaceAll(']', ''))
-                      .toSet()
-                      .where((String route) => route
-                          .toLowerCase()
-                          .contains(textEditingValue.text.toLowerCase()))
-                      .toList();
                 },
-                displayStringForOption: (String option) => option,
-                fieldViewBuilder: (BuildContext context,
-                    TextEditingController fieldTextEditingController,
-                    FocusNode fieldFocusNode,
-                    VoidCallback onFieldSubmitted) {
-                  final parentValue =
-                      Provider.of<StoreManagerWebProvider>(context, listen: false);
-                  parentValue.routeController = fieldTextEditingController;
-
-                  return TextField(
-                    textAlign: TextAlign.left,
-                    focusNode: fieldFocusNode,
-                    controller: fieldTextEditingController,
-                    onChanged: (v) {
-                      if (v.isEmpty) {
-                        provider.selectType('');
-                        fieldTextEditingController.clear();
-                        provider.lastRouteDocument = null;
-                        provider.hasMoreRoutes = true;
-                        provider.productDataList.clear();
-                        provider.productTotalRow = null;
-
-                        provider.getProductsReport(
-                            provider.fromDateProducts ?? DateTime.now(),
-                            provider.toDateProducts ?? DateTime.now());
-                        fieldFocusNode.unfocus();
-                      }
-                    },
-                    onTap: () {
-                      if (fieldTextEditingController.text.isEmpty) {
-                        fieldFocusNode.requestFocus();
-                      }
-                    },
-                    decoration: InputDecoration(
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-                      border: const OutlineInputBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(8)),
-                        borderSide: BorderSide.none,
-                      ),
-                      hintText: " Routes",
-                      hintStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: 14,
-                        fontFamily: 'Poppins',
-                        fontWeight: wt500,
-                        height: 0,
-                      ),
-                      suffixIcon: provider.selectedForStock.isEmpty
-                          ? GestureDetector(
-                              onTap: () => fieldFocusNode.requestFocus(),
-                              child: const Icon(Icons.keyboard_arrow_down,
-                                  color: grey5454),
-                            )
-                          : GestureDetector(
-                              onTap: () {
-                                provider.selectType('');
-                                fieldTextEditingController.clear();
-                                provider.lastRouteDocument = null;
-                                provider.hasMoreRoutes = true;
-                                provider.productDataList.clear();
-                                provider.productTotalRow = null;
-                                fieldFocusNode.unfocus();
-
-                                provider.getProductsReport(
-                                    provider.fromDateProducts ?? DateTime.now(),
-                                    provider.toDateProducts ?? DateTime.now());
-                              },
-                              child: const Icon(Icons.clear,
-                                  size: 19, color: grey5454),
-                            ),
-                    ),
-                    style: TextStyle(fontWeight: wt400, fontSize: 14),
-                  );
-                },
-                onSelected: (String selection) {
-                  provider.selectType(selection);
-
-                  DateTime startDate;
-                  DateTime endDate;
-
-                  if (provider.fromDateProducts != null &&
-                      provider.toDateProducts != null) {
-                    startDate = provider.fromDateProducts!;
-                    endDate = provider.toDateProducts!;
-                  } else {
-                    // 🔥 Default to TODAY if no date selected
-                    final today = DateTime.now();
-                    startDate = DateTime(today.year, today.month, today.day);
-                    endDate = startDate;
-                    provider.fromDateProducts = startDate;
-                    provider.toDateProducts = endDate;
+                onTap: () {
+                  if (fieldTextEditingController.text.isEmpty) {
+                    fieldFocusNode.requestFocus();
                   }
-
-                  // 🔥 Reset pagination when filter changes
-                  provider.lastRouteDocument = null;
-                  provider.hasMoreRoutes = true;
-                  provider.productDataList.clear();
-                  provider.productTotalRow = null;
-
-                  provider.getProductsReport(startDate, endDate);
-
-                  FocusScope.of(context).unfocus();
                 },
-                optionsViewBuilder: (BuildContext context,
-                    AutocompleteOnSelected<String> onSelected,
-                    Iterable<String> options) {
-                  return Align(
-                    alignment: Alignment.topLeft,
-                    child: Material(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: Colors.white,
-                        ),
-                        width: widget.width - 20,
-                        height: 200,
-                        child: ListView.builder(
-                          padding: const EdgeInsets.all(10.0),
-                          itemCount: options.length,
-                          itemBuilder: (BuildContext context, int index) {
-                            final String option = options.elementAt(index);
-                            return GestureDetector(
-                              onTap: () {
-                                onSelected(option);
-                              },
-                              child: Container(
-                                color: Colors.white,
-                                height: 50,
-                                width: widget.width - 30,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      option,
-                                      style: TextStyle(
-                                          fontWeight: wt500, color: grey5454),
-                                    ),
-                                    const SizedBox(height: 10),
-                                  ],
-                                ),
-                              ),
-                            );
+                decoration: InputDecoration(
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                  border: const OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                    borderSide: BorderSide.none,
+                  ),
+                  hintText: " Routes",
+                  hintStyle: TextStyle(
+                    color: grey5454,
+                    fontSize: 14,
+                    fontFamily: 'Poppins',
+                    fontWeight: wt500,
+                    height: 0,
+                  ),
+                  suffixIcon: provider.selectedForStock.isEmpty
+                      ? GestureDetector(
+                          onTap: () => fieldFocusNode.requestFocus(),
+                          child: const Icon(Icons.keyboard_arrow_down,
+                              color: grey5454),
+                        )
+                      : GestureDetector(
+                          onTap: () {
+                            provider.selectType('');
+                            fieldTextEditingController.clear();
+                            provider.lastRouteDocument = null;
+                            provider.hasMoreRoutes = true;
+                            provider.productDataList.clear();
+                            provider.productTotalRow = null;
+                            fieldFocusNode.unfocus();
+
+                            provider.getProductsReport(
+                                provider.fromDateProducts ?? DateTime.now(),
+                                provider.toDateProducts ?? DateTime.now());
                           },
+                          child: const Icon(Icons.clear,
+                              size: 19, color: grey5454),
                         ),
-                      ),
+                ),
+                style: TextStyle(fontWeight: wt400, fontSize: 14),
+              );
+            },
+            onSelected: (String selection) {
+              provider.selectType(selection);
+
+              DateTime startDate;
+              DateTime endDate;
+
+              if (provider.fromDateProducts != null &&
+                  provider.toDateProducts != null) {
+                startDate = provider.fromDateProducts!;
+                endDate = provider.toDateProducts!;
+              } else {
+                // 🔥 Default to TODAY if no date selected
+                final today = DateTime.now();
+                startDate = DateTime(today.year, today.month, today.day);
+                endDate = startDate;
+                provider.fromDateProducts = startDate;
+                provider.toDateProducts = endDate;
+              }
+
+              // 🔥 Reset pagination when filter changes
+              provider.lastRouteDocument = null;
+              provider.hasMoreRoutes = true;
+              provider.productDataList.clear();
+              provider.productTotalRow = null;
+
+              provider.getProductsReport(startDate, endDate);
+
+              FocusScope.of(context).unfocus();
+            },
+            optionsViewBuilder: (BuildContext context,
+                AutocompleteOnSelected<String> onSelected,
+                Iterable<String> options) {
+              return Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: Colors.white,
                     ),
-                  );
-                },
-              ),
-            ),
-          ),
-        );
-      },
+                    width: widget.width - 20,
+                    height: 200,
+                    child: ListView.builder(
+                      padding: const EdgeInsets.all(10.0),
+                      itemCount: options.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        final String option = options.elementAt(index);
+                        return GestureDetector(
+                          onTap: () {
+                            onSelected(option);
+                          },
+                          child: Container(
+                            color: Colors.white,
+                            height: 50,
+                            width: widget.width - 30,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  option,
+                                  style: TextStyle(
+                                      fontWeight: wt500, color: grey5454),
+                                ),
+                                const SizedBox(height: 10),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }
@@ -2360,52 +2352,46 @@ Widget _buildSalesExecutiveDropdown(BuildContext context, String from) {
       final names = provider.salesExecutiveNames;
       final ids = provider.salesExecutiveIds;
       final selected = provider.selectedSalesExecutiveIds;
-      final isRouteActive = provider.selectedForStock.isNotEmpty;
 
       return InkWell(
-        onTap: isRouteActive
-            ? null
-            : () => _showSalesExecutiveFilterDialog(
-                context, provider, names, ids, from),
+        onTap: () => _showSalesExecutiveFilterDialog(
+            context, provider, names, ids, from),
         borderRadius: BorderRadius.circular(8),
-        child: Opacity(
-          opacity: isRouteActive ? 0.5 : 1.0,
-          child: Container(
-            height: 50,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.grey.shade300),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
+        child: Container(
+          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Colors.grey.shade300),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                selected.isEmpty
+                    ? 'Select Executive'
+                    : '${selected.length} selected',
+                style: TextStyle(
+                  fontSize: 15,
+                  color: selected.isEmpty
+                      ? Colors.grey.shade600
+                      : const Color(0xFF111111),
+                  fontWeight:
+                      selected.isEmpty ? FontWeight.w400 : FontWeight.w600,
                 ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  selected.isEmpty
-                      ? 'Select Executive'
-                      : '${selected.length} selected',
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: selected.isEmpty
-                        ? Colors.grey.shade600
-                        : const Color(0xFF111111),
-                    fontWeight:
-                        selected.isEmpty ? FontWeight.w400 : FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Icon(Icons.arrow_drop_down,
-                    color: Colors.grey.shade600, size: 23),
-              ],
-            ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.arrow_drop_down,
+                  color: Colors.grey.shade600, size: 23),
+            ],
           ),
         ),
       );
