@@ -1066,11 +1066,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
-      print("⏱️ [addCustomerPhoneOrder] Executing ${writeFutures.length} parallel Firestore writes: ${sw.elapsedMilliseconds} ms...");
+      print("⏱️ [addCustomerPhoneOrder] Initiating ${writeFutures.length} parallel Firestore writes: ${sw.elapsedMilliseconds} ms...");
 
-      // Parallel writes via Future.wait
-      await Future.wait(writeFutures);
-      print("⏱️ [addCustomerPhoneOrder] 💥 Parallel writes DONE: ${sw.elapsedMilliseconds} ms");
+      // Fire writes optimistically in background (Firestore saves to local memory immediately)
+      Future.wait(writeFutures).then((_) {
+        print("⏱️ [addCustomerPhoneOrder] 💥 Background Firestore writes DONE: ${sw.elapsedMilliseconds} ms");
+      }).catchError((e, stackTrace) {
+        print("❌ ERROR in background Firestore writes: $e\n$stackTrace");
+      });
 
       List<String> selectedExecIds = selectedExecutive
           .map((e) => e.agentID)
@@ -1106,9 +1109,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       clearPhoneOrder();
       clearCustomerMessage();
       notifyListeners();
-      // if (isEditDetails) {
-      //   back(context);
-      // }
       back(context);
       print("⏱️ [addCustomerPhoneOrder] UI reset & back(context) executed: ${sw.elapsedMilliseconds} ms");
 
@@ -1131,7 +1131,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         );
       }
     } finally {
-      print("⏱️ [addCustomerPhoneOrder] 🏁 TOTAL EXECUTION TIME: ${sw.elapsedMilliseconds} ms");
+      print("⏱️ [addCustomerPhoneOrder] 🏁 TOTAL EXECUTION TIME (UI DISMISSED): ${sw.elapsedMilliseconds} ms");
       sw.stop();
       addCustomerPhoneOrderLoading = false;
       notifyListeners();
