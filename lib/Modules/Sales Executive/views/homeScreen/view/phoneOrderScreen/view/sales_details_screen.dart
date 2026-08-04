@@ -409,6 +409,43 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                     viewFrom: '',
                   ),
                   sizedBoxHT10,
+                  if (salesmanPro.bankTransferAmount > 0)
+                    Consumer<SalesManProvider>(
+                        builder: (context56, salesmanPro, child) {
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 10),
+                            child: Card(
+                              color: Colors.yellow[100], // light yellow background
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(16.0),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.info,
+                                      color: Colors.yellow[800], // dark yellow icon
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text_Widget(
+                                        text:
+                                        "Received AED ${salesmanPro.bankTransferAmount} from the customer via bank transfer.",
+                                        fontSize: 14,
+                                        fontweight: FontWeight.w500,
+                                        color: Colors.yellow[800],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                  sizedBoxHT10,
 
                   /// phone orders
                   if (widget.fromWhere == "PHONE_ORDER" &&
@@ -3954,44 +3991,10 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                     ),
                   ),
 
-                  if (salesmanPro.bankTransferAmount > 0)
-                    Consumer<SalesManProvider>(
-                        builder: (context56, salesmanPro, child) {
-                      return Padding(
-                        padding: const EdgeInsets.only(top: 10),
-                        child: Card(
-                          color: Colors.yellow[100], // light yellow background
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(16.0),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.info,
-                                  color: Colors.yellow[800], // dark yellow icon
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text_Widget(
-                                    text:
-                                        "Received AED ${salesmanPro.bankTransferAmount} from the customer via bank transfer.",
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w500,
-                                    color: Colors.yellow[800],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    }),
 
-                  // if ((salesmanPro.salesDetailsGrandTotal - salesmanPro.bankTransferAmount> 0 || (int.tryParse(salesmanPro.paymentControllers['Coupon']?.text ?? '0') ?? 0) > 0))
+
+                  // if ((salesmanPro.salesDetailsGrandTotal - salesmanPro.bankTransferAmount> 0
+                  // || (int.tryParse(salesmanPro.paymentControllers['Coupon']?.text ?? '0') ?? 0) > 0))
                   if (widget.customerData.approvedCreditCustomer != "YES")
                     Consumer<SalesManProvider>(
                       builder: (context56, salesmanPro, child) {
@@ -5345,32 +5348,32 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 )
                               : emptySizedBox;
                         }),
-                        Consumer<SalesManProvider>(
-                            builder: (context12, salesManPro, child) {
-                          return salesManPro.bankTransferAmount > 0
-                              ? Padding(
-                                  padding: const EdgeInsets.only(top: 5),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text_Widget(
-                                        text: 'Bank Transfer Amount',
-                                        fontSize: font14,
-                                        color: red3B30,
-                                      ),
-                                      Text_Widget(
-                                        text:
-                                            "${salesManPro.bankTransferAmount} AED",
-                                        fontSize: font14,
-                                        fontweight: FontWeight.w500,
-                                        color: red3B30,
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              : emptySizedBox;
-                        }),
+                        // Consumer<SalesManProvider>(
+                        //     builder: (context12, salesManPro, child) {
+                        //   return salesManPro.bankTransferAmount > 0
+                        //       ? Padding(
+                        //           padding: const EdgeInsets.only(top: 5),
+                        //           child: Row(
+                        //             mainAxisAlignment:
+                        //                 MainAxisAlignment.spaceBetween,
+                        //             children: [
+                        //               Text_Widget(
+                        //                 text: 'Bank Transfer Amount',
+                        //                 fontSize: font14,
+                        //                 color: red3B30,
+                        //               ),
+                        //               Text_Widget(
+                        //                 text:
+                        //                     "${salesManPro.bankTransferAmount} AED",
+                        //                 fontSize: font14,
+                        //                 fontweight: FontWeight.w500,
+                        //                 color: red3B30,
+                        //               ),
+                        //             ],
+                        //           ),
+                        //         )
+                        //       : emptySizedBox;
+                        // }),
                         sizedBoxHT5,
 
                         const Divider(
@@ -5520,17 +5523,16 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                         ),
                         sizedBoxHT5,
                         if (widget.fromWhere == "PHONE_ORDER" &&
-                            salesmanPro.salesDetailsGrandTotal -
-                                    salesmanPro.bankTransferAmount >
-                                0)
+                            // salesmanPro.salesDetailsGrandTotal - salesmanPro.bankTransferAmount > 0)
+                            salesmanPro.salesDetailsGrandTotal > 0)
                           Consumer<SalesManProvider>(
                             builder: (context24, saleManPro, child) {
                               // Simply use the already calculated final total from the provider
                               double finalTotal =
                                   saleManPro.salesDetailsGrandTotal;
-                              double payableAmount =
-                                  finalTotal - saleManPro.bankTransferAmount;
-
+                              // double payableAmount = finalTotal - saleManPro.bankTransferAmount;
+                              double payableAmount = finalTotal;
+                              
                               return Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
@@ -6734,32 +6736,32 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                       )
                           : emptySizedBox;
                     }),
-                Consumer<SalesManProvider>(
-                    builder: (context12, salesManPro, child) {
-                      return salesManPro.bankTransferAmount > 0
-                          ? Padding(
-                        padding: const EdgeInsets.only(top: 5),
-                        child: Row(
-                          mainAxisAlignment:
-                          MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text_Widget(
-                              text: 'Bank Transfer Amount',
-                              fontSize: font14,
-                              color: red3B30,
-                            ),
-                            Text_Widget(
-                              text:
-                              "${salesManPro.bankTransferAmount} AED",
-                              fontSize: font14,
-                              fontweight: FontWeight.w500,
-                              color: red3B30,
-                            ),
-                          ],
-                        ),
-                      )
-                          : emptySizedBox;
-                    }),
+                // Consumer<SalesManProvider>(
+                //     builder: (context12, salesManPro, child) {
+                //       return salesManPro.bankTransferAmount > 0
+                //           ? Padding(
+                //         padding: const EdgeInsets.only(top: 5),
+                //         child: Row(
+                //           mainAxisAlignment:
+                //           MainAxisAlignment.spaceBetween,
+                //           children: [
+                //             Text_Widget(
+                //               text: 'Bank Transfer Amount',
+                //               fontSize: font14,
+                //               color: red3B30,
+                //             ),
+                //             Text_Widget(
+                //               text:
+                //               "${salesManPro.bankTransferAmount} AED",
+                //               fontSize: font14,
+                //               fontweight: FontWeight.w500,
+                //               color: red3B30,
+                //             ),
+                //           ],
+                //         ),
+                //       )
+                //           : emptySizedBox;
+                //     }),
                 sizedBoxHT5,
 
                 const Divider(
@@ -6909,16 +6911,15 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                 ),
                 sizedBoxHT5,
                 if (widget.fromWhere == "PHONE_ORDER" &&
-                    salesmanPro.salesDetailsGrandTotal -
-                        salesmanPro.bankTransferAmount >
-                        0)
+                    // salesmanPro.salesDetailsGrandTotal - salesmanPro.bankTransferAmount > 0)
+                    salesmanPro.salesDetailsGrandTotal > 0)
                   Consumer<SalesManProvider>(
                     builder: (context24, saleManPro, child) {
                       // Simply use the already calculated final total from the provider
                       double finalTotal =
                           saleManPro.salesDetailsGrandTotal;
-                      double payableAmount =
-                          finalTotal - saleManPro.bankTransferAmount;
+                      // double payableAmount = finalTotal - saleManPro.bankTransferAmount;
+                      double payableAmount = finalTotal;
 
                       return Row(
                         mainAxisAlignment:

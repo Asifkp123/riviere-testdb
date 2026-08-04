@@ -656,6 +656,7 @@ class _FOCTable extends StatelessWidget {
           border: TableBorder.all(color: Colors.white, width: 1.5),
           columns: [
             const DataColumn(label: _HeaderCell('SL')),
+            const DataColumn(label: _HeaderCell('Customer ID')),
             const DataColumn(label: _HeaderCell('Customer')),
             const DataColumn(label: _HeaderCell('Phone')),
             const DataColumn(label: _HeaderCell('Region')),
@@ -676,6 +677,7 @@ class _FOCTable extends StatelessWidget {
                   i.isEven ? Colors.white : const Color(0xFFF5F5F5)),
               cells: [
                 DataCell(_DataText('${i + 1}')),
+                DataCell(_DataText(item.displayCustomerId)),
                 DataCell(_DataText(item.customerName ?? '')),
                 DataCell(_DataText(item.customerPhone ?? '')),
                 DataCell(_DataText(item.region ?? '')),
@@ -724,6 +726,7 @@ class _MarketingFOCTable extends StatelessWidget {
           border: TableBorder.all(color: Colors.white, width: 1.5),
           columns: [
             const DataColumn(label: _HeaderCell('SL')),
+            const DataColumn(label: _HeaderCell('Customer ID')),
             const DataColumn(label: _HeaderCell('Customer')),
             const DataColumn(label: _HeaderCell('Phone')),
             const DataColumn(label: _HeaderCell('Region')),
@@ -744,6 +747,7 @@ class _MarketingFOCTable extends StatelessWidget {
                   i.isEven ? Colors.white : const Color(0xFFF5F5F5)),
               cells: [
                 DataCell(_DataText('${i + 1}')),
+                DataCell(_DataText(item.displayCustomerId)),
                 DataCell(_DataText(item.customerName ?? '')),
                 DataCell(_DataText(item.customerPhone ?? '')),
                 DataCell(_DataText(item.region ?? '')),
@@ -792,6 +796,7 @@ class _PetBottleFOCTable extends StatelessWidget {
           border: TableBorder.all(color: Colors.white, width: 1.5),
           columns: [
             const DataColumn(label: _HeaderCell('SL')),
+            const DataColumn(label: _HeaderCell('Customer ID')),
             const DataColumn(label: _HeaderCell('Customer')),
             const DataColumn(label: _HeaderCell('Phone')),
             const DataColumn(label: _HeaderCell('Region')),
@@ -827,6 +832,7 @@ class _PetBottleFOCTable extends StatelessWidget {
                   i.isEven ? Colors.white : const Color(0xFFF5F5F5)),
               cells: [
                 DataCell(_DataText('${i + 1}')),
+                DataCell(_DataText(item.displayCustomerId)),
                 DataCell(_DataText(item.customerName ?? '')),
                 DataCell(_DataText(item.customerPhone ?? '')),
                 DataCell(_DataText(item.region ?? '')),

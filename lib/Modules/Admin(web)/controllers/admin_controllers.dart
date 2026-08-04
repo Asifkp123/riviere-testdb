@@ -31106,71 +31106,211 @@ String customerFirebaseIndex='';
     notifyListeners();
   }
 
-  Future<void> deleteCouponByDocId(String docId) async {
+  /// ================= ADDON FUNCTION: DELETE COUPON FROM STOCKS [PRODUCTS] =================
+  Future<void> deleteCouponFromStocks({
+    required String docId,
+    String? couponId,
+    String? regionId,
+  }) async {
     final session = FirestoreLogger.I.startSession(
-      functionName: 'deleteCouponByDocId',
+      functionName: 'deleteCouponFromStocks',
     );
     try {
-      /// ================= FIND COUPON =================
-      final couponIndex =
-          adminCouponsList.indexWhere((c) => c["DOC_ID"] == docId);
+      final String cId =
+          (couponId != null && couponId.trim().isNotEmpty) ? couponId.trim() : docId;
+      final String rId = (regionId ?? "").trim();
 
-      String baseCouponId = docId;
-      String regionId = "";
+      print(
+          "🗑️ Deleting Coupon from STOCKS[PRODUCTS] | docId: $docId, couponId: $cId, regionId: $rId");
 
-      if (couponIndex != -1) {
-        baseCouponId = (adminCouponsList[couponIndex]["COUPON_ID"] ?? "")
-            .toString()
-            .trim();
-
-        regionId = (adminCouponsList[couponIndex]["REGION_ID"] ?? "")
-            .toString()
-            .trim();
+      QuerySnapshot stockSnapshot;
+      if (rId.isNotEmpty) {
+        stockSnapshot = await db
+            .collection("STOCKS")
+            .where("REGION_ID", isEqualTo: rId)
+            .get();
+        session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
+      } else {
+        stockSnapshot = await db.collection("STOCKS").get();
+        session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
       }
 
-      print("🗑 Coupon ID: $baseCouponId");
-      print("📍 Region ID: $regionId");
+      // Fallback: If region-specific query returned 0 documents, search across all STOCKS
+      if (stockSnapshot.docs.isEmpty && rId.isNotEmpty) {
+        stockSnapshot = await db.collection("STOCKS").get();
+        session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
+      }
 
-      /// ================= REMOVE FROM UI =================
-      adminCouponsList.removeWhere(
-        (coupon) => (coupon["DOC_ID"] ?? "").toString() == docId,
-      );
-      adminCouponsList = List.from(adminCouponsList);
-      notifyListeners();
+      print("📦 Found ${stockSnapshot.docs.length} STOCKS documents to check");
 
-      /// ================= DELETE FROM COUPONS =================
-      await db.collection("COUPONS").doc(docId).delete();
-      session.trackDelete('COUPONS', 'doc');
+      final Set<String> targetIds = {docId, cId}.where((id) => id.isNotEmpty).toSet();
 
-      /// ================= FILTER STOCKS BY REGION =================
-      QuerySnapshot stockSnapshot = await db
-          .collection("STOCKS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .get();
-          session.trackRead('COUPONS', 'query', stockSnapshot.docs.length);
-
-      /// ================= DELETE FROM MATCHED STOCKS =================
       await Future.wait(stockSnapshot.docs.map((stockDoc) async {
         try {
-          final productRef =
-              stockDoc.reference.collection("PRODUCTS").doc(baseCouponId);
+          final productsCollection = stockDoc.reference.collection("PRODUCTS");
 
-          final docSnap = await productRef.get();
-          session.trackRead('COUPONS', 'query', 1);
+          // 1. Check and delete direct doc matches for possible IDs
+          for (final id in targetIds) {
+            final productRef = productsCollection.doc(id);
+            final docSnap = await productRef.get();
+            session.trackRead('STOCKS', 'query', 1);
 
-          if (docSnap.exists) {
-            await productRef.delete();
-            session.trackDelete('COUPONS', 'doc');
-            print("✅ Deleted from STOCK: ${stockDoc.id}");
-          } else {
-            print("❌ Not found in STOCK: ${stockDoc.id}");
+            if (docSnap.exists) {
+              await productRef.delete();
+              session.trackDelete('STOCKS', 'doc');
+              print("✅ Deleted product doc $id from STOCK: ${stockDoc.id}");
+            }
+          }
+
+          // 2. Query and delete any docs with matching COUPON_ID field in PRODUCTS
+          for (final id in targetIds) {
+            final querySnap = await productsCollection
+                .where("COUPON_ID", isEqualTo: id)
+                .get();
+            session.trackRead('STOCKS', 'query', querySnap.docs.length);
+
+            for (final pDoc in querySnap.docs) {
+              await pDoc.reference.delete();
+              session.trackDelete('STOCKS', 'doc');
+              print(
+                  "✅ Deleted matched COUPON_ID $id product doc ${pDoc.id} from STOCK: ${stockDoc.id}");
+            }
           }
         } catch (e) {
           print("🔥 Error in stock ${stockDoc.id}: $e");
         }
       }));
 
-      print("🎉 Completed deletion");
+      print("🎉 Completed deletion of coupon from STOCKS[PRODUCTS]");
+    } catch (e) {
+      print("❌ Error deleting coupon from STOCKS[PRODUCTS]: $e");
+    } finally {
+      session.end();
+    }
+  }
+
+  /// ================= CLEANUP ORPHANED STOCKS COUPONS =================
+  Future<void> cleanupOrphanedStockCoupons() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'cleanupOrphanedStockCoupons',
+    );
+    try {
+      print("🔍 Starting cleanup of orphaned coupon products in STOCKS...");
+
+      // 1. Get all valid coupon IDs from COUPONS collection
+      final couponsSnap = await db.collection("COUPONS").get();
+      session.trackRead('COUPONS', 'query', couponsSnap.docs.length);
+
+      final Set<String> validCouponIds = couponsSnap.docs.map((doc) => doc.id).toSet();
+      for (final doc in couponsSnap.docs) {
+        final data = doc.data();
+        final cId = (data["COUPON_ID"] ?? "").toString().trim();
+        if (cId.isNotEmpty) {
+          validCouponIds.add(cId);
+        }
+      }
+
+      print("📋 Valid Coupon IDs count in COUPONS collection: ${validCouponIds.length}");
+
+      // 2. Fetch all STOCKS documents
+      final stocksSnap = await db.collection("STOCKS").get();
+      session.trackRead('STOCKS', 'query', stocksSnap.docs.length);
+      print("📦 Total STOCKS documents to inspect: ${stocksSnap.docs.length}");
+
+      int totalOrphanedFound = 0;
+      int totalDeleted = 0;
+
+      // 3. Scan each STOCKS document's PRODUCTS subcollection
+      for (final stockDoc in stocksSnap.docs) {
+        try {
+          final productsSnap = await stockDoc.reference.collection("PRODUCTS").get();
+          session.trackRead('STOCKS', 'query', productsSnap.docs.length);
+
+          for (final productDoc in productsSnap.docs) {
+            final data = productDoc.data();
+            final String docId = productDoc.id;
+            final String couponId = (data["COUPON_ID"] ?? "").toString().trim();
+            final String type = (data["TYPE"] ?? "").toString().trim();
+
+            // Check if this product is a coupon
+            final bool isCouponProduct = type.toUpperCase() == "COUPON" ||
+                data.containsKey("COUPON_ID") ||
+                data.containsKey("COUPON_PRICE") ||
+                data.containsKey("LEAF_COUNT");
+
+            if (isCouponProduct) {
+              final bool matchesValidDoc = validCouponIds.contains(docId);
+              final bool matchesValidId = couponId.isNotEmpty && validCouponIds.contains(couponId);
+
+              // If it matches neither, it is an orphaned coupon product!
+              if (!matchesValidDoc && !matchesValidId) {
+                totalOrphanedFound++;
+                print(
+                    "⚠️ Found Orphaned Coupon Product: ID '$docId' (COUPON_ID: '$couponId', Name: '${data['NAME']}') in STOCK '${stockDoc.id}'");
+
+                await productDoc.reference.delete();
+                session.trackDelete('STOCKS', 'doc');
+                totalDeleted++;
+                print("   ✅ Deleted orphaned coupon product: $docId from STOCK: ${stockDoc.id}");
+              }
+            }
+          }
+        } catch (e) {
+          print("🔥 Error processing PRODUCTS subcollection for STOCK ${stockDoc.id}: $e");
+        }
+      }
+
+      print(
+          "🎉 Cleanup completed! Found: $totalOrphanedFound orphaned coupon products, Deleted: $totalDeleted.");
+    } catch (e) {
+      print("❌ Error during orphaned stock coupon cleanup: $e");
+    } finally {
+      session.end();
+    }
+  }
+
+  Future<void> deleteCouponByDocId(String docId, {Map<String, dynamic>? couponData}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'deleteCouponByDocId',
+    );
+    try {
+      /// ================= FIND COUPON =================
+      Map<String, dynamic>? coupon = couponData;
+      if (coupon == null) {
+        final couponIndex =
+            adminCouponsList.indexWhere((c) => c["DOC_ID"] == docId);
+        if (couponIndex != -1) {
+          coupon = adminCouponsList[couponIndex];
+        }
+      }
+
+      String baseCouponId = (coupon?["COUPON_ID"] ?? "").toString().trim();
+      if (baseCouponId.isEmpty) {
+        baseCouponId = docId;
+      }
+      String regionId = (coupon?["REGION_ID"] ?? "").toString().trim();
+
+      print("🗑 Coupon ID: $baseCouponId | Doc ID: $docId | Region ID: $regionId");
+
+      /// ================= REMOVE FROM UI =================
+      adminCouponsList.removeWhere(
+        (c) => (c["DOC_ID"] ?? "").toString() == docId,
+      );
+      adminCouponsList = List.from(adminCouponsList);
+      notifyListeners();
+
+      /// ================= DELETE FROM COUPONS COLLECTION =================
+      await db.collection("COUPONS").doc(docId).delete();
+      session.trackDelete('COUPONS', 'doc');
+
+      /// ================= ADDON FUNCTION: DELETE FROM STOCKS [PRODUCTS] =================
+      await deleteCouponFromStocks(
+        docId: docId,
+        couponId: baseCouponId,
+        regionId: regionId,
+      );
+
+      print("🎉 Completed deletion from COUPONS & STOCKS[PRODUCTS]");
     } catch (e) {
       print("❌ Error: $e");
       await fetchAdminCoupons(); // fallback

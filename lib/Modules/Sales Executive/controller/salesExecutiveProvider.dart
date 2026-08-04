@@ -4408,6 +4408,14 @@ class SalesExecutiveProvider with ChangeNotifier {
       discountRequestMap["DOC_ID"] = docId;
       discountRequestMap["ENQUIRY_ID"] = docId;
       discountRequestMap["CUSTOMER_ID"] = customerId!;
+      String customerCodeVal = "";
+      if (customerId.isNotEmpty) {
+        final custDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+        if (custDoc.exists && custDoc.data() != null) {
+          customerCodeVal = custDoc.data()!["CUSTOMER_CODE"] ?? "";
+        }
+      }
+      discountRequestMap["CUSTOMER_CODE"] = customerCodeVal;
       // discountRequestMap["LOG_ID"] = logId;
       discountRequestMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
       discountRequestMap["REGION"] = region;
@@ -25458,6 +25466,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           "NUMBER_OF_BOTTLES": bottles,
           "ENQUIRY_ID": enquiryId,
           "CUSTOMER_ID": customerId,
+          "CUSTOMER_CODE": c["CUSTOMER_CODE"] ?? "",
           "STATUS": "PENDING",
           "ADDED_DATE": DateTime.now(),
           "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
@@ -25552,6 +25561,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         String key = "PR${DateTime.now().millisecondsSinceEpoch}";
         await db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(key).set({
           "CUSTOMER_ID": customerId,
+          "CUSTOMER_CODE": c["CUSTOMER_CODE"] ?? "",
           "ENQUIRY_ID": enquiryId,
           "DISCOUNT_PRICE": newPrice,
           "APPROVAL_STATUS": "PENDING",

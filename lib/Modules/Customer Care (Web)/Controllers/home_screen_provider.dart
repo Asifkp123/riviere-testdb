@@ -295,7 +295,10 @@ class HomeScreenProviderForCC with ChangeNotifier {
 
       if (docSnapshot.exists) {
         Map<String, dynamic> profileData = docSnapshot.data() as Map<String, dynamic>;
-
+        String firstName = (profileData["FIRST_NAME"] ?? "").toString().trim();
+        if (firstName.isNotEmpty) {
+          agentName = firstName;
+        }
         notifyListeners();
       } else {
         print("No staff details found for ID: $agentId");

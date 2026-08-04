@@ -1190,13 +1190,92 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
               .collection('CUSTOMER_LOGS')
               .doc(docId)
               .set(updateMap, SetOptions(merge: true));
+          await FirebaseFirestore.instance
+              .collection('SERVICE_REQUEST')
+              .doc(docId)
+              .set(updateMap, SetOptions(merge: true));
+          await FirebaseFirestore.instance
+              .collection('CUSTOMER_CARE_PENDING_TASKS')
+              .doc(docId)
+              .set(updateMap, SetOptions(merge: true));
+
+          // 🔔 Send push notification to Drivers/Salesmen on assigned customerRoute
+          try {
+            print(
+                "🔔 [updateTaskOnAssign] Starting notification trigger for docId: $docId, callType: $callType, route: $customerRoute");
+            String customerId = taskData['CUSTOMER_ID'] ??
+                taskData['CUSTOMER_CARE_ID'] ??
+                taskData['CUSTOMER_DOC_ID'] ??
+                '';
+            String customerName =
+                taskData['CUSTOMER_NAME'] ?? taskData['NAME'] ?? '';
+
+            if (customerId.isEmpty || customerName.isEmpty) {
+              final srSnap = await FirebaseFirestore.instance
+                  .collection('SERVICE_REQUEST')
+                  .doc(docId)
+                  .get();
+              if (srSnap.exists) {
+                final sData = srSnap.data();
+                if (sData != null) {
+                  if (customerId.isEmpty) {
+                    customerId = sData['CUSTOMER_ID'] ?? '';
+                  }
+                  if (customerName.isEmpty) {
+                    customerName =
+                        sData['CUSTOMER_NAME'] ?? sData['NAME'] ?? '';
+                  }
+                }
+              }
+            }
+
+            print(
+                "🔍 [updateTaskOnAssign] Resolved Customer: customerId='$customerId', customerName='$customerName'");
+
+            const String nodeBackendBaseUrl =
+                "https://riviere-clound-functions-286707382981.us-central1.run.app";
+            String backendUrl =
+                "$nodeBackendBaseUrl/api/notifications/send-phone-order";
+
+            final payload = {
+              "customerId": customerId.isNotEmpty ? customerId : docId,
+              "customerName": customerName,
+              "routeNo": customerRoute,
+              "selectedStaffIds": [],
+              "targetRole": "Driver/Salesman",
+              "assignedByName": addedByName,
+              "callType": callType.isNotEmpty ? callType : "SERVICE_REQUEST",
+              "mainIssue": callType.isNotEmpty ? callType : "SERVICE_REQUEST",
+              "notificationTitle":
+                  callType == "SERVICE_REQUEST" || callType == "SERVICE REQUEST"
+                      ? "Service Request Assigned"
+                      : "New Task Assigned",
+              "notificationType": "TICKET",
+            };
+
+            print("🚀 [updateTaskOnAssign] Posting to backend: $backendUrl");
+            print("📦 [updateTaskOnAssign] Payload: ${jsonEncode(payload)}");
+
+            final response = await http.post(
+              Uri.parse(backendUrl),
+              headers: {"Content-Type": "application/json"},
+              body: jsonEncode(payload),
+            );
+
+            print(
+                "✅ [updateTaskOnAssign] Backend Response Status: ${response.statusCode}");
+            print(
+                "📩 [updateTaskOnAssign] Backend Response Body: ${response.body}");
+          } catch (e) {
+            print("⚠️ [updateTaskOnAssign] Error triggering notification: $e");
+          }
 
           pendingCustomerCareList.removeWhere((task) => task.id == docId);
           filteredPendingCustomerCareList
               .removeWhere((task) => task.id == docId);
 
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
+            const SnackBar(
               content: Text('Task successfully updated.'),
               backgroundColor: Colors.green,
             ),
@@ -1340,10 +1419,20 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .collection('CUSTOMER_LOGS')
           .doc(taskId)
           .set(taskMap, SetOptions(merge: true));
+      await FirebaseFirestore.instance
+          .collection('SERVICE_REQUEST')
+          .doc(taskId)
+          .set(taskMap, SetOptions(merge: true));
+      await FirebaseFirestore.instance
+          .collection('CUSTOMER_CARE_PENDING_TASKS')
+          .doc(taskId)
+          .set(taskMap, SetOptions(merge: true));
       await phoneRef.set(phoneMap, SetOptions(merge: true));
 
       // 🔔 Send push notification to Driver and Salesman on assigned Route (or selected Sales Executive)
       try {
+        print(
+            "🔔 [assignRouteToTask] Starting notification trigger for taskId: $taskId, callType: $callType");
         String customerId = '';
         String customerName = '';
         final taskSnap = await docRef.get();
@@ -1355,6 +1444,23 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
                 data['CUSTOMER_DOC_ID'] ??
                 '';
             customerName = data['CUSTOMER_NAME'] ?? data['NAME'] ?? '';
+          }
+        }
+        if (customerId.isEmpty || customerName.isEmpty) {
+          final srSnap = await FirebaseFirestore.instance
+              .collection('SERVICE_REQUEST')
+              .doc(taskId)
+              .get();
+          if (srSnap.exists) {
+            final sData = srSnap.data();
+            if (sData != null) {
+              if (customerId.isEmpty) {
+                customerId = sData['CUSTOMER_ID'] ?? '';
+              }
+              if (customerName.isEmpty) {
+                customerName = sData['CUSTOMER_NAME'] ?? sData['NAME'] ?? '';
+              }
+            }
           }
         }
         if (customerId.isEmpty || customerName.isEmpty) {
@@ -1375,6 +1481,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           }
         }
 
+        print(
+            "🔍 [assignRouteToTask] Resolved Customer: customerId='$customerId', customerName='$customerName'");
+
         List<String> targetExecutiveIds = [];
         if (taskAssignedBySm == "Sales Executive" &&
             selectedExecutiveId != null &&
@@ -1387,29 +1496,47 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         String backendUrl =
             "$nodeBackendBaseUrl/api/notifications/send-phone-order";
 
-        await http.post(
+        final payload = {
+          "customerId": customerId.isNotEmpty ? customerId : taskId,
+          "customerName": customerName,
+          "routeId": selectedRouteId ?? "",
+          "routeNo": selectedRouteName ?? "",
+          "selectedStaffIds": targetExecutiveIds,
+          "targetRole": taskAssignedBySm == "Sales Executive"
+              ? "Sales Executive"
+              : "Driver/Salesman",
+          "assignedByName": userName ?? "",
+          "callType": callType,
+          "mainIssue": callType,
+          "notificationTitle": callType == "SHIFT_LOCATION"
+              ? "Location Shift Assigned"
+              : (callType == "SERVICE_REQUEST" || callType == "SERVICE REQUEST"
+                  ? "Service Request Assigned"
+                  : (callType == "TICKET"
+                      ? "New Ticket Assigned"
+                      : "New Task Assigned")),
+          "notificationType": (callType == "TICKET" ||
+                  callType == "SHIFT_LOCATION" ||
+                  callType == "SERVICE_REQUEST" ||
+                  callType == "SERVICE REQUEST")
+              ? "TICKET"
+              : "PHONE_ORDER",
+        };
+
+        print("🚀 [assignRouteToTask] Posting to backend: $backendUrl");
+        print("📦 [assignRouteToTask] Payload: ${jsonEncode(payload)}");
+
+        final response = await http.post(
           Uri.parse(backendUrl),
           headers: {"Content-Type": "application/json"},
-          body: jsonEncode({
-            "customerId": customerId.isNotEmpty ? customerId : taskId,
-            "customerName": customerName,
-            "routeId": selectedRouteId ?? "",
-            "routeNo": selectedRouteName ?? "",
-            "selectedStaffIds": targetExecutiveIds,
-            "targetRole": taskAssignedBySm == "Sales Executive"
-                ? "Sales Executive"
-                : "Driver/Salesman",
-            "assignedByName": userName ?? "",
-            "notificationTitle": callType == "TICKET"
-                ? "New Ticket Assigned"
-                : "New Task Assigned",
-            "notificationType": callType == "TICKET" ? "TICKET" : "PHONE_ORDER",
-          }),
+          body: jsonEncode(payload),
         );
+
         print(
-            "✅ Notification trigger sent for assigned Route: ${selectedRouteName}, Execs: $targetExecutiveIds by Sales Manager: $userName");
+            "✅ [assignRouteToTask] Backend Response Status: ${response.statusCode}");
+        print("📩 [assignRouteToTask] Backend Response Body: ${response.body}");
       } catch (e) {
-        print("⚠️ Error triggering notification on task assign: $e");
+        print("⚠️ [assignRouteToTask] Error triggering notification: $e");
       }
 
       pendingCustomerCareList.removeWhere((task) => task.id == taskId);
@@ -2094,7 +2221,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     final Set<String> seenKeys = {};
     if (_gmRouteSearchQuery.isEmpty && _gmRegionSearchQuery.isEmpty) {
       _filteredGmRouteProgressBars = _gmRouteProgressBarsCount.where((item) {
-        final key = "${item.routeNumber.trim().toLowerCase()}_${item.regionId.trim().toLowerCase()}_${item.regionName.trim().toLowerCase()}";
+        final key =
+            "${item.routeNumber.trim().toLowerCase()}_${item.regionId.trim().toLowerCase()}_${item.regionName.trim().toLowerCase()}";
         if (seenKeys.contains(key)) return false;
         seenKeys.add(key);
         return true;
@@ -2112,7 +2240,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           item.regionId.toLowerCase().contains(_gmRegionSearchQuery);
       if (!matchesRoute || !matchesRegion) return false;
 
-      final key = "${item.routeNumber.trim().toLowerCase()}_${item.regionId.trim().toLowerCase()}_${item.regionName.trim().toLowerCase()}";
+      final key =
+          "${item.routeNumber.trim().toLowerCase()}_${item.regionId.trim().toLowerCase()}_${item.regionName.trim().toLowerCase()}";
       if (seenKeys.contains(key)) return false;
       seenKeys.add(key);
       return true;
@@ -2144,9 +2273,15 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       List<QueryDocumentSnapshot> newDocs = matchingDocs.where((doc) {
         final data = doc.data() as Map<String, dynamic>;
-        final rNo = (data['ROUTE_NO'] ?? data['ROUTE_NUMBER'] ?? '').toString().trim().toLowerCase();
+        final rNo = (data['ROUTE_NO'] ?? data['ROUTE_NUMBER'] ?? '')
+            .toString()
+            .trim()
+            .toLowerCase();
         final regId = (data['REGION_ID'] ?? '').toString().trim().toLowerCase();
-        final regName = (data['REGION_NAME'] ?? data['REGION'] ?? '').toString().trim().toLowerCase();
+        final regName = (data['REGION_NAME'] ?? data['REGION'] ?? '')
+            .toString()
+            .trim()
+            .toLowerCase();
 
         return !_gmRouteProgressBarsCount.any((item) {
           final itemRNo = item.routeNumber.trim().toLowerCase();
@@ -2154,8 +2289,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           final itemRegName = item.regionName.trim().toLowerCase();
           return itemRNo == rNo &&
               ((regId.isNotEmpty && itemRegId == regId) ||
-               (regName.isNotEmpty && itemRegName == regName) ||
-               (regId.isEmpty && regName.isEmpty));
+                  (regName.isNotEmpty && itemRegName == regName) ||
+                  (regId.isEmpty && regName.isEmpty));
         });
       }).toList();
 
@@ -2170,7 +2305,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
               item.regionId.toLowerCase().contains(_gmRegionSearchQuery);
           if (!matchesRoute || !matchesRegion) return false;
 
-          final key = "${item.routeNumber.trim().toLowerCase()}_${item.regionId.trim().toLowerCase()}_${item.regionName.trim().toLowerCase()}";
+          final key =
+              "${item.routeNumber.trim().toLowerCase()}_${item.regionId.trim().toLowerCase()}_${item.regionName.trim().toLowerCase()}";
           if (updatedKeys.contains(key)) return false;
           updatedKeys.add(key);
           return true;
@@ -2491,12 +2627,15 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       if (routeNumber.isEmpty) continue;
 
       final bool isDuplicate = _gmRouteProgressBarsCount.any((item) {
-        final sameRoute = item.routeNumber.trim().toLowerCase() == routeNumber.trim().toLowerCase();
+        final sameRoute = item.routeNumber.trim().toLowerCase() ==
+            routeNumber.trim().toLowerCase();
         final sameRegId = regionId.isNotEmpty && item.regionId.isNotEmpty
-            ? item.regionId.trim().toLowerCase() == regionId.trim().toLowerCase()
+            ? item.regionId.trim().toLowerCase() ==
+                regionId.trim().toLowerCase()
             : true;
         final sameRegName = regionName.isNotEmpty && item.regionName.isNotEmpty
-            ? item.regionName.trim().toLowerCase() == regionName.trim().toLowerCase()
+            ? item.regionName.trim().toLowerCase() ==
+                regionName.trim().toLowerCase()
             : true;
         return sameRoute && sameRegId && sameRegName;
       });
@@ -3060,8 +3199,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       deliveredProgressItems =
           List<int>.from(data['deliveredProgressItems'] ?? []);
 
-      pendingProgressItems =
-          List<int>.from(data['pendingProgressItems'] ?? []);
+      pendingProgressItems = List<int>.from(data['pendingProgressItems'] ?? []);
 
       notifyListeners();
 
