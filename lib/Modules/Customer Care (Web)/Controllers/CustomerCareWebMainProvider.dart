@@ -441,7 +441,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       phoneOrderRoutesList = snapshot.docs.map((doc) {
         final data = doc.data() as Map<String, dynamic>?;
-        print("📋 Route ${doc.id} data: $data");
 
         return {
           'routeId': doc.id,
@@ -762,6 +761,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       {bool isEditDetails = false}) async {
     if (!context.mounted) return;
 
+    final sw = Stopwatch()..start();
+    print("⏱️ [addCustomerPhoneOrder] START (isEdit: $isEdit, docID: $docID)");
+
     addCustomerPhoneOrderLoading = true;
     notifyListeners();
 
@@ -772,6 +774,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           Provider.of<PendingTasksProvider>(context, listen: false);
       final prefs = await SharedPreferences.getInstance();
       final db = FirebaseFirestore.instance;
+      print("⏱️ [addCustomerPhoneOrder] SharedPreferences & setup: ${sw.elapsedMilliseconds} ms");
 
       final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
         (role) => role.isJobRollSelected,
@@ -802,19 +805,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       /// ✅ FIX: USE customerId PARAMETER
 
-      final customerDoc = await db
+      final customerDocFuture = db
           .collection('CUSTOMERS')
           .doc(activityLogsPro.selectedCustomerID)
           .get();
 
+      final oldDocFuture = isEdit
+          ? db.collection('PHONE_ORDERS').doc(phoneOrderId).get()
+          : null;
+
+      final customerDoc = await customerDocFuture;
       final customerData = customerDoc.data() ?? {};
+      print("⏱️ [addCustomerPhoneOrder] Customer doc fetched: ${sw.elapsedMilliseconds} ms");
 
       /// -------- OLD PRODUCTS (FOR EDIT) --------
       Map<String, dynamic> oldProducts = {};
       Map<String, dynamic>? oldDocData;
-      if (isEdit) {
-        final oldDoc =
-            await db.collection('PHONE_ORDERS').doc(phoneOrderId).get();
+      if (isEdit && oldDocFuture != null) {
+        final oldDoc = await oldDocFuture;
         oldDocData = oldDoc.data();
         oldProducts = (oldDocData?['PRODUCTS'] as Map<String, dynamic>?) ?? {};
 
@@ -828,6 +836,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 (oldDocData?['PRODUCTS'] as Map<String, dynamic>?) ?? {};
           }
         }
+        print("⏱️ [addCustomerPhoneOrder] Edit old doc fetched: ${sw.elapsedMilliseconds} ms");
       }
 
       Map<String, Map<String, dynamic>> convertProductsToMap(
@@ -955,7 +964,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'SEARCHABLE_FIELD': prefixes.toList(),
         'SELECTED_CHANNEL': selectedActionLabel,
       };
-      
+
       if (_radioVal == "Bank Transfer") {
         if (!isEdit) {
           phoneOrderData['BANK_TRANSFER_STATUS'] = 'PENDING';
@@ -963,7 +972,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           phoneOrderData['BANK_TRANSFER_STATUS'] = oldDocData?['BANK_TRANSFER_STATUS'] ?? 'PENDING';
         }
       }
-      
+
       if (selectedAgents.isEmpty && selectedExecutive.isEmpty) {
         if (selectedPhoneOrderRouteId != null) {
           phoneOrderData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
@@ -1016,96 +1025,52 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (compressedImage != null) {
         phoneOrderData['TRANSACTION_IMAGE'] = Blob(compressedImage!);
         phoneOrderData['PHONE_ORDER_PAYMENT_STATUS'] = "PAID";
+        print("⏱️ [addCustomerPhoneOrder] compressedImage present! Size: ${compressedImage!.length} bytes");
       }
+
+      final prefixesList = (phoneOrderData['SEARCHABLE_FIELD'] as List?) ?? [];
+      print("⏱️ [addCustomerPhoneOrder] SEARCHABLE_FIELD count: ${prefixesList.length}");
+
       final phoneOrderRef = db.collection('PHONE_ORDERS').doc(phoneOrderId);
       final customerLogRef = db.collection('CUSTOMER_LOGS').doc(phoneOrderId);
       final carePendingDoc =
           db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId);
-      final batch = db.batch();
+      final careLogsDoc = db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId);
+
+      final List<Future<void>> writeFutures = [
+        customerLogRef.set(phoneOrderData, SetOptions(merge: true)),
+        phoneOrderRef.set(phoneOrderData, SetOptions(merge: true)),
+      ];
 
       if (isEdit) {
         final removedIds =
             oldProducts.keys.toSet().difference(newProducts.keys.toSet());
 
         for (final pid in removedIds) {
-          batch.update(phoneOrderRef, {
-            'PRODUCTS.$pid': FieldValue.delete(),
-          });
-
-          batch.update(customerLogRef, {
-            'PRODUCTS.$pid': FieldValue.delete(),
-          });
-
-          // ✅ THIS WAS MISSING
-          batch.update(carePendingDoc, {
-            'PRODUCTS.$pid': FieldValue.delete(),
-          });
+          writeFutures.add(phoneOrderRef.update({'PRODUCTS.$pid': FieldValue.delete()}));
+          writeFutures.add(customerLogRef.update({'PRODUCTS.$pid': FieldValue.delete()}));
+          writeFutures.add(carePendingDoc.update({'PRODUCTS.$pid': FieldValue.delete()}));
         }
-      }
 
-      batch.set(customerLogRef, phoneOrderData, SetOptions(merge: true));
-      batch.set(phoneOrderRef, phoneOrderData, SetOptions(merge: true));
-
-      await batch.commit();
-
-      print(phoneOrderId);
-      print("phoneOrderId1234");
-      final careLogsDoc = db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId);
-      // phoneOrderData.remove('PRODUCTS');
-      if (isEdit) {
         if (designationID != selectedJobRoll.jobRollID) {
-          print("here reached");
-          try {
-            print(
-                "📝 Attempting to write to CUSTOMER_CARE_LOGS: $phoneOrderId");
-            print("📝 phoneOrderData keys: ${phoneOrderData.keys.toList()}");
-            print(
-                "📝 designationID: $designationID, selectedJobRoll.jobRollID: ${selectedJobRoll.jobRollID}");
-            await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
-            print("✅ Successfully wrote to CUSTOMER_CARE_LOGS");
-
-            // Verify the write
-            final verifyDoc = await careLogsDoc.get();
-            if (verifyDoc.exists) {
-              print("✅ Verified: Document exists in CUSTOMER_CARE_LOGS");
-              print(
-                  "✅ Document data keys: ${verifyDoc.data()?.keys.toList() ?? 'null'}");
-            } else {
-              print("⚠️ WARNING: Document not found after write!");
-            }
-          } catch (e, stackTrace) {
-            print("❌ ERROR writing to CUSTOMER_CARE_LOGS: $e");
-            print("❌ Stack trace: $stackTrace");
-            rethrow; // Re-throw to be caught by outer catch block
-          }
-          await carePendingDoc.delete();
+          writeFutures.add(careLogsDoc.set(phoneOrderData, SetOptions(merge: true)));
+          writeFutures.add(carePendingDoc.delete());
         } else {
-          await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
+          writeFutures.add(carePendingDoc.set(phoneOrderData, SetOptions(merge: true)));
         }
       } else {
         if (designationID == selectedJobRoll.jobRollID) {
-          await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
+          writeFutures.add(carePendingDoc.set(phoneOrderData, SetOptions(merge: true)));
         } else {
-          try {
-            print(
-                "📝 Attempting to write to CUSTOMER_CARE_LOGS (new order): $phoneOrderId");
-            await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
-            print("✅ Successfully wrote to CUSTOMER_CARE_LOGS (new order)");
-
-            // Verify the write
-            final verifyDoc = await careLogsDoc.get();
-            if (verifyDoc.exists) {
-              print("✅ Verified: Document exists in CUSTOMER_CARE_LOGS");
-            } else {
-              print("⚠️ WARNING: Document not found after write!");
-            }
-          } catch (e, stackTrace) {
-            print("❌ ERROR writing to CUSTOMER_CARE_LOGS (new order): $e");
-            print("❌ Stack trace: $stackTrace");
-            rethrow;
-          }
+          writeFutures.add(careLogsDoc.set(phoneOrderData, SetOptions(merge: true)));
         }
       }
+
+      print("⏱️ [addCustomerPhoneOrder] Executing ${writeFutures.length} parallel Firestore writes: ${sw.elapsedMilliseconds} ms...");
+
+      // Parallel writes via Future.wait
+      await Future.wait(writeFutures);
+      print("⏱️ [addCustomerPhoneOrder] 💥 Parallel writes DONE: ${sw.elapsedMilliseconds} ms");
 
       List<String> selectedExecIds = selectedExecutive
           .map((e) => e.agentID)
@@ -1125,15 +1090,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         routeNo: selectedPhoneOrderRouteId ?? routeId,
         selectedStaffIds: allSelectedStaffIds,
       );
+      print("⏱️ [addCustomerPhoneOrder] Notification triggered: ${sw.elapsedMilliseconds} ms");
 
       if (isEdit) {
         final pendingTaskNew =
             Provider.of<PendingTaskProviderNew>(context, listen: false);
-        await pendingTasksProvider.fetchInitalPendingTasks(
+        // Non-blocking fetch in background
+        pendingTasksProvider.fetchInitalPendingTasks(
             pendingTaskNew.selectedCategory, context);
       }
 
       activityLogsPro.fetchLastThreeActivityLogs(customerId);
+      print("⏱️ [addCustomerPhoneOrder] activityLogs triggered: ${sw.elapsedMilliseconds} ms");
 
       clearPhoneOrder();
       clearCustomerMessage();
@@ -1142,6 +1110,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       //   back(context);
       // }
       back(context);
+      print("⏱️ [addCustomerPhoneOrder] UI reset & back(context) executed: ${sw.elapsedMilliseconds} ms");
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1162,6 +1131,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         );
       }
     } finally {
+      print("⏱️ [addCustomerPhoneOrder] 🏁 TOTAL EXECUTION TIME: ${sw.elapsedMilliseconds} ms");
+      sw.stop();
       addCustomerPhoneOrderLoading = false;
       notifyListeners();
     }
