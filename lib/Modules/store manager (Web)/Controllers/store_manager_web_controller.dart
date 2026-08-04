@@ -1988,7 +1988,10 @@ class StoreManagerWebProvider with ChangeNotifier {
               approvedDate: "",
               approvedBy: "",
               approvedUserType: data['STAFF_JOB_ROLE'] ?? "",
-              executiveName: data['STAFF_NAME'] ?? "",
+              executiveName: (data['FIRST_NAME'] != null &&
+                      data['FIRST_NAME'].toString().trim().isNotEmpty)
+                  ? data['FIRST_NAME'].toString().trim()
+                  : (data['STAFF_NAME'] ?? ""),
             );
           }).toList();
 

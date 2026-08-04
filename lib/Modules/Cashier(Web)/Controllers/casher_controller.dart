@@ -4308,7 +4308,9 @@ class CashierProvider with ChangeNotifier {
         searchedSalesMansList.add(SearchSalesmanDetailsModel(
           element.id,
           map["STAFF_ID"] ?? "",
-          map["STAFF_NAME"] ?? "",
+          (map["FIRST_NAME"] != null && map["FIRST_NAME"].toString().trim().isNotEmpty)
+              ? map["FIRST_NAME"].toString().trim()
+              : (map["STAFF_NAME"] ?? ""),
           map["STAFF_PHONE_NUMBER"] ?? "",
           routes,
           routeIds,
