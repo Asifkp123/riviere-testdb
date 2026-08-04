@@ -1070,6 +1070,49 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                           color: Colors.red,
                         )
                       : const SizedBox.shrink()),
+              
+              if (customerData.paymentMode.toUpperCase() == "BANK TRANSFER")
+                Column(
+                  children: [
+                    sizedBoxHT5,
+                    Align(
+                        alignment: Alignment.topLeft,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                              text: "Bank Transfer Status",
+                              fontSize: font14,
+                              fontweight: wt500,
+                              color: Colors.black,
+                            ),
+                            Text_Widget(
+                              text: " : ",
+                              fontSize: font14,
+                              fontweight: wt500,
+                              color: Colors.black,
+                            ),
+                            SizedBox(
+                              width: 140,
+                              child: Text_Widget(
+                                text: customerData.bankTransferStatus.isNotEmpty 
+                                    ? customerData.bankTransferStatus 
+                                    : "PENDING",
+                                fontSize: font14,
+                                fontweight: wt500,
+                                color: customerData.bankTransferStatus.toUpperCase() == "APPROVED"
+                                    ? Colors.green
+                                    : customerData.bankTransferStatus.toUpperCase() == "REJECTED"
+                                        ? Colors.red
+                                        : Colors.orange,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+                      
               Align(
                   alignment: Alignment.topLeft,
                   child: customerData.customerMessage != ''
