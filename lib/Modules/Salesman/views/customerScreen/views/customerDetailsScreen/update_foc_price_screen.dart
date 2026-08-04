@@ -399,7 +399,10 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
                               await FirebaseFirestore.instance
                                   .collection("CUSTOMERS")
                                   .doc(widget.customerData.customerId)
-                                  .set({'PRODUCTS': directProductsMap}, SetOptions(merge: true));
+                                  .set({
+                                'PRODUCTS': directProductsMap,
+                                'CUSTOMER_CODE': widget.customerData.customerCode,
+                              }, SetOptions(merge: true));
                             }
 
                             // 2. Send Discount Request ONLY for Pet Bottle Products < regional price
@@ -469,6 +472,7 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
                                     .update({
                                   "CUSTOMER_PRICE": newCustomerPrice,
                                   "CURRENT_PRICE": newCustomerPrice,
+                                  "CUSTOMER_CODE": widget.customerData.customerCode,
                                 });
                                 if (widget.customerData.enquiryId.isNotEmpty) {
                                   await FirebaseFirestore.instance
@@ -476,6 +480,7 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
                                       .doc(widget.customerData.enquiryId)
                                       .update({
                                     "CUSTOMER_PRICE": newCustomerPrice,
+                                    "CUSTOMER_CODE": widget.customerData.customerCode,
                                   }).catchError((_) {});
                                 }
                               }
