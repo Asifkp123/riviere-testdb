@@ -6611,10 +6611,13 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<String> staffRoutes = [];
   Map<String, List<String>> executiveRoutesMap = {};
   bool _isLoading = false;
+  bool _isFetchingSalesExecutives = false;
 
   bool get isLoading => _isLoading;
 
   Future<void> fetchSalesExecutives() async {
+    if (_isFetchingSalesExecutives) return;
+    _isFetchingSalesExecutives = true;
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? rId = currentStaffDetails?.staffRegionId ?? prefs.getString('staffRegionId') ?? prefs.getString('regionId');
@@ -6641,7 +6644,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       var snapshot = await FirebaseFirestore.instance
           .collection("STAFF_DETAILS")
           .where("STAFF_REGION_ID",
-              isEqualTo: currentStaffDetails!.staffRegionId)
+              isEqualTo: rId)
           .get();
 
       print("Query returned ${snapshot.docs.length} documents");
@@ -6653,7 +6656,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           if (data["STAFF_JOB_ROLE"]?.toString() == "Sales Executive") {
             String staffName = data["STAFF_NAME"]?.toString() ?? '';
             String staffId = doc.id;
-            if (staffName.isNotEmpty) {
+            if (staffName.isNotEmpty && !salesExecutiveIds.contains(staffId)) {
               salesExecutiveNames.add(staffName);
               salesExecutiveIds.add(staffId);
               // print("Added executive: $staffName");
@@ -6674,6 +6677,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Error fetching sales executives: $e");
     } finally {
       _isLoading = false;
+      _isFetchingSalesExecutives = false;
       notifyListeners();
     }
   }
