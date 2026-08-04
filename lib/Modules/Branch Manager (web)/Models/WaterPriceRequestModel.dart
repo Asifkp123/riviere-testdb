@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class WaterPriceRequestModel {
   final String docId;
   final String customerId;
+  final String customerCode;
   final String customerName;
   final String customerPhone;
   final String region;
@@ -18,9 +19,13 @@ class WaterPriceRequestModel {
   final double approvedPrice;
   final DateTime? approvedDate;
 
+  String get displayCustomerId =>
+      customerCode.trim().isNotEmpty ? customerCode : customerId;
+
   WaterPriceRequestModel({
     required this.docId,
     required this.customerId,
+    this.customerCode = '',
     required this.customerName,
     required this.customerPhone,
     required this.region,
@@ -94,6 +99,7 @@ class WaterPriceRequestModel {
     return WaterPriceRequestModel(
       docId: id,
       customerId: data['CUSTOMER_ID']?.toString() ?? '',
+      customerCode: data['CUSTOMER_CODE']?.toString() ?? '',
       customerName: data['CUSTOMER_NAME']?.toString() ?? '',
       customerPhone: data['CUSTOMER_PHONE']?.toString() ?? '',
       region: data['REGION']?.toString() ?? '',
@@ -145,6 +151,7 @@ class WaterPriceRequestModel {
 class PetBottlePriceRequestModel {
   final String docId;
   final String customerId;
+  final String customerCode;
   final String customerName;
   final String customerPhone;
   final String region;
@@ -160,9 +167,13 @@ class PetBottlePriceRequestModel {
   final double approvedPrice;
   final DateTime? approvedDate;
 
+  String get displayCustomerId =>
+      customerCode.trim().isNotEmpty ? customerCode : customerId;
+
   PetBottlePriceRequestModel({
     required this.docId,
     required this.customerId,
+    this.customerCode = '',
     required this.customerName,
     required this.customerPhone,
     required this.region,
@@ -244,6 +255,7 @@ class PetBottlePriceRequestModel {
     return PetBottlePriceRequestModel(
       docId: id,
       customerId: data['CUSTOMER_ID']?.toString() ?? '',
+      customerCode: data['CUSTOMER_CODE']?.toString() ?? '',
       customerName: data['CUSTOMER_NAME']?.toString() ?? '',
       customerPhone: data['CUSTOMER_PHONE']?.toString() ?? '',
       region: data['REGION']?.toString() ?? '',
