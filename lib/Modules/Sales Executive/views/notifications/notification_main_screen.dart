@@ -4,7 +4,13 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
+import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
+import 'package:riviere/Modules/Salesman/views/serviceRequestScreen/serviceRequestListScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/my_functions.dart';
@@ -94,55 +100,157 @@ class _NotificationforSalesExecutiveState
                         itemCount: saleExPro.notificationsList.length,
                         itemBuilder: (context89, index) {
                           var item = saleExPro.notificationsList[index];
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 10),
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(
-                                  text: item.title,
-                                  fontSize: font14,
-                                  fontweight: wt600,
-                                  color: black0000,
-                                ),
-                                sizedBoxHT10,
-                                Text_Widget(
-                                  text: item.description,
-                                  fontSize: font14,
-                                  color: grey5454,
-                                ),
-                                sizedBoxHT10,
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Align(
-                                      alignment: Alignment.bottomLeft,
-                                      child: Text_Widget(
-                                        text: outputDateTimeFormat
-                                            .format(item.addedDate),
-                                        fontSize: 10,
-                                        fontweight: wt500,
-                                        color: grey8585,
-                                      ),
+                          return InkWell(
+                            onTap: () async {
+                              final String titleLower =
+                                  item.title.toLowerCase();
+                              final String descLower =
+                                  item.description.toLowerCase();
+                              final bool isTaskOrTicket = titleLower
+                                      .contains('ticket') ||
+                                  titleLower.contains('service') ||
+                                  titleLower.contains('shift') ||
+                                  titleLower.contains('return') ||
+                                  titleLower.contains('task') ||
+                                  titleLower.contains('assigned') ||
+                                  descLower.contains('ticket') ||
+                                  descLower.contains('service') ||
+                                  descLower.contains('shift') ||
+                                  descLower.contains('return');
+
+                              if (isTaskOrTicket) {
+                                SalesExecutiveProvider saleExPro =
+                                    Provider.of<SalesExecutiveProvider>(
+                                        context,
+                                        listen: false);
+                                DriverProvider driver =
+                                    Provider.of<DriverProvider>(context,
+                                        listen: false);
+                                await saleExPro.fetchDeliveriesCount(
+                                    widget.regionId, 'PENDING');
+                                SalesManProvider salesmanPro =
+                                    Provider.of<SalesManProvider>(context,
+                                        listen: false);
+                                salesmanPro.fetchAssignedPendingTasks(
+                                    widget.regionId,
+                                    '',
+                                    'SALES_EXECUTIVE',
+                                    widget.userId);
+                                salesmanPro.fetchAssignedShiftedLocationTasks(
+                                    widget.userId);
+                                driver.fetchBottleProductIds();
+                                final serviceRequestPro =
+                                    Provider.of<Servicerequestcontrollers>(
+                                        context,
+                                        listen: false);
+                                serviceRequestPro.setCategory('Pending');
+
+                                callNext(
+                                    PendingTaskScreenForSalesMan(
+                                      addedById: widget.userId,
+                                      addedbyName: '',
+                                      addedbyPhone: '',
+                                      addedRoute: widget.route,
+                                      region: '',
+                                      regionId: widget.regionId,
+                                      taskId: '',
+                                      fromWhere: 'SE',
+                                      routeId: '',
                                     ),
-                                    Align(
-                                      alignment: Alignment.bottomRight,
-                                      child: Text_Widget(
-                                        text: item.addedBy,
-                                        fontSize: 10,
-                                        fontweight: wt500,
-                                        color: blue4E9E,
+                                    context);
+                              } else {
+                                final salesManPro =
+                                    Provider.of<SalesManProvider>(context,
+                                        listen: false);
+                                final salesHomePro =
+                                    Provider.of<SalesmenHomescreenProvider>(
+                                        context,
+                                        listen: false);
+                                DateTime now = DateTime.now();
+                                DateTime firstDate =
+                                    DateTime(now.year, now.month, now.day);
+                                DateTime endDate = firstDate.add(const Duration(
+                                    hours: 23, minutes: 59, seconds: 59));
+
+                                salesManPro.updatePhoneOrderDate(now);
+                                salesManPro.resetSaleState();
+
+                                await salesManPro.fetchPhoneOrdersForSalesMan(
+                                  widget.regionId,
+                                  'Sales Executive',
+                                  widget.route,
+                                  "PENDING",
+                                  firstDate,
+                                  endDate,
+                                );
+
+                                salesHomePro
+                                    .selectCategoryPhoneOrder('Pending');
+
+                                callNext(
+                                  PhoneOrderScreen(
+                                    addedById: widget.userId,
+                                    addedByName: '',
+                                    addedByPhone: '',
+                                    userRouteNumber: widget.route,
+                                    fromWhere: 'SALES_EXECUTIVE',
+                                    userDesignation: 'Sales Executive',
+                                    isFromPhoneOrder: 'YES',
+                                  ),
+                                  context,
+                                );
+                              }
+                            },
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 10),
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                    text: item.title,
+                                    fontSize: font14,
+                                    fontweight: wt600,
+                                    color: black0000,
+                                  ),
+                                  sizedBoxHT10,
+                                  Text_Widget(
+                                    text: item.description,
+                                    fontSize: font14,
+                                    color: grey5454,
+                                  ),
+                                  sizedBoxHT10,
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Align(
+                                        alignment: Alignment.bottomLeft,
+                                        child: Text_Widget(
+                                          text: outputDateTimeFormat
+                                              .format(item.addedDate),
+                                          fontSize: 10,
+                                          fontweight: wt500,
+                                          color: grey8585,
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              ],
+                                      Align(
+                                        alignment: Alignment.bottomRight,
+                                        child: Text_Widget(
+                                          text: item.addedBy,
+                                          fontSize: 10,
+                                          fontweight: wt500,
+                                          color: blue4E9E,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
                           );
                         },

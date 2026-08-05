@@ -774,7 +774,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           Provider.of<PendingTasksProvider>(context, listen: false);
       final prefs = await SharedPreferences.getInstance();
       final db = FirebaseFirestore.instance;
-      print("⏱️ [addCustomerPhoneOrder] SharedPreferences & setup: ${sw.elapsedMilliseconds} ms");
+      print(
+          "⏱️ [addCustomerPhoneOrder] SharedPreferences & setup: ${sw.elapsedMilliseconds} ms");
 
       final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
         (role) => role.isJobRollSelected,
@@ -810,13 +811,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .doc(activityLogsPro.selectedCustomerID)
           .get();
 
-      final oldDocFuture = isEdit
-          ? db.collection('PHONE_ORDERS').doc(phoneOrderId).get()
-          : null;
+      final oldDocFuture =
+          isEdit ? db.collection('PHONE_ORDERS').doc(phoneOrderId).get() : null;
 
       final customerDoc = await customerDocFuture;
       final customerData = customerDoc.data() ?? {};
-      print("⏱️ [addCustomerPhoneOrder] Customer doc fetched: ${sw.elapsedMilliseconds} ms");
+      print(
+          "⏱️ [addCustomerPhoneOrder] Customer doc fetched: ${sw.elapsedMilliseconds} ms");
 
       /// -------- OLD PRODUCTS (FOR EDIT) --------
       Map<String, dynamic> oldProducts = {};
@@ -836,7 +837,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 (oldDocData?['PRODUCTS'] as Map<String, dynamic>?) ?? {};
           }
         }
-        print("⏱️ [addCustomerPhoneOrder] Edit old doc fetched: ${sw.elapsedMilliseconds} ms");
+        print(
+            "⏱️ [addCustomerPhoneOrder] Edit old doc fetched: ${sw.elapsedMilliseconds} ms");
       }
 
       Map<String, Map<String, dynamic>> convertProductsToMap(
@@ -969,7 +971,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (!isEdit) {
           phoneOrderData['BANK_TRANSFER_STATUS'] = 'PENDING';
         } else {
-          phoneOrderData['BANK_TRANSFER_STATUS'] = oldDocData?['BANK_TRANSFER_STATUS'] ?? 'PENDING';
+          phoneOrderData['BANK_TRANSFER_STATUS'] =
+              oldDocData?['BANK_TRANSFER_STATUS'] ?? 'PENDING';
         }
       }
 
@@ -1025,11 +1028,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (compressedImage != null) {
         phoneOrderData['TRANSACTION_IMAGE'] = Blob(compressedImage!);
         phoneOrderData['PHONE_ORDER_PAYMENT_STATUS'] = "PAID";
-        print("⏱️ [addCustomerPhoneOrder] compressedImage present! Size: ${compressedImage!.length} bytes");
+        print(
+            "⏱️ [addCustomerPhoneOrder] compressedImage present! Size: ${compressedImage!.length} bytes");
       }
 
       final prefixesList = (phoneOrderData['SEARCHABLE_FIELD'] as List?) ?? [];
-      print("⏱️ [addCustomerPhoneOrder] SEARCHABLE_FIELD count: ${prefixesList.length}");
+      print(
+          "⏱️ [addCustomerPhoneOrder] SEARCHABLE_FIELD count: ${prefixesList.length}");
 
       final phoneOrderRef = db.collection('PHONE_ORDERS').doc(phoneOrderId);
       final customerLogRef = db.collection('CUSTOMER_LOGS').doc(phoneOrderId);
@@ -1047,30 +1052,39 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             oldProducts.keys.toSet().difference(newProducts.keys.toSet());
 
         for (final pid in removedIds) {
-          writeFutures.add(phoneOrderRef.update({'PRODUCTS.$pid': FieldValue.delete()}));
-          writeFutures.add(customerLogRef.update({'PRODUCTS.$pid': FieldValue.delete()}));
-          writeFutures.add(carePendingDoc.update({'PRODUCTS.$pid': FieldValue.delete()}));
+          writeFutures.add(
+              phoneOrderRef.update({'PRODUCTS.$pid': FieldValue.delete()}));
+          writeFutures.add(
+              customerLogRef.update({'PRODUCTS.$pid': FieldValue.delete()}));
+          writeFutures.add(
+              carePendingDoc.update({'PRODUCTS.$pid': FieldValue.delete()}));
         }
 
         if (designationID != selectedJobRoll.jobRollID) {
-          writeFutures.add(careLogsDoc.set(phoneOrderData, SetOptions(merge: true)));
+          writeFutures
+              .add(careLogsDoc.set(phoneOrderData, SetOptions(merge: true)));
           writeFutures.add(carePendingDoc.delete());
         } else {
-          writeFutures.add(carePendingDoc.set(phoneOrderData, SetOptions(merge: true)));
+          writeFutures
+              .add(carePendingDoc.set(phoneOrderData, SetOptions(merge: true)));
         }
       } else {
         if (designationID == selectedJobRoll.jobRollID) {
-          writeFutures.add(carePendingDoc.set(phoneOrderData, SetOptions(merge: true)));
+          writeFutures
+              .add(carePendingDoc.set(phoneOrderData, SetOptions(merge: true)));
         } else {
-          writeFutures.add(careLogsDoc.set(phoneOrderData, SetOptions(merge: true)));
+          writeFutures
+              .add(careLogsDoc.set(phoneOrderData, SetOptions(merge: true)));
         }
       }
 
-      print("⏱️ [addCustomerPhoneOrder] Initiating ${writeFutures.length} parallel Firestore writes: ${sw.elapsedMilliseconds} ms...");
+      print(
+          "⏱️ [addCustomerPhoneOrder] Initiating ${writeFutures.length} parallel Firestore writes: ${sw.elapsedMilliseconds} ms...");
 
       // Fire writes optimistically in background (Firestore saves to local memory immediately)
       Future.wait(writeFutures).then((_) {
-        print("⏱️ [addCustomerPhoneOrder] 💥 Background Firestore writes DONE: ${sw.elapsedMilliseconds} ms");
+        print(
+            "⏱️ [addCustomerPhoneOrder] 💥 Background Firestore writes DONE: ${sw.elapsedMilliseconds} ms");
       }).catchError((e, stackTrace) {
         print("❌ ERROR in background Firestore writes: $e\n$stackTrace");
       });
@@ -1093,7 +1107,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         routeNo: selectedPhoneOrderRouteId ?? routeId,
         selectedStaffIds: allSelectedStaffIds,
       );
-      print("⏱️ [addCustomerPhoneOrder] Notification triggered: ${sw.elapsedMilliseconds} ms");
+      print(
+          "⏱️ [addCustomerPhoneOrder] Notification triggered: ${sw.elapsedMilliseconds} ms");
 
       if (isEdit) {
         final pendingTaskNew =
@@ -1104,13 +1119,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       activityLogsPro.fetchLastThreeActivityLogs(customerId);
-      print("⏱️ [addCustomerPhoneOrder] activityLogs triggered: ${sw.elapsedMilliseconds} ms");
+      print(
+          "⏱️ [addCustomerPhoneOrder] activityLogs triggered: ${sw.elapsedMilliseconds} ms");
 
       clearPhoneOrder();
       clearCustomerMessage();
       notifyListeners();
       back(context);
-      print("⏱️ [addCustomerPhoneOrder] UI reset & back(context) executed: ${sw.elapsedMilliseconds} ms");
+      print(
+          "⏱️ [addCustomerPhoneOrder] UI reset & back(context) executed: ${sw.elapsedMilliseconds} ms");
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1131,7 +1148,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         );
       }
     } finally {
-      print("⏱️ [addCustomerPhoneOrder] 🏁 TOTAL EXECUTION TIME (UI DISMISSED): ${sw.elapsedMilliseconds} ms");
+      print(
+          "⏱️ [addCustomerPhoneOrder] 🏁 TOTAL EXECUTION TIME (UI DISMISSED): ${sw.elapsedMilliseconds} ms");
       sw.stop();
       addCustomerPhoneOrderLoading = false;
       notifyListeners();
@@ -3679,22 +3697,38 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       [List<String> manualWhatsappNumbers = const []]) {
     print("entered updateMobileNumbers in $numbers  ");
     print("entered manualWhatsappNumbers in $manualWhatsappNumbers  ");
-    customerMobileNumbers = numbers;
+
+    if (numbers.isEmpty && mobileNumberController.text.trim().isNotEmpty) {
+      customerMobileNumbers = [mobileNumberController.text.trim()];
+    } else {
+      customerMobileNumbers = List.from(numbers);
+    }
     selectedWhatsAppIndexes = whatsappIndexes;
 
     // Convert indexes to actual WhatsApp numbers
     whatsappNumbers = [];
     if (whatsappIndexes.isNotEmpty) {
       int latestIndex = whatsappIndexes.last; // Get the last selected index
-      if (latestIndex < numbers.length) {
-        whatsappNumbers.add(numbers[latestIndex]);
-        whatsAppNumberController.text = numbers[latestIndex]; // Updat
-        // e controller with the latest selected number
+      if (latestIndex < customerMobileNumbers.length) {
+        whatsappNumbers.add(customerMobileNumbers[latestIndex]);
+        whatsAppNumberController.text = customerMobileNumbers[latestIndex];
       }
     }
 
     // Append manual WhatsApp numbers
-    if (whatsappIndexes.isEmpty) whatsappNumbers.addAll(manualWhatsappNumbers);
+    if (whatsappIndexes.isEmpty) {
+      final filteredManual = manualWhatsappNumbers
+          .where((n) => n.trim().isNotEmpty)
+          .toList();
+      if (filteredManual.isNotEmpty) {
+        whatsappNumbers.addAll(filteredManual);
+      } else if (isSameAsMobile && customerMobileNumbers.isNotEmpty) {
+        whatsappNumbers.add(customerMobileNumbers[0]);
+      } else if (whatsAppNumberController.text.trim().isNotEmpty) {
+        whatsappNumbers.add(whatsAppNumberController.text.trim());
+      }
+    }
+
     print(
         "eeeeeeeeeeee customerMobileNumbers=$customerMobileNumbers selectedWhatsAppIndexes=$selectedWhatsAppIndexes   whatsappNumbers=$whatsappNumbers");
     notifyListeners();
@@ -4513,7 +4547,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       Map<String, dynamic> map = {};
 
-      // Safely get selected job role
       final selectedJobRoll = jobRollsList.isNotEmpty
           ? jobRollsList.firstWhere(
               (role) => role.isJobRollSelected,
@@ -4525,7 +4558,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           : JobRolls(
               isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
 
-      // Handle image upload for NEW_CONNECTION
       if (compressedImage != null) {
         map['image'] = Blob(compressedImage!);
         print('New connection image added to database');
@@ -4535,7 +4567,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String formattedTime = DateFormat('h:mm a').format(now);
       print(selectedExecutive.map((e) => e.agentID));
       print("selectedExecutive.map((e) => e.agentID)");
-      // 'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
 
       map["CUSTOMER_ID"] = id;
       map["ORDER_NUMBER"] = generateShortOrderNumber('NC');
@@ -4557,18 +4588,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_NAME_LOWERCASE"] =
           customerNameController.text.trim().toLowerCase();
       map["NAME_SEARCH"] = customerNameController.text.trim().toLowerCase();
-      // String mainNumber = mobileNumberController.text.trim();
       String mainNumber = customerMobileNumbers.isNotEmpty
           ? customerMobileNumbers[0]
           : mobileNumberController.text.trim();
 
-      // Ensure we always have at least one phone number
       if (customerMobileNumbers.isEmpty &&
           mobileNumberController.text.trim().isNotEmpty) {
         customerMobileNumbers = [mobileNumberController.text.trim()];
       }
 
-      // Ensure we always have at least one whatsapp number
       if (whatsappNumbers.isEmpty) {
         if (isSameAsMobile && customerMobileNumbers.isNotEmpty) {
           whatsappNumbers = [customerMobileNumbers[0]];
@@ -4595,7 +4623,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["EMAIL_ID_LOWERCASE"] = emailController.text.trim().toLowerCase();
       map["REMARKS"] = remarkController.text.trim();
       map["ADDED_BY_NAME"] = userName ?? "Unknown";
-      // map["ADDED_BY_DSR"] = customerData["DSR_BOTTLES"] ?? "";?? "Unknown";
       map["ADDED_ADMIN_TYPE"] = "Customer Care";
       map["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
       map["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
@@ -4694,7 +4721,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["FOLLOW_UP_DATE"] = enquiryFollowUpDate ?? DateTime.now();
       map["FOLLOW_UP_DATE_MILLIS"] =
           (enquiryFollowUpDate ?? DateTime.now()).millisecondsSinceEpoch;
-      // Corporate and credit-related fields
+
       final bool isCorporate = customerCategory == "Corporate Customer" ||
           customerCategory == "Corporate" ||
           customerCategory == "CORPORATE";
@@ -4705,7 +4732,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["STAFF_PHONE"] = enquiryCustomerStaffPhoneCt?.text.trim() ?? "";
         if (isCreditCustomer) {
           map["CREDIT_LIMIT"] = creditLimitController.text.trim();
-          // Set default values if not explicitly selected
           final paymentMode = selectedPaymentMode ?? paymentModeOptions.first;
           final paymentTerm = selectedPaymentTerm ?? paymentTermOptions.first;
           map["PAYMENT_MODE"] = paymentMode;
@@ -4734,24 +4760,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ENQUIRY_ID"] = id;
       map["CUSTOMER_ID"] = id;
       map["ADDED_DATE"] = DateTime.now();
-      // final userId = prefs.getString('userId');
-      // final docid = prefs.getString('id');
-      //
-      // final phoneNumber = prefs.getString('phoneNumber');
-      // final phone = prefs.getString('phone');
-      //
-      //map["ADDED_BY_ID"] =
-      // (userId != null && userId.isNotEmpty) ? userId : (docid ?? "");
-      //
-      //map["ADDED_BY_PHONE"] =// (phoneNumber != null && phoneNumber.isNotEmpty)
-      //     ? phoneNumber
-      //     : (phone ?? "");
 
       map["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
       map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
 
       print("convertttt");
-      // Convert selected products to Firestore-compatible map
       Map<String, Map<String, dynamic>> convertProductsToMap(
           List<SelectedProduct> products) {
         return {
@@ -4768,7 +4781,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       map['ORDERED_PRODUCTS'] = convertProductsToMap(selectedProductsForCC);
 
-      // Generate searchable fields
       List<String> searchableFields = [
         map["CUSTOMER_NAME_LOWERCASE"] ?? '',
         map["CUSTOMER_PHONE"] ?? '',
@@ -4886,7 +4898,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["CURRENT_WEEKLY_CONSUMPTION"] =
             int.tryParse(weeklyConsumptionController.text.trim()) ?? 0;
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
-        // Save CURRENT_PRICE same as addEnquiry function - as a number
         map["CURRENT_PRICE"] = previousAmountController.text.trim().isNotEmpty
             ? double.parse(previousAmountController.text.trim())
             : 0;
@@ -4914,7 +4925,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           };
         }
 
-        // Add Pet Bottle Products to PRODUCTS map (NEW CUSTOMER)
         print("🔴🔴🔴 CHECKING PET BOTTLE PRODUCTS (NEW CUSTOMER) 🔴🔴🔴");
         print("🔴 isPetBottleCustomer: $isPetBottleCustomer");
 
@@ -5038,7 +5048,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
 
-        // Add Pet Bottle Products to PRODUCTS map
         print("🔴🔴🔴 CHECKING PET BOTTLE PRODUCTS 🔴🔴🔴");
         print("🔴 isPetBottleCustomer: $isPetBottleCustomer");
 
@@ -5211,9 +5220,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
       print("mapppp");
       Customer cust = Customer.fromMap(map);
-      // if (context.mounted) {
-      //   await showAutoCloseAlert(context, cust);
-      // }
 
       log("Enquiry Id: $id");
       if (selectedIndex == 0) {
@@ -5312,6 +5318,64 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         SetOptions(merge: true),
       );
 
+      // 🔔 Send push notification for New Connection / New Customer
+      try {
+        // const String nodeBackendBaseUrl =
+        //     "https://riviere-clound-functions-286707382981.us-central1.run.app";
+        String backendUrl =
+            "http://192.168.0.167:8080/api/notifications/send-phone-order";
+
+        List<String> targetStaffIds = [];
+        if (selectedJobRoll.jobRollName == 'Sales Manager') {
+          targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
+        } else if (selectedJobRoll.jobRollName == 'Sales Executive') {
+          targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+        }
+
+        final targetRouteNo = selectedPhoneOrderRouteId != null &&
+                selectedPhoneOrderRouteId!.isNotEmpty
+            ? selectedPhoneOrderRouteId!
+            : (_selectedRoutes ?? (map["ROUTE_NUMBER"]?.toString() ?? ''));
+
+        final payload = {
+          "customerId": id,
+          "customerName": map["CUSTOMER_NAME"] ?? '',
+          "routeNo": targetRouteNo,
+          "routeId": routeID ?? '',
+          "targetRole": selectedJobRoll.jobRollName == 'Sales Executive'
+              ? 'Sales Executive'
+              : (selectedJobRoll.jobRollName == 'Sales Manager'
+                  ? 'Sales Manager'
+                  : 'Driver/Salesman'),
+          "selectedStaffIds": targetStaffIds,
+          "assignedByName": userName ?? "Customer Care",
+          "notificationTitle": "New Connection Request",
+          "notificationType": "TICKET",
+          "callType": map["CALL_TYPE"] ?? "NEW_CONNECTION",
+          "mainIssue": map["CALL_TYPE"] ?? "New Connection",
+        };
+
+        debugPrint(
+            "🚀 [addNewCustomerForCC] Posting notification to backend: $backendUrl");
+        debugPrint("📦 [addNewCustomerForCC] Payload: ${jsonEncode(payload)}");
+
+        http
+            .post(
+          Uri.parse(backendUrl),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode(payload),
+        )
+            .then((response) {
+          debugPrint(
+              "✅ [addNewCustomerForCC] Backend Response Status: ${response.statusCode}, Body: ${response.body}");
+        }).catchError((e) {
+          debugPrint(
+              "⚠️ [addNewCustomerForCC] Error triggering notification: $e");
+        });
+      } catch (e) {
+        debugPrint("⚠️ [addNewCustomerForCC] Notification block error: $e");
+      }
+
       // Pop the dialog(s) immediately so the UI feels instant
       if (context.mounted) {
         showGreenSnackbar(context, "Successfully added customer.");
@@ -5323,23 +5387,37 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
-      // Execute all batched database updates atomically
-      await batch.commit();
+      // 🔥 Fire-and-forget: commit + dependent refresh run in background.
+      // UI has already navigated away by this point — do not touch context
+      // inside this chain.
+      unawaited(
+        batch.commit().then((_) {
+          debugPrint("Added customer with ID: $id");
+          if (connectionAddedBy != null && connectionAddedBy.isNotEmpty) {
+            pro.fetchLastThreeActivityLogs(connectionAddedBy);
+          }
+        }).catchError((e, st) {
+          debugPrint("Failed to save customer $id in background: $e");
+          // TODO: Crashlytics / retry queue — the user already saw
+          // "Successfully added customer" and left the screen, so this
+          // failure needs a durable record, not just a console log.
+        }),
+      );
 
-      if (connectionAddedBy != null && connectionAddedBy.isNotEmpty) {
-        pro.fetchLastThreeActivityLogs(connectionAddedBy);
-      }
-      debugPrint("Added customer with ID: $id");
-      // if (context.mounted) {
-      //   showGreenSnackbar(context, "Successfully added customer.");
-      // }
+      // Not dependent on the write succeeding — safe to run immediately,
+      // consistent with the UI already having moved on.
       _resetFormValues();
       clearCustomerMessage();
       mobPro.clearAll();
       notifyListeners();
     } catch (e) {
+      // Still catches everything BEFORE batch.commit() is dispatched:
+      // missing connectionAddedBy, customerDoc fetch failure,
+      // SharedPreferences errors, field-building exceptions, etc.
       print("Failed to add the customer: $e");
-      showGreenSnackbar(context, "Failed to add customer: $e");
+      if (context.mounted) {
+        showGreenSnackbar(context, "Failed to add customer: $e");
+      }
     } finally {
       addNewCustomerForCCloader = false;
       notifyListeners();
@@ -16495,6 +16573,63 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
+      // 🔔 Send push notification for Other Call
+      try {
+        // const String nodeBackendBaseUrl =
+        //     "https://riviere-clound-functions-286707382981.us-central1.run.app";
+        String backendUrl =
+            "http://192.168.0.167:8080/api/notifications/send-phone-order";
+
+        List<String> targetStaffIds = [];
+        if (selectedRole == 'Sales Manager') {
+          targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
+        } else if (selectedRole == 'Sales Executive') {
+          targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+        }
+
+        final targetRouteNo = (ticketData['ASSIGNED_ROUTE'] ?? '').toString();
+
+        final payload = {
+          "customerId": customerId,
+          "customerName": customerData['CUSTOMER_NAME'] ?? '',
+          "routeNo": targetRouteNo,
+          "routeId": customerData['ROUTE_ID'] ?? '',
+          "targetRole": selectedRole == 'Sales Executive'
+              ? 'Sales Executive'
+              : (selectedRole == 'Sales Manager'
+                  ? 'Sales Manager'
+                  : 'Driver/Salesman'),
+          "selectedStaffIds": targetStaffIds,
+          "assignedByName": forwardedByName,
+          "notificationTitle": "New Ticket Raised",
+          "notificationType": "TICKET",
+          "callType": "OTHERCALL",
+          "mainIssue": remark ?? "Other Call",
+        };
+
+        debugPrint(
+            "🚀 [addOtherCallToFirestore] Posting notification to backend: $backendUrl");
+        debugPrint(
+            "📦 [addOtherCallToFirestore] Payload: ${jsonEncode(payload)}");
+
+        http
+            .post(
+          Uri.parse(backendUrl),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode(payload),
+        )
+            .then((response) {
+          debugPrint(
+              "✅ [addOtherCallToFirestore] Backend Response Status: ${response.statusCode}, Body: ${response.body}");
+        }).catchError((e) {
+          debugPrint(
+              "⚠️ [addOtherCallToFirestore] Error triggering notification: $e");
+        });
+      } catch (e) {
+        debugPrint(
+            "⚠️ [addOtherCallToFirestore] Notification block error: $e");
+      }
+
       pro.fetchLastThreeActivityLogs(customerId);
       if (docId != null && docId.isNotEmpty) {
         print("🔄 Refreshing pending tasks after edit");
@@ -20246,26 +20381,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     String routeId,
   ) async {
     isShiftLocationLoading = true;
-
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     final mapPro = Provider.of<MapProvider>(context, listen: false);
     final salesExPro =
         Provider.of<SalesExecutiveProvider>(context, listen: false);
 
-    print("regionsList.map((e) => e.regionName,)");
     final selectedJobRoll = fetchShiftLocationJobRolesList.firstWhere(
       (role) => role.isJobRollSelected,
       orElse: () => JobRolls(
           isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
     );
-
     final selectedRole = selectedJobRoll.jobRollName;
     final key = DateTime.now().microsecondsSinceEpoch.toString();
 
     // Get customer snapshot and find route ID in parallel
     final customerFuture =
         db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
-
     final resolvedRouteNo = routeNo?.trim() ?? "";
     Future<String> routeIdFuture;
     if (resolvedRouteNo.isNotEmpty) {
@@ -20297,11 +20428,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } else {
       routeIdFuture = Future.value("");
     }
-
     final results = await Future.wait([customerFuture, routeIdFuture]);
     final customerDoc = results[0] as DocumentSnapshot;
     final routeIdValue = results[1] as String;
-
     if (!customerDoc.exists) {
       isShiftLocationLoading = false;
       return TicketResult(success: false, message: 'Customer not found');
@@ -20313,11 +20442,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     final forwardedByName = prefs.getString('user_name') ?? 'Unknown';
     final designationID = prefs.getString('Designation_id') ?? 'Unknown';
     final type = prefs.getString('Designation');
-
     final formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
-    Map<String, dynamic> previousRouteMap = {};
 
-    // Prefixes for search
     final prefixes = <String>{};
     void addPrefixes(String s) {
       for (int i = 1; i <= s.length; i++) prefixes.add(s.substring(0, i));
@@ -20329,7 +20455,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     addPrefixes(key.toLowerCase());
     addPrefixes(customerId.toLowerCase());
 
-    // Build products map
     final Map<String, dynamic> productsMap = {};
     for (var product in selectedProductsForCC) {
       productsMap[product.productName] = {
@@ -20378,8 +20503,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           : selectedAgents.map((a) => a.agentName).toList(),
       'ASSIGNED_ROUTE':
           selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '',
-
-      // 'ASSIGNED_ROUTE': routeId,
       'ADDED_BY_DATE': getUAETimestamp(),
       'ADDED_DATE': getUAETimestamp(),
       'CREATED_AT': getUAETimestamp(),
@@ -20393,7 +20516,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'LOCATION': customerData['LOCATION'] ?? '-',
       'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '-',
       'STREET_NAME': customerData['STREET_NAME'] ?? '-',
-      'REGION_ID': customerData['REGION_ID'] ?? '-',
       'CALL_TYPE_STATUS': 'PENDING',
       'DOC_ID': key,
       'CALLED_STATUS': "Pending",
@@ -20420,7 +20542,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     ticketData['ORDERED_PRODUCTS'] =
         convertProductsToMap(selectedProductsForCC);
 
-    // Always save all shift details, even if empty (set to "" or 0)
     ticketData['SHIFTED_STREET_NAME'] =
         streetNameForShiftCustomerController.text.trim();
 
@@ -20432,7 +20553,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       ticketData['SHIFTED_STREET_LAT'] = 0.0;
       ticketData['SHIFTED_STREET_LONG'] = 0.0;
     }
-
     ticketData['SHIFTING_LOCATION'] = mapPro.address.trim();
     ticketData['SHIFTED_LOCATION'] =
         salesExPro.enquiryCustomerLocationCt.text.trim();
@@ -20448,16 +20568,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         roomNumberShiftCustomerController.text.trim();
     ticketData['DSR_IN_SHIFT'] =
         bottlesCarriedShiftCustomerController.text.trim();
-
     final requiredBottles =
         int.tryParse(bottlesNeededShiftCustomerController.text.trim()) ?? 0;
     ticketData['REQUIRED_BOTTLES'] = requiredBottles;
 
-    // SHIFTED_ROUTE (always set, even if empty)
     ticketData['SHIFTED_ROUTE'] = routeNo?.trim() ?? "";
     ticketData['SHIFTED_ROUTE_ID'] = routeIdValue;
 
-    // SHIFTED_REGION and SHIFTED_REGION_ID
     final selectedShiftedRegion = regionName.isNotEmpty
         ? regionName
         : (customerData['REGION']?.toString() ?? "");
@@ -20474,7 +20591,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       ticketData['SHIFTED_REGION_ID'] = "";
     }
 
-    // SHIFTED_BUILDING_ID (use building document ID if available)
     if (selectedBuilding != null && selectedBuilding!.id.isNotEmpty) {
       ticketData['SHIFTED_BUILDING_ID'] = selectedBuilding!.id;
     } else {
@@ -20482,50 +20598,56 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     // --- Firestore writes ---
-    print("--- SHIFT_LOCATION Details ---");
-    print("SHIFTED_ROUTE: ${ticketData['SHIFTED_ROUTE']}");
-    print("SHIFTED_ROUTE_ID: ${ticketData['SHIFTED_ROUTE_ID']}");
-    print("SHIFTED_REGION: ${ticketData['SHIFTED_REGION']}");
-    print("SHIFTED_REGION_ID: ${ticketData['SHIFTED_REGION_ID']}");
-    print("SHIFTING_LOCATION: ${ticketData['SHIFTING_LOCATION']}");
-    print("SHIFTED_BUILDING_NAME: ${ticketData['SHIFTED_BUILDING_NAME']}");
-    print("SHIFTED_BUILDING_NUMBER: ${ticketData['SHIFTED_BUILDING_NUMBER']}");
-    print("SHIFTED_BUILDING_ID: ${ticketData['SHIFTED_BUILDING_ID']}");
-    print("SHIFTED_FLOOR: ${ticketData['SHIFTED_FLOOR']}");
-    print("SHIFTED_ROOM_NUMBER: ${ticketData['SHIFTED_ROOM_NUMBER']}");
-    print("SHIFTED_STREET_NAME: ${ticketData['SHIFTED_STREET_NAME']}");
-    print("DSR_IN_SHIFT: ${ticketData['DSR_IN_SHIFT']}");
-    print("REQUIRED_BOTTLES: ${ticketData['REQUIRED_BOTTLES']}");
-    print("---------------------------------------");
-    // print()
+    final batch = db.batch();
 
-    final writes = <Future>[];
     if (designationID == selectedJobRoll.jobRollID) {
-      writes.add(db
-          .collection("CUSTOMER_CARE_PENDING_TASKS")
-          .doc(key)
-          .set(ticketData, SetOptions(merge: true)));
+      batch.set(
+        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key),
+        ticketData,
+        SetOptions(merge: true),
+      );
     } else {
-      writes.add(db
-          .collection("CUSTOMER_CARE_LOGS")
-          .doc(key)
-          .set(ticketData, SetOptions(merge: true)));
+      batch.set(
+        db.collection("CUSTOMER_CARE_LOGS").doc(key),
+        ticketData,
+        SetOptions(merge: true),
+      );
     }
+    batch.set(
+      db.collection("CUSTOMER_LOGS").doc(key),
+      ticketData,
+      SetOptions(merge: true),
+    );
 
-    writes.add(db
-        .collection("CUSTOMER_LOGS")
-        .doc(key)
-        .set(ticketData, SetOptions(merge: true)));
+    // 🔥 Fire-and-forget: don't block the UI on these two network calls.
+    // We no longer know if/when they succeed by the time we return.
+    unawaited(
+      batch.commit().then((_) {
+        print('[addShiftLocation] batch.commit succeeded for key=$key');
+        pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
+      }).catchError((e, st) {
+        print('[addShiftLocation] batch.commit FAILED for key=$key: $e');
+        // TODO: send to Crashlytics / a retry queue — this is a lost ticket otherwise
+      }),
+    );
 
-    // ✅ Update the route history AFTER ticket is saved (using cached data to avoid redundant get)
-    writes.add(updateCustomerRoutes(
-      pro.selectedCustomerID,
-      routeId,
-      customerData['REGION'] ?? '',
-      existingData: customerData,
-    ));
+    unawaited(
+      updateCustomerRoutes(
+        pro.selectedCustomerID,
+        routeId,
+        customerData['REGION'] ?? '',
+        existingData: customerData,
+      ).then((_) {
+        print(
+            '[addShiftLocation] updateCustomerRoutes succeeded for customer=${pro.selectedCustomerID}');
+      }).catchError((e, st) {
+        print(
+            '[addShiftLocation] updateCustomerRoutes FAILED for customer=${pro.selectedCustomerID}: $e');
+        // TODO: send to Crashlytics / a retry queue
+      }),
+    );
 
-    await Future.wait(writes);
+    // await Future.wait(writes);
 
     // 🔔 Send push notification for Location Shift
     try {
@@ -20541,9 +20663,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
       }
 
-      final String targetRouteNo = (routeNo != null && routeNo!.trim().isNotEmpty)
-          ? routeNo!.trim()
-          : (ticketData['SHIFTED_ROUTE']?.toString() ?? '');
+      final String targetRouteNo =
+          (routeNo != null && routeNo!.trim().isNotEmpty)
+              ? routeNo!.trim()
+              : (ticketData['SHIFTED_ROUTE']?.toString() ?? '');
 
       await http.post(
         Uri.parse(backendUrl),
@@ -20567,7 +20690,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("⚠️ Error triggering push notification for location shift: $e");
     }
 
-    pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
+    // pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
     clearCustomerMessage();
     isShiftLocationLoading = false;
 
@@ -20969,50 +21092,48 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print(
           "[DEBUG] STEP 3: Managing Pending Tasks and Logs. designationID: '$designationID', selectedJobRollID: '$selectedJobRollID'");
 
-      final writes = <Future>[];
+      final batch = db.batch();
 
-      // Update CUSTOMERS
-      writes.add(db
-          .collection("CUSTOMERS")
-          .doc(customerId)
-          .set(updatedData, SetOptions(merge: true)));
+      batch.set(
+        db.collection("CUSTOMERS").doc(customerId),
+        updatedData,
+        SetOptions(merge: true),
+      );
 
       if (designationID != selectedJobRoll.jobRollID) {
-        print(
-            "[DEBUG] Designation mismatch. Moving task from PENDING_TASKS to LOGS for docId: '$docId'");
         final pendingData =
             pendingDocSnap.data() as Map<String, dynamic>? ?? {};
 
-        writes.add(db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc(docId)
-            .set(pendingData, SetOptions(merge: true)));
+        batch.set(
+          db.collection("CUSTOMER_CARE_LOGS").doc(docId),
+          pendingData,
+          SetOptions(merge: true),
+        );
 
-        writes.add(
-            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).delete());
+        batch.delete(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId));
       }
 
       if (designationID == selectedJobRoll.jobRollID) {
-        print(
-            "[DEBUG] Writing to CUSTOMER_CARE_PENDING_TASKS for docId: '$docId'");
-        writes.add(db
-            .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .doc(docId) // ✅ existing docId
-            .set(fullTicketData, SetOptions(merge: true)));
+        batch.set(
+          db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId),
+          fullTicketData,
+          SetOptions(merge: true),
+        );
       } else {
-        print("[DEBUG] Writing to CUSTOMER_CARE_LOGS for docId: '$docId'");
-        writes.add(db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc(docId) // ✅ existing docId
-            .set(fullTicketData, SetOptions(merge: true)));
+        batch.set(
+          db.collection("CUSTOMER_CARE_LOGS").doc(docId),
+          fullTicketData,
+          SetOptions(merge: true),
+        );
       }
 
-      writes.add(db
-          .collection("CUSTOMER_LOGS")
-          .doc(docId)
-          .set(fullTicketData, SetOptions(merge: true)));
+      batch.set(
+        db.collection("CUSTOMER_LOGS").doc(docId),
+        fullTicketData,
+        SetOptions(merge: true),
+      );
 
-      await Future.wait(writes);
+      await batch.commit();
 
       print("[DEBUG] STEP 4: Refreshing UI Providers & Activities...");
       fetchInitalActivities(callType);
@@ -27824,8 +27945,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         return false;
       }
 
-      print("called1");
-
       final prefs = await SharedPreferences.getInstance();
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
@@ -27836,15 +27955,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       PendingTaskProviderNew pendingTaskNew =
           Provider.of<PendingTaskProviderNew>(context, listen: false);
 
-      // Get selected job role
       final selectedJobRoll = fetchReturnJobRolesList.firstWhere(
         (role) => role.isJobRollSelected,
         orElse: () => JobRolls(
             isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
       );
-      print("called2222");
 
-      // Fetch customer data
+      // Fetch customer data — needed to build ticketData, must stay awaited
       final customerRef =
           FirebaseFirestore.instance.collection('CUSTOMERS').doc(customerId);
       DocumentSnapshot customerDoc = await customerRef.get();
@@ -27855,10 +27972,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
       Map<String, dynamic> customerData =
           customerDoc.data() as Map<String, dynamic>;
-      print("called3333");
-      print(routeId);
+
       String key = docId ?? DateTime.now().millisecondsSinceEpoch.toString();
 
+      // Needed to build ORDER_NUMBER below — must stay awaited
       Map<String, dynamic>? oldDocData;
       if (docId != null) {
         DocumentSnapshot oldDoc = await FirebaseFirestore.instance
@@ -27886,7 +28003,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
-      // -- Prefixes for search
       Set<String> prefixes = {};
       void addPrefixes(String str) {
         for (int i = 1; i <= str.length; i++) {
@@ -27901,7 +28017,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes(key.toLowerCase());
       addPrefixes(customerId.toLowerCase());
 
-      // Prepare ticket data
       final ticketData = {
         'ORDER_NUMBER': docId != null
             ? (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('RP'))
@@ -27928,7 +28043,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ADDED_BY_ID': forwardedById,
         'ADDED_BY_DESIGNATION': designationID,
         'SEARCHABLE_FIELD': prefixes.toList(),
-
         'DATE': getUAEDateTime().toString().split(' ')[0],
         'TIME': getUAEDateTime().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
@@ -27943,14 +28057,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             selectedExecutive.map((a) => a.agentName).toList(),
         "ASSIGNED_STAFF_NAME":
             selectedExecutive.map((a) => a.agentName).toList(),
-        // selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentName).toList()
-        // : selectedExecutive.map((a) => a.agentName).toList(),
         'COMPLAINT_BRIEF': returnData['customerMessage'] ?? '',
         'CUSTOMER_MESSAGE': returnData['customerMessage'] ?? '',
         'ADDED_BY_DATE_MILLIS': getUAETimestamp(),
         'CREATED_AT': getUAETimestamp(),
         'CALL_TYPE': "PRODUCT RETURN",
-        // 'PRODUCT_RETURN_DATE': returnData!.toIso8601String(),
         'PRODUCT_RETURN_DATA': returnData,
         'RETURN_STATUS': 'PENDING',
         'ADDED_ADMIN_TYPE': type,
@@ -27969,74 +28080,140 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       if (compressedImage != null) {
-        ticketData['image'] =
-            Blob(compressedImage!); // Adjust if Blob is required
+        ticketData['image'] = Blob(compressedImage!);
+      }
+
+      // 🔔 Send push notification for Product Return Request
+      try {
+        // const String nodeBackendBaseUrl =
+        //     "https://riviere-clound-functions-286707382981.us-central1.run.app";
+        String backendUrl =
+            "http://192.168.0.167:8080/api/notifications/send-phone-order";
+
+        List<String> targetStaffIds = [];
+        if (selectedRole == 'Sales Manager') {
+          targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
+        } else if (selectedRole == 'Sales Executive') {
+          targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+        }
+
+        final targetRouteNo = selectedPhoneOrderRouteId != null &&
+                selectedPhoneOrderRouteId!.isNotEmpty
+            ? selectedPhoneOrderRouteId!
+            : (routeNo.isNotEmpty
+                ? routeNo
+                : (customerData['ROUTE_NUMBER']?.toString() ?? ''));
+
+        final payload = {
+          "customerId": customerId,
+          "customerName": customerData['CUSTOMER_NAME'] ?? '',
+          "routeNo": targetRouteNo,
+          "routeId": routeId,
+          "targetRole": selectedRole == 'Sales Executive'
+              ? 'Sales Executive'
+              : (selectedRole == 'Sales Manager'
+                  ? 'Sales Manager'
+                  : 'Driver/Salesman'),
+          "selectedStaffIds": targetStaffIds,
+          "assignedByName": forwardedByName,
+          "notificationTitle": "Product Return Request",
+          "notificationType": "TICKET",
+          "callType": "PRODUCT_RETURN",
+          "mainIssue": "Product Return",
+        };
+
+        debugPrint(
+            "🚀 [submitReturnRequest] Posting notification to backend: $backendUrl");
+        debugPrint("📦 [submitReturnRequest] Payload: ${jsonEncode(payload)}");
+
+        http
+            .post(
+          Uri.parse(backendUrl),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode(payload),
+        )
+            .then((response) {
+          debugPrint(
+              "✅ [submitReturnRequest] Backend Response Status: ${response.statusCode}, Body: ${response.body}");
+        }).catchError((e) {
+          debugPrint(
+              "⚠️ [submitReturnRequest] Error triggering notification: $e");
+        });
+      } catch (e) {
+        debugPrint("⚠️ [submitReturnRequest] Notification block error: $e");
       }
 
       final db = FirebaseFirestore.instance;
 
-      // Create a Firestore batch
       WriteBatch batch = db.batch();
-
-      // Update or create ticket data
       batch.set(db.collection("PRODUCT RETURN").doc(key), ticketData,
           SetOptions(merge: true));
       batch.set(db.collection("CUSTOMER_LOGS").doc(key), ticketData,
           SetOptions(merge: true));
-      print(designationID);
-      print(selectedJobRoll.jobRollID);
-      print("selectedJobRoll.jobRollID");
-      if (designationID != selectedJobRoll.jobRollID) {
-        // Fetch data from CUSTOMER_CARE_PENDING_TASKS
-        final pendingDoc =
-            await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).get();
 
-        if (pendingDoc.exists) {
-          final pendingData = pendingDoc.data() ?? {};
-          // Merge pendingData with map
-          ticketData.addAll(pendingData);
+      // This branch has an internal read → write → delete order that must
+      // stay sequential, but the whole branch can run in the background
+      // alongside batch.commit() since they touch different collections.
+      Future<void> syncPendingOrLogs() async {
+        if (designationID != selectedJobRoll.jobRollID) {
+          final pendingDoc =
+              await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).get();
 
-          // Write merged data to CUSTOMER_CARE_LOGS
-          await db
-              .collection("CUSTOMER_CARE_LOGS")
-              .doc(key)
-              .set(ticketData, SetOptions(merge: true));
+          if (pendingDoc.exists) {
+            final pendingData = pendingDoc.data() ?? {};
+            ticketData.addAll(pendingData);
 
-          // Delete the document from CUSTOMER_CARE_PENDING_TASKS
-          await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).delete();
+            await db
+                .collection("CUSTOMER_CARE_LOGS")
+                .doc(key)
+                .set(ticketData, SetOptions(merge: true));
+
+            await db
+                .collection("CUSTOMER_CARE_PENDING_TASKS")
+                .doc(key)
+                .delete();
+          } else {
+            await db
+                .collection("CUSTOMER_CARE_LOGS")
+                .doc(key)
+                .set(ticketData, SetOptions(merge: true));
+          }
         } else {
-          // If pending document doesn't exist, write map to CUSTOMER_CARE_LOGS
           await db
-              .collection("CUSTOMER_CARE_LOGS")
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
               .doc(key)
               .set(ticketData, SetOptions(merge: true));
         }
-      } else {
-        await db
-            .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .doc(key)
-            .set(ticketData, SetOptions(merge: true));
       }
 
-      // Commit the batch
-      await batch.commit();
+      // 🔥 Fire-and-forget: batch + pending/logs sync run in background,
+      // dependent refreshes only fire after both succeed.
+      unawaited(
+        Future.wait([batch.commit(), syncPendingOrLogs()]).then((_) {
+          debugPrint(
+              '[submitReturnRequest] Firestore writes succeeded for key=$key');
 
-      // Fetch updated logs and tasks
-      pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
-      if (docId != null && docId.isNotEmpty) {
-        PendingTasksProvider pendingTaskPro =
-            Provider.of<PendingTasksProvider>(context, listen: false);
-        print(selectedCategory);
-        print("selectedCategory111233");
-        pendingTaskPro.fetchInitalPendingTasks(
-            pendingTaskNew.selectedCategory, context);
-      }
+          pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
+
+          if (docId != null && docId.isNotEmpty) {
+            PendingTasksProvider pendingTaskPro =
+                Provider.of<PendingTasksProvider>(context, listen: false);
+            pendingTaskPro.fetchInitalPendingTasks(
+                pendingTaskNew.selectedCategory, context);
+          }
+        }).catchError((e, st) {
+          debugPrint(
+              '[submitReturnRequest] Firestore writes FAILED for key=$key: $e');
+          // TODO: Crashlytics / retry queue — activity logs/pending tasks
+          // intentionally NOT refreshed on failure since the write didn't land.
+        }),
+      );
 
       markLoadingFun(false);
       clearCustomerMessage();
       clearReturnControllers();
       debugPrint(
-          'Product return ${docId != null ? 'updated' : 'requested'} successfully');
+          'Product return ${docId != null ? 'updated' : 'requested'} dispatched');
       return true;
     } catch (e) {
       debugPrint(
