@@ -1001,6 +1001,13 @@ class CustomerReportModel {
   String oneTimeCustomer;
   String creditCustomer;
   String buildingLocation;
+  String authorityName;
+  String designation;
+  String authorityPhone;
+  String trNumber;
+  String creditLimit;
+  String paymentMode;
+  String paymentTerm;
 
   final int depositCount;
   final int facilityCount;
@@ -1070,7 +1077,17 @@ class CustomerReportModel {
       this.creditCustomer,
       this.foc,
       this.mFoc,
-      {this.serialNo, this.inactiveDate, this.joinedDate, this.buildingLocation = ""});
+      {this.serialNo,
+      this.inactiveDate,
+      this.joinedDate,
+      this.buildingLocation = "",
+      this.authorityName = "",
+      this.designation = "",
+      this.authorityPhone = "",
+      this.trNumber = "",
+      this.creditLimit = "",
+      this.paymentMode = "",
+      this.paymentTerm = ""});
 
    CustomerReportModel copyWith({
     String? customerName,
@@ -1109,6 +1126,15 @@ class CustomerReportModel {
     String? creditCustomer,
     String? foc,
     String? mFoc,
+    String? petBottleCustomer,
+    String? oneTimeCustomer,
+    String? authorityName,
+    String? designation,
+    String? authorityPhone,
+    String? trNumber,
+    String? creditLimit,
+    String? paymentMode,
+    String? paymentTerm,
   }) {
     return CustomerReportModel(
       enquiryId,
@@ -1162,14 +1188,21 @@ class CustomerReportModel {
       serialNo: serialNo,
       inHandProducts,
       customerPhoneNumbers ?? this.customerPhoneNumbers,
-      petBottleCustomer,
-      oneTimeCustomer,
+      petBottleCustomer ?? this.petBottleCustomer,
+      oneTimeCustomer ?? this.oneTimeCustomer,
       creditCustomer ?? this.creditCustomer,
       foc ?? this.foc,
       mFoc ?? this.mFoc,
       inactiveDate: inactiveDate ?? this.inactiveDate,
       joinedDate: joinedDate ?? this.joinedDate,
       buildingLocation: buildingLocation ?? this.buildingLocation,
+      authorityName: authorityName ?? this.authorityName,
+      designation: designation ?? this.designation,
+      authorityPhone: authorityPhone ?? this.authorityPhone,
+      trNumber: trNumber ?? this.trNumber,
+      creditLimit: creditLimit ?? this.creditLimit,
+      paymentMode: paymentMode ?? this.paymentMode,
+      paymentTerm: paymentTerm ?? this.paymentTerm,
     );
   }
 
@@ -1244,6 +1277,13 @@ class CustomerReportModel {
             ? _parseDate(map["ADDED_BY_DATE_MILLIS"])
             : (map["ADDED_DATE"] != null ? _parseDate(map["ADDED_DATE"]) : null),
         buildingLocation: _parseString(map["BUILDING_LOCATION"]),
+        authorityName: _parseString(map["AUTHORITY_NAME"]),
+        designation: _parseString(map["DESIGNATION"]),
+        authorityPhone: _parseString(map["AUTHORITY_NUMBER"] ?? map["STAFF_PHONE"]),
+        trNumber: _parseString(map["TRN_NUMBER"] ?? map["TR_NUMBER"]),
+        creditLimit: _parseString(map["CREDIT_LIMIT"]),
+        paymentMode: _parseString(map["PAYMENT_MODE"]),
+        paymentTerm: _parseString(map["PAYMENT_TERM"]),
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
