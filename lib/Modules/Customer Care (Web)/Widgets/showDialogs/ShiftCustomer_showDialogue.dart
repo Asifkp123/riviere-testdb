@@ -449,76 +449,65 @@ class _ShiftCustomer_showDialogueState extends State<ShiftCustomer_showDialogue>
                                   ],
                                 ),
                                 const SizedBox(height: 8),
-                                SizedBox(
-                                  child: Wrap(
-                                    spacing: 10,
-                                    runSpacing: 10,
-                                    children: provider.regionList
-                                        .asMap()
-                                        .entries
-                                        .map((entry) {
-                                      final index = entry.key;
-                                      final region = entry.value;
-                                      print(region.regionName);
-                                      print("regionregion");
+                                Selector<CustomerCareWebMainProvider, List<RegionModel>>(
+                                  selector: (_, p) => p.regionList,
+                                  builder: (context, regionList, _) {
+                                    return SizedBox(
+                                      child: Wrap(
+                                        spacing: 10,
+                                        runSpacing: 10,
+                                        children: regionList.asMap().entries.map((entry) {
+                                          final index = entry.key;
+                                          final region = entry.value;
+                                          print(region.regionName);
+                                          print("regionregion");
 
-                                      return GestureDetector(
-                                        onTap: () {
-                                          provider.selectRegion(index);
-                                          provider
-                                              .updateRegionForProductPriceChange(
-                                                  region.regionName);
-                                          provider.toggleRegion(
-                                              region.regionName,
-                                              region.regionId);
-                                          provider.getRoutesByRegionCCForRoute(
-                                              context, region.regionName);
-                                          try {
-                                            final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
-                                            final selectedRoute = provider.routeNo != null && provider.routeNo!.isNotEmpty ? provider.routeNo! : "";
-                                            salesExPro.fetchLocation(selectedRoute, region.regionName);
-                                          } catch (e) {
-                                            print("Error fetching location on region select: $e");
-                                          }
-                                        },
-                                        child: Container(
-                                          width: 210,
-                                          height: height / 26,
-                                          decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(17),
-                                            color: region.isSelected
-                                                ? blue8ED0
-                                                : whiteFFFF,
-                                          ),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Icon(
-                                                Icons.location_on_rounded,
-                                                color: region.isSelected
-                                                    ? whiteFFFF
-                                                    : grey5454,
-                                                size: 14,
+                                          return GestureDetector(
+                                            onTap: () {
+                                              provider.selectRegion(index);
+                                              provider.updateRegionForProductPriceChange(region.regionName);
+                                              provider.toggleRegion(region.regionName, region.regionId);
+                                              provider.getRoutesByRegionCCForRoute(context, region.regionName);
+                                              try {
+                                                final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                                                final selectedRoute = provider.routeNo != null && provider.routeNo!.isNotEmpty ? provider.routeNo! : "";
+                                                salesExPro.fetchLocation(selectedRoute, region.regionName);
+                                              } catch (e) {
+                                                print("Error fetching location on region select: $e");
+                                              }
+                                            },
+                                            child: Container(
+                                              width: 210,
+                                              height: height / 26,
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(17),
+                                                color: region.isSelected ? blue8ED0 : whiteFFFF,
                                               ),
-                                              sizedBoxWT5,
-                                              Text(
-                                                region.regionName,
-                                                style: TextStyle(
-                                                  fontSize: font10,
-                                                  fontWeight: wt400,
-                                                  color: region.isSelected
-                                                      ? whiteFFFF
-                                                      : grey5454,
-                                                ),
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Icon(
+                                                    Icons.location_on_rounded,
+                                                    color: region.isSelected ? whiteFFFF : grey5454,
+                                                    size: 14,
+                                                  ),
+                                                  sizedBoxWT5,
+                                                  Text(
+                                                    region.regionName,
+                                                    style: TextStyle(
+                                                      fontSize: font10,
+                                                      fontWeight: wt400,
+                                                      color: region.isSelected ? whiteFFFF : grey5454,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
-                                            ],
-                                          ),
-                                        ),
-                                      );
-                                    }).toList(),
-                                  ),
+                                            ),
+                                          );
+                                        }).toList(),
+                                      ),
+                                    );
+                                  },
                                 ),
                               ],
                             ),
@@ -1467,74 +1456,44 @@ class _ShiftCustomer_showDialogueState extends State<ShiftCustomer_showDialogue>
                                       Row(
                                         children: [
                                           Expanded(
-                                            child: Consumer<
-                                                CustomerCareWebMainProvider>(
-                                              builder: (context, provider, _) {
+                                            child: Selector<CustomerCareWebMainProvider, ({DateTime? date, String? error})>(
+                                              selector: (_, p) => (date: p.shiftingDate, error: p.shiftingDateError),
+                                              builder: (context, data, _) {
                                                 return Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
                                                   children: [
                                                     GestureDetector(
-                                                      onTap: () =>
-                                                          _selectDate(context),
+                                                      onTap: () => _selectDate(context),
                                                       child: Container(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal: 10,
-                                                                vertical: 10),
+                                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                                                         height: height / 22,
-                                                        decoration:
-                                                            BoxDecoration(
+                                                        decoration: BoxDecoration(
                                                           color: whiteFFFF,
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(12),
-                                                          border: Border.all(
-                                                              color: Colors
-                                                                  .black12),
+                                                          borderRadius: BorderRadius.circular(12),
+                                                          border: Border.all(color: Colors.black12),
                                                         ),
                                                         child: Row(
-                                                          mainAxisAlignment:
-                                                              MainAxisAlignment
-                                                                  .spaceBetween,
+                                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                           children: [
                                                             Text_Widget(
-                                                              text: provider
-                                                                          .shiftingDate !=
-                                                                      null
-                                                                  ? "${provider.shiftingDate!.day}-${provider.shiftingDate!.month}-${provider.shiftingDate!.year}"
+                                                              text: data.date != null
+                                                                  ? "${data.date!.day}-${data.date!.month}-${data.date!.year}"
                                                                   : "Select Date",
                                                               fontSize: font10,
                                                               fontweight: wt400,
                                                               color: black1111,
                                                             ),
-                                                            const Icon(
-                                                                Icons
-                                                                    .calendar_month,
-                                                                color: blue3F9D,
-                                                                size: 15),
+                                                            const Icon(Icons.calendar_month, color: blue3F9D, size: 15),
                                                           ],
                                                         ),
                                                       ),
                                                     ),
-                                                    if (provider
-                                                            .shiftingDateError !=
-                                                        null)
+                                                    if (data.error != null)
                                                       Padding(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .only(
-                                                                top: 5,
-                                                                left: 8),
+                                                        padding: const EdgeInsets.only(top: 5, left: 8),
                                                         child: Text(
-                                                          provider
-                                                              .shiftingDateError!,
-                                                          style:
-                                                              const TextStyle(
-                                                                  color: Colors
-                                                                      .red,
-                                                                  fontSize: 10),
+                                                          data.error!,
+                                                          style: const TextStyle(color: Colors.red, fontSize: 10),
                                                         ),
                                                       ),
                                                   ],
@@ -2392,6 +2351,7 @@ class _ShiftCustomer_showDialogueState extends State<ShiftCustomer_showDialogue>
 
                                             TicketResult result;
                                             if (isEditing) {
+                                              print("editing");
                                               final currentRouteId =
                                                   value10.routeNo?.isNotEmpty ==
                                                           true
@@ -2407,6 +2367,7 @@ class _ShiftCustomer_showDialogueState extends State<ShiftCustomer_showDialogue>
                                                 currentRouteId,
                                               );
                                             } else {
+                                              print("Adding");
                                               final currentRouteId =
                                                   value10.routeNo?.isNotEmpty ==
                                                           true

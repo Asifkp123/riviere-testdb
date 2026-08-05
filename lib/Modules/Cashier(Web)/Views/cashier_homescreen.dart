@@ -21,8 +21,8 @@ import '../Controllers/casher_controller.dart';
 import '../models/searchRoute_Model.dart';
 import '../models/search_tabs_Model.dart';
 import 'corporate_ customers_for_cashier.dart';
-import 'coupon_book_sale_for_cashier.dart';
 import 'coupon_book_sale_details_for_cashier.dart';
+import 'coupon_book_sale_for_cashier.dart';
 import 'credit_settlement_screen.dart';
 
 class CashierHomeScreen extends StatefulWidget {
@@ -70,18 +70,22 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
     });
   }
 
-  void _updateActiveTab(SearchTabsModel item, CashierProvider cashierPro, {String? overrideDocId}) {
+  void _updateActiveTab(SearchTabsModel item, CashierProvider cashierPro,
+      {String? overrideDocId}) {
     setState(() {
-      widget.fromWhere = item.queryCategory == "ROUTE" ? "ROUTE" : "SALES_EXECUTIVE";
+      widget.fromWhere =
+          item.queryCategory == "ROUTE" ? "ROUTE" : "SALES_EXECUTIVE";
       widget.docId = overrideDocId ?? item.staffId;
       widget.regionId = item.regionId;
       widget.queryId = item.queryId;
-      widget.routeNumber = item.routeNumber.isNotEmpty ? item.routeNumber.first.toString() : '';
+      widget.routeNumber =
+          item.routeNumber.isNotEmpty ? item.routeNumber.first.toString() : '';
       widget.routeList = item.routeNumber.join(',');
-      
+
       if (item.queryCategory == "ROUTE") {
         final hasSalesman = cashierPro.searchedSalesMansList.isNotEmpty;
-        final firstSalesman = hasSalesman ? cashierPro.searchedSalesMansList.first : null;
+        final firstSalesman =
+            hasSalesman ? cashierPro.searchedSalesMansList.first : null;
         widget.staffName = firstSalesman?.staffName ?? '';
         widget.staffJobRole = firstSalesman?.staffJobRole ?? '';
         widget.searchedModel = SearchRouteAndSEModel(
@@ -160,7 +164,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
         red70000,
         greenC5000,
         violet13A2,
-    Colors.purple,
+        Colors.purple,
       ];
 
   List<String> get headname => [
@@ -175,8 +179,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
         "Shortage",
         "Deposit Returned",
         "Coupon Book Sale",
-    "Online Payments",
-  ];
+        "Online Payments",
+      ];
 
   final List<Color> colors = [
     orange770A,
@@ -419,7 +423,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                       endDate,
                                                     );
                                                     Navigator.of(context).pop();
-                                                    _updateActiveTab(item, cashierPro);
+                                                    _updateActiveTab(
+                                                        item, cashierPro);
                                                     cashierPro
                                                         .setSearchStaffDetails(
                                                             item.staffJobRole,
@@ -469,7 +474,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                       );
                                                       Navigator.of(context)
                                                           .pop();
-                                                      _updateActiveTab(item, cashierPro, overrideDocId: firstDoc);
+                                                      _updateActiveTab(
+                                                          item, cashierPro,
+                                                          overrideDocId:
+                                                              firstDoc);
                                                       cashierPro
                                                           .setSalesmanSelection();
                                                       cashierPro.setSearchStaffDetails(
@@ -663,9 +671,9 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                 false,
                                                             builder: (_) =>
                                                                 Center(
-                                                                  child: Image.asset(
-                                                                      'assets/loading.gif'),
-                                                                ),
+                                                              child: Image.asset(
+                                                                  'assets/loading.gif'),
+                                                            ),
                                                           );
 
                                                           try {
@@ -701,7 +709,9 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                               Navigator.of(
                                                                       context)
                                                                   .pop();
-                                                              _updateActiveTab(newItem, cashierPro);
+                                                              _updateActiveTab(
+                                                                  newItem,
+                                                                  cashierPro);
 
                                                               cashierPro
                                                                   .setSearchStaffDetails(
@@ -735,7 +745,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                         .first
                                                                         .docId;
                                                                 await cashierPro
-                                                                        .fetchSeOrRouteSalesReport(
+                                                                    .fetchSeOrRouteSalesReport(
                                                                         firstDoc,
                                                                         firstDate,
                                                                         endDate,
@@ -757,7 +767,11 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                 Navigator.of(
                                                                         context)
                                                                     .pop();
-                                                                _updateActiveTab(newItem, cashierPro, overrideDocId: firstDoc);
+                                                                _updateActiveTab(
+                                                                    newItem,
+                                                                    cashierPro,
+                                                                    overrideDocId:
+                                                                        firstDoc);
 
                                                                 cashierPro
                                                                     .setSalesmanSelection();
@@ -1207,11 +1221,9 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                     )
                                   : const SizedBox.shrink();
                             }),
-
                           ],
                         ),
                       ),
-
                     ],
                   ),
                   SizedBox(
@@ -1273,42 +1285,42 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                     children: [
                       Consumer<CashierProvider>(
                           builder: (context32, cashierPro, child) {
-                            return cashierPro
+                        return cashierPro
                                 .storeClosingStatusForCashier.isNotEmpty
-                                ? Container(
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 12, horizontal: 15),
-                              // width: width / 7.5,
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: green00B315.withOpacity(0.1)),
-                              child: RichText(
-                                textAlign: TextAlign.center,
-                                text: TextSpan(
-                                  children: [
-                                    TextSpan(
-                                      text: 'Store Status : ',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: wt400,
-                                        color: black1111,
+                            ? Container(
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 12, horizontal: 15),
+                                // width: width / 7.5,
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    color: green00B315.withOpacity(0.1)),
+                                child: RichText(
+                                  textAlign: TextAlign.center,
+                                  text: TextSpan(
+                                    children: [
+                                      TextSpan(
+                                        text: 'Store Status : ',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: wt400,
+                                          color: black1111,
+                                        ),
                                       ),
-                                    ),
-                                    TextSpan(
-                                      text: cashierPro
-                                          .storeClosingStatusForCashier,
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: wt600,
-                                        color: green00B315,
+                                      TextSpan(
+                                        text: cashierPro
+                                            .storeClosingStatusForCashier,
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: wt600,
+                                          color: green00B315,
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            )
-                                : const SizedBox.shrink();
-                          }),
+                              )
+                            : const SizedBox.shrink();
+                      }),
                       const SizedBox(
                         width: 30,
                       ),
@@ -1371,52 +1383,48 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                               // ),
                               Consumer<CashierProvider>(
                                   builder: (ctx, cashierPro, child) {
-                                    return GestureDetector(
-                                      onTap: () {
-                                        cashierPro
-                                            .downloadSalesByCashSummaryExcel(
-                                          staffName: widget.staffName,
-                                          fromWhere: widget.fromWhere,
-                                          staffId: widget.docId,
-                                          routeNumber: widget.routeNumber,
-                                          regionId: widget.regionId,
-                                        );
-                                      },
-                                      child: Container(
-                                        width: 44,
-                                        height: 44,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius:
-                                          BorderRadius.circular(8),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color:
-                                              Colors.black.withOpacity(0.2),
-                                              offset: Offset(0, 4),
-                                              blurRadius: 8,
-                                              spreadRadius: 0,
-                                            ),
-                                          ],
-                                        ),
-                                        child: Center(
-                                            child: cashierPro
-                                                .isSalesByCashExcelLoading
-                                                ? const Padding(
-                                              padding:
-                                              EdgeInsets.all(8.0),
-                                              child:
-                                              CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                              ),
-                                            )
-                                                : Image.asset(
-                                              "assets/images/vscode-icons_file-type-excel.png",
-                                              scale: 4,
-                                            )),
-                                      ),
+                                return GestureDetector(
+                                  onTap: () {
+                                    cashierPro.downloadSalesByCashSummaryExcel(
+                                      staffName: widget.staffName,
+                                      fromWhere: widget.fromWhere,
+                                      staffId: widget.docId,
+                                      routeNumber: widget.routeNumber,
+                                      regionId: widget.regionId,
                                     );
-                                  }),
+                                  },
+                                  child: Container(
+                                    width: 44,
+                                    height: 44,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(8),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.2),
+                                          offset: Offset(0, 4),
+                                          blurRadius: 8,
+                                          spreadRadius: 0,
+                                        ),
+                                      ],
+                                    ),
+                                    child: Center(
+                                        child: cashierPro
+                                                .isSalesByCashExcelLoading
+                                            ? const Padding(
+                                                padding: EdgeInsets.all(8.0),
+                                                child:
+                                                    CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                ),
+                                              )
+                                            : Image.asset(
+                                                "assets/images/vscode-icons_file-type-excel.png",
+                                                scale: 4,
+                                              )),
+                                  ),
+                                );
+                              }),
                             ],
                           ),
                           SizedBox(height: 10),
@@ -1481,46 +1489,46 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                               // ),
                               Consumer<CashierProvider>(
                                   builder: (context, cashierPro, child) {
-                                    return GestureDetector(
-                                      onTap: () {
-                                        cashierPro.downloadCashierHomeExcel(
-                                          staffName: widget.staffName,
-                                          fromWhere: widget.fromWhere,
-                                          staffId: widget.docId,
-                                          regionId: widget.regionId,);
-                                      },
-                                      child: Container(
-                                        width: 44,
-                                        height: 44,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(8),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color:
-                                              Colors.black.withOpacity(0.2),
-                                              offset: Offset(0, 4),
-                                              blurRadius: 8,
-                                              spreadRadius: 0,
-                                            ),
-                                          ],
-                                        ),
-                                        child: Center(
-                                            child: cashierPro.isExcelLoading
-                                                ? const Padding(
-                                              padding: EdgeInsets.all(8.0),
-                                              child:
-                                              CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                              ),
-                                            )
-                                                : Image.asset(
-                                              "assets/images/vscode-icons_file-type-excel.png",
-                                              scale: 4,
-                                            )),
-                                      ),
+                                return GestureDetector(
+                                  onTap: () {
+                                    cashierPro.downloadCashierHomeExcel(
+                                      staffName: widget.staffName,
+                                      fromWhere: widget.fromWhere,
+                                      staffId: widget.docId,
+                                      regionId: widget.regionId,
                                     );
-                                  }),
+                                  },
+                                  child: Container(
+                                    width: 44,
+                                    height: 44,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(8),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.2),
+                                          offset: Offset(0, 4),
+                                          blurRadius: 8,
+                                          spreadRadius: 0,
+                                        ),
+                                      ],
+                                    ),
+                                    child: Center(
+                                        child: cashierPro.isExcelLoading
+                                            ? const Padding(
+                                                padding: EdgeInsets.all(8.0),
+                                                child:
+                                                    CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                ),
+                                              )
+                                            : Image.asset(
+                                                "assets/images/vscode-icons_file-type-excel.png",
+                                                scale: 4,
+                                              )),
+                                  ),
+                                );
+                              }),
                             ],
                           ),
                           SizedBox(height: 10),
@@ -1529,252 +1537,236 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                               child: Text("Total Sales"))
                         ],
                       ),
-
                       SizedBox(width: 15),
-
                       Consumer<CashierProvider>(
                           builder: (context58, cashierPro, child) {
-                            return InkWell(
-                              onTap: () {
-                                print(' KJEFEKFRIJFRIF ');
-                                selectDateDialogue(
-                                  context: context,
-                                  lastDate: DateTime.now(),
-                                  firstDate: DateTime(2015),
-                                  initialDate: DateTime.now(),
-                                  iconColor: blue3F9D,
-                                  onDateSelected:
-                                      (DateTime selectedDate) async {
-                                    String? currentlySelectedStaffId;
+                        return InkWell(
+                          onTap: () {
+                            print(' KJEFEKFRIJFRIF ');
+                            selectDateDialogue(
+                              context: context,
+                              lastDate: DateTime.now(),
+                              firstDate: DateTime(2015),
+                              initialDate: DateTime.now(),
+                              iconColor: blue3F9D,
+                              onDateSelected: (DateTime selectedDate) async {
+                                String? currentlySelectedStaffId;
 
-                                        if (widget.fromWhere == 'SALES_EXECUTIVE') {
-                                          currentlySelectedStaffId = cashierPro.searchStaffId;
-                                        } else {
-                                          if (cashierPro.searchedSalesMansList.isNotEmpty) {
-                                            try {
-                                              var selectedSalesman = cashierPro
-                                                  .searchedSalesMansList
-                                                  .firstWhere((item) => item.isSelected);
-                                              currentlySelectedStaffId = selectedSalesman.staffId;
-                                            } catch (e) {
-                                              currentlySelectedStaffId = null;
-                                            }
-                                          }
-                                        }
-                                    // if (cashierPro.searchedSalesMansList.isNotEmpty) {
-                                    //   try {
-                                    //     var selectedSalesman = cashierPro
-                                    //         .searchedSalesMansList
-                                    //         .firstWhere(
-                                    //             (item) => item.isSelected);
-                                    //     currentlySelectedStaffId =
-                                    //         selectedSalesman.staffId;
-                                    //   } catch (e) {
-                                    //     currentlySelectedStaffId = null;
-                                    //   }
-                                    // }
-
-                                    if (currentlySelectedStaffId == null || currentlySelectedStaffId!.isEmpty) {
-                                      print("⚠️ Please select a salesman first!");
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text("Select a salesman before checking settlement")),
-                                      );
-                                      return;
+                                if (widget.fromWhere == 'SALES_EXECUTIVE') {
+                                  currentlySelectedStaffId =
+                                      cashierPro.searchStaffId;
+                                } else {
+                                  if (cashierPro
+                                      .searchedSalesMansList.isNotEmpty) {
+                                    try {
+                                      var selectedSalesman = cashierPro
+                                          .searchedSalesMansList
+                                          .firstWhere(
+                                              (item) => item.isSelected);
+                                      currentlySelectedStaffId =
+                                          selectedSalesman.staffId;
+                                    } catch (e) {
+                                      currentlySelectedStaffId = null;
                                     }
-                                    DateTime firstDate = DateTime(
-                                        selectedDate.year,
-                                        selectedDate.month,
-                                        selectedDate.day);
-                                    DateTime endDate = DateTime(
-                                        selectedDate.year,
-                                        selectedDate.month,
-                                        selectedDate.day,
-                                        23,
-                                        59,
-                                        59,
-                                        999);
-                                    cashierPro.selectCashierDate(selectedDate);
-                                    cashierPro.setFilteredDate(selectedDate);
-                                    // Check if route-wise report is selected
-                                    if (cashierPro.isRouteReportSelected) {
-                                      // Route-wise fetching
-                                      await cashierPro
-                                          .fetchTodayBillsToGlobalMapByRoute(
+                                  }
+                                }
+                                // if (cashierPro.searchedSalesMansList.isNotEmpty) {
+                                //   try {
+                                //     var selectedSalesman = cashierPro
+                                //         .searchedSalesMansList
+                                //         .firstWhere(
+                                //             (item) => item.isSelected);
+                                //     currentlySelectedStaffId =
+                                //         selectedSalesman.staffId;
+                                //   } catch (e) {
+                                //     currentlySelectedStaffId = null;
+                                //   }
+                                // }
+
+                                if (currentlySelectedStaffId == null ||
+                                    currentlySelectedStaffId!.isEmpty) {
+                                  print("⚠️ Please select a salesman first!");
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                        content: Text(
+                                            "Select a salesman before checking settlement")),
+                                  );
+                                  return;
+                                }
+                                DateTime firstDate = DateTime(selectedDate.year,
+                                    selectedDate.month, selectedDate.day);
+                                DateTime endDate = DateTime(
+                                    selectedDate.year,
+                                    selectedDate.month,
+                                    selectedDate.day,
+                                    23,
+                                    59,
+                                    59,
+                                    999);
+                                cashierPro.selectCashierDate(selectedDate);
+                                cashierPro.setFilteredDate(selectedDate);
+                                // Check if route-wise report is selected
+                                if (cashierPro.isRouteReportSelected) {
+                                  // Route-wise fetching
+                                  await cashierPro
+                                      .fetchTodayBillsToGlobalMapByRoute(
                                           widget.routeNumber,
                                           widget.regionId,
                                           firstDate,
                                           endDate);
-                                      await cashierPro
-                                          .fetchSeOrRouteAllSalesReport(
-                                          widget.routeNumber,
-                                          widget.regionId,
-                                          firstDate,
-                                          endDate,
-                                          isSalesmenRequired: true);
-                                      cashierPro.cashSettledOrNotRouteWise(
-                                          widget.routeNumber,
-                                          firstDate,
-                                          endDate);
-                                      await cashierPro.fetchSettlementDetails(
+                                  await cashierPro.fetchSeOrRouteAllSalesReport(
+                                      widget.routeNumber,
+                                      widget.regionId,
+                                      firstDate,
+                                      endDate,
+                                      isSalesmenRequired: true);
+                                  cashierPro.cashSettledOrNotRouteWise(
+                                      widget.routeNumber, firstDate, endDate);
+                                  await cashierPro.fetchSettlementDetails(
+                                    '',
+                                    selectedDate,
+                                    isRoute: true,
+                                    regionId: widget.regionId,
+                                    routeNumber: widget.routeNumber,
+                                  );
+                                } else if (currentlySelectedStaffId != null) {
+                                  cashierPro.fetchTodayBillsToGlobalMap(
+                                      currentlySelectedStaffId,
+                                      firstDate,
+                                      endDate);
+                                  await cashierPro.fetchSettlementDetails(
+                                    currentlySelectedStaffId,
+                                    selectedDate,
+                                    isRoute: false,
+                                  );
+                                } else {
+                                  try {
+                                    cashierPro.fetchTodayBillsToGlobalMap(
+                                        currentlySelectedStaffId!,
+                                        firstDate,
+                                        endDate);
+                                  } catch (e) {
+                                    print(
+                                        "Error: currentlySelectedStaffId is null.");
+                                  }
+                                }
+                                // Only fetch individual sales report if route report is not selected
+                                if (!cashierPro.isRouteReportSelected) {
+                                  if (widget.fromWhere != "ROUTE") {
+                                    await cashierPro.fetchSeOrRouteSalesReport(
+                                        widget.docId, firstDate, endDate);
+                                    cashierPro.fetchStoreStatusForCashier(
+                                        widget.regionId,
+                                        widget.routeNumber,
                                         '',
-                                        selectedDate,
-                                        isRoute: true,
-                                        regionId: widget.regionId,
-                                        routeNumber: widget.routeNumber,
-                                      );
-                                    } else if (currentlySelectedStaffId !=
-                                        null) {
-                                      cashierPro.fetchTodayBillsToGlobalMap(
-                                          currentlySelectedStaffId,
+                                        'SALES_EXECUTIVE',
+                                        firstDate,
+                                        endDate);
+                                    await cashierPro.fetchSettlementDetails(
+                                      widget.docId,
+                                      selectedDate,
+                                      isRoute: false,
+                                    );
+                                  } else {
+                                    await cashierPro
+                                        .checkSalesmanExistOrNotInRoute(
+                                            widget.regionId,
+                                            widget.routeNumber);
+                                    if (cashierPro
+                                        .searchedSalesMansList.isNotEmpty) {
+                                      if (currentlySelectedStaffId != null) {
+                                        cashierPro
+                                            .setSalesmanSelectionItemWiseSr(
+                                                currentlySelectedStaffId);
+                                      }
+
+                                      String? selectedDocId;
+                                      try {
+                                        selectedDocId = cashierPro
+                                            .searchedSalesMansList
+                                            .firstWhere(
+                                                (item) => item.isSelected)
+                                            .docId;
+                                      } catch (e) {
+                                        selectedDocId = cashierPro
+                                            .searchedSalesMansList.first.docId;
+                                      }
+
+                                      String staffIdToUse =
+                                          currentlySelectedStaffId ??
+                                              cashierPro.searchedSalesMansList
+                                                  .first.staffId;
+                                      String docIdToUse = selectedDocId ??
+                                          cashierPro.searchedSalesMansList.first
+                                              .docId;
+
+                                      await cashierPro
+                                          .fetchSeOrRouteSalesReport(
+                                              staffIdToUse, firstDate, endDate,
+                                              isSalesmenRequired: true);
+                                      cashierPro.fetchStoreStatusForCashier(
+                                          widget.regionId,
+                                          widget.routeNumber,
+                                          'ROUTE',
+                                          docIdToUse,
                                           firstDate,
                                           endDate);
                                       await cashierPro.fetchSettlementDetails(
-                                        currentlySelectedStaffId,
+                                        staffIdToUse,
                                         selectedDate,
                                         isRoute: false,
                                       );
-                                    } else {
-                                      try {
-                                        cashierPro.fetchTodayBillsToGlobalMap(
-                                            currentlySelectedStaffId!,
-                                            firstDate,
-                                            endDate);
-                                      } catch (e) {
-                                        print(
-                                            "Error: currentlySelectedStaffId is null.");
-                                      }
                                     }
-                                    // Only fetch individual sales report if route report is not selected
-                                    if (!cashierPro.isRouteReportSelected) {
-                                      if (widget.fromWhere != "ROUTE") {
-                                        await cashierPro
-                                            .fetchSeOrRouteSalesReport(
-                                            widget.docId,
-                                            firstDate,
-                                            endDate);
-                                        cashierPro.fetchStoreStatusForCashier(
-                                            widget.regionId,
-                                            widget.routeNumber,
-                                            '',
-                                            'SALES_EXECUTIVE',
-                                            firstDate,
-                                            endDate);
-                                        await cashierPro.fetchSettlementDetails(
-                                          widget.docId,
-                                          selectedDate,
-                                          isRoute: false,
-                                        );
-                                      } else {
-                                        await cashierPro
-                                            .checkSalesmanExistOrNotInRoute(
-                                            widget.regionId,
-                                            widget.routeNumber);
-                                        if (cashierPro
-                                            .searchedSalesMansList.isNotEmpty) {
-                                          if (currentlySelectedStaffId !=
-                                              null) {
-                                            cashierPro
-                                                .setSalesmanSelectionItemWiseSr(
-                                                currentlySelectedStaffId);
-                                          }
+                                  }
+                                }
 
-                                          String? selectedDocId;
-                                          try {
-                                            selectedDocId = cashierPro
-                                                .searchedSalesMansList
-                                                .firstWhere(
-                                                    (item) => item.isSelected)
-                                                .docId;
-                                          } catch (e) {
-                                            selectedDocId = cashierPro
-                                                .searchedSalesMansList
-                                                .first
-                                                .docId;
-                                          }
-
-                                          String staffIdToUse =
-                                              currentlySelectedStaffId ??
-                                                  cashierPro
-                                                      .searchedSalesMansList
-                                                      .first
-                                                      .staffId;
-                                          String docIdToUse = selectedDocId ??
-                                              cashierPro.searchedSalesMansList
-                                                  .first.docId;
-
-                                          await cashierPro
-                                              .fetchSeOrRouteSalesReport(
-                                              staffIdToUse,
-                                              firstDate,
-                                              endDate,
-                                              isSalesmenRequired: true);
-                                          cashierPro.fetchStoreStatusForCashier(
-                                              widget.regionId,
-                                              widget.routeNumber,
-                                              'ROUTE',
-                                              docIdToUse,
-                                              firstDate,
-                                              endDate);
-                                          await cashierPro
-                                              .fetchSettlementDetails(
-                                            staffIdToUse,
-                                            selectedDate,
-                                            isRoute: false,
-                                          );
-                                        }
-                                      }
-                                    }
-
-                                    cashierPro.checkSettlementStatus(
-                                        currentlySelectedStaffId ?? '',
-                                        firstDate,
-                                        endDate);
-                                  },
-                                );
+                                cashierPro.checkSettlementStatus(
+                                    currentlySelectedStaffId ?? '',
+                                    firstDate,
+                                    endDate);
                               },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(30),
-                                  border: Border.all(color: Colors.grey),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.1),
-                                      offset: const Offset(0, 4),
-                                      blurRadius: 8,
-                                      spreadRadius: -2,
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Consumer<CashierProvider>(builder:
-                                        (context33, cashierPro, child) {
-                                      return Text(
-                                        cashierPro.selectedCashierDate.isEmpty
-                                            ? 'Select Date'
-                                            : cashierPro.selectedCashierDate,
-                                        style: const TextStyle(fontSize: 14),
-                                      );
-                                    }),
-                                    const SizedBox(width: 5),
-                                    Container(
-                                        color: Colors.grey,
-                                        width: 1,
-                                        height: 20),
-                                    const SizedBox(width: 5),
-                                    const Icon(Icons.calendar_month),
-                                  ],
-                                ),
-                              ),
                             );
-                          }),
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(30),
+                              border: Border.all(color: Colors.grey),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.1),
+                                  offset: const Offset(0, 4),
+                                  blurRadius: 8,
+                                  spreadRadius: -2,
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Consumer<CashierProvider>(
+                                    builder: (context33, cashierPro, child) {
+                                  return Text(
+                                    cashierPro.selectedCashierDate.isEmpty
+                                        ? 'Select Date'
+                                        : cashierPro.selectedCashierDate,
+                                    style: const TextStyle(fontSize: 14),
+                                  );
+                                }),
+                                const SizedBox(width: 5),
+                                Container(
+                                    color: Colors.grey, width: 1, height: 20),
+                                const SizedBox(width: 5),
+                                const Icon(Icons.calendar_month),
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
                     ],
                   ),
-
                   Consumer<CashierProvider>(
                     builder: (context58, cashierPro, child) {
                       if (widget.fromWhere != "SALES_EXECUTIVE") {
@@ -1787,12 +1779,11 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                         decoration: BoxDecoration(
                             color: Colors.white,
                             border: Border.all(color: Colors.grey),
-                            borderRadius: const BorderRadius.all(
-                                Radius.circular(15))),
+                            borderRadius:
+                                const BorderRadius.all(Radius.circular(15))),
                         child: IconButton(
                           onPressed: () async {
-                            if (cashierPro.isFetchingSalesReport)
-                              return;
+                            if (cashierPro.isFetchingSalesReport) return;
 
                             // Show loading dialog
                             showDialog(
@@ -1805,39 +1796,26 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
 
                             try {
                               DateTime day = DateTime.now();
-                              DateTime firstDate = DateTime(
-                                  day.year, day.month, day.day);
-                              DateTime endDate = DateTime(
-                                  day.year,
-                                  day.month,
-                                  day.day,
-                                  23,
-                                  59,
-                                  59,
-                                  999);
+                              DateTime firstDate =
+                                  DateTime(day.year, day.month, day.day);
+                              DateTime endDate = DateTime(day.year, day.month,
+                                  day.day, 23, 59, 59, 999);
 
-                              await cashierPro
-                                  .fetchSeOrRouteSalesReport(
-                                  widget.docId,
-                                  firstDate,
-                                  endDate,
+                              await cashierPro.fetchSeOrRouteSalesReport(
+                                  widget.docId, firstDate, endDate,
                                   isSalesmenRequired: true);
 
                               Navigator.of(context).pop();
 
-                              ScaffoldMessenger.of(context)
-                                  .showSnackBar(
+                              ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                    content: Text(
-                                        'Report refreshed successfully')),
+                                    content:
+                                        Text('Report refreshed successfully')),
                               );
                             } catch (e) {
                               Navigator.of(context).pop();
-                              ScaffoldMessenger.of(context)
-                                  .showSnackBar(
-                                SnackBar(
-                                    content:
-                                    Text('Error refreshing: $e')),
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Error refreshing: $e')),
                               );
                             }
                           },
@@ -1851,7 +1829,6 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                     },
                   ),
                   sizedBoxWT10,
-
                   Consumer<CashierProvider>(
                     builder: (context32, cashierPro, child) {
                       final isExpanded = cashierPro.isExpanded;
@@ -1901,12 +1878,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                             }
 
                             final startOfDay = DateTime(
-                                cashierPro
-                                    .cashierModeOfsaleDateFilterTime.year,
+                                cashierPro.cashierModeOfsaleDateFilterTime.year,
                                 cashierPro
                                     .cashierModeOfsaleDateFilterTime.month,
-                                cashierPro
-                                    .cashierModeOfsaleDateFilterTime.day);
+                                cashierPro.cashierModeOfsaleDateFilterTime.day);
                             final endOfDay =
                                 startOfDay.add(const Duration(days: 1));
 
@@ -1940,12 +1915,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                             }
                           } else {
                             final startOfDay = DateTime(
-                                cashierPro
-                                    .cashierModeOfsaleDateFilterTime.year,
+                                cashierPro.cashierModeOfsaleDateFilterTime.year,
                                 cashierPro
                                     .cashierModeOfsaleDateFilterTime.month,
-                                cashierPro
-                                    .cashierModeOfsaleDateFilterTime.day);
+                                cashierPro.cashierModeOfsaleDateFilterTime.day);
                             final endOfDay =
                                 startOfDay.add(const Duration(days: 1));
 
@@ -2039,24 +2012,31 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                   final tableData = prepareTableData(
                                       cashierPro.todayBillsMap,
                                       cashierPro.todayLostAdjustmentMap);
-                                  final itemDetails = List<Map<String, dynamic>>.from(tableData['itemDetails'] ?? []);
-                                  final totalNetAmount = (tableData['totalNetAmount'] ?? 0.0).toDouble();
+                                  final itemDetails =
+                                      List<Map<String, dynamic>>.from(
+                                          tableData['itemDetails'] ?? []);
+                                  final totalNetAmount =
+                                      (tableData['totalNetAmount'] ?? 0.0)
+                                          .toDouble();
 
                                   if (itemDetails.isEmpty) {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
-                                        content: Text('No report data available to copy.'),
+                                        content: Text(
+                                            'No report data available to copy.'),
                                         backgroundColor: Colors.orange,
                                       ),
                                     );
                                     return;
                                   }
 
-                                  _copyTableToClipboard(itemDetails, totalNetAmount);
+                                  _copyTableToClipboard(
+                                      itemDetails, totalNetAmount);
 
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
-                                      content: Text('Table copied successfully'),
+                                      content:
+                                          Text('Table copied successfully'),
                                       backgroundColor: Colors.green,
                                     ),
                                   );
@@ -2110,7 +2090,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                         clipBehavior: Clip.hardEdge,
                         child: value.isExpanded
                             ? value.loaderBool
-                                ?const Center(
+                                ? const Center(
                                     child: CircularProgressIndicator(
                                         color: blue2C3F),
                                   )
@@ -2196,7 +2176,6 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           print("clicked here");
 
                                           await Future.wait([
-
                                             cashierProInner
                                                 .fetchCouponBookSales(
                                               targetId,
@@ -2373,7 +2352,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                         );
 
                                         try {
-                                          DateTime day = cashierPro.selectedCashierDateTime;
+                                          DateTime day = cashierPro
+                                              .selectedCashierDateTime;
                                           DateTime startDate = DateTime(
                                               day.year, day.month, day.day);
                                           DateTime endDate = DateTime(
@@ -2386,7 +2366,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                               999);
 
                                           if (index == 0) {
-                                            print(' KJRFNJKRNERF ${widget.docId}');
+                                            print(
+                                                ' KJRFNJKRNERF ${widget.docId}');
                                             await Future.wait([
                                               cashierPro
                                                   .fetchTotalProductsByRouteFromTotalSales(
@@ -2423,8 +2404,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                 TotalReceivedAmountForCashier(
                                                     fromWhere: 'CASHIER'),
                                                 context);
-                                          }
-                                          else if (index == 2) {
+                                          } else if (index == 2) {
                                             print("khnvknvkjnvkj2");
                                             print(widget.routeNumber);
                                             print(widget.regionId);
@@ -2497,7 +2477,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                 SalesByCreditCutomersForCashier(
                                                     fromWhere: 'CASHIER'),
                                                 context);
-                                        } else if (index == 7) {
+                                          } else if (index == 7) {
                                             print("DKEMKLMLRF");
                                             await Future.wait([
                                               cashierPro.fetchCustomersByRoute(
@@ -2563,7 +2543,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                 widget.routeNumber,
                                                 widget.regionId,
                                                 'Shortage',
-                                                selectedDate: cashierPro.selectedCashierDateTime,
+                                                selectedDate: cashierPro
+                                                    .selectedCashierDateTime,
                                               ),
                                               Future.delayed(const Duration(
                                                   milliseconds: 500)),
@@ -2631,9 +2612,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                 const CouponBookSaleForCashier(
                                                     fromWhere: 'CASHIER'),
                                                 context);
-                                          }
-                                          else if (index == 11) {                          // ★ NEW BLOCK
-                                            print("Online Payments clicked here");
+                                          } else if (index == 11) {
+                                            // ★ NEW BLOCK
+                                            print(
+                                                "Online Payments clicked here");
                                             await Future.wait([
                                               cashierPro.fetchCustomersByRoute(
                                                 widget.routeNumber,
@@ -2688,6 +2670,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                               cashierPro
                                                   .fetchTotalProductsFromTotalSales(
                                                       cashierPro.searchStaffId),
+
                                               ///string changed
                                               // cashierPro.fetchSeOrRouteSalesReport(cashierPro.searchStaffId,startDate,endDate),
                                               Future.delayed(const Duration(
@@ -2729,7 +2712,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                   .fetchCustomersByPaymentType(
                                                       cashierPro.searchStaffId,
                                                       'CASH'),
-                                              cashierPro.fetchCouponReceivedByStaff(
+                                              cashierPro
+                                                  .fetchCouponReceivedByStaff(
                                                       cashierPro.searchStaffId,
                                                       startDate,
                                                       endDate),
@@ -2739,7 +2723,9 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             Navigator.pop(context);
                                             callNext(
                                                 SalesByCashForCashier(
-                                                    fromWhere: 'CASHIER',item: widget.searchedModel,),
+                                                  fromWhere: 'CASHIER',
+                                                  item: widget.searchedModel,
+                                                ),
                                                 context);
                                           } else if (index == 3) {
                                             print("khnvknvkjnvkj333");
@@ -2754,7 +2740,9 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             Navigator.pop(context);
                                             callNext(
                                                 SalesByCardForCashier(
-                                                    fromWhere: 'CASHIER',item: widget.searchedModel,),
+                                                  fromWhere: 'CASHIER',
+                                                  item: widget.searchedModel,
+                                                ),
                                                 context);
                                           } else if (index == 4) {
                                             print("jnfkjrnenferf");
@@ -2803,10 +2791,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             await Future.wait([
                                               cashierPro
                                                   .fetchCouponReportsByRoute(
-                                                  widget.routeNumber,
-                                                  startOfDay,
-                                                  endOfDay,
-                                                  cashierPro.searchStaffId),
+                                                      widget.routeNumber,
+                                                      startOfDay,
+                                                      endOfDay,
+                                                      cashierPro.searchStaffId),
                                               Future.delayed(const Duration(
                                                   milliseconds: 500)),
                                             ]);
@@ -2839,8 +2827,11 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             await Future.wait([
                                               ///string changed
                                               cashierPro.fetchShortageOrExcess(
-                                                  cashierPro.searchStaffId,
-                                                  'Shortage',selectedDate: cashierPro.selectedCashierDateTime,),
+                                                cashierPro.searchStaffId,
+                                                'Shortage',
+                                                selectedDate: cashierPro
+                                                    .selectedCashierDateTime,
+                                              ),
                                               Future.delayed(const Duration(
                                                   milliseconds: 500)),
                                             ]);
@@ -2864,8 +2855,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                 DepositReturn(
                                                     fromWhere: 'CASHIER'),
                                                 context);
-                                          }
-                                          else if (index == 10) {
+                                          } else if (index == 10) {
                                             final isRouteSelection =
                                                 widget.fromWhere == 'ROUTE';
                                             final String targetId =
@@ -2906,14 +2896,15 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                   fromWhere: 'CASHIER'),
                                               context,
                                             );
-                                          }
-                                          else if (index == 11) {                          // ★ NEW BLOCK
-                                            print("Online Payments clicked here");
+                                          } else if (index == 11) {
+                                            // ★ NEW BLOCK
+                                            print(
+                                                "Online Payments clicked here");
                                             await Future.wait([
-                                              cashierPro.fetchCustomersByPaymentType(
-                                                cashierPro.searchStaffId,
-                                                'ONLINE'
-                                              ),
+                                              cashierPro
+                                                  .fetchCustomersByPaymentType(
+                                                      cashierPro.searchStaffId,
+                                                      'ONLINE'),
                                               Future.delayed(const Duration(
                                                   milliseconds: 500)),
                                             ]);
@@ -3182,7 +3173,9 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                           },
                         )
                       : const SizedBox(),
-                  SizedBox(height: height / 40,),
+                  SizedBox(
+                    height: height / 40,
+                  ),
                   const Divider(
                     color: greyB2B2,
                   ),
@@ -3587,39 +3580,59 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                       ),
                                       const SizedBox(height: 10),
                                       Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
-
                                           Consumer<CashierProvider>(
-                                            builder: (context, cashierPro, child) {
-                                              if (cashierPro.excessAmountSub <= 0) return const SizedBox();
+                                            builder:
+                                                (context, cashierPro, child) {
+                                              if (cashierPro.excessAmountSub <=
+                                                  0) return const SizedBox();
 
                                               return Expanded(
                                                 child: Container(
-                                                  margin: const EdgeInsets.only(right: 16),
-                                                  padding: const EdgeInsets.symmetric(vertical: 15),
+                                                  margin: const EdgeInsets.only(
+                                                      right: 16),
+                                                  padding: const EdgeInsets
+                                                      .symmetric(vertical: 15),
                                                   decoration: BoxDecoration(
-                                                    borderRadius: BorderRadius.circular(9),
-                                                    color: const Color(0xFFFFE5E5),
-                                                    border: Border.all(color: Colors.red),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            9),
+                                                    color:
+                                                        const Color(0xFFFFE5E5),
+                                                    border: Border.all(
+                                                        color: Colors.red),
                                                   ),
                                                   child: Column(
-                                                    mainAxisSize: MainAxisSize.min,
-                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .center,
                                                     children: [
                                                       Text(
                                                         "Excess Amount",
-                                                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.red),
+                                                        style: TextStyle(
+                                                            fontSize: 16,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            color: Colors.red),
                                                       ),
                                                       RichText(
                                                         text: TextSpan(
                                                           children: [
                                                             TextSpan(
-                                                              text: "${cashierPro.excessAmountSub.toStringAsFixed(2)} AED",
-                                                              style: GoogleFonts.poppins(
+                                                              text:
+                                                                  "${cashierPro.excessAmountSub.toStringAsFixed(2)} AED",
+                                                              style: GoogleFonts
+                                                                  .poppins(
                                                                 fontSize: 20,
-                                                                color: Colors.red,
-                                                                fontWeight: FontWeight.w600,
+                                                                color:
+                                                                    Colors.red,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
                                                               ),
                                                             ),
                                                           ],
@@ -3637,9 +3650,11 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             child: InkWell(
                                               onTap: () {
                                                 print("ddddddddddddddddd");
-                                                if (widget.fromWhere == 'ROUTE') {
-                                                  final cashierProvider = Provider
-                                                      .of<CashierProvider>(
+                                                if (widget.fromWhere ==
+                                                    'ROUTE') {
+                                                  final cashierProvider =
+                                                      Provider.of<
+                                                              CashierProvider>(
                                                           context,
                                                           listen: false);
 
@@ -3647,12 +3662,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                       selectedSalesman;
 
                                                   try {
-                                                    selectedSalesman =
-                                                        cashierProvider
-                                                            .searchedSalesMansList
-                                                            .firstWhere((element) =>
-                                                                element
-                                                                    .isSelected);
+                                                    selectedSalesman = cashierProvider
+                                                        .searchedSalesMansList
+                                                        .firstWhere((element) =>
+                                                            element.isSelected);
                                                   } catch (e) {
                                                     selectedSalesman = null;
                                                   }
@@ -3681,13 +3694,15 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                       .clear();
                                                   cashierProvider
                                                       .filterStartDate = null;
-                                                  cashierProvider.filterEndDate =
-                                                      null;
+                                                  cashierProvider
+                                                      .filterEndDate = null;
                                                   callNext(
                                                       CreditSettlementScreen(
                                                         staffId: staffIdToUse,
-                                                        route: widget.routeNumber,
-                                                        staffName: staffNameToUse,
+                                                        route:
+                                                            widget.routeNumber,
+                                                        staffName:
+                                                            staffNameToUse,
                                                         staffJobRole:
                                                             staffJobRolee,
                                                         routeList:
@@ -3699,8 +3714,9 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                       context);
                                                 } else if (widget.fromWhere ==
                                                     'SALES_EXECUTIVE') {
-                                                  final cashierProvider = Provider
-                                                      .of<CashierProvider>(
+                                                  final cashierProvider =
+                                                      Provider.of<
+                                                              CashierProvider>(
                                                           context,
                                                           listen: false);
                                                   cashierProvider
@@ -3708,12 +3724,13 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                       .clear();
                                                   cashierProvider
                                                       .filterStartDate = null;
-                                                  cashierProvider.filterEndDate =
-                                                      null;
+                                                  cashierProvider
+                                                      .filterEndDate = null;
                                                   callNext(
                                                       CreditSettlementScreen(
                                                         staffId: widget.docId,
-                                                        route: widget.routeNumber,
+                                                        route:
+                                                            widget.routeNumber,
                                                         staffName:
                                                             widget.staffName,
                                                         staffJobRole:
@@ -3740,7 +3757,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                           fit: BoxFit.cover)),
                                                   child: Row(
                                                     mainAxisAlignment:
-                                                        MainAxisAlignment.center,
+                                                        MainAxisAlignment
+                                                            .center,
                                                     children: [
                                                       const Icon(
                                                         Icons.credit_card,
@@ -3812,7 +3830,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                             cashierPro, child) {
                                                       return Text_Widget(
                                                         // text: "${((cashierPro.totalSalesByCashAmount + cashierPro.couponReceivedCash + cashierPro.shortageAmount) - cashierPro.depositReturnedAmount.abs()).toStringAsFixed(2)} AED",
-                                                        text: "${((cashierPro.totalSalesByCashAmount + cashierPro.couponReceivedCash + cashierPro.shortageAmount) - cashierPro.depositReturnedAmount.abs() - cashierPro.cashExcessTransferAmount + cashierPro.cardExcessTransferAmount).toStringAsFixed(2)} AED",
+                                                        text:
+                                                            "${((cashierPro.totalSalesByCashAmount + cashierPro.couponReceivedCash + cashierPro.shortageAmount) - cashierPro.depositReturnedAmount.abs() - cashierPro.cashExcessTransferAmount + cashierPro.cardExcessTransferAmount).toStringAsFixed(2)} AED",
                                                         fontSize: 20,
                                                         fontweight: wt600,
                                                         color: whiteFFFF,
@@ -3955,8 +3974,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                               cashierPro.totalCreditAmountForStaff.abs() +
                                                                               (cashierPro.shortageAmount - cashierPro.depositReturnedAmount.abs());
 
-                                                                          if (receivableAmount > 0) {
-
+                                                                          if (receivableAmount >
+                                                                              0) {
                                                                             if (text.isEmpty) {
                                                                               cashierPro.excessAmountSub = cashierPro.dbExcessAmount;
                                                                               cashierPro.notifyListeners();
@@ -4650,9 +4669,9 @@ Widget _buildSettlementRow(String label, String value, Color valueColor) {
 }
 
 Map<String, dynamic> prepareTableData(
-    Map<String, dynamic> todayBillsMap,
-    Map<String, dynamic> todayLostMap,
-    ) {
+  Map<String, dynamic> todayBillsMap,
+  Map<String, dynamic> todayLostMap,
+) {
   final Map<String, Map<String, dynamic>> groupedData = {};
 
   print('📊 Processing ${todayBillsMap.length} bills...');
@@ -4716,13 +4735,14 @@ Map<String, dynamic> prepareTableData(
         print(' ℹ️ RETURN bill with empty PAYMENT_TYPE — defaulting to CASH');
         paymentList = ['CASH'];
       } else {
-        print(' ℹ️ Empty PAYMENT_TYPE — defaulting to CASH for facility/watchman');
+        print(
+            ' ℹ️ Empty PAYMENT_TYPE — defaulting to CASH for facility/watchman');
         paymentList = ['CASH'];
       }
     }
 
     final String billTaxCategory =
-    (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString();
+        (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString();
 
     // Read COUPON_DETAILS array for multi-coupon
     final List<dynamic> couponDetailsList =
@@ -4731,8 +4751,8 @@ Map<String, dynamic> prepareTableData(
     // Total redeemed coupon count across all coupons
     final double couponCount = couponDetailsList.fold(
       0.0,
-          (sum, entry) =>
-      sum +
+      (sum, entry) =>
+          sum +
           ((entry is Map ? (entry['redeemed_count'] ?? 0) : 0) as num)
               .toDouble(),
     );
@@ -4762,7 +4782,7 @@ Map<String, dynamic> prepareTableData(
       if (billData['FIVE_GALLON_BOTTLE'] != null &&
           billData['FIVE_GALLON_BOTTLE'] is Map) {
         final fiveGallonMap =
-        billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
+            billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
         depositQtyToSubtract = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
 
         List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
@@ -4776,7 +4796,7 @@ Map<String, dynamic> prepareTableData(
 
       // BLOCK 1: Coupon redemptions from COUPON_DETAILS
       bool hasCoupon =
-      paymentList.any((p) => p.toString().toUpperCase() == 'COUPON');
+          paymentList.any((p) => p.toString().toUpperCase() == 'COUPON');
 
       if (hasCoupon && couponDetailsList.isNotEmpty) {
         for (var couponEntry in couponDetailsList) {
@@ -4785,9 +4805,9 @@ Map<String, dynamic> prepareTableData(
           final int redeemedCount = (couponEntry['redeemed_count'] ?? 0) as int;
           final double leafPrice = (couponEntry['leaf_price'] ?? 0).toDouble();
           final double totalAmount =
-          (couponEntry['total_amount'] ?? 0).toDouble();
+              (couponEntry['total_amount'] ?? 0).toDouble();
           final String couponName =
-          (couponEntry['coupon_name'] ?? '').toString().trim();
+              (couponEntry['coupon_name'] ?? '').toString().trim();
 
           if (redeemedCount <= 0) continue;
 
@@ -4809,7 +4829,7 @@ Map<String, dynamic> prepareTableData(
           } else {
             groupedData[couponKey] = {
               'item':
-              couponName.isNotEmpty ? '$itemName ($couponName)' : itemName,
+                  couponName.isNotEmpty ? '$itemName ($couponName)' : itemName,
               'mode': couponMode,
               'qty': couponQty,
               'price': leafPrice,
@@ -4822,7 +4842,7 @@ Map<String, dynamic> prepareTableData(
       }
 
       bool hasCredit =
-      paymentList.any((p) => p.toString().toUpperCase() == 'CREDIT');
+          paymentList.any((p) => p.toString().toUpperCase() == 'CREDIT');
 
       if (hasCredit) {
         final double creditQty = totalQty - couponCount;
@@ -4944,9 +4964,9 @@ Map<String, dynamic> prepareTableData(
           }
 
           final double bankAmountToSubtract =
-          paymentList.any((p) => p.toString().toUpperCase() == 'ONLINE')
-              ? (billData['BANK_AMOUNT'] ?? 0).toDouble()
-              : 0.0;
+              paymentList.any((p) => p.toString().toUpperCase() == 'ONLINE')
+                  ? (billData['BANK_AMOUNT'] ?? 0).toDouble()
+                  : 0.0;
           itemNet -= bankAmountToSubtract;
 
           final key = '$itemName-$cashMode-$customerPrice-$billTaxCategory';
@@ -4969,12 +4989,11 @@ Map<String, dynamic> prepareTableData(
           }
         }
       }
-      bool hasOnline = paymentList.any(
-              (p) => p.toString().toUpperCase() == 'ONLINE');
+      bool hasOnline =
+          paymentList.any((p) => p.toString().toUpperCase() == 'ONLINE');
 
       if (hasOnline) {
-        final double bankAmount = (billData['BANK_AMOUNT'] ?? 0)
-            .toDouble();
+        final double bankAmount = (billData['BANK_AMOUNT'] ?? 0).toDouble();
         final double onlineQty = totalQty - couponCount;
 
         if (onlineQty > 0 && bankAmount > 0) {
@@ -5017,15 +5036,16 @@ Map<String, dynamic> prepareTableData(
         }
       }
     }
+
     /// Process DEPOSIT and FACILITY data
     if (billData['FIVE_GALLON_BOTTLE'] != null &&
         billData['FIVE_GALLON_BOTTLE'] is Map) {
       final fiveGallonMap =
-      billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
+          billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
 
       final double depositQty = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
       final double depositPrice =
-      (fiveGallonMap['DEPOSIT_PRICE'] ?? 0).toDouble();
+          (fiveGallonMap['DEPOSIT_PRICE'] ?? 0).toDouble();
       final double facilityQty = (fiveGallonMap['FACILITY'] ?? 0).toDouble();
 
       List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
@@ -5126,8 +5146,9 @@ Map<String, dynamic> prepareTableData(
           if (isLostProduct) continue;
           final String category = (item['CATEGORY'] ?? '').toString();
 
-          if (productFoc > 0 &&   (category.toLowerCase() == 'pet bottles' ||
-              category.toLowerCase() == 'others')) {
+          if (productFoc > 0 &&
+              (category.toLowerCase() == 'pet bottles' ||
+                  category.toLowerCase() == 'others')) {
             final focKey = '$itemName-FOC';
             if (groupedData.containsKey(focKey)) {
               groupedData[focKey]!['qty'] += productFoc;
@@ -5144,7 +5165,8 @@ Map<String, dynamic> prepareTableData(
             }
           }
           if (qty <= 0) continue;
-          final String productStatus = (item['PRODUCT_STATUS'] ?? '').toString();
+          final String productStatus =
+              (item['PRODUCT_STATUS'] ?? '').toString();
           if (productStatus == 'COUPON_PRODUCT') continue;
           String productModeOfSale = 'UNKNOWN';
           for (var payment in paymentList) {
@@ -5197,7 +5219,6 @@ Map<String, dynamic> prepareTableData(
                 'net': itemNet,
               };
             }
-
           }
         }
       }
@@ -5224,7 +5245,7 @@ Map<String, dynamic> prepareTableData(
           if (couponEntry is! Map) return;
 
           final String couponName =
-          (couponEntry['NAME'] ?? couponKey).toString().trim();
+              (couponEntry['NAME'] ?? couponKey).toString().trim();
           final double qty = (couponEntry['QUANTITY'] ?? 0).toDouble();
           final double price = (couponEntry['PRICE'] ?? 0).toDouble();
 
@@ -5282,10 +5303,10 @@ Map<String, dynamic> prepareTableData(
         billData['FIVE_GALLON_BOTTLE'] != null &&
         billData['FIVE_GALLON_BOTTLE'] is Map) {
       final fiveGallonMap =
-      billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
+          billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
 
       final double lostFacilityQty =
-      (fiveGallonMap['FACILITY'] ?? 0).toDouble();
+          (fiveGallonMap['FACILITY'] ?? 0).toDouble();
       if (lostFacilityQty > 0) {
         const lostFacilityItemName = 'FIVE_GALLON_BOTTLE (FACILITY) - LOST';
         const facilityMode = 'CASH';
@@ -5380,14 +5401,15 @@ Map<String, dynamic> prepareTableData(
       if (lostData['LOST_PRODUCTS_GIVEN'] != null &&
           lostData['LOST_PRODUCTS_GIVEN'] is Map) {
         final lostProductsGiven =
-        lostData['LOST_PRODUCTS_GIVEN'] as Map<String, dynamic>;
+            lostData['LOST_PRODUCTS_GIVEN'] as Map<String, dynamic>;
 
         lostProductsGiven.forEach((productKey, productData) {
           if (productData is Map) {
             final String productName = productData['PRODUCT_NAME'] ?? '';
             final double quantity = (productData['QUANTITY'] ?? 0).toDouble();
             final double price = (productData['PRICE'] ?? 0).toDouble();
-            final double customerPrice = (productData['CUSTOMER_PRICE'] ?? 0).toDouble();
+            final double customerPrice =
+                (productData['CUSTOMER_PRICE'] ?? 0).toDouble();
             if (quantity > 0) {
               String itemName;
               double finalPrice;
@@ -5428,15 +5450,16 @@ Map<String, dynamic> prepareTableData(
       if (lostData['LOST_PRODUCTS_NOT_GIVEN'] != null &&
           lostData['LOST_PRODUCTS_NOT_GIVEN'] is Map) {
         final lostProductsNotGiven =
-        lostData['LOST_PRODUCTS_NOT_GIVEN'] as Map<String, dynamic>;
+            lostData['LOST_PRODUCTS_NOT_GIVEN'] as Map<String, dynamic>;
 
         lostProductsNotGiven.forEach((productKey, productData) {
           if (productData is Map) {
             final String productName = productData['PRODUCT_NAME'] ?? '';
             final double notGivenQty =
-            (productData['NOT_GIVEN_QUANTITY'] ?? 0).toDouble();
+                (productData['NOT_GIVEN_QUANTITY'] ?? 0).toDouble();
             final double price = (productData['PRICE'] ?? 0).toDouble();
-            final double customerPrice = (productData['CUSTOMER_PRICE'] ?? 0).toDouble();
+            final double customerPrice =
+                (productData['CUSTOMER_PRICE'] ?? 0).toDouble();
             if (notGivenQty > 0) {
               final String itemName = '$productName - LOST';
               const mode = 'CASH';
@@ -5469,13 +5492,14 @@ Map<String, dynamic> prepareTableData(
   print('\n📈 Final grouped data: ${groupedData.length} entries');
 
   // final List<Map<String, dynamic>> itemDetails = groupedData.values.toList();
-  final List<Map<String, dynamic>> itemDetails = groupedData.values
-      .where((item) {
+  final List<Map<String, dynamic>> itemDetails =
+      groupedData.values.where((item) {
     final name = item['item'].toString().toUpperCase();
-    if (name.contains('FIVE_GALLON_BOTTLE') && name.contains('FACILITY') && !name.contains('LOST')) return false;
+    if (name.contains('FIVE_GALLON_BOTTLE') &&
+        name.contains('FACILITY') &&
+        !name.contains('LOST')) return false;
     return true;
-  })
-      .toList();
+  }).toList();
 
   int _getCategoryOrder(String itemName) {
     String upperItem = itemName.toUpperCase().replaceAll(' ', '_');
@@ -5500,15 +5524,24 @@ Map<String, dynamic> prepareTableData(
 
   int _getModeOrder(String mode) {
     switch (mode.toUpperCase()) {
-      case 'CASH':     return 1;
-      case 'CARD':     return 2;
-      case 'ONLINE':   return 3;
-      case 'COUPON':   return 4;
-      case 'CREDIT':   return 5;
-      case 'FOC':      return 6;
-      case 'M_FOC':    return 7;
-      case 'FACILITY': return 8;
-      default:         return 9;
+      case 'CASH':
+        return 1;
+      case 'CARD':
+        return 2;
+      case 'ONLINE':
+        return 3;
+      case 'COUPON':
+        return 4;
+      case 'CREDIT':
+        return 5;
+      case 'FOC':
+        return 6;
+      case 'M_FOC':
+        return 7;
+      case 'FACILITY':
+        return 8;
+      default:
+        return 9;
     }
   }
 
@@ -5535,11 +5568,13 @@ Map<String, dynamic> prepareTableData(
 }
 
 Widget _buildItemsTable(
-    Map<String, dynamic> todayBillsMap,
-    Map<String, dynamic> todayLostMap,
-    ) {
-  final Map<String, dynamic> tableData = prepareTableData(todayBillsMap, todayLostMap);
-  final List<Map<String, dynamic>> itemDetails = List<Map<String, dynamic>>.from(tableData['itemDetails'] ?? []);
+  Map<String, dynamic> todayBillsMap,
+  Map<String, dynamic> todayLostMap,
+) {
+  final Map<String, dynamic> tableData =
+      prepareTableData(todayBillsMap, todayLostMap);
+  final List<Map<String, dynamic>> itemDetails =
+      List<Map<String, dynamic>>.from(tableData['itemDetails'] ?? []);
   final double totalNetAmount = (tableData['totalNetAmount'] ?? 0.0).toDouble();
 
   if (itemDetails.isEmpty) {
@@ -5556,7 +5591,7 @@ Widget _buildItemsTable(
           label: Text('S.No', style: TextStyle(fontWeight: FontWeight.bold))),
       DataColumn(
           label:
-          Text('Item Name', style: TextStyle(fontWeight: FontWeight.bold))),
+              Text('Item Name', style: TextStyle(fontWeight: FontWeight.bold))),
       DataColumn(
           label: Text('Mode of Sale',
               style: TextStyle(fontWeight: FontWeight.bold))),
@@ -5565,7 +5600,8 @@ Widget _buildItemsTable(
       DataColumn(
           label: Text('Price', style: TextStyle(fontWeight: FontWeight.bold))),
       DataColumn(
-          label: Text('Unit Price', style: TextStyle(fontWeight: FontWeight.bold))),
+          label: Text('Unit Price',
+              style: TextStyle(fontWeight: FontWeight.bold))),
       DataColumn(
           label: Text('Taxable Amount',
               style: TextStyle(fontWeight: FontWeight.bold))),
@@ -5626,7 +5662,8 @@ Widget _buildItemsTable(
   );
 }
 
-void _copyTableToClipboard(List<Map<String, dynamic>> itemDetails, double totalNetAmount) {
+void _copyTableToClipboard(
+    List<Map<String, dynamic>> itemDetails, double totalNetAmount) {
   // Generate HTML table string with matching styles (light blue header, borders, fonts)
   final sb = StringBuffer();
   sb.write('''
@@ -5649,13 +5686,22 @@ void _copyTableToClipboard(List<Map<String, dynamic>> itemDetails, double totalN
 
   for (int i = 0; i < itemDetails.length; i++) {
     final data = itemDetails[i];
-    final String priceStr = data['price'] == 0 ? '-' : data['price'].toStringAsFixed(2);
-    final String taxableStr = data['taxable'] == 0 ? '-' : data['taxable'].toStringAsFixed(2);
-    final String vatStr = data['vat'] == 0 ? '-' : data['vat'].toStringAsFixed(2);
-    final String netStr = data['net'] == 0 ? '-' : data['net'].toStringAsFixed(2);
-    final String customerPriceStr = (data['customerPrice'] == null || data['customerPrice'] == 0) ? '-' : (data['customerPrice'] as double).toStringAsFixed(2);
+    final String priceStr =
+        data['price'] == 0 ? '-' : data['price'].toStringAsFixed(2);
+    final String taxableStr =
+        data['taxable'] == 0 ? '-' : data['taxable'].toStringAsFixed(2);
+    final String vatStr =
+        data['vat'] == 0 ? '-' : data['vat'].toStringAsFixed(2);
+    final String netStr =
+        data['net'] == 0 ? '-' : data['net'].toStringAsFixed(2);
+    final String customerPriceStr =
+        (data['customerPrice'] == null || data['customerPrice'] == 0)
+            ? '-'
+            : (data['customerPrice'] as double).toStringAsFixed(2);
     // Alternating rows styling
-    final String bg = (i % 2 == 1) ? 'background-color: #f9fafb;' : 'background-color: #ffffff;';
+    final String bg = (i % 2 == 1)
+        ? 'background-color: #f9fafb;'
+        : 'background-color: #ffffff;';
 
     sb.write('''
     <tr style="$bg border-bottom: 1px solid #e0e0e0;">
@@ -5691,15 +5737,24 @@ void _copyTableToClipboard(List<Map<String, dynamic>> itemDetails, double totalN
   final String htmlText = sb.toString();
 
   final tsvSb = StringBuffer();
-  tsvSb.writeln('S.No\tItem Name\tMode of Sale\tQty\tPrice\tUnit Price\tTaxable Amount\tVAT\tNet');
+  tsvSb.writeln(
+      'S.No\tItem Name\tMode of Sale\tQty\tPrice\tUnit Price\tTaxable Amount\tVAT\tNet');
   for (int i = 0; i < itemDetails.length; i++) {
     final data = itemDetails[i];
-    final String customerPriceStr = (data['customerPrice'] == null || data['customerPrice'] == 0) ? '-' : (data['customerPrice'] as double).toStringAsFixed(2);
-    final String priceStr = data['price'] == 0 ? '-' : data['price'].toStringAsFixed(2);
-    final String taxableStr = data['taxable'] == 0 ? '-' : data['taxable'].toStringAsFixed(2);
-    final String vatStr = data['vat'] == 0 ? '-' : data['vat'].toStringAsFixed(2);
-    final String netStr = data['net'] == 0 ? '-' : data['net'].toStringAsFixed(2);
-    tsvSb.writeln('${i + 1}\t${data['item'] ?? ''}\t${data['mode'] ?? ''}\t${data['qty']}\t$customerPriceStr\t$priceStr\t$taxableStr\t$vatStr\t$netStr');
+    final String customerPriceStr =
+        (data['customerPrice'] == null || data['customerPrice'] == 0)
+            ? '-'
+            : (data['customerPrice'] as double).toStringAsFixed(2);
+    final String priceStr =
+        data['price'] == 0 ? '-' : data['price'].toStringAsFixed(2);
+    final String taxableStr =
+        data['taxable'] == 0 ? '-' : data['taxable'].toStringAsFixed(2);
+    final String vatStr =
+        data['vat'] == 0 ? '-' : data['vat'].toStringAsFixed(2);
+    final String netStr =
+        data['net'] == 0 ? '-' : data['net'].toStringAsFixed(2);
+    tsvSb.writeln(
+        '${i + 1}\t${data['item'] ?? ''}\t${data['mode'] ?? ''}\t${data['qty']}\t$customerPriceStr\t$priceStr\t$taxableStr\t$vatStr\t$netStr');
   }
   tsvSb.writeln('\t\t\t\t\t\tTOTAL:\t${totalNetAmount.toStringAsFixed(2)}');
   final String plainText = tsvSb.toString();

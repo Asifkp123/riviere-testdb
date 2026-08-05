@@ -332,7 +332,7 @@ class AuthProviderForCashier with ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
       String staffId= map["STAFF_ID"]??"";
-      String staffName= map["STAFF_NAME"]??"";
+      String staffName = (map["FIRST_NAME"] ?? map["STAFF_NAME"] ?? "").toString().trim();
       String staffPhone= map["STAFF_PHONE_NUMBER"]??"";
       String staffRegion= map["STAFF_REGION"]??"";
       String staffRegionId= map["STAFF_REGION_ID"]??"";
