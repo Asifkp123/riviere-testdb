@@ -21594,6 +21594,50 @@ class SalesManProvider extends ChangeNotifier {
 
       debugPrint("Request submitted to CUSTOMER_CARE_LOGS successfully");
 
+      // 🔔 Send push notification to Sales Manager for Service Agreement Request
+      try {
+        // const String nodeBackendBaseUrl =
+        //     "https://riviere-clound-functions-286707382981.us-central1.run.app";
+        String backendUrl =
+            "http://192.168.0.167:8080/api/notifications/send-phone-order";
+
+        final payload = {
+          "customerId": customerData.customerId,
+          "customerName": customerData.customerName,
+          "routeNo": customerData.route,
+          "routeId": customerData.routeId,
+          "regionId": customerData.regionId,
+          "targetRole": "Sales Manager",
+          "selectedStaffIds": [],
+          "assignedByName": userData["userName"] ?? "",
+          "notificationTitle": "Service Agreement Request",
+          "notificationType": "TICKET",
+          "callType": finalCallType,
+          "mainIssue":
+              "Service Agreement Request (${hasLostItems ? 'Cancel with Lost' : 'Cancel Only'})",
+        };
+
+        debugPrint(
+            "🚀 [lostWithCancelAdd] Posting notification to backend: $backendUrl");
+        debugPrint("📦 [lostWithCancelAdd] Payload: ${jsonEncode(payload)}");
+
+        http
+            .post(
+          Uri.parse(backendUrl),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode(payload),
+        )
+            .then((response) {
+          debugPrint(
+              "✅ [lostWithCancelAdd] Backend Response Status: ${response.statusCode}, Body: ${response.body}");
+        }).catchError((e) {
+          debugPrint(
+              "⚠️ [lostWithCancelAdd] Error triggering notification: $e");
+        });
+      } catch (e) {
+        debugPrint("⚠️ [lostWithCancelAdd] Notification block error: $e");
+      }
+
       loadingSales(false);
       notifyListeners();
     } catch (e) {
