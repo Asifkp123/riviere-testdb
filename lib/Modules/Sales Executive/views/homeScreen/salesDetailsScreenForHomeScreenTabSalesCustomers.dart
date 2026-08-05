@@ -2407,7 +2407,9 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                   MainAxisAlignment.spaceBetween,
                                               children: [
                                                 Text_Widget(
-                                                  text: 'Card',
+                                                  text: salesExecutivePro.cardTypeInBills.isNotEmpty
+                                                      ? 'Card (${salesExecutivePro.cardTypeInBills})'
+                                                      : 'Card',
                                                   fontSize: font13,
                                                   fontweight: wt500,
                                                   color: grey5454,

@@ -21743,8 +21743,8 @@ class SalesManProvider extends ChangeNotifier {
 
   String _indexName = "";
   SearchClient _client = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: 'f164031d32ef57a50209bebddca37df1',
+    appId: 'KAB6856A75',
+    apiKey: 'bb2ba37e0cdad2bfdfc672867a895a65',
   );
   // List<CustomerReportModel> customersReportList = [];
   List<EnquiryModel> filterAdvancedSearchList = [];
@@ -21773,6 +21773,11 @@ class SalesManProvider extends ChangeNotifier {
     print(room);
 
     try {
+
+      print('============================');
+      print(_indexName);
+      // print(_client.a);
+      print('============================');
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('regionId');
       String? routeNumber = prefs.getString('route');
@@ -21807,7 +21812,6 @@ class SalesManProvider extends ChangeNotifier {
         if (value != null && value.toString().trim().isNotEmpty) {
           filtersList.add('$key:"$value"');
           print(filtersList);
-          print("filtersList");
         }
       });
 
@@ -21840,6 +21844,7 @@ class SalesManProvider extends ChangeNotifier {
         hitsPerPage: customersPageSize,
         page: page,
         filters: filters,
+        restrictSearchableAttributes: ['LOCATION'],
       );
 
       final response = await _client.search(
@@ -23781,28 +23786,34 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchAlgoliaConfig(String docId) async {
+  Future<bool> fetchAlgoliaConfig(String docId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAlgoliaConfig',
-    );    
+    );
     try {
       final snapshot = await FirebaseFirestore.instance
           .collection('Algolia')
-          .doc('CUSTOMERS')
+          .doc(docId)
           .get();
-          session.trackRead('STOCKS', 'query', 1);
+      session.trackRead('Algolia', 'doc', 1);
 
       if (!snapshot.exists || snapshot.data() == null) {
-        return null;
+        return false;
       }
 
-      AlgoliaConfigModel config = AlgoliaConfigModel.fromMap(snapshot.data()!);
+      final config = AlgoliaConfigModel.fromMap(snapshot.data()!);
+
+      if (config.appId.isEmpty || config.apiKey.isEmpty || config.index.isEmpty) {
+        throw Exception('Algolia config document is missing required fields');
+      }
 
       _client = SearchClient(
         appId: config.appId,
         apiKey: config.apiKey,
       );
       _indexName = config.index;
+
+      return true;
     } catch (e) {
       throw Exception('Failed to fetch Algolia config: $e');
     } finally {
