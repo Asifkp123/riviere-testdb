@@ -120,7 +120,7 @@ class AdminProvider with ChangeNotifier {
       await getRegionsForAdmin();
       await fetchJobRoles();
       getJobRollForAdmin();
-      await getRouteDetails(); // ✅ ADDED: Fetch route details on startup
+      // await getRouteDetails(); // ✅ ADDED: Fetch route details on startup
       await getLocations();
     }
 
@@ -7837,16 +7837,52 @@ List<String> locationNamesTo=[];
   int totalDsrCount = 0;
   String selectedRegionForDSR = "All";
   String selectedRegionNameForDSR = "All";
+  List<String> routeNumbersForDSR = [];
+  bool isRoutesLoadingForDSR = false;
   void setSelectedRegionForDSR(String region) {
     routeNumberController.clear();
     selectedRegionForDSR = region;
     _selectedLocationForPhoneOrder = 'All';
+    _selectedRouteNoForReport = 'Route'; // Reset route selection on region change
     notifyListeners();
   }
 
   void setSelectedRegionNameForDSR(String name) {
     selectedRegionNameForDSR = name;
     notifyListeners();
+    fetchRoutesByRegionForDSR(name);
+  }
+
+  Future<void> fetchRoutesByRegionForDSR(String region) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRoutesByRegionForDSR',
+    );
+    try {
+      isRoutesLoadingForDSR = true;
+      notifyListeners();
+
+      if (region == 'All' || region.isEmpty) {
+        routeNumbersForDSR = [];
+      } else {
+        final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+            .collection("ROUTES")
+            .where("REGION_NAME", isEqualTo: region)
+            .get();
+        session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
+
+        routeNumbersForDSR = querySnapshot.docs
+            .map((doc) => (doc.data() as Map<String, dynamic>)["ROUTE_NO"] as String? ?? "")
+            .where((routeNo) => routeNo.isNotEmpty)
+            .toList();
+      }
+    } catch (e) {
+      print("Error fetching routes for region in DSR: $e");
+      routeNumbersForDSR = [];
+    } finally {
+      isRoutesLoadingForDSR = false;
+      session.end();
+      notifyListeners();
+    }
   }
 
   // Location filter for phone orders
@@ -15870,6 +15906,7 @@ List<String> locationNamesTo=[];
     roomNumberController.clear();
     selectedRegionNameForDSR = "All";
     selectedRegionForDSR = "All";
+    routeNumbersForDSR.clear(); // Clear route list on refresh
     _selectedLocationForPhoneOrder = 'All';
     setSelectedPhoneOrderStatusIndex(0, 'PENDING');
     _selectedStaffForPhoneOrder = null;
@@ -15880,7 +15917,7 @@ List<String> locationNamesTo=[];
     fetchAdminRoutes();
 
     // ✅ Staff fetch — region filter illaathe all regions
-    fetchStaffForPhoneOrderFilter(regionId: null);
+    // fetchStaffForPhoneOrderFilter(regionId: null);
 
     fetchInitialPhoneOrders(
       toDate: toDate,
@@ -16596,7 +16633,6 @@ List<String> locationNamesTo=[];
     phoneOrderDocCount = 0;
     adminPhoneOrdersList.clear();
     filterAdminPhoneOrdersList.clear();
-
     try {
       dynamic countQuery = db.collection("PHONE_ORDERS");
       dynamic query = db
@@ -16780,7 +16816,7 @@ List<String> locationNamesTo=[];
     if (_selectedStaffForPhoneOrder != null &&
         _selectedStaffForPhoneOrder!.isNotEmpty &&
         _selectedStaffForPhoneOrder != "All") {
-      query = query.where("ACKNOWLEDGED_BY",
+      query = query.where("ASSIGNED_STAFF_ID",
           isEqualTo: _selectedStaffForPhoneOrder);
     }
 

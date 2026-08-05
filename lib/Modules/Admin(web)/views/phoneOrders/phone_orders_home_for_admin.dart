@@ -194,7 +194,7 @@ class FiltersContainer extends StatelessWidget {
                       // ✅ Staff list refresh
                       adminCtrl.setSelectedStaffForPhoneOrder(null);
                       adminCtrl.fetchStaffForPhoneOrderFilter(
-                        regionId: selectedRegion.regionID,
+                        regionId: selectedRegion.regionName,
                       );
                     },
                     items: adminCtrl.allRegionsList
@@ -271,34 +271,37 @@ class FiltersContainer extends StatelessWidget {
 
               Expanded(
                 child: Consumer<AdminProvider>(builder: (context1, adPro, _) {
-                  return SizedBox(
-                    // width: 100,
-                    height: 44,
-                    child: CustomAutocompleteForRoute(
-                      // width: 100,
+                  final isRegionSelected = adPro.selectedRegionNameForDSR != 'All' &&
+                      adPro.selectedRegionNameForDSR.isNotEmpty;
+                  return AbsorbPointer(
+                    absorbing: !isRegionSelected,
+                    child: SizedBox(
                       height: 44,
-                      controller: adPro.routeNumberController,
-                      key: ValueKey(adPro.selectedRegionNameForDSR),
-                      showTitle: false,
-                      title: "",
-                      hintText: "Routes",
-                      hintTextSize: 13,
-                      options: adPro.getRoutesByRegion(
-                          context, adPro.selectedRegionNameForDSR),
-                      onSelected: (String? selection) {
-                        if (selection != null) {
-                          adPro.setSelectedRouteForCustomerReport(selection);
-                        }
-                      },
-                      onChanged: (value) {
-                        if (value.isEmpty) {
-                          adPro.setSelectedRouteForCustomerReport('');
-                          adPro.routeNumberController.clear();
-                        }
-                      },
-                      borderRadius: 30,
-                      borderColor: grey9B9B,
-                      showShadow: true,
+                      child: CustomAutocompleteForRoute(
+                        height: 44,
+                        controller: adPro.routeNumberController,
+                        key: ValueKey('${adPro.selectedRegionNameForDSR}_${isRegionSelected}'),
+                        showTitle: false,
+                        title: "",
+                        hintText: "Routes",
+                        hintTextSize: 13,
+                        options: adPro.routeNumbersForDSR,
+                        onSelected: (String? selection) {
+                          if (selection != null) {
+                            adPro.setSelectedRouteForCustomerReport(selection);
+                          }
+                        },
+                        onChanged: (value) {
+                          if (value.isEmpty) {
+                            adPro.setSelectedRouteForCustomerReport('');
+                            adPro.routeNumberController.clear();
+                          }
+                        },
+                        borderRadius: 30,
+                        borderColor: isRegionSelected ? grey9B9B : Colors.grey[300],
+                        backgroundColor: isRegionSelected ? Colors.white : Colors.grey[100],
+                        showShadow: isRegionSelected,
+                      ),
                     ),
                   );
                 }),
