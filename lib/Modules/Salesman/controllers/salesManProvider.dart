@@ -19852,10 +19852,56 @@ class SalesManProvider extends ChangeNotifier {
         .collection("CUSTOMER_COMPLAINTS")
         .doc(complaintId)
         .set(complaintData, SetOptions(merge: true));
-    db
+    await db
         .collection("CUSTOMER_CARE_LOGS")
         .doc(complaintIdSale)
         .set(complaintDataSalesMan, SetOptions(merge: true));
+
+    // 🔔 Send push notification to Sales Manager for Complaint
+    try {
+      // const String nodeBackendBaseUrl =
+      //     "https://riviere-clound-functions-286707382981.us-central1.run.app";
+      String backendUrl =
+          "http://192.168.0.167:8080/api/notifications/send-phone-order";
+
+      final payload = {
+        "customerId": userId,
+        "customerName": userName,
+        "routeNo": customerDataSalesMan?.route ??
+            (customerData['ROUTE_NUMBER']?.toString() ?? ''),
+        "routeId": customerDataSalesMan?.routeId ??
+            (customerData['ROUTE_ID']?.toString() ?? ''),
+        "regionId": regionId ?? '',
+        "targetRole": "Sales Manager",
+        "selectedStaffIds": [],
+        "assignedByName": forwardedByName,
+        "notificationTitle": "New Complaint Registered",
+        "notificationType": "TICKET",
+        "callType":
+            selectedComplaints == "Other" ? "OTHERCALL" : selectedComplaints,
+        "mainIssue": bottleType.isNotEmpty ? bottleType : selectedComplaints,
+      };
+
+      debugPrint(
+          "🚀 [addCustomerComplaint] Posting notification to backend: $backendUrl");
+      debugPrint("📦 [addCustomerComplaint] Payload: ${jsonEncode(payload)}");
+
+      http
+          .post(
+        Uri.parse(backendUrl),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode(payload),
+      )
+          .then((response) {
+        debugPrint(
+            "✅ [addCustomerComplaint] Backend Response Status: ${response.statusCode}, Body: ${response.body}");
+      }).catchError((e) {
+        debugPrint(
+            "⚠️ [addCustomerComplaint] Error triggering notification: $e");
+      });
+    } catch (e) {
+      debugPrint("⚠️ [addCustomerComplaint] Notification block error: $e");
+    }
 
     // getCustomerComplaints();
     notifyListeners();
