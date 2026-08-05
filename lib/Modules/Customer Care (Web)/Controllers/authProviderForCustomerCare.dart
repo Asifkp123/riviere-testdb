@@ -322,7 +322,9 @@ class AuthProviderForCustomerCare with ChangeNotifier {
 
       if (password == storedPassword) {
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        prefs.setString('user_name', name);
+        String firstName = (userDoc["FIRST_NAME"] ?? "").toString().trim();
+        String displayName = firstName.isNotEmpty ? firstName : (userDoc["STAFF_NAME"] ?? name);
+        prefs.setString('user_name', displayName);
         prefs.setString('password', storedPassword);
         prefs.setString('Designation', userDoc["STAFF_JOB_ROLE"]);
         prefs.setString('Designation_id', userDoc["STAFF_JOB_ROLE_ID"]);

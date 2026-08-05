@@ -16,6 +16,7 @@ class BankTransferModel {
   String customerName;
   String customerPhone;
   String customerCategory;
+  String customerCode;
   String dsr;
   String buildingName;
   String buildingNumber;
@@ -84,6 +85,7 @@ class BankTransferModel {
     this.customerName,
     this.customerPhone,
     this.customerCategory,
+    this.customerCode,
     this.dsr,
     this.buildingName,
     this.buildingNumber,

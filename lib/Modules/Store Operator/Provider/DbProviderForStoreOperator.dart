@@ -3237,7 +3237,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
           data['STAFF_REGION_ID'] ?? '',
           data['STAFF_EMPLOYEE_ID'] ?? '',
           data['STAFF_EMIRATES_ID'] ?? '',
-          data['STAFF_NAME'] ?? '',
+          (data['FIRST_NAME'] != null && data['FIRST_NAME'].toString().trim().isNotEmpty)
+              ? data['FIRST_NAME'].toString().trim()
+              : (data['STAFF_NAME'] ?? ''),
           data['STAFF_IMAGE_BASE64'] ?? '',
           data['STAFF_PHONE_NUMBER'] ?? '',
           data['STAFF_WHATSAPP_NUMBER'] ?? '',
@@ -3311,7 +3313,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
             data['STAFF_REGION_ID'] ?? '',
             data['STAFF_EMPLOYEE_ID'] ?? '',
             data['STAFF_EMIRATES_ID'] ?? '',
-            data['STAFF_NAME'] ?? '',
+            (data['FIRST_NAME'] != null && data['FIRST_NAME'].toString().trim().isNotEmpty)
+                ? data['FIRST_NAME'].toString().trim()
+                : (data['STAFF_NAME'] ?? ''),
             data['STAFF_IMAGE_BASE64'] ?? '',
             data['STAFF_PHONE_NUMBER'] ?? '',
             data['STAFF_WHATSAPP_NUMBER'] ?? '',
@@ -4414,7 +4418,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
               data['STAFF_REGION_ID'] ?? '',
               data['STAFF_EMPLOYEE_ID'] ?? '',
               data['STAFF_EMIRATES_ID'] ?? '',
-              data['STAFF_NAME'] ?? '',
+              (data['FIRST_NAME'] != null && data['FIRST_NAME'].toString().trim().isNotEmpty)
+                  ? data['FIRST_NAME'].toString().trim()
+                  : (data['STAFF_NAME'] ?? ''),
               data['STAFF_IMAGE_BASE64'] ?? '',
               data['STAFF_PHONE_NUMBER'] ?? '',
               data['STAFF_WHATSAPP_NUMBER'] ?? '',

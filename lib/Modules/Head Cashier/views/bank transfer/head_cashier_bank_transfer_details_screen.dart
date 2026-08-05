@@ -104,49 +104,88 @@ class _HeadCashierBankTransferDetailsScreenState
               sizedBoxHT10,
               _buildViewLessButton(),
               sizedBoxHT10,
-              if (customer.status == 'PENDING')
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    PrimaryButton_Widget(
-                      height: 40,
-                      width: 250,
-                      text: "Approve",
-                      backgroundColor: Colors.green,
-                      onPressed: () async {
-                        final pro = Provider.of<HeadCashierMainProvider>(context, listen: false);
-                        await pro.updateBankTransferStatus(customer.id, 'APPROVED');
-                        Provider.of<HeadCashierProvider>(context, listen: false).updateBankTransferStatusInList(customer.customerId, 'APPROVED');
-                        Navigator.pop(context);
-                      },
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (customer.transactionImage != null && customer.transactionImage.toString().isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 20),
+                      child: GestureDetector(
+                        onTap: () {
+                          showDialog(
+                            context: context,
+                            builder: (_) => Dialog(
+                              child: customer.transactionImage is String
+                                  ? Image.network(customer.transactionImage as String)
+                                  : Image.memory(
+                                      customer.transactionImage.runtimeType.toString() == 'Blob'
+                                          ? (customer.transactionImage as dynamic).bytes
+                                          : customer.transactionImage as Uint8List,
+                                    ),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          width: 250,
+                          height: 150 ,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.grey.shade300),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          clipBehavior: Clip.hardEdge,
+                          child: customer.transactionImage is String
+                              ? Image.network(customer.transactionImage as String, fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => const Icon(Icons.broken_image))
+                              : Image.memory(
+                                  customer.transactionImage.runtimeType.toString() == 'Blob'
+                                      ? (customer.transactionImage as dynamic).bytes
+                                      : customer.transactionImage as Uint8List,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
+                                ),
+                        ),
+                      ),
                     ),
-                    const SizedBox(width: 12),
-                    PrimaryButton_Widget(
-                      height: 40,
-                      width: 250,
-                      text: "Reject",
-                      backgroundColor: Colors.red,
-                      onPressed: () async {
-                        final pro = Provider.of<HeadCashierMainProvider>(context, listen: false);
-                        await pro.updateBankTransferStatus(customer.id, 'REJECTED');
-                        Provider.of<HeadCashierProvider>(context, listen: false).updateBankTransferStatusInList(customer.customerId, 'REJECTED');
-                        Navigator.pop(context);
-                      },
+                  if (customer.status == 'PENDING')
+                    ...[
+                      PrimaryButton_Widget(
+                        height: 40,
+                        width: 250,
+                        text: "Approve",
+                        backgroundColor: Colors.green,
+                        onPressed: () async {
+                          final pro = Provider.of<HeadCashierMainProvider>(context, listen: false);
+                          await pro.updateBankTransferStatus(customer.id, 'APPROVED');
+                          Provider.of<HeadCashierProvider>(context, listen: false).updateBankTransferStatusInList(customer.customerId, 'APPROVED');
+                          Navigator.pop(context);
+                        },
+                      ),
+                      const SizedBox(width: 12),
+                      PrimaryButton_Widget(
+                        height: 40,
+                        width: 250,
+                        text: "Reject",
+                        backgroundColor: Colors.red,
+                        onPressed: () async {
+                          final pro = Provider.of<HeadCashierMainProvider>(context, listen: false);
+                          await pro.updateBankTransferStatus(customer.id, 'REJECTED');
+                          Provider.of<HeadCashierProvider>(context, listen: false).updateBankTransferStatusInList(customer.customerId, 'REJECTED');
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ]
+                  else
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 20),
+                      child: Text_Widget(
+                        text: "Status: ${customer.status}",
+                        fontSize: 18,
+                        fontweight: wt600,
+                        color: customer.status == 'APPROVED' ? Colors.green : Colors.red,
+                      ),
                     ),
-                  ],
-                )
-              else
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 20),
-                    child: Text_Widget(
-                      text: "Status: ${customer.status}",
-                      fontSize: 18,
-                      fontweight: wt600,
-                      color: customer.status == 'APPROVED' ? Colors.green : Colors.red,
-                    ),
-                  ),
-                ),
+                ],
+              ),
             ],
           );
         },
