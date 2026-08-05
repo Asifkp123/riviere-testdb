@@ -16908,7 +16908,8 @@ class SalesManProvider extends ChangeNotifier {
     String userId, {
     String status = "Pending",
     DateTime? filterDate,
-  }) async {
+  })
+  async {
     print("--- fetchAssignedPendingTasks DEBUG ---");
     print("Status requested: '$status'");
     print("RegionId: '$regionId'");
@@ -17136,7 +17137,7 @@ class SalesManProvider extends ChangeNotifier {
               "EXISTING CUSTOMER",
               "EXISTING_CUSTOMER"
             ])
-            .where("REGION_ID", isEqualTo: regionId)
+
             .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
             .where("CALLED_STATUS", isEqualTo: status)
             .get();
@@ -17161,7 +17162,7 @@ class SalesManProvider extends ChangeNotifier {
                 "EXISTING CUSTOMER",
                 "EXISTING_CUSTOMER"
               ])
-              .where("REGION_ID", isEqualTo: regionId)
+
               .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
               .where("CALL_TYPE_STATUS", isEqualTo: "RESCHEDULED")
               .get();
@@ -17210,7 +17211,7 @@ class SalesManProvider extends ChangeNotifier {
                   "EXISTING CUSTOMER",
                   "EXISTING_CUSTOMER"
                 ])
-                .where("REGION_ID", isEqualTo: regionId)
+
                 .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
                 .where("CALL_TYPE_STATUS", isEqualTo: "RESCHEDULED")
                 .get();
