@@ -778,6 +778,21 @@ class AuthProviderForDriver with ChangeNotifier {
                     ),
                     onPressed: () async {
                       SharedPreferences prefs = await SharedPreferences.getInstance();
+                      String? staffId = prefs.getString('userId') ??
+                          prefs.getString('id') ??
+                          prefs.getString('staffId') ??
+                          prefs.getString('driverId');
+                      if (staffId != null && staffId.isNotEmpty) {
+                        try {
+                          await FirebaseFirestore.instance
+                              .collection('STAFF_DETAILS')
+                              .doc(staffId)
+                              .set({'FCM_ID': ''}, SetOptions(merge: true));
+                          print("✅ Cleared FCM_ID in STAFF_DETAILS for Driver: $staffId");
+                        } catch (e) {
+                          print("⚠️ Error clearing FCM_ID on Driver logout: $e");
+                        }
+                      }
                       mobileController.clear();
                       otpController.clear();
                       _mobileNumber = '';
@@ -790,7 +805,7 @@ class AuthProviderForDriver with ChangeNotifier {
                         authProviderForSalesMan.mobileController.clear();
                         authProviderForSalesMan.clearLoginControllers();
                         pushAndRemoveUntil(LoginScreenForRiviere(), context);
-                        prefs.clear();
+                        await prefs.clear();
                       }else {
                         AuthProviderForRiviere authProviderForSalesMan=Provider.of<AuthProviderForRiviere>(context,listen: false);
                         authProviderForSalesMan.clearLoginControllers();

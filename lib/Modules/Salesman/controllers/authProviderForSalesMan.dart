@@ -798,6 +798,20 @@ class AuthProviderForSalesMan with ChangeNotifier {
                         onPressed: () async {
                           SharedPreferences prefs =
                           await SharedPreferences.getInstance();
+                          String? staffId = prefs.getString('userId') ??
+                              prefs.getString('id') ??
+                              prefs.getString('staffId');
+                          if (staffId != null && staffId.isNotEmpty) {
+                            try {
+                              await FirebaseFirestore.instance
+                                  .collection('STAFF_DETAILS')
+                                  .doc(staffId)
+                                  .set({'FCM_ID': ''}, SetOptions(merge: true));
+                              print("✅ Cleared FCM_ID in STAFF_DETAILS for Salesman: $staffId");
+                            } catch (e) {
+                              print("⚠️ Error clearing FCM_ID on Salesman logout: $e");
+                            }
+                          }
                           prefs.clear();
                           mobileController.clear();
                           otpController.clear();

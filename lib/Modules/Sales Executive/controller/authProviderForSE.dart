@@ -709,6 +709,20 @@ prefs.clear();
                       authProviderForSalesMan.clearLoginControllers();
                       SharedPreferences prefs =
                       await SharedPreferences.getInstance();
+                      String? staffId = prefs.getString('userId') ??
+                          prefs.getString('id') ??
+                          prefs.getString('staffId');
+                      if (staffId != null && staffId.isNotEmpty) {
+                        try {
+                          await FirebaseFirestore.instance
+                              .collection('STAFF_DETAILS')
+                              .doc(staffId)
+                              .set({'FCM_ID': ''}, SetOptions(merge: true));
+                          print("✅ Cleared FCM_ID in STAFF_DETAILS for Sales Executive: $staffId");
+                        } catch (e) {
+                          print("⚠️ Error clearing FCM_ID on Sales Executive logout: $e");
+                        }
+                      }
                       prefs.clear();
                       Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(builder: (context) => LoginScreenForRiviere()),
