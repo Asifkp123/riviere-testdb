@@ -117,7 +117,11 @@ class ProfileScreenForSalesExecutive extends StatelessWidget {
                                   width: double.infinity,
                                   padding: const EdgeInsets.all(20.0),
                                   decoration: BoxDecoration(
-                                    color: whiteFFFF,
+                                     gradient: const LinearGradient(
+                                        colors: [whiteFFFF, blueDBF3FF],
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        ),
                                     borderRadius: BorderRadius.circular(20),
                                     boxShadow: [
                                       BoxShadow(
