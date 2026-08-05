@@ -500,7 +500,7 @@ class SalesByCardForCashier extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   _buildSummaryColumn('${hcProvider.totalCountByCard}', 'Count'),
-                  _buildSummaryColumn('${hcProvider.totalSalesByCardAmount} AED', 'Payments'),
+                  _buildSummaryColumn('${amountFormat(hcProvider.totalSalesByCardAmount)} AED', 'Payments'),
                 ],
               );
             },
@@ -685,6 +685,7 @@ class SalesByCardForCashier extends StatelessWidget {
       'Price',
       'Qty',
       'Amount',
+      'Payment Method',
       'Time'
     ];
 
@@ -698,6 +699,7 @@ class SalesByCardForCashier extends StatelessWidget {
       'Price': 1,
       'Qty': 0.8,
       'Amount': 1.2,
+      'Payment Method': 1.4,
       'Time': 1.2,
     };
 
@@ -747,6 +749,33 @@ class SalesByCardForCashier extends StatelessWidget {
       productList.add({'productName': '-', 'price': 0.0, 'qty': 0});
     }
 
+    String cardType = '';
+    void checkAndSet(dynamic val) {
+      if (cardType.isNotEmpty) return;
+      if (val == null) return;
+      if (val is Map) {
+        final t = val['TYPE'] ?? val['type'] ?? val['NAME'] ?? val['name'];
+        if (t != null && t.toString().trim().isNotEmpty) {
+          cardType = t.toString().trim();
+        }
+      } else if (val.toString().trim().isNotEmpty && val.toString().trim() != '-') {
+        cardType = val.toString().trim();
+      }
+    }
+
+    checkAndSet(row['cardType']);
+    checkAndSet(row['card_type']);
+    checkAndSet(row['CARD_TYPE']);
+    checkAndSet(row['paymentMethod']);
+    checkAndSet(row['payment_method']);
+    checkAndSet(row['PAYMENT_METHOD']);
+    checkAndSet(row['cardPaymentType']);
+    checkAndSet(row['card_payment_type']);
+    checkAndSet(row['bankType']);
+    checkAndSet(row['BANK_TYPE']);
+    checkAndSet(row['type']);
+    checkAndSet(row['TYPE']);
+
     final isEvenRow = index % 2 == 0;
 
     return Container(
@@ -789,6 +818,13 @@ class SalesByCardForCashier extends StatelessWidget {
             iText: ['${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED'],
             flex: 1.2,
             right: true,
+          ),
+
+          // Payment Method (only once)
+          _buildTopAlignedCell(
+            iText: [cardType.isNotEmpty ? cardType : '-'],
+            flex: 1.4,
+            center: true,
           ),
 
           // Time (only once)

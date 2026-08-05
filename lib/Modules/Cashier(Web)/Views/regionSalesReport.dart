@@ -103,7 +103,7 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                       },
                       icon: Icon(Icons.arrow_back_ios, size: 30),
                     ),
-                    Text(
+                    const Text(
                       'Region Sales Report',
                       style: TextStyle(
                         decoration: TextDecoration.none,

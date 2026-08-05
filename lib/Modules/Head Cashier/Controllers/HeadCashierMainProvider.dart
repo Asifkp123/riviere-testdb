@@ -8469,15 +8469,37 @@ class HeadCashierMainProvider with ChangeNotifier {
                   print("Error parsing datetime: ${rawCustomer['time']}, error: $e");
                 }
               }
+              print(rawCustomer['cardType'] );
+              print("rawCustomer['cardType'] ");
+
+              String cardTypeVal = (rawCustomer['cardType'] ??
+                      rawCustomer['card_type'] ??
+                      rawCustomer['paymentMethod'] ??
+                      rawCustomer['payment_method'] ??
+                      rawCustomer['cardPaymentType'] ??
+                      (rawCustomer['CARD_TYPE'] is Map
+                          ? rawCustomer['CARD_TYPE']['TYPE']
+                          : rawCustomer['CARD_TYPE']) ??
+                      (rawCustomer['BANK_TYPE'] is Map
+                          ? rawCustomer['BANK_TYPE']['TYPE']
+                          : rawCustomer['BANK_TYPE']) ??
+                      '')
+                  .toString();
 
               mappedList.add({
-                'customer name': rawCustomer['customer name'] ?? '',
-                'route': rawCustomer['route'] ?? '',
-                'customer phone': rawCustomer['customer phone'] ?? '',
-                'customer id': rawCustomer['customer id'] ?? '',
-                'totalAmount': (rawCustomer['totalAmount'] ?? 0).toDouble(),
+                'customer name': rawCustomer['customer name'] ?? rawCustomer['CUSTOMER_NAME'] ?? '',
+                'route': rawCustomer['route'] ?? rawCustomer['ROUTE_NUMBER'] ?? '',
+                'customer phone': rawCustomer['customer phone'] ?? rawCustomer['CUSTOMER_PHONE'] ?? '',
+                'customer id': rawCustomer['customer id'] ?? rawCustomer['CUSTOMER_ID'] ?? '',
+                'totalAmount': (rawCustomer['totalAmount'] ?? rawCustomer['TOTAL_BILL_AMOUNT'] ?? 0).toDouble(),
                 'time': timeVal,
                 'products': productsList,
+                'cardType': cardTypeVal,
+                'card_type': rawCustomer['card_type'] ?? cardTypeVal,
+                'CARD_TYPE': rawCustomer['CARD_TYPE'] ?? cardTypeVal,
+                'paymentMethod': cardTypeVal,
+                'payment_method': rawCustomer['payment_method'] ?? cardTypeVal,
+                'BANK_TYPE': rawCustomer['BANK_TYPE'],
                 if (rawCustomer.containsKey('by cash'))
                   'by cash': (rawCustomer['by cash'] ?? 0).toDouble(),
                 if (rawCustomer.containsKey('by card'))
@@ -8487,6 +8509,11 @@ class HeadCashierMainProvider with ChangeNotifier {
           }
 
           customersByPaymentTypeList = mappedList;
+          if (fromWhere == 'CARD') {
+            totalCountByCard = mappedList.length;
+            totalSalesByCardAmount = mappedList.fold(
+                0.0, (sum, item) => sum + ((item['totalAmount'] ?? 0.0) as double));
+          }
           print("Successfully fetched ${customersByPaymentTypeList.length} customers via API.");
         } else {
           final msg = decoded != null ? decoded['message'] : 'Unknown error';
