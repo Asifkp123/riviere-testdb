@@ -16573,6 +16573,63 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
+      // 🔔 Send push notification for Other Call
+      try {
+        // const String nodeBackendBaseUrl =
+        //     "https://riviere-clound-functions-286707382981.us-central1.run.app";
+        String backendUrl =
+            "http://192.168.0.167:8080/api/notifications/send-phone-order";
+
+        List<String> targetStaffIds = [];
+        if (selectedRole == 'Sales Manager') {
+          targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
+        } else if (selectedRole == 'Sales Executive') {
+          targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+        }
+
+        final targetRouteNo = (ticketData['ASSIGNED_ROUTE'] ?? '').toString();
+
+        final payload = {
+          "customerId": customerId,
+          "customerName": customerData['CUSTOMER_NAME'] ?? '',
+          "routeNo": targetRouteNo,
+          "routeId": customerData['ROUTE_ID'] ?? '',
+          "targetRole": selectedRole == 'Sales Executive'
+              ? 'Sales Executive'
+              : (selectedRole == 'Sales Manager'
+                  ? 'Sales Manager'
+                  : 'Driver/Salesman'),
+          "selectedStaffIds": targetStaffIds,
+          "assignedByName": forwardedByName,
+          "notificationTitle": "New Ticket Raised",
+          "notificationType": "TICKET",
+          "callType": "OTHERCALL",
+          "mainIssue": remark ?? "Other Call",
+        };
+
+        debugPrint(
+            "🚀 [addOtherCallToFirestore] Posting notification to backend: $backendUrl");
+        debugPrint(
+            "📦 [addOtherCallToFirestore] Payload: ${jsonEncode(payload)}");
+
+        http
+            .post(
+          Uri.parse(backendUrl),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode(payload),
+        )
+            .then((response) {
+          debugPrint(
+              "✅ [addOtherCallToFirestore] Backend Response Status: ${response.statusCode}, Body: ${response.body}");
+        }).catchError((e) {
+          debugPrint(
+              "⚠️ [addOtherCallToFirestore] Error triggering notification: $e");
+        });
+      } catch (e) {
+        debugPrint(
+            "⚠️ [addOtherCallToFirestore] Notification block error: $e");
+      }
+
       pro.fetchLastThreeActivityLogs(customerId);
       if (docId != null && docId.isNotEmpty) {
         print("🔄 Refreshing pending tasks after edit");

@@ -757,10 +757,8 @@ class AuthProviderForDriver with ChangeNotifier {
                 child: TextButton(
                     child:
                     const Text('No', style: TextStyle(color: Colors.black)),
-                    onPressed: () async{
+                    onPressed: () {
                       Navigator.pop(context);
-                      final prefs = await SharedPreferences.getInstance();
-                      await prefs.clear();
                     }),
               ),
               Container(
@@ -777,35 +775,49 @@ class AuthProviderForDriver with ChangeNotifier {
                       style: TextStyle(color: Colors.white),
                     ),
                     onPressed: () async {
-                      SharedPreferences prefs = await SharedPreferences.getInstance();
+                      SharedPreferences prefs =
+                          await SharedPreferences.getInstance();
+                      String? staffId = prefs.getString('userId') ??
+                          prefs.getString('id') ??
+                          prefs.getString('staffId') ??
+                          prefs.getString('driverId');
+
+                      if (staffId != null && staffId.isNotEmpty) {
+                        FirebaseFirestore.instance
+                            .collection('STAFF_DETAILS')
+                            .doc(staffId)
+                            .set({'FCM_ID': ''}, SetOptions(merge: true))
+                            .then((_) {
+                          print(
+                              "✅ Cleared FCM_ID in STAFF_DETAILS for Driver: $staffId");
+                        }).catchError((e) {
+                          print(
+                              "⚠️ Error clearing FCM_ID on Driver logout: $e");
+                        });
+                      }
+
                       mobileController.clear();
                       otpController.clear();
                       _mobileNumber = '';
-                      // You'll need to create or use an existing Login screen for drivers
 
-                      String? smJobRole = prefs.getString('SM_job_role');
-                      print("jjjjjjjjjjjj $smJobRole");
-                      if(smJobRole=='Salesman'){
-                        AuthProviderForRiviere authProviderForSalesMan=Provider.of<AuthProviderForRiviere>(context,listen: false);
+                      try {
+                        AuthProviderForRiviere authProviderForSalesMan =
+                            Provider.of<AuthProviderForRiviere>(context,
+                                listen: false);
                         authProviderForSalesMan.mobileController.clear();
                         authProviderForSalesMan.clearLoginControllers();
-                        pushAndRemoveUntil(LoginScreenForRiviere(), context);
-                        prefs.clear();
-                      }else {
-                        AuthProviderForRiviere authProviderForSalesMan=Provider.of<AuthProviderForRiviere>(context,listen: false);
-                        authProviderForSalesMan.clearLoginControllers();
-                        Navigator.of(context).pushAndRemoveUntil(
-                            MaterialPageRoute(
-                                // builder: (context) => LoginScreenForDriver(
-                                //   addedById: driverId,
-                                //   addedByName: driverName,
-                                //   addedByPhone: driverPhone,
-                                // )),
-                            builder: (context) => LoginScreenForRiviere()),
-                                (Route<dynamic> route) => false);
-                        prefs.clear();
-                      }
+                      } catch (_) {}
 
+                      await prefs.clear();
+
+                      if (context.mounted) {
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                              builder: (context) =>
+                                  const LoginScreenForRiviere()),
+                          (Route<dynamic> route) => false,
+                        );
+                      }
                       notifyListeners();
                     }),
               ),
