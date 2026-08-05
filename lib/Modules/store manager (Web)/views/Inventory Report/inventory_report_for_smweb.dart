@@ -12,7 +12,8 @@ import '../../../../../Constants/myColors.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 
 class InventoryReportForSMWeb extends StatefulWidget {
-  const InventoryReportForSMWeb({super.key});
+  final bool isFromGm;
+  const InventoryReportForSMWeb({super.key, this.isFromGm = false});
 
   @override
   State<InventoryReportForSMWeb> createState() => _InventoryReportForSMWebState();
@@ -494,6 +495,51 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                         children: [
                           Row(
                             children: [
+                              if (widget.isFromGm) ...[
+                                SizedBox(
+                                  width: 164,
+                                  child: Container(
+                                    height: 50,
+                                    decoration: BoxDecoration(
+                                      border: Border.all(color: Colors.grey.shade300),
+                                      borderRadius: BorderRadius.circular(8),
+                                      color: Colors.white,
+                                    ),
+                                    child: DropdownButtonHideUnderline(
+                                      child: Consumer<StoreManagerWebProvider>(
+                                        builder: (context, provider, child) {
+                                          return DropdownButton<String>(
+                                            isExpanded: true,
+                                            value: provider.selectedRegion.isEmpty ? null : provider.selectedRegion,
+                                            hint: Padding(
+                                              padding: const EdgeInsets.only(left: 12),
+                                              child: Text(
+                                                "Select Region",
+                                                style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+                                              ),
+                                            ),
+                                            items: provider.regionNames.map((region) {
+                                              return DropdownMenuItem<String>(
+                                                value: region,
+                                                child: Padding(
+                                                  padding: const EdgeInsets.only(left: 12),
+                                                  child: Text(region),
+                                                ),
+                                              );
+                                            }).toList(),
+                                            onChanged: (value) {
+                                              if (value != null) {
+                                                provider.selectTypee(value);
+                                              }
+                                            },
+                                          );
+                                        }
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                sizedBoxWT10,
+                              ],
                               if (filterProvider.selectedFilter == 'Route') ...[
                                 SizedBox(
                                   width: 164,

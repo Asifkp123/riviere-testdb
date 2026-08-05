@@ -23,7 +23,8 @@ class OtherCallForCustomerCare extends StatefulWidget {
   });
 
   @override
-  State<OtherCallForCustomerCare> createState() => _OtherCallForCustomerCareState();
+  State<OtherCallForCustomerCare> createState() =>
+      _OtherCallForCustomerCareState();
 }
 
 class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
@@ -41,8 +42,8 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
     var width = MediaQuery.of(context).size.width;
     const formElementWidth = 800.0; // Adjust as needed for your design
 
-    return  WillPopScope(
-      onWillPop: () async{
+    return WillPopScope(
+      onWillPop: () async {
         return false;
       },
       child: AlertDialog(
@@ -57,7 +58,9 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
             sizedBoxHT10,
             Center(
               child: Text_Widget(
-                text: widget.docId != null ? "Edit Other Call" : "Other Call", // MODIFIED
+                text: widget.docId != null
+                    ? "Edit Other Call"
+                    : "Other Call", // MODIFIED
                 fontSize: font12,
                 fontweight: wt600,
                 color: black1111,
@@ -72,15 +75,17 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
                   width: width / 2,
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    border: Border.all(color: Colors.black45,width: 1),
+                    border: Border.all(color: Colors.black45, width: 1),
                     borderRadius: BorderRadius.circular(13),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-
                     children: [
                       Padding(
-                        padding: const EdgeInsets.only(left: 5,top: 5,),
+                        padding: const EdgeInsets.only(
+                          left: 5,
+                          top: 5,
+                        ),
                         child: Text_Widget(
                           text: "   Customer Message",
                           fontSize: font13,
@@ -99,9 +104,9 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
                             ),
                             filled: true,
                             fillColor: whiteFFFF,
-                            contentPadding: const EdgeInsets.only(left: 10, top: 7),
-                            hoverColor: whiteFFFF
-                        ),
+                            contentPadding:
+                                const EdgeInsets.only(left: 10, top: 7),
+                            hoverColor: whiteFFFF),
                       ),
                     ],
                   ),
@@ -183,88 +188,89 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
               builder: (context, value12, child) {
                 return value12.selectedOtherCallImage != null
                     ? Stack(
-                  children: [
-                    GestureDetector(
-                      onTap: () {
-                        value12.pickTicketImage(context,"othercall","",0);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        height: height /3,
-                        width: 500,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Image.memory(
-                          value12.selectedOtherCallImage!,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                    ),
-
-                    Positioned(
-                      top: 4,
-                      right: 4,
-                      child: InkWell(
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              value12.pickTicketImage(
+                                  context, "othercall", "", 0);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              height: height / 3,
+                              width: 500,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Image.memory(
+                                value12.selectedOtherCallImage!,
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            top: 4,
+                            right: 4,
+                            child: InkWell(
+                              onTap: () {
+                                value12
+                                    .clearSelectedImage(); // <-- you need to implement this in your provider
+                              },
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.black54,
+                                  shape: BoxShape.circle,
+                                ),
+                                padding: const EdgeInsets.all(4),
+                                child: const Icon(
+                                  Icons.close,
+                                  size: 18,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : InkWell(
                         onTap: () {
-                          value12.clearSelectedImage(); // <-- you need to implement this in your provider
+                          value12.pickTicketImage(context, "othercall", "", 0);
                         },
                         child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 7),
+                          height: height / 15.5,
+                          width: width / 4,
+                          // width: formElementWidth,
                           decoration: BoxDecoration(
-                            color: Colors.black54,
-                            shape: BoxShape.circle,
+                            color: blueDBF3,
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          padding: const EdgeInsets.all(4),
-                          child: const Icon(
-                            Icons.close,
-                            size: 18,
-                            color: Colors.white,
+                          // padding: const EdgeInsets.symmetric(horizontal: 10),
+                          // height:50,
+                          // width: 500,
+                          // decoration: BoxDecoration(
+                          //   color: whiteFFFF,
+                          //   borderRadius: BorderRadius.circular(12),
+                          // ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: "Upload Photo",
+                                fontSize: font11,
+                                fontweight: wt500,
+                                color: violet3F9D,
+                              ),
+                              const Icon(
+                                Icons.add_photo_alternate_outlined,
+                                color: blue3F9D,
+                                size: 18,
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                    ),
-
-                  ],
-                )
-                    : InkWell(
-                  onTap: () {
-                    value12.pickTicketImage(context,"othercall","",0);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                    height: height / 15.5,
-                    width: width/4,
-                    // width: formElementWidth,
-                    decoration: BoxDecoration(
-                      color: blueDBF3,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    // padding: const EdgeInsets.symmetric(horizontal: 10),
-                    // height:50,
-                    // width: 500,
-                    // decoration: BoxDecoration(
-                    //   color: whiteFFFF,
-                    //   borderRadius: BorderRadius.circular(12),
-                    // ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: "Upload Photo",
-                          fontSize: font11,
-                          fontweight: wt500,
-                          color: violet3F9D,
-                        ),
-                        const Icon(
-                          Icons.add_photo_alternate_outlined,
-                          color: blue3F9D,
-                          size: 18,
-                        ),
-                      ],
-                    ),
-                  ),
-                );
+                      );
               },
             ),
             sizedBoxHT10,
@@ -289,8 +295,7 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
                         filled: true,
                         fillColor: whiteFFFF,
                         contentPadding: const EdgeInsets.only(left: 10, top: 7),
-                        hoverColor: whiteFFFF
-                    ),
+                        hoverColor: whiteFFFF),
                   ),
                 );
               },
@@ -307,41 +312,44 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
               ],
             ),
             // Assigncheckboxforcustomer(from: '',),
-            AssignCheckBoxForOtherCall(from: '', routeId: widget.routeId, routeNo: widget.route,),
+            AssignCheckBoxForOtherCall(
+              from: '',
+              routeId: widget.routeId,
+              routeNo: widget.route,
+            ),
             sizedBoxHT5,
             Consumer<CustomerCareWebMainProvider>(
                 builder: (context1, provider, child) {
-                  final selectedRole = provider.fetchOtherCallJobRolesList.firstWhere(
-                        (role) => role.isJobRollSelected == true,
-                    orElse: () => JobRolls(
-                      isJobRollSelected: false,
-                      jobRollID: '',
-                      jobRollName: 'No Role',
-                    ),
-                  );
+              final selectedRole =
+                  provider.fetchOtherCallJobRolesList.firstWhere(
+                (role) => role.isJobRollSelected == true,
+                orElse: () => JobRolls(
+                  isJobRollSelected: false,
+                  jobRollID: '',
+                  jobRollName: 'No Role',
+                ),
+              );
 
-                  String text = '';
-                  if (selectedRole.jobRollName == 'Route') {
-                    text = provider.selectedPhoneOrderRouteId != null && provider.selectedPhoneOrderRouteId!.isNotEmpty
-                        ? 'Route: ${provider.selectedPhoneOrderRouteId}'
-                        : '';
-                  } else {
-                    text = provider.selectedAgents.map((a) => a.agentName).join(', ');
-                  }
+              String text = '';
+              if (selectedRole.jobRollName == 'Route') {
+                text = provider.selectedPhoneOrderRouteId != null &&
+                        provider.selectedPhoneOrderRouteId!.isNotEmpty
+                    ? 'Route: ${provider.selectedPhoneOrderRouteId}'
+                    : '';
+              } else {
+                text =
+                    provider.selectedAgents.map((a) => a.agentName).join(', ');
+              }
 
-                  return Align(
-                      alignment: Alignment.bottomLeft,
-                      child: Text_Widget(
-                        text: text,
-                        fontSize: font10,
-                        fontweight: wt500,
-                        color: blue3F9D,
-                      ));
-                }
-            ),
-
-
-
+              return Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Text_Widget(
+                    text: text,
+                    fontSize: font10,
+                    fontweight: wt500,
+                    color: blue3F9D,
+                  ));
+            }),
 
             sizedBoxHT10,
             Row(
@@ -351,9 +359,10 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
                   onTap: () {
                     Navigator.pop(context);
                   },
-                  child:  Container(
+                  child: Container(
                     height: height / 15,
-                    width: formElementWidth / 3 , // Half of form width minus spacing
+                    width: formElementWidth /
+                        3, // Half of form width minus spacing
                     margin: EdgeInsets.only(right: 10),
                     decoration: BoxDecoration(
                       color: whiteFFFF,
@@ -362,15 +371,13 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
                         BoxShadow(
                             color: Colors.black12,
                             blurStyle: BlurStyle.outer,
-                            blurRadius: 5
-
-                        )
+                            blurRadius: 5)
                       ],
                       border: Border.all(
                         color: black0000.withAlpha(20),
                       ),
                     ),
-                    child:Center(
+                    child: Center(
                       child: Text_Widget(
                         text: "Cancel",
                         fontSize: font11,
@@ -381,124 +388,131 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
                   ),
                 ),
                 Consumer<CustomerCareWebMainProvider>(
-                    builder: (context1,value19,child) {
-                      return value19.isOtherCallLoad
-                          ? const CircularProgressIndicator()
-                          : GestureDetector(
-                        onTap: () async {
-                          if (value19.selectedDate == null ||
-                              value19.selectedDate.toString().isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text("Please select a date"),
-                                backgroundColor: Colors.red,
-                                duration: Duration(seconds: 2),
-                              ),
-                            );
-                            return;
-                          }
+                    builder: (context1, value19, child) {
+                  return value19.isOtherCallLoad
+                      ? const CircularProgressIndicator()
+                      : GestureDetector(
+                          onTap: () async {
+                            if (value19.selectedDate == null ||
+                                value19.selectedDate.toString().isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Please select a date"),
+                                  backgroundColor: Colors.red,
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                              return;
+                            }
 
-                          final jobRoleError = value19.validateJobAssignment(
+                            final jobRoleError = value19.validateJobAssignment(
                               rolesList: value19.fetchOtherCallJobRolesList,
                               selectedAgents: value19.selectedAgents,
                               selectedExecutive: value19.selectedExecutive,
-                              selectedRouteId: value19.selectedPhoneOrderRouteId,
-                          );
-
-                          if (jobRoleError != null) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(jobRoleError),
-                                backgroundColor: Colors.red,
-                                duration: const Duration(seconds: 2),
-                              ),
-                            );
-                            return;
-                          }
-
-                          final selectedJobRoll = value19.fetchOtherCallJobRolesList.firstWhere(
-                            (role) => role.isJobRollSelected == true,
-                            orElse: () => JobRolls(
-                              isJobRollSelected: false,
-                              jobRollID: "",
-                              jobRollName: 'No Role',
-                            ),
-                          );
-
-                          // if (jobRoleError == null) {
-                          if (value19.messageController.text.isNotEmpty) {
-                            final result = await value19.addOtherCallToFirestore(
-                              customerId: widget.cusId,
-                              remark: value19.remarkForCallOtherCT.text,
-                              customerMessage: value19.messageController.text,
-                              routeNumber: selectedJobRoll.jobRollName == 'Route' ? value19.selectedPhoneOrderRouteId : widget.route,
-
-                              docId: widget.docId, // NEW: Pass docId for editing
-                              context: context,
+                              selectedRouteId:
+                                  value19.selectedPhoneOrderRouteId,
                             );
 
-                            Navigator.pop(context);
-
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(result.message),
-                                backgroundColor: result.success ? Colors.green : Colors.red,
-                                duration: const Duration(seconds: 2),
-                              ),
-                            );
-
-                            if (result.success) {
-                              value19.clearCallOtherFormData();
-                              value19.clearCustomerMessage();
+                            if (jobRoleError != null) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(jobRoleError),
+                                  backgroundColor: Colors.red,
+                                  duration: const Duration(seconds: 2),
+                                ),
+                              );
+                              return;
                             }
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text("Please enter a customer message."),
-                                backgroundColor: Colors.red,
-                                duration: Duration(seconds: 2),
+
+                            final selectedJobRoll =
+                                value19.fetchOtherCallJobRolesList.firstWhere(
+                              (role) => role.isJobRollSelected == true,
+                              orElse: () => JobRolls(
+                                isJobRollSelected: false,
+                                jobRollID: "",
+                                jobRollName: 'No Role',
                               ),
                             );
-                          }
-                          // } else {
-                          //   ScaffoldMessenger.of(context).showSnackBar(
-                          //     SnackBar(
-                          //       content: Text(jobRoleError),
-                          //       backgroundColor: Colors.red,
-                          //       duration: const Duration(seconds: 2),
-                          //     ),
-                          //   );
-                          // }
 
-                        },
-                        child: Container(
-                          height: height / 15,
-                          width: formElementWidth / 3 , // Half of form width minus spacing
-                          margin: EdgeInsets.only(right: 10),
-                          decoration: BoxDecoration(
-                            color: blue3F9D,
-                            boxShadow: const [
-                              BoxShadow(
-                                  color: Colors.black12,
-                                  blurStyle: BlurStyle.outer,
-                                  blurRadius: 5
+                            // if (jobRoleError == null) {
+                            if (value19.messageController.text.isNotEmpty) {
+                              final result =
+                                  await value19.addOtherCallToFirestore(
+                                customerId: widget.cusId,
+                                remark: value19.remarkForCallOtherCT.text,
+                                customerMessage: value19.messageController.text,
+                                routeNumber:
+                                    selectedJobRoll.jobRollName == 'Route'
+                                        ? value19.selectedPhoneOrderRouteId
+                                        : widget.route,
 
-                              )
-                            ],
-                            borderRadius: BorderRadius.circular(25),
-                          ),
-                          child: Center(
-                            child: Text_Widget(
-                              text: "Submit",
-                              fontSize: font11,
-                              fontweight: wt600,
-                              color: whiteFFFF,
+                                docId:
+                                    widget.docId, // NEW: Pass docId for editing
+                                context: context,
+                              );
+
+                              Navigator.pop(context);
+
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(result.message),
+                                  backgroundColor: result.success
+                                      ? Colors.green
+                                      : Colors.red,
+                                  duration: const Duration(seconds: 2),
+                                ),
+                              );
+
+                              if (result.success) {
+                                value19.clearCallOtherFormData();
+                                value19.clearCustomerMessage();
+                              }
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content:
+                                      Text("Please enter a customer message."),
+                                  backgroundColor: Colors.red,
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                            }
+                            // } else {
+                            //   ScaffoldMessenger.of(context).showSnackBar(
+                            //     SnackBar(
+                            //       content: Text(jobRoleError),
+                            //       backgroundColor: Colors.red,
+                            //       duration: const Duration(seconds: 2),
+                            //     ),
+                            //   );
+                            // }
+                          },
+                          child: Container(
+                            height: height / 15,
+                            width: formElementWidth /
+                                3, // Half of form width minus spacing
+                            margin: EdgeInsets.only(right: 10),
+                            decoration: BoxDecoration(
+                              color: blue3F9D,
+                              boxShadow: const [
+                                BoxShadow(
+                                    color: Colors.black12,
+                                    blurStyle: BlurStyle.outer,
+                                    blurRadius: 5)
+                              ],
+                              borderRadius: BorderRadius.circular(25),
+                            ),
+                            child: Center(
+                              child: Text_Widget(
+                                text: "Submit",
+                                fontSize: font11,
+                                fontweight: wt600,
+                                color: whiteFFFF,
+                              ),
                             ),
                           ),
-                        ),
-                      );
-                    }
-                ),
+                        );
+                }),
               ],
             ),
           ],

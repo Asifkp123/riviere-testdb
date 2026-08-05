@@ -36,6 +36,8 @@ class HeadCashierBankTransferDetailsScreen extends StatefulWidget {
 class _HeadCashierBankTransferDetailsScreenState
     extends State<HeadCashierBankTransferDetailsScreen> {
   BankTransferModel? customer;
+  bool isApproving = false;
+  bool isRejecting = false;
 
   @override
   void initState() {
@@ -153,11 +155,43 @@ class _HeadCashierBankTransferDetailsScreenState
                         width: 250,
                         text: "Approve",
                         backgroundColor: Colors.green,
+                        showLoader: isApproving,
                         onPressed: () async {
-                          final pro = Provider.of<HeadCashierMainProvider>(context, listen: false);
-                          await pro.updateBankTransferStatus(customer.id, 'APPROVED');
-                          Provider.of<HeadCashierProvider>(context, listen: false).updateBankTransferStatusInList(customer.customerId, 'APPROVED');
-                          Navigator.pop(context);
+                          if (isApproving || isRejecting) return;
+                          setState(() {
+                            isApproving = true;
+                          });
+                          try {
+                            final pro = Provider.of<HeadCashierMainProvider>(context, listen: false);
+                            await pro.updateBankTransferStatus(customer.id, 'APPROVED');
+                            Provider.of<HeadCashierProvider>(context, listen: false).updateBankTransferStatusInList(customer.customerId, 'APPROVED');
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Approved successfully'),
+                                  backgroundColor: Colors.green,
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                              Navigator.pop(context);
+                            }
+                          } catch (e) {
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Error: $e'),
+                                  backgroundColor: Colors.red,
+                                  duration: const Duration(seconds: 2),
+                                ),
+                              );
+                            }
+                          } finally {
+                            if (mounted) {
+                              setState(() {
+                                isApproving = false;
+                              });
+                            }
+                          }
                         },
                       ),
                       const SizedBox(width: 12),
@@ -166,11 +200,43 @@ class _HeadCashierBankTransferDetailsScreenState
                         width: 250,
                         text: "Reject",
                         backgroundColor: Colors.red,
+                        showLoader: isRejecting,
                         onPressed: () async {
-                          final pro = Provider.of<HeadCashierMainProvider>(context, listen: false);
-                          await pro.updateBankTransferStatus(customer.id, 'REJECTED');
-                          Provider.of<HeadCashierProvider>(context, listen: false).updateBankTransferStatusInList(customer.customerId, 'REJECTED');
-                          Navigator.pop(context);
+                          if (isApproving || isRejecting) return;
+                          setState(() {
+                            isRejecting = true;
+                          });
+                          try {
+                            final pro = Provider.of<HeadCashierMainProvider>(context, listen: false);
+                            await pro.updateBankTransferStatus(customer.id, 'REJECTED');
+                            Provider.of<HeadCashierProvider>(context, listen: false).updateBankTransferStatusInList(customer.customerId, 'REJECTED');
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Rejected successfully'),
+                                  backgroundColor: Colors.red,
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                              Navigator.pop(context);
+                            }
+                          } catch (e) {
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Error: $e'),
+                                  backgroundColor: Colors.red,
+                                  duration: const Duration(seconds: 2),
+                                ),
+                              );
+                            }
+                          } finally {
+                            if (mounted) {
+                              setState(() {
+                                isRejecting = false;
+                              });
+                            }
+                          }
                         },
                       ),
                     ]

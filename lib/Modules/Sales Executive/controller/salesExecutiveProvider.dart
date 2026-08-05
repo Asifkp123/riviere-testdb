@@ -56,6 +56,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   double bankTransferAmountNew = 0.0;
   String? bankTransferTypeNew;
+  String? cardTypeNew;
   TextEditingController searchCountryCode = TextEditingController();
   List<String> locallyAddedLocations = [];
   List<Map<String, String>> locallyAddedBuildings = [];
@@ -2772,10 +2773,14 @@ class SalesExecutiveProvider with ChangeNotifier {
     // 1️⃣ BASIC PAYMENT VALUES (Cash + Card only)
     // ---------------------------------------
     double cashAmount =
-        double.tryParse(salesPaymentControllers["Cash"]?.text ?? "0") ?? 0.0;
+        salesPaymentType.length == 1 && salesPaymentType.contains("Cash")
+            ? saleGrandTotalAmount
+            : double.tryParse(salesPaymentControllers["Cash"]?.text ?? "0") ?? 0.0;
 
     double cardAmount =
-        double.tryParse(salesPaymentControllers["Card"]?.text ?? "0") ?? 0.0;
+        salesPaymentType.length == 1 && salesPaymentType.contains("Card")
+            ? saleGrandTotalAmount
+            : double.tryParse(salesPaymentControllers["Card"]?.text ?? "0") ?? 0.0;
     double bankAmountNew = salesPaymentType.length == 1 && salesPaymentType.contains("Online")
         ? saleGrandTotalAmount
         : double.tryParse(salesPaymentControllers["Online"]?.text ?? "0") ?? 0.0;
@@ -6875,6 +6880,9 @@ class SalesExecutiveProvider with ChangeNotifier {
         paymentTypeListNew.add("ONLINE");
       }
     }
+    if (salesPaymentType.contains("Card")) {
+      salesMap["CARD_TYPE"] = {"TYPE": cardTypeNew ?? ""};
+    }
     paymentTypeListNew = paymentTypeListNew.toSet().toList();
     salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
     final int couponCount =
@@ -10931,6 +10939,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   double cardInBills = 0;
   double bankAmountInBills = 0;
   String bankTypeInBills = '';
+  String cardTypeInBills = '';
   Future<void> getCouponWiseSaleDetails(String customerID,
       {String enquiryId = ""})
   async {
@@ -10951,6 +10960,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         cardInBills = 0;
         bankAmountInBills = 0;
         bankTypeInBills = '';
+        cardTypeInBills = '';
         notifyListeners();
         return;
       }
@@ -11001,6 +11011,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       var bankTypeRaw = data['BANK_TYPE'];
       totalBankType = (bankTypeRaw is Map) ? (bankTypeRaw['TYPE'] ?? '').toString() : '';
 
+      var cardTypeRaw = data['CARD_TYPE'];
+      String totalCardType = (cardTypeRaw is Map) ? (cardTypeRaw['TYPE'] ?? '').toString() : '';
+
 
       // Coupon details
       final List<dynamic> couponDetails = data["COUPON_DETAILS"] ?? [];
@@ -11013,6 +11026,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       cardInBills = totalCard;
       bankAmountInBills = totalBank;
       bankTypeInBills = totalBankType;
+      cardTypeInBills = totalCardType;
 
       notifyListeners();
     } catch (e) {
@@ -11023,6 +11037,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       cardInBills = 0;
       bankAmountInBills = 0;
       bankTypeInBills = '';
+      cardTypeInBills = '';
       notifyListeners();
     } finally {
       session.end();

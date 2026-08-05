@@ -126,48 +126,48 @@ class _CouponsScreenState extends State<CouponsScreen> {
                     ),
                   ),
                 ),
-                sizedBoxWT15,
-                PrimaryButton_Widget(
-                  text: 'Cleanup Stock Coupons',
-                  fontSize: 16,
-                  fontweight: wt500,
-                  onPressed: () async {
-                    final confirm = await showDialog<bool>(
-                      context: context,
-                      builder: (_) => AlertDialog(
-                        title: const Text('Cleanup Orphaned Coupons'),
-                        content: const Text(
-                            'This will search all STOCKS[PRODUCTS] subcollections and remove any coupon products that no longer exist in the COUPONS collection. Continue?'),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(context, false),
-                            child: const Text('Cancel'),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.pop(context, true),
-                            child: const Text('Run Cleanup',
-                                style: TextStyle(color: Colors.red)),
-                          ),
-                        ],
-                      ),
-                    );
-                    if (confirm == true) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                            content: Text(
-                                'Starting cleanup loop in background... Check console for logs.')),
-                      );
-                      await adminProvider.cleanupOrphanedStockCoupons();
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content: Text('Cleanup completed successfully!')),
-                        );
-                      }
-                    }
-                  },
-                  height: 50,
-                ),
+                // sizedBoxWT15,
+                // PrimaryButton_Widget(
+                //   text: 'Cleanup Stock Coupons',
+                //   fontSize: 16,
+                //   fontweight: wt500,
+                //   onPressed: () async {
+                //     final confirm = await showDialog<bool>(
+                //       context: context,
+                //       builder: (_) => AlertDialog(
+                //         title: const Text('Cleanup Orphaned Coupons'),
+                //         content: const Text(
+                //             'This will search all STOCKS[PRODUCTS] subcollections and remove any coupon products that no longer exist in the COUPONS collection. Continue?'),
+                //         actions: [
+                //           TextButton(
+                //             onPressed: () => Navigator.pop(context, false),
+                //             child: const Text('Cancel'),
+                //           ),
+                //           TextButton(
+                //             onPressed: () => Navigator.pop(context, true),
+                //             child: const Text('Run Cleanup',
+                //                 style: TextStyle(color: Colors.red)),
+                //           ),
+                //         ],
+                //       ),
+                //     );
+                //     if (confirm == true) {
+                //       ScaffoldMessenger.of(context).showSnackBar(
+                //         const SnackBar(
+                //             content: Text(
+                //                 'Starting cleanup loop in background... Check console for logs.')),
+                //       );
+                //       await adminProvider.cleanupOrphanedStockCoupons();
+                //       if (context.mounted) {
+                //         ScaffoldMessenger.of(context).showSnackBar(
+                //           const SnackBar(
+                //               content: Text('Cleanup completed successfully!')),
+                //         );
+                //       }
+                //     }
+                //   },
+                //   height: 50,
+                // ),
                 sizedBoxWT15,
                 PrimaryButton_Widget(
                   text: 'Add Coupon',

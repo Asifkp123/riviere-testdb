@@ -52,10 +52,10 @@ class _CustomersAdvancedSearchState extends State<CustomersAdvancedSearch> {
   @override
   void initState() {
     super.initState();
-
+    final pro = context.read<CustomersAdvancedSearchProvider>();
+    pro.fetchAlgoliaConfig('CUSTOMERS');
     _scrollController.addListener(() {
-      final pro = context.read<CustomersAdvancedSearchProvider>();
-      pro.fetchAlgoliaConfig('CUSTOMERS');
+
       // Show scroll-to-top button
       if (_scrollController.offset > 200 && !showScrollTopButton) {
         setState(() => showScrollTopButton = true);

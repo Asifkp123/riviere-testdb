@@ -308,37 +308,42 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                   ),
                                 ),
                                 const SizedBox(width: 10),
-                                Consumer2<AdminWebProvider, AdminProvider>(
-                                    builder: (context1, adWebPro, adPro, _) {
-                                  return SizedBox(
-                                    width: 210,
-                                    height: 50,
-                                    child: CustomAutocompleteForRoute(
-                                      controller: adWebPro.routeController,
-                                      key: ValueKey(adWebPro.selectedCityRegion),
-                                      showTitle: false,
-                                      title: "",
-                                      hintText: "Select Routes",
-                                      hintTextSize: 16,
-                                      options: adPro.getRoutesByRegion(
-                                          context, adWebPro.selectedCityRegion),
-                                      onSelected: (String? selection) {
-                                        if (selection != null) {
-                                          adWebPro.setSelectedRoute(selection);
-                                        }
-                                      },
-                                      onChanged: (value) {
-                                        if (value.isEmpty) {
-                                          adWebPro.setSelectedRoute('');
-                                          adWebPro.routeController.clear();
-                                        }
-                                      },
-                                      borderRadius: 30,
-                                      borderColor: grey9B9B,
-                                      showShadow: true,
-                                    ),
-                                  );
-                                }),
+                                 Consumer<AdminWebProvider>(
+                                     builder: (context1, adWebPro, _) {
+                                   final isRegionSelected = adWebPro.selectedCityRegion != 'All' &&
+                                       adWebPro.selectedCityRegion.isNotEmpty;
+                                   return AbsorbPointer(
+                                     absorbing: !isRegionSelected,
+                                     child: SizedBox(
+                                       width: 210,
+                                       height: 50,
+                                       child: CustomAutocompleteForRoute(
+                                         controller: adWebPro.routeController,
+                                         key: ValueKey('${adWebPro.selectedCityRegion}_${isRegionSelected}'),
+                                         showTitle: false,
+                                         title: "",
+                                         hintText: "Select Routes",
+                                         hintTextSize: 16,
+                                         options: adWebPro.routeNumbersList,
+                                         onSelected: (String? selection) {
+                                           if (selection != null) {
+                                             adWebPro.setSelectedRoute(selection);
+                                           }
+                                         },
+                                         onChanged: (value) {
+                                           if (value.isEmpty) {
+                                             adWebPro.setSelectedRoute('');
+                                             adWebPro.routeController.clear();
+                                           }
+                                         },
+                                         borderRadius: 30,
+                                         borderColor: isRegionSelected ? grey9B9B : Colors.grey[300],
+                                         backgroundColor: isRegionSelected ? Colors.white : Colors.grey[100],
+                                         showShadow: isRegionSelected,
+                                       ),
+                                     ),
+                                   );
+                                 }),
                                 const SizedBox(width: 10),
                                 SizedBox(
                                   width: 200,

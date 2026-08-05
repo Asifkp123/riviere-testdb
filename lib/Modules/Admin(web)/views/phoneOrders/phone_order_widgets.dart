@@ -492,11 +492,9 @@ class ActionButtonsRow extends StatelessWidget {
               toDate: prov.toDate,
               fromDate: prov.fromDate,
               regionQuery: prov.selectedRegionForDSR,
-              routeQuery: prov.selectedRouteNoForReport,
+              routeQuery: prov.routeNumberController.text,
               locationQuery: prov.selectedLocationForPhoneOrder,
               staffQuery: prov.selectedStaffForPhoneOrder,
-              queryText: prov.searchPhoneOrderController.text,
-              statusQuery: prov.selectedStatus,
             ),
           );
         }),

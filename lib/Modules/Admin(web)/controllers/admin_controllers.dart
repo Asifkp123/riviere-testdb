@@ -120,7 +120,7 @@ class AdminProvider with ChangeNotifier {
       await getRegionsForAdmin();
       await fetchJobRoles();
       getJobRollForAdmin();
-      await getRouteDetails(); // ✅ ADDED: Fetch route details on startup
+      // await getRouteDetails(); // ✅ ADDED: Fetch route details on startup
       await getLocations();
     }
 
@@ -7837,16 +7837,52 @@ List<String> locationNamesTo=[];
   int totalDsrCount = 0;
   String selectedRegionForDSR = "All";
   String selectedRegionNameForDSR = "All";
+  List<String> routeNumbersForDSR = [];
+  bool isRoutesLoadingForDSR = false;
   void setSelectedRegionForDSR(String region) {
     routeNumberController.clear();
     selectedRegionForDSR = region;
     _selectedLocationForPhoneOrder = 'All';
+    _selectedRouteNoForReport = 'Route'; // Reset route selection on region change
     notifyListeners();
   }
 
   void setSelectedRegionNameForDSR(String name) {
     selectedRegionNameForDSR = name;
     notifyListeners();
+    fetchRoutesByRegionForDSR(name);
+  }
+
+  Future<void> fetchRoutesByRegionForDSR(String region) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRoutesByRegionForDSR',
+    );
+    try {
+      isRoutesLoadingForDSR = true;
+      notifyListeners();
+
+      if (region == 'All' || region.isEmpty) {
+        routeNumbersForDSR = [];
+      } else {
+        final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+            .collection("ROUTES")
+            .where("REGION_NAME", isEqualTo: region)
+            .get();
+        session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
+
+        routeNumbersForDSR = querySnapshot.docs
+            .map((doc) => (doc.data() as Map<String, dynamic>)["ROUTE_NO"] as String? ?? "")
+            .where((routeNo) => routeNo.isNotEmpty)
+            .toList();
+      }
+    } catch (e) {
+      print("Error fetching routes for region in DSR: $e");
+      routeNumbersForDSR = [];
+    } finally {
+      isRoutesLoadingForDSR = false;
+      session.end();
+      notifyListeners();
+    }
   }
 
   // Location filter for phone orders
@@ -15870,6 +15906,7 @@ List<String> locationNamesTo=[];
     roomNumberController.clear();
     selectedRegionNameForDSR = "All";
     selectedRegionForDSR = "All";
+    routeNumbersForDSR.clear(); // Clear route list on refresh
     _selectedLocationForPhoneOrder = 'All';
     setSelectedPhoneOrderStatusIndex(0, 'PENDING');
     _selectedStaffForPhoneOrder = null;
@@ -15880,7 +15917,7 @@ List<String> locationNamesTo=[];
     fetchAdminRoutes();
 
     // ✅ Staff fetch — region filter illaathe all regions
-    fetchStaffForPhoneOrderFilter(regionId: null);
+    // fetchStaffForPhoneOrderFilter(regionId: null);
 
     fetchInitialPhoneOrders(
       toDate: toDate,
@@ -16596,7 +16633,6 @@ List<String> locationNamesTo=[];
     phoneOrderDocCount = 0;
     adminPhoneOrdersList.clear();
     filterAdminPhoneOrdersList.clear();
-
     try {
       dynamic countQuery = db.collection("PHONE_ORDERS");
       dynamic query = db
@@ -16780,7 +16816,7 @@ List<String> locationNamesTo=[];
     if (_selectedStaffForPhoneOrder != null &&
         _selectedStaffForPhoneOrder!.isNotEmpty &&
         _selectedStaffForPhoneOrder != "All") {
-      query = query.where("ACKNOWLEDGED_BY",
+      query = query.where("ASSIGNED_STAFF_ID",
           isEqualTo: _selectedStaffForPhoneOrder);
     }
 
@@ -19339,6 +19375,20 @@ List<String> locationNamesTo=[];
     editData["CUSTOMER_CODE"] = customer.customerCode;
     editData["EMAIL_ID"] = customer.email;
     editData["CUSTOMER_CATEGORY"] = customer.customerCategory;
+    if (customer.petBottleCustomer == "YES") {
+      editData["CUSTOMER_TYPE"] = "Pet Bottle Customer";
+    } else if (customer.oneTimeCustomer == "YES") {
+      editData["CUSTOMER_TYPE"] = "One Time Customer";
+    } else {
+      editData["CUSTOMER_TYPE"] = "None";
+    }
+    editData["AUTHORITY_NAME"] = customer.authorityName;
+    editData["DESIGNATION"] = customer.designation;
+    editData["AUTHORITY_PHONE"] = customer.authorityPhone;
+    editData["TR_NUMBER"] = customer.trNumber;
+    editData["CREDIT_LIMIT"] = customer.creditLimit;
+    editData["PAYMENT_MODE"] = customer.paymentMode;
+    editData["PAYMENT_TERM"] = customer.paymentTerm;
     editData["CREDIT_CUSTOMER"] = customer.creditCustomer.isEmpty ? "NO" : customer.creditCustomer;
     editData["DND_STATUS"] =
         customer.dndStatus.isEmpty ? "INACTIVE" : customer.dndStatus;
@@ -19402,6 +19452,15 @@ List<String> locationNamesTo=[];
     required Map<String, dynamic> editData,
     required List<String> allPhones,
     required List<String> serviceDays,
+    String authorityName = "",
+    String designation = "",
+    String authorityPhone = "",
+    String trNumber = "",
+    String creditLimit = "",
+    String paymentMode = "",
+    String paymentTerm = "",
+    String petBottleCustomer = "NO",
+    String oneTimeCustomer = "NO",
   }) {
     final index = filterCustomersReportList.indexWhere(
       (e) => e.customerId == oldCustomer.customerId,
@@ -19454,6 +19513,15 @@ List<String> locationNamesTo=[];
           ? (oldCustomer.inactiveDate ?? DateTime.now())
           : null,
       serviceDay: serviceDays,
+      petBottleCustomer: petBottleCustomer,
+      oneTimeCustomer: oneTimeCustomer,
+      authorityName: authorityName,
+      designation: designation,
+      authorityPhone: authorityPhone,
+      trNumber: trNumber,
+      creditLimit: creditLimit,
+      paymentMode: paymentMode,
+      paymentTerm: paymentTerm,
     );
 
     filterCustomersReportList[index] = updatedCustomer;
@@ -19606,6 +19674,15 @@ List<String> locationNamesTo=[];
     required String oldCreditCustomer,
     required String foc,
     required String mfoc,
+    String authorityName = "",
+    String designation = "",
+    String authorityPhone = "",
+    String trNumber = "",
+    String creditLimit = "",
+    String paymentMode = "",
+    String paymentTerm = "",
+    String petBottleCustomer = "NO",
+    String oneTimeCustomer = "NO",
   }) async {
     final session = FirestoreLogger.I.startSession(
     functionName: 'updateCustomerDetails',
@@ -19651,6 +19728,17 @@ List<String> locationNamesTo=[];
         "LOCATION": location,
         "BUILDING_LOCATION": buildingLocation,
         "DELIVERY_DAY": serviceDay,
+        "AUTHORITY_NAME": authorityName,
+        "DESIGNATION": designation,
+        "STAFF_PHONE": authorityPhone,
+        "AUTHORITY_NUMBER": authorityPhone,
+        "TR_NUMBER": trNumber,
+        "TRN_NUMBER": trNumber,
+        "CREDIT_LIMIT": creditLimit,
+        "PAYMENT_MODE": paymentMode,
+        "PAYMENT_TERM": paymentTerm,
+        "PET_BOTTLE_CUSTOMER": petBottleCustomer,
+        "ONE_TIME_CUSTOMER": oneTimeCustomer,
         "FIVE_GALLON_BOTTLE": {
           "DEPOSIT": depositCount,
           "FACILITY": facilityCount,
@@ -19672,8 +19760,11 @@ List<String> locationNamesTo=[];
         "UPDATED_AT": FieldValue.serverTimestamp(),
       };
 
-      if (creditCustomer == "YES" && oldCreditCustomer != "YES") {
-        updateMap["CREDIT_CUSTOMER_STATUS"] = "PENDING";
+      if (creditCustomer == "YES") {
+        updateMap["CREDIT_CUSTOMER_STATUS"] = "APPROVED";
+        updateMap["APPROVED_CREDIT_CUSTOMER"] = "YES";
+      } else {
+        updateMap["CREDIT_CUSTOMER_STATUS"] = "NO";
         updateMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
       }
 
@@ -31189,85 +31280,85 @@ String customerFirebaseIndex='';
     }
   }
 
-  /// ================= CLEANUP ORPHANED STOCKS COUPONS =================
-  Future<void> cleanupOrphanedStockCoupons() async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'cleanupOrphanedStockCoupons',
-    );
-    try {
-      print("🔍 Starting cleanup of orphaned coupon products in STOCKS...");
+  // /// ================= CLEANUP ORPHANED STOCKS COUPONS =================
+  // Future<void> cleanupOrphanedStockCoupons() async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'cleanupOrphanedStockCoupons',
+  //   );
+  //   try {
+  //     print("🔍 Starting cleanup of orphaned coupon products in STOCKS...");
 
-      // 1. Get all valid coupon IDs from COUPONS collection
-      final couponsSnap = await db.collection("COUPONS").get();
-      session.trackRead('COUPONS', 'query', couponsSnap.docs.length);
+  //     // 1. Get all valid coupon IDs from COUPONS collection
+  //     final couponsSnap = await db.collection("COUPONS").get();
+  //     session.trackRead('COUPONS', 'query', couponsSnap.docs.length);
 
-      final Set<String> validCouponIds = couponsSnap.docs.map((doc) => doc.id).toSet();
-      for (final doc in couponsSnap.docs) {
-        final data = doc.data();
-        final cId = (data["COUPON_ID"] ?? "").toString().trim();
-        if (cId.isNotEmpty) {
-          validCouponIds.add(cId);
-        }
-      }
+  //     final Set<String> validCouponIds = couponsSnap.docs.map((doc) => doc.id).toSet();
+  //     for (final doc in couponsSnap.docs) {
+  //       final data = doc.data();
+  //       final cId = (data["COUPON_ID"] ?? "").toString().trim();
+  //       if (cId.isNotEmpty) {
+  //         validCouponIds.add(cId);
+  //       }
+  //     }
 
-      print("📋 Valid Coupon IDs count in COUPONS collection: ${validCouponIds.length}");
+  //     print("📋 Valid Coupon IDs count in COUPONS collection: ${validCouponIds.length}");
 
-      // 2. Fetch all STOCKS documents
-      final stocksSnap = await db.collection("STOCKS").get();
-      session.trackRead('STOCKS', 'query', stocksSnap.docs.length);
-      print("📦 Total STOCKS documents to inspect: ${stocksSnap.docs.length}");
+  //     // 2. Fetch all STOCKS documents
+  //     final stocksSnap = await db.collection("STOCKS").get();
+  //     session.trackRead('STOCKS', 'query', stocksSnap.docs.length);
+  //     print("📦 Total STOCKS documents to inspect: ${stocksSnap.docs.length}");
 
-      int totalOrphanedFound = 0;
-      int totalDeleted = 0;
+  //     int totalOrphanedFound = 0;
+  //     int totalDeleted = 0;
 
-      // 3. Scan each STOCKS document's PRODUCTS subcollection
-      for (final stockDoc in stocksSnap.docs) {
-        try {
-          final productsSnap = await stockDoc.reference.collection("PRODUCTS").get();
-          session.trackRead('STOCKS', 'query', productsSnap.docs.length);
+  //     // 3. Scan each STOCKS document's PRODUCTS subcollection
+  //     for (final stockDoc in stocksSnap.docs) {
+  //       try {
+  //         final productsSnap = await stockDoc.reference.collection("PRODUCTS").get();
+  //         session.trackRead('STOCKS', 'query', productsSnap.docs.length);
 
-          for (final productDoc in productsSnap.docs) {
-            final data = productDoc.data();
-            final String docId = productDoc.id;
-            final String couponId = (data["COUPON_ID"] ?? "").toString().trim();
-            final String type = (data["TYPE"] ?? "").toString().trim();
+  //         for (final productDoc in productsSnap.docs) {
+  //           final data = productDoc.data();
+  //           final String docId = productDoc.id;
+  //           final String couponId = (data["COUPON_ID"] ?? "").toString().trim();
+  //           final String type = (data["TYPE"] ?? "").toString().trim();
 
-            // Check if this product is a coupon
-            final bool isCouponProduct = type.toUpperCase() == "COUPON" ||
-                data.containsKey("COUPON_ID") ||
-                data.containsKey("COUPON_PRICE") ||
-                data.containsKey("LEAF_COUNT");
+  //           // Check if this product is a coupon
+  //           final bool isCouponProduct = type.toUpperCase() == "COUPON" ||
+  //               data.containsKey("COUPON_ID") ||
+  //               data.containsKey("COUPON_PRICE") ||
+  //               data.containsKey("LEAF_COUNT");
 
-            if (isCouponProduct) {
-              final bool matchesValidDoc = validCouponIds.contains(docId);
-              final bool matchesValidId = couponId.isNotEmpty && validCouponIds.contains(couponId);
+  //           if (isCouponProduct) {
+  //             final bool matchesValidDoc = validCouponIds.contains(docId);
+  //             final bool matchesValidId = couponId.isNotEmpty && validCouponIds.contains(couponId);
 
-              // If it matches neither, it is an orphaned coupon product!
-              if (!matchesValidDoc && !matchesValidId) {
-                totalOrphanedFound++;
-                print(
-                    "⚠️ Found Orphaned Coupon Product: ID '$docId' (COUPON_ID: '$couponId', Name: '${data['NAME']}') in STOCK '${stockDoc.id}'");
+  //             // If it matches neither, it is an orphaned coupon product!
+  //             if (!matchesValidDoc && !matchesValidId) {
+  //               totalOrphanedFound++;
+  //               print(
+  //                   "⚠️ Found Orphaned Coupon Product: ID '$docId' (COUPON_ID: '$couponId', Name: '${data['NAME']}') in STOCK '${stockDoc.id}'");
 
-                await productDoc.reference.delete();
-                session.trackDelete('STOCKS', 'doc');
-                totalDeleted++;
-                print("   ✅ Deleted orphaned coupon product: $docId from STOCK: ${stockDoc.id}");
-              }
-            }
-          }
-        } catch (e) {
-          print("🔥 Error processing PRODUCTS subcollection for STOCK ${stockDoc.id}: $e");
-        }
-      }
+  //               await productDoc.reference.delete();
+  //               session.trackDelete('STOCKS', 'doc');
+  //               totalDeleted++;
+  //               print("   ✅ Deleted orphaned coupon product: $docId from STOCK: ${stockDoc.id}");
+  //             }
+  //           }
+  //         }
+  //       } catch (e) {
+  //         print("🔥 Error processing PRODUCTS subcollection for STOCK ${stockDoc.id}: $e");
+  //       }
+  //     }
 
-      print(
-          "🎉 Cleanup completed! Found: $totalOrphanedFound orphaned coupon products, Deleted: $totalDeleted.");
-    } catch (e) {
-      print("❌ Error during orphaned stock coupon cleanup: $e");
-    } finally {
-      session.end();
-    }
-  }
+  //     print(
+  //         "🎉 Cleanup completed! Found: $totalOrphanedFound orphaned coupon products, Deleted: $totalDeleted.");
+  //   } catch (e) {
+  //     print("❌ Error during orphaned stock coupon cleanup: $e");
+  //   } finally {
+  //     session.end();
+  //   }
+  // }
 
   Future<void> deleteCouponByDocId(String docId, {Map<String, dynamic>? couponData}) async {
     final session = FirestoreLogger.I.startSession(

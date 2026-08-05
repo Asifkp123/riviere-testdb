@@ -161,7 +161,7 @@ class SidebarForAdmin extends StatelessWidget {
                 adminProvider.refresh(context);
                 // adminProvider.fetchAllPhoneOrdersForAdmin();
                 // adminProvider.fetchInitialPhoneOrdersAlgolia();
-                adminProvider.fetchStaffForPhoneOrderFilter();
+                // adminProvider.fetchStaffForPhoneOrderFilter();
               },
             ),
             SidebarItemForAdmin(
@@ -822,7 +822,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
               onTap: () {
                 adminPro.refreshCustomerReport();
                 sidebarProvider.setSelectedReportIndex(1);
-                adminPro.fetchStaffForPhoneOrderFilter();
+                // adminPro.fetchStaffForPhoneOrderFilter();
                 adminPro.getAllProducts();
               },
             ),

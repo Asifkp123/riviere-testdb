@@ -1143,7 +1143,8 @@ Widget pending(
                                                   BorderRadius.circular(18)),
                                           child: InkWell(
                                             onTap: () {
-                                              print("TASK ID: ${task.id}");
+                                              print(
+                                                  "🔔 [AssignedToMeScreen] Tapped 'Assign Task' card button for task.id: ${task.id}, route: ${task.routeNumber}");
                                               provider.updateTaskOnAssign(
                                                   regionId: regionId,
                                                   addedById: addedById,
@@ -1726,15 +1727,16 @@ class _RouteSelectionScreenState extends State<RouteSelectionScreen> {
                           onPressed: provider.isAssigningRoute
                               ? null
                               : () async {
-                                  print('=== ASSIGN BUTTON CLICKED ===');
                                   print(
-                                      'selectedRouteId: "${provider.selectedRouteId}"');
+                                      '🔔 === [AssignedToMeScreen] MODAL ASSIGN BUTTON CLICKED ===');
                                   print(
-                                      'selectedExecutiveId: "${provider.selectedExecutiveId}"');
-                                  print('taskId: "${widget.taskId}"');
-                                  print('callType: "${widget.callType}"');
+                                      '   selectedRouteId: "${provider.selectedRouteId}"');
                                   print(
-                                      'bottleCount: "${provider.bottleCount}"');
+                                      '   selectedExecutiveId: "${provider.selectedExecutiveId}"');
+                                  print('   taskId: "${widget.taskId}"');
+                                  print('   callType: "${widget.callType}"');
+                                  print(
+                                      '   bottleCount: "${provider.bottleCount}"');
 
                                   if ((provider.isAssignedToSalesEx &&
                                           provider.selectedExecutiveId ==

@@ -1234,10 +1234,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             print(
                 "🔍 [updateTaskOnAssign] Resolved Customer: customerId='$customerId', customerName='$customerName'");
 
-            const String nodeBackendBaseUrl =
-                "https://riviere-clound-functions-286707382981.us-central1.run.app";
             String backendUrl =
-                "$nodeBackendBaseUrl/api/notifications/send-phone-order";
+                "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
 
             final payload = {
               "customerId": customerId.isNotEmpty ? customerId : docId,
@@ -1554,10 +1552,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           targetExecutiveIds.add(selectedExecutiveId!);
         }
 
-        const String nodeBackendBaseUrl =
-            "https://riviere-clound-functions-286707382981.us-central1.run.app";
         String backendUrl =
-            "$nodeBackendBaseUrl/api/notifications/send-phone-order";
+            "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
 
         final payload = {
           "customerId": customerId.isNotEmpty ? customerId : taskId,
