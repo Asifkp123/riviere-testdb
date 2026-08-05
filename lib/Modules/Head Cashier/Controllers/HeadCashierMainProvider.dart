@@ -5532,7 +5532,9 @@ class HeadCashierMainProvider with ChangeNotifier {
       DateTime endDate,
       String? routeNumber, {
         String? staffId,
-      }) async {
+      })
+  async {
+    print("Fetching Sales Report for Head Cashier...");
     selectedSalesReportExecutiveId = staffId;
 
     if (isFetchingSalesReport) return;
@@ -5569,7 +5571,8 @@ class HeadCashierMainProvider with ChangeNotifier {
       cashToCardTransfer = 0.0;
       cardToCashTransfer = 0.0;
       returnTotal = 0.0;
-
+      totalSalesByOnlineAmount = 0;      // ★ NEW
+      totalCountByOnline = 0;
       notifyListeners();
 
       final String startDateStr = startDate.toIso8601String();
@@ -5630,6 +5633,8 @@ class HeadCashierMainProvider with ChangeNotifier {
           returnTotal = (data['returnTotal'] ?? 0).toDouble();
           salesByCreditInfo = (data['salesByCreditInfo'] ?? 0).toDouble();
           salesByCreditCountInfo = (data['salesByCreditCountInfo'] ?? 0).toInt();
+          totalSalesByOnlineAmount = (data['totalSalesByOnlineAmount'] ?? 0).toDouble();
+          totalCountByOnline = (data['totalCountByOnline'] ?? 0).toInt();
         } else {
           throw Exception(jsonResponse['message'] ?? "Failed to fetch sales report data");
         }

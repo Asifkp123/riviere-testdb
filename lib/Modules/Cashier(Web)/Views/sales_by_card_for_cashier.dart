@@ -958,6 +958,8 @@ class SalesByOnlineForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildOnlineHeader(),
           sizedBoxHT10,
+          fromWhere == "HC"?
+              SizedBox():
           Consumer<CashierProvider>(
             builder: (context32, cashierPro, child) {
               return cashierPro.isRouteReportSelected
@@ -1045,6 +1047,30 @@ class SalesByOnlineForCashier extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 15),
+          fromWhere == "HC"
+              ? Consumer<HeadCashierMainProvider>(
+            builder: (context, hcProvider, child) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSummaryColumn('${hcProvider.totalCountByOnline}', 'Count'),
+                  _buildSummaryColumn('${hcProvider.totalSalesByOnlineAmount} AED', 'Payments'),
+                ],
+              );
+            },
+          ):
+          fromWhere == "BM"?
+          Consumer<FinanaceManagerMainProvider>(
+            builder: (context, hcProvider, child) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSummaryColumn('${hcProvider.totalCountByOnline}', 'Count'),
+                  _buildSummaryColumn('${hcProvider.totalSalesByOnlineAmount} AED', 'Payments'),
+                ],
+              );
+            },
+          ):
           Consumer<CashierProvider>(
             builder: (context21, cashierPro, child) {
               return Row(
@@ -1092,6 +1118,43 @@ class SalesByOnlineForCashier extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
+        fromWhere == "HC"
+            ? Expanded(
+          child: Consumer<HeadCashierMainProvider>(
+            builder: (context34, cashierPro, child) {
+              return cashierPro.customersByPaymentTypeList.isNotEmpty          // ★ FIXED
+                  ? ListView.builder(
+                itemCount: cashierPro.customersByPaymentTypeList.length,       // ★ FIXED
+                itemBuilder: (context, index) =>
+                    _buildPaymentRow(cashierPro.customersByPaymentTypeList[index], index),  // ★ FIXED
+              )
+                  : Container(
+                height: height / 2,
+                alignment: Alignment.center,
+                child: Text_Widget(text: "No Data found", fontSize: font14, fontweight: wt500, color: Colors.black),
+              );
+            },
+          ),
+        )
+            :
+        fromWhere == "BM"?
+        Expanded(
+          child: Consumer<FinanaceManagerMainProvider>(
+            builder: (context34, cashierPro, child) {
+              return cashierPro.customersByPaymentTypeList.isNotEmpty          // ★ FIXED
+                  ? ListView.builder(
+                itemCount: cashierPro.customersByPaymentTypeList.length,       // ★ FIXED
+                itemBuilder: (context, index) =>
+                    _buildPaymentRow(cashierPro.customersByPaymentTypeList[index], index),  // ★ FIXED
+              )
+                  : Container(
+                height: height / 2,
+                alignment: Alignment.center,
+                child: Text_Widget(text: "No Data found", fontSize: font14, fontweight: wt500, color: Colors.black),
+              );
+            },
+          ),
+        ):
         Expanded(
           child: Consumer<CashierProvider>(
             builder: (context34, cashierPro, child) {

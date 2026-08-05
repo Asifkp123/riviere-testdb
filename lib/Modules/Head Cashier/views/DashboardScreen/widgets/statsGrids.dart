@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/sta
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/totalAmountCard.dart';
 
 import '../../../../Cashier(Web)/Views/penalty_for_cashier.dart';
+import '../../../../Cashier(Web)/Views/sales_by_card_for_cashier.dart';
 import '../../../../Cashier(Web)/Views/sales_by_cash_for_cashier.dart';
 import '../../../../Cashier(Web)/Views/sales_by_creditCustomers.dart';
 import '../../../../Sales Executive/models/salesReportModelForSe.dart';
@@ -73,7 +74,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
         Consumer2<HeadCashierMainProvider, CashierProvider>(
             builder: (context58, mainPro, cashierPro, child) {
               double totalReceivedAmount = (mainPro.totalSalesByCashAmount +
-                  mainPro.totalSalesByCardAmount +
+                  mainPro.totalSalesByCardAmount +mainPro.totalSalesByOnlineAmount+
                   mainPro.couponReceivedCash) -
                   mainPro.depositReturnedAmount.abs();
           return InkWell(
@@ -159,7 +160,38 @@ class StatsGridForHeadCashier extends StatelessWidget {
             themeColor: green7100,
           ),
         ),
+        InkWell(                                                             // ★ NEW BLOCK
+          onTap: () async {
+            final dateProvider =
+            Provider.of<HeadCashierDashboardScreenProvider>(context,
+                listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year,
+                dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(
+                dateProvider.selectedDate.year,
+                dateProvider.selectedDate.month,
+                dateProvider.selectedDate.day,
+                23,
+                59,
+                59,
+                999);
 
+            await _showLoadingAndExecute(context, () async {
+              await mainprovider.fetchCustomersByPaymentTypeForHeadCashier(
+                  'ONLINE', adminRegionId, firstDate, endDate,
+                  routeNumber: mainprovider.selectedSalesReportRoute);
+            });
+            callNext(SalesByOnlineForCashier(fromWhere: "HC"), context);
+          },
+          child: StatCardForHeadCashier(
+            color: const Color(0xFFFCE4F5),
+            title: 'Online Payments',
+            count: mainprovider.totalCountByOnline.toString(),
+            amount: mainprovider.totalSalesByOnlineAmount.toStringAsFixed(4),
+            icon: "assets/finantialManager/salesbycard.png",
+            themeColor: pink1fFA0,
+          ),
+        ),
         InkWell(
           onTap: () async {
             final dateProvider =

@@ -1108,7 +1108,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
                   endDate,
                   staffId: cash.selectedSalesExecutiveId);
             });
-            callNext(SalesByOnlineForCashier(fromWhere: 'sale'), context);
+            callNext(SalesByOnlineForCashier(fromWhere: "HC"), context);
           },
           child: StatCardForHeadCashier(
             color: const Color(0xFFFCE4F5),

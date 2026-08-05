@@ -494,7 +494,17 @@ class SettlementreportBranch extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-
+                                    SizedBox(
+                                      width: width / 6,
+                                      child: Text(
+                                        "Online",
+                                        style: GoogleFonts.poppins(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
                                     SizedBox(
                                       width: width / 6,
                                       child: Text(
@@ -653,29 +663,28 @@ class SettlementreportBranch extends StatelessWidget {
                                         children: [
                                           Table(
                                             columnWidths: {
-                                              0: FixedColumnWidth(width / 20),
-                                              1: FixedColumnWidth(width / 10),
-                                              2: FixedColumnWidth(width / 8),
-                                              3: FixedColumnWidth(width / 9),
-                                              4: FixedColumnWidth(width / 9),
-                                              5: FixedColumnWidth(width / 5.8),
-                                              6: FixedColumnWidth(width / 6),
-                                              7: FixedColumnWidth(width / 6),
-                                              8: FixedColumnWidth(width / 6),
-                                              9: FixedColumnWidth(width / 6),
-                                              10: FixedColumnWidth(width / 6),
-                                              11: FixedColumnWidth(width / 6),
-                                              12: FixedColumnWidth(width / 6),
-                                              13: FixedColumnWidth(width / 6),
-                                              14: FixedColumnWidth(width / 6),
-                                              15: FixedColumnWidth(width / 6),
-                                              16: FixedColumnWidth(width / 6),
-                                              17: FixedColumnWidth(width / 6),
-                                              18: FixedColumnWidth(width / 6),
-                                              19: FixedColumnWidth(width / 6),
-                                              20: FixedColumnWidth(width / 6),
-
-                                              // 12: FixedColumnWidth(width / 5.5),
+                                              0: FixedColumnWidth(width / 20),   // Sl No
+                                              1: FixedColumnWidth(width / 10),   // Date
+                                              2: FixedColumnWidth(width / 8),    // Time
+                                              3: FixedColumnWidth(width / 9),    // Route
+                                              4: FixedColumnWidth(width / 9),    // Cashier
+                                              5: FixedColumnWidth(width / 5.8),  // Staff Name
+                                              6: FixedColumnWidth(width / 6),    // Staff Type
+                                              7: FixedColumnWidth(width / 6),    // Total Sales Amount
+                                              8: FixedColumnWidth(width / 6),    // Total Received Amount
+                                              9: FixedColumnWidth(width / 6),    // Sales by Card
+                                              10: FixedColumnWidth(width / 6),   // Corporate Customer
+                                              11: FixedColumnWidth(width / 6),   // Sales by Cash
+                                              12: FixedColumnWidth(width / 6),   // ★ NEW - Online
+                                              13: FixedColumnWidth(width / 6),   // Sales by Coupon
+                                              14: FixedColumnWidth(width / 6),   // Sales By Credit
+                                              15: FixedColumnWidth(width / 6),   // Bottle Loss
+                                              16: FixedColumnWidth(width / 6),   // Deposit Return
+                                              17: FixedColumnWidth(width / 6),   // Coupon Book Sale
+                                              18: FixedColumnWidth(width / 6),   // Shortage
+                                              19: FixedColumnWidth(width / 6),   // Received Amount
+                                              20: FixedColumnWidth(width / 6),   // Receivable Amount
+                                              21: FixedColumnWidth(width / 6),   // Credit
                                             },
                                             children: List.generate(provider.settlements.length, (index) {
                                               Color colorRow = index.isEven ? Colors.white : whiteF4F4;
@@ -981,7 +990,38 @@ class SettlementreportBranch extends StatelessWidget {
                                                       ),
                                                     ),
                                                   ),
-
+                                                  TableCell(
+                                                    child: Container(
+                                                      alignment: Alignment.centerLeft,
+                                                      height: height / 15,
+                                                      child: Row(
+                                                        children: [
+                                                          RichText(
+                                                            text: TextSpan(
+                                                              children: [
+                                                                TextSpan(
+                                                                  text: settlement.salesByOnline.toString(),
+                                                                  style: TextStyle(
+                                                                    fontSize: 12,
+                                                                    fontWeight: wt500,
+                                                                    color: black1111,
+                                                                  ),
+                                                                ),
+                                                                TextSpan(
+                                                                  text: ' AED',
+                                                                  style: TextStyle(
+                                                                    fontSize: 9,
+                                                                    fontWeight: wt500,
+                                                                    color: grey5454,
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
                                                   TableCell(
                                                     child: Container(
                                                       alignment: Alignment.centerLeft,
