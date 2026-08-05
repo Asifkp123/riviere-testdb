@@ -340,6 +340,51 @@ class FcmNotificationService {
             }
           }
 
+          // Sales Executive -> PendingTaskScreenForSalesMan (fromWhere: 'SE')
+          if (isSalesExecutive) {
+            if (context != null) {
+              try {
+                final saleExPro =
+                    Provider.of<SalesExecutiveProvider>(context, listen: false);
+                final driverPro =
+                    Provider.of<DriverProvider>(context, listen: false);
+                final salesmanPro =
+                    Provider.of<SalesManProvider>(context, listen: false);
+                final serviceRequestPro = Provider.of<Servicerequestcontrollers>(
+                    context,
+                    listen: false);
+
+                await saleExPro.fetchDeliveriesCount(regionId, 'PENDING');
+                salesmanPro.fetchAssignedPendingTasks(
+                    regionId, '', 'SALES_EXECUTIVE', staffId);
+                salesmanPro.fetchAssignedShiftedLocationTasks(staffId);
+                driverPro.fetchBottleProductIds();
+                serviceRequestPro.setCategory('Pending');
+              } catch (e) {
+                print("⚠️ Error preparing Sales Executive ticket task screens: $e");
+              }
+            }
+
+            if (navigatorKey.currentState != null) {
+              navigatorKey.currentState!.push(
+                MaterialPageRoute(
+                  builder: (context) => PendingTaskScreenForSalesMan(
+                    addedById: staffId,
+                    addedbyName: staffName,
+                    addedbyPhone: staffPhone,
+                    addedRoute: '',
+                    region: regionName,
+                    regionId: regionId,
+                    taskId: '',
+                    fromWhere: 'SE',
+                    routeId: '',
+                  ),
+                ),
+              );
+              return;
+            }
+          }
+
           // Driver -> Driver Home Navigation Screen
           if (isDriver) {
             if (navigatorKey.currentState != null) {

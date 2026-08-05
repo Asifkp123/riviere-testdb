@@ -1081,7 +1081,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     required String addedByName,
     required String regionId,
     required String customerRoute,
-  }) async {
+  })
+  async {
     try {
       print("adhbjhbfhjf");
       clearTaskControllers();
@@ -1104,10 +1105,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         if (callType == 'SHIFT_LOCATION') {
           String shiftedRegionId = taskData['SHIFTED_REGION_ID'] ?? '';
           taskAssignedBySm = 'Route';
-          isNeedCheckBox(false);
+          isNeedCheckBox(true);
           isAssignedTaskTo(false);
           if (shiftedRegionId.isNotEmpty) {
             await fetchRoutes(regionId!);
+            await fetchExecutive(regionId!);
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -1232,10 +1234,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             print(
                 "🔍 [updateTaskOnAssign] Resolved Customer: customerId='$customerId', customerName='$customerName'");
 
-            const String nodeBackendBaseUrl =
-                "https://riviere-clound-functions-286707382981.us-central1.run.app";
             String backendUrl =
-                "$nodeBackendBaseUrl/api/notifications/send-phone-order";
+                "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
 
             final payload = {
               "customerId": customerId.isNotEmpty ? customerId : docId,
@@ -1364,22 +1364,84 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       HashMap<String, Object> taskMap = HashMap();
       HashMap<String, Object> phoneMap = HashMap();
+      // if (callType == "SHIFT_LOCATION") {
+      //   taskMap["ASSIGNED_ROUTE"] = selectedRouteName ?? "";
+      //   taskMap["ROUTE"] = selectedRouteName ?? "";
+      //   taskMap["ROUTE_ID"] = selectedRouteId ?? "";
+      //   taskMap["ROUTE_NUMBER"] = selectedRouteName ?? "";
+      //   taskMap["SHIFTED_ROUTE"] = selectedRouteName ?? "";
+      //   taskMap["SHIFTED_ROUTE_ID"] = selectedRouteId ?? "";
+      //   taskMap["SHIFTED_STATUS"] = 'ASSIGNED';
+      //   taskMap["REQUESTED_DATE"] = DateTime.now();
+      //   taskMap["CALL_TYPE_STATUS"] = 'REQUESTED';
+      //   taskMap["ASSIGNED_TO"] = "Route";
+      //   taskMap["ASSIGNED_STAFF_ID"] = [];
+      //   taskMap["ASSIGNED_STAFF_NAME"] = [];
+      //   taskMap["ASSIGNED_EXECUTIVE_STAFF_ID"] = [];
+      //   taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [];
+      // } else {
+      //   taskMap["REQUESTED_TYPE_ID"] = userId ?? "";
+      //   taskMap["REQUESTED_REGION_ID"] = regionId ?? "";
+      //   taskMap["REQUESTED_TYPE_NAME"] = userName ?? "";
+      //   taskMap["REQUESTED_DATE"] = DateTime.now();
+      //   taskMap["CALL_TYPE_STATUS"] = "REQUESTED";
+      //   taskMap["SALESMANAGER_ASSIGNED_TO"] = taskAssignedBySm;
+      //   taskMap["ASSIGNED_TO"] = taskAssignedBySm;
+      //   if (taskAssignedBySm == "Route") {
+      //     taskMap["ASSIGNED_ROUTE"] = selectedRouteName ?? "";
+      //     taskMap["ASSIGNED_ROUTE_ID"] = selectedRouteId ?? "";
+      //     taskMap["ROUTE"] = selectedRouteName ?? "";
+      //     taskMap["ROUTE_ID"] = selectedRouteId ?? "";
+      //     taskMap["ROUTE_NUMBER"] = selectedRouteName ?? "";
+      //     taskMap["ASSIGNED_STAFF_ID"] = [];
+      //     taskMap["ASSIGNED_STAFF_NAME"] = [];
+      //     taskMap["ASSIGNED_EXECUTIVE_STAFF_ID"] = [];
+      //     taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [];
+      //     if (callType == "PHONEORDER") {
+      //       phoneMap["ASSIGNED_ROUTE"] = selectedRouteName ?? "";
+      //       phoneMap["ASSIGNED_TO"] = taskAssignedBySm;
+      //     }
+      //   } else {
+      //     taskMap["ASSIGNED_EXECUTIVE_STAFF_ID"] = [selectedExecutiveId ?? ""];
+      //     taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [
+      //       selectedExecutiveName ?? ""
+      //     ];
+      //     taskMap["ASSIGNED_STAFF_ID"] = [];
+      //     taskMap["ASSIGNED_STAFF_NAME"] = [];
+      //   }
+      //   if (callType == "ENQUIRY") {
+      //     taskMap["ASSIGNED_STAFF_ID"] = [userId ?? ""];
+      //   }
+      // }
       if (callType == "SHIFT_LOCATION") {
-        taskMap["ASSIGNED_ROUTE"] = selectedRouteName ?? "";
-        taskMap["ROUTE"] = selectedRouteName ?? "";
-        taskMap["ROUTE_ID"] = selectedRouteId ?? "";
-        taskMap["ROUTE_NUMBER"] = selectedRouteName ?? "";
-        taskMap["SHIFTED_ROUTE"] = selectedRouteName ?? "";
-        taskMap["SHIFTED_ROUTE_ID"] = selectedRouteId ?? "";
         taskMap["SHIFTED_STATUS"] = 'ASSIGNED';
         taskMap["REQUESTED_DATE"] = DateTime.now();
         taskMap["CALL_TYPE_STATUS"] = 'REQUESTED';
-        taskMap["ASSIGNED_TO"] = "Route";
-        taskMap["ASSIGNED_STAFF_ID"] = [];
-        taskMap["ASSIGNED_STAFF_NAME"] = [];
-        taskMap["ASSIGNED_EXECUTIVE_STAFF_ID"] = [];
-        taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [];
+
+        if (taskAssignedBySm == "Sales Executive" || isAssignedToSalesEx) {
+          // ========== EXECUTIVE CASE ==========
+          taskMap["ASSIGNED_TO"] = "Sales Executive";
+          taskMap["SALESMANAGER_ASSIGNED_TO"] = "Sales Executive";
+          taskMap["ASSIGNED_EXECUTIVE_STAFF_ID"] = [selectedExecutiveId ?? ""];
+          taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [selectedExecutiveName ?? ""];
+          taskMap["ASSIGNED_STAFF_ID"] = [];
+          taskMap["ASSIGNED_STAFF_NAME"] = [];
+        } else {
+          // ========== ROUTE CASE ==========
+          taskMap["ASSIGNED_ROUTE"] = selectedRouteName ?? "";
+          taskMap["ROUTE"] = selectedRouteName ?? "";
+          taskMap["ROUTE_ID"] = selectedRouteId ?? "";
+          taskMap["ROUTE_NUMBER"] = selectedRouteName ?? "";
+          taskMap["SHIFTED_ROUTE"] = selectedRouteName ?? "";
+          taskMap["SHIFTED_ROUTE_ID"] = selectedRouteId ?? "";
+          taskMap["ASSIGNED_TO"] = "Route";
+          taskMap["ASSIGNED_STAFF_ID"] = [];
+          taskMap["ASSIGNED_STAFF_NAME"] = [];
+          taskMap["ASSIGNED_EXECUTIVE_STAFF_ID"] = [];
+          taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [];
+        }
       } else {
+        // ========== OTHER CALL TYPES
         taskMap["REQUESTED_TYPE_ID"] = userId ?? "";
         taskMap["REQUESTED_REGION_ID"] = regionId ?? "";
         taskMap["REQUESTED_TYPE_NAME"] = userName ?? "";
@@ -1387,6 +1449,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         taskMap["CALL_TYPE_STATUS"] = "REQUESTED";
         taskMap["SALESMANAGER_ASSIGNED_TO"] = taskAssignedBySm;
         taskMap["ASSIGNED_TO"] = taskAssignedBySm;
+
         if (taskAssignedBySm == "Route") {
           taskMap["ASSIGNED_ROUTE"] = selectedRouteName ?? "";
           taskMap["ASSIGNED_ROUTE_ID"] = selectedRouteId ?? "";
@@ -1403,17 +1466,15 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           }
         } else {
           taskMap["ASSIGNED_EXECUTIVE_STAFF_ID"] = [selectedExecutiveId ?? ""];
-          taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [
-            selectedExecutiveName ?? ""
-          ];
+          taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [selectedExecutiveName ?? ""];
           taskMap["ASSIGNED_STAFF_ID"] = [];
           taskMap["ASSIGNED_STAFF_NAME"] = [];
         }
+
         if (callType == "ENQUIRY") {
           taskMap["ASSIGNED_STAFF_ID"] = [userId ?? ""];
         }
       }
-
       await docRef.set(taskMap, SetOptions(merge: true));
       await FirebaseFirestore.instance
           .collection('CUSTOMER_LOGS')
@@ -1491,10 +1552,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           targetExecutiveIds.add(selectedExecutiveId!);
         }
 
-        const String nodeBackendBaseUrl =
-            "https://riviere-clound-functions-286707382981.us-central1.run.app";
         String backendUrl =
-            "$nodeBackendBaseUrl/api/notifications/send-phone-order";
+            "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
 
         final payload = {
           "customerId": customerId.isNotEmpty ? customerId : taskId,

@@ -35,8 +35,35 @@ class CustomerEditDetailScreen extends StatelessWidget {
                 editData["CUSTOMER_CATEGORY"] = "Corporate Customer";
               } else if (cat.toUpperCase() == "RESIDENCE") {
                 editData["CUSTOMER_CATEGORY"] = "Residence Customer";
+              } else if (cat.toUpperCase() == "WATCHMAN") {
+                editData["CUSTOMER_CATEGORY"] = "Watchman";
+              } else if (cat.toUpperCase() == "SHOP") {
+                editData["CUSTOMER_CATEGORY"] = "Shop";
               }
             }
+
+            final category = editData["CUSTOMER_CATEGORY"]?.toString() ?? "";
+            final isCorporate = category == "Corporate Customer";
+            final isShop = category == "Shop";
+            final isWatchman = category == "Watchman";
+            final isResidence = category == "Residence Customer";
+
+            String nameLabel = "Customer Name";
+            String phoneLabel = "Customer Phone";
+            if (isCorporate) {
+              nameLabel = "Company Name";
+              phoneLabel = "Company Mobile Number";
+            } else if (isShop) {
+              nameLabel = "Shop Name";
+              phoneLabel = "Shop Mobile Number";
+            } else if (isWatchman) {
+              nameLabel = "Watchman Name";
+              phoneLabel = "Mobile Number";
+            } else if (isResidence) {
+              nameLabel = "Residence Customer Name";
+              phoneLabel = "Customer Phone";
+            }
+
             return SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -104,7 +131,7 @@ class CustomerEditDetailScreen extends StatelessWidget {
                       SizedBox(
                         width: 350,
                         child: _buildField(
-                          label: "Customer Name",
+                          label: nameLabel,
                           fieldKey: "CUSTOMER_NAME",
                           provider: provider,
                           currentValue: provider.nameController.text,
@@ -141,7 +168,7 @@ class CustomerEditDetailScreen extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text_Widget(
-                                  text: "Customer Phone",
+                                  text: phoneLabel,
                                   fontSize: 12,
                                   fontweight: wt400,
                                   color: grey9B9B,
@@ -314,7 +341,7 @@ class CustomerEditDetailScreen extends StatelessWidget {
                                         },
                                         onSelected: (String selection) {
                                           editData["LOCATION"] = selection;
-                                          provider.stopEditing("LOCATION");
+                                          provider.refresh(context);
                                         },
                                         fieldViewBuilder: (context, textEditingController, focusNode, onFieldSubmitted) {
                                           return TextFormField(
@@ -353,13 +380,30 @@ class CustomerEditDetailScreen extends StatelessWidget {
                         width: 350,
                         child: Builder(
                           builder: (context) {
-                            final selectedLocation = editData["LOCATION"]?.toString() ?? "";
+                            final selectedLocation = (editData["LOCATION"]?.toString() ?? "").trim();
                             final buildingNameOptions = provider.buildingDetailsList
-                                .where((b) => b.location == selectedLocation)
+                                .where((b) =>
+                                    selectedLocation.isEmpty ||
+                                    b.location.trim().toLowerCase() == selectedLocation.toLowerCase())
                                 .map((b) => b.buildingName)
+                                .where((name) => name.isNotEmpty)
                                 .toSet()
                                 .toList();
+
+                            // Fallback if no building matches selected location
+                            if (buildingNameOptions.isEmpty) {
+                              buildingNameOptions.addAll(
+                                provider.buildingDetailsList
+                                    .map((b) => b.buildingName)
+                                    .where((name) => name.isNotEmpty),
+                              );
+                            }
+
                             final currentValue = editData["BUILDING_NAME"]?.toString() ?? "";
+                            if (currentValue.isNotEmpty && !buildingNameOptions.contains(currentValue)) {
+                              buildingNameOptions.add(currentValue);
+                            }
+
                             return _buildField(
                               label: "Building Name",
                               fieldKey: "BUILDING_NAME",
@@ -382,7 +426,7 @@ class CustomerEditDetailScreen extends StatelessWidget {
                                         },
                                         onSelected: (String selection) {
                                           editData["BUILDING_NAME"] = selection;
-                                          // Auto-update section based on selected building
+                                          // Auto-update location, section, building number, street based on selected building
                                           final selectedBuilding = provider.buildingDetailsList.firstWhere(
                                             (b) => b.buildingName == selection,
                                             orElse: () => BuildingsDetails("", "", "", "", "", 0.0, 0.0, "", "", "", ""),
@@ -390,7 +434,16 @@ class CustomerEditDetailScreen extends StatelessWidget {
                                           if (selectedBuilding.section.isNotEmpty) {
                                             editData["SECTION"] = selectedBuilding.section;
                                           }
-                                          provider.stopEditing("BUILDING_NAME");
+                                          if (selectedBuilding.location.isNotEmpty) {
+                                            editData["LOCATION"] = selectedBuilding.location;
+                                          }
+                                          if (selectedBuilding.buildingNumber.isNotEmpty) {
+                                            editData["BUILDING_NUMBER"] = selectedBuilding.buildingNumber;
+                                          }
+                                          if (selectedBuilding.buildingStreetName.isNotEmpty) {
+                                            editData["STREET_NAME"] = selectedBuilding.buildingStreetName;
+                                          }
+                                          provider.refresh(context);
                                         },
                                         fieldViewBuilder: (context, textEditingController, focusNode, onFieldSubmitted) {
                                           return TextFormField(
@@ -701,8 +754,215 @@ class CustomerEditDetailScreen extends StatelessWidget {
                         ),
                       ),
 
+                      /// CUSTOMER TYPE (Just after Category field)
+                      SizedBox(
+                        width: 350,
+                        child: Builder(
+                          builder: (context) {
+                            final typeOptions = [
+                              "None",
+                              "Pet Bottle Customer",
+                              "One Time Customer",
+                            ];
+                            final currentVal =
+                                editData["CUSTOMER_TYPE"]?.toString() ?? "None";
+                            return _buildField(
+                              label: "Customer Type",
+                              fieldKey: "CUSTOMER_TYPE",
+                              provider: provider,
+                              currentValue: currentVal,
+                              editWidget: SizedBox(
+                                height: 45,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: DropdownButtonFormField<String>(
+                                        value: typeOptions.contains(currentVal)
+                                            ? currentVal
+                                            : "None",
+                                        items: typeOptions
+                                            .map((e) => DropdownMenuItem(
+                                                value: e, child: Text(e)))
+                                            .toList(),
+                                        onChanged: (val) {
+                                          editData["CUSTOMER_TYPE"] = val ?? "None";
+                                          provider.refresh(context);
+                                        },
+                                        decoration: InputDecoration(
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  horizontal: 12),
+                                          border: OutlineInputBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.check,
+                                          color: Colors.green, size: 18),
+                                      onPressed: () {
+                                        provider.stopEditing("CUSTOMER_TYPE");
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+
+                      /// AUTHORITY NAME (Corporate Customer & Shop)
+                      if (isCorporate || isShop)
+                        SizedBox(
+                          width: 350,
+                          child: _buildField(
+                            label: "Authority Name",
+                            fieldKey: "AUTHORITY_NAME",
+                            provider: provider,
+                            currentValue:
+                                editData["AUTHORITY_NAME"]?.toString() ?? "",
+                            editWidget: SizedBox(
+                              height: 45,
+                              child: TextFormField(
+                                initialValue:
+                                    editData["AUTHORITY_NAME"]?.toString(),
+                                onChanged: (val) =>
+                                    editData["AUTHORITY_NAME"] = val,
+                                decoration: InputDecoration(
+                                  contentPadding:
+                                      const EdgeInsets.symmetric(horizontal: 12),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  suffixIcon: IconButton(
+                                    icon: const Icon(Icons.check,
+                                        color: Colors.green, size: 18),
+                                    onPressed: () {
+                                      provider.stopEditing("AUTHORITY_NAME");
+                                    },
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                      /// DESIGNATION (Corporate Customer & Shop)
+                      if (isCorporate || isShop)
+                        SizedBox(
+                          width: 350,
+                          child: _buildField(
+                            label: "Designation",
+                            fieldKey: "DESIGNATION",
+                            provider: provider,
+                            currentValue:
+                                editData["DESIGNATION"]?.toString() ?? "",
+                            editWidget: SizedBox(
+                              height: 45,
+                              child: TextFormField(
+                                initialValue:
+                                    editData["DESIGNATION"]?.toString(),
+                                onChanged: (val) =>
+                                    editData["DESIGNATION"] = val,
+                                decoration: InputDecoration(
+                                  contentPadding:
+                                      const EdgeInsets.symmetric(horizontal: 12),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  suffixIcon: IconButton(
+                                    icon: const Icon(Icons.check,
+                                        color: Colors.green, size: 18),
+                                    onPressed: () {
+                                      provider.stopEditing("DESIGNATION");
+                                    },
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                      /// AUTHORITY MOBILE NUMBER (Corporate Customer & Shop)
+                      if (isCorporate || isShop)
+                        SizedBox(
+                          width: 350,
+                          child: _buildField(
+                            label: "Authority Mobile Number",
+                            fieldKey: "AUTHORITY_PHONE",
+                            provider: provider,
+                            currentValue:
+                                editData["AUTHORITY_PHONE"]?.toString() ?? "",
+                            editWidget: SizedBox(
+                              height: 45,
+                              child: TextFormField(
+                                initialValue:
+                                    editData["AUTHORITY_PHONE"]?.toString(),
+                                keyboardType: TextInputType.phone,
+                                onChanged: (val) =>
+                                    editData["AUTHORITY_PHONE"] = val,
+                                decoration: InputDecoration(
+                                  contentPadding:
+                                      const EdgeInsets.symmetric(horizontal: 12),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  suffixIcon: IconButton(
+                                    icon: const Icon(Icons.check,
+                                        color: Colors.green, size: 18),
+                                    onPressed: () {
+                                      provider.stopEditing("AUTHORITY_PHONE");
+                                    },
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                      /// TR NUMBER (Corporate Customer only)
+                      if (isCorporate)
+                        SizedBox(
+                          width: 350,
+                          child: _buildField(
+                            label: "TR Number",
+                            fieldKey: "TR_NUMBER",
+                            isRequired:
+                                editData["CREDIT_CUSTOMER"]?.toString() == "YES",
+                            provider: provider,
+                            currentValue:
+                                editData["TR_NUMBER"]?.toString() ?? "",
+                            editWidget: SizedBox(
+                              height: 45,
+                              child: TextFormField(
+                                initialValue:
+                                    editData["TR_NUMBER"]?.toString(),
+                                onChanged: (val) =>
+                                    editData["TR_NUMBER"] = val,
+                                decoration: InputDecoration(
+                                  contentPadding:
+                                      const EdgeInsets.symmetric(horizontal: 12),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  suffixIcon: IconButton(
+                                    icon: const Icon(Icons.check,
+                                        color: Colors.green, size: 18),
+                                    onPressed: () {
+                                      provider.stopEditing("TR_NUMBER");
+                                    },
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
                       /// CREDIT CUSTOMER (Only visible if Corporate Customer is selected)
-                      if (editData["CUSTOMER_CATEGORY"]?.toString() == "Corporate Customer")
+                      if (isCorporate)
                         SizedBox(
                           width: 350,
                           child: Builder(
@@ -756,6 +1016,142 @@ class CustomerEditDetailScreen extends StatelessWidget {
                           ),
                         ),
 
+                      /// CREDIT FIELDS (Credit Limit, Payment Mode, Payment Term - Only visible if Corporate Customer & Credit Customer is YES)
+                      if (isCorporate && (editData["CREDIT_CUSTOMER"]?.toString() == "YES")) ...[
+                        SizedBox(
+                          width: 350,
+                          child: _buildField(
+                            label: "Credit Limit",
+                            fieldKey: "CREDIT_LIMIT",
+                            provider: provider,
+                            currentValue:
+                                editData["CREDIT_LIMIT"]?.toString() ?? "",
+                            editWidget: SizedBox(
+                              height: 45,
+                              child: TextFormField(
+                                initialValue:
+                                    editData["CREDIT_LIMIT"]?.toString(),
+                                keyboardType: TextInputType.number,
+                                onChanged: (val) =>
+                                    editData["CREDIT_LIMIT"] = val,
+                                decoration: InputDecoration(
+                                  contentPadding:
+                                      const EdgeInsets.symmetric(horizontal: 12),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  suffixIcon: IconButton(
+                                    icon: const Icon(Icons.check,
+                                        color: Colors.green, size: 18),
+                                    onPressed: () {
+                                      provider.stopEditing("CREDIT_LIMIT");
+                                    },
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 350,
+                          child: Builder(
+                            builder: (context) {
+                              final modeOptions = ["Cash", "Upi", "Cheque"];
+                              final currentVal = editData["PAYMENT_MODE"]?.toString() ?? "";
+                              if (currentVal.isNotEmpty && !modeOptions.contains(currentVal)) {
+                                modeOptions.add(currentVal);
+                              }
+                              return _buildField(
+                                label: "Payment Mode",
+                                fieldKey: "PAYMENT_MODE",
+                                provider: provider,
+                                currentValue: currentVal,
+                                editWidget: SizedBox(
+                                  height: 45,
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: DropdownButtonFormField<String>(
+                                          value: modeOptions.contains(currentVal) ? currentVal : null,
+                                          items: modeOptions
+                                              .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                                              .toList(),
+                                          onChanged: (val) {
+                                            editData["PAYMENT_MODE"] = val;
+                                            provider.stopEditing("PAYMENT_MODE");
+                                          },
+                                          decoration: InputDecoration(
+                                            contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                                            border: OutlineInputBorder(
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      IconButton(
+                                        icon: const Icon(Icons.check, color: Colors.green, size: 18),
+                                        onPressed: () {
+                                          provider.stopEditing("PAYMENT_MODE");
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        SizedBox(
+                          width: 350,
+                          child: Builder(
+                            builder: (context) {
+                              final termOptions = ["30 days", "60 days", "3 Month", "4 Month"];
+                              final currentVal = editData["PAYMENT_TERM"]?.toString() ?? "";
+                              if (currentVal.isNotEmpty && !termOptions.contains(currentVal)) {
+                                termOptions.add(currentVal);
+                              }
+                              return _buildField(
+                                label: "Payment Term",
+                                fieldKey: "PAYMENT_TERM",
+                                provider: provider,
+                                currentValue: currentVal,
+                                editWidget: SizedBox(
+                                  height: 45,
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: DropdownButtonFormField<String>(
+                                          value: termOptions.contains(currentVal) ? currentVal : null,
+                                          items: termOptions
+                                              .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                                              .toList(),
+                                          onChanged: (val) {
+                                            editData["PAYMENT_TERM"] = val;
+                                            provider.stopEditing("PAYMENT_TERM");
+                                          },
+                                          decoration: InputDecoration(
+                                            contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                                            border: OutlineInputBorder(
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      IconButton(
+                                        icon: const Icon(Icons.check, color: Colors.green, size: 18),
+                                        onPressed: () {
+                                          provider.stopEditing("PAYMENT_TERM");
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+
                       /// REGION
                       SizedBox(
                         width: 350,
@@ -793,7 +1189,7 @@ class CustomerEditDetailScreen extends StatelessWidget {
                                             .toList(),
                                         onChanged: (val) {
                                           editData["REGION"] = val;
-                                          provider.stopEditing("REGION");
+                                          provider.refresh(context);
                                         },
                                         decoration: InputDecoration(
                                           contentPadding:
@@ -826,11 +1222,22 @@ class CustomerEditDetailScreen extends StatelessWidget {
                         width: 350,
                         child: Builder(
                           builder: (context) {
-                            final routeOptions = provider.routeDetailsList
-                                .map((e) => e.routeNo)
-                                .where((n) => n.isNotEmpty)
-                                .toSet()
-                                .toList();
+                            final selectedRegion = editData["REGION"]?.toString() ?? "";
+                            List<String> routeOptions = [];
+                            if (selectedRegion.isNotEmpty) {
+                              routeOptions = provider
+                                  .getRoutesByRegion(context, selectedRegion)
+                                  .where((n) => n.isNotEmpty)
+                                  .toSet()
+                                  .toList();
+                            }
+                            if (routeOptions.isEmpty) {
+                              routeOptions = provider.routeDetailsList
+                                  .map((e) => e.routeNo)
+                                  .where((n) => n.isNotEmpty)
+                                  .toSet()
+                                  .toList();
+                            }
                             final currentVal =
                                 editData["ROUTE_NUMBER"]?.toString() ?? "";
                             if (currentVal.isNotEmpty &&
@@ -847,27 +1254,36 @@ class CustomerEditDetailScreen extends StatelessWidget {
                                 child: Row(
                                   children: [
                                     Expanded(
-                                      child: DropdownButtonFormField<String>(
-                                        value: routeOptions.contains(currentVal)
-                                            ? currentVal
-                                            : null,
-                                        items: routeOptions
-                                            .map((e) => DropdownMenuItem(
-                                                value: e, child: Text(e)))
-                                            .toList(),
-                                        onChanged: (val) {
-                                          editData["ROUTE_NUMBER"] = val;
-                                          provider.stopEditing("ROUTE_NUMBER");
+                                      child: Autocomplete<String>(
+                                        initialValue: TextEditingValue(text: currentVal),
+                                        optionsBuilder: (TextEditingValue textEditingValue) {
+                                          if (textEditingValue.text.isEmpty) {
+                                            return routeOptions;
+                                          }
+                                          return routeOptions.where((String option) {
+                                            return option.toLowerCase().contains(textEditingValue.text.toLowerCase());
+                                          });
                                         },
-                                        decoration: InputDecoration(
-                                          contentPadding:
-                                              const EdgeInsets.symmetric(
-                                                  horizontal: 12),
-                                          border: OutlineInputBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(8),
-                                          ),
-                                        ),
+                                        onSelected: (String selection) {
+                                          editData["ROUTE_NUMBER"] = selection;
+                                          provider.refresh(context);
+                                        },
+                                        fieldViewBuilder: (context, textEditingController, focusNode, onFieldSubmitted) {
+                                          return TextFormField(
+                                            controller: textEditingController,
+                                            focusNode: focusNode,
+                                            onChanged: (val) {
+                                              editData["ROUTE_NUMBER"] = val;
+                                            },
+                                            decoration: InputDecoration(
+                                              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                                              border: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              suffixIcon: const Icon(Icons.arrow_drop_down, color: Colors.grey),
+                                            ),
+                                          );
+                                        },
                                       ),
                                     ),
                                     IconButton(
@@ -1570,6 +1986,7 @@ class CustomerEditDetailScreen extends StatelessWidget {
     required AdminProvider provider,
     required Widget editWidget,
     required String currentValue,
+    bool isRequired = false,
   }) {
     final isEditing = provider.isFieldEditing(fieldKey);
     return Padding(
@@ -1578,11 +1995,20 @@ class CustomerEditDetailScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (label.isNotEmpty) ...[
-            Text_Widget(
-              text: label,
-              fontSize: 12,
-              fontweight: wt400,
-              color: grey9B9B,
+            Row(
+              children: [
+                Text_Widget(
+                  text: label,
+                  fontSize: 12,
+                  fontweight: wt400,
+                  color: grey9B9B,
+                ),
+                if (isRequired)
+                  const Text(
+                    " *",
+                    style: TextStyle(color: Colors.red, fontSize: 12),
+                  ),
+              ],
             ),
             const SizedBox(height: 6),
           ],
@@ -1632,6 +2058,22 @@ class CustomerEditDetailScreen extends StatelessWidget {
   Future<void> _updateCustomer(
       BuildContext context, AdminProvider provider) async {
     final editData = provider.editData;
+    final category = editData["CUSTOMER_CATEGORY"]?.toString() ?? "";
+    final isCorporate = category == "Corporate Customer";
+    final isCreditCustomer = editData["CREDIT_CUSTOMER"]?.toString() == "YES";
+
+    if (isCorporate && isCreditCustomer) {
+      final trNumber = editData["TR_NUMBER"]?.toString().trim() ?? "";
+      if (trNumber.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Please enter TR Number"),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+    }
     List<String> altPhones = provider.customerPhoneControllers
         .map((c) => c.text.trim())
         .where((phone) => phone.isNotEmpty)
@@ -1657,6 +2099,10 @@ class CustomerEditDetailScreen extends StatelessWidget {
     } else {
       newInactiveDate = null;
     }
+
+    final custType = editData["CUSTOMER_TYPE"]?.toString() ?? "None";
+    final petBottle = custType == "Pet Bottle Customer" ? "YES" : "NO";
+    final oneTime = custType == "One Time Customer" ? "YES" : "NO";
 
     await provider.updateCustomerDetails(
       customerId: customer.customerId,
@@ -1713,12 +2159,30 @@ class CustomerEditDetailScreen extends StatelessWidget {
       mfoc: editData["APPROVED_MARKETING_FOC_BOTTLES"]?.toString().trim() ??
           editData["NUMBER_OF_MARKETING_FOC_BOTTLES"]?.toString().trim() ??
           "0",
+      authorityName: editData["AUTHORITY_NAME"]?.toString().trim() ?? "",
+      designation: editData["DESIGNATION"]?.toString().trim() ?? "",
+      authorityPhone: editData["AUTHORITY_PHONE"]?.toString().trim() ?? "",
+      trNumber: editData["TR_NUMBER"]?.toString().trim() ?? "",
+      creditLimit: editData["CREDIT_LIMIT"]?.toString().trim() ?? "",
+      paymentMode: editData["PAYMENT_MODE"]?.toString().trim() ?? "",
+      paymentTerm: editData["PAYMENT_TERM"]?.toString().trim() ?? "",
+      petBottleCustomer: petBottle,
+      oneTimeCustomer: oneTime,
     );
     provider.updateCustomerLocally(
       oldCustomer: customer,
       editData: editData,
       allPhones: allPhones,
       serviceDays: serviceDays,
+      authorityName: editData["AUTHORITY_NAME"]?.toString().trim() ?? "",
+      designation: editData["DESIGNATION"]?.toString().trim() ?? "",
+      authorityPhone: editData["AUTHORITY_PHONE"]?.toString().trim() ?? "",
+      trNumber: editData["TR_NUMBER"]?.toString().trim() ?? "",
+      creditLimit: editData["CREDIT_LIMIT"]?.toString().trim() ?? "",
+      paymentMode: editData["PAYMENT_MODE"]?.toString().trim() ?? "",
+      paymentTerm: editData["PAYMENT_TERM"]?.toString().trim() ?? "",
+      petBottleCustomer: petBottle,
+      oneTimeCustomer: oneTime,
     );
     if (!context.mounted) return;
 

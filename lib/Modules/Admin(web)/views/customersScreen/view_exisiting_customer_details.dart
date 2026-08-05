@@ -69,7 +69,6 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-
               Appbar_Widget(
                 title: 'Existing Customer Details',
                 onBackPressed: () {
@@ -77,100 +76,95 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                 },
                 height: height / 12.7,
               ),
-
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 10,
                 ),
-                child: Consumer2<MainProvider,CustomerProvider>(
-                  builder: (context,mainPro,custPro,child) {
-                    return Row(
-                      children: [
-
-                        Expanded(
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(20),
-                            onTap: () {
-                              mainPro.changeCustomerTabStatus(true);
-                              custPro.calculateNextDay(days: data!.serviceDay.join(","));
-
-                            },
-                            child: Container(
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 12,
-                              ),
-                              decoration: BoxDecoration(
+                child: Consumer2<MainProvider, CustomerProvider>(
+                    builder: (context, mainPro, custPro, child) {
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          onTap: () {
+                            mainPro.changeCustomerTabStatus(true);
+                            custPro.calculateNextDay(
+                                days: data!.serviceDay.join(","));
+                          },
+                          child: Container(
+                            alignment: Alignment.center,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 12,
+                            ),
+                            decoration: BoxDecoration(
+                              color: mainPro.isExistingCustomerTab
+                                  ? blue3F9D
+                                  : greyF3F3,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              "Existing Customer",
+                              style: GoogleFonts.poppins(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
                                 color: mainPro.isExistingCustomerTab
-                                    ? blue3F9D
-                                    : greyF3F3,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                "Existing Customer",
-                                style: GoogleFonts.poppins(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                  color:mainPro.isExistingCustomerTab
-                                      ? clFFFFFF
-                                      : black1111,
-                                ),
+                                    ? clFFFFFF
+                                    : black1111,
                               ),
                             ),
                           ),
                         ),
-
-                        const SizedBox(width: 10),
-
-                        Expanded(
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(20),
-                            onTap: () {
-                              mainPro.changeCustomerTabStatus(false);
-                              custPro.calculateNextDay(days: exData!.deliveryDay.join(","));
-                            },
-                            child: Container(
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 12,
-                              ),
-                              decoration: BoxDecoration(
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          onTap: () {
+                            mainPro.changeCustomerTabStatus(false);
+                            custPro.calculateNextDay(
+                                days: exData!.deliveryDay.join(","));
+                          },
+                          child: Container(
+                            alignment: Alignment.center,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 12,
+                            ),
+                            decoration: BoxDecoration(
+                              color: !mainPro.isExistingCustomerTab
+                                  ? blue3F9D
+                                  : greyF3F3,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              "New Customer",
+                              style: GoogleFonts.poppins(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
                                 color: !mainPro.isExistingCustomerTab
-                                    ? blue3F9D
-                                    : greyF3F3,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                "New Customer",
-                                style: GoogleFonts.poppins(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                  color: !mainPro.isExistingCustomerTab
-                                      ? clFFFFFF
-                                      : black1111,
-                                ),
+                                    ? clFFFFFF
+                                    : black1111,
                               ),
                             ),
                           ),
                         ),
-                      ],
-                    );
-                  }
-                ),
+                      ),
+                    ],
+                  );
+                }),
               ),
             ],
           ),
         ),
       ),
-
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
             children: [
               Consumer2<MainProvider, SalesExecutiveProvider>(
                   builder: (context, value, v10, child) {
-                    var isChangeTab=value.isExistingCustomerTab;
+                var isChangeTab = value.isExistingCustomerTab;
                 return AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
                   padding:
@@ -199,10 +193,13 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                           Expanded(
                             child: _summaryCard(
                               title: "Customer Status",
-                              value:isChangeTab? data!.customerStatus ?? "-":exData!.customerStatus??"-",
+                              value: isChangeTab
+                                  ? data!.customerStatus ?? "-"
+                                  : exData!.customerStatus ?? "-",
                               valueColor: (isChangeTab
-                      ? data!.customerStatus
-                          : exData!.customerStatus) == "ACTIVE"
+                                          ? data!.customerStatus
+                                          : exData!.customerStatus) ==
+                                      "ACTIVE"
                                   ? greenCB00
                                   : redE3000,
                             ),
@@ -213,10 +210,12 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                           Expanded(
                             child: _summaryCard(
                               title: "Weekly Average Consumption",
-                              value:isChangeTab? context
-                                  .watch<CustomerDetailsProvider>()
-                                  .weeklyAverage
-                                  .toString():"0",
+                              value: isChangeTab
+                                  ? context
+                                      .watch<CustomerDetailsProvider>()
+                                      .weeklyAverage
+                                      .toString()
+                                  : "0",
                               valueColor: blue8ED0,
                             ),
                           ),
@@ -226,8 +225,9 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                           Expanded(
                             child: _summaryCard(
                               title: "Customer Price",
-                              value:isChangeTab?
-                                  "${data!.customerPrice.toStringAsFixed(2)} AED":"${exData!.customerPrice.toStringAsFixed(2)} AED",
+                              value: isChangeTab
+                                  ? "${data!.customerPrice.toStringAsFixed(2)} AED"
+                                  : "${exData!.customerPrice.toStringAsFixed(2)} AED",
                               valueColor: blue3F9D,
                             ),
                           ),
@@ -249,7 +249,9 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     : constraints.maxWidth,
                                 child: infoTile(
                                   title: "Customer Name",
-                                  value: isChangeTab?data!.customerName ?? '-':exData!.customerName??"-",
+                                  value: isChangeTab
+                                      ? data!.customerName ?? '-'
+                                      : exData!.customerName ?? "-",
                                 ),
                               ),
                               if (data!.customerStatus != "ACTIVE")
@@ -259,17 +261,20 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                       : constraints.maxWidth,
                                   child: infoTile(
                                     title: "In-Active Date",
-                                    value: isChangeTab?outputDateTimeFormat.format(
-                                        data!.inActiveDate ?? DateTime.now()):"-",
+                                    value: isChangeTab
+                                        ? outputDateTimeFormat.format(
+                                            data!.inActiveDate ??
+                                                DateTime.now())
+                                        : "-",
                                   ),
                                 ),
                               ...(isChangeTab
-                                  ? data!.customerPhoneNumbers
-                                  : exData!.customerPhoneNumbers)
-                                  .isNotEmpty
-                                  ?  (isChangeTab
-                                  ? data!.customerPhoneNumbers
-                                  : exData!.customerPhoneNumbers)
+                                          ? data!.customerPhoneNumbers
+                                          : exData!.customerPhoneNumbers)
+                                      .isNotEmpty
+                                  ? (isChangeTab
+                                          ? data!.customerPhoneNumbers
+                                          : exData!.customerPhoneNumbers)
                                       .asMap()
                                       .entries
                                       .map((entry) {
@@ -311,8 +316,24 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                 child: infoTile(
                                   title: "Building Name",
                                   value: isChangeTab
-                                      ? (data?.buildingName == null || data!.buildingName.trim().isEmpty || data!.buildingName.toLowerCase() == 'nil' ? '-' : data!.buildingName)
-                                      : (exData?.buildingName == null || exData!.buildingName.trim().isEmpty || exData!.buildingName.toLowerCase() == 'nil' ? '-' : exData!.buildingName),
+                                      ? (data?.buildingName == null ||
+                                              data!.buildingName
+                                                  .trim()
+                                                  .isEmpty ||
+                                              data!.buildingName
+                                                      .toLowerCase() ==
+                                                  'nil'
+                                          ? '-'
+                                          : data!.buildingName)
+                                      : (exData?.buildingName == null ||
+                                              exData!.buildingName
+                                                  .trim()
+                                                  .isEmpty ||
+                                              exData!.buildingName
+                                                      .toLowerCase() ==
+                                                  'nil'
+                                          ? '-'
+                                          : exData!.buildingName),
                                 ),
                               ),
                               SizedBox(
@@ -322,8 +343,24 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                 child: infoTile(
                                   title: "Building Number",
                                   value: isChangeTab
-                                      ? (data?.buildingNumber == null || data!.buildingNumber.trim().isEmpty || data!.buildingNumber.toLowerCase() == 'nil' ? '-' : data!.buildingNumber)
-                                      : (exData?.buildingNumber == null || exData!.buildingNumber.trim().isEmpty || exData!.buildingNumber.toLowerCase() == 'nil' ? '-' : exData!.buildingNumber),
+                                      ? (data?.buildingNumber == null ||
+                                              data!.buildingNumber
+                                                  .trim()
+                                                  .isEmpty ||
+                                              data!.buildingNumber
+                                                      .toLowerCase() ==
+                                                  'nil'
+                                          ? '-'
+                                          : data!.buildingNumber)
+                                      : (exData?.buildingNumber == null ||
+                                              exData!.buildingNumber
+                                                  .trim()
+                                                  .isEmpty ||
+                                              exData!.buildingNumber
+                                                      .toLowerCase() ==
+                                                  'nil'
+                                          ? '-'
+                                          : exData!.buildingNumber),
                                 ),
                               ),
                               SizedBox(
@@ -333,8 +370,18 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                 child: infoTile(
                                   title: "Region",
                                   value: isChangeTab
-                                      ? (data?.region == null || data!.region.trim().isEmpty || data!.region.toLowerCase() == 'nil' ? '-' : data!.region)
-                                      : (exData?.region == null || exData!.region.trim().isEmpty || exData!.region.toLowerCase() == 'nil' ? '-' : exData!.region),
+                                      ? (data?.region == null ||
+                                              data!.region.trim().isEmpty ||
+                                              data!.region.toLowerCase() ==
+                                                  'nil'
+                                          ? '-'
+                                          : data!.region)
+                                      : (exData?.region == null ||
+                                              exData!.region.trim().isEmpty ||
+                                              exData!.region.toLowerCase() ==
+                                                  'nil'
+                                          ? '-'
+                                          : exData!.region),
                                 ),
                               ),
                               SizedBox(
@@ -344,8 +391,20 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                 child: infoTile(
                                   title: "Route",
                                   value: isChangeTab
-                                      ? (data?.route == null || data!.route.trim().isEmpty || data!.route.toLowerCase() == 'nil' ? '-' : data!.route)
-                                      : (exData?.routeNumber == null || exData!.routeNumber.trim().isEmpty || exData!.routeNumber.toLowerCase() == 'nil' ? '-' : exData!.routeNumber),
+                                      ? (data?.route == null ||
+                                              data!.route.trim().isEmpty ||
+                                              data!.route.toLowerCase() == 'nil'
+                                          ? '-'
+                                          : data!.route)
+                                      : (exData?.routeNumber == null ||
+                                              exData!.routeNumber
+                                                  .trim()
+                                                  .isEmpty ||
+                                              exData!.routeNumber
+                                                      .toLowerCase() ==
+                                                  'nil'
+                                          ? '-'
+                                          : exData!.routeNumber),
                                 ),
                               ),
                               SizedBox(
@@ -355,8 +414,17 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                 child: infoTile(
                                   title: "Floor",
                                   value: isChangeTab
-                                      ? (data?.floor == null || data!.floor.trim().isEmpty || data!.floor.toLowerCase() == 'nil' ? '-' : data!.floor)
-                                      : (exData?.floor == null || exData!.floor.trim().isEmpty || exData!.floor.toLowerCase() == 'nil' ? '-' : exData!.floor),
+                                      ? (data?.floor == null ||
+                                              data!.floor.trim().isEmpty ||
+                                              data!.floor.toLowerCase() == 'nil'
+                                          ? '-'
+                                          : data!.floor)
+                                      : (exData?.floor == null ||
+                                              exData!.floor.trim().isEmpty ||
+                                              exData!.floor.toLowerCase() ==
+                                                  'nil'
+                                          ? '-'
+                                          : exData!.floor),
                                 ),
                               ),
                               SizedBox(
@@ -366,8 +434,21 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                 child: infoTile(
                                   title: "Room Number",
                                   value: isChangeTab
-                                      ? (data?.roomNumber == null || data!.roomNumber.trim().isEmpty || data!.roomNumber.toLowerCase() == 'nil' ? '-' : data!.roomNumber)
-                                      : (exData?.roomNumber == null || exData!.roomNumber.trim().isEmpty || exData!.roomNumber.toLowerCase() == 'nil' ? '-' : exData!.roomNumber),
+                                      ? (data?.roomNumber == null ||
+                                              data!.roomNumber.trim().isEmpty ||
+                                              data!.roomNumber.toLowerCase() ==
+                                                  'nil'
+                                          ? '-'
+                                          : data!.roomNumber)
+                                      : (exData?.roomNumber == null ||
+                                              exData!.roomNumber
+                                                  .trim()
+                                                  .isEmpty ||
+                                              exData!.roomNumber
+                                                      .toLowerCase() ==
+                                                  'nil'
+                                          ? '-'
+                                          : exData!.roomNumber),
                                 ),
                               ),
                             ],
@@ -376,7 +457,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                       ),
                       sizedBoxHT10,
                       // Expanded content
-                      if (value.isExpanded||!isChangeTab)
+                      if (value.isExpanded || !isChangeTab)
                         LayoutBuilder(
                           builder: (context, constraints) {
                             final isWide = constraints.maxWidth > 700;
@@ -393,46 +474,50 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                   width: itemWidth,
                                   child: infoTile(
                                     title: "Bottle Price",
-                                    value:
-                                       isChangeTab? "${data!.customerPrice.toStringAsFixed(2)} AED": "${exData!.customerPrice.toStringAsFixed(2)} AED",
+                                    value: isChangeTab
+                                        ? "${data!.customerPrice.toStringAsFixed(2)} AED"
+                                        : "${exData!.customerPrice.toStringAsFixed(2)} AED",
                                   ),
                                 ),
                                 SizedBox(
                                   width: itemWidth,
                                   child: infoTile(
                                     title: "Customer ID",
-                                    value: isChangeTab?data!.customerId ?? "Nil":exData!.customerId ?? "Nil",
+                                    value: isChangeTab
+                                        ? data!.customerId ?? "Nil"
+                                        : exData!.customerId ?? "Nil",
                                   ),
                                 ),
                                 SizedBox(
                                   width: itemWidth,
                                   child: infoTile(
                                     title: "Service Day",
-                                    value: isChangeTab?data!.serviceDay.join(', '):exData!.deliveryDay.join(', '),
+                                    value: isChangeTab
+                                        ? data!.serviceDay.join(', ')
+                                        : exData!.deliveryDay.join(', '),
                                   ),
                                 ),
 
                                 Consumer<CustomerProvider>(
-                                  builder: (context,values,child) {
-                                    return SizedBox(
-                                      width: itemWidth,
-                                      child: infoTile(
-                                        title: "Next Service Date",
-                                        value: values.nextDateString,
-                                      ),
-                                    );
-                                  }
-                                ),
+                                    builder: (context, values, child) {
+                                  return SizedBox(
+                                    width: itemWidth,
+                                    child: infoTile(
+                                      title: "Next Service Date",
+                                      value: values.nextDateString,
+                                    ),
+                                  );
+                                }),
 
                                 /// --- PHONE NUMBERS ---
                                 ...(isChangeTab
-                                ? data!.customerPhoneNumbers
-                                    :exData!.customerPhoneNumbers)
-                                    .length >
-                                1
-                                ? (isChangeTab
-                                ? data!.customerPhoneNumbers
-                                    : exData!.customerPhoneNumbers)
+                                                ? data!.customerPhoneNumbers
+                                                : exData!.customerPhoneNumbers)
+                                            .length >
+                                        1
+                                    ? (isChangeTab
+                                            ? data!.customerPhoneNumbers
+                                            : exData!.customerPhoneNumbers)
                                         .asMap()
                                         .entries
                                         .where((e) => e.key > 0)
@@ -459,68 +544,83 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                   width: itemWidth,
                                   child: infoTile(
                                     title: "WhatsApp Number",
-                                    value:isChangeTab? data!.whatsappNumber:exData!.whatsappNumber,
+                                    value: isChangeTab
+                                        ? data!.whatsappNumber
+                                        : exData!.whatsappNumber,
                                   ),
                                 ),
                                 SizedBox(
                                   width: itemWidth,
                                   child: infoTile(
                                     title: "Email ID",
-                                    value:isChangeTab? data!.email.isNotEmpty
-                                        ? data!.email
-                                        : "NIL":exData!.emailId.isNotEmpty
-                                        ? exData!.emailId
-                                        : "NIL",
+                                    value: isChangeTab
+                                        ? data!.email.isNotEmpty
+                                            ? data!.email
+                                            : "NIL"
+                                        : exData!.emailId.isNotEmpty
+                                            ? exData!.emailId
+                                            : "NIL",
                                   ),
                                 ),
                                 SizedBox(
                                   width: itemWidth,
                                   child: infoTile(
                                     title: "Location",
-                                    value:isChangeTab? data!.location:exData!.location,
+                                    value: isChangeTab
+                                        ? data!.location
+                                        : exData!.location,
                                   ),
                                 ),
                                 SizedBox(
                                   width: itemWidth,
                                   child: infoTile(
                                     title: "Building Location",
-                                    value:isChangeTab? data!.buildingLocation.isNotEmpty
-                                        ? data!.buildingLocation
-                                        : "Nil":exData!.buildingLocation.isNotEmpty
-                                        ? exData!.buildingLocation
-                                        : "Nil",
+                                    value: isChangeTab
+                                        ? data!.buildingLocation.isNotEmpty
+                                            ? data!.buildingLocation
+                                            : "Nil"
+                                        : exData!.buildingLocation.isNotEmpty
+                                            ? exData!.buildingLocation
+                                            : "Nil",
                                   ),
                                 ),
 
                                 /// --- CORPORATE CUSTOMER ---
-                                if ((isChangeTab ? data!.classification : exData!.customerCategory) ==
+                                if ((isChangeTab
+                                        ? data!.classification
+                                        : exData!.customerCategory) ==
                                     "Corporate Customer") ...[
                                   SizedBox(
                                     width: itemWidth,
                                     child: infoTile(
                                       title: "Credit Limit",
-                                      value:isChangeTab? data!.creditLimit:"-",
+                                      value:
+                                          isChangeTab ? data!.creditLimit : "-",
                                     ),
                                   ),
                                   SizedBox(
                                     width: itemWidth,
                                     child: infoTile(
                                       title: "Payment Mode",
-                                      value: isChangeTab?data!.paymentMode:"-",
+                                      value:
+                                          isChangeTab ? data!.paymentMode : "-",
                                     ),
                                   ),
                                   SizedBox(
                                     width: itemWidth,
                                     child: infoTile(
                                       title: "Payment Terms",
-                                      value: isChangeTab?data!.paymentTerm:"-",
+                                      value:
+                                          isChangeTab ? data!.paymentTerm : "-",
                                     ),
                                   ),
                                   SizedBox(
                                     width: itemWidth,
                                     child: infoTile(
                                       title: "Credit Customer",
-                                      value: isChangeTab?data!.isCreditCustomer:"-",
+                                      value: isChangeTab
+                                          ? data!.isCreditCustomer
+                                          : "-",
                                     ),
                                   ),
                                 ],
@@ -530,14 +630,18 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                   width: itemWidth,
                                   child: infoTile(
                                     title: "Street Name",
-                                    value: isChangeTab?data!.streetName:exData!.streetName,
+                                    value: isChangeTab
+                                        ? data!.streetName
+                                        : exData!.streetName,
                                   ),
                                 ),
                                 SizedBox(
                                   width: itemWidth,
                                   child: infoTile(
                                     title: "Main Road",
-                                    value: isChangeTab?data!.mainRoad:exData!.mainRoad,
+                                    value: isChangeTab
+                                        ? data!.mainRoad
+                                        : exData!.mainRoad,
                                   ),
                                 ),
 
@@ -553,7 +657,9 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                   width: itemWidth,
                                   child: infoTile(
                                     title: "Sales Executive",
-                                    value: isChangeTab?data!.addedByName:exData!.addedByName,
+                                    value: isChangeTab
+                                        ? data!.addedByName
+                                        : exData!.addedByName,
                                   ),
                                 ),
 
@@ -584,8 +690,9 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     width: itemWidth,
                                     child: infoTile(
                                       title: "Total FOC Bottles",
-                                      value:
-                                      isChangeTab?data!.approvedFocBottles.toString():"-",
+                                      value: isChangeTab
+                                          ? data!.approvedFocBottles.toString()
+                                          : "-",
                                     ),
                                   ),
 
@@ -594,17 +701,20 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                   width: constraints.maxWidth,
                                   child: infoTile(
                                     title: "Remarks",
-                                    value: isChangeTab?data!.remarks:exData!.remarks,
+                                    value: isChangeTab
+                                        ? data!.remarks
+                                        : exData!.remarks,
                                   ),
                                 ),
-                                if(isChangeTab)
+                                if (isChangeTab)
                                   SizedBox(
                                     width: constraints.maxWidth,
                                     child: infoTile(
                                       title: "Joined date",
                                       value: data?.createdAt == null
                                           ? ""
-                                          : DateFormat('d MMMM yyyy').format(data!.createdAt!),
+                                          : DateFormat('d MMMM yyyy')
+                                              .format(data!.createdAt!),
                                     ),
                                   ),
                               ],
@@ -612,87 +722,93 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                           },
                         ),
 
-                     isChangeTab? Align(
-                        alignment: Alignment.center,
-                        child: InkWell(
-                            onTap: () {
-                              value.toggle(); // Toggle function from provider
-                            },
-                            child: Container(
-                              margin: const EdgeInsets.symmetric(vertical: 8),
-                              height: height / 20,
-                              width: width / 1,
-                              decoration: BoxDecoration(
-                                  color: whiteF7F7,
-                                  borderRadius: BorderRadius.circular(10)),
-                              child: Center(
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Image.asset(
-                                      "assets/images/foldIcon.png",
-                                      scale: 4,
+                      isChangeTab
+                          ? Align(
+                              alignment: Alignment.center,
+                              child: InkWell(
+                                  onTap: () {
+                                    value
+                                        .toggle(); // Toggle function from provider
+                                  },
+                                  child: Container(
+                                    margin:
+                                        const EdgeInsets.symmetric(vertical: 8),
+                                    height: height / 20,
+                                    width: width / 1,
+                                    decoration: BoxDecoration(
+                                        color: whiteF7F7,
+                                        borderRadius:
+                                            BorderRadius.circular(10)),
+                                    child: Center(
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Image.asset(
+                                            "assets/images/foldIcon.png",
+                                            scale: 4,
+                                          ),
+                                          const SizedBox(
+                                            width: 5,
+                                          ),
+                                          Text_Widget(
+                                            text: value.isExpanded
+                                                ? "View Less"
+                                                : "View More",
+                                            fontSize: 16,
+                                            color: blue3F9D,
+                                            fontweight: wt500,
+                                            // textAlign: TextAlign.center,
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                    const SizedBox(
-                                      width: 5,
-                                    ),
-                                    Text_Widget(
-                                      text: value.isExpanded
-                                          ? "View Less"
-                                          : "View More",
-                                      fontSize: 16,
-                                      color: blue3F9D,
-                                      fontweight: wt500,
-                                      // textAlign: TextAlign.center,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            )
+                                  )
 
-                            // Container(
-                            //     margin: EdgeInsets.symmetric(vertical: 8),
-                            //     padding: const EdgeInsets.all(5),
-                            //     width: width / 1.2,
-                            //     alignment: Alignment.center,
-                            //     decoration: BoxDecoration(
-                            //       borderRadius: BorderRadius.circular(8),
-                            //       color: greyF4F5,
-                            //     ),
-                            //     child: Row(
-                            //       mainAxisAlignment: MainAxisAlignment.center,
-                            //       children: [
-                            //         value.isExpanded
-                            //             ? Image.asset(
-                            //                 'assets/icons/compactModeIcon.png',
-                            //                 scale: 3,
-                            //                 color: blue3F9D,
-                            //               )
-                            //             : Image.asset(
-                            //                 'assets/icons/ExpandModeIcon.png',
-                            //                 scale: 3,
-                            //                 color: blue3F9D,
-                            //               ),
-                            //         sizedBoxWT5,
-                            //         Text_Widget(
-                            //           text: value.isExpanded ? 'Compact' : 'Expand',
-                            //           fontSize: font16,
-                            //           color: blue3F9D,
-                            //         ),
-                            //       ],
-                            //     )),
-                            ),
-                      ):const SizedBox.shrink(),
+                                  // Container(
+                                  //     margin: EdgeInsets.symmetric(vertical: 8),
+                                  //     padding: const EdgeInsets.all(5),
+                                  //     width: width / 1.2,
+                                  //     alignment: Alignment.center,
+                                  //     decoration: BoxDecoration(
+                                  //       borderRadius: BorderRadius.circular(8),
+                                  //       color: greyF4F5,
+                                  //     ),
+                                  //     child: Row(
+                                  //       mainAxisAlignment: MainAxisAlignment.center,
+                                  //       children: [
+                                  //         value.isExpanded
+                                  //             ? Image.asset(
+                                  //                 'assets/icons/compactModeIcon.png',
+                                  //                 scale: 3,
+                                  //                 color: blue3F9D,
+                                  //               )
+                                  //             : Image.asset(
+                                  //                 'assets/icons/ExpandModeIcon.png',
+                                  //                 scale: 3,
+                                  //                 color: blue3F9D,
+                                  //               ),
+                                  //         sizedBoxWT5,
+                                  //         Text_Widget(
+                                  //           text: value.isExpanded ? 'Compact' : 'Expand',
+                                  //           fontSize: font16,
+                                  //           color: blue3F9D,
+                                  //         ),
+                                  //       ],
+                                  //     )),
+                                  ),
+                            )
+                          : const SizedBox.shrink(),
                     ],
                   ),
                 );
               }),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Consumer<MainProvider>(
-                  builder: (context,mainPro,child) {
-                    var isChangeTab=mainPro.isExistingCustomerTab;
-                    if(isChangeTab){
+                child:
+                    Consumer<MainProvider>(builder: (context, mainPro, child) {
+                  var isChangeTab = mainPro.isExistingCustomerTab;
+                  if (isChangeTab) {
                     return Column(
                       children: [
                         Consumer<CustomerDetailsProvider>(
@@ -784,18 +900,16 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                         }),
                       ],
                     );
+                  } else {
+                    return const SizedBox.shrink();
                   }
-                    else{
-                      return const SizedBox.shrink();
-                    }
-                }
-                ),
+                }),
               ),
               sizedBoxHT8,
-              Consumer2<CustomerDetailsProvider,MainProvider>(
-                  builder: (context25, customerPro,mainPro, child) {
-                    var isChangeTab=mainPro.isExistingCustomerTab;
-                    if(isChangeTab){
+              Consumer2<CustomerDetailsProvider, MainProvider>(
+                  builder: (context25, customerPro, mainPro, child) {
+                var isChangeTab = mainPro.isExistingCustomerTab;
+                if (isChangeTab) {
                   return InkWell(
                     onTap: () {
                       DateTime day = DateTime.now();
@@ -851,9 +965,9 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                       ),
                     ),
                   );
-                }else{
-                      return const SizedBox.shrink();
-                    }
+                } else {
+                  return const SizedBox.shrink();
+                }
               }),
 
               /// yasar commented
@@ -953,10 +1067,10 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
               // ),
 
               ///service agreement
-              Consumer2<ServiceAgreementProviderForSE,MainProvider>(
-                  builder: (context55, serviceProvider,mainPro, child) {
-                    var isChangeTab=mainPro.isExistingCustomerTab;
-                    if(isChangeTab){
+              Consumer2<ServiceAgreementProviderForSE, MainProvider>(
+                  builder: (context55, serviceProvider, mainPro, child) {
+                var isChangeTab = mainPro.isExistingCustomerTab;
+                if (isChangeTab) {
                   return InkWell(
                     onTap: () {
                       serviceProvider.fetchServiceAgreementsForCustomer(
@@ -1002,14 +1116,14 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                       ),
                     ),
                   );
-                }else{
-                     return const SizedBox.shrink();
-                    }
+                } else {
+                  return const SizedBox.shrink();
+                }
               }),
-              Consumer2<CustomerDetailsProvider,MainProvider>(
-                  builder: (context25, customerPro,mainPro, child) {
-                    var isChangeTab=mainPro.isExistingCustomerTab;
-                    if(isChangeTab){
+              Consumer2<CustomerDetailsProvider, MainProvider>(
+                  builder: (context25, customerPro, mainPro, child) {
+                var isChangeTab = mainPro.isExistingCustomerTab;
+                if (isChangeTab) {
                   return InkWell(
                     onTap: () {
                       customerPro.loadInHandProductData(data!.customerId);
@@ -1052,9 +1166,9 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                       ),
                     ),
                   );
-                }else{
-                      return const SizedBox.shrink();
-                    }
+                } else {
+                  return const SizedBox.shrink();
+                }
               }),
 
               sizedBoxHT10,
