@@ -713,20 +713,22 @@ prefs.clear();
                           prefs.getString('id') ??
                           prefs.getString('staffId');
                       if (staffId != null && staffId.isNotEmpty) {
-                        try {
-                          await FirebaseFirestore.instance
-                              .collection('STAFF_DETAILS')
-                              .doc(staffId)
-                              .set({'FCM_ID': ''}, SetOptions(merge: true));
+                        FirebaseFirestore.instance
+                            .collection('STAFF_DETAILS')
+                            .doc(staffId)
+                            .set({'FCM_ID': ''}, SetOptions(merge: true))
+                            .then((_) {
                           print("✅ Cleared FCM_ID in STAFF_DETAILS for Sales Executive: $staffId");
-                        } catch (e) {
+                        }).catchError((e) {
                           print("⚠️ Error clearing FCM_ID on Sales Executive logout: $e");
-                        }
+                        });
                       }
-                      prefs.clear();
-                      Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(builder: (context) => LoginScreenForRiviere()),
-                              (Route<dynamic> route) => false);
+                      await prefs.clear();
+                      if (context.mounted) {
+                        Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(builder: (context) => LoginScreenForRiviere()),
+                                (Route<dynamic> route) => false);
+                      }
                       notifyListeners();
                     }),
               ),

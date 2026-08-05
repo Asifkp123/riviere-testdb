@@ -652,32 +652,27 @@ class AuthProviderForSalesManager with ChangeNotifier {
                           prefs.getString('id') ??
                           prefs.getString('staffId');
                       if (staffId != null && staffId.isNotEmpty) {
-                        try {
-                          await FirebaseFirestore.instance
-                              .collection('STAFF_DETAILS')
-                              .doc(staffId)
-                              .set({'FCM_ID': ''}, SetOptions(merge: true));
+                        FirebaseFirestore.instance
+                            .collection('STAFF_DETAILS')
+                            .doc(staffId)
+                            .set({'FCM_ID': ''}, SetOptions(merge: true))
+                            .then((_) {
                           print("✅ Cleared FCM_ID in STAFF_DETAILS for Sales Manager: $staffId");
-                        } catch (e) {
+                        }).catchError((e) {
                           print("⚠️ Error clearing FCM_ID on Sales Manager logout: $e");
-                        }
+                        });
                       }
-                      prefs.clear();
+                      await prefs.clear();
 
                       mobileController.clear();
                       _mobileNumber = '';
 
-                      // You'll need to create or use an existing Login screen for drivers
-                      Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(
-                              builder: (context) => LoginScreenForRiviere()),
-                          // MaterialPageRoute(
-                          //     builder: (context) => LoginScreenForSalesManager(
-                          //       addedById: staffId,
-                          //       addedByName: staffName,
-                          //       addedByPhone: staffPhone,
-                          //     )),
-                          (Route<dynamic> route) => false);
+                      if (context.mounted) {
+                        Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                                builder: (context) => LoginScreenForRiviere()),
+                            (Route<dynamic> route) => false);
+                      }
                       notifyListeners();
                     }),
               ),
