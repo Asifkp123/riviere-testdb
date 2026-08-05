@@ -9644,6 +9644,8 @@ class CashierProvider with ChangeNotifier {
         'SALES_BY_CASH': salesByCash,
         'SALES_BY_CASH_COUNT': salesByCashCount,
         'SALES_BY_CARD': salesByCard,
+        'SALES_BY_ONLINE': totalSalesByOnlineAmount,
+        'SALES_BY_ONLINE_COUNT': totalCountByOnline,
         'SALES_BY_CARD_COUNT': salesByCardCount,
         'TOTAL_SALES_AMOUNT': totalSalesAmount,
         'CREATED_AT': addedDate,

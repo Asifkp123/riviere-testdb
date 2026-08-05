@@ -138,7 +138,7 @@ class CashierSettlement {
       staffName: data['STAFF_NAME'] ?? '',
       excessAmount: (data['EXCESS_AMOUNT'] as num?)?.toDouble() ?? 0.0,
       shortageTakenFromExcess: (data['SHORTAGE_TAKEN_FROM_EXCESS'] as num?)?.toDouble() ?? 0.0,
-      salesByOnline: (data['BANK_AMOUNT'] as num?)?.toDouble() ?? 0.0,
+      salesByOnline: (data['SALES_BY_ONLINE'] as num?)?.toDouble() ?? 0.0,
       salesByOnlineCount: (data['SALES_BY_ONLINE_COUNT'] as num?)?.toDouble() ?? 0.0,
     );
   }

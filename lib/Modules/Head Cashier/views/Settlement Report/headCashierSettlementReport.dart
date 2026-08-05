@@ -598,17 +598,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                 ),
                                               ),
                                             ),
-                                            SizedBox(
-                                              width: width / 6,
-                                              child: Text(
-                                                "Online",
-                                                style: GoogleFonts.poppins(
-                                                  color: black1111,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                            ),
+
                                             SizedBox(
                                               width: width / 6,
                                               child: Text(
@@ -725,6 +715,17 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                 ),
                                               ),
                                             ),
+                                            SizedBox(
+                                              width: width / 6,
+                                              child: Text(
+                                                "Online",
+                                                style: GoogleFonts.poppins(
+                                                  color: black1111,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ),
                                           ],
                                         ),
                                       ),
@@ -775,27 +776,27 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                       children: [
                                                         Table(
                                                           columnWidths: {
-                                                            0: FixedColumnWidth(width / 14),   // Sl No
-                                                            1: FixedColumnWidth(width / 10),   // Date
-                                                            2: FixedColumnWidth(width / 8),    // Time
-                                                            3: FixedColumnWidth(width / 9),    // Route
-                                                            4: FixedColumnWidth(width / 9),    // Cashier
-                                                            5: FixedColumnWidth(width / 5.8),  // Salesman
-                                                            6: FixedColumnWidth(width / 6),    // Total Sales Amount
-                                                            7: FixedColumnWidth(width / 6),    // Total Received Amount
-                                                            8: FixedColumnWidth(width / 6),    // Sales by Cash
-                                                            9: FixedColumnWidth(width / 6),    // Sales by Card
-                                                            10: FixedColumnWidth(width / 6),   // ★ NEW - Online
-                                                            11: FixedColumnWidth(width / 6),   // Sales by Credit
-                                                            12: FixedColumnWidth(width / 6),   // Sales by Coupon
-                                                            13: FixedColumnWidth(width / 6),   // Coupon Book Sale
-                                                            14: FixedColumnWidth(width / 6),   // Sales By Credit
-                                                            15: FixedColumnWidth(width / 6),   // Bottle Loss
-                                                            16: FixedColumnWidth(width / 6),   // Deposit Return
-                                                            17: FixedColumnWidth(width / 6),   // Shortage
-                                                            18: FixedColumnWidth(width / 5.5), // Receivable Amount
-                                                            19: FixedColumnWidth(width / 5.5), // Received Amount
-                                                            20: FixedColumnWidth(width / 6),   // Credit
+                                                            0: FixedColumnWidth(width / 14),
+                                                            1: FixedColumnWidth(width / 10),
+                                                            2: FixedColumnWidth(width / 8),
+                                                            3: FixedColumnWidth(width / 9),
+                                                            4: FixedColumnWidth(width / 9),
+                                                            5: FixedColumnWidth(width / 5.8),
+                                                            6: FixedColumnWidth(width / 6),
+                                                            7: FixedColumnWidth(width / 6),
+                                                            8: FixedColumnWidth(width / 6),
+                                                            9: FixedColumnWidth(width / 6),
+                                                            10: FixedColumnWidth(width / 6),
+                                                            11: FixedColumnWidth(width / 6),
+                                                            12: FixedColumnWidth(width / 6),
+                                                            13: FixedColumnWidth(width / 6),
+                                                            14: FixedColumnWidth(width / 6),
+                                                            15: FixedColumnWidth(width / 6),
+                                                            16: FixedColumnWidth(width / 6),
+                                                            17: FixedColumnWidth(width / 6),
+                                                            18: FixedColumnWidth(width / 5.5),
+                                                            19: FixedColumnWidth(width / 5.5),
+                                                            20: FixedColumnWidth(width / 5.5),
                                                           },
                                                           children: List.generate(provider.settlements.length, (index) {
                                                             Color colorRow = index.isEven ? Colors.white : whiteF4F4;
@@ -1006,45 +1007,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                     ),
                                                                   ),
                                                                 ),
-                                                                TableCell(
-                                                                  child: Container(
-                                                                    alignment: Alignment.centerLeft,
-                                                                    height: height / 15,
-                                                                    child: Padding(
-                                                                      padding: const EdgeInsets.only(left: 5),
-                                                                      child: Row(
-                                                                        mainAxisSize: MainAxisSize.min,
-                                                                        children: [
-                                                                          Flexible(
-                                                                            child: RichText(
-                                                                              text: TextSpan(
-                                                                                children: [
-                                                                                  TextSpan(
-                                                                                    text: settlement.salesByOnline.toStringAsFixed(2),
-                                                                                    style: TextStyle(
-                                                                                      fontSize: 12,
-                                                                                      fontWeight: wt500,
-                                                                                      color: black1111,
-                                                                                    ),
-                                                                                  ),
-                                                                                  TextSpan(
-                                                                                    text: ' AED',
-                                                                                    style: TextStyle(
-                                                                                      fontSize: 9,
-                                                                                      fontWeight: wt500,
-                                                                                      color: grey5454,
-                                                                                    ),
-                                                                                  ),
-                                                                                ],
-                                                                              ),
-                                                                            ),
-                                                                          ),
 
-                                                                        ],
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ),
                                                                 TableCell(
                                                                   child: Container(
                                                                     alignment: Alignment.centerLeft,
@@ -1580,10 +1543,68 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                     ),
                                                                   ),
                                                                 ),
+                                                                TableCell(
+                                                                  child: Container(
+                                                                    alignment: Alignment.centerLeft,
+                                                                    height: height / 15,
+                                                                    child: Padding(
+                                                                      padding: const EdgeInsets.only(left: 5),
+                                                                      child: Row(
+                                                                        mainAxisSize: MainAxisSize.min,
+                                                                        children: [
+                                                                          Flexible(
+                                                                            child: RichText(
+                                                                              text: TextSpan(
+                                                                                children: [
+                                                                                  TextSpan(
+                                                                                    text: settlement.salesByOnline.toStringAsFixed(2),
+                                                                                    style: TextStyle(
+                                                                                      fontSize: 12,
+                                                                                      fontWeight: wt500,
+                                                                                      color: black1111,
+                                                                                    ),
+                                                                                  ),
+                                                                                  TextSpan(
+                                                                                    text: ' AED',
+                                                                                    style: TextStyle(
+                                                                                      fontSize: 9,
+                                                                                      fontWeight: wt500,
+                                                                                      color: grey5454,
+                                                                                    ),
+                                                                                  ),
+                                                                                ],
+                                                                              ),
+                                                                            ),
+                                                                          ),
+                                                                          const SizedBox(width: 5),
+                                                                          Container(
+                                                                            width: width / 30,
+                                                                            height: height / 40,
+                                                                            decoration: BoxDecoration(
+                                                                              borderRadius: BorderRadius.circular(5),
+                                                                              color: blueDBF3,
+                                                                            ),
+                                                                            child: Center(
+                                                                              child: Text(
+                                                                                settlement.salesByOnlineCount.toStringAsFixed(0),
+                                                                                style: GoogleFonts.poppins(
+                                                                                  color: blue2C3F,
+                                                                                  fontWeight: FontWeight.w600,
+                                                                                  fontSize: 12,
+                                                                                ),
+                                                                              ),
+                                                                            ),
+                                                                          ),
+                                                                        ],
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                ),
                                                               ],
                                                             );
                                                           }),
                                                         ),
+
                                                         if (provider.isLoading)
                                                           const Padding(
                                                             padding: EdgeInsets.all(16),
