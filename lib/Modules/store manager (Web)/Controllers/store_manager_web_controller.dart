@@ -87,7 +87,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? regionId = prefs.getString('staffRegionId');
+      String? regionId = (selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId'));
       print("regionid for damage............. $regionId");
       print("route $routeNumber");
 
@@ -140,7 +140,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? regionId = prefs.getString('staffRegionId');
+      String? regionId = (selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId'));
 
       QuerySnapshot querySnapshot = await db
           .collection("STOCK_TRANSFER")
@@ -202,7 +202,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       // SharedPreferences prefs = await SharedPreferences.getInstance();
-      // String? regionId = prefs.getString('staffRegionId');
+      // String? regionId = (selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId'));
 
       QuerySnapshot querySnapshot = await db
           .collection("STOCK_TRANSFER")
@@ -5744,7 +5744,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<void> getWarehousePending() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? staffRegionId = prefs.getString('staffRegionId');
+      String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
       print("DEBUG: Current staffRegionId = '$staffRegionId'");
 
       warehousePendingSubscription = FirebaseFirestore.instance
@@ -6470,7 +6470,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       WriteBatch batch = FirebaseFirestore.instance.batch();
       int documentsFound = 0;
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? staffRegionId = prefs.getString('staffRegionId');
+      String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
       print("Starting update for route: $routeNumber, region: $staffRegionId");
       final now = DateTime.now();
       final firstDate =
@@ -6532,7 +6532,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       int documentsFound = 0;
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      String? staffRegionId = prefs.getString('staffRegionId');
+      String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -6617,7 +6617,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     _isFetchingSalesExecutives = true;
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? rId = currentStaffDetails?.staffRegionId ?? prefs.getString('staffRegionId') ?? prefs.getString('regionId');
+      String? rId = currentStaffDetails?.staffRegionId ?? (selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId')) ?? prefs.getString('regionId');
 
       if (rId == null || rId.isEmpty) {
         if (currentStaffDetails?.staffRegionId == null) {
@@ -6809,7 +6809,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       final savedPhone = prefs.getString('staffPhoneNumber');
       final savedRegionId =
-          prefs.getString('staffRegionId'); // just for logging
+          (selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId')); // just for logging
 
       print("Step 2: Saved Phone from prefs: ${savedPhone ?? 'NULL'}");
       print("Step 2: Saved RegionId from prefs: ${savedRegionId ?? 'NULL'}");
@@ -6983,7 +6983,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     // Use Future.microtask to run after current event loop
     Future.microtask(() async {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? staffRegionId = prefs.getString('staffRegionId');
+      String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
       try {
         print(
             "📊 Loading sales executives, routes, executives, warehouse & vendors in parallel...");
@@ -7041,7 +7041,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   //     inventoryOutRows.clear();
   //
   //     SharedPreferences prefs = await SharedPreferences.getInstance();
-  //     String? staffRegionId = prefs.getString('staffRegionId');
+  //     String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
   //
   //     DateTime day = DateTime.now();
   //     String queryFromDate;
@@ -7293,7 +7293,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? staffRegionId = prefs.getString('staffRegionId');
+      String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
       DateTime now = DateTime.now();
 
       DateTime queryFrom = fromDate ?? now;
@@ -7471,7 +7471,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   //     isLoadingInventoryReports = true;
   //
   //     SharedPreferences prefs = await SharedPreferences.getInstance();
-  //     String? staffRegionId = prefs.getString('staffRegionId');
+  //     String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
   //
   //     DateTime day = DateTime.now();
   //     DateTime queryFromDate;
@@ -7679,7 +7679,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> calculateTotalPages() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? staffRegionId = prefs.getString('staffRegionId');
+    String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
 
     try {
       final now = DateTime.now();
@@ -7727,7 +7727,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   // }) async {
   //   try {
   //     SharedPreferences prefs = await SharedPreferences.getInstance();
-  //     String? staffRegionId = prefs.getString('staffRegionId');
+  //     String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
   //     final firstDate =
   //         "${fromDate?.year}-${fromDate?.month.toString().padLeft(2,'0')}-${fromDate?.day.toString().padLeft(2,'0')} 00:00:00";
   //     final endDate =
@@ -7818,7 +7818,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? staffRegionId = prefs.getString('staffRegionId');
+      String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
 
       final firstDate = fromDate != null 
           ? "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')} 00:00:00"
@@ -8204,7 +8204,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   void applyRouteReportFilters() async {
     print("Starting route report filtering process...");
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? staffRegionId = prefs.getString('staffRegionId');
+    String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
 
     List<List<String>> filteredRows = List.from(routeRows);
     int originalCount = filteredRows.length;
@@ -8311,7 +8311,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   //   bool isPreviousPage = false,
   // }) async {
   //   SharedPreferences prefs = await SharedPreferences.getInstance();
-  //   String? staffRegionId = prefs.getString('staffRegionId');
+  //   String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
   //   print("regionId: $staffRegionId");
   //
   //   isLoadingExecutiveReports = true;
@@ -8489,7 +8489,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? staffRegionId = prefs.getString('staffRegionId');
+      String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
       DateTime now = DateTime.now();
 
       DateTime queryFrom = fromDate ?? now;
@@ -8701,7 +8701,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   void applyExecutiveReportFilters() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? staffRegionId = prefs.getString('staffRegionId');
+    String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
 
     List<List<String>> filteredRows = List.from(executiveRow);
     int originalCount = filteredRows.length;
@@ -8835,7 +8835,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? staffRegionId = prefs.getString('staffRegionId');
+      String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
       bool isFiveGallonBottleProduct = false;
       bool isFilledBottle = false;
       bool isEmptyBottle = false;
@@ -12900,7 +12900,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     totalFilledCount = 0;
     totalEmptyCountt = 0;
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? staffRegionId = prefs.getString('staffRegionId');
+    String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
     if (routeName.isEmpty) {
       print("Error: Route number empty");
       return false;
@@ -13014,7 +13014,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     totalFilledCount = 0;
     totalEmptyCountt = 0;
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? staffRegionId = prefs.getString('staffRegionId');
+    String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
     print("regionId${staffRegionId!}");
     if (executivId.isEmpty) {
       print("Error: executive empty");
@@ -13427,7 +13427,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   //   loaderBool = true;
   //
   //   SharedPreferences prefs = await SharedPreferences.getInstance();
-  //   String? staffRegionId = prefs.getString('staffRegionId');
+  //   String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
   //
   //   Query query = db
   //       .collection('STOCK_TRANSFER')
@@ -13581,7 +13581,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     loaderBool = true;
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? staffRegionId = prefs.getString('staffRegionId');
+    String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
     DateTime day = DateTime.now();
     String queryFromDate;
     String queryToDate;
@@ -14145,7 +14145,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     allRows.clear();
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? staffRegionId = prefs.getString('staffRegionId');
+    String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
 
     if (transferAlReporFromDate == null || transferAlReporToDate == null) {
       print('Please select both From and To dates.');
@@ -14279,7 +14279,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   //   allRows.clear();
   //
   //   SharedPreferences prefs = await SharedPreferences.getInstance();
-  //   String? staffRegionId = prefs.getString('staffRegionId');
+  //   String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
   //
   //   try {
   //     final snapshot = await db
@@ -14366,7 +14366,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     allRows.clear();
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? staffRegionId = prefs.getString('staffRegionId');
+    String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
 
     print('$staffRegionId JKFERKFERF ');
 
@@ -14454,7 +14454,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      String? staffRegionId = prefs.getString('staffRegionId');
+      String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
 
       DateTime now = DateTime.now();
 
@@ -14860,7 +14860,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      String? staffRegionId = prefs.getString('staffRegionId');
+      String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
 
       final firstDate =
           "${fromDate?.year}-${fromDate?.month.toString().padLeft(2, '0')}-${fromDate?.day.toString().padLeft(2, '0')} 00:00:00";
@@ -15123,7 +15123,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 // Calculate total pages for executive reports
 //   Future<void> calculateTotalPagesExecutiveReports() async {
 //     SharedPreferences prefs = await SharedPreferences.getInstance();
-//     String? staffRegionId = prefs.getString('staffRegionId');
+//     String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
 //     try {
 //       final now = DateTime.now();
 //       final firstDate =
@@ -15164,7 +15164,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      String? staffRegionId = prefs.getString('staffRegionId');
+      String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
 
       DateTime now = DateTime.now();
 
@@ -15389,7 +15389,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   // Future<Map<String, List<Map<String, dynamic>>>> fetchMinimumStockGroupedByCategory() async {
   //   SharedPreferences prefs = await SharedPreferences.getInstance();
-  //   String? regionId = prefs.getString('staffRegionId');
+  //   String? regionId = (selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId'));
   //
   //   final Map<String, List<Map<String, dynamic>>> categoryMap = {};
   //
@@ -15442,7 +15442,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<Map<String, List<Map<String, dynamic>>>>
       fetchMinimumStockGroupedByCategory() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? regionId = prefs.getString('staffRegionId');
+    String? regionId = (selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId'));
 
     final Map<String, List<Map<String, dynamic>>> categoryMap = {};
     final List<String> hiddenCategories = [
@@ -15930,7 +15930,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<bool> isRouteClosedToday(String routeNumber) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? operatorRegionId = prefs.getString('staffRegionId');
+      String? operatorRegionId = (selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId'));
       print("Searching for route: $routeNumber");
       print("Region ID: $operatorRegionId");
       final now = DateTime.now();
@@ -16239,7 +16239,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? regionId = prefs.getString('staffRegionId');
+      String? regionId = (selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId'));
 
       Query query = db
           .collection("MARK_DAMAGE")
@@ -16309,7 +16309,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? regionId = prefs.getString('staffRegionId');
+      String? regionId = (selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId'));
       Query salesmanQuery = db
           .collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -16449,7 +16449,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
       List<Map<String, dynamic>> stockErrors = [];
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? regionId = prefs.getString('staffRegionId');
+      String? regionId = (selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId'));
       print('regionId.........$regionId');
       QuerySnapshot warehouseQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
@@ -16547,7 +16547,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
       List<Map<String, dynamic>> stockErrors = [];
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? regionId = prefs.getString('staffRegionId');
+      String? regionId = (selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId'));
       print('regionId.........$regionId');
       QuerySnapshot warehouseQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
@@ -16946,7 +16946,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       isFetchingCoupons = true;
       notifyListeners();
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? regionId = prefs.getString('staffRegionId');
+      String? regionId = (selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId'));
       if (regionId == null) {
         isFetchingCoupons = false;
         notifyListeners();
@@ -17003,7 +17003,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<void> fetchCashiersForRegion() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? regionId = prefs.getString('staffRegionId');
+      String? regionId = (selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId'));
 
       if (regionId == null) return;
 
@@ -17043,7 +17043,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? regionId = prefs.getString('staffRegionId');
+      String? regionId = (selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId'));
 
       QuerySnapshot warehouseQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
@@ -17108,7 +17108,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       List<Map<String, dynamic>> stockErrors = [];
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? regionId = prefs.getString('staffRegionId');
+      String? regionId = (selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId'));
 
       QuerySnapshot warehouseQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
@@ -17450,7 +17450,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       setLoadingForStock(true);
       final prefs = await SharedPreferences.getInstance();
-      final String? regionId = prefs.getString('staffRegionId');
+      final String? regionId = (selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId'));
       final String? regionName = prefs.getString('staffRegionName');
 
       int scrapCount = int.tryParse(scrapDamageController.text.trim()) ?? 0;
@@ -17490,7 +17490,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<void> fetchScrapStock() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final String? regionId = prefs.getString('staffRegionId');
+      final String? regionId = (selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId'));
 
       scrapStockSubscription?.cancel();
 

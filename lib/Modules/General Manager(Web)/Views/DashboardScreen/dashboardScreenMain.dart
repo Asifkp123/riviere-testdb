@@ -88,6 +88,7 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/SalesMen%20GM
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/InventoryReport/inventoryrep_tabgen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/routescreenview_gen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/routestore_gen.dart';
+import 'package:riviere/Modules/store manager (Web)/views/Inventory Report/inventory_report_for_smweb.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/storeOperatorScreen_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storecurrentstatus_gen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/addBuildingScreen/addBuildingScreen.dart';
@@ -424,7 +425,8 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
     ),
     CurrentStatusScreenGM(),
     BranchRouteScreenGM(),
-    InventoryReportTabGen(),
+    // InventoryReportTabGen(),
+    InventoryReportForSMWeb(isFromGm: true),
     StoreOperatorsScreenBranch(),
     AddBuildingScreen(),
     AddRoutesScreen(),

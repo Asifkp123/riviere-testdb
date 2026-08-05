@@ -13,7 +13,6 @@ import 'inventwithin_gen.dart';
 
 class InventoryReportTabGen extends StatelessWidget {
   InventoryReportTabGen({super.key});
-
   final ValueNotifier<String> _selectedFilter = ValueNotifier<String>('All'); // Default filter
 
   Widget _getTableForFilter(String filter, BuildContext context) {
