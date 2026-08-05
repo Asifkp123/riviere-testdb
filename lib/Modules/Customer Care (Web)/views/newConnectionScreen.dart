@@ -619,7 +619,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                       _buildRegionSelector(),
 
                       // Form fields in grid layout
-                      
+
                       // Row 1: Customer Details (Customer Name, Phone input, WhatsApp number)
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -640,14 +640,21 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                               builder: (context, value, child) {
                                 if (value.mobileNumbers.isEmpty) {
                                   return MobileNumberForm(
-                                    focusNode: _customerFormData.mobileNumberFocus,
-                                    onNumbersChanged: (List<String> mobileNumbers,
+                                    focusNode:
+                                        _customerFormData.mobileNumberFocus,
+                                    onNumbersChanged: (List<String>
+                                            mobileNumbers,
                                         Set<int> whatsappIndexes,
-                                        [List<String> manualWhatsappNumbers = const []]) {
-                                      final mainLog = Provider.of<CustomerCareWebMainProvider>(
-                                          context, listen: false);
+                                        [List<String> manualWhatsappNumbers =
+                                            const []]) {
+                                      final mainLog = Provider.of<
+                                              CustomerCareWebMainProvider>(
+                                          context,
+                                          listen: false);
                                       mainLog.updateMobileNumbers(
-                                          mobileNumbers, whatsappIndexes, manualWhatsappNumbers);
+                                          mobileNumbers,
+                                          whatsappIndexes,
+                                          manualWhatsappNumbers);
                                     },
                                   );
                                 } else {
@@ -670,24 +677,32 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                     controller: log.whatsAppNumberController,
                                     label: 'WhatsApp Number',
                                     hint: 'Enter WhatsApp number',
-                                    focusNode: _customerFormData.whatsappNumberFocus,
+                                    focusNode:
+                                        _customerFormData.whatsappNumberFocus,
                                     isRequired: true,
                                     prefixIcon: InkWell(
                                       onTap: () async {
-                                        final code = await const FlCountryCodePicker().showPicker(context: context);
+                                        final code =
+                                            await const FlCountryCodePicker()
+                                                .showPicker(context: context);
                                         if (code != null) {
                                           value.setWhatsappCountryCode(code);
-                                          if (log.whatsAppNumberController.text.isNotEmpty) {
-                                            value.setManualWhatsApp(log.whatsAppNumberController.text.trim());
+                                          if (log.whatsAppNumberController.text
+                                              .isNotEmpty) {
+                                            value.setManualWhatsApp(log
+                                                .whatsAppNumberController.text
+                                                .trim());
                                           }
                                         }
                                       },
                                       child: Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 8),
                                         margin: const EdgeInsets.only(right: 8),
                                         decoration: BoxDecoration(
                                           border: Border(
-                                            right: BorderSide(color: Colors.grey.shade300),
+                                            right: BorderSide(
+                                                color: Colors.grey.shade300),
                                           ),
                                         ),
                                         child: Row(
@@ -696,30 +711,34 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                             value.whatsappCountryCode.flagImage,
                                             const SizedBox(width: 6),
                                             Text(
-                                              value.whatsappCountryCode.dialCode,
+                                              value
+                                                  .whatsappCountryCode.dialCode,
                                               style: const TextStyle(
                                                 fontWeight: FontWeight.w500,
                                                 fontSize: 14,
                                                 color: Colors.black,
                                               ),
                                             ),
-                                            const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 20),
+                                            const Icon(Icons.arrow_drop_down,
+                                                color: Colors.grey, size: 20),
                                           ],
                                         ),
                                       ),
                                     ),
-                                    onChanged: (number) => value.setManualWhatsApp(number));
+                                    onChanged: (number) =>
+                                        value.setManualWhatsApp(number));
                               },
                             ),
                           ),
                         ],
                       ),
-                      
+
                       // Row 1.5: Dynamic Mobile Numbers
                       Consumer<MobileNumberProvider>(
                         builder: (context, value, child) {
-                          final int visibleCount = (value.mobileNumbers.length - 1) +
-                              (value.showSecondaryInput ? 1 : 0);
+                          final int visibleCount =
+                              (value.mobileNumbers.length - 1) +
+                                  (value.showSecondaryInput ? 1 : 0);
                           if (visibleCount == 0) {
                             return const SizedBox.shrink();
                           }
@@ -749,18 +768,23 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                             );
                           }
 
-                          if (value.mobileNumbers.length < 4 && value.showSecondaryInput) {
+                          if (value.mobileNumbers.length < 4 &&
+                              value.showSecondaryInput) {
                             rowChildren.add(
                               Expanded(
                                 child: MobileNumberForm(
-                                  focusNode: _customerFormData.mobileNumberFocus,
+                                  focusNode:
+                                      _customerFormData.mobileNumberFocus,
                                   onNumbersChanged: (List<String> mobileNumbers,
                                       Set<int> whatsappIndexes,
-                                      [List<String> manualWhatsappNumbers = const []]) {
-                                    final mainLog = Provider.of<CustomerCareWebMainProvider>(
-                                        context, listen: false);
-                                    mainLog.updateMobileNumbers(
-                                        mobileNumbers, whatsappIndexes, manualWhatsappNumbers);
+                                      [List<String> manualWhatsappNumbers =
+                                          const []]) {
+                                    final mainLog = Provider.of<
+                                            CustomerCareWebMainProvider>(
+                                        context,
+                                        listen: false);
+                                    mainLog.updateMobileNumbers(mobileNumbers,
+                                        whatsappIndexes, manualWhatsappNumbers);
                                   },
                                 ),
                               ),
@@ -790,7 +814,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                           );
                         },
                       ),
-                      
+
                       const SizedBox(height: 16),
 
                       Row(
@@ -1191,7 +1215,6 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-
                                 const Text(
                                   "Route",
                                   style: TextStyle(
@@ -1306,7 +1329,6 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                             selection.buildingName);
                                         nValue.setSectionNo(selection.section);
 
-
                                         // Use buildingId directly from BuildingModel, fallback to map lookup by name
                                         String buildingId = selection
                                                 .buildingId.isNotEmpty
@@ -1418,8 +1440,6 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-
-
                                 const Text(
                                   "Location",
                                   style: TextStyle(
@@ -1580,7 +1600,6 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                         nValue.setBuildingNumberSelection(
                                             selection.buildingNumber);
                                         nValue.setSectionNo(selection.section);
-
 
                                         // Use buildingId directly from BuildingModel, fallback to map lookup by name
                                         String buildingId = selection
@@ -2382,7 +2401,8 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                     const SizedBox(height: 8),
                                     InkWell(
                                       onTap: () async {
-                                        DateTime? pickedDate = await showDatePicker(
+                                        DateTime? pickedDate =
+                                            await showDatePicker(
                                           context: context,
                                           initialDate: DateTime.now(),
                                           firstDate: DateTime.now(),
@@ -2395,14 +2415,16 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                       child: Container(
                                         width: width / 3.5,
                                         height: 45,
-                                        padding: const EdgeInsets.symmetric(vertical: 13),
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 13),
                                         decoration: BoxDecoration(
                                           color: const Color(0xffF4F4F4),
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
                                         ),
                                         child: Padding(
-                                          padding:
-                                              const EdgeInsets.symmetric(horizontal: 10),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10),
                                           child: Row(
                                             mainAxisAlignment:
                                                 MainAxisAlignment.spaceBetween,
@@ -3473,23 +3495,45 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                                 2,
                                                         text: 'Submit',
                                                         onPressed: () async {
-                                                           final ccProvider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-                                                           final jobRoleError = ccProvider.validateJobAssignment(
-                                                               rolesList: ccProvider.jobRollsList,
-                                                               selectedAgents: ccProvider.selectedAgents,
-                                                               selectedExecutive: ccProvider.selectedExecutive,
-                                                               selectedRouteId: ccProvider.selectedPhoneOrderRouteId,
-                                                           );
-                                                           if (jobRoleError != null) {
-                                                             ScaffoldMessenger.of(context).showSnackBar(
-                                                               SnackBar(
-                                                                 content: Text(jobRoleError),
-                                                                 backgroundColor: Colors.red,
-                                                                 duration: const Duration(seconds: 2),
-                                                               ),
-                                                             );
-                                                             return;
-                                                           }
+                                                          final ccProvider =
+                                                              Provider.of<
+                                                                      CustomerCareWebMainProvider>(
+                                                                  context,
+                                                                  listen:
+                                                                      false);
+                                                          final jobRoleError =
+                                                              ccProvider
+                                                                  .validateJobAssignment(
+                                                            rolesList: ccProvider
+                                                                .jobRollsList,
+                                                            selectedAgents:
+                                                                ccProvider
+                                                                    .selectedAgents,
+                                                            selectedExecutive:
+                                                                ccProvider
+                                                                    .selectedExecutive,
+                                                            selectedRouteId:
+                                                                ccProvider
+                                                                    .selectedPhoneOrderRouteId,
+                                                          );
+                                                          if (jobRoleError !=
+                                                              null) {
+                                                            ScaffoldMessenger
+                                                                    .of(context)
+                                                                .showSnackBar(
+                                                              SnackBar(
+                                                                content: Text(
+                                                                    jobRoleError),
+                                                                backgroundColor:
+                                                                    Colors.red,
+                                                                duration:
+                                                                    const Duration(
+                                                                        seconds:
+                                                                            2),
+                                                              ),
+                                                            );
+                                                            return;
+                                                          }
 
                                                           print(value100
                                                               .selectedCustomerID);
@@ -3519,20 +3563,32 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                               log: log);
                                                           print(
                                                               "jkhkjkhkjwweewe validationResult = $validationResult mobileNumberController.text = ${log.mobileNumberController.text}");
-                                                          if (validationResult['isValid']) {
-                                                             if (log.selectedDate == null ||
-                                                                 log.selectedDate.toString().isEmpty) {
-                                                               ScaffoldMessenger.of(context).showSnackBar(
-                                                                 const SnackBar(
-                                                                   content: Text("Please select a date"),
-                                                                   backgroundColor: Colors.red,
-                                                                 ),
-                                                               );
-                                                               return;
-                                                             }
-                                                             log.setDeliveryDate(log.selectedDate!);
-                                                             if (_formKey.currentState!.validate()) {
-                                                               log.addNewCustomerForCC(
+                                                          if (validationResult[
+                                                              'isValid']) {
+                                                            if (log.selectedDate ==
+                                                                    null ||
+                                                                log.selectedDate
+                                                                    .toString()
+                                                                    .isEmpty) {
+                                                              ScaffoldMessenger
+                                                                      .of(context)
+                                                                  .showSnackBar(
+                                                                const SnackBar(
+                                                                  content: Text(
+                                                                      "Please select a date"),
+                                                                  backgroundColor:
+                                                                      Colors
+                                                                          .red,
+                                                                ),
+                                                              );
+                                                              return;
+                                                            }
+                                                            log.setDeliveryDate(
+                                                                log.selectedDate!);
+                                                            if (_formKey
+                                                                .currentState!
+                                                                .validate()) {
+                                                              log.addNewCustomerForCC(
                                                                   context,
                                                                   value100
                                                                       .selectedCustomerID,
@@ -4172,17 +4228,20 @@ class MobileNumberForm extends StatelessWidget {
           children: [
             buildFormField(context,
                 controller: provider.mobileController,
-                label: !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty
-                    ? 'Primary Mobile Number'
-                    : getMobileLabelText(provider.mobileNumbers.length),
-                hint: !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty
-                    ? 'Enter mobile number'
-                    : getMobileHintText(provider.mobileNumbers.length),
+                label:
+                    !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty
+                        ? 'Primary Mobile Number'
+                        : getMobileLabelText(provider.mobileNumbers.length),
+                hint:
+                    !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty
+                        ? 'Enter mobile number'
+                        : getMobileHintText(provider.mobileNumbers.length),
                 focusNode: focusNode ?? _mobileFocus,
                 isRequired: provider.mobileNumbers.isEmpty,
                 prefixIcon: InkWell(
                   onTap: () async {
-                    final code = await const FlCountryCodePicker().showPicker(context: context);
+                    final code = await const FlCountryCodePicker()
+                        .showPicker(context: context);
                     if (code != null) {
                       provider.setInputCountryCode(code);
                     }
@@ -4208,12 +4267,12 @@ class MobileNumberForm extends StatelessWidget {
                             color: Colors.black,
                           ),
                         ),
-                        const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 20),
+                        const Icon(Icons.arrow_drop_down,
+                            color: Colors.grey, size: 20),
                       ],
                     ),
                   ),
-                ),
-                onAddPressed: () {
+                ), onAddPressed: () {
               String number = provider.mobileController.text.trim();
               provider.addMobileNumber(number);
               provider.mobileController.clear();
@@ -4474,7 +4533,8 @@ class mobileNumber extends StatelessWidget {
                         fontFamily: 'Google Poppins'),
                     decoration: InputDecoration(
                       hoverColor: Colors.white,
-                      hintText: provider.formatToShow(number, provider.getCountryCodeFromNumber(number).dialCode),
+                      hintText: provider.formatToShow(number,
+                          provider.getCountryCodeFromNumber(number).dialCode),
                       hintStyle: TextStyle(
                         fontSize: 13,
                         color: Colors.grey[400],
@@ -4482,7 +4542,8 @@ class mobileNumber extends StatelessWidget {
                       ),
                       prefixIcon: InkWell(
                         onTap: () async {
-                          final code = await const FlCountryCodePicker().showPicker(context: context);
+                          final code = await const FlCountryCodePicker()
+                              .showPicker(context: context);
                           if (code != null) {
                             provider.changeCountryCode(currentIndex, code);
                           }
@@ -4498,17 +4559,22 @@ class mobileNumber extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              provider.getCountryCodeFromNumber(number).flagImage,
+                              provider
+                                  .getCountryCodeFromNumber(number)
+                                  .flagImage,
                               const SizedBox(width: 6),
                               Text(
-                                provider.getCountryCodeFromNumber(number).dialCode,
+                                provider
+                                    .getCountryCodeFromNumber(number)
+                                    .dialCode,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w500,
                                   fontSize: 14,
                                   color: Colors.black,
                                 ),
                               ),
-                              const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 20),
+                              const Icon(Icons.arrow_drop_down,
+                                  color: Colors.grey, size: 20),
                             ],
                           ),
                         ),
@@ -4517,8 +4583,8 @@ class mobileNumber extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
                       ),
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 13),
                       filled: true,
                       fillColor: Colors.white,
                     ),
@@ -4589,54 +4655,47 @@ Map<String, dynamic> validateForm({
 
   final RegExp digitOnly = RegExp(r'^\+?\d+$');
 
+  List<String> activeMobileNumbers = List.from(mobileNumbers);
+  if (activeMobileNumbers.isEmpty &&
+      log.mobileNumberController.text.trim().isNotEmpty) {
+    activeMobileNumbers = [log.mobileNumberController.text.trim()];
+  }
+
+  List<String> activeWhatsappNumbers = List.from(whatsappNumbers);
+  if (activeWhatsappNumbers.isEmpty &&
+      log.whatsAppNumberController.text.trim().isNotEmpty) {
+    activeWhatsappNumbers = [log.whatsAppNumberController.text.trim()];
+  } else if (activeWhatsappNumbers.isEmpty &&
+      log.isSameAsMobile &&
+      activeMobileNumbers.isNotEmpty) {
+    activeWhatsappNumbers = [activeMobileNumbers[0]];
+  }
+
   // Validate Mobile Numbers
-  if (mobileNumbers.isEmpty) {
+  if (activeMobileNumbers.isEmpty) {
     validationResult['isValid'] = false;
     validationResult['errors']['mobileNumber'] =
         'At least one mobile number is required';
   } else {
-    for (String number in mobileNumbers) {
+    for (String number in activeMobileNumbers) {
       if (!digitOnly.hasMatch(number)) {
         validationResult['isValid'] = false;
         validationResult['errors']['mobileNumber'] =
-        
             'Mobile number should contain only digits';
         break;
       }
     }
   }
 
-  // Validate WhatsApp Numbers
-  // Validate WhatsApp Numbers
-  // if (whatsappNumbers.isEmpty) {
-  //   validationResult['isValid'] = false;
-  //   validationResult['errors']['whatsappNumber'] =
-  //   'At least one WhatsApp number is required';
-  // } else {
-  //   final String number = whatsappNumbers.first.trim();
-  //
-  //   if (!digitOnly.hasMatch(number)) {
-  //     validationResult['isValid'] = false;
-  //     validationResult['errors']['whatsappNumber'] =
-  //     'WhatsApp number should contain only digits';
-  //   } else if (number.length > 13) {
-  //     validationResult['isValid'] = false;
-  //     validationResult['errors']['whatsappNumber'] =
-  //     'WhatsApp number cannot exceed 13 digits';
-  //   }
-  // }
-  if (whatsappNumbers.isEmpty) {
+  if (activeWhatsappNumbers.isEmpty) {
     validationResult['isValid'] = false;
     validationResult['errors']['whatsappNumber'] =
         'Exactly one WhatsApp number is required';
   } else {
-    String number = whatsappNumbers[0];
+    String number = activeWhatsappNumbers[0];
 
     final String digitsOnlyNumber = number.replaceAll(RegExp(r'\D'), '');
     if (digitsOnlyNumber.length > 15) {
-      // validationResult['isValid'] = false;
-      // validationResult['errors']['whatsappNumber'] =
-      //     'WhatsApp number must be a valid 10-digit number';
       validationResult['isValid'] = false;
       validationResult['errors']['whatsappNumber'] =
           'WhatsApp number cannot exceed 15 digits';

@@ -3697,22 +3697,38 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       [List<String> manualWhatsappNumbers = const []]) {
     print("entered updateMobileNumbers in $numbers  ");
     print("entered manualWhatsappNumbers in $manualWhatsappNumbers  ");
-    customerMobileNumbers = numbers;
+
+    if (numbers.isEmpty && mobileNumberController.text.trim().isNotEmpty) {
+      customerMobileNumbers = [mobileNumberController.text.trim()];
+    } else {
+      customerMobileNumbers = List.from(numbers);
+    }
     selectedWhatsAppIndexes = whatsappIndexes;
 
     // Convert indexes to actual WhatsApp numbers
     whatsappNumbers = [];
     if (whatsappIndexes.isNotEmpty) {
       int latestIndex = whatsappIndexes.last; // Get the last selected index
-      if (latestIndex < numbers.length) {
-        whatsappNumbers.add(numbers[latestIndex]);
-        whatsAppNumberController.text = numbers[latestIndex]; // Updat
-        // e controller with the latest selected number
+      if (latestIndex < customerMobileNumbers.length) {
+        whatsappNumbers.add(customerMobileNumbers[latestIndex]);
+        whatsAppNumberController.text = customerMobileNumbers[latestIndex];
       }
     }
 
     // Append manual WhatsApp numbers
-    if (whatsappIndexes.isEmpty) whatsappNumbers.addAll(manualWhatsappNumbers);
+    if (whatsappIndexes.isEmpty) {
+      final filteredManual = manualWhatsappNumbers
+          .where((n) => n.trim().isNotEmpty)
+          .toList();
+      if (filteredManual.isNotEmpty) {
+        whatsappNumbers.addAll(filteredManual);
+      } else if (isSameAsMobile && customerMobileNumbers.isNotEmpty) {
+        whatsappNumbers.add(customerMobileNumbers[0]);
+      } else if (whatsAppNumberController.text.trim().isNotEmpty) {
+        whatsappNumbers.add(whatsAppNumberController.text.trim());
+      }
+    }
+
     print(
         "eeeeeeeeeeee customerMobileNumbers=$customerMobileNumbers selectedWhatsAppIndexes=$selectedWhatsAppIndexes   whatsappNumbers=$whatsappNumbers");
     notifyListeners();
@@ -5301,6 +5317,64 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map,
         SetOptions(merge: true),
       );
+
+      // 🔔 Send push notification for New Connection / New Customer
+      try {
+        // const String nodeBackendBaseUrl =
+        //     "https://riviere-clound-functions-286707382981.us-central1.run.app";
+        String backendUrl =
+            "http://192.168.0.167:8080/api/notifications/send-phone-order";
+
+        List<String> targetStaffIds = [];
+        if (selectedJobRoll.jobRollName == 'Sales Manager') {
+          targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
+        } else if (selectedJobRoll.jobRollName == 'Sales Executive') {
+          targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+        }
+
+        final targetRouteNo = selectedPhoneOrderRouteId != null &&
+                selectedPhoneOrderRouteId!.isNotEmpty
+            ? selectedPhoneOrderRouteId!
+            : (_selectedRoutes ?? (map["ROUTE_NUMBER"]?.toString() ?? ''));
+
+        final payload = {
+          "customerId": id,
+          "customerName": map["CUSTOMER_NAME"] ?? '',
+          "routeNo": targetRouteNo,
+          "routeId": routeID ?? '',
+          "targetRole": selectedJobRoll.jobRollName == 'Sales Executive'
+              ? 'Sales Executive'
+              : (selectedJobRoll.jobRollName == 'Sales Manager'
+                  ? 'Sales Manager'
+                  : 'Driver/Salesman'),
+          "selectedStaffIds": targetStaffIds,
+          "assignedByName": userName ?? "Customer Care",
+          "notificationTitle": "New Connection Request",
+          "notificationType": "TICKET",
+          "callType": map["CALL_TYPE"] ?? "NEW_CONNECTION",
+          "mainIssue": map["CALL_TYPE"] ?? "New Connection",
+        };
+
+        debugPrint(
+            "🚀 [addNewCustomerForCC] Posting notification to backend: $backendUrl");
+        debugPrint("📦 [addNewCustomerForCC] Payload: ${jsonEncode(payload)}");
+
+        http
+            .post(
+          Uri.parse(backendUrl),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode(payload),
+        )
+            .then((response) {
+          debugPrint(
+              "✅ [addNewCustomerForCC] Backend Response Status: ${response.statusCode}, Body: ${response.body}");
+        }).catchError((e) {
+          debugPrint(
+              "⚠️ [addNewCustomerForCC] Error triggering notification: $e");
+        });
+      } catch (e) {
+        debugPrint("⚠️ [addNewCustomerForCC] Notification block error: $e");
+      }
 
       // Pop the dialog(s) immediately so the UI feels instant
       if (context.mounted) {
