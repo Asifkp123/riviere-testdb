@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Controllers/authProviderForCashier.dart';
 import '../homePage.dart/home_page_customercare_manager.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 class SplashScreenForCustomerCareManager extends StatefulWidget {
   const SplashScreenForCustomerCareManager({super.key});
@@ -23,6 +24,10 @@ class _SplashScreenForCustomerCareManagerState extends State<SplashScreenForCust
   @override
   void initState() {
     super.initState();
+    FirestoreLogger.I.setLocalContext(
+      moduleName: 'CustomerCareManagerWeb',
+      screenName: 'CCM Splash Screen',
+    );
     localDB();
 
     // Use addPostFrameCallback to access MediaQuery after the first frame is built
@@ -52,6 +57,14 @@ class _SplashScreenForCustomerCareManagerState extends State<SplashScreenForCust
           if (result == "Login Success") {
 
             if (designation == "Customer Care Manager") {
+              FirestoreLogger.I.setGlobalContext(
+                userId: prefs.getString('userId') ?? userName,
+                userName: prefs.getString('staffName') ?? userName,
+                userRole: 'Customer Care Manager',
+                jobRole: designation,
+                region: prefs.getString('staffRegion'),
+                deviceInfo: 'Web Browser',
+              );
               pushAndRemoveUntil(const HomePageForCustomerCareManager(), context);
               log.usernameController.clear();
               log.passwordController.clear();

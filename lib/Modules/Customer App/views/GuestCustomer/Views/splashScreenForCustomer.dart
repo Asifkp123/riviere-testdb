@@ -9,6 +9,7 @@ import '../../../../../Constants/my_functions.dart';
 import '../../Login Screen/addLocationScreen.dart';
 import '../../Login Screen/registrationScreen.dart';
 import '../../LoginCustomer/Views/LoginCustomerController/LogInController.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 
 
@@ -36,6 +37,10 @@ class _SplashScreenForCustomerAppState extends State<SplashScreenForCustomerApp>
 
   Future<void> _init() async {
     await localDB();
+    FirestoreLogger.I.setLocalContext(
+      moduleName: 'CustomerApp',
+      screenName: 'Customer App Splash Screen',
+    );
     final loginPro = Provider.of<LoginProvider>(context, listen: false);
     final custPro  = Provider.of<CustomerProvider>(context, listen: false);
     await loginPro.getAppVersion();
@@ -53,6 +58,14 @@ class _SplashScreenForCustomerAppState extends State<SplashScreenForCustomerApp>
       if (customerId == null) {
         callNextReplacement(Addlocationscreen(), context);
       } else {
+        FirestoreLogger.I.setGlobalContext(
+          userId: customerId,
+          userName: prefs.getString('customerName'),
+          userRole: 'Customer',
+          route: prefs.getString('routeNo'),
+          region: prefs.getString('region'),
+          deviceInfo: 'Mobile',
+        );
         loginPro.userAuthorized(customerPhone, context);
       }
     });

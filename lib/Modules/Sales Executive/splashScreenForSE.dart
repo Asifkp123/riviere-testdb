@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../Customer App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'controller/authProviderForSE.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 class SplashScreenForSE extends StatefulWidget {
   const SplashScreenForSE({super.key});
@@ -26,6 +27,10 @@ class _SplashScreenForSEState extends State<SplashScreenForSE> {
   @override
   void initState() {
     super.initState();
+    FirestoreLogger.I.setLocalContext(
+      moduleName: 'SalesExecutive',
+      screenName: 'SE Splash Screen',
+    );
 
     localDB();
 
@@ -38,6 +43,15 @@ class _SplashScreenForSEState extends State<SplashScreenForSE> {
       if (user == null) {
         callNextReplacement(const LoginScreenForSEApp(), context);
       }else{
+      FirestoreLogger.I.setGlobalContext(
+        userId: prefs.getString('userId') ?? user,
+        userName: prefs.getString('userName'),
+        userRole: 'Sales Executive',
+        route: prefs.getString('route'),
+        jobRole: prefs.getString('job_role'),
+        region: prefs.getString('region'),
+        deviceInfo: 'Mobile',
+      );
       authProviderForSE.userAuthorizedForSE(user, context);
       }
       }

@@ -3106,67 +3106,68 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                     // ────────────────────────────────────────
 
                                     sizedBoxHT20,
-                                    const Divider(
-                                      color: grey9B9B,
-                                      thickness: 1,
-                                    ),
-                                    Consumer<SalesManProvider>(builder:
-                                        (context58, salesmanPro, child) {
-                                      return Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceAround,
-                                        children: <Widget>[
-                                          Transform.scale(
-                                            scale: 1.25,
-                                            child: Radio<String>(
-                                                value: 'One Time',
-                                                activeColor: blue3F9D,
-                                                groupValue: item.plans,
-                                                onChanged: (value) {
-                                                  salesmanPro.selectedPlanType(
-                                                      value!, item);
-                                                }),
-                                          ),
-                                          Text_Widget(
-                                            text: 'One Time',
-                                            fontSize: font13,
-                                            fontweight: wt600,
-                                          ),
-                                          Transform.scale(
-                                            scale: 1.25,
-                                            child: Radio<String>(
-                                                value: 'Weekly',
-                                                activeColor: blue3F9D,
-                                                groupValue: item.plans,
-                                                onChanged: (value) {
-                                                  salesmanPro.selectedPlanType(
-                                                      value!, item);
-                                                }),
-                                          ),
-                                          Text_Widget(
-                                            text: 'Weekly',
-                                            fontSize: font13,
-                                            fontweight: wt600,
-                                          ),
-                                          Transform.scale(
-                                            scale: 1.25,
-                                            child: Radio<String>(
-                                                value: 'Monthly',
-                                                activeColor: blue3F9D,
-                                                groupValue: item.plans,
-                                                onChanged: (value) {
-                                                  salesmanPro.selectedPlanType(
-                                                      value!, item);
-                                                }),
-                                          ),
-                                          Text_Widget(
-                                            text: 'Monthly',
-                                            fontSize: font13,
-                                            fontweight: wt600,
-                                          ),
-                                        ],
-                                      );
-                                    }),
+                        // dont remove this comments its used for plan selection if needed in future 
+                                    // const Divider(
+                                    //   color: grey9B9B,
+                                    //   thickness: 1,
+                                    // ),
+                                    // Consumer<SalesManProvider>(builder:
+                                    //     (context58, salesmanPro, child) {
+                                    //   return Row(
+                                    //     mainAxisAlignment:
+                                    //         MainAxisAlignment.spaceAround,
+                                    //     children: <Widget>[
+                                    //       Transform.scale(
+                                    //         scale: 1.25,
+                                    //         child: Radio<String>(
+                                    //             value: 'One Time',
+                                    //             activeColor: blue3F9D,
+                                    //             groupValue: item.plans,
+                                    //             onChanged: (value) {
+                                    //               salesmanPro.selectedPlanType(
+                                    //                   value!, item);
+                                    //             }),
+                                    //       ),
+                                    //       Text_Widget(
+                                    //         text: 'One Time',
+                                    //         fontSize: font13,
+                                    //         fontweight: wt600,
+                                    //       ),
+                                    //       Transform.scale(
+                                    //         scale: 1.25,
+                                    //         child: Radio<String>(
+                                    //             value: 'Weekly',
+                                    //             activeColor: blue3F9D,
+                                    //             groupValue: item.plans,
+                                    //             onChanged: (value) {
+                                    //               salesmanPro.selectedPlanType(
+                                    //                   value!, item);
+                                    //             }),
+                                    //       ),
+                                    //       Text_Widget(
+                                    //         text: 'Weekly',
+                                    //         fontSize: font13,
+                                    //         fontweight: wt600,
+                                    //       ),
+                                    //       Transform.scale(
+                                    //         scale: 1.25,
+                                    //         child: Radio<String>(
+                                    //             value: 'Monthly',
+                                    //             activeColor: blue3F9D,
+                                    //             groupValue: item.plans,
+                                    //             onChanged: (value) {
+                                    //               salesmanPro.selectedPlanType(
+                                    //                   value!, item);
+                                    //             }),
+                                    //       ),
+                                    //       Text_Widget(
+                                    //         text: 'Monthly',
+                                    //         fontSize: font13,
+                                    //         fontweight: wt600,
+                                    //       ),
+                                    //     ],
+                                    //   );
+                                    // }),
                                     const Divider(
                                       color: grey9B9B,
                                       thickness: 1,

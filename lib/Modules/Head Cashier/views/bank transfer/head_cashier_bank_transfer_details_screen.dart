@@ -11,7 +11,7 @@ import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardS
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Modules/Head%20Cashier/model/BankTransferModel.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/payment_history.dart';
-
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -89,6 +89,27 @@ class _HeadCashierBankTransferDetailsScreenState
     );
   }
 
+  Uint8List? _getImageBytes(dynamic imageSrc) {
+    if (imageSrc == null) return null;
+    try {
+      if (imageSrc is Blob) {
+        return Uint8List.fromList(imageSrc.bytes);
+      } else if (imageSrc is Uint8List) {
+        return Uint8List.fromList(imageSrc);
+      } else if (imageSrc is List) {
+        return Uint8List.fromList(List<int>.from(imageSrc));
+      } else if (imageSrc.runtimeType.toString() == 'Blob') {
+        final bytes = (imageSrc as dynamic).bytes;
+        if (bytes != null) {
+          return Uint8List.fromList(List<int>.from(bytes));
+        }
+      }
+    } catch (e) {
+      print('Error extracting image bytes: $e');
+    }
+    return null;
+  }
+
   Widget _buildCustomerDetailsCard(
       BuildContext context, BankTransferModel customer) {
     return Padding(
@@ -106,48 +127,71 @@ class _HeadCashierBankTransferDetailsScreenState
               sizedBoxHT10,
               _buildViewLessButton(),
               sizedBoxHT10,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                runSpacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  // if (customer.transactionImage != null && customer.transactionImage.toString().isNotEmpty)
-                  //   Padding(
-                  //     padding: const EdgeInsets.only(right: 20),
-                  //     child: GestureDetector(
-                  //       onTap: () {
-                  //         showDialog(
-                  //           context: context,
-                  //           builder: (_) => Dialog(
-                  //             child: customer.transactionImage is String
-                  //                 ? Image.network(customer.transactionImage as String)
-                  //                 : Image.memory(
-                  //                     customer.transactionImage.runtimeType.toString() == 'Blob'
-                  //                         ? (customer.transactionImage as dynamic).bytes
-                  //                         : customer.transactionImage as Uint8List,
-                  //                   ),
-                  //           ),
-                  //         );
-                  //       },
-                  //       child: Container(
-                  //         width: 250,
-                  //         height: 150 ,
-                  //         decoration: BoxDecoration(
-                  //           border: Border.all(color: Colors.grey.shade300),
-                  //           borderRadius: BorderRadius.circular(8),
-                  //         ),
-                  //         clipBehavior: Clip.hardEdge,
-                  //         child: customer.transactionImage is String
-                  //             ? Image.network(customer.transactionImage as String, fit: BoxFit.cover,
-                  //                 errorBuilder: (_, __, ___) => const Icon(Icons.broken_image))
-                  //             : Image.memory(
-                  //                 customer.transactionImage.runtimeType.toString() == 'Blob'
-                  //                     ? (customer.transactionImage as dynamic).bytes
-                  //                     : customer.transactionImage as Uint8List,
-                  //                 fit: BoxFit.cover,
-                  //                 errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
-                  //               ),
-                  //       ),
-                  //     ),
-                  //   ),
+                  if (customer.transactionImage != null && customer.transactionImage.toString().isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 20),
+                      child: GestureDetector(
+                        onTap: () {
+                          showDialog(
+                            context: context,
+                            builder: (_) => Dialog(
+                              child: Builder(
+                                builder: (context) {
+                                  if (customer.transactionImage is String) {
+                                    return Image.network(
+                                      customer.transactionImage as String,
+                                      errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
+                                    );
+                                  }
+                                  final imageBytes = _getImageBytes(customer.transactionImage);
+                                  if (imageBytes != null && imageBytes.isNotEmpty) {
+                                    return Image.memory(
+                                      imageBytes,
+                                      errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
+                                    );
+                                  }
+                                  return const Icon(Icons.broken_image);
+                                },
+                              ),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          width: 250,
+                          height: 150,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.grey.shade300),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          clipBehavior: Clip.hardEdge,
+                          child: Builder(
+                            builder: (context) {
+                              if (customer.transactionImage is String) {
+                                return Image.network(
+                                  customer.transactionImage as String,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
+                                );
+                              }
+                              final imageBytes = _getImageBytes(customer.transactionImage);
+                              return imageBytes != null && imageBytes.isNotEmpty
+                                  ? Image.memory(
+                                      imageBytes,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
+                                    )
+                                  : const Icon(Icons.broken_image);
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                
                   if (customer.status == 'PENDING')
                     ...[
                       PrimaryButton_Widget(

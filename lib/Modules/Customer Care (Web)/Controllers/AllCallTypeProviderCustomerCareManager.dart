@@ -1,8 +1,8 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 import '../../../Models/ComplaintTypeModel.dart';
 import '../../../Models/callBackModel.dart';
@@ -16,8 +16,6 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
   AllCallTypeProviderCustomerCareManager() {
     _generateDateRangesForCurrentMonth();
   }
-
-
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
@@ -61,7 +59,8 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
   List<String> routeList = [];
   ValueNotifier<String?> selectedActivityRegion = ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedActivityRoute = ValueNotifier<String?>(null);
-  ValueNotifier<String?> selectedActivityComplaint = ValueNotifier<String?>(null);
+  ValueNotifier<String?> selectedActivityComplaint =
+      ValueNotifier<String?>(null);
 
   String? selectedActivityRegionn;
   String? selectedActivityRoutee;
@@ -157,8 +156,18 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
 
   int _getMonthIndex(String month) {
     List<String> months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December'
     ];
     return months.indexOf(month) + 1;
   }
@@ -208,8 +217,12 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
 
   // ========== FETCH METHODS ==========
   Future<void> fetchActivityRegions() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchActivityRegions',
+    );
     try {
       final snapshot = await db.collection("REGIONS").get();
+      session.trackRead('REGIONS', 'get', snapshot.docs.length);
       if (snapshot.docs.isNotEmpty) {
         activityRegionList.clear();
         for (var doc in snapshot.docs) {
@@ -226,10 +239,15 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("Error fetching regions: $e");
+    } finally {
+      session.end();
     }
   }
 
   Future<void> fetchRoutesByRegion(String regionName) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRoutesByRegion',
+    );
     if (regionName.isEmpty) {
       return;
     }
@@ -238,6 +256,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           .collection("ROUTES")
           .where("REGION_NAME", isEqualTo: regionName)
           .get();
+      session.trackRead('ROUTES', 'get', querySnapshot.docs.length);
 
       routeList.clear();
       for (var doc in querySnapshot.docs) {
@@ -249,23 +268,35 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("Error fetching routes for region $regionName: $e");
+    } finally {
+      session.end();
     }
   }
 
   Future<void> fetchComplaintTypes() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchComplaintTypes',
+    );
     try {
       QuerySnapshot snapshot = await db.collection('COMPLAINT_TYPES').get();
+      session.trackRead('COMPLAINT_TYPES', 'get', snapshot.docs.length);
       complaintTypes =
           snapshot.docs.map((doc) => ComplaintType.fromFirestore(doc)).toList();
       notifyListeners();
     } catch (e) {
       print('Error fetching complaint types: $e');
+    } finally {
+      session.end();
     }
   }
 
   Future<void> fetchAgents() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAgents',
+    );
     try {
       final snapshot = await db.collection("STAFF_DETAILS").get();
+      session.trackRead('STAFF_DETAILS', 'get', snapshot.docs.length);
       agentsList.clear();
       for (var doc in snapshot.docs) {
         Map<String, dynamic> data = doc.data();
@@ -280,11 +311,16 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("Error fetching agents: $e");
+    } finally {
+      session.end();
     }
   }
 
   // ========== TICKET FETCH METHODS ==========
   Future<void> fetchTicketsCountsFromTicketsCollection() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchTicketsCountsFromTicketsCollection',
+    );
     try {
       // Get resolved count from CUSTOMER_LOGS collection
       final resolvedQuery = db
@@ -293,6 +329,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
           .count();
       final resolvedSnapshot = await resolvedQuery.get();
+      session.trackRead('CUSTOMER_LOGS', 'count', resolvedSnapshot.count!);
       ticketRaised_ResolvedCount = resolvedSnapshot.count!;
 
       // Get pending count from CUSTOMER_LOGS collection
@@ -302,15 +339,20 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
           .count();
       final pendingSnapshot = await pendingQuery.get();
+      session.trackRead('CUSTOMER_LOGS', 'count', pendingSnapshot.count!);
       ticketRaised_PendingCount = pendingSnapshot.count!;
     } catch (e) {
       print("Unable to fetch ticket counts from CUSTOMER_LOGS collection: $e");
     } finally {
       notifyListeners();
+      session.end();
     }
   }
 
   Future<void> fetchInitalTickets() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchInitalTickets',
+    );
     print("Ticket fetch started from CUSTOMER_LOGS collection");
     activityPages.clear();
     activityList.clear();
@@ -326,6 +368,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
 
       final countQuery = collectionRef.count();
       final snapshot = await countQuery.get();
+      session.trackRead('CUSTOMER_LOGS', 'count', snapshot.count!);
       activityDocCount = snapshot.count!;
       print("Total tickets count: $activityDocCount");
       notifyListeners();
@@ -336,6 +379,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           .limit(activityPageSize);
 
       final querySnapshot = await query.get();
+      session.trackRead('CUSTOMER_LOGS', 'get', querySnapshot.docs.length);
 
       // Process results
       if (querySnapshot.docs.isNotEmpty) {
@@ -354,10 +398,14 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
     } finally {
       isLoadingFetchActivity = false;
       notifyListeners();
+      session.end();
     }
   }
 
   Future<void> applyInitialTicketsFilter() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'applyInitialTicketsFilter',
+    );
     print("Applying initial tickets filter from CUSTOMER_LOGS collection");
     isLoadingFetchActivity = true;
     notifyListeners();
@@ -388,21 +436,24 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
       }
 
       if (fromDate != null) {
-        baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+        baseQuery =
+            baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
         isActivityFilterActive = true;
       }
 
       if (toDate != null) {
         DateTime endOfDay =
             DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+        baseQuery =
+            baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
         isActivityFilterActive = true;
       }
 
       if (selectedActivityRegionn != null &&
           selectedActivityRegionn!.isNotEmpty &&
           selectedActivityRegionn != "Select Region") {
-        baseQuery = baseQuery.where("REGION", isEqualTo: selectedActivityRegionn);
+        baseQuery =
+            baseQuery.where("REGION", isEqualTo: selectedActivityRegionn);
         isActivityFilterActive = true;
       }
 
@@ -413,7 +464,8 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
       }
 
       if (selectedAgentFilter != null && selectedAgentFilter != "Agent") {
-        baseQuery = baseQuery.where("ADDED_BY_NAME", isEqualTo: selectedAgentFilter);
+        baseQuery =
+            baseQuery.where("ADDED_BY_NAME", isEqualTo: selectedAgentFilter);
         isActivityFilterActive = true;
       }
 
@@ -434,6 +486,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
       // Get total document count
       final countQuery = baseQuery.count();
       final snapshot = await countQuery.get();
+      session.trackRead('CUSTOMER_LOGS', 'count', snapshot.count!);
       activityDocCount = snapshot.count ?? 0;
       print("Total tickets found with filters: $activityDocCount");
       notifyListeners();
@@ -444,6 +497,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           .limit(activityPageSize);
 
       final querySnapshot = await finalQuery.get();
+      session.trackRead('CUSTOMER_LOGS', 'get', querySnapshot.docs.length);
 
       // Process results
       if (querySnapshot.docs.isNotEmpty) {
@@ -469,6 +523,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
       notifyListeners();
     }
     notifyListeners();
+    session.end();
   }
 
   Future<void> processFetchedTickets(List<DocumentSnapshot> docs) async {
@@ -484,10 +539,9 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
         var doc = docs[i];
         Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
-
-
         // Add to activity list
-        activityList.add(ActivityModel.fromMap(map, sl: startSerialNumber + i, docId: doc.id));
+        activityList.add(ActivityModel.fromMap(map,
+            sl: startSerialNumber + i, docId: doc.id));
       } catch (e, stacktrace) {
         print("Unable to fetch ticket data: $e");
         print("Stack trace: $stacktrace");
@@ -495,11 +549,16 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
     }
 
     filterActivityList = List.from(activityList);
-    print('${filterActivityList.length} tickets processed from CUSTOMER_LOGS collection');
+    print(
+        '${filterActivityList.length} tickets processed from CUSTOMER_LOGS collection');
     notifyListeners();
   }
 
   Future<void> fetchAllTicketsCountFromTicketsCollection() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllTicketsCountFromTicketsCollection',
+    );
+
     ticketRaised_ResolvedCount = 0;
     ticketRaised_PendingCount = 0;
 
@@ -521,18 +580,25 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
       final results =
           await Future.wait([completedCountFuture, pendingCountFuture]);
 
+      session.trackRead('CUSTOMER_LOGS', 'count',
+          (results[0].count ?? 0) + (results[1].count ?? 0));
+
       ticketRaised_ResolvedCount = results[0].count ?? 0;
       ticketRaised_PendingCount = results[1].count ?? 0;
     } catch (e) {
       print("Error fetching ticket counts from CUSTOMER_LOGS collection: $e");
     } finally {
       notifyListeners();
+      session.end();
     }
   }
 
   // ========== FETCH METHODS FOR CUSTOMER_LOGS COLLECTION ==========
   // Generic fetch function for all call types from CUSTOMER_LOGS collection
   Future<void> fetchInitalActivitiesFromCustomerLogs(String callType) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchInitalActivitiesFromCustomerLogs',
+    );
     print("Fetching $callType from CUSTOMER_LOGS collection");
     activityPages.clear();
     activityList.clear();
@@ -558,13 +624,17 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
       // Get count
       final countQuery = baseQuery.count();
       final snapshot = await countQuery.get();
+      session.trackRead('CUSTOMER_LOGS', 'count', snapshot.count!);
       activityDocCount = snapshot.count!;
       print("Total $callType count: $activityDocCount");
       notifyListeners();
 
       // Fetch query
-      Query query = baseQuery.orderBy("CREATED_AT", descending: true).limit(activityPageSize);
+      Query query = baseQuery
+          .orderBy("CREATED_AT", descending: true)
+          .limit(activityPageSize);
       final querySnapshot = await query.get();
+      session.trackRead('CUSTOMER_LOGS', 'get', querySnapshot.docs.length);
 
       // Process results
       if (querySnapshot.docs.isNotEmpty) {
@@ -583,12 +653,16 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
     } finally {
       isLoadingFetchActivity = false;
       notifyListeners();
+      session.end();
     }
   }
 
   // Process fetched activities from CUSTOMER_LOGS collection
   Future<void> processFetchedActivitiesFromCustomerLogs(
       List<DocumentSnapshot> docs, String callType) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'processFetchedActivitiesFromCustomerLogs',
+    );
     print("Processing $callType from CUSTOMER_LOGS collection");
     activityList.clear();
     filterActivityList.clear();
@@ -600,10 +674,9 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
         var doc = docs[i];
         Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
-
-
         // Add to activity list
-        activityList.add(ActivityModel.fromMap(map, sl: startSerialNumber + i, docId: doc.id));
+        activityList.add(ActivityModel.fromMap(map,
+            sl: startSerialNumber + i, docId: doc.id));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");
         print("Stack trace: $stacktrace");
@@ -611,25 +684,37 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
     }
 
     filterActivityList = List.from(activityList);
-    print('${filterActivityList.length} $callType processed from CUSTOMER_LOGS collection');
+    print(
+        '${filterActivityList.length} $callType processed from CUSTOMER_LOGS collection');
     notifyListeners();
   }
 
   // Count functions for each call type
   Future<void> fetchAllActivitiesPhoneOrderCount() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllActivitiesPhoneOrderCount',
+    );
     try {
       final collection = db.collection("CUSTOMER_LOGS");
       final snapshot = await collection
           .where("CALL_TYPE", isEqualTo: "PHONEORDER")
           .count()
           .get();
+      session.trackRead('CUSTOMER_LOGS', 'count', snapshot.count!);
       // You can add specific counts here if needed
       notifyListeners();
     } catch (e) {
       print("Error fetching phone order count: $e");
+    } finally {
+      session.end();
     }
   }
+
   Future<void> fetchNextPhoneOrderActivity(String callType) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNextPhoneOrderActivity',
+    );
+
     final totalPages = (activityDocCount / activityPageSize).ceil();
 
     if (activityCurrentPageIndex + 1 >= totalPages) {
@@ -650,26 +735,27 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           .startAfterDocument(activityLastDocument!)
           .limit(activityPageSize)
           .get();
+      session.trackRead('CUSTOMER_LOGS', 'get', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isNotEmpty) {
         activityPages.add(querySnapshot.docs);
         activityLastDocument = querySnapshot.docs.last;
         activityCurrentPageIndex++;
-        processFetchedActivitiesFromCustomerLogs(
-            querySnapshot.docs, callType);
+        processFetchedActivitiesFromCustomerLogs(querySnapshot.docs, callType);
       }
     } catch (e) {
       print("Pagination error: $e");
     } finally {
       isLoadingFetchActivity = false;
       notifyListeners();
+      session.end();
     }
   }
 
   Future<void> fetchPhoneOrderActivityAtPage(
-      int pageIndex,
-      String callType,
-      ) async {
+    int pageIndex,
+    String callType,
+  ) async {
     final totalPages = (activityDocCount / activityPageSize).ceil();
 
     if (pageIndex < 0 || pageIndex >= totalPages) return;
@@ -688,6 +774,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
       await fetchNextPhoneOrderActivity(callType);
     }
   }
+
   Query _buildBaseActivityQuery(String callType) {
     Query baseQuery = db.collection("CUSTOMER_LOGS");
 
@@ -715,21 +802,18 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
 
     if (toDate != null) {
       final endOfDay =
-      DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-      baseQuery =
-          baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+          DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+      baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
     }
 
     if (selectedActivityRegionn != null &&
         selectedActivityRegionn != "Select Region") {
-      baseQuery =
-          baseQuery.where("REGION", isEqualTo: selectedActivityRegionn);
+      baseQuery = baseQuery.where("REGION", isEqualTo: selectedActivityRegionn);
     }
 
-    if (selectedChannelFilter != null &&
-        selectedChannelFilter != "Channel") {
-      baseQuery = baseQuery.where(
-          "SELECTED_CHANNEL", isEqualTo: selectedChannelFilter);
+    if (selectedChannelFilter != null && selectedChannelFilter != "Channel") {
+      baseQuery =
+          baseQuery.where("SELECTED_CHANNEL", isEqualTo: selectedChannelFilter);
     }
 
     if (selectedAgentFilter != null && selectedAgentFilter != "Agent") {
@@ -746,47 +830,67 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
     return baseQuery;
   }
 
-
   Future<void> fetchAllActivitiesLocationShiftedCount() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllActivitiesLocationShiftedCount',
+    );
     try {
       final collection = db.collection("CUSTOMER_LOGS");
       final snapshot = await collection
           .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
           .count()
           .get();
+      session.trackRead('CUSTOMER_LOGS', 'count', snapshot.count!);
       notifyListeners();
     } catch (e) {
       print("Error fetching location shifted count: $e");
+    } finally {
+      session.end();
     }
   }
 
   Future<void> fetchAllActivitiesNewCustomerCount() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllActivitiesNewCustomerCount',
+    );
     try {
       final collection = db.collection("CUSTOMER_LOGS");
       final snapshot = await collection
           .where("CALL_TYPE", isEqualTo: "NEW CUSTOMER")
           .count()
           .get();
+      session.trackRead('CUSTOMER_LOGS', 'count', snapshot.count!);
       notifyListeners();
     } catch (e) {
       print("Error fetching new customer count: $e");
+    } finally {
+      session.end();
     }
   }
 
   Future<void> fetchAllActivitiesOtherCount() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllActivitiesOtherCount',
+    );
     try {
       final collection = db.collection("CUSTOMER_LOGS");
       final snapshot = await collection
           .where("CALL_TYPE", isEqualTo: "OTHERCALL")
           .count()
           .get();
+      session.trackRead('CUSTOMER_LOGS', 'count', snapshot.count!);
       notifyListeners();
     } catch (e) {
       print("Error fetching other call count: $e");
+    } finally {
+      session.end();
     }
   }
 
   Future<void> fetchAllVacationCount() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllVacationCount',
+    );
     try {
       final collection = db.collection("CUSTOMER_LOGS");
       final snapshot = await collection
@@ -794,14 +898,21 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
           .count()
           .get();
+            session.trackRead('CUSTOMER_LOGS', 'count', snapshot.count!);
       notifyListeners();
     } catch (e) {
       print("Error fetching vacation count: $e");
+    } finally {
+      session.end();
     }
   }
 
   // Filter function for CUSTOMER_LOGS
-  Future<void> applyInitialActivitiesFilterFromCustomerLogs(String callType) async {
+  Future<void> applyInitialActivitiesFilterFromCustomerLogs(
+      String callType) async {
+       final session = FirestoreLogger.I.startSession(
+      functionName: 'applyInitialActivitiesFilterFromCustomerLogs',
+    );
     print("Applying filter for $callType from CUSTOMER_LOGS collection");
     isLoadingFetchActivity = true;
     notifyListeners();
@@ -826,21 +937,24 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
       }
 
       if (fromDate != null) {
-        baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+        baseQuery =
+            baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
         isActivityFilterActive = true;
       }
 
       if (toDate != null) {
         DateTime endOfDay =
             DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+        baseQuery =
+            baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
         isActivityFilterActive = true;
       }
 
       if (selectedActivityRegionn != null &&
           selectedActivityRegionn!.isNotEmpty &&
           selectedActivityRegionn != "Select Region") {
-        baseQuery = baseQuery.where("REGION", isEqualTo: selectedActivityRegionn);
+        baseQuery =
+            baseQuery.where("REGION", isEqualTo: selectedActivityRegionn);
         isActivityFilterActive = true;
       }
 
@@ -851,21 +965,23 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
       }
 
       if (selectedAgentFilter != null && selectedAgentFilter != "Agent") {
-        baseQuery = baseQuery.where("ADDED_BY_NAME", isEqualTo: selectedAgentFilter);
+        baseQuery =
+            baseQuery.where("ADDED_BY_NAME", isEqualTo: selectedAgentFilter);
         isActivityFilterActive = true;
       }
 
       if (selectedActivityRoute.value != null &&
           selectedActivityRoute.value!.isNotEmpty &&
           selectedActivityRoute.value != "Select Route") {
-        baseQuery = baseQuery.where("ROUTE",
-            isEqualTo: selectedActivityRoute.value);
+        baseQuery =
+            baseQuery.where("ROUTE", isEqualTo: selectedActivityRoute.value);
         isActivityFilterActive = true;
       }
 
       // Get total document count
       final countQuery = baseQuery.count();
       final snapshot = await countQuery.get();
+      session.trackRead('CUSTOMER_LOGS', 'count', snapshot.count!);
       activityDocCount = snapshot.count ?? 0;
       print("Total $callType found with filters: $activityDocCount");
       notifyListeners();
@@ -875,7 +991,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           .orderBy("CREATED_AT", descending: true)
           .limit(activityPageSize);
 
-      final querySnapshot = await finalQuery.get();
+      final querySnapshot = await finalQuery.get();session.trackRead('CUSTOMER_LOGS', 'get', querySnapshot.docs.length);
 
       // Process results
       if (querySnapshot.docs.isNotEmpty) {
@@ -885,7 +1001,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
 
         List<QueryDocumentSnapshot> results = querySnapshot.docs;
 
-        activityPages = [results];
+        activityPages = [results];  
         activityCurrentPageIndex = 0;
         activityLastDocument = results.isNotEmpty ? results.last : null;
         processFetchedActivitiesFromCustomerLogs(results, callType);
@@ -900,7 +1016,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
       isLoadingFetchActivity = false;
       notifyListeners();
     }
-    notifyListeners();
+    notifyListeners();session.end();
   }
 
   // ========== RESET METHODS ==========
@@ -927,4 +1043,3 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
     notifyListeners();
   }
 }
-

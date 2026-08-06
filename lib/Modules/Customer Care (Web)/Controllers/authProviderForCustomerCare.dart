@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashierMainHome_screen.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../views/HomeScreen_CustomerCare.dart';
@@ -13,8 +14,6 @@ class AuthProviderForCustomerCare with ChangeNotifier {
   final TextEditingController mobileController = TextEditingController();
   TextEditingController otpController = TextEditingController();
   bool _isOtpSent = false;
-
-
 
   // Future<void> deleteByRouteNumbers() async {
   //   try {
@@ -114,7 +113,13 @@ class AuthProviderForCustomerCare with ChangeNotifier {
 
   // Modified sendOTP method
   Future<void> sendOTP(BuildContext context) async {
-    if (_isLoading) return;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'sendOTP',
+    );
+    if (_isLoading) {
+      session.end();
+      return;
+    }
 
     _isLoading = true;
     notifyListeners();
@@ -129,6 +134,7 @@ class AuthProviderForCustomerCare with ChangeNotifier {
       );
       _isLoading = false;
       notifyListeners();
+      session.end();
       return;
     }
 
@@ -141,6 +147,7 @@ class AuthProviderForCustomerCare with ChangeNotifier {
       );
       _isLoading = false;
       notifyListeners();
+      session.end();
       return;
     }
 
@@ -150,6 +157,7 @@ class AuthProviderForCustomerCare with ChangeNotifier {
         .where("STAFF_PHONE_NUMBER", isEqualTo: _mobileNumber)
         .where("STAFF_JOB_ROLE", isEqualTo: "Call center team")
         .get();
+    session.trackRead('STAFF_DETAILS', 'get', adminSnapshot.docs.length);
 
     if (adminSnapshot.docs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -160,6 +168,7 @@ class AuthProviderForCustomerCare with ChangeNotifier {
       );
       _isLoading = false;
       notifyListeners();
+      session.end();
       return;
     }
 
@@ -214,6 +223,7 @@ class AuthProviderForCustomerCare with ChangeNotifier {
     }
     _isOtpSent = true;
     notifyListeners();
+    session.end();
   }
 
   // 🔹 Validate OTP & Navigate to Next Screen
@@ -286,8 +296,6 @@ class AuthProviderForCustomerCare with ChangeNotifier {
         ),
       );
     }
-
-
   }
 
   ///customer care logins-----
@@ -295,12 +303,16 @@ class AuthProviderForCustomerCare with ChangeNotifier {
   TextEditingController passwordController = TextEditingController();
   bool isPasswordVisible = false;
 
-  togglePasswordVisible(){
+  togglePasswordVisible() {
     isPasswordVisible = !isPasswordVisible;
     notifyListeners();
   }
 
-  Future<Map<String, String>> loginCustomerCare(String name, String password) async {
+  Future<Map<String, String>> loginCustomerCare(
+      String name, String password) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'loginCustomerCare',
+    );
     try {
       print(name);
 
@@ -310,12 +322,12 @@ class AuthProviderForCustomerCare with ChangeNotifier {
           .where("STAFF_JOB_ROLE", isEqualTo: "Customer Care")
           .limit(1)
           .get();
+      session.trackRead('STAFF_DETAILS', 'get', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isEmpty) {
-              print("kkkkjjjj");
+        print("kkkkjjjj");
         return {"status": "User Name not found!", "designation": ""};
       }
-
 
       var userDoc = querySnapshot.docs.first;
       String storedPassword = userDoc['STAFF_PASSWORD'];
@@ -343,35 +355,33 @@ class AuthProviderForCustomerCare with ChangeNotifier {
           prefs.setString('hotelName', userDoc["STAFF_NAME"]);
           prefs.setString('hotelPhone', userDoc["STAFF_PHONE_NUMBER"]);
         }
-        print({"status": "Login successful!", "designation": userDoc["STAFF_JOB_ROLE"]});
+        print({
+          "status": "Login successful!",
+          "designation": userDoc["STAFF_JOB_ROLE"]
+        });
 
         return {
-          "status": "Login successful!", "designation": userDoc["STAFF_JOB_ROLE"]
-
+          "status": "Login successful!",
+          "designation": userDoc["STAFF_JOB_ROLE"]
         };
-
-
-
       } else {
         return {"status": "Incorrect password!", "designation": ""};
       }
     } catch (e) {
       return {"status": "Error: ${e.toString()}", "designation": ""};
+    } finally {
+      session.end();
     }
-
   }
+
   Future<String> customerCareAuthorization(String name, String password) async {
-    Map<String, String> result=await loginCustomerCare(name,password);
-    if(result["status"] == "Login successful!"){
+    Map<String, String> result = await loginCustomerCare(name, password);
+    if (result["status"] == "Login successful!") {
       return "Login Success";
-    }else{
+    } else {
       return "Login Failed";
     }
   }
-
-
-
-
 
   @override
   void dispose() {

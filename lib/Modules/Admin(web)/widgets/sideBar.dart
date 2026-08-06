@@ -328,12 +328,7 @@ class SidebarForAdmin extends StatelessWidget {
                 adminProvider.clearComplaintCategory();
               },
             ),
-            SidebarItemForAdmin(
-              unselectedicon: "assets/web/adminImages/addroute.png",
-              label: 'Add Route',
-              selected: sidebarProvider.selectedIndex == 12,
-              onTap: () => sidebarProvider.setSelectedIndex(12),
-            ),
+
             SidebarItemForAdmin(
               unselectedicon: "assets/web/adminImages/addregion.png",
               label: 'Regions',
@@ -618,11 +613,7 @@ class IconSidebarForAdmin extends StatelessWidget {
                 adminProvider.getComplaintCategory();
               },
             ),
-            IconSidebarItemForAdmin(
-              unselectedicon: "assets/web/adminImages/addroute.png",
-              selected: sidebarProvider.selectedIndex == 12,
-              onTap: () => sidebarProvider.setSelectedIndex(12),
-            ),
+
             IconSidebarItemForAdmin(
               unselectedicon: "assets/web/adminImages/addregion.png",
               selected: sidebarProvider.selectedIndex == 13,

@@ -120,7 +120,7 @@ class AdminProvider with ChangeNotifier {
       await getRegionsForAdmin();
       await fetchJobRoles();
       getJobRollForAdmin();
-      // await getRouteDetails(); // ✅ ADDED: Fetch route details on startup
+      await getRouteDetails(); // ✅ Fetch route details on startup
       await getLocations();
     }
 
@@ -3132,35 +3132,86 @@ class AdminProvider with ChangeNotifier {
   String? locationId;
   List<LocationsModel> locationDetailsList = [];
 
-// Add function to get routes for a specific region.....
-
   List<String> getRoutesByRegion(BuildContext context, String region) {
-    if (region == 'All' || region == 'Region') {
-      final allRoutes = routeDetailsList.map((route) => route.routeNo).toList();
-      return allRoutes;
+    if (routeDetailsList.isEmpty && adminViewRoutesList.isEmpty) {
+      getRouteDetails();
     }
 
-    if (region.isEmpty) {
-      return [];
-    } else {
-      final routes = routeDetailsList
-          .where((route) => route.region == region)
-          .map((route) => route.routeNo)
+    if (region == 'All' || region == 'Region') {
+      final routes1 = routeDetailsList.map((route) => route.routeNo);
+      final routes2 = adminViewRoutesList.map((route) => route.routeNo);
+      return routes1
+          .followedBy(routes2)
+          .where((n) => n.isNotEmpty)
+          .toSet()
           .toList();
-      return routes;
     }
+
+    final searchRegion = region.trim();
+    if (searchRegion.isEmpty) {
+      return routeDetailsList
+          .map((route) => route.routeNo)
+          .followedBy(adminViewRoutesList.map((r) => r.routeNo))
+          .where((n) => n.isNotEmpty)
+          .toSet()
+          .toList();
+    }
+
+    final lowerSearch = searchRegion.toLowerCase();
+
+    final matchedRegionModels = allRegionsList.where((r) =>
+        r.regionName.trim().toLowerCase() == lowerSearch ||
+        r.regionID.trim().toLowerCase() == lowerSearch).toList();
+
+    final targetNames = matchedRegionModels.map((r) => r.regionName.trim().toLowerCase()).toSet();
+    targetNames.add(lowerSearch);
+
+    final targetIds = matchedRegionModels.map((r) => r.regionID.trim().toLowerCase()).toSet();
+    targetIds.add(lowerSearch);
+
+    final routes1 = routeDetailsList
+        .where((route) {
+          final rName = route.region.trim().toLowerCase();
+          final rId = route.regionId.trim().toLowerCase();
+          return targetNames.contains(rName) || targetIds.contains(rId);
+        })
+        .map((route) => route.routeNo);
+
+    final routes2 = adminViewRoutesList
+        .where((route) {
+          final rName = (route.regionName ?? '').trim().toLowerCase();
+          final rId = (route.regionID ?? '').trim().toLowerCase();
+          return targetNames.contains(rName) || targetIds.contains(rId);
+        })
+        .map((route) => route.routeNo);
+
+    final results = routes1.followedBy(routes2).where((n) => n.isNotEmpty).toSet().toList();
+
+    if (results.isNotEmpty) {
+      return results;
+    }
+
+    final fallback1 = routeDetailsList
+        .where((r) => r.region.toLowerCase().contains(lowerSearch) || r.regionId.toLowerCase().contains(lowerSearch))
+        .map((r) => r.routeNo);
+    final fallback2 = adminViewRoutesList
+        .where((r) => (r.regionName ?? '').toLowerCase().contains(lowerSearch) || (r.regionID ?? '').toLowerCase().contains(lowerSearch))
+        .map((r) => r.routeNo);
+    final fallbackResults = fallback1.followedBy(fallback2).where((n) => n.isNotEmpty).toSet().toList();
+
+    if (fallbackResults.isNotEmpty) {
+      return fallbackResults;
+    }
+
+    return routeDetailsList
+        .map((r) => r.routeNo)
+        .followedBy(adminViewRoutesList.map((r) => r.routeNo))
+        .where((n) => n.isNotEmpty)
+        .toSet()
+        .toList();
   }
   List<String> getRoutesByRegionBulk(BuildContext context, String region) {
-    print('$region');
-    if (region.isEmpty) {
-      return [];
-    } else {
-      final routes = routeDetailsList
-          .where((route) => route.region == region)
-          .map((route) => route.routeNo)
-          .toList();
-      return routes;
-    }
+    return getRoutesByRegion(context, region);
   }
   List<String> getBuildingByRegionAndRoute(
       BuildContext context, String region, String route) {
