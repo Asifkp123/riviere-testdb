@@ -2429,7 +2429,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                     fromWhere: 'CASHIER'),
                                                 context);
                                           } else if (index == 3) {
-                                            print("khnvknvkjnvkj333");
+                                            print("this card called");
                                             await Future.wait([
                                               cashierPro.fetchCustomersByRoute(
                                                 widget.routeNumber,
@@ -2728,7 +2728,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                 ),
                                                 context);
                                           } else if (index == 3) {
-                                            print("khnvknvkjnvkj333");
+                                            print("this card called1111111");
                                             await Future.wait([
                                               cashierPro
                                                   .fetchCustomersByPaymentType(
