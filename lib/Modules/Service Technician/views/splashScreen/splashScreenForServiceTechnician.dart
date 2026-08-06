@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../Sales Executive/controller/authProviderForSE.dart';
 import '../../../Salesman/controllers/ServiceRequestControllers.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 class SplashScreenForServiceTechnician extends StatefulWidget {
   const SplashScreenForServiceTechnician({super.key});
@@ -23,6 +24,10 @@ class _SplashScreenForServiceTechnicianState
   @override
   void initState() {
     super.initState();
+    FirestoreLogger.I.setLocalContext(
+      moduleName: 'ServiceTechnician',
+      screenName: 'Service Technician Splash Screen',
+    );
     _initializeApp();
   }
 
@@ -45,6 +50,15 @@ class _SplashScreenForServiceTechnicianState
         if (phone == null) {
           callNextReplacement(LoginScreenForServiceTechnician(addedByName: '',addedById: '',addedByPhone: '',), context);
         } else {
+          FirestoreLogger.I.setGlobalContext(
+            userId: prefs.getString('userId') ?? phone,
+            userName: prefs.getString('userName'),
+            userRole: 'Service Technician',
+            route: prefs.getString('route'),
+            jobRole: prefs.getString('job_role'),
+            region: prefs.getString('region'),
+            deviceInfo: 'Mobile',
+          );
            authProvider.userAuthorizedForServiceTechnician(phone, context);
         }
       }

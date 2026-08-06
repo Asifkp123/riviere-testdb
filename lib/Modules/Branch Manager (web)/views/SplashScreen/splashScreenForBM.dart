@@ -48,6 +48,14 @@ class _SplashScreenForBranchManager extends State<SplashScreenForBranchManager> 
       if (user == null) {
         callNextReplacement(LoginScreenForBM(), context);
       }else{
+        FirestoreLogger.I.setGlobalContext(
+          userId: prefs.getString('userId') ?? user,
+          userName: prefs.getString('userName'),
+          userRole: 'Branch Manager',
+          jobRole: prefs.getString('job_role'),
+          region: prefs.getString('region'),
+          deviceInfo: 'Web Browser',
+        );
         authProviderForBM.userAuthorizedForBM(user, context);
       }
     });

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../Sales Executive/controller/authProviderForSE.dart';
 import '../../controllers/authProviderForSalesManager.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 class SplashScreenForSalesManager extends StatefulWidget {
   const SplashScreenForSalesManager({super.key});
@@ -26,6 +27,10 @@ class _SplashScreenForSalesManagerState extends State<SplashScreenForSalesManage
   @override
   void initState() {
     super.initState();
+    FirestoreLogger.I.setLocalContext(
+      moduleName: 'SalesManager',
+      screenName: 'SalesManager Splash Screen',
+    );
     localDB();
     AuthProviderForSE authProviderForSE=Provider.of<AuthProviderForSE>(context,listen: false);
     AuthProviderForSalesManager authProviderForSM=Provider.of<AuthProviderForSalesManager>(context,listen: false);
@@ -38,6 +43,14 @@ class _SplashScreenForSalesManagerState extends State<SplashScreenForSalesManage
       if (user == null) {
         callNextReplacement(LoginScreenForSalesManager(addedById: '',addedByName:'' ,addedByPhone:'' ,), context);
       }else{
+        FirestoreLogger.I.setGlobalContext(
+          userId: prefs.getString('userId') ?? user,
+          userName: prefs.getString('userName'),
+          userRole: 'Sales Manager',
+          jobRole: prefs.getString('job_role'),
+          region: prefs.getString('region'),
+          deviceInfo: 'Mobile',
+        );
         authProviderForSM.userAuthorizedForSalesManager(user, context);
       }
     }

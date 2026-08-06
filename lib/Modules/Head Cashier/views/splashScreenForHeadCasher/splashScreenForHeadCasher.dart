@@ -11,6 +11,7 @@ import '../../Controllers/HeadCashierMainProvider.dart';
 import '../../Controllers/headCashierDashboardScreenController.dart';
 import '../DashboardScreen/homeScreenForHeadCashier.dart';
 import '../LoginScreen/loginScreenForHC.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 class SplashScreenForHeadCashier extends StatefulWidget {
   const SplashScreenForHeadCashier({super.key});
@@ -27,6 +28,10 @@ class _SplashScreenForHeadCashierState
   @override
   void initState() {
     super.initState();
+    FirestoreLogger.I.setLocalContext(
+      moduleName: 'HeadCashier',
+      screenName: 'Head Cashier Splash Screen',
+    );
     _initializeApp();
   }
 
@@ -63,6 +68,15 @@ class _SplashScreenForHeadCashierState
       DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
       // headCashierProvider.fetchSeOrRouteSalesReportForHeadCashier(savedRegionId,firstDate,endDate,null);
       await pro.fetchSalesExecutive(savedRegionId);
+
+      FirestoreLogger.I.setGlobalContext(
+        userId: savedPhone,
+        userName: staffName,
+        userRole: 'Head Cashier',
+        jobRole: staffJobRole,
+        region: savedRegion,
+        deviceInfo: 'Web Browser',
+      );
 
       pushAndRemoveUntil(HomeScreenForHeadCashier(adminName: staffName.toString(), adminRegion: savedRegion.toString(), adminRegionId: savedRegionId, ), context);
     } else {
