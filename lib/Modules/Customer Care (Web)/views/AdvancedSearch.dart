@@ -102,7 +102,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
           const SizedBox(width: 4),
           IconButton(
             onPressed: onClose,
-            icon: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
+            icon:
+                const Icon(Icons.close_rounded, color: Colors.white, size: 18),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
             splashRadius: 18,
@@ -398,7 +399,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     }
 
     List<String> searchCriteria = [];
-    if (nameQuery.isNotEmpty) searchCriteria.add('Name: $nameQuery');if (emailQuery.isNotEmpty) searchCriteria.add('Email: $emailQuery');
+    if (nameQuery.isNotEmpty) searchCriteria.add('Name: $nameQuery');
+    if (emailQuery.isNotEmpty) searchCriteria.add('Email: $emailQuery');
     if (placeQuery.isNotEmpty) searchCriteria.add('Location: $placeQuery');
     if (phoneQuery.isNotEmpty) searchCriteria.add('Phone: $phoneQuery');
     if (streetQuery.isNotEmpty) searchCriteria.add('Street: $streetQuery');
@@ -537,861 +539,951 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
       },
       child: Scaffold(
         backgroundColor: whiteF7F7,
-        body: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                sizedBoxHT25,
-                const ContainerWithBackButton(),
-                sizedBoxHT10,
-                Container(
-                  margin: const EdgeInsets.only(top: 5),
-                  padding: const EdgeInsets.all(15),
-                  decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.3),
-                        spreadRadius: -4,
-                        blurRadius: 5,
-                        blurStyle: BlurStyle.outer,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  sizedBoxHT25,
+                  const ContainerWithBackButton(),
+                  sizedBoxHT10,
+                ],
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          // Row(
-                          //   mainAxisSize: MainAxisSize.min,
-                          //   children: [
-                          //     if (carePro.selectedSearchType.isEmpty) ...[
-                          //       _buildTypeButton(
-                          //         label: "Customer",
-                          //         color: const Color(0xFF2C3F9D),
-                          //         onTap: () {
-                          //           carePro.setSearchType("CUSTOMER");
-                          //           carePro.clearSearchResults();
-                          //         },
-                          //         height: height / 18,
-                          //       ),
-                          //       const SizedBox(width: 8),
-                          //       _buildTypeButton(
-                          //         label: "Enquiry",
-                          //         color: const Color(0xFF2C3F9D),
-                          //         onTap: () {
-                          //           carePro.setSearchType("ENQUIRY");
-                          //           carePro.clearSearchResults();
-                          //         },
-                          //         height: height / 18,
-                          //       ),
-                          //     ] else ...[
-                          //       _buildSelectedType(
-                          //         label: carePro.selectedSearchType == "CUSTOMER"
-                          //             ? "Customer"
-                          //             : "Enquiry",
-                          //         color: const Color(0xFF2C3F9D),
-                          //         onClose: () {
-                          //           carePro.setSearchType("");
-                          //           carePro.clearSearchResults();
-                          //         },
-                          //         height: height / 18,
-                          //       ),
-                          //     ],
-                          //   ],
-                          // ),
-                          InkWell(
-                            onTap: () {
-                              setState(() {
-                                _isMinimized = !_isMinimized;
-                              });
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: blue3F9D.withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    _isMinimized
-                                        ? Icons.expand_more
-                                        : Icons.expand_less,
-                                    color: blue3F9D,
-                                    size: 18,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    _isMinimized ? "Show More" : "Minimize",
-                                    style: GoogleFonts.poppins(
-                                      color: blue3F9D,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
+                      Container(
+                        margin: const EdgeInsets.only(top: 5),
+                        padding: const EdgeInsets.all(15),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(14),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.3),
+                              spreadRadius: -4,
+                              blurRadius: 5,
+                              blurStyle: BlurStyle.outer,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                // Row(
+                                //   mainAxisSize: MainAxisSize.min,
+                                //   children: [
+                                //     if (carePro.selectedSearchType.isEmpty) ...[
+                                //       _buildTypeButton(
+                                //         label: "Customer",
+                                //         color: const Color(0xFF2C3F9D),
+                                //         onTap: () {
+                                //           carePro.setSearchType("CUSTOMER");
+                                //           carePro.clearSearchResults();
+                                //         },
+                                //         height: height / 18,
+                                //       ),
+                                //       const SizedBox(width: 8),
+                                //       _buildTypeButton(
+                                //         label: "Enquiry",
+                                //         color: const Color(0xFF2C3F9D),
+                                //         onTap: () {
+                                //           carePro.setSearchType("ENQUIRY");
+                                //           carePro.clearSearchResults();
+                                //         },
+                                //         height: height / 18,
+                                //       ),
+                                //     ] else ...[
+                                //       _buildSelectedType(
+                                //         label: carePro.selectedSearchType == "CUSTOMER"
+                                //             ? "Customer"
+                                //             : "Enquiry",
+                                //         color: const Color(0xFF2C3F9D),
+                                //         onClose: () {
+                                //           carePro.setSearchType("");
+                                //           carePro.clearSearchResults();
+                                //         },
+                                //         height: height / 18,
+                                //       ),
+                                //     ],
+                                //   ],
+                                // ),
+                                InkWell(
+                                  onTap: () {
+                                    setState(() {
+                                      _isMinimized = !_isMinimized;
+                                    });
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 12, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: blue3F9D.withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          _isMinimized
+                                              ? Icons.expand_more
+                                              : Icons.expand_less,
+                                          color: blue3F9D,
+                                          size: 18,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          _isMinimized
+                                              ? "Show More"
+                                              : "Minimize",
+                                          style: GoogleFonts.poppins(
+                                            color: blue3F9D,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              children: [
-                                _buildFormField(
-                                  controller:
-                                      _customerFormData.customerNameController,
-                                  label: "Customer Name",
-                                  hint: "Enter customer name",
-                                  focusNode:
-                                      _customerFormData.customerNameFocus,
-                                  nextFocus: _customerFormData.routeFocus,
-                                  isRequired: true,
-                                  width: formWidth,
                                 ),
-
-                                buildBuildingDropdown(
-                                  context,
-                                  _customerFormData,
-                                  width: formWidth,
-                                  onSearch: _performSearch,
-                                ),
-                                if (!_isMinimized) ...[
-                                  _buildFormField(
-                                    controller:
-                                        _customerFormData.phoneNumberController,
-                                    label: "Phone Number",
-                                    hint: "Enter phone number",
-                                    focusNode:
-                                        _customerFormData.phoneNumberFocus,
-                                    nextFocus:
-                                        _customerFormData.whatsappNumberFocus,
-                                    isRequired: true,
-                                    keyboardType: TextInputType.phone,
-                                    width: formWidth,
-                                  ),
-                                  buildDeliveryDayDropdown(context,
-                                      _customerFormData.serviceDayController),
-                                  _buildFormField(
-                                    controller:
-                                        _customerFormData.mainRoadController,
-                                    label: "Main Road",
-                                    hint: "Enter main road",
-                                    focusNode: _customerFormData.mainRoadFocus,
-                                    nextFocus: _customerFormData.salesManFocus,
-                                    isRequired: true,
-                                    width: formWidth,
-                                  ),
-                                ],
-
-                                // SizedBox(height: 10,),
                               ],
                             ),
-                          ),
-                          sizedBoxWT15,
-                          Expanded(
-                            child: Column(
+                            const SizedBox(height: 10),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                buildRegionDropdown(context, _customerFormData,
-                                    onSearch: _performSearch),
-                                buildBuildingNumberDropdown(
-                                  context,
-                                  _customerFormData,
-                                  width: formWidth,
-                                  onSearch: _performSearch,
-                                ),
-                                if (!_isMinimized) ...[
-                                  _buildFormField(
-                                    controller: _customerFormData
-                                        .whatsappNumberController,
-                                    label: "Whatsapp Number",
-                                    hint: "Enter whatsapp number",
-                                    focusNode:
-                                        _customerFormData.whatsappNumberFocus,
-                                    nextFocus:
-                                        _customerFormData.buildingNameFocus,
-                                    isRequired: true,
-                                    keyboardType: TextInputType.phone,
-                                    width: formWidth,
-                                  ),
-                                  _buildFormField(
-                                    controller:
-                                        _customerFormData.streetNameController,
-                                    label: "Street Name",
-                                    hint: "Enter street name",
-                                    focusNode:
-                                        _customerFormData.streetNameFocus,
-                                    nextFocus: _customerFormData.mainRoadFocus,
-                                    isRequired: true,
-                                    width: formWidth,
-                                  ),
-                                  _buildFormField(
-                                    controller:
-                                        _customerFormData.customerIdController,
-                                    label: "Customer ID",
-                                    hint: "Enter customer ID",
-                                    focusNode:
-                                        _customerFormData.customerIdFocus,
-                                    nextFocus:
-                                        _customerFormData.customerCategoryFocus,
-                                    isRequired: true,
-                                    width: formWidth,
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                          sizedBoxWT15,
-                          Expanded(
-                            child: Column(
-                              children: [
-                                buildLocationDropdown(
-                                  context,
-                                  _customerFormData,
-                                  width: formWidth,
-                                ),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      flex: 1,
-                                      child: _buildFormField(
+                                Expanded(
+                                  child: Column(
+                                    children: [
+                                      _buildFormField(
                                         controller: _customerFormData
-                                            .floorNumberController,
-                                        label: "Floor Number",
-                                        hint: "Floor",
+                                            .customerNameController,
+                                        label: "Customer Name",
+                                        hint: "Enter customer name",
                                         focusNode:
-                                            _customerFormData.floorNumberFocus,
-                                        nextFocus:
-                                            _customerFormData.roomNumberFocus,
-                                        isRequired: true,
-                                        keyboardType: TextInputType.number,
-                                        width: (formWidth - 10) / 2,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      flex: 1,
-                                      child: _buildFormField(
-                                        controller: _customerFormData
-                                            .roomNumberController,
-                                        label: "Room Number",
-                                        hint: "Room",
-                                        focusNode:
-                                            _customerFormData.roomNumberFocus,
-                                        nextFocus:
-                                            _customerFormData.locationCodeFocus,
-                                        isRequired: true,
-                                        keyboardType: TextInputType.number,
-                                        width: (formWidth - 10) / 2,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      flex: 1,
-                                      child: _buildFormField(
-                                        controller:
-                                            _customerFormData.routeController,
-                                        label: "Route",
-                                        hint: "route",
-                                        focusNode: _customerFormData.routeFocus,
-                                        nextFocus: _customerFormData
-                                            .buildingNameSecondFocus,
+                                            _customerFormData.customerNameFocus,
+                                        nextFocus: _customerFormData.routeFocus,
                                         isRequired: true,
                                         width: formWidth,
                                       ),
-                                    ),
-                                  ],
-                                ),
-                                if (!_isMinimized) ...[
-                                  _buildFormField(
-                                    controller:
-                                        _customerFormData.emailController,
-                                    label: "Email",
-                                    hint: "Enter email",
-                                    focusNode: _customerFormData.emailFocus,
-                                    nextFocus:
-                                        _customerFormData.joinedDateFocus,
-                                    keyboardType: TextInputType.emailAddress,
-                                    isRequired: true,
-                                    // width: (formWidth - 10) / 2,
-                                    width: formWidth,
-                                  ),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: _buildFormField(
-                                          controller: _customerFormData
-                                              .landMarkController,
-                                          label: "Land Mark",
-                                          hint: "Enter landmark",
-                                          focusNode:
-                                              _customerFormData.landMarkFocus,
-                                          nextFocus: _customerFormData
-                                              .locationNameFocus,
-                                          isRequired: true,
-                                          width: (formWidth - 10) / 2,
-                                        ),
+
+                                      buildBuildingDropdown(
+                                        context,
+                                        _customerFormData,
+                                        width: formWidth,
+                                        onSearch: _performSearch,
                                       ),
+                                      if (!_isMinimized) ...[
+                                        _buildFormField(
+                                          controller: _customerFormData
+                                              .phoneNumberController,
+                                          label: "Phone Number",
+                                          hint: "Enter phone number",
+                                          focusNode: _customerFormData
+                                              .phoneNumberFocus,
+                                          nextFocus: _customerFormData
+                                              .whatsappNumberFocus,
+                                          isRequired: true,
+                                          keyboardType: TextInputType.phone,
+                                          width: formWidth,
+                                        ),
+                                        buildDeliveryDayDropdown(
+                                            context,
+                                            _customerFormData
+                                                .serviceDayController),
+                                        _buildFormField(
+                                          controller: _customerFormData
+                                              .mainRoadController,
+                                          label: "Main Road",
+                                          hint: "Enter main road",
+                                          focusNode:
+                                              _customerFormData.mainRoadFocus,
+                                          nextFocus:
+                                              _customerFormData.salesManFocus,
+                                          isRequired: true,
+                                          width: formWidth,
+                                        ),
+                                      ],
+
+                                      // SizedBox(height: 10,),
                                     ],
                                   ),
-                                  Column(
+                                ),
+                                sizedBoxWT15,
+                                Expanded(
+                                  child: Column(
                                     children: [
-                                      const Padding(
-                                        padding:
-                                            EdgeInsets.only(left: 4, bottom: 4),
-                                        child: Row(
+                                      buildRegionDropdown(
+                                          context, _customerFormData,
+                                          onSearch: _performSearch),
+                                      buildBuildingNumberDropdown(
+                                        context,
+                                        _customerFormData,
+                                        width: formWidth,
+                                        onSearch: _performSearch,
+                                      ),
+                                      if (!_isMinimized) ...[
+                                        _buildFormField(
+                                          controller: _customerFormData
+                                              .whatsappNumberController,
+                                          label: "Whatsapp Number",
+                                          hint: "Enter whatsapp number",
+                                          focusNode: _customerFormData
+                                              .whatsappNumberFocus,
+                                          nextFocus: _customerFormData
+                                              .buildingNameFocus,
+                                          isRequired: true,
+                                          keyboardType: TextInputType.phone,
+                                          width: formWidth,
+                                        ),
+                                        _buildFormField(
+                                          controller: _customerFormData
+                                              .streetNameController,
+                                          label: "Street Name",
+                                          hint: "Enter street name",
+                                          focusNode:
+                                              _customerFormData.streetNameFocus,
+                                          nextFocus:
+                                              _customerFormData.mainRoadFocus,
+                                          isRequired: true,
+                                          width: formWidth,
+                                        ),
+                                        _buildFormField(
+                                          controller: _customerFormData
+                                              .customerIdController,
+                                          label: "Customer ID",
+                                          hint: "Enter customer ID",
+                                          focusNode:
+                                              _customerFormData.customerIdFocus,
+                                          nextFocus: _customerFormData
+                                              .customerCategoryFocus,
+                                          isRequired: true,
+                                          width: formWidth,
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                                sizedBoxWT15,
+                                Expanded(
+                                  child: Column(
+                                    children: [
+                                      buildLocationDropdown(
+                                        context,
+                                        _customerFormData,
+                                        width: formWidth,
+                                      ),
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            flex: 1,
+                                            child: _buildFormField(
+                                              controller: _customerFormData
+                                                  .floorNumberController,
+                                              label: "Floor Number",
+                                              hint: "Floor",
+                                              focusNode: _customerFormData
+                                                  .floorNumberFocus,
+                                              nextFocus: _customerFormData
+                                                  .roomNumberFocus,
+                                              isRequired: true,
+                                              keyboardType:
+                                                  TextInputType.number,
+                                              width: (formWidth - 10) / 2,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            flex: 1,
+                                            child: _buildFormField(
+                                              controller: _customerFormData
+                                                  .roomNumberController,
+                                              label: "Room Number",
+                                              hint: "Room",
+                                              focusNode: _customerFormData
+                                                  .roomNumberFocus,
+                                              nextFocus: _customerFormData
+                                                  .locationCodeFocus,
+                                              isRequired: true,
+                                              keyboardType:
+                                                  TextInputType.number,
+                                              width: (formWidth - 10) / 2,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            flex: 1,
+                                            child: _buildFormField(
+                                              controller: _customerFormData
+                                                  .routeController,
+                                              label: "Route",
+                                              hint: "route",
+                                              focusNode:
+                                                  _customerFormData.routeFocus,
+                                              nextFocus: _customerFormData
+                                                  .buildingNameSecondFocus,
+                                              isRequired: true,
+                                              width: formWidth,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      if (!_isMinimized) ...[
+                                        _buildFormField(
+                                          controller:
+                                              _customerFormData.emailController,
+                                          label: "Email",
+                                          hint: "Enter email",
+                                          focusNode:
+                                              _customerFormData.emailFocus,
+                                          nextFocus:
+                                              _customerFormData.joinedDateFocus,
+                                          keyboardType:
+                                              TextInputType.emailAddress,
+                                          isRequired: true,
+                                          // width: (formWidth - 10) / 2,
+                                          width: formWidth,
+                                        ),
+                                        Row(
                                           children: [
-                                            Text(
-                                              'Customer Type',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w400,
-                                                color: Color(0xFF545454),
+                                            Expanded(
+                                              child: _buildFormField(
+                                                controller: _customerFormData
+                                                    .landMarkController,
+                                                label: "Land Mark",
+                                                hint: "Enter landmark",
+                                                focusNode: _customerFormData
+                                                    .landMarkFocus,
+                                                nextFocus: _customerFormData
+                                                    .locationNameFocus,
+                                                isRequired: true,
+                                                width: (formWidth - 10) / 2,
                                               ),
                                             ),
                                           ],
                                         ),
-                                      ),
-                                      Consumer<CustomerCareWebMainProvider>(
-                                        builder:
-                                            (context, databaseProvider, child) {
-                                          return Row(
-                                            children: [
-                                              Expanded(
-                                                flex: 4,
-                                                child: Container(
-                                                  decoration: BoxDecoration(
-                                                    color: const Color(
-                                                        0xFFFF4F4F4),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            12),
-                                                    boxShadow: [
-                                                      BoxShadow(
-                                                        color: Colors.black
-                                                            .withOpacity(0.1),
-                                                        offset:
-                                                            const Offset(0, 4),
-                                                        blurRadius: 8,
-                                                        spreadRadius: -1,
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  child:
-                                                      CustomDropdownForAddCustomer(
-                                                    backgroundColor:
-                                                        const Color(
-                                                            0xFFFF4F4F4),
-                                                    showShadow: false,
-                                                    width: double.infinity,
-                                                    borderColor: Colors
-                                                        .white, // Assuming whiteFFFF is Colors.white
-                                                    borderRadius: 12,
-                                                    title: 'Customer Type',
-                                                    showTitle: false,
-                                                    hintText: 'Customer Type',
-                                                    hintTextWeight:
-                                                        FontWeight.w400,
-                                                    hintTextSize: 13,
-                                                    hintTextColor:
-                                                        Colors.grey[400],
-                                                    titleStyle: const TextStyle(
-                                                      fontSize: 13,
+                                        Column(
+                                          children: [
+                                            const Padding(
+                                              padding: EdgeInsets.only(
+                                                  left: 4, bottom: 4),
+                                              child: Row(
+                                                children: [
+                                                  Text(
+                                                    'Customer Type',
+                                                    style: TextStyle(
+                                                      fontSize: 12,
                                                       fontWeight:
                                                           FontWeight.w400,
-                                                      fontFamily:
-                                                          'Google Poppins',
+                                                      color: Color(0xFF545454),
                                                     ),
-                                                    focusNode: _customerFormData
-                                                        .customerTypeFocusNode,
-                                                    nextFocusNode:
-                                                        _customerFormData
-                                                            .customerNameFocus,
-                                                    options: databaseProvider
-                                                            .customerTypeNames
-                                                            .toSet()
-                                                            .toList()
-                                                            .isEmpty
-                                                        ? [
-                                                            'No options available'
-                                                          ]
-                                                        : databaseProvider
-                                                            .customerTypeNames
-                                                            .toSet()
-                                                            .toList(),
-                                                    value: databaseProvider
-                                                            .customerTypeNames
-                                                            .toSet()
-                                                            .toList()
-                                                            .contains(
-                                                                databaseProvider
-                                                                    .selectedCustomerType)
-                                                        ? databaseProvider
-                                                            .selectedCustomerType
-                                                        : null,
-                                                    // value: databaseProvider
-                                                    //         .selectedCustomerType
-                                                    //         .isEmpty
-                                                    //     ? null
-                                                    //     : databaseProvider
-                                                    //         .selectedCustomerType,
-                                                    // onSelected:
-                                                    //     (String? selected) {
-                                                    //   databaseProvider
-                                                    //       .updateCustomerType(
-                                                    //           selected);
-                                                    //   _customerFormData
-                                                    //       .customerCategoryController
-                                                    //       .text = selected ?? '';
-                                                    // },
-                                                    onSelected:
-                                                        (String? selected) {
-                                                      databaseProvider
-                                                          .updateCustomerType(
-                                                              selected);
-                                                      _customerFormData
-                                                          .customerCategoryController
-                                                          .text = selected ?? '';
-                                                    },
                                                   ),
-                                                ),
+                                                ],
                                               ),
-                                              Expanded(
-                                                flex: 1,
-                                                child: Container(
-                                                  height: 48,
-                                                  width: 48,
-                                                  decoration: BoxDecoration(
-                                                    color: Colors.white,
-                                                    shape: BoxShape.circle,
-                                                    boxShadow: [
-                                                      BoxShadow(
-                                                        color: Colors.black
-                                                            .withOpacity(0.15),
-                                                        offset:
-                                                            const Offset(0, 3),
-                                                        blurRadius: 6,
+                                            ),
+                                            Consumer<
+                                                CustomerCareWebMainProvider>(
+                                              builder: (context,
+                                                  databaseProvider, child) {
+                                                return Row(
+                                                  children: [
+                                                    Expanded(
+                                                      flex: 4,
+                                                      child: Container(
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          color: const Color(
+                                                              0xFFFF4F4F4),
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(12),
+                                                          boxShadow: [
+                                                            BoxShadow(
+                                                              color: Colors
+                                                                  .black
+                                                                  .withOpacity(
+                                                                      0.1),
+                                                              offset:
+                                                                  const Offset(
+                                                                      0, 4),
+                                                              blurRadius: 8,
+                                                              spreadRadius: -1,
+                                                            ),
+                                                          ],
+                                                        ),
+                                                        child:
+                                                            CustomDropdownForAddCustomer(
+                                                          backgroundColor:
+                                                              const Color(
+                                                                  0xFFFF4F4F4),
+                                                          showShadow: false,
+                                                          width:
+                                                              double.infinity,
+                                                          borderColor: Colors
+                                                              .white, // Assuming whiteFFFF is Colors.white
+                                                          borderRadius: 12,
+                                                          title:
+                                                              'Customer Type',
+                                                          showTitle: false,
+                                                          hintText:
+                                                              'Customer Type',
+                                                          hintTextWeight:
+                                                              FontWeight.w400,
+                                                          hintTextSize: 13,
+                                                          hintTextColor:
+                                                              Colors.grey[400],
+                                                          titleStyle:
+                                                              const TextStyle(
+                                                            fontSize: 13,
+                                                            fontWeight:
+                                                                FontWeight.w400,
+                                                            fontFamily:
+                                                                'Google Poppins',
+                                                          ),
+                                                          focusNode:
+                                                              _customerFormData
+                                                                  .customerTypeFocusNode,
+                                                          nextFocusNode:
+                                                              _customerFormData
+                                                                  .customerNameFocus,
+                                                          options: databaseProvider
+                                                                  .customerTypeNames
+                                                                  .toSet()
+                                                                  .toList()
+                                                                  .isEmpty
+                                                              ? [
+                                                                  'No options available'
+                                                                ]
+                                                              : databaseProvider
+                                                                  .customerTypeNames
+                                                                  .toSet()
+                                                                  .toList(),
+                                                          value: databaseProvider
+                                                                  .customerTypeNames
+                                                                  .toSet()
+                                                                  .toList()
+                                                                  .contains(
+                                                                      databaseProvider
+                                                                          .selectedCustomerType)
+                                                              ? databaseProvider
+                                                                  .selectedCustomerType
+                                                              : null,
+                                                          // value: databaseProvider
+                                                          //         .selectedCustomerType
+                                                          //         .isEmpty
+                                                          //     ? null
+                                                          //     : databaseProvider
+                                                          //         .selectedCustomerType,
+                                                          // onSelected:
+                                                          //     (String? selected) {
+                                                          //   databaseProvider
+                                                          //       .updateCustomerType(
+                                                          //           selected);
+                                                          //   _customerFormData
+                                                          //       .customerCategoryController
+                                                          //       .text = selected ?? '';
+                                                          // },
+                                                          onSelected: (String?
+                                                              selected) {
+                                                            databaseProvider
+                                                                .updateCustomerType(
+                                                                    selected);
+                                                            _customerFormData
+                                                                    .customerCategoryController
+                                                                    .text =
+                                                                selected ?? '';
+                                                          },
+                                                        ),
                                                       ),
-                                                    ],
-                                                  ),
-                                                  child: IconButton(
-                                                    icon: const Icon(
-                                                      Icons.close,
-                                                      color: Colors.black,
-                                                      size: 20,
                                                     ),
-                                                    onPressed: () {
-                                                      databaseProvider
-                                                          .updateCustomerType(
-                                                              null);
-                                                    },
+                                                    Expanded(
+                                                      flex: 1,
+                                                      child: Container(
+                                                        height: 48,
+                                                        width: 48,
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          color: Colors.white,
+                                                          shape:
+                                                              BoxShape.circle,
+                                                          boxShadow: [
+                                                            BoxShadow(
+                                                              color: Colors
+                                                                  .black
+                                                                  .withOpacity(
+                                                                      0.15),
+                                                              offset:
+                                                                  const Offset(
+                                                                      0, 3),
+                                                              blurRadius: 6,
+                                                            ),
+                                                          ],
+                                                        ),
+                                                        child: IconButton(
+                                                          icon: const Icon(
+                                                            Icons.close,
+                                                            color: Colors.black,
+                                                            size: 20,
+                                                          ),
+                                                          onPressed: () {
+                                                            databaseProvider
+                                                                .updateCustomerType(
+                                                                    null);
+                                                          },
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                );
+                                              },
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            sizedBoxHT25,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                Consumer<CustomerCareWebMainProvider>(
+                                    builder: (context, careProvider, child) {
+                                  return InkWell(
+                                    onTap: () {
+                                      _customerFormData.clearAll();
+                                      careProvider.clearSearchResults();
+                                      clearProValues(context);
+                                      careProvider.setDeliveryDayName(null,
+                                          -1); // Reset to null to show hint
+                                      careProvider.toggleRegion(
+                                          '', ''); // Reset to empty strings
+                                      _customerFormData.emiratesController
+                                          .clear(); // Clear the controller
+                                      _customerMessageController.clear();
+                                    },
+                                    child: Container(
+                                      width: width / 2.18,
+                                      height: 50,
+                                      decoration: BoxDecoration(
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: Colors.black12,
+                                            blurStyle: BlurStyle.outer,
+                                            blurRadius: 5,
+                                          ),
+                                        ],
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(color: greyE9E9),
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          const Icon(
+                                            Icons.settings_backup_restore_sharp,
+                                            size: 12,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text_Widget(
+                                            text: "Clear all",
+                                            fontSize: font18,
+                                            fontweight: wt600,
+                                            color: grey5454,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }),
+                                sizedBoxWT20,
+                                Consumer<CustomerCareWebMainProvider>(
+                                  builder: (context, value, child) {
+                                    return value.searchLoader
+                                        ? const Center(
+                                            child: CircularProgressIndicator(
+                                                color: Colors.blue))
+                                        : InkWell(
+                                            onTap: () async {
+                                              value
+                                                  .startNewSearch(); // Reset pagination for new search
+                                              await _performSearch();
+                                            },
+                                            child: Container(
+                                              width: width / 2.18,
+                                              height: 50,
+                                              decoration: BoxDecoration(
+                                                color: blue3F9D,
+                                                boxShadow: const [
+                                                  BoxShadow(
+                                                    color: Colors.black12,
+                                                    blurStyle: BlurStyle.outer,
+                                                    blurRadius: 5,
                                                   ),
-                                                ),
+                                                ],
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
                                               ),
-                                            ],
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  const Icon(
+                                                    Icons.search,
+                                                    size: 15,
+                                                    color: Colors.white,
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  Text_Widget(
+                                                    text: "Search...",
+                                                    fontSize: font18,
+                                                    fontweight: wt600,
+                                                    color: whiteFFFF,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          );
+                                  },
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      sizedBoxHT5,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Text_Widget(
+                          text: "Results",
+                          fontSize: font15,
+                          fontweight: wt500,
+                        ),
+                      ),
+                      // sizedBoxHT25,
+                      Consumer4<
+                          CustomerCareWebMainProvider,
+                          ActivityLogsProvider,
+                          CustomerDetailsProvider,
+                          SalesExecutiveProvider>(
+                        builder: (context1, carePro, activityLogPro,
+                            customerPro, salesExePro, value) {
+                          return SizedBox(
+                            child: carePro.searchResults.isNotEmpty
+                                ? Column(
+                                    children: [
+                                      MasonryGridView.count(
+                                        crossAxisCount: 1,
+                                        mainAxisSpacing: 2,
+                                        crossAxisSpacing: 10,
+                                        shrinkWrap: true,
+                                        physics:
+                                            const NeverScrollableScrollPhysics(),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 16, vertical: 10),
+                                        itemCount: carePro.searchResults.length,
+                                        itemBuilder: (context, index) {
+                                          final customer =
+                                              carePro.searchResults[index];
+                                          return GestureDetector(
+                                            onTap: () async {
+                                              if (carePro
+                                                  .isLoadingCustomerData) {
+                                                return;
+                                              }
+
+                                              if (carePro
+                                                      .isLoadingCustomerData ==
+                                                  false) {
+                                                print("finction called");
+                                                carePro
+                                                    .tempCustomerMessageController
+                                                    .clear();
+                                                carePro.messageController
+                                                    .clear();
+                                                carePro.messageSavedBool =
+                                                    false;
+
+                                                carePro.notifyListeners();
+
+                                                showLoadingDialog(context);
+
+                                                var customers = await carePro
+                                                    .fetchCustomerDetailsNewStructure(
+                                                  carePro.selectedSearchType ==
+                                                          "CUSTOMER"
+                                                      ? (customer
+                                                              .customerPhone ??
+                                                          '')
+                                                      : customer.id,
+                                                  context,
+                                                  collectionName:
+                                                      carePro.selectedSearchType ==
+                                                              "CUSTOMER"
+                                                          ? "CUSTOMERS"
+                                                          : "ENQUIRIES",
+                                                  navigateOnEmpty: false,
+                                                );
+
+                                                if (customers != null &&
+                                                    customers.isNotEmpty) {
+                                                  salesExePro.weeklyAverageConsumption(
+                                                      (customers.first[
+                                                                  'CUSTOMER_ID'] ??
+                                                              customers.first[
+                                                                  'ENQUIRY_ID'] ??
+                                                              '')
+                                                          .toString());
+
+                                                  String? region = customers
+                                                          .first['REGION']
+                                                          ?.toString() ??
+                                                      '-';
+                                                  String? cusID = (customers
+                                                                      .first[
+                                                                  'CUSTOMER_ID'] ??
+                                                              customers.first[
+                                                                  'ENQUIRY_ID'])
+                                                          ?.toString() ??
+                                                      '-';
+                                                  String? customerStatus = (customers
+                                                                      .first[
+                                                                  'CUSTOMER_STATUS'] ??
+                                                              customers.first[
+                                                                  'ENQUIRY_STATUS'])
+                                                          ?.toString() ??
+                                                      '-';
+
+                                                  String? routeID = (customers
+                                                                      .first[
+                                                                  'ROUTE_ID'] !=
+                                                              null &&
+                                                          customers
+                                                              .first['ROUTE_ID']
+                                                              .toString()
+                                                              .isNotEmpty)
+                                                      ? customers
+                                                          .first['ROUTE_ID']
+                                                          .toString()
+                                                      : customers.first[
+                                                                  'ROUTE_NUMBER']
+                                                              ?.toString() ??
+                                                          '-';
+                                                  String? routNumber = customers
+                                                          .first['ROUTE_NUMBER']
+                                                          ?.toString() ??
+                                                      '-';
+                                                  String? customerPrice = customers
+                                                          .first[
+                                                              'CUSTOMER_PRICE']
+                                                          ?.toString() ??
+                                                      '-';
+                                                  int dstBottles = (customers
+                                                              .first[
+                                                          'DSR_BOTTLES'] is int)
+                                                      ? customers
+                                                          .first['DSR_BOTTLES']
+                                                      : int.tryParse(customers
+                                                                  .first[
+                                                                      'DSR_BOTTLES']
+                                                                  ?.toString() ??
+                                                              '0') ??
+                                                          0;
+
+                                                  await carePro.setCustomerID(
+                                                    customerStatus,
+                                                    cusID,
+                                                    context,
+                                                    region.isNotEmpty
+                                                        ? region
+                                                        : '-',
+                                                    routeID.isNotEmpty
+                                                        ? routeID
+                                                        : '-',
+                                                    routNumber.isNotEmpty
+                                                        ? routNumber
+                                                        : '-',
+                                                    customerPrice.isNotEmpty
+                                                        ? customerPrice
+                                                        : '-',
+                                                    dstBottles,
+                                                  );
+
+                                                  // carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+                                                  await carePro
+                                                      .fetchLast3ConsumptionHistory(
+                                                          activityLogPro
+                                                              .selectedCustomerID);
+                                                  await carePro
+                                                      .fetchAllConsumptionHistory(
+                                                          activityLogPro
+                                                              .selectedCustomerID);
+                                                  carePro.getGreetingMessage();
+                                                  await carePro.getAllProducts(
+                                                      region, customerPrice);
+                                                  await carePro
+                                                      .getCoupenProducts(
+                                                          region);
+
+                                                  activityLogPro
+                                                      .applyInitalActivityLogs(
+                                                          "");
+                                                  await activityLogPro
+                                                      .fetchLastThreeActivityLogs(
+                                                          activityLogPro
+                                                              .selectedCustomerID);
+                                                  activityLogPro.getUserName();
+                                                  // Safely fetch pet bottles & accessories using customer's actual region
+                                                  String activeRegion =
+                                                      (region != null &&
+                                                              region != '-' &&
+                                                              region.isNotEmpty)
+                                                          ? region
+                                                          : (carePro.regionList
+                                                                  .isNotEmpty
+                                                              ? carePro
+                                                                  .regionList
+                                                                  .first
+                                                                  .regionName
+                                                              : 'Dubai');
+                                                  await salesExePro
+                                                      .fetchPetBottlesAndAccessories(
+                                                          activeRegion);
+                                                  await customerPro
+                                                      .loadInHandProductData(
+                                                          activityLogPro
+                                                              .selectedCustomerID);
+
+                                                  finish(context);
+
+                                                  callNext(
+                                                    ExistingCustomer_Details(
+                                                      customer: customer.id,
+                                                      region: customer.region!,
+                                                      customers: customers,
+                                                      from: "Customer Care",
+                                                    ),
+                                                    context,
+                                                  );
+                                                } else {
+                                                  finish(context);
+                                                  ScaffoldMessenger.of(context)
+                                                      .showSnackBar(
+                                                    const SnackBar(
+                                                      backgroundColor:
+                                                          Colors.red,
+                                                      content: Text(
+                                                          'No customer details found for this phone number.'),
+                                                    ),
+                                                  );
+                                                }
+                                              }
+                                            },
+                                            child: resultContainerWidget(
+                                                customer: customer),
                                           );
                                         },
                                       ),
+                                      carePro.searchLoader
+                                          ? const Center(
+                                              child: CircularProgressIndicator(
+                                                  color: Colors.blue))
+                                          : InkWell(
+                                              onTap: () {
+                                                carePro.increaseLoadMoreCount();
+                                                _performSearch();
+                                              },
+                                              child: Center(
+                                                child: carePro.hasMoreResults &&
+                                                        carePro.searchResults
+                                                            .isNotEmpty
+                                                    ? Container(
+                                                        height: 50,
+                                                        width: 150,
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          color: blue3F9D,
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(12),
+                                                          boxShadow: [
+                                                            BoxShadow(
+                                                              color: Colors
+                                                                  .black
+                                                                  .withOpacity(
+                                                                      0.1),
+                                                              blurRadius: 4,
+                                                              offset:
+                                                                  const Offset(
+                                                                      0, 2),
+                                                            ),
+                                                            BoxShadow(
+                                                              color: Colors
+                                                                  .black
+                                                                  .withOpacity(
+                                                                      0.2),
+                                                              blurRadius: 6,
+                                                              spreadRadius:
+                                                                  -0.25,
+                                                              offset:
+                                                                  const Offset(
+                                                                      0, 4),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                        child: const Row(
+                                                          mainAxisAlignment:
+                                                              MainAxisAlignment
+                                                                  .center,
+                                                          children: [
+                                                            Text_Widget(
+                                                              text: "Load More",
+                                                              fontSize: 12,
+                                                              fontweight:
+                                                                  FontWeight
+                                                                      .w500,
+                                                              color:
+                                                                  Colors.white,
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      )
+                                                    : const SizedBox(),
+                                              ),
+                                            )
                                     ],
+                                  )
+                                : Center(
+                                    child: Text_Widget(
+                                      text: "No data found",
+                                      fontSize: font16,
+                                      fontweight: wt500,
+                                      color: black1111,
+                                    ),
                                   ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ],
+                          );
+                        },
                       ),
-                      sizedBoxHT25,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          Consumer<CustomerCareWebMainProvider>(
-                              builder: (context, careProvider, child) {
-                            return InkWell(
-                              onTap: () {
-                                _customerFormData.clearAll();
-                                careProvider.clearSearchResults();
-                                clearProValues(context);
-                                careProvider.setDeliveryDayName(
-                                    null, -1); // Reset to null to show hint
-                                careProvider.toggleRegion(
-                                    '', ''); // Reset to empty strings
-                                _customerFormData.emiratesController
-                                    .clear(); // Clear the controller
-                                _customerMessageController.clear();
-                              },
-                              child: Container(
-                                width: width / 2.18,
-                                height: 50,
-                                decoration: BoxDecoration(
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: Colors.black12,
-                                      blurStyle: BlurStyle.outer,
-                                      blurRadius: 5,
-                                    ),
-                                  ],
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: greyE9E9),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const Icon(
-                                      Icons.settings_backup_restore_sharp,
-                                      size: 12,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text_Widget(
-                                      text: "Clear all",
-                                      fontSize: font18,
-                                      fontweight: wt600,
-                                      color: grey5454,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }),
-                          sizedBoxWT20,
-                          Consumer<CustomerCareWebMainProvider>(
-                            builder: (context, value, child) {
-                              return value.searchLoader
-                                  ? const Center(
-                                      child: CircularProgressIndicator(
-                                          color: Colors.blue))
-                                  : InkWell(
-                                      onTap: () async {
-                                        value
-                                            .startNewSearch(); // Reset pagination for new search
-                                        await _performSearch();
-                                      },
-                                      child: Container(
-                                        width: width / 2.18,
-                                        height: 50,
-                                        decoration: BoxDecoration(
-                                          color: blue3F9D,
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color: Colors.black12,
-                                              blurStyle: BlurStyle.outer,
-                                              blurRadius: 5,
-                                            ),
-                                          ],
-                                          borderRadius:
-                                              BorderRadius.circular(20),
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            const Icon(
-                                              Icons.search,
-                                              size: 15,
-                                              color: Colors.white,
-                                            ),
-                                            const SizedBox(width: 8),
-                                            Text_Widget(
-                                              text: "Search...",
-                                              fontSize: font18,
-                                              fontweight: wt600,
-                                              color: whiteFFFF,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                            },
-                          ),
-                        ],
-                      ),
+                      sizedBoxHT120,
                     ],
                   ),
                 ),
-                sizedBoxHT5,
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text_Widget(
-                    text: "Results",
-                    fontSize: font15,
-                    fontweight: wt500,
-                  ),
-                ),
-                // sizedBoxHT25,
-                Consumer4<CustomerCareWebMainProvider, ActivityLogsProvider,
-                    CustomerDetailsProvider, SalesExecutiveProvider>(
-                  builder: (context1, carePro, activityLogPro, customerPro,
-                      salesExePro, value) {
-                    return SizedBox(
-                      child: carePro.searchResults.isNotEmpty
-                          ? Column(
-                              children: [
-                                MasonryGridView.count(
-                                  crossAxisCount: 1,
-                                  mainAxisSpacing: 2,
-                                  crossAxisSpacing: 10,
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 16, vertical: 10),
-                                  itemCount: carePro.searchResults.length,
-                                  itemBuilder: (context, index) {
-                                    final customer =
-                                        carePro.searchResults[index];
-                                    return GestureDetector(
-                                      onTap: () async {
-                                        if (carePro.isLoadingCustomerData) {
-                                          return;
-                                        }
-
-                                        if (carePro.isLoadingCustomerData ==
-                                            false) {
-                                          print("finction called");
-                                          carePro.tempCustomerMessageController
-                                              .clear();
-                                          carePro.messageController.clear();
-                                          carePro.messageSavedBool = false;
-
-                                          carePro.notifyListeners();
-
-                                          showLoadingDialog(context);
-
-                                          var customers = await carePro
-                                              .fetchCustomerDetailsNewStructure(
-                                            carePro.selectedSearchType == "CUSTOMER"
-                                                ? (customer.customerPhone ?? '')
-                                                : customer.id,
-                                            context,
-                                            collectionName: carePro.selectedSearchType == "CUSTOMER"
-                                                ? "CUSTOMERS"
-                                                : "ENQUIRIES",
-                                            navigateOnEmpty: false,
-                                          );
-
-                                          if (customers != null &&
-                                              customers.isNotEmpty) {
-                                            salesExePro
-                                                .weeklyAverageConsumption(
-                                                    (customers.first['CUSTOMER_ID'] ??
-                                                     customers.first['ENQUIRY_ID'] ?? '')
-                                                        .toString());
-
-                                            String? region = customers
-                                                    .first['REGION']
-                                                    ?.toString() ??
-                                                '-';
-                                            String? cusID = (customers.first['CUSTOMER_ID'] ??
-                                                     customers.first['ENQUIRY_ID'])
-                                                    ?.toString() ??
-                                                '-';
-                                            String? customerStatus = (customers.first['CUSTOMER_STATUS'] ??
-                                                     customers.first['ENQUIRY_STATUS'])
-                                                    ?.toString() ??
-                                                '-';
-
-                                            String? routeID = (customers.first[
-                                                            'ROUTE_ID'] !=
-                                                        null &&
-                                                    customers.first['ROUTE_ID']
-                                                        .toString()
-                                                        .isNotEmpty)
-                                                ? customers.first['ROUTE_ID']
-                                                    .toString()
-                                                : customers
-                                                        .first['ROUTE_NUMBER']
-                                                        ?.toString() ??
-                                                    '-';
-                                            String? routNumber = customers
-                                                    .first['ROUTE_NUMBER']
-                                                    ?.toString() ??
-                                                '-';
-                                            String? customerPrice = customers
-                                                    .first['CUSTOMER_PRICE']
-                                                    ?.toString() ??
-                                                '-';
-                                            int dstBottles = (customers
-                                                        .first['DSR_BOTTLES']
-                                                    is int)
-                                                ? customers.first['DSR_BOTTLES']
-                                                : int.tryParse(customers.first[
-                                                                'DSR_BOTTLES']
-                                                            ?.toString() ??
-                                                        '0') ??
-                                                    0;
-
-                                            await carePro.setCustomerID(
-                                              customerStatus,
-                                              cusID,
-                                              context,
-                                              region.isNotEmpty ? region : '-',
-                                              routeID.isNotEmpty
-                                                  ? routeID
-                                                  : '-',
-                                              routNumber.isNotEmpty
-                                                  ? routNumber
-                                                  : '-',
-                                              customerPrice.isNotEmpty
-                                                  ? customerPrice
-                                                  : '-',
-                                              dstBottles,
-                                            );
-
-
-                                            // carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
-                                            await carePro
-                                                .fetchLast3ConsumptionHistory(
-                                                    activityLogPro
-                                                        .selectedCustomerID);
-                                            await carePro
-                                                .fetchAllConsumptionHistory(
-                                                    activityLogPro
-                                                        .selectedCustomerID);
-                                            carePro.getGreetingMessage();
-                                            await carePro.getAllProducts(
-                                                region, customerPrice);
-                                            await carePro
-                                                .getCoupenProducts(region);
-
-                                            activityLogPro
-                                                .applyInitalActivityLogs("");
-                                            await activityLogPro
-                                                .fetchLastThreeActivityLogs(
-                                                    activityLogPro
-                                                        .selectedCustomerID);
-                                            activityLogPro.getUserName();
-                                            // Safely fetch pet bottles & accessories using customer's actual region
-                                            String activeRegion = (region !=
-                                                        null &&
-                                                    region != '-' &&
-                                                    region.isNotEmpty)
-                                                ? region
-                                                : (carePro.regionList.isNotEmpty
-                                                    ? carePro.regionList.first
-                                                        .regionName
-                                                    : 'Dubai');
-                                            await salesExePro
-                                                .fetchPetBottlesAndAccessories(
-                                                    activeRegion);
-                                            await customerPro
-                                                .loadInHandProductData(
-                                                    activityLogPro
-                                                        .selectedCustomerID);
-
-                                            finish(context);
-
-                                            callNext(
-                                              ExistingCustomer_Details(
-                                                customer: customer.id,
-                                                region: customer.region!,
-                                                customers: customers,
-                                                from: "Customer Care",
-                                              ),
-                                              context,
-                                            );
-                                          } else {
-                                            finish(context);
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
-                                              const SnackBar(
-                                                backgroundColor: Colors.red,
-                                                content: Text(
-                                                    'No customer details found for this phone number.'),
-                                              ),
-                                            );
-                                          }
-                                        }
-                                      },
-                                      child: resultContainerWidget(
-                                          customer: customer),
-                                    );
-                                  },
-                                ),
-                                carePro.searchLoader
-                                    ? const Center(
-                                        child: CircularProgressIndicator(
-                                            color: Colors.blue))
-                                    : InkWell(
-                                        onTap: () {
-                                          carePro.increaseLoadMoreCount();
-                                          _performSearch();
-                                        },
-                                        child: Center(
-                                          child: carePro.hasMoreResults &&
-                                                  carePro
-                                                      .searchResults.isNotEmpty
-                                              ? Container(
-                                                  height: 50,
-                                                  width: 150,
-                                                  decoration: BoxDecoration(
-                                                    color: blue3F9D,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            12),
-                                                    boxShadow: [
-                                                      BoxShadow(
-                                                        color: Colors.black
-                                                            .withOpacity(0.1),
-                                                        blurRadius: 4,
-                                                        offset:
-                                                            const Offset(0, 2),
-                                                      ),
-                                                      BoxShadow(
-                                                        color: Colors.black
-                                                            .withOpacity(0.2),
-                                                        blurRadius: 6,
-                                                        spreadRadius: -0.25,
-                                                        offset:
-                                                            const Offset(0, 4),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  child: const Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .center,
-                                                    children: [
-                                                      Text_Widget(
-                                                        text: "Load More",
-                                                        fontSize: 12,
-                                                        fontweight:
-                                                            FontWeight.w500,
-                                                        color: Colors.white,
-                                                      ),
-                                                    ],
-                                                  ),
-                                                )
-                                              : const SizedBox(),
-                                        ),
-                                      )
-                              ],
-                            )
-                          : Center(
-                              child: Text_Widget(
-                                text: "No data found",
-                                fontSize: font16,
-                                fontweight: wt500,
-                                color: black1111,
-                              ),
-                            ),
-                    );
-                  },
-                ),
-                sizedBoxHT120,
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -1628,14 +1720,13 @@ Widget buildDeliveryDayDropdown(
                     //   provider.selectedDeliveryDays.clear(); // Reset to empty
                     // }
 
-
                     // Only use days that are in the valid list
-                    final currentValue =
-                        provider.selectedDeliveryDays.isNotEmpty &&
-                                defaultDays
-                                    .contains(provider.selectedDeliveryDays.first)
-                            ? provider.selectedDeliveryDays.first
-                            : null;
+                    final currentValue = provider
+                                .selectedDeliveryDays.isNotEmpty &&
+                            defaultDays
+                                .contains(provider.selectedDeliveryDays.first)
+                        ? provider.selectedDeliveryDays.first
+                        : null;
 
                     return DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
@@ -1669,7 +1760,6 @@ Widget buildDeliveryDayDropdown(
                           if (newValue != null) {
                             // provider.selectedDeliveryDays.clear();
                             // provider.selectedDeliveryDays.add(newValue);
-
 
                             // Use addAllDeliveryDays to replace selection
                             provider.addAllDeliveryDays([newValue]);
@@ -1709,7 +1799,8 @@ Widget buildDeliveryDayDropdown(
                     final provider = Provider.of<CustomerCareWebMainProvider>(
                         context,
                         listen: false);
-                    provider.clearAllDeliveryDays(); // Clear and notify listeners
+                    provider
+                        .clearAllDeliveryDays(); // Clear and notify listeners
                     serviceDayController.clear(); // Clear the controller text
                   },
                 ),
@@ -1954,7 +2045,8 @@ Widget buildBuildingDropdown(
       builder: (context, routeVal, child) {
         return Consumer<CustomerCareWebMainProvider>(
           builder: (context, rValue, child) {
-            final isEnabled = rValue.regionId.isNotEmpty && routeVal.text.trim().isNotEmpty;
+            final isEnabled =
+                rValue.regionId.isNotEmpty && routeVal.text.trim().isNotEmpty;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1972,7 +2064,9 @@ Widget buildBuildingDropdown(
                 Container(
                   width: width,
                   decoration: BoxDecoration(
-                    color: isEnabled ? const Color(0xFFFF4F4F4) : const Color(0xFFE0E0E0),
+                    color: isEnabled
+                        ? const Color(0xFFFF4F4F4)
+                        : const Color(0xFFE0E0E0),
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
@@ -1990,12 +2084,14 @@ Widget buildBuildingDropdown(
                       ),
                       displayStringForOption: (option) => option.buildingName,
                       optionsBuilder: (TextEditingValue textEditingValue) {
-                        if (!isEnabled || textEditingValue.text.trim().isEmpty) {
+                        if (!isEnabled ||
+                            textEditingValue.text.trim().isEmpty) {
                           return const Iterable<BuildingNewModel>.empty();
                         }
 
                         // Trigger async search
-                        rValue.searchBuildings(textEditingValue.text, routeNumber: routeVal.text.trim());
+                        rValue.searchBuildings(textEditingValue.text,
+                            routeNumber: routeVal.text.trim());
 
                         return rValue.buildingSuggestions;
                       },
@@ -2007,9 +2103,11 @@ Widget buildBuildingDropdown(
                       },
                       fieldViewBuilder:
                           (context, controller, focusNode, onFieldSubmitted) {
-                        if (controller.text != _customerFormData.buildingNameController.text) {
+                        if (controller.text !=
+                            _customerFormData.buildingNameController.text) {
                           WidgetsBinding.instance.addPostFrameCallback((_) {
-                            controller.text = _customerFormData.buildingNameController.text;
+                            controller.text =
+                                _customerFormData.buildingNameController.text;
                           });
                         }
                         return TextFormField(
@@ -2017,7 +2115,9 @@ Widget buildBuildingDropdown(
                           focusNode: focusNode,
                           readOnly: !isEnabled,
                           decoration: InputDecoration(
-                            hintText: isEnabled ? 'Enter building name' : 'Building selection disabled',
+                            hintText: isEnabled
+                                ? 'Enter building name'
+                                : 'Building selection disabled',
                             hintStyle: GoogleFonts.poppins(
                               fontSize: 13,
                               color: Colors.grey[400],
@@ -2033,7 +2133,8 @@ Widget buildBuildingDropdown(
                             color: const Color(0xFF545454),
                           ),
                           onChanged: (value) {
-                            _customerFormData.buildingNameController.text = value;
+                            _customerFormData.buildingNameController.text =
+                                value;
                           },
                         );
                       },
@@ -2045,7 +2146,8 @@ Widget buildBuildingDropdown(
                             borderRadius: BorderRadius.circular(12),
                             child: ConstrainedBox(
                               constraints: BoxConstraints(
-                                  maxHeight: 200, maxWidth: constraints.maxWidth),
+                                  maxHeight: 200,
+                                  maxWidth: constraints.maxWidth),
                               child: ListView.builder(
                                 padding: EdgeInsets.zero,
                                 shrinkWrap: true,
@@ -2121,7 +2223,8 @@ Widget buildBuildingNumberDropdown(
       builder: (context, routeVal, child) {
         return Consumer<CustomerCareWebMainProvider>(
           builder: (context, rValue, child) {
-            final isEnabled = rValue.regionId.isNotEmpty && routeVal.text.trim().isNotEmpty;
+            final isEnabled =
+                rValue.regionId.isNotEmpty && routeVal.text.trim().isNotEmpty;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -2139,7 +2242,9 @@ Widget buildBuildingNumberDropdown(
                 Container(
                   width: width,
                   decoration: BoxDecoration(
-                    color: isEnabled ? const Color(0xFFFF4F4F4) : const Color(0xFFE0E0E0),
+                    color: isEnabled
+                        ? const Color(0xFFFF4F4F4)
+                        : const Color(0xFFE0E0E0),
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
@@ -2157,12 +2262,14 @@ Widget buildBuildingNumberDropdown(
                       ),
                       displayStringForOption: (option) => option.buildingNumber,
                       optionsBuilder: (TextEditingValue textEditingValue) {
-                        if (!isEnabled || textEditingValue.text.trim().isEmpty) {
+                        if (!isEnabled ||
+                            textEditingValue.text.trim().isEmpty) {
                           return const Iterable<BuildingNewModel>.empty();
                         }
 
                         // Trigger async search
-                        rValue.searchBuildingNumbers(textEditingValue.text, routeNumber: routeVal.text.trim());
+                        rValue.searchBuildingNumbers(textEditingValue.text,
+                            routeNumber: routeVal.text.trim());
 
                         return rValue.buildingNumberSuggestions;
                       },
@@ -2174,9 +2281,11 @@ Widget buildBuildingNumberDropdown(
                       },
                       fieldViewBuilder:
                           (context, controller, focusNode, onFieldSubmitted) {
-                        if (controller.text != _customerFormData.buildingNoController.text) {
+                        if (controller.text !=
+                            _customerFormData.buildingNoController.text) {
                           WidgetsBinding.instance.addPostFrameCallback((_) {
-                            controller.text = _customerFormData.buildingNoController.text;
+                            controller.text =
+                                _customerFormData.buildingNoController.text;
                           });
                         }
                         return TextFormField(
@@ -2184,7 +2293,9 @@ Widget buildBuildingNumberDropdown(
                           focusNode: focusNode,
                           readOnly: !isEnabled,
                           decoration: InputDecoration(
-                            hintText: isEnabled ? 'Enter building number' : 'Building selection disabled',
+                            hintText: isEnabled
+                                ? 'Enter building number'
+                                : 'Building selection disabled',
                             hintStyle: GoogleFonts.poppins(
                               fontSize: 13,
                               color: Colors.grey[400],
@@ -2212,7 +2323,8 @@ Widget buildBuildingNumberDropdown(
                             borderRadius: BorderRadius.circular(12),
                             child: ConstrainedBox(
                               constraints: BoxConstraints(
-                                  maxHeight: 200, maxWidth: constraints.maxWidth),
+                                  maxHeight: 200,
+                                  maxWidth: constraints.maxWidth),
                               child: ListView.builder(
                                 padding: EdgeInsets.zero,
                                 shrinkWrap: true,
@@ -2303,7 +2415,9 @@ Widget buildLocationDropdown(
             Container(
               width: width,
               decoration: BoxDecoration(
-                color: isEnabled ? const Color(0xFFFF4F4F4) : const Color(0xFFE0E0E0),
+                color: isEnabled
+                    ? const Color(0xFFFF4F4F4)
+                    : const Color(0xFFE0E0E0),
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
@@ -2345,7 +2459,9 @@ Widget buildLocationDropdown(
                       focusNode: focusNode,
                       readOnly: !isEnabled,
                       decoration: InputDecoration(
-                        hintText: isEnabled ? 'Enter location' : 'Location selection disabled',
+                        hintText: isEnabled
+                            ? 'Enter location'
+                            : 'Location selection disabled',
                         hintStyle: GoogleFonts.poppins(
                           fontSize: 13,
                           color: Colors.grey[400],

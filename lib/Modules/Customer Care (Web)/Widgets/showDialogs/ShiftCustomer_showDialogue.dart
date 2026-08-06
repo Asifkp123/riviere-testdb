@@ -1087,11 +1087,23 @@ class _ShiftCustomer_showDialogueState extends State<ShiftCustomer_showDialogue>
                                             ),
                                           ),
 
-                                          Text_Widget(
-                                            text: "Room Number",
-                                            fontSize: font10,
-                                            fontweight: wt400,
-                                            color: grey9B9B,
+                                          RichText(
+                                            text: TextSpan(
+                                              text: 'Room Number',
+                                              style: TextStyle(
+                                                fontSize: font10,
+                                                fontWeight: wt400,
+                                                color: grey9B9B,
+                                              ),
+                                              children: const [
+                                                TextSpan(
+                                                  text: ' *',
+                                                  style: TextStyle(
+                                                    color: Colors.red,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -1299,6 +1311,13 @@ class _ShiftCustomer_showDialogueState extends State<ShiftCustomer_showDialogue>
                                                     .roomNumberShiftCustomerController,
                                                 decoration: textFieldDecoration,
                                                 style: textFieldStyle,
+                                                validator: (value) {
+                                                  if (value == null ||
+                                                      value.isEmpty) {
+                                                    return 'This cannot be empty';
+                                                  }
+                                                  return null;
+                                                },
                                               ),
                                             ),
                                           ),
