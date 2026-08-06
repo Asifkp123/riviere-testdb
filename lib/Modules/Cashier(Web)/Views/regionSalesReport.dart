@@ -103,7 +103,7 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                       },
                       icon: Icon(Icons.arrow_back_ios, size: 30),
                     ),
-                    Text(
+                    const Text(
                       'Region Sales Report',
                       style: TextStyle(
                         decoration: TextDecoration.none,
@@ -1108,7 +1108,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
                   endDate,
                   staffId: cash.selectedSalesExecutiveId);
             });
-            callNext(SalesByOnlineForCashier(fromWhere: 'sale'), context);
+            callNext(SalesByOnlineForCashier(fromWhere: "HC"), context);
           },
           child: StatCardForHeadCashier(
             color: const Color(0xFFFCE4F5),

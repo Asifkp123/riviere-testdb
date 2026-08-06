@@ -18,12 +18,13 @@ import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dar
 import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../SalesManager/modelsScreen/percentage_Model.dart';
 import '../../../Salesman/controllers/customerDetailScreenController.dart';
-import '../../controllers/admin_web_controller.dart';
-import '../../models/adminModels.dart';
-import '../../widgets/custom_dropdown_widget.dart';
-import '../customersScreen/customerScreen.dart';
-import '../customersScreen/view_exisiting_customer_details.dart';
-import '../reportsScreen/serviceAgreementReportScreen.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
+import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
+import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
+import 'package:riviere/Modules/Admin(web)/widgets/custom_dropdown_widget.dart';
+import 'package:riviere/Modules/Admin(web)/views/customersScreen/customerScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/customersScreen/view_exisiting_customer_details.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
 
 class SameCustomersScreen extends StatelessWidget {
   final String adminName;
@@ -201,26 +202,56 @@ class SameCustomersScreen extends StatelessWidget {
                       selectedValue: dbProvider.selectedCity,
                       onChanged: (val) async {
                         dbProvider.setSelectedCity(val!);
+                        dbProvider.setSelectedRouteForCustomerReport('Route');
+                        dbProvider.routeNumberController.clear();
+                        await adminController.fetchRoutesByRegion(val);
                       },
                       items: regions.map((e) => e.regionName ?? '').toList(),
                       showShadow: true,
                     ),
                   ),
-                  CustomDropdownButton(
-                    height: 45,
-                    width: 185,
-                    key: ValueKey(dbProvider.selectedCity),
-                    onChanged: (v) => dbProvider
-                        .setSelectedRouteForCustomerReport(v ?? 'Route'),
-                    hintText: "Route",
-                    options: dbProvider.getRoutesByRegion(
-                      context,
-                      dbProvider.selectedCity,
-                    ),
-                    onSelected: (String? selection) async {
-                      if (selection != null) {
-                        dbProvider.setSelectedRouteForCustomerReport(selection);
+                  Builder(
+                    builder: (context1) {
+                      final isRegionSelected = dbProvider.selectedCity != 'All' &&
+                          dbProvider.selectedCity.isNotEmpty;
+                      
+                      if (isRegionSelected && adminController.routeNumbersList.isEmpty && !adminController.isRoutesLoading) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          adminController.fetchRoutesByRegion(dbProvider.selectedCity);
+                        });
                       }
+                      
+                      return AbsorbPointer(
+                        absorbing: !isRegionSelected,
+                        child: SizedBox(
+                          width: 210,
+                          height: 50,
+                          child: CustomAutocompleteForRoute(
+                            controller: dbProvider.routeNumberController,
+                            key: ValueKey('${dbProvider.selectedCity}_$isRegionSelected'),
+                            showTitle: false,
+                            title: "",
+                            hintText: "Select Routes",
+                            hintTextSize: 16,
+                            options: adminController.routeNumbersList,
+                            onSelected: (String? selection) {
+                              if (selection != null) {
+                                dbProvider.setSelectedRouteForCustomerReport(selection);
+                              }
+                            },
+                            onChanged: (value) {
+                              if (value.isEmpty) {
+                                dbProvider.setSelectedRouteForCustomerReport('Route');
+                                dbProvider.routeNumberController.clear();
+                              }
+                            },
+                            borderRadius: 30,
+                            borderColor: isRegionSelected ? grey9B9B : Colors.grey[300],
+                            backgroundColor: isRegionSelected ? Colors.white : Colors.grey[100],
+                            showShadow: isRegionSelected,
+                          ),
+                        ),
+                      );
                     },
                   ),
                   // Enquiry By Dropdown
@@ -377,9 +408,10 @@ class SameCustomersScreen extends StatelessWidget {
                 queryText: adminPro.searchSameCustomerController.text,
                 regionQuery: adminPro.selectedCity,
                 fromDate: adminController.fromEnquiryDate,
-                routeQuery: adminPro.selectedRouteNoForReport != "Route"
-                    ? adminPro.selectedRouteNoForReport
-                    : null,
+                routeQuery: adminPro.routeNumberController.text,
+                // routeQuery: adminPro.selectedRouteNoForReport != "Route"
+                //     ? adminPro.selectedRouteNoForReport
+                //     : null,
               );
             }),
             const SizedBox(width: 15),

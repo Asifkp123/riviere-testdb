@@ -460,7 +460,51 @@ class _StatsGridState extends State<StatsGrid> {
                         themeColor: green7100,
                       ),
                     ),
+// ── Sales By Online ───────────────────────────────────────
+                    InkWell(
+                      onTap: () async {
+                        DateTime firstDate = DateTime(widget.selectedDate.year, widget.selectedDate.month, widget.selectedDate.day);
+                        DateTime endDate = widget.endDate != null
+                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
+                            : firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
+                        if (widget.fromWhere == "BM") {
+                          await _showLoadingAndExecute(context, () async {
+                            await provider.fetchCustomersByPaymentTypeForBM(
+                                firstDate, endDate, 'ONLINE', widget.selectedRegionId);
+                          });
+                          callNext(SalesByOnlineForCashier(fromWhere: 'BM'), context);
+                        } else if (widget.fromWhere == "GM") {
+                          await _showLoadingAndExecute(context, () async {
+                            if (widget.selectedRegionId == "All") {
+                              await provider.fetchCustomersByPaymentType(firstDate, endDate, 'ONLINE');
+                            } else {
+                              await provider.fetchCustomersByPaymentTypeForBM(
+                                  firstDate, endDate, 'ONLINE', widget.selectedRegionId);
+                            }
+                          });
+                          callNext(SalesByOnlineForCashier(fromWhere: 'GM'), context);
+                        } else {
+                          await _showLoadingAndExecute(context, () async {
+                            if (widget.selectedRegionId == "All") {
+                              await provider.fetchCustomersByPaymentType(firstDate, endDate, 'ONLINE');
+                            } else {
+                              await provider.fetchCustomersByPaymentTypeForBM(
+                                  firstDate, endDate, 'ONLINE', widget.selectedRegionId);
+                            }
+                          });
+                          callNext(SalesByOnlineForCashier(fromWhere: 'BM'), context);
+                        }
+                      },
+                      child: StatCardForHeadCashier(
+                        color: Color(0xFFF0F4FF),
+                        title: 'Sales By Online',
+                        count: provider.totalCountByOnline.toString(),
+                        amount: provider.totalSalesByOnlineAmount.toStringAsFixed(4),
+                        icon: "assets/finantialManager/salesbycard.png",
+                        themeColor: Colors.blue,           // theme color
+                      ),
+                    ),
                     // ── Corporate Customers ─────────────────────────────────
                     InkWell(
                       onTap: () async {

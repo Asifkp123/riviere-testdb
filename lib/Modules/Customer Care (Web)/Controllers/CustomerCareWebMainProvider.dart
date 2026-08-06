@@ -5320,10 +5320,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // 🔔 Send push notification for New Connection / New Customer
       try {
-        // const String nodeBackendBaseUrl =
-        //     "https://riviere-clound-functions-286707382981.us-central1.run.app";
         String backendUrl =
-            "http://192.168.0.167:8080/api/notifications/send-phone-order";
+            "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
 
         List<String> targetStaffIds = [];
         if (selectedJobRoll.jobRollName == 'Sales Manager') {
@@ -16575,10 +16573,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // 🔔 Send push notification for Other Call
       try {
-        // const String nodeBackendBaseUrl =
-        //     "https://riviere-clound-functions-286707382981.us-central1.run.app";
         String backendUrl =
-            "http://192.168.0.167:8080/api/notifications/send-phone-order";
+            "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
 
         List<String> targetStaffIds = [];
         if (selectedRole == 'Sales Manager') {
@@ -17472,7 +17468,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           if (data['JOBROLL_TITLE'] != null) {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
-            if (jobRollTitle == "Customer Care" ||
+            if (
+            jobRollTitle == "Customer Care" ||
+            jobRollTitle == "Sales Executive" ||
                 jobRollTitle == "Sales Manager") {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
@@ -28085,10 +28083,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // 🔔 Send push notification for Product Return Request
       try {
-        // const String nodeBackendBaseUrl =
-        //     "https://riviere-clound-functions-286707382981.us-central1.run.app";
         String backendUrl =
-            "http://192.168.0.167:8080/api/notifications/send-phone-order";
+            "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
 
         List<String> targetStaffIds = [];
         if (selectedRole == 'Sales Manager') {

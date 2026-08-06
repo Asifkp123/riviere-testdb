@@ -277,6 +277,8 @@ class AdminWebProvider with ChangeNotifier {
   List<EnquiryModel> filterEnquiriesList = [];
   List<EnquiryModel> followedUpEnquiriesList = [];
   String selectedCityRegion = 'All';
+  List<String> routeNumbersList = [];
+  bool isRoutesLoading = false;
   int enquiryStatusCount = 0;
   DateTime? fromEnquiryDate = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
   DateTime? toEnquiryDate = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day, 23, 59, 59);
@@ -436,6 +438,7 @@ class AdminWebProvider with ChangeNotifier {
     selectedCityRegion = city;
     selectedEnquiryBy = null;
     selectedExecutive = null;
+    selectedRoute = null; // Clear selected route when region changes
     executiveList.clear();
     routeController.clear();
     
@@ -466,7 +469,40 @@ class AdminWebProvider with ChangeNotifier {
       locationQuery: selectedEnquiryLocation,
     );
     // fetchExecutivesByRegion(selectedCityRegion);
+    await fetchRoutesByRegion(city);
     await fetchBuildingsRegionWise(city, location: selectedEnquiryLocation);
+  }
+
+  Future<void> fetchRoutesByRegion(String region) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRoutesByRegion',
+    );
+    try {
+      isRoutesLoading = true;
+      notifyListeners();
+
+      if (region == 'All' || region.isEmpty) {
+        routeNumbersList = [];
+      } else {
+        final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+            .collection("ROUTES")
+            .where("REGION_NAME", isEqualTo: region)
+            .get();
+        session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
+
+        routeNumbersList = querySnapshot.docs
+            .map((doc) => (doc.data() as Map<String, dynamic>)["ROUTE_NO"] as String? ?? "")
+            .where((routeNo) => routeNo.isNotEmpty)
+            .toList();
+      }
+    } catch (e) {
+      print("Error fetching routes by region: $e");
+      routeNumbersList = [];
+    } finally {
+      isRoutesLoading = false;
+      session.end();
+      notifyListeners();
+    }
   }
 
   Future<void> fetchBuildingsRegionWise(String region, {String? location}) async {
@@ -682,6 +718,7 @@ class AdminWebProvider with ChangeNotifier {
     selectedExecutive = null;
     selectedRoute = null;
     selectedCityRegion = 'All';
+    routeNumbersList.clear(); // Clear route list on refresh
     final now = DateTime.now();
     fromEnquiryDate = DateTime(now.year, now.month, now.day);
     toEnquiryDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
@@ -2083,11 +2120,18 @@ class AdminWebProvider with ChangeNotifier {
         if (results.isEmpty) {
           hasMoreEnquiries = false;
         } else {
+          /*
           assignSerialNumbersToEnquiries(results,
               start: (enquiryCurrentPageIndex + 1) * enquiryPageSize + 1);
           adminenquiriesList.addAll(results);
           filteradminEnquiriesList.addAll(results);
           enquiryCurrentPageIndex++;
+          */
+          assignSerialNumbersToEnquiries(results,
+              start: adminenquiriesList.length + 1);
+          adminenquiriesList.addAll(results);
+          filteradminEnquiriesList.addAll(results);
+
           // Algolia sets its own hasMoreEnquiries via enquiryTotalPages;
           // Firestore sets hasMoreEnquiries itself inside the search fn.
           if (hasQueryText) {
@@ -2167,6 +2211,84 @@ class AdminWebProvider with ChangeNotifier {
   DocumentSnapshot<Map<String, dynamic>>? _lastEnquiryFirestoreDoc;
   String? _lastEnquiryFirestoreSignature;
 
+  AdminEnquiryModel _mapMapToAdminEnquiryModel(Map<String, dynamic> map) {
+    DateTime? enquiryDate =
+        (map['ENQUIRY_DATE'] != null && map['ENQUIRY_DATE'] is int)
+            ? DateTime.fromMillisecondsSinceEpoch(map['ENQUIRY_DATE'])
+            : null;
+
+    DateTime followUpDate =
+        (map['FOLLOW_UP_DATE'] != null && map['FOLLOW_UP_DATE'] is int)
+            ? DateTime.fromMillisecondsSinceEpoch(map['FOLLOW_UP_DATE'])
+            : DateTime.now();
+
+    final int bottleCount = _parseInt(map["REQUIRED_BOTTLES"]);
+    final double customerPrice = _parseDouble(map["CUSTOMER_PRICE"]);
+    final double latitude = _parseDouble(map["LATITUDE"]);
+    final double longitude = _parseDouble(map["LONGITUDE"]);
+    final int currentWeeklyConsumption =
+        _parseInt(map["CURRENT_WEEKLY_CONSUMPTION"]);
+    final int currentPrice = _parseInt(map["CURRENT_PRICE"]);
+
+    final dynamic phoneData = map["CUSTOMER_PHONE"];
+    final List<String> customerPhone = _parseStringList(phoneData) ?? [];
+
+    return AdminEnquiryModel(
+      1,
+      map["ENQUIRY_ID"] ?? "",
+      map["CUSTOMER_CATEGORY"] ?? "",
+      map["BUILDING_NAME"] ?? "",
+      map["BUILDING_ID"] ?? "",
+      map["CUSTOMER_NAME"] ?? "",
+      customerPhone,
+      map["CUSTOMER_ID"] ?? "",
+      map["ROUTE_NUMBER"] ?? "",
+      map["BUILDING_NUMBER"] ?? "",
+      map["BUILDING_LOCATION"] ?? "",
+      map["DND_STATUS"] ?? "",
+      map["RECENTLY_ADDED"] ?? "",
+      map["VACATION_STATUS"] ?? "",
+      map["ENQUIRY_STATUS"] ?? '',
+      map["FOLLOWUP_STATUS"] ?? '',
+      map["ROOM_NUMBER"] ?? '',
+      map["FLOOR"] ?? '',
+      bottleCount,
+      bottleCount,
+      customerPrice,
+      enquiryDate,
+      followUpDate,
+      map["WHATSAPP_NUMBER"] ?? "",
+      map["DELIVERY_DAY"] is List
+          ? map["DELIVERY_DAY"]
+          : (map["DELIVERY_DAY"] != null
+              ? [map["DELIVERY_DAY"].toString()]
+              : []),
+      map["EMAIL_ID"] ?? "",
+      map["LOCATION"] ?? "",
+      map["STREET_NAME"] ?? "",
+      map["MAIN_ROAD"] ?? "",
+      map["ADDED_BY_NAME"] ?? "",
+      map["ADDED_BY_NAME"] ?? "",
+      latitude,
+      longitude,
+      map["ADDED_ADMIN_TYPE"] ?? "",
+      map["REGION"] ?? "",
+      map["LAND_MARK"] ?? "",
+      map["ADDED_BY_NAME"] ?? "",
+      map["REMARKS"] ?? "",
+      map["CUSTOMER_STATUS"] ?? "",
+      currentWeeklyConsumption,
+      map['CURRENT_SUPPLIER'] ?? "",
+      currentPrice,
+      map['CREDIT_CUSTOMER'] ?? "",
+      map['PAYMENT_MODE'] ?? "",
+      map['PAYMENT_TERM'] ?? "",
+      map['CREDIT_LIMIT'] ?? "",
+      map['ORDER_STATUS'] ?? "",
+      map['CUSTOMER_CODE'] ?? "",
+    );
+  }
+
   Future<List<AdminEnquiryModel>> _searchEnquiriesFirestoreCursorPaginated({
     String? routeQuery,
     String? regionQuery,
@@ -2233,6 +2355,7 @@ class AdminWebProvider with ChangeNotifier {
       for (final doc in snapshot.docs) {
         final map = doc.data();
 
+        /*
         DateTime? enquiryDate =
         (map['ENQUIRY_DATE'] != null && map['ENQUIRY_DATE'] is int)
             ? DateTime.fromMillisecondsSinceEpoch(map['ENQUIRY_DATE'])
@@ -2305,6 +2428,8 @@ class AdminWebProvider with ChangeNotifier {
           map['ORDER_STATUS'] ?? "",
           map['CUSTOMER_CODE'] ?? "",
         ));
+        */
+        tempList.add(_mapMapToAdminEnquiryModel(map));
       }
 
       tempList.sort((a, b) {
@@ -2343,10 +2468,10 @@ class AdminWebProvider with ChangeNotifier {
     if (routeQuery != null && routeQuery.isNotEmpty && routeQuery != "All") {
       ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
     }
-    if (addedByType != null && addedByType.isNotEmpty && addedByType != "All") {
+    if (addedByType != null && addedByType.isNotEmpty && addedByType != "All" && addedByType.toLowerCase() != "null") {
       ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: addedByType);
     }
-    if (salesExecutive != null && salesExecutive.isNotEmpty) {
+    if (salesExecutive != null && salesExecutive.isNotEmpty && salesExecutive != "All" && salesExecutive.toLowerCase() != "null" && salesExecutive != "No staff found") {
       ref = ref.where('ADDED_BY_NAME', isEqualTo: salesExecutive);
     }
     if (buildingNameQuery != null && buildingNameQuery.isNotEmpty) {
@@ -2645,10 +2770,10 @@ class AdminWebProvider with ChangeNotifier {
         'REGION':
             (regionQuery == null || regionQuery == "All") ? null : regionQuery,
         'ROUTE_NUMBER':
-            (routeQuery == null || routeQuery.isEmpty) ? null : routeQuery,
+            (routeQuery == null || routeQuery.isEmpty || routeQuery == "All") ? null : routeQuery,
         'ADDED_ADMIN_TYPE':
-            (addedByType == null || addedByType.isEmpty) ? null : addedByType,
-        'ADDED_BY_NAME': (salesExecutive == null || salesExecutive.isEmpty)
+            (addedByType == null || addedByType.isEmpty || addedByType == "All" || addedByType.toLowerCase() == "null") ? null : addedByType,
+        'ADDED_BY_NAME': (salesExecutive == null || salesExecutive.isEmpty || salesExecutive == "All" || salesExecutive.toLowerCase() == "null" || salesExecutive == "No staff found")
             ? null
             : salesExecutive,
         'BUILDING_NAME':
@@ -2717,6 +2842,7 @@ class AdminWebProvider with ChangeNotifier {
       for (final element in hits) {
         final map = Map<String, dynamic>.from(element as Map);
 
+        /*
         DateTime? enquiryDate =
             (map['ENQUIRY_DATE'] != null && map['ENQUIRY_DATE'] is int)
                 ? DateTime.fromMillisecondsSinceEpoch(map['ENQUIRY_DATE'])
@@ -2793,6 +2919,8 @@ class AdminWebProvider with ChangeNotifier {
           map['ORDER_STATUS'] ?? "",
           map['CUSTOMER_CODE'] ?? "",
         ));
+        */
+        tempList.add(_mapMapToAdminEnquiryModel(map));
       }
 
       tempList.sort((a, b) {
@@ -2917,6 +3045,7 @@ class AdminWebProvider with ChangeNotifier {
       for (final element in hits) {
         final map = Map<String, dynamic>.from(element as Map);
 
+        /*
         DateTime? enquiryDate =
             (map['ENQUIRY_DATE'] != null && map['ENQUIRY_DATE'] is int)
                 ? DateTime.fromMillisecondsSinceEpoch(map['ENQUIRY_DATE'])
@@ -2992,6 +3121,8 @@ class AdminWebProvider with ChangeNotifier {
           map['ORDER_STATUS'] ?? "",
           map['CUSTOMER_CODE'] ?? "",
         ));
+        */
+        tempList.add(_mapMapToAdminEnquiryModel(map));
       }
 
       tempList.sort((a, b) {
