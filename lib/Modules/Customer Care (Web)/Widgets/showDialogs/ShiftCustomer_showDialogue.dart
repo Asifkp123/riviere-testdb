@@ -1279,11 +1279,22 @@ class _ShiftCustomer_showDialogueState
                                               ),
                                             ),
 
-                                            Text_Widget(
-                                              text: "Room Number",
+                                            RichText(
+                                            text: TextSpan(
+                                              text: 'Room Number',
+                                              style: TextStyle(
                                               fontSize: font10,
-                                              fontweight: wt400,
-                                              color: grey9B9B,
+                                              fontWeight: wt400,
+                                              color: grey9B9B,),
+                                              children: const [
+                                                TextSpan(
+                                                  text: ' *',
+                                                  style: TextStyle(
+                                                    color: Colors.red,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                             ),
                                           ],
                                         ),
@@ -1558,7 +1569,13 @@ class _ShiftCustomer_showDialogueState
                                                   decoration:
                                                       textFieldDecoration,
                                                   style: textFieldStyle,
-                                                ),
+                                                validator: (value) {
+                                                  if (value == null ||
+                                                      value.isEmpty) {
+                                                    return 'This cannot be empty';
+                                                  }
+                                                  return null;
+                                                },),
                                               ),
                                             ),
                                           ],

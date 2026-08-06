@@ -9,6 +9,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../Controllers/authProviderForCashier.dart';
 import '../LoginScreen/loginScreenForCashier.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 class SplashScreenForCashier extends StatefulWidget {
   const SplashScreenForCashier({super.key});
@@ -26,6 +27,10 @@ class _SplashScreenState extends State<SplashScreenForCashier> {
     localDB();
     // TODO: implement initState
     super.initState();
+    FirestoreLogger.I.setLocalContext(
+      moduleName: 'CashierWeb',
+      screenName: 'Cashier Splash Screen',
+    );
 
     Timer(const Duration(seconds: 4), ()  {
       AuthProviderForCashier authProForCashier=Provider.of<AuthProviderForCashier>(context,listen: false);
@@ -35,6 +40,14 @@ class _SplashScreenState extends State<SplashScreenForCashier> {
         authProForCashier.notifyOtpSendValue(false);
         callNextReplacement(const LoginScreenForCashier(), context);
       }else{
+        FirestoreLogger.I.setGlobalContext(
+          userId: prefs.getString('userId') ?? user,
+          userName: prefs.getString('userName'),
+          userRole: 'Cashier',
+          jobRole: prefs.getString('job_role'),
+          region: prefs.getString('region'),
+          deviceInfo: 'Web Browser',
+        );
         authProForCashier.  userAuthorizedForCashier(user, context);
       }
     });

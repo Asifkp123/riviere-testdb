@@ -49,6 +49,15 @@ class _SplashScreenForSalesManState extends State<SplashScreenForSalesMan> {
       if (user == null) {
         callNextReplacement(const LoginScreenForSalesMan(), context);
       } else {
+        FirestoreLogger.I.setGlobalContext(
+          userId: prefs.getString('userId') ?? user,
+          userName: prefs.getString('userName'),
+          userRole: 'Salesman',
+          route: prefs.getString('route'),
+          jobRole: prefs.getString('job_role'),
+          region: prefs.getString('region'),
+          deviceInfo: 'Mobile',
+        );
         authProviderForSalesMan.userAuthorizedForSalesMan(user, context);
       }
 

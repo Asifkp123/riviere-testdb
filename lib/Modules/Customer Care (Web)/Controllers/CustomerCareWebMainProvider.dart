@@ -60,6 +60,7 @@ import 'customer.dart';
 import 'mapProvider.dart';
 import 'package:algolia_helper_flutter/algolia_helper_flutter.dart';
 import 'package:algoliasearch/algoliasearch.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 // Mock DocumentSnapshot class for Algolia compatibility
 class MockDocumentSnapshot implements DocumentSnapshot {
@@ -433,10 +434,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool routesLoader = false;
 
   Future<void> fetchRoutesData(BuildContext context) async {
+     final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRoutesData',
+    );
     routesLoader = true;
     notifyListeners();
     try {
       QuerySnapshot snapshot = await db.collection("ROUTES").get();
+       session.trackRead('ROUTES', 'get', snapshot.docs.length);
       print("📋 Fetched ${snapshot.docs.length} routes from ROUTES collection");
 
       phoneOrderRoutesList = snapshot.docs.map((doc) {
@@ -462,7 +467,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print('❌ Error fetching routes: $e');
       routesLoader = false;
       notifyListeners();
-    }
+    }finally{session.end();}
   }
 
   double getCount(int index) {

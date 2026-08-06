@@ -1437,6 +1437,9 @@ class SalesManProvider extends ChangeNotifier {
   //   notifyListeners();
   // }
 
+  // In-memory cache for building document data: Map<BuildingID, Map<String, dynamic>>
+  final Map<String, Map<String, dynamic>> _routeBuildingDataCache = {};
+
   Future<void> fetchSaleBuildings(
     String type,
     DateTime? startDate,
@@ -1493,18 +1496,51 @@ class SalesManProvider extends ChangeNotifier {
 
       final String orderField = getOrderFieldFromDay(deliveryDay);
 
-      final buildingsSnap = await FirebaseFirestore.instance
-          .collection("BUILDINGS")
-          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .get();
-      session.trackRead('BUILDINGS', 'query', buildingsSnap.docs.length);
+      // Collect target building IDs needed for sorting
+      final targetBuildingIds = salesBuildingsData!.buildings.values
+          .map((b) => b.buildingId.trim())
+          .where((id) => id.isNotEmpty)
+          .toSet()
+          .toList();
+
+      // Find building IDs that are not present in the in-memory cache yet
+      final missingBuildingIds = targetBuildingIds
+          .where((id) => !_routeBuildingDataCache.containsKey(id))
+          .toList();
+
+      // Fetch missing buildings from Firestore in chunks of 30 (Firestore limit for whereIn)
+      if (missingBuildingIds.isNotEmpty) {
+        const int chunkSize = 30;
+        for (var i = 0; i < missingBuildingIds.length; i += chunkSize) {
+          final chunk = missingBuildingIds.sublist(
+            i,
+            i + chunkSize > missingBuildingIds.length
+                ? missingBuildingIds.length
+                : i + chunkSize,
+          );
+
+          final buildingsSnap = await FirebaseFirestore.instance
+              .collection("BUILDINGS")
+              .where('BUILDING_ID', whereIn: chunk)
+              .get();
+
+          session.trackRead('BUILDINGS', 'query', buildingsSnap.docs.length);
+
+          for (final doc in buildingsSnap.docs) {
+            final data = doc.data();
+            final String buildingId = (data["BUILDING_ID"] ?? doc.id).toString().trim();
+            if (buildingId.isNotEmpty) {
+              _routeBuildingDataCache[buildingId] = data;
+            }
+          }
+        }
+      }
 
       final Map<String, int> buildingOrderMap = {};
 
-      for (final doc in buildingsSnap.docs) {
-        final data = doc.data();
-
-        final String buildingId = (data["BUILDING_ID"] ?? "").toString().trim();
+      for (final buildingId in targetBuildingIds) {
+        final data = _routeBuildingDataCache[buildingId];
+        if (data == null) continue;
 
         final dynamic rawValue = data[orderField];
 
@@ -1517,9 +1553,7 @@ class SalesManProvider extends ChangeNotifier {
           }
         }
 
-        if (buildingId.isNotEmpty) {
-          buildingOrderMap[buildingId] = orderNo;
-        }
+        buildingOrderMap[buildingId] = orderNo;
       }
 
       final sortedEntries = salesBuildingsData!.buildings.entries.toList()
@@ -13162,15 +13196,16 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchBuildingsRouteWise(
-      String regionId, String routeNumber) async {
-      final session = FirestoreLogger.I.startSession(
-        functionName: 'fetchBuildingsRouteWise',
-      );    
-    try {
-      routeBuildingList.clear();
-      routeBuildingNumberList.clear();
+  String? _lastRouteWiseCacheKey;
+  List<AdvanceSearchModel> _cachedRouteBuildingList = [];
+  List<AdvanceSearchModel> _cachedRouteBuildingNumberList = [];
 
+  Future<void> fetchBuildingsRouteWise(
+      String regionId, String routeNumber, {bool forceRefresh = false}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchBuildingsRouteWise',
+    );    
+    try {
       final prefs = await SharedPreferences.getInstance();
       List<String> routeNumbers = prefs.getStringList('routeString') ?? [];
       if (routeNumbers.isEmpty && routeNumber.isNotEmpty) {
@@ -13181,6 +13216,22 @@ class SalesManProvider extends ChangeNotifier {
         debugPrint("No routes found for fetchBuildingsRouteWise");
         return;
       }
+
+      final String currentCacheKey = "$regionId:${routeNumbers.join(',')}";
+
+      // Reuse in-memory cache if params haven't changed and forceRefresh is false
+      if (!forceRefresh &&
+          _lastRouteWiseCacheKey == currentCacheKey &&
+          _cachedRouteBuildingList.isNotEmpty) {
+        routeBuildingList = List.from(_cachedRouteBuildingList);
+        routeBuildingNumberList = List.from(_cachedRouteBuildingNumberList);
+        filterRouteBuildingNumberList = List.from(routeBuildingNumberList);
+        notifyListeners();
+        return;
+      }
+
+      routeBuildingList.clear();
+      routeBuildingNumberList.clear();
 
       final querySnapshot = await db
           .collection("BUILDINGS")
@@ -13224,6 +13275,12 @@ class SalesManProvider extends ChangeNotifier {
         routeBuildingNumberList
             .sort((a, b) => a.buildingNumber.compareTo(b.buildingNumber));
         filterRouteBuildingNumberList = List.from(routeBuildingNumberList);
+
+        // Update in-memory cache
+        _lastRouteWiseCacheKey = currentCacheKey;
+        _cachedRouteBuildingList = List.from(routeBuildingList);
+        _cachedRouteBuildingNumberList = List.from(routeBuildingNumberList);
+
         debugPrint("Total Unique Buildings: ${routeBuildingList.length}");
         notifyListeners();
       }

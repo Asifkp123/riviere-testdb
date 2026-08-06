@@ -11,6 +11,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:printing/printing.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
@@ -270,9 +271,13 @@ class CustomerCareWebProvider with ChangeNotifier {
   List<PhoneOrderDetailsClass> phoneOrderList = [];
 
   Future<void> getCustomerPhoneOrder() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getCustomerPhoneOrder',
+    );
     var datas = await FirebaseFirestore.instance
         .collection("PHONE_ORDER_CUSTOMER")
         .get();
+    session.trackRead('PHONE_ORDER_CUSTOMER', 'get', datas.docs.length);
 
     if (datas.docs.isNotEmpty) {
       phoneOrderList.clear();
@@ -309,6 +314,7 @@ class CustomerCareWebProvider with ChangeNotifier {
       }
     }
     notifyListeners();
+    session.end();
   }
 
   String _selectedCustomerType = '';
@@ -323,9 +329,13 @@ class CustomerCareWebProvider with ChangeNotifier {
       _customerTypes.map((type) => type.custName).toList();
 
   Future<void> getCustomerTypes() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getCustomerTypes',
+    );
     try {
       final QuerySnapshot snapshot =
           await db.collection("CUSTOMER_TYPES").get();
+      session.trackRead('CUSTOMER_TYPES', 'get', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
         _customerTypes.clear();
@@ -348,15 +358,14 @@ class CustomerCareWebProvider with ChangeNotifier {
       print('Error fetching customer types: $e');
       _customerTypes = [];
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
-
   ///----------------service agreement------------
 
-
-
-///shib commented
+  ///shib commented
   // Future<List<ServiceAgreementModel>> fetchServiceAgreementsByType(String type,
   //     {String? customerId}) async {
   //   final stopwatch = Stopwatch()..start();
@@ -478,9 +487,12 @@ class CustomerCareWebProvider with ChangeNotifier {
   //     rethrow; // Allows error to propagate further for better debugging
   //   }
   // }
-///
-  Future<List<ServiceAgreementModel>> fetchServiceAgreementsByType(
-      String type,{String? customerId}) async {
+  ///
+  Future<List<ServiceAgreementModel>> fetchServiceAgreementsByType(String type,
+      {String? customerId}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchServiceAgreementsByType',
+    );
     print("entered fetchServiceAgreementsByType $type");
 
     final stopwatch = Stopwatch()..start();
@@ -491,22 +503,24 @@ class CustomerCareWebProvider with ChangeNotifier {
           .collection('SERVICE_AGREEMENTS')
           .where('TYPE', isEqualTo: type);
 
-          if (customerId?.isNotEmpty ?? false) {
-            query = query.where("CUSTOMER_ID", isEqualTo: customerId);
-            print("return2" );
-          }
+      if (customerId?.isNotEmpty ?? false) {
+        query = query.where("CUSTOMER_ID", isEqualTo: customerId);
+        print("return2");
+      }
 
-          QuerySnapshot querySnapshot = await query.get();
+      QuerySnapshot querySnapshot = await query.get();
+      session.trackRead('SERVICE_AGREEMENTS', 'get', querySnapshot.docs.length);
 
-          print("kkkkkkkkkkkkkkkk ${querySnapshot.docs.length}");
-
+      print("kkkkkkkkkkkkkkkk ${querySnapshot.docs.length}");
 
       // Extract raw maps from Firestore docs
       final docs = querySnapshot.docs
-          .map((d) => Map<String, dynamic>.from(d.data() as Map<String, dynamic>))
+          .map((d) =>
+              Map<String, dynamic>.from(d.data() as Map<String, dynamic>))
           .toList();
 
-      final models = await compute<List<Map<String, dynamic>>, List<ServiceAgreementModel>>(
+      final models = await compute<List<Map<String, dynamic>>,
+          List<ServiceAgreementModel>>(
         _mapDocsToModels,
         docs,
       );
@@ -521,37 +535,34 @@ class CustomerCareWebProvider with ChangeNotifier {
       print("Error in fetchServiceAgreementsByType: $e");
       print(st);
       return [];
+    } finally {
+      session.end();
     }
   }
 
 // runs in background isolate
-  List<ServiceAgreementModel> _mapDocsToModels(List<Map<String, dynamic>> docs) {
+  List<ServiceAgreementModel> _mapDocsToModels(
+      List<Map<String, dynamic>> docs) {
     return docs.asMap().entries.map((entry) {
       return ServiceAgreementModel.fromMap(entry.value, entry.key);
     }).toList();
   }
 
-
-
-  int servicePageSize=6;
+  int servicePageSize = 6;
 
   DocumentSnapshot? serviceLastDocument;
 
   List<List<DocumentSnapshot>> servicePages = [];
-  int serviceCurrentPageIndex=-1;
-  bool isLoadingService=false ;
-  int serviceDocCount=0;
-  List<ServiceAgreementModel> serviceAgreementList=[];
-  List<ServiceAgreementModel> filterServiceAgreementList=[];
-
-
-
+  int serviceCurrentPageIndex = -1;
+  bool isLoadingService = false;
+  int serviceDocCount = 0;
+  List<ServiceAgreementModel> serviceAgreementList = [];
+  List<ServiceAgreementModel> filterServiceAgreementList = [];
 
   Future<List<ServiceAgreementModel>> fetchExtraAgreements(
       {String? customerId}) {
     // print("Trying without customer filter");
     return fetchServiceAgreementsByType("EXTRA", customerId: customerId);
-
   }
 
   Future<List<ServiceAgreementModel>> fetchReturnAgreements(
@@ -560,8 +571,7 @@ class CustomerCareWebProvider with ChangeNotifier {
     return fetchServiceAgreementsByType("RETURN", customerId: customerId);
   }
 
-  Future<List<ServiceAgreementModel>> fetchNewAgreements(
-      {String? customerId}) {
+  Future<List<ServiceAgreementModel>> fetchNewAgreements({String? customerId}) {
     print("new agrement testing");
     return fetchServiceAgreementsByType("NEW", customerId: customerId);
   }
@@ -572,7 +582,6 @@ class CustomerCareWebProvider with ChangeNotifier {
     return fetchServiceAgreementsByType("CANCEL", customerId: customerId);
   }
 
-
   Future<List<ServiceAgreementModel>> fetchLostAgreements(
       {String? customerId}) {
     return fetchServiceAgreementsByType("LOST", customerId: customerId);
@@ -580,8 +589,12 @@ class CustomerCareWebProvider with ChangeNotifier {
 
   Future<Map<String, List<ServiceAgreementModel>>>
       fetchAllAgreementsForCustomerrrrrrrrrrrrrr(String customerId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllAgreementsForCustomerrrrrrrrrrrrrr',
+    );
     if (customerId.isEmpty) {
-      return {"NEW": [],"EXTRA": [], "RETURN": [], "LOST": [], "CANCEL": []};
+      session.end();
+      return {"NEW": [], "EXTRA": [], "RETURN": [], "LOST": [], "CANCEL": []};
     }
 
     Map<String, List<ServiceAgreementModel>> result = {};
@@ -598,6 +611,7 @@ class CustomerCareWebProvider with ChangeNotifier {
         .where("CUSTOMER_ID", isEqualTo: customerId);
 
     QuerySnapshot querySnapshot = await query.get();
+    session.trackRead('SERVICE_AGREEMENTS', 'get', querySnapshot.docs.length);
     List<ServiceAgreementModel> cancelAgreements = [];
 
     for (var doc in querySnapshot.docs) {
@@ -626,7 +640,9 @@ class CustomerCareWebProvider with ChangeNotifier {
       cancelAgreements.add(ServiceAgreementModel(
         filledFiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'] is int
             ? data['FILLED_FIVE_GALLON_BOTTLE']
-            : int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0') ?? 0,
+            : int.tryParse(
+                    data['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0') ??
+                0,
         floorNumber: data["FLOOR"] ?? "",
         roomNumber: data["ROOM_NUMBER"] ?? "",
         agreementId: data["AGREEMENT_ID"] ?? "",
@@ -648,7 +664,8 @@ class CustomerCareWebProvider with ChangeNotifier {
         products: data["PRODUCTS"] as Map<String, dynamic>?,
         fiveGallonBottle: fiveGallonBottleData,
         dsrBottle: data["DSR_BOTTLES"] ?? 0,
-        requiredBottle: data["REQUIRED_BOTTLES"] ?? 0, serialNumber: 1,
+        requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
+        serialNumber: 1,
         remark: data["CANCELLED_REMARKS"]?.toString() ?? "",
         addedByPhone: data['ADDED_BY_PHONE']?.toString() ?? "",
         serviceDay: data['DELIVERY_DAY'] is List
@@ -663,6 +680,7 @@ class CustomerCareWebProvider with ChangeNotifier {
         .sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
     result["CANCEL"] = cancelAgreements;
 
+    session.end();
     return result;
   }
 
@@ -827,9 +845,11 @@ class CustomerCareWebProvider with ChangeNotifier {
 
       final newAgreements = await fetchNewAgreements(customerId: customerId);
       final agreements = await fetchExtraAgreements(customerId: customerId);
-      final agreementsReturn = await fetchReturnAgreements(customerId: customerId);
+      final agreementsReturn =
+          await fetchReturnAgreements(customerId: customerId);
       final agreementsLost = await fetchLostAgreements(customerId: customerId);
-      final agreementsCancel = await fetchCancelAgreements(customerId: customerId);
+      final agreementsCancel =
+          await fetchCancelAgreements(customerId: customerId);
 
       var filteredAgreementsNew = newAgreements;
       var filteredAgreements = agreements;
@@ -854,8 +874,6 @@ class CustomerCareWebProvider with ChangeNotifier {
   void searchAgreements() {
     fetchData();
   }
-
-
 
   // Future<List<ServiceAgreementModel>> searchServiceAgreements({
   //   String? query,
@@ -992,7 +1010,7 @@ class CustomerCareWebProvider with ChangeNotifier {
   // }
 
   // Reset all filters and fetch data
-  TextEditingController activitySearchController=TextEditingController();
+  TextEditingController activitySearchController = TextEditingController();
   void resetFilters() {
     activitySearchController.clear();
     // _searchQuery = null;
@@ -1008,9 +1026,10 @@ class CustomerCareWebProvider with ChangeNotifier {
   // In your CustomerCareWebProvider class
 
   String formatDate(DateTime? date) {
-    return date != null ? "${date.day}/${date.month}/${date.year}" : "From Date";
+    return date != null
+        ? "${date.day}/${date.month}/${date.year}"
+        : "From Date";
   }
-
 
   // Filter variables
   DateTime? fromDate;
@@ -1263,15 +1282,19 @@ class CustomerCareWebProvider with ChangeNotifier {
   ValueNotifier<String?> selectedActivityRegion = ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedActivityRoute = ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedActivityComplaint =
-  ValueNotifier<String?>(null);
+      ValueNotifier<String?>(null);
 
   String? selectedActivityRegionn;
   String? selectedActivityRoutee;
   String? selectedActivityComplaintt;
 
   void fetchActivityRegions() {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchActivityRegions',
+    );
     print("Fetching the regions");
     db.collection("REGIONS").get().then((snapshot) {
+      session.trackRead('REGIONS', 'get', snapshot.docs.length);
       if (snapshot.docs.isNotEmpty) {
         activityRegionList.clear();
         for (var doc in snapshot.docs) {
@@ -1284,11 +1307,15 @@ class CustomerCareWebProvider with ChangeNotifier {
         }
       }
       notifyListeners();
+      session.end();
     });
   }
 
   /// Fetch routes based on the selected region
   Future<void> fetchRoutesByRegion(String regionName) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRoutesByRegion',
+    );
     if (regionName.isEmpty) {
       print("No region selected, no routes to display");
       return;
@@ -1298,6 +1325,7 @@ class CustomerCareWebProvider with ChangeNotifier {
           .collection("ROUTES")
           .where("REGION_NAME", isEqualTo: regionName)
           .get();
+      session.trackRead('ROUTES', 'get', querySnapshot.docs.length);
 
       routeList.clear();
       for (var doc in querySnapshot.docs) {
@@ -1311,8 +1339,11 @@ class CustomerCareWebProvider with ChangeNotifier {
       notifyListeners(); // Update the UI
     } catch (e) {
       print("Error fetching routes for region $regionName: $e");
+    } finally {
+      session.end();
     }
   }
+
   Future<void> searchAgreementsForService() async {
     print("Starting searchAgreementsForService function");
 
@@ -1325,102 +1356,115 @@ class CustomerCareWebProvider with ChangeNotifier {
 
       // Store the original agreements list
       List<ServiceAgreementModel> filteredAgreements = List.from(newAgreements);
-      print("Created initial filtered list with ${filteredAgreements.length} items");
+      print(
+          "Created initial filtered list with ${filteredAgreements.length} items");
 
       // 1. Apply date-related filters
       if (fromDate != null && toDate != null) {
         print("Applying from/to date filter: ${fromDate} to ${toDate}");
 
         // Convert to DateTime objects with complete time information
-        final startDate = DateTime(
-            fromDate!.year,
-            fromDate!.month,
-            fromDate!.day,
-            0, 0, 0
-        );
-        final endDate = DateTime(
-            toDate!.year,
-            toDate!.month,
-            toDate!.day,
-            23, 59, 59
-        );
+        final startDate =
+            DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
+        final endDate =
+            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
 
         print("Date range: ${startDate} to ${endDate}");
 
         int beforeCount = filteredAgreements.length;
         filteredAgreements = filteredAgreements.where((agreement) {
-          final agreementDate = DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis);
+          final agreementDate =
+              DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis);
           bool matches = agreementDate.isAfter(startDate) &&
-              agreementDate.isBefore(endDate) ||
+                  agreementDate.isBefore(endDate) ||
               agreementDate.isAtSameMomentAs(startDate) ||
               agreementDate.isAtSameMomentAs(endDate);
           return matches;
         }).toList();
 
-        print("After date filtering: ${filteredAgreements.length} items (removed ${beforeCount - filteredAgreements.length})");
+        print(
+            "After date filtering: ${filteredAgreements.length} items (removed ${beforeCount - filteredAgreements.length})");
       } else {
         print("No from/to date filters applied, checking week/month filters");
 
         // 2. Apply week filter
         if (selectedWeek != null && selectedWeek != "Select Week") {
-          print("Applying week filter: $selectedWeek (weekStart: $weekStart, weekEnd: $weekEnd)");
+          print(
+              "Applying week filter: $selectedWeek (weekStart: $weekStart, weekEnd: $weekEnd)");
 
           int beforeCount = filteredAgreements.length;
           filteredAgreements = filteredAgreements.where((agreement) {
-            final agreementDate = DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis);
-            bool matches = (weekStart != null && weekEnd != null) ?
-            (agreementDate.isAfter(weekStart!) || agreementDate.isAtSameMomentAs(weekStart!)) &&
-                (agreementDate.isBefore(weekEnd!) || agreementDate.isAtSameMomentAs(weekEnd!)) :
-            true;
+            final agreementDate = DateTime.fromMicrosecondsSinceEpoch(
+                agreement.addedByDateMillis);
+            bool matches = (weekStart != null && weekEnd != null)
+                ? (agreementDate.isAfter(weekStart!) ||
+                        agreementDate.isAtSameMomentAs(weekStart!)) &&
+                    (agreementDate.isBefore(weekEnd!) ||
+                        agreementDate.isAtSameMomentAs(weekEnd!))
+                : true;
             return matches;
           }).toList();
 
-          print("After week filtering: ${filteredAgreements.length} items (removed ${beforeCount - filteredAgreements.length})");
+          print(
+              "After week filtering: ${filteredAgreements.length} items (removed ${beforeCount - filteredAgreements.length})");
         }
         // 3. Apply month filter
-        else if (selectedActivityMonth != null && selectedActivityMonth != "Select Month") {
-          print("Applying month filter: $selectedActivityMonth (monthStart: $monthStart, monthEnd: $monthEnd)");
+        else if (selectedActivityMonth != null &&
+            selectedActivityMonth != "Select Month") {
+          print(
+              "Applying month filter: $selectedActivityMonth (monthStart: $monthStart, monthEnd: $monthEnd)");
 
           int beforeCount = filteredAgreements.length;
           filteredAgreements = filteredAgreements.where((agreement) {
-            final agreementDate = DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis);
-            bool matches = (monthStart != null && monthEnd != null) ?
-            (agreementDate.isAfter(monthStart!) || agreementDate.isAtSameMomentAs(monthStart!)) &&
-                (agreementDate.isBefore(monthEnd!) || agreementDate.isAtSameMomentAs(monthEnd!)) :
-            true;
+            final agreementDate = DateTime.fromMicrosecondsSinceEpoch(
+                agreement.addedByDateMillis);
+            bool matches = (monthStart != null && monthEnd != null)
+                ? (agreementDate.isAfter(monthStart!) ||
+                        agreementDate.isAtSameMomentAs(monthStart!)) &&
+                    (agreementDate.isBefore(monthEnd!) ||
+                        agreementDate.isAtSameMomentAs(monthEnd!))
+                : true;
             return matches;
           }).toList();
 
-          print("After month filtering: ${filteredAgreements.length} items (removed ${beforeCount - filteredAgreements.length})");
+          print(
+              "After month filtering: ${filteredAgreements.length} items (removed ${beforeCount - filteredAgreements.length})");
         }
       }
 
       // 4. Apply region filter
-      if (selectedActivityRegionn != null && selectedActivityRegionn!.isNotEmpty && selectedActivityRegionn != "Select region") {
-
+      if (selectedActivityRegionn != null &&
+          selectedActivityRegionn!.isNotEmpty &&
+          selectedActivityRegionn != "Select region") {
         print("Applying region filter: $selectedActivityRegionn");
 
         int beforeCount = filteredAgreements.length;
         filteredAgreements = filteredAgreements.where((agreement) {
-          bool matches = agreement.region.toLowerCase() == selectedActivityRegionn!.toLowerCase();
+          bool matches = agreement.region.toLowerCase() ==
+              selectedActivityRegionn!.toLowerCase();
           return matches;
         }).toList();
 
-        print("After region filtering: ${filteredAgreements.length} items (removed ${beforeCount - filteredAgreements.length})");
+        print(
+            "After region filtering: ${filteredAgreements.length} items (removed ${beforeCount - filteredAgreements.length})");
       }
 
       // 5. Apply route filter
-      if (selectedActivityRoutee != null && selectedActivityRoutee!.isNotEmpty && selectedActivityRoutee != "Select Route") {
+      if (selectedActivityRoutee != null &&
+          selectedActivityRoutee!.isNotEmpty &&
+          selectedActivityRoutee != "Select Route") {
         print("Applying route filter: $selectedActivityRoutee");
 
         int beforeCount = filteredAgreements.length;
 
         filteredAgreements = filteredAgreements.where((agreement) {
-          bool matches = agreement.route.toLowerCase() == selectedActivityRoutee!.toLowerCase();
+          bool matches = agreement.route.toLowerCase() ==
+              selectedActivityRoutee!.toLowerCase();
           return matches;
         }).toList();
 
-        print("After route filtering: ${filteredAgreements.length} items (removed ${beforeCount - filteredAgreements.length})");
+        print(
+            "After route filtering: ${filteredAgreements.length} items (removed ${beforeCount - filteredAgreements.length})");
       }
 
       // 6. Apply text search filters (name, phone, ID, salesman)
@@ -1439,7 +1483,8 @@ class CustomerCareWebProvider with ChangeNotifier {
               agreement.route.toLowerCase().contains(query);
         }).toList();
 
-        print("After text search filtering: ${filteredAgreements.length} items (removed ${beforeCount - filteredAgreements.length})");
+        print(
+            "After text search filtering: ${filteredAgreements.length} items (removed ${beforeCount - filteredAgreements.length})");
       }
 
       print("Final filtered count: ${filteredAgreements.length}");
@@ -1450,7 +1495,8 @@ class CustomerCareWebProvider with ChangeNotifier {
       _newAgreements = filteredAgreements;
 
       // Update pagination
-      print("Updating pagination with total items: ${filteredAgreements.length}");
+      print(
+          "Updating pagination with total items: ${filteredAgreements.length}");
       setExtraTotalItems(filteredAgreements.length);
 
       print("Notifying listeners of changes");
@@ -1462,8 +1508,6 @@ class CustomerCareWebProvider with ChangeNotifier {
       print('Error stack trace: ${StackTrace.current}');
     }
   }
-
-
 
   // Add pagination properties for each screen
   static const int itemsPerPage = 50;
@@ -1618,24 +1662,25 @@ class CustomerCareWebProvider with ChangeNotifier {
     }
   }
 
-
   List<CustomerDetails> _activeCustomers = [];
   List<CustomerDetails> get activeCustomers => _activeCustomers;
 
   Future<void> fetchActiveCustomers() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchActiveCustomers',
+    );
     try {
       final QuerySnapshot snapshot = await db
           .collection("CUSTOMERS")
           .where("STATUS", isEqualTo: "ACTIVE")
           .get();
-
+      session.trackRead('CUSTOMERS', 'get', snapshot.docs.length);
       _activeCustomers = snapshot.docs.map((doc) {
         final data = doc.data() as Map<String, dynamic>;
         return CustomerDetails(
-            slNO:0,
-
-            customerId: doc.id,
-            customerCode: data['CUSTOMER_CODE']?.toString() ?? '',
+          slNO: 0,
+          customerId: doc.id,
+          customerCode: data['CUSTOMER_CODE']?.toString() ?? '',
           addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
           customerName: data['NAME'] ?? '',
           region: data['REGION'] ?? '',
@@ -1665,11 +1710,13 @@ class CustomerCareWebProvider with ChangeNotifier {
           buildingLocation: data['BUILDING_LOCATION'] ?? '',
           customerType: data['CUSTOMER_TYPE'] ?? '',
           status: data['STATUS'] ?? '',
-          serviceDay:data['DELIVERY_DAY']??'',
-          mobilenumber:data['CUSTOMER_PHONE']??'',
+          serviceDay: data['DELIVERY_DAY'] ?? '',
+          mobilenumber: data['CUSTOMER_PHONE'] ?? '',
           dsrBottleCount: _toInt(data['DSR_BOTTLES']),
-          followUpDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
-          enquiryDate: (data['ENQUIRY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          followUpDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ??
+              DateTime.now(),
+          enquiryDate:
+              (data['ENQUIRY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
         );
       }).toList();
 
@@ -1680,12 +1727,15 @@ class CustomerCareWebProvider with ChangeNotifier {
       _activeCustomers = [];
     } finally {
       notifyListeners();
+      session.end();
     }
   }
 
   Future<Map<String, List<ServiceAgreementModel>>> fetchCustomerAgreements(
       String customerId) async {
-
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCustomerAgreements',
+    );
     Map<String, List<ServiceAgreementModel>> agreements = {
       'NEW': [],
       'EXTRA': [],
@@ -1699,7 +1749,7 @@ class CustomerCareWebProvider with ChangeNotifier {
           .collection('SERVICE_AGREEMENTS')
           .where('CUSTOMER_ID', isEqualTo: customerId)
           .get();
-
+      session.trackRead('SERVICE_AGREEMENTS', 'get', snapshot.docs.length);
       for (final doc in snapshot.docs) {
         final data = doc.data();
 
@@ -1734,7 +1784,8 @@ class CustomerCareWebProvider with ChangeNotifier {
           floorNumber: data['FLOOR'] ?? '',
           roomNumber: data['ROOM_NUMBER'] ?? '',
           agreementId: data['AGREEMENT_ID'] ?? '',
-          agreementType: (data['AGREEMENT_TYPE'] ?? data['TYPE'])?.toString() ?? '',
+          agreementType:
+              (data['AGREEMENT_TYPE'] ?? data['TYPE'])?.toString() ?? '',
           customerId: data['CUSTOMER_ID'] ?? '',
           customerCode: data['CUSTOMER_CODE'] ?? '',
           customerName: data['CUSTOMER_NAME'] ?? '',
@@ -1777,12 +1828,14 @@ class CustomerCareWebProvider with ChangeNotifier {
       }
 
       return agreements;
-
     } catch (e) {
       print('Error fetching agreements: $e');
       return agreements;
+    } finally {
+      session.end();
     }
   }
+
   bool _isLoadingAgreements = false;
   String? _agreementError;
   Map<String, List<ServiceAgreementModel>> _customerAgreements = {};
@@ -1806,12 +1859,12 @@ class CustomerCareWebProvider with ChangeNotifier {
       _agreementError = e.toString();
       _customerAgreements = {};
     }
-      _isLoadingAgreements = false;
-      notifyListeners();
-
+    _isLoadingAgreements = false;
+    notifyListeners();
   }
 
-  Future<void> exportReportToPDF(ServiceAgreementModel agreement, int index, String type) async {
+  Future<void> exportReportToPDF(
+      ServiceAgreementModel agreement, int index, String type) async {
     final pdf = pw.Document();
 
     pdf.addPage(
@@ -1819,7 +1872,8 @@ class CustomerCareWebProvider with ChangeNotifier {
         build: (context) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            pw.Text('Service Agreement Report', style: pw.TextStyle(fontSize: 24)),
+            pw.Text('Service Agreement Report',
+                style: pw.TextStyle(fontSize: 24)),
             pw.SizedBox(height: 20),
             pw.Text('Customer Name: ${agreement.customerName}'),
             pw.Text('Customer ID: ${agreement.customerId}'),
@@ -1830,7 +1884,8 @@ class CustomerCareWebProvider with ChangeNotifier {
             pw.Text('DSR: ${agreement.dsrBottle}'),
             pw.Text('Total Price: ${agreement.totalPrice} AED'),
             pw.SizedBox(height: 10),
-            pw.Text('Date: ${DateTime.fromMillisecondsSinceEpoch(agreement.addedByDateMillis)}'),
+            pw.Text(
+                'Date: ${DateTime.fromMillisecondsSinceEpoch(agreement.addedByDateMillis)}'),
           ],
         ),
       ),
@@ -1850,16 +1905,13 @@ class CustomerCareWebProvider with ChangeNotifier {
     } else {
       print("Storage permission not granted");
     }
-}
+  }
 
   int _toInt(dynamic val) {
-    if (val == null || val
-        .toString()
-        .isEmpty) return 0;
+    if (val == null || val.toString().isEmpty) return 0;
     return int.tryParse(val.toString()) ?? 0;
   }
 }
-
 
 ///old code
 // import 'package:ant_design_flutter/ant_design_flutter.dart';

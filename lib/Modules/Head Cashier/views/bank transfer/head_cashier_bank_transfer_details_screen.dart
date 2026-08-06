@@ -106,8 +106,10 @@ class _HeadCashierBankTransferDetailsScreenState
               sizedBoxHT10,
               _buildViewLessButton(),
               sizedBoxHT10,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                runSpacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   if (customer.transactionImage != null && customer.transactionImage.toString().isNotEmpty)
                     Padding(
@@ -117,37 +119,76 @@ class _HeadCashierBankTransferDetailsScreenState
                           showDialog(
                             context: context,
                             builder: (_) => Dialog(
-                              child: customer.transactionImage is String
-                                  ? Image.network(customer.transactionImage as String)
-                                  : Image.memory(
-                                      customer.transactionImage.runtimeType.toString() == 'Blob'
-                                          ? (customer.transactionImage as dynamic).bytes
-                                          : customer.transactionImage as Uint8List,
-                                    ),
+                              child: Builder(
+                                builder: (context) {
+                                  if (customer.transactionImage is String) {
+                                    return Image.network(customer.transactionImage as String);
+                                  }
+                                  Uint8List? imageBytes;
+                                  try {
+                                    if (customer.transactionImage is Uint8List) {
+                                      imageBytes = customer.transactionImage as Uint8List;
+                                    } else if (customer.transactionImage.runtimeType.toString() == 'Blob') {
+                                      imageBytes = (customer.transactionImage as dynamic).bytes as Uint8List;
+                                    } else if (customer.transactionImage is List) {
+                                      imageBytes = Uint8List.fromList(List<int>.from(customer.transactionImage as List));
+                                    }
+                                  } catch (e) {
+                                    imageBytes = null;
+                                  }
+                                  return imageBytes != null && imageBytes.isNotEmpty
+                                      ? Image.memory(imageBytes)
+                                      : const Padding(
+                                          padding: EdgeInsets.all(20.0),
+                                          child: Icon(Icons.broken_image, size: 50),
+                                        );
+                                },
+                              ),
                             ),
                           );
                         },
                         child: Container(
                           width: 250,
-                          height: 150 ,
+                          height: 150,
                           decoration: BoxDecoration(
                             border: Border.all(color: Colors.grey.shade300),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           clipBehavior: Clip.hardEdge,
-                          child: customer.transactionImage is String
-                              ? Image.network(customer.transactionImage as String, fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const Icon(Icons.broken_image))
-                              : Image.memory(
-                                  customer.transactionImage.runtimeType.toString() == 'Blob'
-                                      ? (customer.transactionImage as dynamic).bytes
-                                      : customer.transactionImage as Uint8List,
+                          child: Builder(
+                            builder: (context) {
+                              if (customer.transactionImage is String) {
+                                return Image.network(
+                                  customer.transactionImage as String,
                                   fit: BoxFit.cover,
                                   errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
-                                ),
+                                );
+                              }
+                              Uint8List? imageBytes;
+                              try {
+                                if (customer.transactionImage is Uint8List) {
+                                  imageBytes = customer.transactionImage as Uint8List;
+                                } else if (customer.transactionImage.runtimeType.toString() == 'Blob') {
+                                  imageBytes = (customer.transactionImage as dynamic).bytes as Uint8List;
+                                } else if (customer.transactionImage is List) {
+                                  imageBytes = Uint8List.fromList(List<int>.from(customer.transactionImage as List));
+                                }
+                              } catch (e) {
+                                imageBytes = null;
+                              }
+                              return imageBytes != null && imageBytes.isNotEmpty
+                                  ? Image.memory(
+                                      imageBytes,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
+                                    )
+                                  : const Icon(Icons.broken_image);
+                            },
+                          ),
                         ),
                       ),
                     ),
+                
                   if (customer.status == 'PENDING')
                     ...[
                       PrimaryButton_Widget(
@@ -341,31 +382,6 @@ class _HeadCashierBankTransferDetailsScreenState
     );
   }
 
-  Widget _buildPaymentHistoryButton(
-      BuildContext context, BankTransferModel customer) {
-    final provider =
-        Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
-    final value = Provider.of<HeadCashierMainProvider>(context, listen: false);
-    return InkWell(
-      onTap: () async {
-        await value.fetchPaymentHistory(customer.customerId);
-        // provider.showPaymentHistory(customer);
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        decoration: BoxDecoration(
-          color: blue8ED0,
-          borderRadius: BorderRadius.circular(4),
-        ),
-        child: Text_Widget(
-          text: 'Payment History',
-          fontSize: 14,
-          fontweight: wt400,
-          color: whiteFFFF,
-        ),
-      ),
-    );
-  }
 
   Widget _buildCustomerInfoGrid(bool isExpanded) {
     return Row(
