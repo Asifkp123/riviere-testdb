@@ -1309,7 +1309,11 @@ class _RouteListWidgetState extends State<RouteListWidget> {
       builder: (context, pro, child) {
         // Reset filtered routes when tab changes
         if (pro.selectedTabIndex == 0 && pro.routesearchController.text.isEmpty) {
-          filteredRoutesNotifier.value = allRoutes;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && filteredRoutesNotifier.value != allRoutes) {
+              filteredRoutesNotifier.value = allRoutes;
+            }
+          });
         }
 
         return  Consumer<DbProviderForStoreOperator>(
@@ -1604,12 +1608,22 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
   String selectedStatus = 'All';
   Map<String, int> statusCounts = {'Total': 0, 'Closed': 0, 'Pending': 0, 'Approval Pending': 0};
   bool isLoading = true;
+  List<StreamSubscription> _subscriptions = [];
 
   @override
   void initState() {
     super.initState();
     _loadData();
   }
+
+  @override
+  void dispose() {
+    for (var sub in _subscriptions) {
+      sub.cancel();
+    }
+    super.dispose();
+  }
+
   void filterExecutivesByStatus(String status) {
     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
     if (status == 'All') {
@@ -1642,7 +1656,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
     List<StaffDetailsClass> regionExecutives = provider.regionSalesExecutives[currentRegion] ?? [];
     if (regionExecutives.isNotEmpty) {
       for (var executive in regionExecutives) {
-        provider.dailyClosingStatusChange(executiveId: executive.staffId,).listen((status) {
+        final sub = provider.dailyClosingStatusChange(executiveId: executive.staffId,).listen((status) {
           if (mounted) {
             setState(() {
               executiveStatusMap[executive.staffId] = status;
@@ -1650,6 +1664,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
             });
           }
         });
+        _subscriptions.add(sub);
       }
       setState(() {
         allExecutives = regionExecutives;
@@ -1747,19 +1762,20 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
         List<StaffDetailsClass> regionExecutives = value.regionSalesExecutives[currentRegion] ?? [];
 
         if (pro.selectedTabIndex == 1 && pro.execsearchController.text.isEmpty && selectedStatus == 'All') {
-          filteredExecutivesNotifier.value = regionExecutives;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && filteredExecutivesNotifier.value != regionExecutives) {
+              filteredExecutivesNotifier.value = regionExecutives;
+            }
+          });
         }
 
-        return FutureBuilder<Map<String, int>>(
-          future: value.getStatusCounts(isExecutiveView: true),
-          builder: (context2222222, filteredExecutives) {
-            if (isLoading || !filteredExecutives.hasData) {
-              return Center(child: Image.asset('assets/loading.gif', scale: 5));
-            }
+        if (isLoading) {
+          return Center(child: Image.asset('assets/loading.gif', scale: 5));
+        }
 
-            return regionExecutives.isEmpty
-                ? Center(child: Text('No sales executives found for this region'))
-                :  SingleChildScrollView(
+        return regionExecutives.isEmpty
+            ? Center(child: Text('No sales executives found for this region'))
+            : SingleChildScrollView(
               child: Column(
                 children: [
                   sizedBoxHT10,
@@ -2022,8 +2038,6 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                 ],
               ),
             );
-          },
-        );
       },
     );
   }
