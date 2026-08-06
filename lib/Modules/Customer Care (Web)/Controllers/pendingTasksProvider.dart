@@ -467,8 +467,8 @@ class PendingTasksProvider with ChangeNotifier {
   //     }
   //     else {
   //        p e
-      pendingTaskList.
-    clear();
+  //   pendingTaskList.
+  // clear();
   //       filterpendingTaskList.clear();
   //       print("No documents found for CALL_TYPE: $callType");
   //     }
@@ -1417,7 +1417,7 @@ class PendingTasksProvider with ChangeNotifier {
     String callType,
     BuildContext context,
   ) async {
-      final session = FirestoreLogger.I.startSession(
+    final session = FirestoreLogger.I.startSession(
       functionName: 'applyInitialPendingFilter',
     );
     isLoadingFetchpendingTask = true;
@@ -1565,7 +1565,8 @@ class PendingTasksProvider with ChangeNotifier {
       final dataFuture =
           baseQuery.orderBy("CREATED_AT", descending: false).get();
       final snapshot = await dataFuture;
-      session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'get', snapshot.docs.length);
+      session.trackRead(
+          'CUSTOMER_CARE_PENDING_TASKS', 'get', snapshot.docs.length);
       List<QueryDocumentSnapshot> docs = snapshot.docs;
 
       // ---------------- CLIENT FILTERS ----------------
@@ -1635,7 +1636,8 @@ class PendingTasksProvider with ChangeNotifier {
 
       // ---------------- BACKGROUND COUNT ----------------
       final countSnapshot = await countFuture;
-      session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'count', countSnapshot.count ?? 0);
+      session.trackRead(
+          'CUSTOMER_CARE_PENDING_TASKS', 'count', countSnapshot.count ?? 0);
 
       pendingTaskDocCount = docs.length ?? 0;
       print(
@@ -1651,7 +1653,7 @@ class PendingTasksProvider with ChangeNotifier {
   }
 
   Future<void> fetchNextActivity(String callType) async {
-       final session = FirestoreLogger.I.startSession(
+    final session = FirestoreLogger.I.startSession(
       functionName: 'fetchNextActivity',
     );
     if (pendingTaskCurrentPageIndex + 1 >=
@@ -1788,7 +1790,8 @@ class PendingTasksProvider with ChangeNotifier {
       }
 
       final snapshot = await query.get();
-      session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'get', snapshot.docs.length);
+      session.trackRead(
+          'CUSTOMER_CARE_PENDING_TASKS', 'get', snapshot.docs.length);
       print(
           "Query filters: CALL_TYPE=$callType, USER_ID=$userID, SEARCH=${pendingSearchController.text}, "
           "FROM_DATE=$fromDate, TO_DATE=$toDate, REGION=${selectedPendingTaskRegion.value}, ROUTE=${selectedPendingTaskRoute.value}");
@@ -1986,7 +1989,7 @@ class PendingTasksProvider with ChangeNotifier {
   ///********************************* old pending fetch changed for pagination
   Future<void> applyInitialPendingFilterOld(
       String callType, BuildContext context) async {
-            final session = FirestoreLogger.I.startSession(
+    final session = FirestoreLogger.I.startSession(
       functionName: 'applyInitialPendingFilterOld',
     );
     CustomerCareWebMainProvider pro =
@@ -2072,7 +2075,8 @@ class PendingTasksProvider with ChangeNotifier {
       // Get total count of matching documents
       final countQuery = baseQuery.count();
       final countSnapshot = await countQuery.get();
- 
+      session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'get',
+          countSnapshot.query.toString() as int);
       int totalDocs = countSnapshot.count ?? 0;
       print("Total documents found: $totalDocs");
 
@@ -2083,6 +2087,7 @@ class PendingTasksProvider with ChangeNotifier {
 
       // Execute initial query
       final value1 = await query.get();
+      session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'get', value1.size);
       List<QueryDocumentSnapshot> matchedDocs = value1.docs;
       print("Fetched ${matchedDocs.length} documents with initial filters");
 
@@ -2138,6 +2143,8 @@ class PendingTasksProvider with ChangeNotifier {
             .limit(pendingTaskPageSize);
 
         final valueFallback = await fallbackQuery.get();
+        session.trackRead(
+            'CUSTOMER_CARE_PENDING_TASKS', 'get', valueFallback.size);
         List<QueryDocumentSnapshot> fallbackDocs = valueFallback.docs;
         print(
             "Fetched ${fallbackDocs.length} documents without SPECIFIED_ASSIGNED_ID filter");
@@ -2196,6 +2203,7 @@ class PendingTasksProvider with ChangeNotifier {
     } finally {
       isLoadingFetchpendingTask = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -2281,6 +2289,9 @@ class PendingTasksProvider with ChangeNotifier {
   //   }
   // }
   Future<void> fetchNextActivityOld(String callType) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNextActivityOld',
+    );
     print("Next activity fetch started");
     print("pendingTaskDocCount: $pendingTaskDocCount");
     print("pendingTaskPageSize: $pendingTaskPageSize");
@@ -2349,6 +2360,7 @@ class PendingTasksProvider with ChangeNotifier {
           .limit(pendingTaskPageSize);
 
       final value1 = await query.get();
+      session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'get', value1.size);
       List<QueryDocumentSnapshot> matchedDocs = value1.docs;
       print(
           "Fetched ${matchedDocs.length} documents with SPECIFIED_ASSIGNED_ID filter");
@@ -2401,6 +2413,8 @@ class PendingTasksProvider with ChangeNotifier {
         }
 
         final valueFallback = await fallbackQuery.get();
+        session.trackRead(
+            'CUSTOMER_CARE_PENDING_TASKS', 'get', valueFallback.size);
         List<QueryDocumentSnapshot> fallbackDocs = valueFallback.docs;
         print(
             "Fetched ${fallbackDocs.length} documents without SPECIFIED_ASSIGNED_ID filter");
@@ -2434,6 +2448,7 @@ class PendingTasksProvider with ChangeNotifier {
     } finally {
       isLoadingFetchpendingTask = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -3723,8 +3738,9 @@ class PendingTasksProvider with ChangeNotifier {
           "Urgent Order",
           "Date of Order",
           "Time of Order",
-          "Customer Message"
-         ,"Assigned To","Date of Delivery",
+          "Customer Message",
+          "Assigned To",
+          "Date of Delivery",
           "Status"
         ],
         "fieldMapping": {
@@ -4318,6 +4334,9 @@ class PendingTasksProvider with ChangeNotifier {
       String? complaintBrief,
       String? customerMessage,
       required BuildContext context}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addCustomerMessageToFirestore',
+    );
     print("1111111");
 
     String key = DateTime.now().microsecondsSinceEpoch.toString();
@@ -4326,6 +4345,7 @@ class PendingTasksProvider with ChangeNotifier {
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
           await db.collection("CUSTOMERS").doc(customerId).get();
+      session.trackRead('CUSTOMERS', 'get', 1);
 
       if (!customerDoc.exists) {
         return TicketResult(
@@ -5470,6 +5490,9 @@ class PendingTasksProvider with ChangeNotifier {
   ];
 
   Future<void> fetchAllPendingCallBackCount() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllPendingCallBackCount',
+    );
     final prefs = await SharedPreferences.getInstance();
     final String userID = prefs.getString('id') ?? 'Unknown';
     callBack_AttendinglCount = 0;
@@ -5487,7 +5510,6 @@ class PendingTasksProvider with ChangeNotifier {
         .where("CALLED_STATUS", isEqualTo: 'Completed')
         .count()
         .get();
-
     final pendingCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
         .where("SPECIFIED_ASSIGNED_ID", arrayContains: userID)
@@ -5519,10 +5541,23 @@ class PendingTasksProvider with ChangeNotifier {
     callBack_TotalCount = results[2].count ?? 0; // Assign the total count
     callBack_AttendinglCount = results[3].count ?? 0; // Assign the total count
 
+    session.trackRead(
+        'CUSTOMER_CARE_PENDING_TASKS', 'count', callBack_ResolvedCount);
+    session.trackRead(
+        'CUSTOMER_CARE_PENDING_TASKS', 'count', callBack_PendingCount);
+    session.trackRead(
+        'CUSTOMER_CARE_PENDING_TASKS', 'count', callBack_TotalCount);
+    session.trackRead(
+        'CUSTOMER_CARE_PENDING_TASKS', 'count', callBack_AttendinglCount);
+
     notifyListeners();
+    session.end();
   }
 
   Future<void> fetchAllPendingTaskTicketRaisedCount() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllPendingTaskTicketRaisedCount',
+    );
     ticketRaised_ResolvedCount = 0;
     ticketRaised_PendingCount = 0;
     ticketRaisedCount =
@@ -5564,10 +5599,23 @@ class PendingTasksProvider with ChangeNotifier {
     ticketRaisedCount = results[2].count ?? 0; // Assign the total count
     ticketRaised_AttendingCount = results[3].count ?? 0;
 
+    session.trackRead(
+        'CUSTOMER_CARE_PENDING_TASKS', 'count', ticketRaised_ResolvedCount);
+    session.trackRead(
+        'CUSTOMER_CARE_PENDING_TASKS', 'count', ticketRaised_PendingCount);
+    session.trackRead(
+        'CUSTOMER_CARE_PENDING_TASKS', 'count', ticketRaisedCount);
+    session.trackRead(
+        'CUSTOMER_CARE_PENDING_TASKS', 'count', ticketRaised_AttendingCount);
+
     notifyListeners();
+    session.end();
   }
 
   Future<void> fetchAllPendingTaskPhoneOrderCount() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllPendingTaskPhoneOrderCount',
+    );
     phoneOrders_DeliveredCount = 0;
     phoneOrders_PendingCount = 0;
     phoneOrders_CancelledCount = 0;
@@ -5605,10 +5653,24 @@ class PendingTasksProvider with ChangeNotifier {
     phoneOrders_PendingCount = results[1].count ?? 0;
     phoneOrders_CancelledCount = results[2].count ?? 0;
     phoneOrders_AttendingCount = results[3].count ?? 0;
+
+    session.trackRead(
+        'CUSTOMER_CARE_PENDING_TASKS', 'count', phoneOrders_DeliveredCount);
+    session.trackRead(
+        'CUSTOMER_CARE_PENDING_TASKS', 'count', phoneOrders_PendingCount);
+    session.trackRead(
+        'CUSTOMER_CARE_PENDING_TASKS', 'count', phoneOrders_CancelledCount);
+    session.trackRead(
+        'CUSTOMER_CARE_PENDING_TASKS', 'count', phoneOrders_AttendingCount);
+
     notifyListeners();
+    session.end();
   }
 
   Future<void> fetchAllPendingTaskLocationShiftedCount() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllPendingTaskLocationShiftedCount',
+    );
     locationShifted_VerifiedCount = 0;
     locationShifted_PendingCount = 0;
 
@@ -5631,10 +5693,19 @@ class PendingTasksProvider with ChangeNotifier {
     locationShifted_AttentingCount = results[0].count ?? 0;
     locationShifted_PendingCount = results[1].count ?? 0;
 
+    session.trackRead(
+        'CUSTOMER_CARE_PENDING_TASKS', 'count', locationShifted_AttentingCount);
+    session.trackRead(
+        'CUSTOMER_CARE_PENDING_TASKS', 'count', locationShifted_PendingCount);
+
     notifyListeners();
+    session.end();
   }
 
   Future<void> fetchAllPendingTaskNewCustomerCount() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllPendingTaskNewCustomerCount',
+    );
     newCustomer_PendingCount = 0;
     newCustomer_AttendingCount = 0;
 
@@ -5657,10 +5728,19 @@ class PendingTasksProvider with ChangeNotifier {
     newCustomer_PendingCount = results[0].count ?? 0;
     newCustomer_AttendingCount = results[1].count ?? 0;
 
+    session.trackRead(
+        'CUSTOMER_CARE_PENDING_TASKS', 'count', newCustomer_PendingCount);
+    session.trackRead(
+        'CUSTOMER_CARE_PENDING_TASKS', 'count', newCustomer_AttendingCount);
+
     notifyListeners();
+    session.end();
   }
 
   Future<void> fetchAllPendingTaskExistingCustomerCount() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllPendingTaskExistingCustomerCount',
+    );
     existingCustomer_PendingCount = 0;
     existingCustomer_AttendingCount = 0;
 
@@ -5682,11 +5762,19 @@ class PendingTasksProvider with ChangeNotifier {
 
     existingCustomer_PendingCount = results[0].count ?? 0;
     existingCustomer_AttendingCount = results[1].count ?? 0;
+    session.trackRead(
+        'CUSTOMER_CARE_PENDING_TASKS', 'count', existingCustomer_PendingCount);
+    session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'count',
+        existingCustomer_AttendingCount);
 
     notifyListeners();
+    session.end();
   }
 
   Future<void> fetchAllPendingServiceRequestCount() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllPendingServiceRequestCount',
+    );
     serviceRequest_PendingCount = 0;
     serviceRequest_AttendingCount = 0;
 
@@ -5708,13 +5796,21 @@ class PendingTasksProvider with ChangeNotifier {
 
     serviceRequest_PendingCount = results[0].count ?? 0;
     serviceRequest_AttendingCount = results[1].count ?? 0;
+    session.trackRead(
+        'CUSTOMER_CARE_PENDING_TASKS', 'count', serviceRequest_PendingCount);
+    session.trackRead(
+        'CUSTOMER_CARE_PENDING_TASKS', 'count', serviceRequest_AttendingCount);
     print(serviceRequest_PendingCount);
     print(serviceRequest_AttendingCount);
     print("serviceRequest_AttendingCount");
     notifyListeners();
+    session.end();
   }
 
   Future<void> fetchAllPendingOtherCallCount() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllPendingOtherCallCount',
+    );
     otherCall_AttentingCount = 0;
     otherCall_PendingCount = 0;
     otherCall_CompletedCount = 0;
@@ -5744,10 +5840,18 @@ class PendingTasksProvider with ChangeNotifier {
     otherCall_AttentingCount = results[1].count ?? 0;
     otherCall_CompletedCount = results[2].count ?? 0;
 
+    session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'count', otherCall_PendingCount);
+    session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'count', otherCall_AttentingCount);
+    session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'count', otherCall_CompletedCount);
+
     notifyListeners();
+    session.end();
   }
 
   Future<void> fetchAllPendingReturnProductCount() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllPendingReturnProductCount',
+    );
     returnProduct_PendingCount = 0;
     returnProduct_AttentingCount = 0;
     returnProduct_CompletedCount = 0;
@@ -5776,18 +5880,27 @@ class PendingTasksProvider with ChangeNotifier {
     returnProduct_PendingCount = results[0].count ?? 0;
     returnProduct_AttentingCount = results[1].count ?? 0;
     returnProduct_CompletedCount = results[2].count ?? 0;
+    
     print("pending,......................." +
         returnProduct_PendingCount.toString());
     print(
         "attent,,,,,,,,,,,,,,,,,,," + returnProduct_AttentingCount.toString());
 
+    session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'count', returnProduct_PendingCount);
+    session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'count', returnProduct_AttentingCount);
+    session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'count', returnProduct_CompletedCount);
+
     notifyListeners();
+    session.end();
   }
 
   int newConnection_PendingCount = 0;
   int newConnection_AttentingCount = 0;
 
   Future<void> fetchAllPendingNewConnectionCount() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllPendingNewConnectionCount',
+    );
     newConnection_PendingCount = 0;
     newConnection_AttentingCount = 0;
 
@@ -5810,10 +5923,17 @@ class PendingTasksProvider with ChangeNotifier {
     newConnection_PendingCount = results[0].count ?? 0;
     newConnection_AttentingCount = results[1].count ?? 0;
 
+    session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'count', newConnection_PendingCount);
+    session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'count', newConnection_AttentingCount);
+
     notifyListeners();
+    session.end();
   }
 
   Future<void> fetchCancelledOrdersStatusCounts() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCancelledOrdersStatusCounts',
+    );
     cancelledOrders_PendingCount = 0;
     cancelledOrders_AttendingCount = 0;
     cancelledOrders_CompletedCount = 0;
@@ -5857,10 +5977,19 @@ class PendingTasksProvider with ChangeNotifier {
     cancelledOrders_CompletedCount = results[2].count ?? 0;
     cancelledOrders_TotalCount = results[3].count ?? 0;
 
+    session.trackRead('CUSTOMER_CARE_LOGS', 'count', cancelledOrders_PendingCount);
+    session.trackRead('CUSTOMER_CARE_LOGS', 'count', cancelledOrders_AttendingCount);
+    session.trackRead('CUSTOMER_CARE_LOGS', 'count', cancelledOrders_CompletedCount);
+    session.trackRead('CUSTOMER_CARE_LOGS', 'count', cancelledOrders_TotalCount);
+
     notifyListeners();
+    session.end();
   }
 
   Future<void> fetchRescheduledOrdersStatusCounts() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRescheduledOrdersStatusCounts',
+    );
     rescheduledOrders_PendingCount = 0;
     rescheduledOrders_AttendingCount = 0;
     rescheduledOrders_CompletedCount = 0;
@@ -5896,7 +6025,13 @@ class PendingTasksProvider with ChangeNotifier {
     rescheduledOrders_CompletedCount = results[2].count ?? 0;
     rescheduledOrders_TotalCount = results[3].count ?? 0;
 
+    session.trackRead('CUSTOMER_CARE_LOGS', 'count', rescheduledOrders_PendingCount);
+    session.trackRead('CUSTOMER_CARE_LOGS', 'count', rescheduledOrders_AttendingCount);
+    session.trackRead('CUSTOMER_CARE_LOGS', 'count', rescheduledOrders_CompletedCount);
+    session.trackRead('CUSTOMER_CARE_LOGS', 'count', rescheduledOrders_TotalCount);
+
     notifyListeners();
+    session.end();
   }
 
   String? _phoneOrderStatusSelectionForTable =
@@ -6586,4 +6721,3 @@ class PendingTasksProvider with ChangeNotifier {
     html.Url.revokeObjectUrl(url);
   }
 }
-    
