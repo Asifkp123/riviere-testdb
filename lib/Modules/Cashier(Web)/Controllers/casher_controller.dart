@@ -47,6 +47,13 @@ import '../Services/sales_by_cash_sheet/sales_by_cash_sheet_pdf.dart';
 import '../Services/sales_by_cash_sheet/sales_by_cash_sheet_excel.dart';
 
 class CashierProvider with ChangeNotifier {
+  DateTime parseDateSafely(dynamic date) {
+    if (date == null) return DateTime.now();
+    if (date is Timestamp) return date.toDate();
+    if (date is DateTime) return date;
+    return DateTime.tryParse(date.toString()) ?? DateTime.now();
+  }
+
   CashierProvider() {
     startNotificationListener();
   }
@@ -9644,6 +9651,8 @@ class CashierProvider with ChangeNotifier {
         'SALES_BY_CASH': salesByCash,
         'SALES_BY_CASH_COUNT': salesByCashCount,
         'SALES_BY_CARD': salesByCard,
+        'SALES_BY_ONLINE': totalSalesByOnlineAmount,
+        'SALES_BY_ONLINE_COUNT': totalCountByOnline,
         'SALES_BY_CARD_COUNT': salesByCardCount,
         'TOTAL_SALES_AMOUNT': totalSalesAmount,
         'CREATED_AT': addedDate,
@@ -11551,6 +11560,7 @@ class CashierProvider with ChangeNotifier {
         //     : DateTime.now(),
         'products': productsList,
         'paymentMethod': (data["BANK_TYPE"] is Map) ? (data["BANK_TYPE"]["TYPE"] ?? "") : "",
+        'cardType': (data["CARD_TYPE"] is Map) ? (data["CARD_TYPE"]["TYPE"] ?? "") : "",
         'time': data["ADDED_BY_DATE"] != null
             ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
             : DateTime.now(),
@@ -12245,14 +12255,10 @@ class CashierProvider with ChangeNotifier {
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
         'totalAmount': totalAmount,
-        // 'time': data["ADDED_BY_DATE"] != null
-        //     ? data["ADDED_BY_DATE"].toDate()
-        //     : DateTime.now(),
         'products': productsList,
         'paymentMethod': (data["BANK_TYPE"] is Map) ? (data["BANK_TYPE"]["TYPE"] ?? "") : "",
-        'time': data["ADDED_BY_DATE"] != null
-            ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
-            : DateTime.now(),
+        'cardType': (data["CARD_TYPE"] is Map) ? (data["CARD_TYPE"]["TYPE"] ?? "") : "",
+        'time': parseDateSafely(data["ADDED_BY_DATE"]),
       });
     }
     // cancelled with lost and cancel
@@ -12333,9 +12339,7 @@ class CashierProvider with ChangeNotifier {
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'by card': 0.0,
           'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
-          'time': data["ADDED_BY_DATE"] != null
-              ? data["ADDED_BY_DATE"].toDate()
-              : DateTime.now(),
+          'time': parseDateSafely(data["ADDED_BY_DATE"]),
           'products': productsList,
         });
 
@@ -12507,9 +12511,7 @@ class CashierProvider with ChangeNotifier {
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
-          'time': data["ADDED_BY_DATE"] != null
-              ? data["ADDED_BY_DATE"].toDate()
-              : DateTime.now(),
+          'time': parseDateSafely(data["ADDED_BY_DATE"]),
           'products': productsList,
         });
       } else if (agreementType == "LOST") {
@@ -12523,9 +12525,7 @@ class CashierProvider with ChangeNotifier {
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
-          'time': data["ADDED_BY_DATE"] != null
-              ? data["ADDED_BY_DATE"].toDate()
-              : DateTime.now(),
+          'time': parseDateSafely(data["ADDED_BY_DATE"]),
           'products': productsList,
         });
       } else {
@@ -13177,9 +13177,7 @@ class CashierProvider with ChangeNotifier {
             'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() *
                 (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
-            'time': data["ADDED_BY_DATE"] != null
-                ? data["ADDED_BY_DATE"].toDate()
-                : DateTime.now(),
+            'time': parseDateSafely(data["ADDED_BY_DATE"]),
             'products': productsList,
           });
 
@@ -13259,9 +13257,7 @@ class CashierProvider with ChangeNotifier {
             'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() *
                 (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
-            'time': data["ADDED_BY_DATE"] != null
-                ? data["ADDED_BY_DATE"].toDate()
-                : DateTime.now(),
+            'time': parseDateSafely(data["ADDED_BY_DATE"]),
             'products': productsList,
           });
 
@@ -13345,9 +13341,7 @@ class CashierProvider with ChangeNotifier {
             'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() *
                 (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': totalPrice,
-            'time': data["ADDED_BY_DATE"] != null
-                ? data["ADDED_BY_DATE"].toDate()
-                : DateTime.now(),
+            'time': parseDateSafely(data["ADDED_BY_DATE"]),
             'products': productsList,
           });
 
@@ -13566,9 +13560,7 @@ class CashierProvider with ChangeNotifier {
           'totalAmount': agreementType == "CANCEL"
               ? 0.0
               : (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
-          'time': data["ADDED_BY_DATE"] != null
-              ? data["ADDED_BY_DATE"].toDate()
-              : DateTime.now(),
+          'time': parseDateSafely(data["ADDED_BY_DATE"]),
           'products': productsList,
         });
       }
@@ -14112,9 +14104,7 @@ class CashierProvider with ChangeNotifier {
             'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() *
                 (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
-            'time': data["ADDED_BY_DATE"] != null
-                ? data["ADDED_BY_DATE"].toDate()
-                : DateTime.now(),
+            'time': parseDateSafely(data["ADDED_BY_DATE"]),
             'products': productsList,
           });
 
@@ -14194,9 +14184,7 @@ class CashierProvider with ChangeNotifier {
             'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() *
                 (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
-            'time': data["ADDED_BY_DATE"] != null
-                ? data["ADDED_BY_DATE"].toDate()
-                : DateTime.now(),
+            'time': parseDateSafely(data["ADDED_BY_DATE"]),
             'products': productsList,
           });
 
@@ -14280,9 +14268,7 @@ class CashierProvider with ChangeNotifier {
             'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() *
                 (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': totalPrice,
-            'time': data["ADDED_BY_DATE"] != null
-                ? data["ADDED_BY_DATE"].toDate()
-                : DateTime.now(),
+            'time': parseDateSafely(data["ADDED_BY_DATE"]),
             'products': productsList,
           });
 
@@ -14501,9 +14487,7 @@ class CashierProvider with ChangeNotifier {
           'totalAmount': agreementType == "CANCEL"
               ? 0.0
               : (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
-          'time': data["ADDED_BY_DATE"] != null
-              ? data["ADDED_BY_DATE"].toDate()
-              : DateTime.now(),
+          'time': parseDateSafely(data["ADDED_BY_DATE"]),
           'products': productsList,
         });
       }

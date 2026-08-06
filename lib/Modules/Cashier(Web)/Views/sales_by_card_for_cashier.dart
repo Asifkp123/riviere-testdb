@@ -500,7 +500,7 @@ class SalesByCardForCashier extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   _buildSummaryColumn('${hcProvider.totalCountByCard}', 'Count'),
-                  _buildSummaryColumn('${hcProvider.totalSalesByCardAmount} AED', 'Payments'),
+                  _buildSummaryColumn('${amountFormat(hcProvider.totalSalesByCardAmount)} AED', 'Payments'),
                 ],
               );
             },
@@ -685,6 +685,7 @@ class SalesByCardForCashier extends StatelessWidget {
       'Price',
       'Qty',
       'Amount',
+      'Payment Method',
       'Time'
     ];
 
@@ -698,6 +699,7 @@ class SalesByCardForCashier extends StatelessWidget {
       'Price': 1,
       'Qty': 0.8,
       'Amount': 1.2,
+      'Payment Method': 1.4,
       'Time': 1.2,
     };
 
@@ -747,6 +749,33 @@ class SalesByCardForCashier extends StatelessWidget {
       productList.add({'productName': '-', 'price': 0.0, 'qty': 0});
     }
 
+    String cardType = '';
+    void checkAndSet(dynamic val) {
+      if (cardType.isNotEmpty) return;
+      if (val == null) return;
+      if (val is Map) {
+        final t = val['TYPE'] ?? val['type'] ?? val['NAME'] ?? val['name'];
+        if (t != null && t.toString().trim().isNotEmpty) {
+          cardType = t.toString().trim();
+        }
+      } else if (val.toString().trim().isNotEmpty && val.toString().trim() != '-') {
+        cardType = val.toString().trim();
+      }
+    }
+
+    checkAndSet(row['cardType']);
+    checkAndSet(row['card_type']);
+    checkAndSet(row['CARD_TYPE']);
+    checkAndSet(row['paymentMethod']);
+    checkAndSet(row['payment_method']);
+    checkAndSet(row['PAYMENT_METHOD']);
+    checkAndSet(row['cardPaymentType']);
+    checkAndSet(row['card_payment_type']);
+    checkAndSet(row['bankType']);
+    checkAndSet(row['BANK_TYPE']);
+    checkAndSet(row['type']);
+    checkAndSet(row['TYPE']);
+
     final isEvenRow = index % 2 == 0;
 
     return Container(
@@ -789,6 +818,13 @@ class SalesByCardForCashier extends StatelessWidget {
             iText: ['${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED'],
             flex: 1.2,
             right: true,
+          ),
+
+          // Payment Method (only once)
+          _buildTopAlignedCell(
+            iText: [cardType.isNotEmpty ? cardType : '-'],
+            flex: 1.4,
+            center: true,
           ),
 
           // Time (only once)
@@ -846,10 +882,17 @@ class SalesByCardForCashier extends StatelessWidget {
 
 
 }
-class SalesByOnlineForCashier extends StatelessWidget {
+class SalesByOnlineForCashier extends StatefulWidget {
   String fromWhere;
   SalesByOnlineForCashier({super.key, required this.fromWhere});
 
+  @override
+  State<SalesByOnlineForCashier> createState() => _SalesByOnlineForCashierState();
+}
+
+class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
+  String selectedType = 'All';
+  final List<String> filterOptions = ['All', 'Payment Link', 'Insta Shop', 'Bank Transfer'];
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -875,7 +918,67 @@ class SalesByOnlineForCashier extends StatelessWidget {
                     ),
                   ],
                 ),
+                // ========== MODERN FILTER DROPDOWN ==========
+                Align(
+                  alignment: Alignment.center,
+                  child: Container(
+                    width: 220,
+                    height: 42,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),          // curve
+                      border: Border.all(color: const Color(0xFFE0E0E0)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.06),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: selectedType,
+                        isExpanded: true,
+                        icon: const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: Color(0xFF6B7280),
+                          size: 22,
+                        ),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xFF111111),
+                        ),
+                        dropdownColor: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        items: filterOptions.map((String value) {
+                          return DropdownMenuItem<String>(
+                            value: value,
+                            child: Text(
+                              value,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: selectedType == value ? FontWeight.w600 : FontWeight.w400,
+                                color: selectedType == value
+                                    ? const Color(0xFFEC4899)           // selected = pink
+                                    : const Color(0xFF111111),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (String? newValue) {
+                          setState(() {
+                            selectedType = newValue ?? 'All';
+                          });
+                        },
+                      ),
+                    ),
+                  ),
+                ),
                 sizedBoxHT10,
+
                 Expanded(
                   child: Row(
                     children: [
@@ -958,6 +1061,8 @@ class SalesByOnlineForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildOnlineHeader(),
           sizedBoxHT10,
+          widget.fromWhere == "HC"?
+              SizedBox():
           Consumer<CashierProvider>(
             builder: (context32, cashierPro, child) {
               return cashierPro.isRouteReportSelected
@@ -1045,6 +1150,30 @@ class SalesByOnlineForCashier extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 15),
+          widget.fromWhere == "HC"
+              ? Consumer<HeadCashierMainProvider>(
+            builder: (context, hcProvider, child) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSummaryColumn('${hcProvider.totalCountByOnline}', 'Count'),
+                  _buildSummaryColumn('${hcProvider.totalSalesByOnlineAmount} AED', 'Payments'),
+                ],
+              );
+            },
+          ):
+          widget.fromWhere == "BM"?
+          Consumer<FinanaceManagerMainProvider>(
+            builder: (context, hcProvider, child) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSummaryColumn('${hcProvider.totalCountByOnline}', 'Count'),
+                  _buildSummaryColumn('${hcProvider.totalSalesByOnlineAmount} AED', 'Payments'),
+                ],
+              );
+            },
+          ):
           Consumer<CashierProvider>(
             builder: (context21, cashierPro, child) {
               return Row(
@@ -1088,18 +1217,65 @@ class SalesByOnlineForCashier extends StatelessWidget {
   }
 
   Widget _buildMainTableSection(BuildContext context) {
+    List<Map<String, dynamic>> getFilteredList(List list) {
+      if (selectedType == 'All') return List<Map<String, dynamic>>.from(list);
+      return list
+          .where((item) => (item['paymentMethod'] ?? '').toString() == selectedType)
+          .toList()
+          .cast<Map<String, dynamic>>();
+    }
     var height = MediaQuery.of(context).size.height;
     return Column(
       children: [
         _buildTableHeader(),
+        widget.fromWhere == "HC"
+            ? Expanded(
+          child: Consumer<HeadCashierMainProvider>(
+            builder: (context34, cashierPro, child) {
+              final filtered = getFilteredList(cashierPro.customersByPaymentTypeList);
+              return filtered.isNotEmpty          // ★ FIXED
+                  ? ListView.builder(
+                itemCount: filtered.length,       // ★ FIXED
+                itemBuilder: (context, index) =>
+                    _buildPaymentRow(filtered[index], index),
+              )
+                  : Container(
+                height: height / 2,
+                alignment: Alignment.center,
+                child: Text_Widget(text: "No Data found", fontSize: font14, fontweight: wt500, color: Colors.black),
+              );
+            },
+          ),
+        )
+            :
+        widget.fromWhere == "BM"?
+        Expanded(
+          child: Consumer<FinanaceManagerMainProvider>(
+            builder: (context34, cashierPro, child) {
+              final filtered = getFilteredList(cashierPro.customersByPaymentTypeList);
+              return filtered.isNotEmpty          // ★ FIXED
+                  ? ListView.builder(
+                itemCount: filtered.length,       // ★ FIXED
+                itemBuilder: (context, index) =>
+                    _buildPaymentRow(filtered[index], index),
+              )
+                  : Container(
+                height: height / 2,
+                alignment: Alignment.center,
+                child: Text_Widget(text: "No Data found", fontSize: font14, fontweight: wt500, color: Colors.black),
+              );
+            },
+          ),
+        ):
         Expanded(
           child: Consumer<CashierProvider>(
             builder: (context34, cashierPro, child) {
-              return cashierPro.customersByPaymentTypeList.isNotEmpty          // ★ FIXED
+              final filtered = getFilteredList(cashierPro.customersByPaymentTypeList);
+              return filtered.isNotEmpty          // ★ FIXED
                   ? ListView.builder(
-                itemCount: cashierPro.customersByPaymentTypeList.length,       // ★ FIXED
+                itemCount: filtered.length,       // ★ FIXED
                 itemBuilder: (context, index) =>
-                    _buildPaymentRow(cashierPro.customersByPaymentTypeList[index], index),  // ★ FIXED
+                    _buildPaymentRow(filtered[index], index),
               )
                   : Container(
                 height: height / 2,

@@ -16,6 +16,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/loginScreen/otpVerificationForSalesMan.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/myColors.dart';
@@ -271,31 +272,107 @@ class AuthProviderForRiviere with ChangeNotifier {
     switch (jobRole) {
       case "Salesman":
         prefs.setString('commonPhoneNumber', phoneNumber);
+        FirestoreLogger.I.setLocalContext(
+          moduleName: 'Salesman',
+          screenName: 'Salesman Home Screen',
+        );
+        FirestoreLogger.I.setGlobalContext(
+          userId: prefs.getString('userId') ?? phoneNumber,
+          userName: prefs.getString('userName'),
+          userRole: 'Salesman',
+          route: prefs.getString('route'),
+          jobRole: jobRole,
+          region: prefs.getString('region'),
+          deviceInfo: 'Mobile',
+        );
         await salesManPro.userAuthorizedForSalesMan(phoneNumber, context);
         break;
 
       case "Driver":
         prefs.setString('commonPhoneNumber', phoneNumber);
+          FirestoreLogger.I.setLocalContext(
+          moduleName: 'Driver',
+          screenName: 'Driver Home Screen',
+        );
+        FirestoreLogger.I.setGlobalContext(
+          userId: prefs.getString('userId') ?? phoneNumber,
+          userName: prefs.getString('userName'),
+          userRole: 'Driver',
+          route: prefs.getString('route'),
+          jobRole: jobRole,
+          region: prefs.getString('region'),
+          deviceInfo: 'Mobile',
+        );
         await driverAuthPro.userAuthorizedForDriver(phoneNumber,'DRIVER', context);
         break;
 
       case "Sales Executive":
         prefs.setString('commonPhoneNumber', phoneNumber);
+        FirestoreLogger.I.setLocalContext(
+          moduleName: 'SalesExecutive',
+          screenName: 'SE Home Screen',
+        );
+        FirestoreLogger.I.setGlobalContext(
+          userId: prefs.getString('userId') ?? phoneNumber,
+          userName: prefs.getString('userName'),
+          userRole: 'Sales Executive',
+          route: prefs.getString('route'),
+          jobRole: jobRole,
+          region: prefs.getString('region'),
+          deviceInfo: 'Mobile',
+        );
         await seAuthPro.userAuthorizedForSE(phoneNumber, context);
         break;
 
       case "Sales Manager":
         prefs.setString('commonPhoneNumber', phoneNumber);
+        FirestoreLogger.I.setLocalContext(
+          moduleName: 'SalesManager',
+          screenName: 'SalesManager Home Screen',
+        );
+        FirestoreLogger.I.setGlobalContext(
+          userId: prefs.getString('userId') ?? phoneNumber,
+          userName: prefs.getString('userName'),
+          userRole: 'Sales Manager',
+          jobRole: jobRole,
+          region: prefs.getString('region'),
+          deviceInfo: 'Mobile',
+        );
         await salesManagerAuthPro.userAuthorizedForSalesManager(phoneNumber, context);
         break;
 
       case "Store Operator":
         prefs.setString('commonPhoneNumber', phoneNumber);
+        FirestoreLogger.I.setLocalContext(
+          moduleName: 'StoreOperator',
+          screenName: 'Store Operator Home Screen',
+        );
+        FirestoreLogger.I.setGlobalContext(
+          userId: prefs.getString('operatorPhone') ?? phoneNumber,
+          userName: prefs.getString('operatorName'),
+          userRole: 'Store Operator',
+          jobRole: jobRole,
+          region: prefs.getString('operatorRegion'),
+          deviceInfo: 'Mobile',
+        );
         await storeOperatorAuthPro.userAuthorizedForStoreOperator(phoneNumber, context);
         break;
 
       case "Service Technician":
         prefs.setString('commonPhoneNumber', phoneNumber);
+        FirestoreLogger.I.setLocalContext(
+          moduleName: 'ServiceTechnician',
+          screenName: 'Service Technician Home Screen',
+        );
+        FirestoreLogger.I.setGlobalContext(
+          userId: prefs.getString('userId') ?? phoneNumber,
+          userName: prefs.getString('userName'),
+          userRole: 'Service Technician',
+          route: prefs.getString('route'),
+          jobRole: jobRole,
+          region: prefs.getString('region'),
+          deviceInfo: 'Mobile',
+        );
         await serviceTechAuthPro.userAuthorizedForServiceTechnician(phoneNumber, context);
         break;
 

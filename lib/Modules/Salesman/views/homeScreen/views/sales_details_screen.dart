@@ -32,7 +32,11 @@ class SalesDetailsScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  SalesDetailsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  SalesDetailsScreen(
+      {super.key,
+      required this.addedById,
+      required this.addedByName,
+      required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +60,13 @@ class SalesDetailsScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
             child: Column(
               children: [
-                SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, viewFrom: '',),
+                SalesDetailsContainer_Widget(
+                  customerData: CustomerDetailsModel.dummy(),
+                  addedByPhone: addedByPhone,
+                  addedById: addedById,
+                  addedByName: addedByName,
+                  viewFrom: '',
+                ),
                 sizedBoxHT10,
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -148,8 +158,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Text_Widget(
-                                  text:
-                                      '${salesDetailsProvider.saleCount!}' ?? "5",
+                                  text: '${salesDetailsProvider.saleCount!}' ??
+                                      "5",
                                   fontSize: font22,
                                   fontweight: wt500,
                                 ),
@@ -209,7 +219,8 @@ class SalesDetailsScreen extends StatelessWidget {
                             children: [
                               sizedBoxHT10,
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text_Widget(
                                     text: '200 ml x 1 Carton',
@@ -235,7 +246,8 @@ class SalesDetailsScreen extends StatelessWidget {
                               ),
                               sizedBoxHT20,
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   SizedBox(
                                     width: width / 3.7,
@@ -444,8 +456,10 @@ class SalesDetailsScreen extends StatelessWidget {
                                           mainAxisAlignment:
                                               MainAxisAlignment.spaceBetween,
                                           children: [
-                                            Consumer<SalesmenHomescreenProvider>(
-                                                builder: (context, value, child) {
+                                            Consumer<
+                                                    SalesmenHomescreenProvider>(
+                                                builder:
+                                                    (context, value, child) {
                                               return InkWell(
                                                 onTap: value
                                                     .decrementServiceAgree300ml,
@@ -460,17 +474,22 @@ class SalesDetailsScreen extends StatelessWidget {
                                                 ),
                                               );
                                             }),
-                                            Consumer<SalesmenHomescreenProvider>(
-                                                builder: (context, value, child) {
+                                            Consumer<
+                                                    SalesmenHomescreenProvider>(
+                                                builder:
+                                                    (context, value, child) {
                                               return Text_Widget(
-                                                text: value.serviceAgree300mlCount
+                                                text: value
+                                                    .serviceAgree300mlCount
                                                     .toString(),
                                                 fontSize: font22,
                                                 fontweight: wt500,
                                               );
                                             }),
-                                            Consumer<SalesmenHomescreenProvider>(
-                                                builder: (context, value, child) {
+                                            Consumer<
+                                                    SalesmenHomescreenProvider>(
+                                                builder:
+                                                    (context, value, child) {
                                               return InkWell(
                                                 onTap: value
                                                     .incrementServiceAgree300ml,
@@ -632,8 +651,10 @@ class SalesDetailsScreen extends StatelessWidget {
                                           mainAxisAlignment:
                                               MainAxisAlignment.spaceBetween,
                                           children: [
-                                            Consumer<SalesmenHomescreenProvider>(
-                                                builder: (context, value, child) {
+                                            Consumer<
+                                                    SalesmenHomescreenProvider>(
+                                                builder:
+                                                    (context, value, child) {
                                               return InkWell(
                                                 onTap: value
                                                     .decrementServiceAgree500ml,
@@ -648,17 +669,22 @@ class SalesDetailsScreen extends StatelessWidget {
                                                 ),
                                               );
                                             }),
-                                            Consumer<SalesmenHomescreenProvider>(
-                                                builder: (context, value, child) {
+                                            Consumer<
+                                                    SalesmenHomescreenProvider>(
+                                                builder:
+                                                    (context, value, child) {
                                               return Text_Widget(
-                                                text: value.serviceAgree500mlCount
+                                                text: value
+                                                    .serviceAgree500mlCount
                                                     .toString(),
                                                 fontSize: font22,
                                                 fontweight: wt500,
                                               );
                                             }),
-                                            Consumer<SalesmenHomescreenProvider>(
-                                                builder: (context, value, child) {
+                                            Consumer<
+                                                    SalesmenHomescreenProvider>(
+                                                builder:
+                                                    (context, value, child) {
                                               return InkWell(
                                                 onTap: value
                                                     .incrementServiceAgree500ml,
@@ -761,7 +787,8 @@ class SalesDetailsScreen extends StatelessWidget {
                             children: [
                               sizedBoxHT10,
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text_Widget(
                                     text: '1.5 Ltr x 12 Pcs',
@@ -786,7 +813,8 @@ class SalesDetailsScreen extends StatelessWidget {
                               ),
                               sizedBoxHT20,
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   SizedBox(
                                     width: width / 3.7,
@@ -819,7 +847,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                         Consumer<SalesmenHomescreenProvider>(
                                             builder: (context, value, child) {
                                           return InkWell(
-                                            onTap: value.decrementServiceAgree1L,
+                                            onTap:
+                                                value.decrementServiceAgree1L,
                                             child: const CircleAvatar(
                                               radius: 15,
                                               backgroundColor: blueF3FF,
@@ -843,7 +872,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                         Consumer<SalesmenHomescreenProvider>(
                                             builder: (context, value, child) {
                                           return InkWell(
-                                            onTap: value.incrementServiceAgree1L,
+                                            onTap:
+                                                value.incrementServiceAgree1L,
                                             child: const CircleAvatar(
                                               radius: 15,
                                               backgroundColor: blueF3FF,
@@ -921,7 +951,7 @@ class SalesDetailsScreen extends StatelessWidget {
                         ),
                       )
                     : SizedBox(),
-        
+
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -937,7 +967,8 @@ class SalesDetailsScreen extends StatelessWidget {
                           context: context,
                           builder: (BuildContext context) {
                             return Dialog(
-                              insetPadding: EdgeInsets.symmetric(horizontal: 15),
+                              insetPadding:
+                                  EdgeInsets.symmetric(horizontal: 15),
                               backgroundColor: Colors.transparent,
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(20.0),
@@ -1066,7 +1097,7 @@ class SalesDetailsScreen extends StatelessWidget {
                       )
                     : SizedBox(),
                 CoupenRedeemedContainerWidget(),
-        
+
                 // dropdouwn Coupons......
                 sizedBoxHT10,
                 Column(
@@ -1120,7 +1151,7 @@ class SalesDetailsScreen extends StatelessWidget {
                         ),
                       );
                     }),
-        
+
                     ///coupons
                     if (salesDetailsProvider.isDropdownPH!) ...[
                       Padding(
@@ -1175,7 +1206,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                         decoration: BoxDecoration(
                                           color:
                                               isSelected ? blueF3FF : whiteFFFF,
-                                          borderRadius: BorderRadius.circular(8),
+                                          borderRadius:
+                                              BorderRadius.circular(8),
                                           border: Border.all(
                                               color: isSelected
                                                   ? blue8ED0
@@ -1301,7 +1333,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                         decoration: BoxDecoration(
                                           color:
                                               isSelected ? blueF3FF : whiteFFFF,
-                                          borderRadius: BorderRadius.circular(8),
+                                          borderRadius:
+                                              BorderRadius.circular(8),
                                           border: Border.all(
                                               color: isSelected
                                                   ? blue8ED0

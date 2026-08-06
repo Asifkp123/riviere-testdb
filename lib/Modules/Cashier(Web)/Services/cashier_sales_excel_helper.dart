@@ -238,6 +238,7 @@ class CashierSalesExcelHelper {
         'Price (AED)',
         'Qty',
         'Amount (AED)',
+        'Payment Method',
         'Time'
       ];
       for (int c = 0; c < headers.length; c++) {
@@ -258,6 +259,33 @@ class CashierSalesExcelHelper {
           productList.add({'productName': '-', 'price': 0.0, 'qty': 0});
         }
 
+        String cardType = '';
+        void checkAndSet(dynamic val) {
+          if (cardType.isNotEmpty) return;
+          if (val == null) return;
+          if (val is Map) {
+            final t = val['TYPE'] ?? val['type'] ?? val['NAME'] ?? val['name'];
+            if (t != null && t.toString().trim().isNotEmpty) {
+              cardType = t.toString().trim();
+            }
+          } else if (val.toString().trim().isNotEmpty && val.toString().trim() != '-') {
+            cardType = val.toString().trim();
+          }
+        }
+
+        checkAndSet(row['cardType']);
+        checkAndSet(row['card_type']);
+        checkAndSet(row['CARD_TYPE']);
+        checkAndSet(row['paymentMethod']);
+        checkAndSet(row['payment_method']);
+        checkAndSet(row['PAYMENT_METHOD']);
+        checkAndSet(row['cardPaymentType']);
+        checkAndSet(row['card_payment_type']);
+        checkAndSet(row['bankType']);
+        checkAndSet(row['BANK_TYPE']);
+        checkAndSet(row['type']);
+        checkAndSet(row['TYPE']);
+
         for (int i = 0; i < productList.length; i++) {
           final product = productList[i];
           final String slNo = i == 0 ? '${index + 1}' : '';
@@ -271,6 +299,7 @@ class CashierSalesExcelHelper {
           final String totalAmt = i == 0
               ? '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED'
               : '';
+          final String paymentMethodStr = i == 0 ? (cardType.isNotEmpty ? cardType : '-') : '';
           final String timeStr = i == 0 ? (row['time']?.toString() ?? '') : '';
 
           sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex)).value = slNo;
@@ -282,7 +311,8 @@ class CashierSalesExcelHelper {
           sheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: rowIndex)).value = price;
           sheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: rowIndex)).value = qty;
           sheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: rowIndex)).value = totalAmt;
-          sheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: rowIndex)).value = timeStr;
+          sheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: rowIndex)).value = paymentMethodStr;
+          sheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: rowIndex)).value = timeStr;
 
           rowIndex++;
         }

@@ -594,6 +594,17 @@ class SettlementreportBranch extends StatelessWidget {
                                         ),
                                       ),
                                     ),
+                                    SizedBox(
+                                      width: width / 6,
+                                      child: Text(
+                                        "Online",
+                                        style: GoogleFonts.poppins(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
                                     // SizedBox(
                                     //   width: width / 5.5,
                                     //   child: Text(
@@ -674,8 +685,7 @@ class SettlementreportBranch extends StatelessWidget {
                                               18: FixedColumnWidth(width / 6),
                                               19: FixedColumnWidth(width / 6),
                                               20: FixedColumnWidth(width / 6),
-
-                                              // 12: FixedColumnWidth(width / 5.5),
+                                              21: FixedColumnWidth(width / 6),
                                             },
                                             children: List.generate(provider.settlements.length, (index) {
                                               Color colorRow = index.isEven ? Colors.white : whiteF4F4;
@@ -1382,6 +1392,63 @@ class SettlementreportBranch extends StatelessWidget {
                                                   //     ),
                                                   //   ),
                                                   // ),
+                                                  TableCell(
+                                                    child: Container(
+                                                      alignment: Alignment.centerLeft,
+                                                      height: height / 15,
+                                                      child: Padding(
+                                                        padding: const EdgeInsets.only(left: 5),
+                                                        child: Row(
+                                                          mainAxisSize: MainAxisSize.min,
+                                                          children: [
+                                                            Flexible(
+                                                              child: RichText(
+                                                                text: TextSpan(
+                                                                  children: [
+                                                                    TextSpan(
+                                                                      text: settlement.salesByOnline.toStringAsFixed(2),
+                                                                      style: TextStyle(
+                                                                        fontSize: 12,
+                                                                        fontWeight: wt500,
+                                                                        color: black1111,
+                                                                      ),
+                                                                    ),
+                                                                    TextSpan(
+                                                                      text: ' AED',
+                                                                      style: TextStyle(
+                                                                        fontSize: 9,
+                                                                        fontWeight: wt500,
+                                                                        color: grey5454,
+                                                                      ),
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                              ),
+                                                            ),
+                                                            const SizedBox(width: 5),
+                                                            Container(
+                                                              width: width / 30,
+                                                              height: height / 40,
+                                                              decoration: BoxDecoration(
+                                                                borderRadius: BorderRadius.circular(5),
+                                                                color: blueDBF3,
+                                                              ),
+                                                              child: Center(
+                                                                child: Text(
+                                                                  settlement.salesByOnlineCount.toStringAsFixed(0),
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: blue2C3F,
+                                                                    fontWeight: FontWeight.w600,
+                                                                    fontSize: 12,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
                                                 ],
                                               );
                                             }),

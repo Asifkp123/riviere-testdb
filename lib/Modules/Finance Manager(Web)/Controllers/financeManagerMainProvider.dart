@@ -5268,7 +5268,8 @@ print("clikedroute,,,,,,,,,,,,,,,,");
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
   double totalLostAmount = 0;
-
+  double totalSalesByOnlineAmount = 0;
+  int totalCountByOnline = 0;
   // Future<void> fetchAllSalesCountAndAmounts(DateTime startDate, DateTime endDate)
   // async {
   //   if (isFetchingSalesReport) {
@@ -5771,6 +5772,8 @@ print("clikedroute,,,,,,,,,,,,,,,,");
           totalLostAmount = (data['totalLostAmount'] ?? 0).toDouble();
           totalCouponsFromData = (data['totalCouponsFromData'] ?? 0).toInt();
           totalCountByCard = (data['totalCountByCard'] ?? 0).toInt();
+          totalSalesByOnlineAmount = (data["totalSalesByOnlineAmount"] ?? 0).toDouble();   // ★ NEW
+          totalCountByOnline = data["totalCountByOnline"] ?? 0;
         } else {
           throw Exception(jsonResponse['message'] ?? 'Failed to load report data');
         }
@@ -6291,6 +6294,8 @@ print("clikedroute,,,,,,,,,,,,,,,,");
           totalLostAmount = (data['totalLostAmount'] ?? 0).toDouble();
           totalCouponsFromData = (data['totalCouponsFromData'] ?? 0).toInt();
           totalCountByCard = (data['totalCountByCard'] ?? 0).toInt();
+          totalSalesByOnlineAmount = (data['totalSalesByOnlineAmount'] ?? 0).toDouble();
+          totalCountByOnline       = (data['totalCountByOnline'] ?? 0).toInt();
         } else {
           throw Exception(jsonResponse['message'] ?? 'Failed to load report data');
         }
@@ -7058,6 +7063,8 @@ print("clikedroute,,,,,,,,,,,,,,,,");
           totalLostAmount = (data['totalLostAmount'] ?? 0.0).toDouble();
           totalCouponsFromData = (data['totalCouponsFromData'] ?? 0).toInt();
           totalCountByCard = (data['totalCountByCard'] ?? 0).toInt();
+          totalSalesByOnlineAmount = (data['totalSalesByOnlineAmount'] ?? 0.0).toDouble();
+          totalCountByOnline       = (data['totalCountByOnline'] ?? 0).toInt();
         } else {
           throw Exception(jsonResponse['message'] ?? 'Failed to fetch regional sales count and amounts');
         }
@@ -7105,6 +7112,8 @@ print("clikedroute,,,,,,,,,,,,,,,,");
     cardToCashTransfer = 0.0;
     returnTotal = 0.0;
     totalLostAmount = 0.0;
+    totalSalesByOnlineAmount = 0;
+    totalCountByOnline = 0;
   }
 
   void _assignResults(List<AggregateQuerySnapshot> results) {

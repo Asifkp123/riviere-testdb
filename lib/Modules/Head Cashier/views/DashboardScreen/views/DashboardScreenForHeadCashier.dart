@@ -70,7 +70,7 @@ class _DashboardScreenForHeadCashierState extends State<DashboardScreenForHeadCa
                       icon: Icon(Icons.arrow_back_ios, size: 30),
                     ),
                     Text(
-                      'Region Sales Report',
+                        'Region Sales Report',
                       style: TextStyle(
                         decoration: TextDecoration.none,
                         color: Colors.black,

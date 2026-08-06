@@ -156,6 +156,12 @@ class _SplashScreenForAdminState extends State<SplashScreenForAdmin> {
     // Check if user exists
     if (kIsWeb && user != null && user.isNotEmpty) {
       // Auto-login
+      FirestoreLogger.I.setGlobalContext(
+        userId: prefs.getString('adminDocId') ?? user,
+        userName: prefs.getString('adminName'),
+        userRole: 'Admin',
+        deviceInfo: 'Web Browser',
+      );
       if (mounted) {
         loginProvider.adminAuthorized(user, context);
       }
