@@ -1247,7 +1247,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
                 "🔍 [updateTaskOnAssign] Resolved Customer: customerId='$customerId', customerName='$customerName'");
 
             String backendUrl =
-                "http://192.168.0.166:8080/api/notifications/send-phone-order";
+                "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
 
             final payload = {
               "customerId": customerId.isNotEmpty ? customerId : docId,
@@ -1569,7 +1569,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         }
 
         String backendUrl =
-            "http://192.168.0.166:8080/api/notifications/send-phone-order";
+            "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
 
         final payload = {
           "customerId": customerId.isNotEmpty ? customerId : taskId,
