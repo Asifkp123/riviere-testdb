@@ -1101,6 +1101,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _debounceTimer?.cancel();
     focSubscription?.cancel();
     _fiveGallonSubscription?.cancel();
@@ -11909,6 +11910,9 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   Timer? _debounceTimer;
   int _searchCounter = 0;
+  bool _disposed = false;
+
+
 
   // Use this single method - it handles both debouncing and race conditions
   void searchCustomers(String fromWhere, String userId, String regionId,
@@ -11938,7 +11942,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   // Private method to perform the actual search
   Future<void> _performSearch(String fromWhere, String userId, String regionId,
       String route, String query) async {
-    print("asdfasdfsadfasdfsd");
     final currentSearchId = ++_searchCounter;
 
     try {
@@ -11946,50 +11949,60 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       switch (fromWhere) {
         case "Customer":
-          final nameSnapshot = await db
-              .collection('CUSTOMERS')
-              .where("REGION_ID", isEqualTo: regionId)
-              .where("ROUTE_NUMBER", isEqualTo: route)
-              .where('NAME_SEARCH', isGreaterThanOrEqualTo: query.toLowerCase())
-              .where('NAME_SEARCH',
-                  isLessThanOrEqualTo: '${query.toLowerCase()}\uf8ff')
-              // .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-              .get();
+          final results = await Future.wait([
+            db
+                .collection('CUSTOMERS')
+                .where("REGION_ID", isEqualTo: regionId)
+                .where("ROUTE_NUMBER", isEqualTo: route)
+                .where('NAME_SEARCH',
+                isGreaterThanOrEqualTo: query.toLowerCase())
+                .where('NAME_SEARCH',
+                isLessThanOrEqualTo: '${query.toLowerCase()}\uf8ff')
+            // .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+                .limit(15)
+                .get(),
+            db
+                .collection('CUSTOMERS')
+                .where("REGION_ID", isEqualTo: regionId)
+                .where("ROUTE_NUMBER", isEqualTo: route)
+                .where('CUSTOMER_PHONE', isGreaterThanOrEqualTo: query)
+                .where('CUSTOMER_PHONE', isLessThanOrEqualTo: '$query\uf8ff')
+            // .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+                .limit(15)
+                .get(),
+          ]);
 
-          final numberSnapshot = await db
-              .collection('CUSTOMERS')
-              .where("REGION_ID", isEqualTo: regionId)
-              .where("ROUTE_NUMBER", isEqualTo: route)
-              .where('CUSTOMER_PHONE', isGreaterThanOrEqualTo: query)
-              .where('CUSTOMER_PHONE', isLessThanOrEqualTo: '$query\uf8ff')
-              // .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-              .get();
-
-          combinedResults = [...nameSnapshot.docs, ...numberSnapshot.docs];
+          combinedResults = [...results[0].docs, ...results[1].docs];
           break;
 
         default:
-          final nameSnapshot = await db
-              .collection('CUSTOMERS')
-              .where("REGION_ID", isEqualTo: regionId)
-              .where("ROUTE_NUMBER", isEqualTo: route)
-              .where('BUILDING_NAME_SEARCH',
-                  isGreaterThanOrEqualTo: query.toLowerCase())
-              .where('BUILDING_NAME_SEARCH',
-                  isLessThanOrEqualTo: '${query.toLowerCase()}\uf8ff')
-              .get();
+          final results = await Future.wait([
+            db
+                .collection('CUSTOMERS')
+                .where("REGION_ID", isEqualTo: regionId)
+                .where("ROUTE_NUMBER", isEqualTo: route)
+                .where('BUILDING_NAME_SEARCH',
+                isGreaterThanOrEqualTo: query.toLowerCase())
+                .where('BUILDING_NAME_SEARCH',
+                isLessThanOrEqualTo: '${query.toLowerCase()}\uf8ff')
+                .limit(15)
+                .get(),
+            db
+                .collection('CUSTOMERS')
+                .where("REGION_ID", isEqualTo: regionId)
+                .where("ROUTE_NUMBER", isEqualTo: route)
+                .where('BUILDING_NUMBER', isGreaterThanOrEqualTo: query)
+                .where('BUILDING_NUMBER', isLessThanOrEqualTo: '$query\uf8ff')
+                .limit(15)
+                .get(),
+          ]);
 
-          final numberSnapshot = await db
-              .collection('CUSTOMERS')
-              .where("REGION_ID", isEqualTo: regionId)
-              .where("ROUTE_NUMBER", isEqualTo: route)
-              .where('BUILDING_NUMBER', isGreaterThanOrEqualTo: query)
-              .where('BUILDING_NUMBER', isLessThanOrEqualTo: '$query\uf8ff')
-              .get();
-
-          combinedResults = [...nameSnapshot.docs, ...numberSnapshot.docs];
+          combinedResults = [...results[0].docs, ...results[1].docs];
           break;
       }
+
+      // Bail out if the provider was disposed while the query was in flight
+      if (_disposed) return;
 
       // Check if this search is still the latest one
       if (currentSearchId != _searchCounter) {
@@ -12003,7 +12016,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (combinedResults.isNotEmpty) {
         // Remove duplicates based on document ID
         final uniqueResults =
-            <String, QueryDocumentSnapshot<Map<String, dynamic>>>{};
+        <String, QueryDocumentSnapshot<Map<String, dynamic>>>{};
         for (var doc in combinedResults) {
           uniqueResults[doc.id] = doc;
         }
@@ -12084,8 +12097,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       customersList.clear();
       searchAllCustomersList.clear();
     } finally {
-      // Only update UI if this is still the latest search
-      if (currentSearchId == _searchCounter) {
+      // Only update UI if this is still the latest search and we're not disposed
+      if (!_disposed && currentSearchId == _searchCounter) {
         loadingCustomersOff();
         notifyListeners();
       }
