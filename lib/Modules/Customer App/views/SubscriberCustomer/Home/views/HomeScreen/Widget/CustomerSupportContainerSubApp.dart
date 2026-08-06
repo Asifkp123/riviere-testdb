@@ -109,7 +109,7 @@ Widget CustomerSupportContainerSubApp() {
                         onPressed: () {
                           custPro.openWhatsApp('80050005');
                         },
-                        icon: Icon(FontAwesomeIcons.whatsapp, color: Colors.white, size: width * 0.06),
+                        icon: FaIcon(FontAwesomeIcons.whatsapp, color: Colors.white, size: width * 0.06),
                         label: Text(
                           'WhatsApp',
                           style: GoogleFonts.poppins(
