@@ -484,17 +484,39 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             }
 
                             if (customerDetailsModel.products.isNotEmpty) {
+                              final purchasedCouponsList = salesmanPro.getSelectedCouponItems();
+                              double couponPriceVal = 0.0;
+                              if (purchasedCouponsList.isNotEmpty) {
+                                for (var coupon in purchasedCouponsList) {
+                                  final isCoolerCoupon = coupon.couponId == "1774249286458" ||
+                                      salesmanPro.hasCoolerProductInCoupon(coupon.couponProducts);
+                                  final double p = (isCoolerCoupon && dbCoolerPrice > 0)
+                                      ? dbCoolerPrice
+                                      : coupon.couponPrice.toDouble();
+                                  if (p > 0) {
+                                    couponPriceVal = p;
+                                    break;
+                                  }
+                                }
+                              }
+
                               customerDetailsModel.products
                                   .forEach((key, value) {
                                 if (value.productCategory == "Accessories" &&
                                     value.plans == 'Sale') {
+                                  double itemRate = (value.productStatus == "COUPON_PRODUCT" && couponPriceVal > 0)
+                                      ? couponPriceVal
+                                      : (value.price ?? 0.0);
+
                                   final item = {
                                     'name': value.productName,
                                     'type': value.plans,
                                     'quantity': value.quantity,
-                                    'rate': value.price?.toString(),
-                                    'amount': (value.price * value.quantity)
+                                    'rate': itemRate.toString(),
+                                    'amount': (itemRate * value.quantity)
                                         .toString(),
+                                    'productStatus': value.productStatus,
+                                    'COUPON_PRICE': couponPriceVal > 0 ? couponPriceVal : null,
                                   };
 
                                   agreementItems.add(item);
@@ -535,15 +557,18 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                       'amount': totalAmount.toString(),
                                     });
 
-                                    // 2. Add to agreementItems using the "Coupon cooler" name and "Sale" type
-                                    // Only one entry needed now per user request
-                                    agreementItems.add({
-                                      'name': "Coupon cooler",
-                                      'type': 'Sale',
-                                      'rate': rateValue.toString(),
-                                      'quantity': qty,
-                                      'amount': totalAmount.toString(),
-                                    });
+                                    // 2. Add to agreementItems using the "Coupon cooler" name ONLY if no COUPON_PRODUCT item was added
+                                    bool hasCouponProductInAgreement = agreementItems.any(
+                                        (item) => item['productStatus'] == "COUPON_PRODUCT" || item['PRODUCT_STATUS'] == "COUPON_PRODUCT");
+                                    if (!hasCouponProductInAgreement) {
+                                      agreementItems.add({
+                                        'name': "Coupon cooler",
+                                        'type': 'Sale',
+                                        'rate': rateValue.toString(),
+                                        'quantity': qty,
+                                        'amount': totalAmount.toString(),
+                                      });
+                                    }
                                   }
                                 } else {
                                   // Regular purchased coupons added to BOTH

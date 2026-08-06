@@ -6236,17 +6236,19 @@ class SalesExecutiveProvider with ChangeNotifier {
           coupon.couponProducts.forEach((productId, productData) {
             final pd = productData as Map<String, dynamic>;
             final String productName = pd['NAME'] ?? "Coupon Product";
+            final double itemPrice = coupon.couponPrice > 0 ? coupon.couponPrice.toDouble() : ((pd['PRICE'] as num?)?.toDouble() ?? 0.0);
 
             productsMap[productName] = {
               'PRODUCT_ID': pd['PRODUCT_ID'] ?? '',
               'NAME': productName,
-              'PRICE': (pd['PRICE'] as num?)?.toDouble() ?? 0.0,
+              'PRICE': itemPrice,
               'QUANTITY': (pd['QUANTITY'] as num?)?.toInt() ?? 1,
               'PLAN': "Sale",
               'CATEGORY': pd['CATEGORY'] ?? '',
               'RETURN_PRODUCT_ID': pd['RETURN_PRODUCT_ID'] ?? '',
               'PRODUCT_STATUS': "COUPON_PRODUCT",
               'COUPON_ID': coupon.couponId,
+              'COUPON_PRICE': coupon.couponPrice.toDouble(),
             };
           });
         }
@@ -6677,7 +6679,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           final pd = productData as Map<String, dynamic>;
           final String productName = pd['NAME'] ?? "Coupon Product";
           final int itemQty = (pd['QUANTITY'] as num?)?.toInt() ?? 1;
-          final double itemPrice = (pd['PRICE'] as num?)?.toDouble() ?? 0.0;
+          final double itemPrice = coupon.couponPrice > 0 ? coupon.couponPrice.toDouble() : ((pd['PRICE'] as num?)?.toDouble() ?? 0.0);
 
           productsMap[productName] = {
             'AGREEMENT_TYPE': "NEW",
@@ -6691,6 +6693,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             'RETURN_PRODUCT_ID': pd['RETURN_PRODUCT_ID'] ?? '',
             'PRODUCT_STATUS': "COUPON_PRODUCT",
             'COUPON_ID': coupon.couponId,
+            'COUPON_PRICE': coupon.couponPrice.toDouble(),
             'PRODUCT_VAT_AMOUNT_TOTAL':
                 customerData.customerTaxCategory == "INCLUDING"
                     ? itemPrice * itemQty

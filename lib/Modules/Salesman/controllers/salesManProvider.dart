@@ -5192,10 +5192,8 @@ class SalesManProvider extends ChangeNotifier {
 
     // 🔔 Send push notification to target staff on the customer's route
     try {
-      const String nodeBackendBaseUrl =
-          "https://riviere-clound-functions-286707382981.us-central1.run.app";
       String backendUrl =
-          "$nodeBackendBaseUrl/api/notifications/send-phone-order";
+          "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
 
       bool isSalesExecutive = (fromWhere == "Sales Executive" ||
           fromWhere == "SALES_EXECUTIVE" ||
