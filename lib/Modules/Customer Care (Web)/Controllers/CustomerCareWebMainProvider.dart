@@ -60,6 +60,7 @@ import 'customer.dart';
 import 'mapProvider.dart';
 import 'package:algolia_helper_flutter/algolia_helper_flutter.dart';
 import 'package:algoliasearch/algoliasearch.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 // Mock DocumentSnapshot class for Algolia compatibility
 class MockDocumentSnapshot implements DocumentSnapshot {
@@ -433,10 +434,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool routesLoader = false;
 
   Future<void> fetchRoutesData(BuildContext context) async {
+     final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRoutesData',
+    );
     routesLoader = true;
     notifyListeners();
     try {
       QuerySnapshot snapshot = await db.collection("ROUTES").get();
+       session.trackRead('ROUTES', 'get', snapshot.docs.length);
       print("📋 Fetched ${snapshot.docs.length} routes from ROUTES collection");
 
       phoneOrderRoutesList = snapshot.docs.map((doc) {
@@ -462,7 +467,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print('❌ Error fetching routes: $e');
       routesLoader = false;
       notifyListeners();
-    }
+    }finally{session.end();}
   }
 
   double getCount(int index) {
@@ -1166,10 +1171,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     try {
       print(
           "🔔 Calling backend notification endpoint for customer: $customerId, route: $routeNo, selectedStaffIds: $selectedStaffIds");
-      const String nodeBackendBaseUrl =
-          "https://riviere-clound-functions-286707382981.us-central1.run.app";
       String backendUrl =
-          "$nodeBackendBaseUrl/api/notifications/send-phone-order";
+          "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
 
       final response = await http.post(
         Uri.parse(backendUrl),
@@ -3717,9 +3720,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // Append manual WhatsApp numbers
     if (whatsappIndexes.isEmpty) {
-      final filteredManual = manualWhatsappNumbers
-          .where((n) => n.trim().isNotEmpty)
-          .toList();
+      final filteredManual =
+          manualWhatsappNumbers.where((n) => n.trim().isNotEmpty).toList();
       if (filteredManual.isNotEmpty) {
         whatsappNumbers.addAll(filteredManual);
       } else if (isSameAsMobile && customerMobileNumbers.isNotEmpty) {
@@ -16250,10 +16252,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // 🔔 Send push notification based on selected Assign To role
       try {
-        const String nodeBackendBaseUrl =
-            "https://riviere-clound-functions-286707382981.us-central1.run.app";
         String backendUrl =
-            "$nodeBackendBaseUrl/api/notifications/send-phone-order";
+            "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
 
         List<String> targetStaffIds = [];
         if (selectedRole == 'Sales Manager') {
@@ -16622,8 +16622,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               "⚠️ [addOtherCallToFirestore] Error triggering notification: $e");
         });
       } catch (e) {
-        debugPrint(
-            "⚠️ [addOtherCallToFirestore] Notification block error: $e");
+        debugPrint("⚠️ [addOtherCallToFirestore] Notification block error: $e");
       }
 
       pro.fetchLastThreeActivityLogs(customerId);
@@ -16903,10 +16902,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // 🔔 Send push notification for Service Request
       try {
-        const String nodeBackendBaseUrl =
-            "https://riviere-clound-functions-286707382981.us-central1.run.app";
         String backendUrl =
-            "$nodeBackendBaseUrl/api/notifications/send-phone-order";
+            "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
 
         List<String> targetStaffIds = [];
         if (selectedRole == 'Sales Manager') {
@@ -17468,9 +17465,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           if (data['JOBROLL_TITLE'] != null) {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
-            if (
-            jobRollTitle == "Customer Care" ||
-            jobRollTitle == "Sales Executive" ||
+            if (jobRollTitle == "Customer Care" ||
+                jobRollTitle == "Sales Executive" ||
                 jobRollTitle == "Sales Manager") {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
@@ -20649,10 +20645,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // 🔔 Send push notification for Location Shift
     try {
-      const String nodeBackendBaseUrl =
-          "https://riviere-clound-functions-286707382981.us-central1.run.app";
       String backendUrl =
-          "$nodeBackendBaseUrl/api/notifications/send-phone-order";
+          "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
 
       List<String> targetStaffIds = [];
       if (selectedRole == 'Sales Manager') {
@@ -28086,6 +28080,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         String backendUrl =
             "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
 
+        final String selectedRole = selectedJobRoll.jobRollName;
         List<String> targetStaffIds = [];
         if (selectedRole == 'Sales Manager') {
           targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
