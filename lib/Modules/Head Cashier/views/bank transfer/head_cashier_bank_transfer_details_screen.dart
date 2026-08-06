@@ -11,7 +11,7 @@ import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardS
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Modules/Head%20Cashier/model/BankTransferModel.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/payment_history.dart';
-
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -89,6 +89,27 @@ class _HeadCashierBankTransferDetailsScreenState
     );
   }
 
+  Uint8List? _getImageBytes(dynamic imageSrc) {
+    if (imageSrc == null) return null;
+    try {
+      if (imageSrc is Blob) {
+        return Uint8List.fromList(imageSrc.bytes);
+      } else if (imageSrc is Uint8List) {
+        return Uint8List.fromList(imageSrc);
+      } else if (imageSrc is List) {
+        return Uint8List.fromList(List<int>.from(imageSrc));
+      } else if (imageSrc.runtimeType.toString() == 'Blob') {
+        final bytes = (imageSrc as dynamic).bytes;
+        if (bytes != null) {
+          return Uint8List.fromList(List<int>.from(bytes));
+        }
+      }
+    } catch (e) {
+      print('Error extracting image bytes: $e');
+    }
+    return null;
+  }
+
   Widget _buildCustomerDetailsCard(
       BuildContext context, BankTransferModel customer) {
     return Padding(
@@ -122,26 +143,19 @@ class _HeadCashierBankTransferDetailsScreenState
                               child: Builder(
                                 builder: (context) {
                                   if (customer.transactionImage is String) {
-                                    return Image.network(customer.transactionImage as String);
+                                    return Image.network(
+                                      customer.transactionImage as String,
+                                      errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
+                                    );
                                   }
-                                  Uint8List? imageBytes;
-                                  try {
-                                    if (customer.transactionImage is Uint8List) {
-                                      imageBytes = customer.transactionImage as Uint8List;
-                                    } else if (customer.transactionImage.runtimeType.toString() == 'Blob') {
-                                      imageBytes = (customer.transactionImage as dynamic).bytes as Uint8List;
-                                    } else if (customer.transactionImage is List) {
-                                      imageBytes = Uint8List.fromList(List<int>.from(customer.transactionImage as List));
-                                    }
-                                  } catch (e) {
-                                    imageBytes = null;
+                                  final imageBytes = _getImageBytes(customer.transactionImage);
+                                  if (imageBytes != null && imageBytes.isNotEmpty) {
+                                    return Image.memory(
+                                      imageBytes,
+                                      errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
+                                    );
                                   }
-                                  return imageBytes != null && imageBytes.isNotEmpty
-                                      ? Image.memory(imageBytes)
-                                      : const Padding(
-                                          padding: EdgeInsets.all(20.0),
-                                          child: Icon(Icons.broken_image, size: 50),
-                                        );
+                                  return const Icon(Icons.broken_image);
                                 },
                               ),
                             ),
@@ -164,18 +178,7 @@ class _HeadCashierBankTransferDetailsScreenState
                                   errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
                                 );
                               }
-                              Uint8List? imageBytes;
-                              try {
-                                if (customer.transactionImage is Uint8List) {
-                                  imageBytes = customer.transactionImage as Uint8List;
-                                } else if (customer.transactionImage.runtimeType.toString() == 'Blob') {
-                                  imageBytes = (customer.transactionImage as dynamic).bytes as Uint8List;
-                                } else if (customer.transactionImage is List) {
-                                  imageBytes = Uint8List.fromList(List<int>.from(customer.transactionImage as List));
-                                }
-                              } catch (e) {
-                                imageBytes = null;
-                              }
+                              final imageBytes = _getImageBytes(customer.transactionImage);
                               return imageBytes != null && imageBytes.isNotEmpty
                                   ? Image.memory(
                                       imageBytes,

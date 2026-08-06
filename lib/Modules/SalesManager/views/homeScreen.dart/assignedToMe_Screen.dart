@@ -1818,18 +1818,21 @@ Widget _buildRouteHeader(String routeNumber, bool isSelected) {
           ),
         ),
         const SizedBox(width: 10),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Route $routeNumber',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: isSelected ? Colors.blue : Colors.black,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Route $routeNumber',
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: isSelected ? Colors.blue : Colors.black,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         // Spacer(),
         // Icon(
@@ -1861,18 +1864,21 @@ Widget _buildExecutiveHeader(String executiveName, bool isSelected) {
           ),
         ),
         const SizedBox(width: 10),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              executiveName,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: isSelected ? Colors.blue : Colors.black,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                executiveName,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: isSelected ? Colors.blue : Colors.black,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     ),

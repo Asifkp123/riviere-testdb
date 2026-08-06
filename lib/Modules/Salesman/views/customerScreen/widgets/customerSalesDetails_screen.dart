@@ -1489,100 +1489,101 @@ class _CustomerSalesDetailsScreenState
                                         ),
                                       ),
                                       sizedBoxHT5,
-                                      const Divider(
-                                        color: grey9B9B,
-                                        thickness: 1,
-                                      ),
-                                      Consumer<SalesExecutiveProvider>(
-                                        builder: (context25, value1, child) =>
-                                            Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceEvenly,
-                                          children: [
-                                            Expanded(
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                children: [
-                                                  Radio<String>(
-                                                    value: 'One Time',
-                                                    activeColor: blue3F9D,
-                                                    groupValue: item.plans,
-                                                    onChanged: (String? value) {
-                                                      value1
-                                                          .setPetBottlesPaymentPlans(
-                                                              item.productName,
-                                                              value!);
-                                                    },
-                                                    materialTapTargetSize:
-                                                        MaterialTapTargetSize
-                                                            .shrinkWrap,
-                                                  ),
-                                                  Text_Widget(
-                                                    text: 'One Time',
-                                                    fontSize: 12.5,
-                                                    fontweight: wt600,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            Expanded(
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                children: [
-                                                  Radio<String>(
-                                                    value: 'Weekly',
-                                                    activeColor: blue3F9D,
-                                                    groupValue: item.plans,
-                                                    onChanged: (String? value) {
-                                                      value1
-                                                          .setPetBottlesPaymentPlans(
-                                                              item.productName,
-                                                              value!);
-                                                    },
-                                                    materialTapTargetSize:
-                                                        MaterialTapTargetSize
-                                                            .shrinkWrap,
-                                                  ),
-                                                  Text_Widget(
-                                                    text: 'Weekly',
-                                                    fontSize: 12.5,
-                                                    fontweight: wt600,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            Expanded(
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                children: [
-                                                  Radio<String>(
-                                                    value: 'Monthly',
-                                                    activeColor: blue3F9D,
-                                                    groupValue: item.plans,
-                                                    onChanged: (String? value) {
-                                                      value1
-                                                          .setPetBottlesPaymentPlans(
-                                                              item.productName,
-                                                              value!);
-                                                    },
-                                                    materialTapTargetSize:
-                                                        MaterialTapTargetSize
-                                                            .shrinkWrap,
-                                                  ),
-                                                  Text_Widget(
-                                                    text: 'Monthly',
-                                                    fontSize: 12.5,
-                                                    fontweight: wt600,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      )
+                            // dont remove this comments its used for plan selection if needed in future 
+                                      // const Divider(
+                                      //   color: grey9B9B,
+                                      //   thickness: 1,
+                                      // ),
+                                      // Consumer<SalesExecutiveProvider>(
+                                      //   builder: (context25, value1, child) =>
+                                      //       Row(
+                                      //     mainAxisAlignment:
+                                      //         MainAxisAlignment.spaceEvenly,
+                                      //     children: [
+                                      //       Expanded(
+                                      //         child: Row(
+                                      //           mainAxisAlignment:
+                                      //               MainAxisAlignment.center,
+                                      //           children: [
+                                      //             Radio<String>(
+                                      //               value: 'One Time',
+                                      //               activeColor: blue3F9D,
+                                      //               groupValue: item.plans,
+                                      //               onChanged: (String? value) {
+                                      //                 value1
+                                      //                     .setPetBottlesPaymentPlans(
+                                      //                         item.productName,
+                                      //                         value!);
+                                      //               },
+                                      //               materialTapTargetSize:
+                                      //                   MaterialTapTargetSize
+                                      //                       .shrinkWrap,
+                                      //             ),
+                                      //             Text_Widget(
+                                      //               text: 'One Time',
+                                      //               fontSize: 12.5,
+                                      //               fontweight: wt600,
+                                      //             ),
+                                      //           ],
+                                      //         ),
+                                      //       ),
+                                      //       Expanded(
+                                      //         child: Row(
+                                      //           mainAxisAlignment:
+                                      //               MainAxisAlignment.center,
+                                      //           children: [
+                                      //             Radio<String>(
+                                      //               value: 'Weekly',
+                                      //               activeColor: blue3F9D,
+                                      //               groupValue: item.plans,
+                                      //               onChanged: (String? value) {
+                                      //                 value1
+                                      //                     .setPetBottlesPaymentPlans(
+                                      //                         item.productName,
+                                      //                         value!);
+                                      //               },
+                                      //               materialTapTargetSize:
+                                      //                   MaterialTapTargetSize
+                                      //                       .shrinkWrap,
+                                      //             ),
+                                      //             Text_Widget(
+                                      //               text: 'Weekly',
+                                      //               fontSize: 12.5,
+                                      //               fontweight: wt600,
+                                      //             ),
+                                      //           ],
+                                      //         ),
+                                      //       ),
+                                      //       Expanded(
+                                      //         child: Row(
+                                      //           mainAxisAlignment:
+                                      //               MainAxisAlignment.center,
+                                      //           children: [
+                                      //             Radio<String>(
+                                      //               value: 'Monthly',
+                                      //               activeColor: blue3F9D,
+                                      //               groupValue: item.plans,
+                                      //               onChanged: (String? value) {
+                                      //                 value1
+                                      //                     .setPetBottlesPaymentPlans(
+                                      //                         item.productName,
+                                      //                         value!);
+                                      //               },
+                                      //               materialTapTargetSize:
+                                      //                   MaterialTapTargetSize
+                                      //                       .shrinkWrap,
+                                      //             ),
+                                      //             Text_Widget(
+                                      //               text: 'Monthly',
+                                      //               fontSize: 12.5,
+                                      //               fontweight: wt600,
+                                      //             ),
+                                      //           ],
+                                      //         ),
+                                      //       ),
+                                      //     ],
+                                      //   ),
+                                      // )
                                     ],
                                   ),
                                 ),

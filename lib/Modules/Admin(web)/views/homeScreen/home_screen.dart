@@ -239,6 +239,13 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         return sections[9];
 
       case 4: // ✅ Routes
+        if (sidebarProvider.showAddRoute == true) {
+          return AddRoutesScreen(
+            addedBy: widget.addedByName,
+            from: '',
+            routeId: '',
+          );
+        }
         if (sidebarProvider.routeSubIndex == 1 &&
             sidebarProvider.selectedRoute != null) {
           return Builder(
