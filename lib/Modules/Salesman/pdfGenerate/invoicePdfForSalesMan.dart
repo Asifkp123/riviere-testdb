@@ -4929,15 +4929,18 @@ class CombinedPdfExport {
       coupon.couponProducts.forEach((productId, productData) {
         final pd = productData as Map<String, dynamic>;
         String itemName = pd['NAME'] ?? "Coupon Product";
-        double itemPrice = (pd['PRICE'] as num?)?.toDouble() ?? 0.0;
+        double itemPrice = coupon.couponPrice.toDouble();
         int itemQty = (pd['QUANTITY'] as num?)?.toInt() ?? 1;
+        int finalQty = (coupon.selectedQuantity > 0)
+            ? coupon.selectedQuantity * itemQty
+            : itemQty;
 
         tableData.add([
           itemName,
           "Sale",
           itemPrice.toStringAsFixed(2),
-          itemQty.toString(),
-          (itemPrice * itemQty).toStringAsFixed(2),
+          finalQty.toString(),
+          (itemPrice * finalQty).toStringAsFixed(2),
         ]);
       });
     }
@@ -7657,6 +7660,33 @@ class ServiceAgreementsPdfExportInDb {
         item.productStatus != "COUPON_PRODUCT" ||
         item.productName.toLowerCase().contains('cooler') ||
         item.productName.toLowerCase().contains('dispenser'))) {
+      double displayPrice = item.price;
+      if (item.productStatus == "COUPON_PRODUCT") {
+        double couponPrice = 0.0;
+        if (agreementData.couponDataList.isNotEmpty) {
+          for (var c in agreementData.couponDataList.values) {
+            if (c is CouponModel && c.price > 0) {
+              couponPrice = c.price;
+              break;
+            }
+          }
+        }
+        if (couponPrice == 0.0 && agreementData.couponDetails.isNotEmpty) {
+          for (var c in agreementData.couponDetails) {
+            double p = (c['PRICE'] ?? c['price'] ?? 0).toDouble();
+            if (p > 0) {
+              couponPrice = p;
+              break;
+            }
+          }
+        }
+        if (couponPrice > 0) {
+          displayPrice = couponPrice;
+        } else if (agreementData.agreementPrice > 0) {
+          displayPrice = agreementData.agreementPrice;
+        }
+      }
+
       if (agreementType == "Extra") {
         if (item.productCategory == "Accessories") {
           tableData.add([
@@ -7664,11 +7694,11 @@ class ServiceAgreementsPdfExportInDb {
                 ? "${item.productName} Foc"
                 : item.productName,
             item.plans,
-            item.plans == "Facility" ? '0' : item.price.toStringAsFixed(2),
+            item.plans == "Facility" ? '0' : displayPrice.toStringAsFixed(2),
             item.quantity.toString(),
             item.plans == "Facility"
                 ? '0.0'
-                : (item.price * item.quantity).toStringAsFixed(2),
+                : (displayPrice * item.quantity).toStringAsFixed(2),
           ]);
         }
       } else {
@@ -7680,10 +7710,10 @@ class ServiceAgreementsPdfExportInDb {
                 ? "${item.productName} Foc"
                 : item.productName,
             item.plans,
-            agreementType == "Lost" ? item.price.toStringAsFixed(2) : '0',
+            agreementType == "Lost" ? displayPrice.toStringAsFixed(2) : '0',
             item.quantity.toString(),
             agreementType == "Lost"
-                ? (item.price * item.quantity).toStringAsFixed(2)
+                ? (displayPrice * item.quantity).toStringAsFixed(2)
                 : '0.0',
           ]);
         }
