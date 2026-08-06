@@ -109,45 +109,45 @@ class _HeadCashierBankTransferDetailsScreenState
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  if (customer.transactionImage != null && customer.transactionImage.toString().isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 20),
-                      child: GestureDetector(
-                        onTap: () {
-                          showDialog(
-                            context: context,
-                            builder: (_) => Dialog(
-                              child: customer.transactionImage is String
-                                  ? Image.network(customer.transactionImage as String)
-                                  : Image.memory(
-                                      customer.transactionImage.runtimeType.toString() == 'Blob'
-                                          ? (customer.transactionImage as dynamic).bytes
-                                          : customer.transactionImage as Uint8List,
-                                    ),
-                            ),
-                          );
-                        },
-                        child: Container(
-                          width: 250,
-                          height: 150 ,
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey.shade300),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          clipBehavior: Clip.hardEdge,
-                          child: customer.transactionImage is String
-                              ? Image.network(customer.transactionImage as String, fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const Icon(Icons.broken_image))
-                              : Image.memory(
-                                  customer.transactionImage.runtimeType.toString() == 'Blob'
-                                      ? (customer.transactionImage as dynamic).bytes
-                                      : customer.transactionImage as Uint8List,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
-                                ),
-                        ),
-                      ),
-                    ),
+                  // if (customer.transactionImage != null && customer.transactionImage.toString().isNotEmpty)
+                  //   Padding(
+                  //     padding: const EdgeInsets.only(right: 20),
+                  //     child: GestureDetector(
+                  //       onTap: () {
+                  //         showDialog(
+                  //           context: context,
+                  //           builder: (_) => Dialog(
+                  //             child: customer.transactionImage is String
+                  //                 ? Image.network(customer.transactionImage as String)
+                  //                 : Image.memory(
+                  //                     customer.transactionImage.runtimeType.toString() == 'Blob'
+                  //                         ? (customer.transactionImage as dynamic).bytes
+                  //                         : customer.transactionImage as Uint8List,
+                  //                   ),
+                  //           ),
+                  //         );
+                  //       },
+                  //       child: Container(
+                  //         width: 250,
+                  //         height: 150 ,
+                  //         decoration: BoxDecoration(
+                  //           border: Border.all(color: Colors.grey.shade300),
+                  //           borderRadius: BorderRadius.circular(8),
+                  //         ),
+                  //         clipBehavior: Clip.hardEdge,
+                  //         child: customer.transactionImage is String
+                  //             ? Image.network(customer.transactionImage as String, fit: BoxFit.cover,
+                  //                 errorBuilder: (_, __, ___) => const Icon(Icons.broken_image))
+                  //             : Image.memory(
+                  //                 customer.transactionImage.runtimeType.toString() == 'Blob'
+                  //                     ? (customer.transactionImage as dynamic).bytes
+                  //                     : customer.transactionImage as Uint8List,
+                  //                 fit: BoxFit.cover,
+                  //                 errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
+                  //               ),
+                  //       ),
+                  //     ),
+                  //   ),
                   if (customer.status == 'PENDING')
                     ...[
                       PrimaryButton_Widget(
@@ -341,31 +341,6 @@ class _HeadCashierBankTransferDetailsScreenState
     );
   }
 
-  Widget _buildPaymentHistoryButton(
-      BuildContext context, BankTransferModel customer) {
-    final provider =
-        Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
-    final value = Provider.of<HeadCashierMainProvider>(context, listen: false);
-    return InkWell(
-      onTap: () async {
-        await value.fetchPaymentHistory(customer.customerId);
-        // provider.showPaymentHistory(customer);
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        decoration: BoxDecoration(
-          color: blue8ED0,
-          borderRadius: BorderRadius.circular(4),
-        ),
-        child: Text_Widget(
-          text: 'Payment History',
-          fontSize: 14,
-          fontweight: wt400,
-          color: whiteFFFF,
-        ),
-      ),
-    );
-  }
 
   Widget _buildCustomerInfoGrid(bool isExpanded) {
     return Row(
