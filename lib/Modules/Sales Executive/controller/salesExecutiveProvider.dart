@@ -12014,7 +12014,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                 .where('CUSTOMER_PHONE', isGreaterThanOrEqualTo: query)
                 .where('CUSTOMER_PHONE', isLessThanOrEqualTo: '$query\uf8ff')
             // .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-                .limit(15)
+                .limit(20)
                 .get(),
           ]);
 
@@ -12039,7 +12039,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                 .where("ROUTE_NUMBER", isEqualTo: route)
                 .where('BUILDING_NUMBER', isGreaterThanOrEqualTo: query)
                 .where('BUILDING_NUMBER', isLessThanOrEqualTo: '$query\uf8ff')
-                .limit(15)
+                .limit(20)
                 .get(),
           ]);
 
