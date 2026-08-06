@@ -60,6 +60,7 @@ class CustomerDetailsModel {
   final String creditLimit;
   final List<dynamic> paymentType;
   final String customerStatus;
+  final String dbStatus;
   final DateTime? vacationFrom;
   final DateTime? vacationTo;
   final String vacationRemarks;
@@ -154,6 +155,7 @@ class CustomerDetailsModel {
     this.creditLimit = '',
     this.paymentType = const [],
     this.customerStatus = '',
+    this.dbStatus = '',
     this.vacationFrom,
     this.vacationTo,
     this.vacationRemarks = '',
@@ -214,6 +216,7 @@ class CustomerDetailsModel {
       roomNumber: order.roomNumber,
       dndStatus: "",
       customerStatus: "",
+      dbStatus: "",
       followUpHistoryList: [],
       fiveGallonBottle: order.fiveGallonBottle,
       products: order.products,
@@ -287,6 +290,7 @@ class CustomerDetailsModel {
         creditLimit: '2000',
         paymentType: ['Cash'],
         customerStatus: 'Active',
+        dbStatus: 'Active',
         vacationFrom: DateTime.now().add(const Duration(days: 10)),
         vacationTo: DateTime.now().add(const Duration(days: 20)),
         vacationRemarks: 'Customer on vacation',
@@ -403,6 +407,7 @@ class CustomerDetailsModel {
     String? creditLimit,
     List<dynamic>? paymentType,
     String? customerStatus,
+    String? dbStatus,
     DateTime? vacationFrom,
     DateTime? vacationTo,
     String? vacationRemarks,
@@ -494,6 +499,7 @@ class CustomerDetailsModel {
       creditLimit: creditLimit ?? this.creditLimit,
       paymentType: paymentType ?? this.paymentType,
       customerStatus: customerStatus ?? this.customerStatus,
+      dbStatus: dbStatus ?? this.dbStatus,
       vacationFrom: vacationFrom ?? this.vacationFrom,
       vacationTo: vacationTo ?? this.vacationTo,
       vacationRemarks: vacationRemarks ?? this.vacationRemarks,
@@ -658,6 +664,7 @@ class CustomerDetailsModel {
       creditLimit: creditLimit,
       paymentType: paymentType,
       customerStatus: customerStatus,
+      dbStatus: dbStatus,
       vacationFrom: vacationFrom != null
           ? DateTime.fromMillisecondsSinceEpoch(
               vacationFrom!.millisecondsSinceEpoch)
@@ -931,6 +938,7 @@ class CustomerDetailsModel {
       creditLimit: map['CREDIT_LIMIT'] ?? '',
       paymentType: map['PAYMENT_TYPE'] ?? [],
       customerStatus: map['CUSTOMER_STATUS'] ?? '',
+      dbStatus: map['STATUS'] ?? '',
       vacationFrom: map['VACATION_FROM'] != null
           ? (map['VACATION_FROM'] is Timestamp
               ? (map['VACATION_FROM'] as Timestamp).toDate()
