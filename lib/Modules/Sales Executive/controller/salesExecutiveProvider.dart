@@ -12021,7 +12021,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       final List<dynamic> rawList = body['customersList'] ?? [];
 
       customersList.clear();
-      searchAllCustomersList.clear();
       searchAllCustomersList = List<EnquiryModel>.from(
         rawList.map(
               (item) => EnquiryModel.fromMap(Map<String, dynamic>.from(item)),
