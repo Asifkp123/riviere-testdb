@@ -11981,10 +11981,64 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     // Debounce the actual search
     _debounceTimer = Timer(const Duration(milliseconds: 300), () {
-      _performSearch(fromWhere, userId, regionId, route, query.trim());
+      _performSearchApi(fromWhere, userId, regionId, route, query.trim());
     });
   }
+  Future<void> _performSearchApi(String fromWhere, String userId,
+      String regionId, String route, String query) async {
+    final currentSearchId = ++_searchCounter;
 
+    try {
+      final uri = Uri.parse('$backendUrl/api/search-customers');
+
+      final response = await http
+          .post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'fromWhere': fromWhere,
+          'userId': userId,
+          'regionId': regionId,
+          'route': route,
+          'queryText': query,
+        }),
+      )
+          .timeout(const Duration(seconds: 15));
+
+      // Bail out if the provider was disposed while the request was in flight
+      if (_disposed) return;
+
+      // Check if this search is still the latest one
+      if (currentSearchId != _searchCounter) {
+        return; // Ignore outdated results
+      }
+
+      if (response.statusCode != 200) {
+        throw Exception('Server error (${response.statusCode}): ${response.body}');
+      }
+
+      final Map<String, dynamic> body = jsonDecode(response.body);
+      final List<dynamic> rawList = body['customersList'] ?? [];
+
+      customersList.clear();
+      searchAllCustomersList.clear();
+      searchAllCustomersList = List<EnquiryModel>.from(
+        rawList.map(
+              (item) => EnquiryModel.fromMap(Map<String, dynamic>.from(item)),
+        ),
+      );
+    } catch (e) {
+      print('Error searching customers: $e');
+      customersList.clear();
+      searchAllCustomersList.clear();
+    } finally {
+      // Only update UI if this is still the latest search and we're not disposed
+      if (!_disposed && currentSearchId == _searchCounter) {
+        loadingCustomersOff();
+        notifyListeners();
+      }
+    }
+  }
   // Private method to perform the actual search
   Future<void> _performSearch(String fromWhere, String userId, String regionId,
       String route, String query) async {
