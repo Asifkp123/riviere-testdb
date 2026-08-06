@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'DashboardScreen/homeScreen.dart';
 import 'loginScreen/loginScreenForFM.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 class SplashScreenForFinanceManager extends StatefulWidget {
   const SplashScreenForFinanceManager({super.key});
@@ -23,6 +24,10 @@ class _SplashScreenForFinanceManager
   @override
   void initState() {
     super.initState();
+    FirestoreLogger.I.setLocalContext(
+      moduleName: 'FinanceManagerWeb',
+      screenName: 'Finance Manager Splash Screen',
+    );
     _initializeApp();
   }
 
@@ -54,6 +59,15 @@ class _SplashScreenForFinanceManager
       if (!mounted) {
         return;
       }
+
+      FirestoreLogger.I.setGlobalContext(
+        userId: prefs.getString('userId') ?? savedPhone,
+        userName: prefs.getString('staffName'),
+        userRole: 'Finance Manager',
+        jobRole: staffJobRole,
+        region: prefs.getString('staffRegion'),
+        deviceInfo: 'Web Browser',
+      );
 
       pushAndRemoveUntil(
         DashboardScreenForFinanceManager(

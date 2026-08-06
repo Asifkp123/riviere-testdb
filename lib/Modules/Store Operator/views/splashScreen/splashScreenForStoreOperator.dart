@@ -11,6 +11,7 @@ import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navB
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Sales Executive/controller/authProviderForSE.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 // class SplashScreenForStoreOperator extends StatefulWidget {
 //   @override
@@ -101,6 +102,10 @@ class _SplashScreenForStoreOperatorState extends State<SplashScreenForStoreOpera
   @override
   void initState() {
     super.initState();
+    FirestoreLogger.I.setLocalContext(
+      moduleName: 'StoreOperator',
+      screenName: 'Store Operator Splash Screen',
+    );
     initializeApp();
   }
 
@@ -126,6 +131,13 @@ class _SplashScreenForStoreOperatorState extends State<SplashScreenForStoreOpera
         operatorPhone != null &&
         operatorName != null &&
         operatorId != null) {
+      FirestoreLogger.I.setGlobalContext(
+        userId: operatorPhone,
+        userName: operatorName,
+        userRole: 'Store Operator',
+        region: prefs.getString('operatorRegion'),
+        deviceInfo: 'Mobile',
+      );
       authProviderForStoreOperator.userAuthorizedForStoreOperator(
           operatorPhone, context);
     } else {

@@ -76,7 +76,7 @@ class _StatsGridState extends State<StatsGrid> {
           print("UI Coupon Amount: ${provider.totalCouponBookSaleAmount}");
           print(widget.fromWhere);
           double totalReceivedAmount = (provider.totalSalesByCashAmount +
-                  provider.totalSalesByCardAmount +
+                  provider.totalSalesByCardAmount + provider.totalSalesByOnlineAmount+
                   provider.couponReceivedCash) -
               provider.depositReturnedAmount.abs();
           return SingleChildScrollView(
