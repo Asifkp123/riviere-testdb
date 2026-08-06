@@ -19864,7 +19864,7 @@ class SalesManProvider extends ChangeNotifier {
     // 🔔 Send push notification to Sales Manager for Complaint
     try {
       String backendUrl =
-          "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
+          "http://192.168.0.166:8080/api/notifications/send-phone-order";
 
       final payload = {
         "customerId": userId,
@@ -21599,7 +21599,7 @@ class SalesManProvider extends ChangeNotifier {
       // 🔔 Send push notification to Sales Manager for Service Agreement Request
       try {
         String backendUrl =
-            "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
+            "http://192.168.0.166:8080/api/notifications/send-phone-order";
 
         final payload = {
           "customerId": customerData.customerId,

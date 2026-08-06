@@ -5321,7 +5321,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // 🔔 Send push notification for New Connection / New Customer
       try {
         String backendUrl =
-            "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
+            "http://192.168.0.166:8080/api/notifications/send-phone-order";
 
         List<String> targetStaffIds = [];
         if (selectedJobRoll.jobRollName == 'Sales Manager') {
@@ -16574,7 +16574,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // 🔔 Send push notification for Other Call
       try {
         String backendUrl =
-            "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
+            "http://192.168.0.166:8080/api/notifications/send-phone-order";
 
         List<String> targetStaffIds = [];
         if (selectedRole == 'Sales Manager') {
@@ -28084,7 +28084,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // 🔔 Send push notification for Product Return Request
       try {
         String backendUrl =
-            "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
+            "http://192.168.0.166:8080/api/notifications/send-phone-order";
 
         List<String> targetStaffIds = [];
         if (selectedRole == 'Sales Manager') {

@@ -506,6 +506,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "NEW CUSTOMER",
             "EXISTING CUSTOMER",
             "EXISTING_CUSTOMER",
+            "COMPLAINT",
+            "Complaint",
+            "Register Complaint",
+            "REGISTER COMPLAINT",
           ])
           .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
           .where("CALL_TYPE_STATUS", whereIn: [
@@ -524,6 +528,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "Support Agent",
             "Other",
             "LostAdjustment",
+            "COMPLAINT",
+            "Complaint",
+            "Register Complaint",
           ])
           .where("ADDED_BY", whereIn: ["Salesman", "Customer Care"])
           .where("REGION_ID", isEqualTo: regionId)
@@ -550,6 +557,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "Support Agent",
             "Other",
             "LostAdjustment",
+            "COMPLAINT",
+            "Complaint",
+            "Register Complaint",
           ])
           .where("ADDED_BY", isEqualTo: "Sales Executive")
           .where("REGION_ID", isEqualTo: regionId)
@@ -572,6 +582,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "Support Agent",
             "Other",
             "LostAdjustment",
+            "COMPLAINT",
+            "Complaint",
+            "Register Complaint",
           ])
           .where("ADDED_BY", isEqualTo: "CUSTOMER")
           .where("REGION_ID", isEqualTo: regionId)
@@ -1081,8 +1094,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     required String addedByName,
     required String regionId,
     required String customerRoute,
-  })
-  async {
+  }) async {
     try {
       print("adhbjhbfhjf");
       clearTaskControllers();
@@ -1235,7 +1247,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
                 "🔍 [updateTaskOnAssign] Resolved Customer: customerId='$customerId', customerName='$customerName'");
 
             String backendUrl =
-                "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
+                "http://192.168.0.166:8080/api/notifications/send-phone-order";
 
             final payload = {
               "customerId": customerId.isNotEmpty ? customerId : docId,
@@ -1423,7 +1435,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           taskMap["ASSIGNED_TO"] = "Sales Executive";
           taskMap["SALESMANAGER_ASSIGNED_TO"] = "Sales Executive";
           taskMap["ASSIGNED_EXECUTIVE_STAFF_ID"] = [selectedExecutiveId ?? ""];
-          taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [selectedExecutiveName ?? ""];
+          taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [
+            selectedExecutiveName ?? ""
+          ];
           taskMap["ASSIGNED_STAFF_ID"] = [];
           taskMap["ASSIGNED_STAFF_NAME"] = [];
         } else {
@@ -1466,7 +1480,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           }
         } else {
           taskMap["ASSIGNED_EXECUTIVE_STAFF_ID"] = [selectedExecutiveId ?? ""];
-          taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [selectedExecutiveName ?? ""];
+          taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [
+            selectedExecutiveName ?? ""
+          ];
           taskMap["ASSIGNED_STAFF_ID"] = [];
           taskMap["ASSIGNED_STAFF_NAME"] = [];
         }
@@ -1553,7 +1569,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         }
 
         String backendUrl =
-            "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
+            "http://192.168.0.166:8080/api/notifications/send-phone-order";
 
         final payload = {
           "customerId": customerId.isNotEmpty ? customerId : taskId,
