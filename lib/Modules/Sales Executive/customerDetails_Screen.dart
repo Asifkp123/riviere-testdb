@@ -63,6 +63,40 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
+    String customerStatus = widget.data?.customerStatus ?? "-";
+    if (customerStatus.isEmpty) customerStatus = "-";
+    String dbStatus = widget.data?.dbStatus ?? "-";
+    if (dbStatus.isEmpty) dbStatus = "-";
+
+    String displayStatus = customerStatus;
+    if (dbStatus.toUpperCase() == "CANCEL" &&
+        customerStatus.toUpperCase() == "INACTIVE") {
+      displayStatus = "CANCEL";
+    } else if (customerStatus.toUpperCase() == "INACTIVE") {
+      displayStatus = "INACTIVE";
+    }
+
+    Color statusColor;
+    switch (displayStatus.toUpperCase()) {
+      case 'PENDING':
+        statusColor = const Color(0xFFFFA726);
+        break;
+      case 'ACTIVE':
+        statusColor = const Color(0xFF4CAF50);
+        break;
+      case 'CANCELLED':
+      case 'CANCEL':
+      case 'INACTIVE':
+        statusColor = const Color(0xFFC62828);
+        break;
+      case 'VACATION':
+        statusColor = const Color(0xFF91C4BF);
+        break;
+      default:
+        statusColor = Colors.black;
+    }
+
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -190,10 +224,10 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
                                       fontSize: font10),
                                   sizedBoxHT3,
                                   Text_Widget(
-                                    text: widget.data!.customerStatus,
+                                    text: displayStatus,
                                     fontSize: font16,
                                     fontweight: wt700,
-                                    color: greenCB00,
+                                    color: statusColor,
                                   )
                                 ],
                               ),
