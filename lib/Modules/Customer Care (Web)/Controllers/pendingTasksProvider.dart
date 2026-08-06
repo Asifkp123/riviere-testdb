@@ -5,9 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:ant_design_flutter/ant_design_flutter.dart' as ant hide DropdownButton;
+import 'package:ant_design_flutter/ant_design_flutter.dart' as ant
+    hide DropdownButton;
 // import 'package:universal_html/html.dart' as web_file show Url;
 // import 'package:universal_html/html.dart';
 
@@ -21,9 +23,9 @@ import 'package:universal_html/html.dart' as html;
 // import 'dart:typed_data';
 
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
+
 // import 'package:universal_html/html.dart' as web_file;
 class PendingTasksProvider with ChangeNotifier {
-
   Timestamp getUAETimestamp() {
     final now = DateTime.now().toUtc();
     final uaeTime = DateTime(
@@ -55,9 +57,9 @@ class PendingTasksProvider with ChangeNotifier {
     );
   }
 
-  TextEditingController pendingSearchController=TextEditingController();
+  TextEditingController pendingSearchController = TextEditingController();
 
-  PendingTasksProvider(){
+  PendingTasksProvider() {
     print("its working here 33333333333");
 
     selectedWeek = "Select Week";
@@ -66,10 +68,10 @@ class PendingTasksProvider with ChangeNotifier {
     getRegionsForAdmin();
   }
 
-
-
-  ValueNotifier<String?> selectedPendingTaskRegion = ValueNotifier<String?>(null);
-  ValueNotifier<String?> selectedPendingTaskRoute = ValueNotifier<String?>(null);
+  ValueNotifier<String?> selectedPendingTaskRegion =
+      ValueNotifier<String?>(null);
+  ValueNotifier<String?> selectedPendingTaskRoute =
+      ValueNotifier<String?>(null);
 
   // ValueNotifier<ProductSelection?> selectedProductName = ValueNotifier(null);
 
@@ -77,6 +79,9 @@ class PendingTasksProvider with ChangeNotifier {
 
   /// Fetch routes based on the selected region
   Future<void> fetchRoutesByRegion(String regionName) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRoutesByRegion',
+    );
     if (regionName.isEmpty) {
       print("No region selected, no routes to display");
       return;
@@ -86,7 +91,7 @@ class PendingTasksProvider with ChangeNotifier {
           .collection("ROUTES")
           .where("REGION_NAME", isEqualTo: regionName)
           .get();
-
+      session.trackRead('ROUTES', 'get', querySnapshot.docs.length);
       routeList.clear();
       for (var doc in querySnapshot.docs) {
         String routeNo = doc.data()["ROUTE_NO"];
@@ -99,34 +104,46 @@ class PendingTasksProvider with ChangeNotifier {
       notifyListeners(); // Update the UI
     } catch (e) {
       print("Error fetching routes for region $regionName: $e");
+    } finally {
+      session.end();
     }
   }
+
   List<RegionModel> regionModelList = [];
   Future<void> getRegionsForAdmin() async {
-    db.collection("REGIONS").orderBy("ADDED_DATE", descending: true).get().then(
-          (value) {
-        if (value.docs.isNotEmpty) {
-          regionModelList.clear();
-          for (var element in value.docs) {
-            Map<String, dynamic> reg = element.data();
-            regionModelList.add(
-                RegionModel(
-                    element.id, reg["REGION_NAME"].toString() ?? "", false));
-          }}});
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getRegionsForAdmin',
+    );
+    db
+        .collection("REGIONS")
+        .orderBy("ADDED_DATE", descending: true)
+        .get()
+        .then((value) {
+      session.trackRead('REGIONS', 'get', value.docs.length);
+      if (value.docs.isNotEmpty) {
+        regionModelList.clear();
+        for (var element in value.docs) {
+          Map<String, dynamic> reg = element.data();
+          regionModelList.add(RegionModel(
+              element.id, reg["REGION_NAME"].toString() ?? "", false));
+        }
+      }
+    }).catchError((e) {
+      print("Error fetching regions: $e");
+    }).whenComplete(() {
+      session.end();
+    });
   }
 
-  int pendingTaskPageSize=50;
+  int pendingTaskPageSize = 50;
   DocumentSnapshot? pendingTaskLastDocument;
-  List<List<DocumentSnapshot>>pendingTaskPages=[];
-  int pendingTaskCurrentPageIndex=0;
-  bool isLoadingFetchpendingTask=false;
-  int pendingTaskDocCount=0;
-  List<ActivityModel>pendingTaskList=[];
-  List<ActivityModel> filterpendingTaskList=[];
+  List<List<DocumentSnapshot>> pendingTaskPages = [];
+  int pendingTaskCurrentPageIndex = 0;
+  bool isLoadingFetchpendingTask = false;
+  int pendingTaskDocCount = 0;
+  List<ActivityModel> pendingTaskList = [];
+  List<ActivityModel> filterpendingTaskList = [];
   final FirebaseFirestore db = FirebaseFirestore.instance;
-
-
-
 
   // Filter variables
   DateTime? fromDate;
@@ -137,7 +154,7 @@ class PendingTasksProvider with ChangeNotifier {
   String? selectedRoute;
 
   String? selectedActivityMonth;
-  
+
   // Additional filter variables
   String? selectedChannelFilter;
   String? selectedAgentFilter;
@@ -147,7 +164,6 @@ class PendingTasksProvider with ChangeNotifier {
   DateTime? weekEnd;
   DateTime? monthStart;
   DateTime? monthEnd;
-
 
   void setSelectedMonth(String? month, {DateTime? start, DateTime? end}) {
     selectedActivityMonth = month;
@@ -195,13 +211,13 @@ class PendingTasksProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   // Firestore instance
   void setActivityAllDate(dynamic args) {
     fromDate = args.value.startDate;
     toDate = args.value.endDate;
     notifyListeners();
   }
+
   void setActivityAllDateClear() {
     fromDate = null;
     toDate = null;
@@ -213,39 +229,42 @@ class PendingTasksProvider with ChangeNotifier {
     fromDate = date;
     notifyListeners();
   }
+
   void setToDate(DateTime? date) {
     toDate = date;
     notifyListeners();
   }
+
   void setSelectedWeek(String? week, {DateTime? start, DateTime? end}) {
     selectedWeek = week;
     weekStart = start;
     weekEnd = end;
     notifyListeners();
   }
+
   void setSelectedRegion(String? region) {
     selectedRegion = region;
     notifyListeners();
   }
+
   void setSelectedRoute(String? route) {
     selectedPendingTaskRoute.value = route;
 
     selectedRoute = route;
     notifyListeners();
   }
-  
+
   // Methods to set additional filter values
   void setChannelFilter(String? channel) {
     selectedChannelFilter = channel;
     notifyListeners();
   }
 
-
-
   void setAgentFilter(String? agent) {
     selectedAgentFilter = agent;
     notifyListeners();
   }
+
   // Date picker methods
   Future<void> selectCusFromDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
@@ -258,6 +277,7 @@ class PendingTasksProvider with ChangeNotifier {
       setFromDate(picked);
     }
   }
+
   Future<void> selectCusToDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -276,8 +296,7 @@ class PendingTasksProvider with ChangeNotifier {
   String? get selectedDateRange => _selectedDateRange;
 
   void _generateDateRangesForCurrentMonth() {
-
-      DateTime now = fromDate??DateTime.now();
+    DateTime now = fromDate ?? DateTime.now();
 
     int daysInMonth = DateTime(now.year, now.month + 1, 0).day;
 
@@ -306,7 +325,6 @@ class PendingTasksProvider with ChangeNotifier {
       int monthIndex = _getMonthIndex(month);
       fromDate = DateTime(DateTime.now().year, monthIndex, 1);
       toDate = DateTime(DateTime.now().year, monthIndex + 1, 0);
-
     }
 
     _generateDateRangesForCurrentMonth();
@@ -328,8 +346,18 @@ class PendingTasksProvider with ChangeNotifier {
   Future<void> selectCusMonthDate(BuildContext context) async {
     // Define months
     final months = [
-      "January", "February", "March", "April", "May", "June",
-      "July", "August", "September", "October", "November", "December"
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
     ];
     final now = DateTime.now();
     final year = now.year;
@@ -406,15 +434,13 @@ class PendingTasksProvider with ChangeNotifier {
     }
   }
 
-
-
   // void fetchInitalPendingTasks(String callType)async{
   //   print("Activity fetch started for call type: $callType");
   //   isLoadingFetchpendingTask=true;
   //   notifyListeners();
   //   try{
   //
-  //     dynamic collectionRef=db.collection("CUSTOMER_CARE_PENDING_TASKS").where("CALL_TYPE",isEqualTo: callType);
+  //    dynamic collectionRef=db.collection("CUSTOMER_CARE_PENDING_TASKS").where("CALL_TYPE",isEqualTo: callType);
   //     dynamic query =db.collection("CUSTOMER_CARE_PENDING_TASKS")
   //         .where("CALL_TYPE",isEqualTo: callType)
   //         .orderBy("CREATED_AT",descending: true)
@@ -440,7 +466,9 @@ class PendingTasksProvider with ChangeNotifier {
   //
   //     }
   //     else {
-  //       pendingTaskList.clear();
+  //        p e
+      pendingTaskList.
+    clear();
   //       filterpendingTaskList.clear();
   //       print("No documents found for CALL_TYPE: $callType");
   //     }
@@ -454,42 +482,43 @@ class PendingTasksProvider with ChangeNotifier {
   //   }
   // }
 
- // Future<void> setPendingTaskTypeForDownload(String type) async{
- //    if(type=="Phone Orders"){
- //      type="PHONEORDER";
- //    }
- //    else if( type=="Tickets Raised"){
- //      type="TICKET";
- //    }
- //    else if( type=="Location Shifted"){
- //      type="SHIFT_LOCATION";
- //    }
- //    else if( type=="Return Product"){
- //      type="PRODUCT RETURN";
- //    }
- //    else if( type=="Service Request"){
- //      type="SERVICE_REQUEST";
- //    }
- //    else if( type=="New Customer"){
- //      type="NEW CUSTOMER";
- //    }
- //    else if( type=="New Connection"){
- //      type="NEW_CONNECTION";
- //    }
- //    else if( type=="Other"){
- //      type="OTHERCALL";
- //    }
- //    else if( type=="On Vacation"){
- //      type="MARK VACATION";
- //    }
- //    notifyListeners();
- //  }
+  // Future<void> setPendingTaskTypeForDownload(String type) async{
+  //    if(type=="Phone Orders"){
+  //      type="PHONEORDER";
+  //    }
+  //    else if( type=="Tickets Raised"){
+  //      type="TICKET";
+  //    }
+  //    else if( type=="Location Shifted"){
+  //      type="SHIFT_LOCATION";
+  //    }
+  //    else if( type=="Return Product"){
+  //      type="PRODUCT RETURN";
+  //    }
+  //    else if( type=="Service Request"){
+  //      type="SERVICE_REQUEST";
+  //    }
+  //    else if( type=="New Customer"){
+  //      type="NEW CUSTOMER";
+  //    }
+  //    else if( type=="New Connection"){
+  //      type="NEW_CONNECTION";
+  //    }
+  //    else if( type=="Other"){
+  //      type="OTHERCALL";
+  //    }
+  //    else if( type=="On Vacation"){
+  //      type="MARK VACATION";
+  //    }
+  //    notifyListeners();
+  //  }
 
   bool isPendingTskFilterActive = false;
 
-  Future<void> fetchInitalPendingTasks(String type, BuildContext context) async {
+  Future<void> fetchInitalPendingTasks(
+      String type, BuildContext context) async {
     // Set some initial filter values
-print("hrer reachedddddd calltype= $type");
+    print("hrer reachedddddd calltype= $type");
 // Convert display names to internal call types
     const Map<String, String> typeMap = {
       "Phone Orders": "PHONEORDER",
@@ -512,24 +541,26 @@ print("hrer reachedddddd calltype= $type");
     final mappedType = typeMap[type] ?? type;
     selectedCallTypeNotifier.value = mappedType;
     // Apply the filter and fetch data
-    applyInitialPendingFilter(mappedType,context);
+    applyInitialPendingFilter(mappedType, context);
   }
 
-
-  int totalCallBackCount=0;
-  int totalAssignToCallCenterCount=0;
-  int totalCancelledOrdersCount=0;
-  int ticketRaisedCount=0;
-  int phoneOrdersCount=0;
-  int locationShiftedCount=0;
-  int onVacationCount=0;
-  int existingCustomerCount=0;
-  int serviceRequestCount=0;
-  int otherCallCount=0;
-  int productReturnCount=0;
-  int totalallCount=0;
+  int totalCallBackCount = 0;
+  int totalAssignToCallCenterCount = 0;
+  int totalCancelledOrdersCount = 0;
+  int ticketRaisedCount = 0;
+  int phoneOrdersCount = 0;
+  int locationShiftedCount = 0;
+  int onVacationCount = 0;
+  int existingCustomerCount = 0;
+  int serviceRequestCount = 0;
+  int otherCallCount = 0;
+  int productReturnCount = 0;
+  int totalallCount = 0;
 
   Future<void> getPendingTasksHeaderCountOld() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getPendingTasksHeaderCountOld',
+    );
     try {
       // Reset counts
 
@@ -545,13 +576,13 @@ print("hrer reachedddddd calltype= $type");
       totalCancelledOrdersCount = 0;
 
       final assignTypes = [
-        'MARK VACATION',       // → onVacationCount
-        'TICKET',              // → ticketRaisedCount
-        'OTHERCALL',           // → otherCallCount
-        'SHIFT_LOCATION',      // → locationShiftedCount
-        'PHONEORDER',          // → phoneOrdersCount
-        'EXISTING CUSTOMER',   // → existingCustomerCount
-        'SERVICE_REQUEST',     // → serviceRequestCount
+        'MARK VACATION', // → onVacationCount
+        'TICKET', // → ticketRaisedCount
+        'OTHERCALL', // → otherCallCount
+        'SHIFT_LOCATION', // → locationShiftedCount
+        'PHONEORDER', // → phoneOrdersCount
+        'EXISTING CUSTOMER', // → existingCustomerCount
+        'SERVICE_REQUEST', // → serviceRequestCount
       ];
 
       final assignTypeFutures = assignTypes.map((type) {
@@ -577,6 +608,11 @@ print("hrer reachedddddd calltype= $type");
 
       final results = await Future.wait(assignTypeFutures);
 
+      for (var result in results) {
+        session.trackRead(
+            'CUSTOMER_CARE_PENDING_TASKS', 'count', result.count ?? 0);
+      }
+
       // Assign based on the order of assignTypes
       onVacationCount = results[0].count!;
       ticketRaisedCount = results[1].count!;
@@ -601,17 +637,30 @@ print("hrer reachedddddd calltype= $type");
       print(serviceRequestCount);
       print(totalCallBackCount);
       print(totalCancelledOrdersCount);
-      totalAssignToCallCenterCount = results.take(assignTypes.length).map((r) => r.count ?? 0).reduce((a, b) => a + b);
-      totalallCount=onVacationCount+ticketRaisedCount+otherCallCount+locationShiftedCount+productReturnCount+
-          phoneOrdersCount+existingCustomerCount+serviceRequestCount+totalCallBackCount+totalCancelledOrdersCount+totalAssignToCallCenterCount;
+      totalAssignToCallCenterCount = results
+          .take(assignTypes.length)
+          .map((r) => r.count ?? 0)
+          .reduce((a, b) => a + b);
+      totalallCount = onVacationCount +
+          ticketRaisedCount +
+          otherCallCount +
+          locationShiftedCount +
+          productReturnCount +
+          phoneOrdersCount +
+          existingCustomerCount +
+          serviceRequestCount +
+          totalCallBackCount +
+          totalCancelledOrdersCount +
+          totalAssignToCallCenterCount;
 
-      print(totalallCount.toString()+"fdddddddddddddwwwee");
+      print(totalallCount.toString() + "fdddddddddddddwwwee");
       notifyListeners();
     } catch (e) {
-
       if (kDebugMode) {
         print('Error fetching pending task counts: $e');
       }
+    } finally {
+      session.end();
     }
   }
 
@@ -734,6 +783,9 @@ print("hrer reachedddddd calltype= $type");
   // }
   bool isLoadingHeaderCount = false;
   Future<void> getPendingTasksHeaderCount() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getPendingTasksHeaderCount',
+    );
     isLoadingHeaderCount = true;
     notifyListeners();
     try {
@@ -768,8 +820,8 @@ print("hrer reachedddddd calltype= $type");
           phoneOrderFuture = FirebaseFirestore.instance
               .collection("CUSTOMER_CARE_PENDING_TASKS")
               .where("CALL_TYPE", isEqualTo: "PHONEORDER")
-              .where("PHONE_ORDER_STATUS", whereNotIn: ["CANCELLED", "Rescheduled"])
-              .get();
+              .where("PHONE_ORDER_STATUS",
+                  whereNotIn: ["CANCELLED", "Rescheduled"]).get();
         } else if (type == 'CALL_BACK') {
           // CALL_BACK needs to fetch documents to check SPECIFIED_ASSIGNED_ID array
           callBackFuture = FirebaseFirestore.instance
@@ -824,6 +876,8 @@ print("hrer reachedddddd calltype= $type");
         if (type == 'PHONEORDER') {
           // Process PHONEORDER documents to filter out Completed status
           final snapshot = await phoneOrderFuture!;
+          session.trackRead(
+              'CUSTOMER_CARE_PENDING_TASKS', 'get', snapshot.docs.length);
           final filteredDocs = snapshot.docs.where((doc) {
             final data = doc.data() as Map<String, dynamic>?;
             if (data == null) return false;
@@ -835,9 +889,12 @@ print("hrer reachedddddd calltype= $type");
         } else if (type == 'CALL_BACK') {
           // Process CALL_BACK documents to check SPECIFIED_ASSIGNED_ID
           final snapshot = await callBackFuture!;
+          session.trackRead(
+              'CUSTOMER_CARE_PENDING_TASKS', 'get', snapshot.docs.length);
           final filteredDocs = snapshot.docs.where((doc) {
             final data = doc.data() as Map<String, dynamic>?;
-            if (data == null || !data.containsKey("SPECIFIED_ASSIGNED_ID")) return true;
+            if (data == null || !data.containsKey("SPECIFIED_ASSIGNED_ID"))
+              return true;
             final ids = data["SPECIFIED_ASSIGNED_ID"];
             return ids is List && ids.contains(userID);
           }).toList();
@@ -845,41 +902,47 @@ print("hrer reachedddddd calltype= $type");
         } else {
           // Get count from already-resolved future
           callTypeCounts[type] = await countFutures[type]!;
+          session.trackRead(
+              'CUSTOMER_CARE_PENDING_TASKS', 'count', callTypeCounts[type]!);
         }
       }
 
       // Get cancelled and rescheduled counts (already resolved)
       final cancelledCount = await cancelledCountFuture;
+      session.trackRead('CUSTOMER_CARE_LOGS', 'count', cancelledCount);
       final rescheduledCount = await rescheduledCountFuture;
+      session.trackRead('CUSTOMER_CARE_LOGS', 'count', rescheduledCount);
 
       // Set combined count
-      callTypeCounts['Cancelled & Rescheduled Phone Orders'] = cancelledCount + rescheduledCount;
-      print("Cancelled & Rescheduled Phone Orders Count: ${callTypeCounts['Cancelled & Rescheduled Phone Orders']}");
+      callTypeCounts['Cancelled & Rescheduled Phone Orders'] =
+          cancelledCount + rescheduledCount;
+      print(
+          "Cancelled & Rescheduled Phone Orders Count: ${callTypeCounts['Cancelled & Rescheduled Phone Orders']}");
 
       // Set individual counts for dashboard
       callTypeCounts['Cancelled'] = cancelledCount;
       callTypeCounts['Rescheduled'] = rescheduledCount;
       print("Cancelled Count: ${callTypeCounts['Cancelled']}");
       print("Rescheduled Count: ${callTypeCounts['Rescheduled']}");
-      
+
       // Calculate totals
       totalAssignToCallCenterCount = callTypeCounts.entries
           .where((e) =>
-      e.key != 'CALL_BACK' &&
-          e.key != 'CANCELLED_ORDER' &&
-          e.key != 'CANCELLED_ORDER' &&
-          e.key != 'Cancelled & Rescheduled Phone Orders')
+              e.key != 'CALL_BACK' &&
+              e.key != 'CANCELLED_ORDER' &&
+              e.key != 'CANCELLED_ORDER' &&
+              e.key != 'Cancelled & Rescheduled Phone Orders')
           .map((e) => e.value)
           .fold(0, (a, b) => a + b);
       print(callTypeCounts['OTHERCALL']);
       print("callTypeCounts['Cancelled']");
       totalallCount = callTypeCounts.entries
           .where((e) =>
-      // e.key != 'CALL_BACK' &&
-      //     e.key != 'CANCELLED_ORDER' &&
-          e.key != 'Cancelled' &&
-          e.key != 'Rescheduled' &&
-          e.key != 'Cancelled & Rescheduled Phone Orders')
+              // e.key != 'CALL_BACK' &&
+              //     e.key != 'CANCELLED_ORDER' &&
+              e.key != 'Cancelled' &&
+              e.key != 'Rescheduled' &&
+              e.key != 'Cancelled & Rescheduled Phone Orders')
           .map((e) => e.value)
           .fold(0, (a, b) => a + b);
       // totalallCount = callTypeCounts.values.fold(0, (a, b) => a + b);
@@ -890,12 +953,14 @@ print("hrer reachedddddd calltype= $type");
     } finally {
       isLoadingHeaderCount = false;
       notifyListeners();
+      session.end();
     }
   }
 
-    int getCountForCallType(String type) => callTypeCounts[type] ?? 0;
-  
-  int getCancelledAndRescheduledCount() => callTypeCounts['Cancelled & Rescheduled Phone Orders'] ?? 0;
+  int getCountForCallType(String type) => callTypeCounts[type] ?? 0;
+
+  int getCancelledAndRescheduledCount() =>
+      callTypeCounts['Cancelled & Rescheduled Phone Orders'] ?? 0;
 
   // Fetch all status counts for dashboard
   Future<void> fetchAllStatusCounts() async {
@@ -919,7 +984,6 @@ print("hrer reachedddddd calltype= $type");
       print("Error fetching status counts: $e");
     }
   }
-
 
   // Future<void> getPendingTasksHeaderCount() async {
   //   try {
@@ -981,8 +1045,6 @@ print("hrer reachedddddd calltype= $type");
   //     }
   //   }
   // }
-
-
 
   // Future<void> applyInitialPendingFilter(String callType) async {
   //   print("callType: $callType");
@@ -1352,14 +1414,17 @@ print("hrer reachedddddd calltype= $type");
 //   }
 
   Future<void> applyInitialPendingFilter(
-      String callType,
-      BuildContext context,
-      ) async {
+    String callType,
+    BuildContext context,
+  ) async {
+      final session = FirestoreLogger.I.startSession(
+      functionName: 'applyInitialPendingFilter',
+    );
     isLoadingFetchpendingTask = true;
     notifyListeners();
 
     final pro =
-    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -1376,8 +1441,7 @@ print("hrer reachedddddd calltype= $type");
             .collection("CUSTOMER_CARE_LOGS")
             .where("CALL_TYPE", isEqualTo: "PHONEORDER")
             .where("PHONE_ORDER_STATUS", isEqualTo: "CANCELLED")
-            .where("CANCELLED_BY_DESIGNATION",
-            isNotEqualTo: "Customer Care");
+            .where("CANCELLED_BY_DESIGNATION", isNotEqualTo: "Customer Care");
       } else if (callType == "Rescheduled") {
         baseQuery = db
             .collection("CUSTOMER_CARE_LOGS")
@@ -1386,10 +1450,9 @@ print("hrer reachedddddd calltype= $type");
         baseQuery = db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: "PHONEORDER")
-            .where("PHONE_ORDER_STATUS",isEqualTo: 'PENDING');
+            .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING');
       } else if (callType == "ALL" || callType == "All") {
-        baseQuery =
-            db.collection("CUSTOMER_CARE_PENDING_TASKS");
+        baseQuery = db.collection("CUSTOMER_CARE_PENDING_TASKS");
       } else {
         baseQuery = db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
@@ -1400,29 +1463,26 @@ print("hrer reachedddddd calltype= $type");
       if (pendingSearchController.text.isNotEmpty) {
         baseQuery = baseQuery.where(
           "SEARCHABLE_FIELD",
-          arrayContainsAny: [
-            pendingSearchController.text.toLowerCase()
-          ],
+          arrayContainsAny: [pendingSearchController.text.toLowerCase()],
         );
         isPendingTskFilterActive = true;
       }
 
-      if (selectedChannelFilter != null &&
-          selectedChannelFilter != "Channel") {
+      if (selectedChannelFilter != null && selectedChannelFilter != "Channel") {
         baseQuery = baseQuery.where(
           "SELECTED_CHANNEL",
-          isEqualTo: selectedChannelFilter=='Wati'?'WhatsApp':selectedChannelFilter,
+          isEqualTo: selectedChannelFilter == 'Wati'
+              ? 'WhatsApp'
+              : selectedChannelFilter,
         );
         isPendingTskFilterActive = true;
       }
 
       if (pro.selectedProductName.value != null &&
-          pro.selectedProductName.value?.productName !=
-              "Product") {
+          pro.selectedProductName.value?.productName != "Product") {
         baseQuery = baseQuery.where(
           "PRODUCTS_IDS",
-          arrayContains:
-          pro.selectedProductName.value!.productId,
+          arrayContains: pro.selectedProductName.value!.productId,
         );
         isPendingTskFilterActive = true;
       }
@@ -1450,11 +1510,10 @@ print("hrer reachedddddd calltype= $type");
         );
         isPendingTskFilterActive = true;
       }
-      if(selectedAgentFilter!=null&&selectedAgentFilter!="Agent"){
-      baseQuery=baseQuery.where(
-        'ADDED_BY_NAME', isEqualTo: selectedAgentFilter
-        );
-         isPendingTskFilterActive = true;
+      if (selectedAgentFilter != null && selectedAgentFilter != "Agent") {
+        baseQuery =
+            baseQuery.where('ADDED_BY_NAME', isEqualTo: selectedAgentFilter);
+        isPendingTskFilterActive = true;
       }
       if (selectedPendingTaskRegion.value != null &&
           selectedPendingTaskRegion.value != "Select Region") {
@@ -1482,12 +1541,10 @@ print("hrer reachedddddd calltype= $type");
       }
 
       if (pro.selectedComplaintType.value != null &&
-          pro.selectedComplaintType.value?.name !=
-              "Complaint") {
+          pro.selectedComplaintType.value?.name != "Complaint") {
         baseQuery = baseQuery.where(
           "MAIN_ISSUE_ID",
-          isEqualTo:
-          pro.selectedComplaintType.value!.id,
+          isEqualTo: pro.selectedComplaintType.value!.id,
         );
         isPendingTskFilterActive = true;
       }
@@ -1496,16 +1553,19 @@ print("hrer reachedddddd calltype= $type");
           pro.selectedStatusFilter != "Status") {
         baseQuery = baseQuery.where(
           "CALLED_STATUS",
-          whereIn: [pro.selectedStatusFilter,pro.selectedStatusFilter?.toUpperCase()],
+          whereIn: [
+            pro.selectedStatusFilter,
+            pro.selectedStatusFilter?.toUpperCase()
+          ],
         );
         isPendingTskFilterActive = true;
       }
       final countFuture = baseQuery.count().get();
       // ---------------- FETCH ALL (FOR COUNT) ----------------
-      final dataFuture = baseQuery
-          .orderBy("CREATED_AT", descending: false)
-          .get();
+      final dataFuture =
+          baseQuery.orderBy("CREATED_AT", descending: false).get();
       final snapshot = await dataFuture;
+      session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'get', snapshot.docs.length);
       List<QueryDocumentSnapshot> docs = snapshot.docs;
 
       // ---------------- CLIENT FILTERS ----------------
@@ -1518,44 +1578,36 @@ print("hrer reachedddddd calltype= $type");
       //   }).toList();
       // }
 
-      if (callType == "ALL" || callType == "All")   {
+      if (callType == "ALL" || callType == "All") {
         docs = docs.where((doc) {
           final data = doc.data() as Map<String, dynamic>;
 
           final callType = data["CALL_TYPE"];
 
-          if(callType=="PHONEORDER") {
+          if (callType == "PHONEORDER") {
             final status = data["PHONE_ORDER_STATUS"];
 
             return status == null ||
-                status
-                    .toString()
-                    .trim()
-                    .isEmpty ||
+                status.toString().trim().isEmpty ||
                 status.toString().toUpperCase() == "PENDING";
-          }else if(callType==null){
+          } else if (callType == null) {
             final status = data["PHONE_ORDER_STATUS"];
             return status == null ||
-                status
-                    .toString()
-                    .trim()
-                    .isEmpty ||
+                status.toString().trim().isEmpty ||
                 status.toString().toUpperCase() == "PENDING";
-          }else if(callType=="CALL_BACK"){
+          } else if (callType == "CALL_BACK") {
             final ids = data["SPECIFIED_ASSIGNED_ID"];
-            if(ids==null) return true;
+            if (ids == null) return true;
             return ids is List && ids.contains(userID);
-          }else{
+          } else {
             return true;
           }
         }).toList();
-
       }
       if (callType == "CALL_BACK") {
         docs = docs.where((doc) {
           final data = doc.data() as Map<String, dynamic>;
-          if (!data.containsKey("SPECIFIED_ASSIGNED_ID"))
-            return true;
+          if (!data.containsKey("SPECIFIED_ASSIGNED_ID")) return true;
           final ids = data["SPECIFIED_ASSIGNED_ID"];
           return ids is List && ids.contains(userID);
         }).toList();
@@ -1564,8 +1616,7 @@ print("hrer reachedddddd calltype= $type");
       // ---------------- FINAL COUNT ----------------
 
       // ---------------- FIRST PAGE ----------------
-      final firstPageDocs =
-      docs.take(pendingTaskPageSize).toList();
+      final firstPageDocs = docs.take(pendingTaskPageSize).toList();
 
       if (firstPageDocs.isEmpty) {
         pendingTaskList.clear();
@@ -1584,21 +1635,29 @@ print("hrer reachedddddd calltype= $type");
 
       // ---------------- BACKGROUND COUNT ----------------
       final countSnapshot = await countFuture;
+      session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'count', countSnapshot.count ?? 0);
 
       pendingTaskDocCount = docs.length ?? 0;
-print("////////////////////////////count$pendingTaskDocCount///////////////////");
+      print(
+          "////////////////////////////count$pendingTaskDocCount///////////////////");
       notifyListeners(); // update count later
     } catch (e) {
       print("Error fetching initial pending tasks: $e");
       isLoadingFetchpendingTask = false;
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
-
   Future<void> fetchNextActivity(String callType) async {
-    if (pendingTaskCurrentPageIndex + 1 >= (pendingTaskDocCount / pendingTaskPageSize).ceil()) {
-      print("No more pages to fetch. Total pages: ${(pendingTaskDocCount / pendingTaskPageSize).ceil()}");
+       final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNextActivity',
+    );
+    if (pendingTaskCurrentPageIndex + 1 >=
+        (pendingTaskDocCount / pendingTaskPageSize).ceil()) {
+      print(
+          "No more pages to fetch. Total pages: ${(pendingTaskDocCount / pendingTaskPageSize).ceil()}");
       return;
     }
 
@@ -1608,7 +1667,7 @@ print("////////////////////////////count$pendingTaskDocCount///////////////////"
     try {
       final prefs = await SharedPreferences.getInstance();
       String userID = prefs.getString('id') ?? 'Unknown';
-      print(userID+"FDDFDFFDFFF");
+      print(userID + "FDDFDFFDFFF");
 
       var baseQuery;
       // Handle "ALL" call type - fetch all documents without CALL_TYPE filter
@@ -1677,8 +1736,7 @@ print("////////////////////////////count$pendingTaskDocCount///////////////////"
             .collection("CUSTOMER_CARE_LOGS")
             .where("CALL_TYPE", isEqualTo: "PHONEORDER")
             .where("PHONE_ORDER_STATUS", isEqualTo: "CANCELLED")
-            .where("CANCELLED_BY_DESIGNATION",
-            isNotEqualTo: "Customer Care");
+            .where("CANCELLED_BY_DESIGNATION", isNotEqualTo: "Customer Care");
       } else if (callType == "Rescheduled") {
         baseQuery = db
             .collection("CUSTOMER_CARE_LOGS")
@@ -1687,32 +1745,37 @@ print("////////////////////////////count$pendingTaskDocCount///////////////////"
         baseQuery = db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: "PHONEORDER")
-            .where("PHONE_ORDER_STATUS",isEqualTo: 'PENDING');
+            .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING');
       } else if (callType == "ALL" || callType == "All") {
-        baseQuery =
-            db.collection("CUSTOMER_CARE_PENDING_TASKS");
+        baseQuery = db.collection("CUSTOMER_CARE_PENDING_TASKS");
       } else {
         baseQuery = db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: callType);
       }
       if (pendingSearchController.text.isNotEmpty) {
-        baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text.toLowerCase()]);
+        baseQuery = baseQuery.where("SEARCHABLE_FIELD",
+            arrayContainsAny: [pendingSearchController.text.toLowerCase()]);
       }
       if (fromDate != null) {
-        baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+        baseQuery =
+            baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
       }
       if (toDate != null) {
-        DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+        DateTime endOfDay =
+            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        baseQuery =
+            baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
       }
       if (selectedPendingTaskRegion.value != null &&
           selectedPendingTaskRegion.value != "Select Region") {
-        baseQuery = baseQuery.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+        baseQuery = baseQuery.where("REGION",
+            isEqualTo: selectedPendingTaskRegion.value);
       }
       if (selectedPendingTaskRoute.value != null &&
           selectedPendingTaskRoute.value != "Select Route") {
-        baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
+        baseQuery = baseQuery.where("ROUTE_NUMBER",
+            isEqualTo: selectedPendingTaskRoute.value);
       }
 
       var query = baseQuery.orderBy("CREATED_AT", descending: false);
@@ -1725,7 +1788,9 @@ print("////////////////////////////count$pendingTaskDocCount///////////////////"
       }
 
       final snapshot = await query.get();
-      print("Query filters: CALL_TYPE=$callType, USER_ID=$userID, SEARCH=${pendingSearchController.text}, "
+      session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'get', snapshot.docs.length);
+      print(
+          "Query filters: CALL_TYPE=$callType, USER_ID=$userID, SEARCH=${pendingSearchController.text}, "
           "FROM_DATE=$fromDate, TO_DATE=$toDate, REGION=${selectedPendingTaskRegion.value}, ROUTE=${selectedPendingTaskRoute.value}");
 
       // if (snapshot.docs.isNotEmpty) {
@@ -1735,7 +1800,8 @@ print("////////////////////////////count$pendingTaskDocCount///////////////////"
       //   print("Updated last document: ${pendingTaskLastDocument!.id}");
       // }
       if (snapshot.docs.isNotEmpty) {
-        print("Fetched ${snapshot.docs.length} documents for page ${pendingTaskPages.length + 1}");
+        print(
+            "Fetched ${snapshot.docs.length} documents for page ${pendingTaskPages.length + 1}");
 
         List<QueryDocumentSnapshot> filteredDocs;
         if (callType == "ALL" || callType == "All") {
@@ -1748,17 +1814,16 @@ print("////////////////////////////count$pendingTaskDocCount///////////////////"
               return status == null ||
                   status.toString().trim().isEmpty ||
                   status.toString().toUpperCase() == "PENDING";
-            }else if(callType=="CALL_BACK"){
+            } else if (callType == "CALL_BACK") {
               final ids = data["SPECIFIED_ASSIGNED_ID"];
-              if(ids==null) return true;
+              if (ids == null) return true;
               return ids is List && ids.contains(userID);
-            }
-            else {
+            } else {
               return true;
             }
           }).toList();
-        }
-        else if (callType == "CALL_BACK") {   // ✅ use else if
+        } else if (callType == "CALL_BACK") {
+          // ✅ use else if
           filteredDocs = snapshot.docs.where((doc) {
             final data = doc.data();
 
@@ -1767,24 +1832,23 @@ print("////////////////////////////count$pendingTaskDocCount///////////////////"
             final ids = data["SPECIFIED_ASSIGNED_ID"];
             return ids is List && ids.contains(userID);
           }).toList();
-        }
-        else {
+        } else {
           filteredDocs = snapshot.docs;
         }
-        final nextPageDocs =
-        filteredDocs.take(pendingTaskPageSize).toList();
+        final nextPageDocs = filteredDocs.take(pendingTaskPageSize).toList();
 
         if (nextPageDocs.isNotEmpty) {
           pendingTaskPages.add(nextPageDocs);
-          pendingTaskLastDocument = nextPageDocs.last; // pagination continues from raw list
-          print("Filtered and added ${nextPageDocs.length} docs. Updated last document: ${pendingTaskLastDocument!.id}");
+          pendingTaskLastDocument =
+              nextPageDocs.last; // pagination continues from raw list
+          print(
+              "Filtered and added ${nextPageDocs.length} docs. Updated last document: ${pendingTaskLastDocument!.id}");
         } else {
           print("No matching CALL_BACK docs found in fetched batch.");
         }
-      }
-
-      else {
-        print("No documents fetched for page ${pendingTaskPages.length + 1}. Check query filters or Firestore data.");
+      } else {
+        print(
+            "No documents fetched for page ${pendingTaskPages.length + 1}. Check query filters or Firestore data.");
       }
     } catch (e) {
       print("Error fetching next pending task page: $e");
@@ -1793,26 +1857,27 @@ print("////////////////////////////count$pendingTaskDocCount///////////////////"
       notifyListeners();
     }
   }
+
   Future<void> _fetchPagesUntil(int targetPage, String callType) async {
     for (int i = pendingTaskPages.length; i <= targetPage; i++) {
       await fetchNextActivity(callType);
 
-      if (pendingTaskPages.length <= i ||
-          pendingTaskPages[i].isEmpty) {
+      if (pendingTaskPages.length <= i || pendingTaskPages[i].isEmpty) {
         print("Stopping fetch at page $i");
         break;
       }
     }
   }
+
   bool _isValidPage(int index) {
     return index < pendingTaskPages.length &&
         pendingTaskPages[index].isNotEmpty;
   }
+
   Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
     print("Requested pageIndex: $pageIndex");
 
-    final totalPages =
-    (pendingTaskDocCount / pendingTaskPageSize).ceil();
+    final totalPages = (pendingTaskDocCount / pendingTaskPageSize).ceil();
 
     // ✅ Validate page index (early return instead of throw)
     if (pageIndex < 0 || pageIndex >= totalPages) {
@@ -1919,12 +1984,13 @@ print("////////////////////////////count$pendingTaskDocCount///////////////////"
   // }
 
   ///********************************* old pending fetch changed for pagination
-  Future<void> applyInitialPendingFilterOld(String callType,BuildContext context) async {
-
-
-
+  Future<void> applyInitialPendingFilterOld(
+      String callType, BuildContext context) async {
+            final session = FirestoreLogger.I.startSession(
+      functionName: 'applyInitialPendingFilterOld',
+    );
     CustomerCareWebMainProvider pro =
-    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     print("callTypeeeeeeeeeeeeeee: $callType");
     final prefs = await SharedPreferences.getInstance();
     String userID = prefs.getString('id') ?? 'Unknown';
@@ -1954,7 +2020,8 @@ print("////////////////////////////count$pendingTaskDocCount///////////////////"
 
       // Apply search filter
       if (pendingSearchController.text.isNotEmpty) {
-        query = query.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text]);
+        query = query.where("SEARCHABLE_FIELD",
+            arrayContainsAny: [pendingSearchController.text]);
         print("Applied search filter: ${pendingSearchController.text}");
       }
 
@@ -1964,7 +2031,8 @@ print("////////////////////////////count$pendingTaskDocCount///////////////////"
         print("Applied fromDate filter: $fromDate");
       }
       if (toDate != null) {
-        DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        DateTime endOfDay =
+            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
         query = query.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
         print("Applied toDate filter: $endOfDay");
       }
@@ -1973,23 +2041,25 @@ print("////////////////////////////count$pendingTaskDocCount///////////////////"
       if (selectedPendingTaskRegion.value != null &&
           selectedPendingTaskRegion.value!.isNotEmpty &&
           selectedPendingTaskRegion.value != "Select Region") {
-        query = query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+        query =
+            query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
         print("Applied region filter: ${selectedPendingTaskRegion.value}");
       }
 
-
-      if(pro.selectedProductName != null && pro.selectedProductName != "Product"){
-        query = query.where("PRODUCTS_IDS", arrayContains: pro.selectedProductName.value?.productId!);
+      if (pro.selectedProductName != null &&
+          pro.selectedProductName != "Product") {
+        query = query.where("PRODUCTS_IDS",
+            arrayContains: pro.selectedProductName.value?.productId!);
       }
-print(pro.selectedComplaintType);
-print("pro.selectedComplaintType");
-      if(pro.selectedComplaintType != null && pro.selectedComplaintType != "Complaint"){
+      print(pro.selectedComplaintType);
+      print("pro.selectedComplaintType");
+      if (pro.selectedComplaintType != null &&
+          pro.selectedComplaintType != "Complaint") {
         print(pro.selectedComplaintType);
         print("pro.selectedComplaintType");
-        query = query.where("MAIN_ISSUE_ID", isEqualTo: pro.selectedComplaintType.value?.id!);
+        query = query.where("MAIN_ISSUE_ID",
+            isEqualTo: pro.selectedComplaintType.value?.id!);
       }
-
-
 
       // Apply route filter
       if (selectedPendingTaskRoute.value != null &&
@@ -2002,11 +2072,14 @@ print("pro.selectedComplaintType");
       // Get total count of matching documents
       final countQuery = baseQuery.count();
       final countSnapshot = await countQuery.get();
+ 
       int totalDocs = countSnapshot.count ?? 0;
       print("Total documents found: $totalDocs");
 
       // Final query with ordering and pagination
-      query = query.orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
+      query = query
+          .orderBy("CREATED_AT", descending: true)
+          .limit(pendingTaskPageSize);
 
       // Execute initial query
       final value1 = await query.get();
@@ -2020,18 +2093,23 @@ print("pro.selectedComplaintType");
 
         // Apply search filter
         if (pendingSearchController.text.isNotEmpty) {
-          fallbackQuery = fallbackQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text]);
-          print("Applied search filter on retry: ${pendingSearchController.text}");
+          fallbackQuery = fallbackQuery.where("SEARCHABLE_FIELD",
+              arrayContainsAny: [pendingSearchController.text]);
+          print(
+              "Applied search filter on retry: ${pendingSearchController.text}");
         }
 
         // Apply date range filters
         if (fromDate != null) {
-          fallbackQuery = fallbackQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+          fallbackQuery = fallbackQuery.where("CREATED_AT",
+              isGreaterThanOrEqualTo: fromDate);
           print("Applied fromDate filter on retry: $fromDate");
         }
         if (toDate != null) {
-          DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-          fallbackQuery = fallbackQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+          DateTime endOfDay =
+              DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+          fallbackQuery =
+              fallbackQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
           print("Applied toDate filter on retry: $endOfDay");
         }
 
@@ -2039,23 +2117,30 @@ print("pro.selectedComplaintType");
         if (selectedPendingTaskRegion.value != null &&
             selectedPendingTaskRegion.value!.isNotEmpty &&
             selectedPendingTaskRegion.value != "Select Region") {
-          fallbackQuery = fallbackQuery.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
-          print("Applied region filter on retry: ${selectedPendingTaskRegion.value}");
+          fallbackQuery = fallbackQuery.where("REGION",
+              isEqualTo: selectedPendingTaskRegion.value);
+          print(
+              "Applied region filter on retry: ${selectedPendingTaskRegion.value}");
         }
 
         // Apply route filter
         if (selectedPendingTaskRoute.value != null &&
             selectedPendingTaskRoute.value!.isNotEmpty &&
             selectedPendingTaskRoute.value != "Select Route") {
-          fallbackQuery = fallbackQuery.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
-          print("Applied route filter on retry: ${selectedPendingTaskRoute.value}");
+          fallbackQuery = fallbackQuery.where("ROUTE",
+              isEqualTo: selectedPendingTaskRoute.value);
+          print(
+              "Applied route filter on retry: ${selectedPendingTaskRoute.value}");
         }
 
-        fallbackQuery = fallbackQuery.orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
+        fallbackQuery = fallbackQuery
+            .orderBy("CREATED_AT", descending: true)
+            .limit(pendingTaskPageSize);
 
         final valueFallback = await fallbackQuery.get();
         List<QueryDocumentSnapshot> fallbackDocs = valueFallback.docs;
-        print("Fetched ${fallbackDocs.length} documents without SPECIFIED_ASSIGNED_ID filter");
+        print(
+            "Fetched ${fallbackDocs.length} documents without SPECIFIED_ASSIGNED_ID filter");
 
         // Combine matched and fallback documents, removing duplicates
         Set<String> docIds = matchedDocs.map((doc) => doc.id).toSet();
@@ -2072,15 +2157,19 @@ print("pro.selectedComplaintType");
           pendingTaskPages.clear();
           pendingTaskList.clear();
           filterpendingTaskList.clear();
-          pendingTaskPages = [allDocs.sublist(0, pendingTaskPageSize.clamp(0, allDocs.length))];
+          pendingTaskPages = [
+            allDocs.sublist(0, pendingTaskPageSize.clamp(0, allDocs.length))
+          ];
           pendingTaskCurrentPageIndex = 1;
-          pendingTaskLastDocument = allDocs[pendingTaskPageSize.clamp(0, allDocs.length) - 1];
+          pendingTaskLastDocument =
+              allDocs[pendingTaskPageSize.clamp(0, allDocs.length) - 1];
           pendingTaskDocCount = totalDocs; // Use the total count
           processFetchedActivities(pendingTaskPages.last);
         } else {
           pendingTaskList.clear();
           filterpendingTaskList.clear();
-          print("No documents found after combining filters for CALL_TYPE: $callType");
+          print(
+              "No documents found after combining filters for CALL_TYPE: $callType");
         }
       } else {
         if (matchedDocs.isNotEmpty) {
@@ -2096,7 +2185,8 @@ print("pro.selectedComplaintType");
         } else {
           pendingTaskList.clear();
           filterpendingTaskList.clear();
-          print("No documents found with the applied filters for CALL_TYPE: $callType");
+          print(
+              "No documents found with the applied filters for CALL_TYPE: $callType");
         }
       }
     } catch (e) {
@@ -2109,10 +2199,9 @@ print("pro.selectedComplaintType");
     }
   }
 
-  Future<void> fetchActivityAtPageOld(int pageIndex,String callType) async {
+  Future<void> fetchActivityAtPageOld(int pageIndex, String callType) async {
     if (pageIndex < 0 ||
-        pageIndex >=
-            (pendingTaskDocCount / pendingTaskPageSize).ceil()) {
+        pageIndex >= (pendingTaskDocCount / pendingTaskPageSize).ceil()) {
       return;
     }
     isLoadingFetchpendingTask = true;
@@ -2137,7 +2226,6 @@ print("pro.selectedComplaintType");
     isLoadingFetchpendingTask = false;
     notifyListeners();
   }
-
 
   // Future<void> fetchNextActivity(String callType) async {
   //   print("Next activity fetch started");
@@ -2198,7 +2286,8 @@ print("pro.selectedComplaintType");
     print("pendingTaskPageSize: $pendingTaskPageSize");
 
     int totalPages = (pendingTaskDocCount / pendingTaskPageSize).ceil();
-    print("Total pages: $totalPages, Current page: $pendingTaskCurrentPageIndex");
+    print(
+        "Total pages: $totalPages, Current page: $pendingTaskCurrentPageIndex");
     if (pendingTaskCurrentPageIndex >= totalPages) {
       print("Reached end of pages");
       return;
@@ -2223,7 +2312,8 @@ print("pro.selectedComplaintType");
       }
 
       if (pendingSearchController.text.isNotEmpty) {
-        query = query.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text]);
+        query = query.where("SEARCHABLE_FIELD",
+            arrayContainsAny: [pendingSearchController.text]);
         print("Applied search filter: ${pendingSearchController.text}");
       }
 
@@ -2232,7 +2322,8 @@ print("pro.selectedComplaintType");
         print("Applied fromDate filter: $fromDate");
       }
       if (toDate != null) {
-        DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        DateTime endOfDay =
+            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
         query = query.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
         print("Applied toDate filter: $endOfDay");
       }
@@ -2240,7 +2331,8 @@ print("pro.selectedComplaintType");
       if (selectedPendingTaskRegion.value != null &&
           selectedPendingTaskRegion.value!.isNotEmpty &&
           selectedPendingTaskRegion.value != "Select Region") {
-        query = query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+        query =
+            query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
         print("Applied region filter: ${selectedPendingTaskRegion.value}");
       }
 
@@ -2258,7 +2350,8 @@ print("pro.selectedComplaintType");
 
       final value1 = await query.get();
       List<QueryDocumentSnapshot> matchedDocs = value1.docs;
-      print("Fetched ${matchedDocs.length} documents with SPECIFIED_ASSIGNED_ID filter");
+      print(
+          "Fetched ${matchedDocs.length} documents with SPECIFIED_ASSIGNED_ID filter");
 
       List<QueryDocumentSnapshot> allDocs = [...matchedDocs];
 
@@ -2270,37 +2363,47 @@ print("pro.selectedComplaintType");
             .limit(pendingTaskPageSize);
 
         if (pendingSearchController.text.isNotEmpty) {
-          fallbackQuery = fallbackQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text]);
-          print("Applied search filter on retry: ${pendingSearchController.text}");
+          fallbackQuery = fallbackQuery.where("SEARCHABLE_FIELD",
+              arrayContainsAny: [pendingSearchController.text]);
+          print(
+              "Applied search filter on retry: ${pendingSearchController.text}");
         }
 
         if (fromDate != null) {
-          fallbackQuery = fallbackQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+          fallbackQuery = fallbackQuery.where("CREATED_AT",
+              isGreaterThanOrEqualTo: fromDate);
           print("Applied fromDate filter on retry: $fromDate");
         }
         if (toDate != null) {
-          DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-          fallbackQuery = fallbackQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+          DateTime endOfDay =
+              DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+          fallbackQuery =
+              fallbackQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
           print("Applied toDate filter on retry: $endOfDay");
         }
 
         if (selectedPendingTaskRegion.value != null &&
             selectedPendingTaskRegion.value!.isNotEmpty &&
             selectedPendingTaskRegion.value != "Select Region") {
-          fallbackQuery = fallbackQuery.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
-          print("Applied region filter on retry: ${selectedPendingTaskRegion.value}");
+          fallbackQuery = fallbackQuery.where("REGION",
+              isEqualTo: selectedPendingTaskRegion.value);
+          print(
+              "Applied region filter on retry: ${selectedPendingTaskRegion.value}");
         }
 
         if (selectedPendingTaskRoute.value != null &&
             selectedPendingTaskRoute.value!.isNotEmpty &&
             selectedPendingTaskRoute.value != "Select Route") {
-          fallbackQuery = fallbackQuery.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
-          print("Applied route filter on retry: ${selectedPendingTaskRoute.value}");
+          fallbackQuery = fallbackQuery.where("ROUTE",
+              isEqualTo: selectedPendingTaskRoute.value);
+          print(
+              "Applied route filter on retry: ${selectedPendingTaskRoute.value}");
         }
 
         final valueFallback = await fallbackQuery.get();
         List<QueryDocumentSnapshot> fallbackDocs = valueFallback.docs;
-        print("Fetched ${fallbackDocs.length} documents without SPECIFIED_ASSIGNED_ID filter");
+        print(
+            "Fetched ${fallbackDocs.length} documents without SPECIFIED_ASSIGNED_ID filter");
 
         Set<String> docIds = matchedDocs.map((doc) => doc.id).toSet();
         for (var doc in fallbackDocs) {
@@ -2321,7 +2424,8 @@ print("pro.selectedComplaintType");
         pendingTaskLastDocument = pageDocs.last;
         pendingTaskCurrentPageIndex++;
         processFetchedActivities(pageDocs);
-        print("Fetched ${pageDocs.length} documents for page $pendingTaskCurrentPageIndex");
+        print(
+            "Fetched ${pageDocs.length} documents for page $pendingTaskCurrentPageIndex");
       } else {
         print("No more documents to load");
       }
@@ -2347,12 +2451,15 @@ print("pro.selectedComplaintType");
     filterpendingTaskList.clear();
 
     // If we have the page in our loaded pages, use it
-    if (pendingTaskPages.isNotEmpty && pendingTaskCurrentPageIndex - 1 < pendingTaskPages.length) {
+    if (pendingTaskPages.isNotEmpty &&
+        pendingTaskCurrentPageIndex - 1 < pendingTaskPages.length) {
       // Update last document to the last document of the previous page
-      pendingTaskLastDocument = pendingTaskPages[pendingTaskCurrentPageIndex - 1].last;
+      pendingTaskLastDocument =
+          pendingTaskPages[pendingTaskCurrentPageIndex - 1].last;
 
       // Process the documents for this page, replacing existing data
-      processFetchedActivities(pendingTaskPages[pendingTaskCurrentPageIndex - 1]);
+      processFetchedActivities(
+          pendingTaskPages[pendingTaskCurrentPageIndex - 1]);
     }
 
     notifyListeners();
@@ -2364,6 +2471,7 @@ print("pro.selectedComplaintType");
     final DateTime dateTime = inputFormat.parse(time24);
     return outputFormat.format(dateTime);
   }
+
   String convertDate(String inputDate) {
     final inputFormat = DateFormat('yyyy-MM-dd');
     final outputFormat = DateFormat('dd-MM-yyyy');
@@ -2744,14 +2852,17 @@ print("pro.selectedComplaintType");
 //   }
 
   void processFetchedActivities(List<DocumentSnapshot> docs) {
-    print("Processing ${docs.length} fetched documents for page $pendingTaskCurrentPageIndex");
+    print(
+        "Processing ${docs.length} fetched documents for page $pendingTaskCurrentPageIndex");
     pendingTaskList.clear();
     filterpendingTaskList.clear();
     print(pendingTaskPageSize);
     print("pendingTaskPageSize");
 
-    int startSerialNumber = pendingTaskCurrentPageIndex * pendingTaskPageSize + 1;
-    print("Start serial number for page $pendingTaskCurrentPageIndex: $startSerialNumber");
+    int startSerialNumber =
+        pendingTaskCurrentPageIndex * pendingTaskPageSize + 1;
+    print(
+        "Start serial number for page $pendingTaskCurrentPageIndex: $startSerialNumber");
 
     Set<String> processedDocIds = {};
 
@@ -2761,8 +2872,8 @@ print("pro.selectedComplaintType");
         continue;
       }
       processedDocIds.add(docs[i].id);
-print(processedDocIds);
-print("processedDocIds");
+      print(processedDocIds);
+      print("processedDocIds");
       var doc = docs[i];
       Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
@@ -2782,7 +2893,8 @@ print("processedDocIds");
       //   continue; // Skip this document
       // }
 
-      pendingTaskList.add(ActivityModel.fromMap(map, sl: serialNumber, docId: doc.id));
+      pendingTaskList
+          .add(ActivityModel.fromMap(map, sl: serialNumber, docId: doc.id));
     }
 
     const Map<String, int> statusOrder = {
@@ -2845,19 +2957,18 @@ print("processedDocIds");
     }
   }
 
-
-
   int _pageIndex = 0;
 
   int get pageIndex => _pageIndex; // Define the getter
 
-  void setPageIndex(int index) { // Define the method
+  void setPageIndex(int index) {
+    // Define the method
     _pageIndex = index;
     notifyListeners(); // Notify listeners to update UI
   }
 
-
-  Future<void> updateCancelledandScheduledStatus(String id, String newStatus) async {
+  Future<void> updateCancelledandScheduledStatus(
+      String id, String newStatus) async {
     try {
       final activityIndex = pendingTaskList.indexWhere((task) => task.id == id);
       if (activityIndex != -1) {
@@ -2870,15 +2981,13 @@ print("processedDocIds");
         String? userName = prefs.getString('user_name');
         String? userId = prefs.getString('id');
 
-        final docRef = FirebaseFirestore.instance
-            .collection('CUSTOMER_CARE_LOGS')
-            .doc(id);
+        final docRef =
+            FirebaseFirestore.instance.collection('CUSTOMER_CARE_LOGS').doc(id);
 
         if (newStatus == "ATTENDING") {
           if (userName != null && userId != null) {
             activity.attentingBy = userName;
             activity.calledStatus = "Attending";
-
 
             await docRef.update({
               'CANCELLED_ORDER_STATUS': newStatus,
@@ -2889,8 +2998,7 @@ print("processedDocIds");
               // Optional: clear caller info
               'CALLED_BY_NAME': FieldValue.delete(),
               'CALLED_BY_ID': FieldValue.delete(),
-            "CALLED_STATUS": "Attending",
-
+              "CALLED_STATUS": "Attending",
             });
           }
         } else if (newStatus == "CALLED") {
@@ -2908,7 +3016,6 @@ print("processedDocIds");
               'ATTENDED_BY': FieldValue.delete(),
               'ATTENDED_BY_ID': FieldValue.delete(),
               "CALLED_STATUS": "Called",
-
             });
           }
         } else if (newStatus == "PENDING") {
@@ -2924,7 +3031,6 @@ print("processedDocIds");
             'CALLED_BY_NAME': FieldValue.delete(),
             'CALLED_BY_ID': FieldValue.delete(),
             "CALLED_STATUS": "Pending",
-
           });
         }
 
@@ -2934,6 +3040,7 @@ print("processedDocIds");
       print("Error updating status: $e");
     }
   }
+
   Future<void> updatePhoneOrderStatus(String id, String newStatus) async {
     try {
       print("Updating phone order status for id: $id to newStatus: $newStatus");
@@ -2960,19 +3067,17 @@ print("processedDocIds");
               'CALLED_STATUS': 'Attending',
               'COMPLETED_BY_ID': userId,
               // Optional: clear caller info
-
             });
           }
-        }
-        else if (newStatus == "PENDING") {
+        } else if (newStatus == "PENDING") {
           // Reset both attended and called info
           activity.attentingBy = "";
           activity.calledBy = "";
 
           await docRef.update({
             'CALLED_STATUS': 'Pending',
-            'CHANGED_BY':userId,
-            'PENDING_BY_NAME':userName,
+            'CHANGED_BY': userId,
+            'PENDING_BY_NAME': userName,
             'PENDING_BY': FieldValue.delete(),
             'PENDING_BY_ID': FieldValue.delete(),
             'CALLED_BY_NAME': FieldValue.delete(),
@@ -3002,7 +3107,9 @@ print("processedDocIds");
     }
   }
 
-  Future<void> changeCallingStatusForPhoneorder(String currentStatus, String docId, {String? remark}) async {
+  Future<void> changeCallingStatusForPhoneorder(
+      String currentStatus, String docId,
+      {String? remark}) async {
     final prefs = await SharedPreferences.getInstance();
     String userID = prefs.getString('id') ?? 'Unknown';
     String userName = prefs.getString('user_name') ?? 'Unknown';
@@ -3011,14 +3118,13 @@ print("processedDocIds");
     final dateFormatter = DateFormat('yyyy-MM-dd');
     final timeFormatter = DateFormat('HH:mm:ss');
 
-    if(currentStatus == "PENDING"){
+    if (currentStatus == "PENDING") {
       currentStatus = 'Pending';
-    }else if(currentStatus == "Attending"){
+    } else if (currentStatus == "Attending") {
       currentStatus = 'ATTENDING';
-
     }
 
-    String newStatus = currentStatus ;
+    String newStatus = currentStatus;
 
     final taskIndex = pendingTaskList.indexWhere((task) => task.id == docId);
     if (taskIndex == -1) return;
@@ -3039,10 +3145,7 @@ print("processedDocIds");
       task.attentingBy = userName;
       task.calledBy = "";
       task.calledStatus = newStatus;
-
-    }
-
-    else if (newStatus == "PENDING") {
+    } else if (newStatus == "PENDING") {
       ticketData.addAll({
         "CALLED_BY": null,
         "CALLED_BY_ID": null,
@@ -3058,8 +3161,7 @@ print("processedDocIds");
       task.attentingBy = "";
       task.calledDate = "";
       task.calledTime = "";
-    }
-    else if (newStatus == "Completed") {
+    } else if (newStatus == "Completed") {
       ticketData.addAll({
         "CALLED_BY": userName,
         "CALLED_BY_ID": userID,
@@ -3089,7 +3191,8 @@ print("processedDocIds");
     notifyListeners();
 
     try {
-      await _updateCompletionDataAcrossCollections(docId, "PHONEORDER", ticketData);
+      await _updateCompletionDataAcrossCollections(
+          docId, "PHONEORDER", ticketData);
       fetchAllPendingTaskPhoneOrderCount();
       fetchAllPendingCallBackCount();
       getPendingTasksHeaderCount();
@@ -3101,49 +3204,51 @@ print("processedDocIds");
     }
   }
 
-  Future<void> exportActivityReportToExcel(String callType, BuildContext context) async {
+  Future<void> exportActivityReportToExcel(
+      String callType, BuildContext context) async {
     print("ioiioioi $callType");
-    if(callType=="Phone Orders"){
-      callType="PHONEORDER";
-    }
-    else if( callType=="Tickets Raised"){
-      callType="TICKET";
-    }
-    else if( callType=="Location Shifted"){
-      callType="SHIFT_LOCATION";
-    }
-    else if( callType=="Return Product"){
-      callType="PRODUCT RETURN";
-    }
-    else if( callType=="Service Request"){
-      callType="SERVICE_REQUEST";
-    }
-    else if( callType=="New Customer"){
-      callType="NEW CUSTOMER";
-    }
-    else if( callType=="New Connection"){
-      callType="NEW_CONNECTION";
-    }
-    else if( callType=="Other"){
-      callType="OTHERCALL";
-    }
-    else if( callType=="On Vacation"){
-      callType="MARK VACATION";
-    }
-    else if( callType=="Cancelled Orders" || callType=="Cancelled"){
-      callType="CANCELLED_ORDER";
-    }
-    else if (callType == "Rescheduled Orders") {
+    if (callType == "Phone Orders") {
+      callType = "PHONEORDER";
+    } else if (callType == "Tickets Raised") {
+      callType = "TICKET";
+    } else if (callType == "Location Shifted") {
+      callType = "SHIFT_LOCATION";
+    } else if (callType == "Return Product") {
+      callType = "PRODUCT RETURN";
+    } else if (callType == "Service Request") {
+      callType = "SERVICE_REQUEST";
+    } else if (callType == "New Customer") {
+      callType = "NEW CUSTOMER";
+    } else if (callType == "New Connection") {
+      callType = "NEW_CONNECTION";
+    } else if (callType == "Other") {
+      callType = "OTHERCALL";
+    } else if (callType == "On Vacation") {
+      callType = "MARK VACATION";
+    } else if (callType == "Cancelled Orders" || callType == "Cancelled") {
+      callType = "CANCELLED_ORDER";
+    } else if (callType == "Rescheduled Orders") {
       callType = "RESCHEDULED";
-    }
-    else if (callType == "Call Back") {
+    } else if (callType == "Call Back") {
       callType = "CALL_BACK";
     }
     // Define headers and field mappings for each call type
     Map<String, dynamic> callTypeConfigurations = {
       "All": {
-        "headers": ["Sl. No", "Region", "Route", "Agent Name", "Customer Category", "Customer Name", "Customer ID",
-          "Mobile Number", "Service Day", "Date", "Time", "Customer Message"],
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Category",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Date",
+          "Time",
+          "Customer Message"
+        ],
         "fieldMapping": {
           "Sl. No": "sl",
           "Region": "region",
@@ -3160,8 +3265,20 @@ print("processedDocIds");
         }
       },
       "PENDING": {
-        "headers": ["Sl. No", "Region", "Route", "Agent Name", "Customer Category", "Customer Name", "Customer ID",
-          "Mobile Number", "Service Day", "Date", "Time", "Customer Message"],
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Category",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Date",
+          "Time",
+          "Customer Message"
+        ],
         "fieldMapping": {
           "Sl. No": "sl",
           "Region": "region",
@@ -3227,16 +3344,26 @@ print("processedDocIds");
           "Follow Up By": "attentingBy",
           "Called By": "calledBy",
           "Status": "calledStatus",
-
         }
       },
-
       "MARK VACATION": {
         "headers": [
-          "Sl. No", "Region", "Route", "Agent Name",
-          "Customer Type", "Customer Name", "Customer ID", "Mobile Number",
-          "Service Day", "Date", "Time", "Vacation Start Date", "Vacation End Date", "Next Delivery Date",
-          "Assigned To", "Customer Message"
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Type",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Date",
+          "Time",
+          "Vacation Start Date",
+          "Vacation End Date",
+          "Next Delivery Date",
+          "Assigned To",
+          "Customer Message"
         ],
         "fieldMapping": {
           "Sl. No": "sl",
@@ -3258,8 +3385,22 @@ print("processedDocIds");
         }
       },
       "OTHERCALL": {
-        "headers": ["Sl. No", "Region", "Route", "Agent Name", "Customer Type", "Customer Name", "Customer ID",
-          "Mobile Number", "Service Day", "Date", "Time", "Customer Message", "Follow up By", "Status"],
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Type",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Date",
+          "Time",
+          "Customer Message",
+          "Follow up By",
+          "Status"
+        ],
         "fieldMapping": {
           "Sl. No": "sl",
           "Region": "region",
@@ -3582,9 +3723,8 @@ print("processedDocIds");
           "Urgent Order",
           "Date of Order",
           "Time of Order",
-          "Customer Message",
-          "Assigned To",
-          "Date of Delivery",
+          "Customer Message"
+         ,"Assigned To","Date of Delivery",
           "Status"
         ],
         "fieldMapping": {
@@ -3699,10 +3839,10 @@ print("processedDocIds");
           "Date": "date",
           "Time": "time",
           "Assigned To": "assignedTo",
-          "Follow up By" : "attentingBy",
+          "Follow up By": "attentingBy",
           "Status": "customerStatus"
         }
-      } ,
+      },
       "CALL_BACK": {
         "headers": [
           "Sl. No",
@@ -3729,12 +3869,26 @@ print("processedDocIds");
       },
       "RESCHEDULED": {
         "headers": [
-          "Sl. No", "Region", "Route", "Agent Name", "Customer Type",
-          "Customer Name", "Customer ID", "Mobile Number", "Service Day",
-          "Building Name", "Floor Number", "Room Number",
-          "Date", "Time", "Customer Message",
-          "Rescheduled By", "Rescheduled Date", "Rescheduled Remark",
-          "Follow Up By", "calledStatus"
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Type",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Building Name",
+          "Floor Number",
+          "Room Number",
+          "Date",
+          "Time",
+          "Customer Message",
+          "Rescheduled By",
+          "Rescheduled Date",
+          "Rescheduled Remark",
+          "Follow Up By",
+          "calledStatus"
         ],
         "fieldMapping": {
           "Sl. No": "sl",
@@ -3769,7 +3923,8 @@ print("processedDocIds");
     }
 
     List<String> headers = List<String>.from(config["headers"]);
-    Map<String, String> fieldMapping = Map<String, String>.from(config["fieldMapping"]);
+    Map<String, String> fieldMapping =
+        Map<String, String>.from(config["fieldMapping"]);
 
     // Create a new Excel workbook and worksheet
     final workbook = xlsio.Workbook();
@@ -3791,8 +3946,8 @@ print("processedDocIds");
     // Set headers dynamically
     for (int i = 0; i < headers.length; i++) {
       sheet.getRangeByIndex(2, i + 1).setText(headers[i]);
-      sheet.setColumnWidthInPixels(i + 1, 150); // Set each column to 200 pixels wide
-
+      sheet.setColumnWidthInPixels(
+          i + 1, 150); // Set each column to 200 pixels wide
     }
 
     // Populate data rows dynamically
@@ -3810,7 +3965,9 @@ print("processedDocIds");
         if (value is num) {
           sheet.getRangeByIndex(rowIndex, j + 1).setNumber(value.toDouble());
         } else {
-          sheet.getRangeByIndex(rowIndex, j + 1).setText(value?.toString() ?? "");
+          sheet
+              .getRangeByIndex(rowIndex, j + 1)
+              .setText(value?.toString() ?? "");
         }
       }
     }
@@ -3820,23 +3977,26 @@ print("processedDocIds");
     workbook.dispose();
     //
     final blob = html.Blob([bytes]);
-    final url =   html.Url.createObjectUrlFromBlob(blob);
+    final url = html.Url.createObjectUrlFromBlob(blob);
     final anchor = html.AnchorElement(href: url)
       ..setAttribute('download', '${callType}_Report.xlsx')
       ..click();
     html.Url.revokeObjectUrl(url);
   }
-  dynamic _getValueByFieldName(ActivityModel model, String fieldName, BuildContext context) {
-    CustomerCareWebMainProvider pro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+
+  dynamic _getValueByFieldName(
+      ActivityModel model, String fieldName, BuildContext context) {
+    CustomerCareWebMainProvider pro =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     switch (fieldName) {
       case 'products':
-        if (model.callType == 'PHONEORDER' ) {
+        if (model.callType == 'PHONEORDER') {
           List<String> productNames = [];
 
           // Same logic as table
           for (var product in pro.accessoriesListNew) {
             var matchedProduct = model.productModel.firstWhere(
-                  (p) => p.productName == product.productName,
+              (p) => p.productName == product.productName,
               orElse: () => SelectedProduct(
                   productID: '',
                   productName: '',
@@ -3844,13 +4004,14 @@ print("processedDocIds");
                   price: '',
                   quantity: 0),
             );
-            if (matchedProduct.quantity != null && matchedProduct.quantity > 0) {
+            if (matchedProduct.quantity != null &&
+                matchedProduct.quantity > 0) {
               productNames.add(product.productName ?? '');
             }
           }
           for (var product in pro.petBottlesListNew) {
             var matchedProduct = model.productModel.firstWhere(
-                  (p) => p.productName == product.productName,
+              (p) => p.productName == product.productName,
               orElse: () => SelectedProduct(
                   productID: '',
                   productName: '',
@@ -3858,13 +4019,14 @@ print("processedDocIds");
                   price: '',
                   quantity: 0),
             );
-            if (matchedProduct.quantity != null && matchedProduct.quantity > 0) {
+            if (matchedProduct.quantity != null &&
+                matchedProduct.quantity > 0) {
               productNames.add(product.productName ?? '');
             }
           }
           for (var product in pro.fiveGallonListNew) {
             var matchedProduct = model.productModel.firstWhere(
-                  (p) => p.productName == product.productName,
+              (p) => p.productName == product.productName,
               orElse: () => SelectedProduct(
                   productID: '',
                   productName: '',
@@ -3872,7 +4034,8 @@ print("processedDocIds");
                   price: '',
                   quantity: 0),
             );
-            if (matchedProduct.quantity != null && matchedProduct.quantity > 0) {
+            if (matchedProduct.quantity != null &&
+                matchedProduct.quantity > 0) {
               productNames.add(product.productName ?? '');
             }
           }
@@ -3886,13 +4049,15 @@ print("processedDocIds");
           final productReturnData = model.productReturnData;
           if (productReturnData != null) {
             // 5 Gallon Bottle
-            final fiveGallonReturn = productReturnData['fiveGallonBottle']?['return'];
+            final fiveGallonReturn =
+                productReturnData['fiveGallonBottle']?['return'];
             if (fiveGallonReturn != null && fiveGallonReturn > 0) {
               productNames.add('5 Gallon Bottle');
             }
 
             // Other products
-            final productsMap = productReturnData['products'] as Map<String, dynamic>? ?? {};
+            final productsMap =
+                productReturnData['products'] as Map<String, dynamic>? ?? {};
             productsMap.forEach((productName, productData) {
               final quantity = productData['return'];
               if (quantity != null && quantity > 0) {
@@ -3901,7 +4066,9 @@ print("processedDocIds");
             });
           }
 
-          return productNames.isNotEmpty ? productNames.join('\n') : 'No Products';
+          return productNames.isNotEmpty
+              ? productNames.join('\n')
+              : 'No Products';
         }
         return '';
 
@@ -3912,7 +4079,7 @@ print("processedDocIds");
           // Same logic as table
           for (var product in pro.accessoriesListNew) {
             var matchedProduct = model.productModel.firstWhere(
-                  (p) => p.productName == product.productName,
+              (p) => p.productName == product.productName,
               orElse: () => SelectedProduct(
                   productID: '',
                   productName: '',
@@ -3920,13 +4087,14 @@ print("processedDocIds");
                   price: '',
                   quantity: 0),
             );
-            if (matchedProduct.quantity != null && matchedProduct.quantity > 0) {
+            if (matchedProduct.quantity != null &&
+                matchedProduct.quantity > 0) {
               quantities.add(matchedProduct.quantity.toString());
             }
           }
           for (var product in pro.petBottlesListNew) {
             var matchedProduct = model.productModel.firstWhere(
-                  (p) => p.productName == product.productName,
+              (p) => p.productName == product.productName,
               orElse: () => SelectedProduct(
                   productID: '',
                   productName: '',
@@ -3934,13 +4102,14 @@ print("processedDocIds");
                   price: '',
                   quantity: 0),
             );
-            if (matchedProduct.quantity != null && matchedProduct.quantity > 0) {
+            if (matchedProduct.quantity != null &&
+                matchedProduct.quantity > 0) {
               quantities.add(matchedProduct.quantity.toString());
             }
           }
           for (var product in pro.fiveGallonListNew) {
             var matchedProduct = model.productModel.firstWhere(
-                  (p) => p.productName == product.productName,
+              (p) => p.productName == product.productName,
               orElse: () => SelectedProduct(
                   productID: '',
                   productName: '',
@@ -3948,7 +4117,8 @@ print("processedDocIds");
                   price: '',
                   quantity: 0),
             );
-            if (matchedProduct.quantity != null && matchedProduct.quantity > 0) {
+            if (matchedProduct.quantity != null &&
+                matchedProduct.quantity > 0) {
               quantities.add(matchedProduct.quantity.toString());
             }
           }
@@ -3962,13 +4132,15 @@ print("processedDocIds");
           final productReturnData = model.productReturnData;
           if (productReturnData != null) {
             // 5 Gallon Bottle
-            final fiveGallonReturn = productReturnData['fiveGallonBottle']?['return'];
+            final fiveGallonReturn =
+                productReturnData['fiveGallonBottle']?['return'];
             if (fiveGallonReturn != null && fiveGallonReturn > 0) {
               quantities.add(fiveGallonReturn.toString());
             }
 
             // Other products
-            final productsMap = productReturnData['products'] as Map<String, dynamic>? ?? {};
+            final productsMap =
+                productReturnData['products'] as Map<String, dynamic>? ?? {};
             productsMap.forEach((productName, productData) {
               final quantity = productData['return'];
               if (quantity != null && quantity > 0) {
@@ -3981,7 +4153,7 @@ print("processedDocIds");
         }
         return '';
 
-      case 'returnDate' :
+      case 'returnDate':
         final value = model.productReturnData?['returnDate'];
         if (value == null) return "-";
 
@@ -3996,75 +4168,133 @@ print("processedDocIds");
         } else {
           return "-";
         }
-      case 'sl': return model.sl;
-      case 'id': return model.id;
-      case 'callType': return model.callType;
-      case 'complaintBrief': return model.complaintBrief;
-      case 'createdAt': return model.createdAt;
-      case 'customerId': return model.customerId;
-      case 'customerMessage': return model.customerMessage;
-      case 'customerName': return model.customerName;
+      case 'sl':
+        return model.sl;
+      case 'id':
+        return model.id;
+      case 'callType':
+        return model.callType;
+      case 'complaintBrief':
+        return model.complaintBrief;
+      case 'createdAt':
+        return model.createdAt;
+      case 'customerId':
+        return model.customerId;
+      case 'customerMessage':
+        return model.customerMessage;
+      case 'customerName':
+        return model.customerName;
       case 'customerPhoneNumber':
-        if(model.customerPhoneNumber != null && model.customerPhoneNumber.isNotEmpty) {
+        if (model.customerPhoneNumber != null &&
+            model.customerPhoneNumber.isNotEmpty) {
           return "+ ${model.customerPhoneNumber[0]}";
         }
         return "";
-        // return model.customerPhoneNumber;
-      case 'region': return model.customerRegion;
-      case 'route': return model.customerRoute;
-      case 'date': return model.date;
-      case 'forwardedById': return model.forwardedById;
-      case 'agentName': return model.agentName;
-      case 'issue': return model.issue;
-      case 'mainIssue': return model.mainIssue;
-      case 'subIssue': return model.subIssue;
-      case 'subDetailIssue': return model.subDetailIssue;
-      case 'role': return model.role;
-      case 'time': return model.time;
-      case 'customerBuildingName': return model.customerBuildingName;
-      case 'customerCategory': return model.customerCategory;
-      case 'customerDeliveryDay': return model.customerDeliveryDay;
-      case 'customerFloorNo': return model.customerFloorNo;
-      case 'customerRoomNo': return model.customerRoomNo;
-      case 'vacationFromDate': return model.vacationFromDate;
-      case 'vacationToDate': return model.vacationToDate;
-      case 'assignedTo': return model.assignedTo;
-      case 'deliveryDay': return model.deliveryDay;
-      case 'dsrShift': return model.dsrShift;
-      case 'dsrBottles': return model.dsrBottles;
-    case 'address': return "${model.streetName},${model.mainRoad},${model.landMark}";
-    case 'followUpDate': return model.deliveryDate;
-    case 'fiveGallonBottle': return model.fiveGallon;
-    case 'minidispenser': return model.minidispenser;
-    case 'customerStatus': return model.customerStatus;
-    case 'newCustomerName': return model.newCustomerName;
-      case 'shiftedRegion': return model.shiftedRegion;
-      case 'shiftedRoute': return model.shiftedRoute;
-      case 'shiftedBuildingName': return model.shiftedBuildingName;
-      case 'shiftedFloor': return model.shiftedFloor;
-      case 'shiftedRoomNo': return model.shiftedRoomNo;
-      case 'attentingBy': return model.attentingBy;
-      case 'calledBy': return model.calledBy;
-      case 'calledStatus': return model.calledStatus;
-    case 'location': return model.location;
-    case 'urgentOrder': return model.urgentOrder;
-    case 'paymentType': return model.paymentType;
-      case 'phoneOrderDeliveryDate': return model.deliveryDate;
-      case 'acknowledgedBy': return model.acknowledgedBy;
-      case 'deliveryTime': return model.deliveryTime;
-      case 'completedBy': return model.completedBy;
-      case 'remarks': return model.remarks;
-      case 'phoneOrderDeliveryStatus': return model.phoneOrderDeliveryStatus;
-      case 'cancelledByName': return model.cancelledByName;
-      case 'rescheduledByName': return model.rescheduledByName;
-      case 'rescheduledById': return model.rescheduledById;
-      case 'rescheduledDate': return model.phoneOrderRescheduledDate; // already formatted string
+      // return model.customerPhoneNumber;
+      case 'region':
+        return model.customerRegion;
+      case 'route':
+        return model.customerRoute;
+      case 'date':
+        return model.date;
+      case 'forwardedById':
+        return model.forwardedById;
+      case 'agentName':
+        return model.agentName;
+      case 'issue':
+        return model.issue;
+      case 'mainIssue':
+        return model.mainIssue;
+      case 'subIssue':
+        return model.subIssue;
+      case 'subDetailIssue':
+        return model.subDetailIssue;
+      case 'role':
+        return model.role;
+      case 'time':
+        return model.time;
+      case 'customerBuildingName':
+        return model.customerBuildingName;
+      case 'customerCategory':
+        return model.customerCategory;
+      case 'customerDeliveryDay':
+        return model.customerDeliveryDay;
+      case 'customerFloorNo':
+        return model.customerFloorNo;
+      case 'customerRoomNo':
+        return model.customerRoomNo;
+      case 'vacationFromDate':
+        return model.vacationFromDate;
+      case 'vacationToDate':
+        return model.vacationToDate;
+      case 'assignedTo':
+        return model.assignedTo;
+      case 'deliveryDay':
+        return model.deliveryDay;
+      case 'dsrShift':
+        return model.dsrShift;
+      case 'dsrBottles':
+        return model.dsrBottles;
+      case 'address':
+        return "${model.streetName},${model.mainRoad},${model.landMark}";
+      case 'followUpDate':
+        return model.deliveryDate;
+      case 'fiveGallonBottle':
+        return model.fiveGallon;
+      case 'minidispenser':
+        return model.minidispenser;
+      case 'customerStatus':
+        return model.customerStatus;
+      case 'newCustomerName':
+        return model.newCustomerName;
+      case 'shiftedRegion':
+        return model.shiftedRegion;
+      case 'shiftedRoute':
+        return model.shiftedRoute;
+      case 'shiftedBuildingName':
+        return model.shiftedBuildingName;
+      case 'shiftedFloor':
+        return model.shiftedFloor;
+      case 'shiftedRoomNo':
+        return model.shiftedRoomNo;
+      case 'attentingBy':
+        return model.attentingBy;
+      case 'calledBy':
+        return model.calledBy;
+      case 'calledStatus':
+        return model.calledStatus;
+      case 'location':
+        return model.location;
+      case 'urgentOrder':
+        return model.urgentOrder;
+      case 'paymentType':
+        return model.paymentType;
+      case 'phoneOrderDeliveryDate':
+        return model.deliveryDate;
+      case 'acknowledgedBy':
+        return model.acknowledgedBy;
+      case 'deliveryTime':
+        return model.deliveryTime;
+      case 'completedBy':
+        return model.completedBy;
+      case 'remarks':
+        return model.remarks;
+      case 'phoneOrderDeliveryStatus':
+        return model.phoneOrderDeliveryStatus;
+      case 'cancelledByName':
+        return model.cancelledByName;
+      case 'rescheduledByName':
+        return model.rescheduledByName;
+      case 'rescheduledById':
+        return model.rescheduledById;
+      case 'rescheduledDate':
+        return model.phoneOrderRescheduledDate; // already formatted string
       case 'rescheduledRemark':
         return "-";
-      default: return "";
+      default:
+        return "";
     }
   }
-
 
   int currentPage = 1;
   int totalPages = 10;
@@ -4083,42 +4313,39 @@ print("processedDocIds");
     }
   }
 
-
-  Future<TicketResult> addCustomerMessageToFirestore({
-    required String customerId,
-    String? complaintBrief,
-    String? customerMessage,
-    required BuildContext context
-  }) async {
+  Future<TicketResult> addCustomerMessageToFirestore(
+      {required String customerId,
+      String? complaintBrief,
+      String? customerMessage,
+      required BuildContext context}) async {
     print("1111111");
-
 
     String key = DateTime.now().microsecondsSinceEpoch.toString();
 
     try {
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
-      await db.collection("CUSTOMERS").doc(customerId).get();
+          await db.collection("CUSTOMERS").doc(customerId).get();
 
       if (!customerDoc.exists) {
         return TicketResult(
-            success: false, message: 'Customer not found in the database bbbbb');
+            success: false,
+            message: 'Customer not found in the database bbbbb');
       }
 
-
       CustomerCareWebMainProvider pro =
-      Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
       String message = pro.messageController.text.trim();
 
       Map<String, dynamic> customerData =
-      customerDoc.data() as Map<String, dynamic>;
+          customerDoc.data() as Map<String, dynamic>;
 
       // Retrieve forwarded user details from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
-print("asdasdasdasasdasd");
+      print("asdasdasdasasdasd");
       final ticketData = {
         'CUSTOMER_ID': customerId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
@@ -4132,8 +4359,11 @@ print("asdasdasdasasdasd");
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ROUTE': customerData['ROUTE'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
-        'SEARCHABLE_FIELD': [  customerData['CUSTOMER_NAME']?.toLowerCase(),customerData['CUSTOMER_PHONE'],customerId.toLowerCase()],
-
+        'SEARCHABLE_FIELD': [
+          customerData['CUSTOMER_NAME']?.toLowerCase(),
+          customerData['CUSTOMER_PHONE'],
+          customerId.toLowerCase()
+        ],
 
         'DATE': getUAEDateTime().toString().split(' ')[0],
         'TIME': getUAEDateTime().toString().split(' ')[1],
@@ -4145,25 +4375,30 @@ print("asdasdasdasasdasd");
         // 'ASSIGNED_TO': selectedRole,
 
         'CREATED_AT': getUAETimestamp(),
-          'CALL_TYPE': "CALL_BACK",
-          'CALLED_STATUS': "Pending",
-
+        'CALL_TYPE': "CALL_BACK",
+        'CALLED_STATUS': "Pending",
       };
-
-
-
 
       print("asdasdadsasd");
       print(key);
 
-      db.collection("CALL_BACK").doc(key).set(ticketData, SetOptions(merge: true));
+      db
+          .collection("CALL_BACK")
+          .doc(key)
+          .set(ticketData, SetOptions(merge: true));
 
       // if(designationID==selectedJobRollID){
-      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+      db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .doc(key)
+          .set(ticketData, SetOptions(merge: true));
 
       // }else{
-      db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
-finish(context);
+      db
+          .collection("CUSTOMER_CARE_LOGS")
+          .doc(key)
+          .set(ticketData, SetOptions(merge: true));
+      finish(context);
       // }
       return TicketResult(success: true, message: 'Ticket raised successfully');
     } catch (e) {
@@ -4172,10 +4407,8 @@ finish(context);
     }
   }
 
-
-
-  
-  Future<void> _updateCompletionDataAcrossCollections(String docId, String callType, Map<String, dynamic> updateData) async {
+  Future<void> _updateCompletionDataAcrossCollections(
+      String docId, String callType, Map<String, dynamic> updateData) async {
     final db = FirebaseFirestore.instance;
     WriteBatch batch = db.batch();
 
@@ -4198,31 +4431,43 @@ finish(context);
     String type = callType.trim().toUpperCase();
 
     if (type == "TICKET") {
-      batch.set(db.collection("TICKETS").doc(docId), updateData, SetOptions(merge: true));
+      batch.set(db.collection("TICKETS").doc(docId), updateData,
+          SetOptions(merge: true));
     } else if (type == "PHONEORDER") {
-      batch.set(db.collection("PHONE_ORDERS").doc(docId), updateData, SetOptions(merge: true));
+      batch.set(db.collection("PHONE_ORDERS").doc(docId), updateData,
+          SetOptions(merge: true));
     } else if (type == "OTHERCALL") {
-      batch.set(db.collection("OTHERCALL").doc(docId), updateData, SetOptions(merge: true));
+      batch.set(db.collection("OTHERCALL").doc(docId), updateData,
+          SetOptions(merge: true));
     } else if (type == "SERVICE_REQUEST") {
-      batch.set(db.collection("SERVICE_REQUEST").doc(docId), updateData, SetOptions(merge: true));
+      batch.set(db.collection("SERVICE_REQUEST").doc(docId), updateData,
+          SetOptions(merge: true));
     } else if (type == "PRODUCT RETURN") {
-      batch.set(db.collection("PRODUCT RETURN").doc(docId), updateData, SetOptions(merge: true));
+      batch.set(db.collection("PRODUCT RETURN").doc(docId), updateData,
+          SetOptions(merge: true));
     } else if (type == "CALL_BACK") {
-      batch.set(db.collection("CALL_BACK").doc(docId), updateData, SetOptions(merge: true));
+      batch.set(db.collection("CALL_BACK").doc(docId), updateData,
+          SetOptions(merge: true));
     } else if (type == "MARK VACATION") {
-      batch.set(db.collection("MARK VACATION").doc(docId), updateData, SetOptions(merge: true));
+      batch.set(db.collection("MARK VACATION").doc(docId), updateData,
+          SetOptions(merge: true));
     } else if (type == "NEW_CONNECTION" || type == "NEW CUSTOMER") {
-      batch.set(db.collection("ENQUIRIES").doc(docId), updateData, SetOptions(merge: true));
-      batch.set(db.collection("FOC_REQUESTS").doc(docId), updateData, SetOptions(merge: true));
-      batch.set(db.collection("CUSTOMERS").doc(docId), updateData, SetOptions(merge: true));
+      batch.set(db.collection("ENQUIRIES").doc(docId), updateData,
+          SetOptions(merge: true));
+      batch.set(db.collection("FOC_REQUESTS").doc(docId), updateData,
+          SetOptions(merge: true));
+      batch.set(db.collection("CUSTOMERS").doc(docId), updateData,
+          SetOptions(merge: true));
     } else if (type == "SHIFT_LOCATION") {
-      batch.set(db.collection("SHIFT_LOCATION").doc(docId), updateData, SetOptions(merge: true));
+      batch.set(db.collection("SHIFT_LOCATION").doc(docId), updateData,
+          SetOptions(merge: true));
     }
 
     await batch.commit();
   }
 
-  Future<void> changeCallingStatus(String currentStatus, String docId, {String? remark}) async {
+  Future<void> changeCallingStatus(String currentStatus, String docId,
+      {String? remark}) async {
     print("Document ID for Ticket Raised: $docId, Remark: $remark");
     final prefs = await SharedPreferences.getInstance();
     String userID = prefs.getString('id') ?? 'Unknown';
@@ -4232,7 +4477,7 @@ finish(context);
     final dateFormatter = DateFormat('yyyy-MM-dd');
     final timeFormatter = DateFormat('HH:mm:ss');
 
-    String newStatus = currentStatus ;
+    String newStatus = currentStatus;
 
     print(newStatus);
     final taskIndex = pendingTaskList.indexWhere((task) => task.id == docId);
@@ -4254,9 +4499,7 @@ finish(context);
       task.attentingBy = userName;
       task.calledBy = "";
       task.calledStatus = newStatus;
-
-    }
-    else if (newStatus == "Completed") {
+    } else if (newStatus == "Completed") {
       ticketData.addAll({
         "CALLED_BY": userName,
         "CALLED_BY_ID": userID,
@@ -4270,7 +4513,6 @@ finish(context);
         "COMPLETED_BY_DATE": DateTime.now(),
         "COMPLETED_BY_NAME": userName,
         "COMPLETED_BY_ID": userID,
-
         "CALL_TYPE_STATUS": "COMPLETED",
         "STATUS": "COMPLETED",
       });
@@ -4316,10 +4558,10 @@ finish(context);
     }
 
     notifyListeners();
-    String complaintId ='Complaint$docId';
+    String complaintId = 'Complaint$docId';
     try {
       await _updateCompletionDataAcrossCollections(docId, "TICKET", ticketData);
-        fetchAllPendingTaskTicketRaisedCount();
+      fetchAllPendingTaskTicketRaisedCount();
       fetchAllPendingCallBackCount();
       getPendingTasksHeaderCount();
       print("Status updated to $newStatus for docId: $docId");
@@ -4329,7 +4571,10 @@ finish(context);
       notifyListeners();
     }
   }
-  Future<void> changeCallingStatusForOtherCall(String newStatus, String docId, BuildContext context, {String? remark}) async {
+
+  Future<void> changeCallingStatusForOtherCall(
+      String newStatus, String docId, BuildContext context,
+      {String? remark}) async {
     print("Document ID for Other Call: $docId, Remark: $remark");
     final prefs = await SharedPreferences.getInstance();
     String userID = prefs.getString('id') ?? 'Unknown';
@@ -4422,7 +4667,8 @@ finish(context);
     }
 
     try {
-      await _updateCompletionDataAcrossCollections(docId, "OTHERCALL", ticketData);
+      await _updateCompletionDataAcrossCollections(
+          docId, "OTHERCALL", ticketData);
       fetchAllPendingOtherCallCount();
       print("Status updated to $newStatus for docId: $docId");
     } catch (error) {
@@ -4440,7 +4686,10 @@ finish(context);
       );
     }
   }
-  Future<void> changeCallingStatusForNewCustomer(String newStatus, String docId, BuildContext context, {String? remark}) async {
+
+  Future<void> changeCallingStatusForNewCustomer(
+      String newStatus, String docId, BuildContext context,
+      {String? remark}) async {
     print("Document ID for New Customer: $docId, Remark: $remark");
     final prefs = await SharedPreferences.getInstance();
     String userID = prefs.getString('id') ?? 'Unknown';
@@ -4539,8 +4788,9 @@ finish(context);
     }
 
     try {
-      await _updateCompletionDataAcrossCollections(docId, "NEW CUSTOMER", ticketData);
-      fetchAllPendingTaskNewCustomerCount() ;
+      await _updateCompletionDataAcrossCollections(
+          docId, "NEW CUSTOMER", ticketData);
+      fetchAllPendingTaskNewCustomerCount();
       print("Status updated to $newStatus for docId: $docId");
     } catch (error) {
       print("Failed to update Firestore: $error");
@@ -4557,7 +4807,10 @@ finish(context);
       );
     }
   }
-  Future<void> changeCallingStatusForServiceRequest(String newStatus, String docId, BuildContext context, {String? remark}) async {
+
+  Future<void> changeCallingStatusForServiceRequest(
+      String newStatus, String docId, BuildContext context,
+      {String? remark}) async {
     print("Document ID for Service Request: $docId, Remark: $remark");
     final prefs = await SharedPreferences.getInstance();
     String userID = prefs.getString('id') ?? 'Unknown';
@@ -4578,7 +4831,6 @@ finish(context);
     // Update local task immediately for UI responsiveness
     task.calledStatus = newStatus;
     if (newStatus == "Attending") {
-
       task.attentingBy = userName;
       // task.attendedById = userID;
       // task.attendedDate = dateFormatter.format(now);
@@ -4657,7 +4909,8 @@ finish(context);
     }
 
     try {
-      await _updateCompletionDataAcrossCollections(docId, "NEW CUSTOMER", ticketData);
+      await _updateCompletionDataAcrossCollections(
+          docId, "NEW CUSTOMER", ticketData);
       fetchAllPendingServiceRequestCount();
 
       print("Status updated to $newStatus for docId: $docId");
@@ -4676,7 +4929,10 @@ finish(context);
       );
     }
   }
-  Future<void> changeCallingStatusForShiftLocation(String newStatus, String docId, BuildContext context, {String? remark}) async {
+
+  Future<void> changeCallingStatusForShiftLocation(
+      String newStatus, String docId, BuildContext context,
+      {String? remark}) async {
     print("Document ID for Shift Location: $docId, Remark: $remark");
     final prefs = await SharedPreferences.getInstance();
     String userID = prefs.getString('id') ?? 'Unknown';
@@ -4777,7 +5033,8 @@ finish(context);
     }
 
     try {
-      await _updateCompletionDataAcrossCollections(docId, "SHIFT_LOCATION", ticketData);
+      await _updateCompletionDataAcrossCollections(
+          docId, "SHIFT_LOCATION", ticketData);
       print("Status updated to $newStatus for docId: $docId");
       fetchAllPendingTaskLocationShiftedCount();
     } catch (error) {
@@ -4796,7 +5053,9 @@ finish(context);
       );
     }
   }
-  Future<void> changeCallingStatusCancelledOrder(String newStatus, String docId, {String? remark}) async {
+
+  Future<void> changeCallingStatusCancelledOrder(String newStatus, String docId,
+      {String? remark}) async {
     print("Document ID for Cancelled/Rescheduled Order: $docId");
     // Retrieve forwarded user details from SharedPreferences
     final prefs = await SharedPreferences.getInstance();
@@ -4843,8 +5102,10 @@ finish(context);
       ticketData["COMPLETED_BY_NAME"] = calledBYName;
       ticketData["COMPLETED_BY_ID"] = calledByID;
 
-      ticketData["COMPLETED_TIME"] = hour12Format.format(DateTime.now().toLocal());
-      ticketData["COMPLETED_DATE"] = outputDateFormat.format(DateTime.now().toLocal());
+      ticketData["COMPLETED_TIME"] =
+          hour12Format.format(DateTime.now().toLocal());
+      ticketData["COMPLETED_DATE"] =
+          outputDateFormat.format(DateTime.now().toLocal());
       // ticketData["COMPLAINT_BRIEF"] = cancelledAlertCT.text;
       tempCalledBy = calledBYName;
       tempCalledDate = dateFormatter.format(DateTime.now().toLocal());
@@ -4855,17 +5116,12 @@ finish(context);
         ticketData["CUSTOMER_CARE_COMPLETION_REMARK"] = remark;
       }
       tempAttendingBy = "";
-    }
-    else {
+    } else {
       // Clear fields when status is Pending
       ticketData["ATTENDED_BY"] = FieldValue.delete();
       ticketData["ATTENDED_DATE"] = FieldValue.delete();
-      ticketData["ATTENDED_BY_ID"] =FieldValue.delete();
+      ticketData["ATTENDED_BY_ID"] = FieldValue.delete();
       ticketData["ATTENDED_TIME"] = FieldValue.delete();
-
-
-
-
 
       ticketData["CALLED_BY"] = FieldValue.delete();
       ticketData["CALLED_BY_ID"] = FieldValue.delete();
@@ -4890,7 +5146,7 @@ finish(context);
       pendingTaskList[taskIndex].complaintBrief = tempCalledComplaintBrief;
       pendingTaskList[taskIndex].attentingBy = tempAttendingBy ?? "";
       if (newStatus == "Completed") {
-      pendingTaskList[taskIndex].completedBy = calledBYName;
+        pendingTaskList[taskIndex].completedBy = calledBYName;
         pendingTaskList[taskIndex].completedById = calledByID;
       } else if (newStatus == "Pending") {
         pendingTaskList[taskIndex].completedBy = "";
@@ -4904,9 +5160,10 @@ finish(context);
 
     // Update Firestore in the background
     try {
-      await _updateCompletionDataAcrossCollections(docId, "CANCELLED_ORDER", ticketData);
+      await _updateCompletionDataAcrossCollections(
+          docId, "CANCELLED_ORDER", ticketData);
       print("Status successfully updated in Firestore for docId: $docId");
-      
+
       // Refresh counts after successful update
       await Future.wait([
         fetchCancelledOrdersStatusCounts(),
@@ -4924,8 +5181,9 @@ finish(context);
     }
   }
 
-  TextEditingController  cancelledAlertCT=TextEditingController();
-  void cancelledOrderAlert(BuildContext context, String currentStatus, String docId) {
+  TextEditingController cancelledAlertCT = TextEditingController();
+  void cancelledOrderAlert(
+      BuildContext context, String currentStatus, String docId) {
     cancelledAlertCT.clear();
     showDialog(
       context: context,
@@ -4969,7 +5227,8 @@ finish(context);
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(15),
-                    borderSide: const BorderSide(color: Colors.blueAccent, width: 2),
+                    borderSide:
+                        const BorderSide(color: Colors.blueAccent, width: 2),
                   ),
                   prefixIcon: const Icon(Icons.text_fields, color: Colors.blue),
                 ),
@@ -4978,13 +5237,16 @@ finish(context);
               const SizedBox(height: 20),
               ElevatedButton(
                 onPressed: () {
-                  changeCallingStatusCancelledOrder("Completed", docId, remark: cancelledAlertCT.text.trim()); // Mark as completed
+                  changeCallingStatusCancelledOrder("Completed", docId,
+                      remark:
+                          cancelledAlertCT.text.trim()); // Mark as completed
                   Navigator.of(context).pop();
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.blue,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15),
                   ),
@@ -5005,18 +5267,20 @@ finish(context);
       },
     );
   }
-  Future<void> resetAndFetchPendingTaskProvider(String callType, BuildContext context, {bool resetDate = false}) async {
+
+  Future<void> resetAndFetchPendingTaskProvider(
+      String callType, BuildContext context,
+      {bool resetDate = false}) async {
     resetPendingFilters(context, resetDate: resetDate);
     _generateDateRangesForCurrentMonth();
-   await fetchInitalPendingTasks(callType,context);
+    await fetchInitalPendingTasks(callType, context);
   }
 
-
-  void  resetPendingFilters(BuildContext context, {bool resetDate = true}) {
+  void resetPendingFilters(BuildContext context, {bool resetDate = true}) {
     CustomerCareWebMainProvider pro =
-    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     print("======= RESETTING FILTERS =======");
-    pro.selectedProductName.value= null; // Reset selected product name
+    pro.selectedProductName.value = null; // Reset selected product name
     pro.selectedComplaintType.value = null;
     pro.setStatusFilter(null);
     // Reset date filters
@@ -5027,7 +5291,7 @@ finish(context);
       selectedMonth = "Select Month";
     }
     isPendingTskFilterActive = false;
-    
+
     // Reset additional filters
     selectedChannelFilter = null;
     selectedAgentFilter = null;
@@ -5067,8 +5331,8 @@ finish(context);
     print("======= RESET COMPLETE =======");
   }
 
-
-  ValueNotifier<String?> selectedCallTypeNotifier = ValueNotifier<String?>( null);
+  ValueNotifier<String?> selectedCallTypeNotifier =
+      ValueNotifier<String?>(null);
 
   void callTypeSelection(String category) {
     // print(category);
@@ -5083,32 +5347,32 @@ finish(context);
         selectedCallTypeNotifier.value = "Cancelled";
         break;
 
-        case "Tickets Raised":
+      case "Tickets Raised":
         selectedCallTypeNotifier.value = "TICKET";
         break;
 
-        case "Phone Orders":
+      case "Phone Orders":
         selectedCallTypeNotifier.value = "PHONEORDER";
         break;
-        case "Location Shifted":
+      case "Location Shifted":
         selectedCallTypeNotifier.value = "SHIFT_LOCATION";
         break;
-        case "On vacation":
+      case "On vacation":
         selectedCallTypeNotifier.value = "MARK VACATION";
         break;
-        case "Other":
+      case "Other":
         selectedCallTypeNotifier.value = "OTHERCALL";
         break;
-        case "New Customer":
+      case "New Customer":
         selectedCallTypeNotifier.value = "NEW CUSTOMER";
         break;
-        case "Existing Customer":
+      case "Existing Customer":
         selectedCallTypeNotifier.value = "EXISTING CUSTOMER";
         break;
-        case "Service Request":
+      case "Service Request":
         selectedCallTypeNotifier.value = "SERVICE_REQUEST";
         break;
-        case "New Connection":
+      case "New Connection":
         selectedCallTypeNotifier.value = "NEW_CONNECTION";
         break;
 
@@ -5117,37 +5381,30 @@ finish(context);
         break;
     }
 
-
-
     notifyListeners();
   }
-
 
   void setCallBackAsselectedCallTypeNotifier() {
     selectedCallTypeNotifier.value = "CALL_BACK";
     notifyListeners();
   }
 
-  changeTicketRaisedStatusCount(String newStatus){
-    if (newStatus == "COMPLETED"){
+  changeTicketRaisedStatusCount(String newStatus) {
+    if (newStatus == "COMPLETED") {
       ticketRaised_ResolvedCount++;
       ticketRaised_PendingCount--;
-    }
-    else{
+    } else {
       ticketRaised_ResolvedCount--;
       ticketRaised_PendingCount++;
     }
     notifyListeners();
   }
 
-
-
   ///Pending task call back counts
   int callBack_ResolvedCount = 0;
   int callBack_PendingCount = 0;
   int callBack_TotalCount = 0;
   int callBack_AttendinglCount = 0;
-
 
   ///Pending task ticket raised counts
   int ticketRaised_ResolvedCount = 0;
@@ -5180,8 +5437,6 @@ finish(context);
   int serviceRequest_PendingCount = 0;
   int serviceRequest_AttendingCount = 0;
 
-
-
   ///Pending task othercall counts
   int otherCall_PendingCount = 0;
   int otherCall_AttentingCount = 0;
@@ -5205,13 +5460,13 @@ finish(context);
   int rescheduledOrders_TotalCount = 0;
 
   final assignTypes = [
-    'MARK VACATION',       // → onVacationCount
-    'TICKET',              // → ticketRaisedCount
-    'OTHERCALL',           // → otherCallCount
-    'SHIFT_LOCATION',      // → locationShiftedCount
-    'PHONEORDER',          // → phoneOrdersCount
-    'EXISTING CUSTOMER',   // → existingCustomerCount
-    'SERVICE_REQUEST',     // → serviceRequestCount
+    'MARK VACATION', // → onVacationCount
+    'TICKET', // → ticketRaisedCount
+    'OTHERCALL', // → otherCallCount
+    'SHIFT_LOCATION', // → locationShiftedCount
+    'PHONEORDER', // → phoneOrdersCount
+    'EXISTING CUSTOMER', // → existingCustomerCount
+    'SERVICE_REQUEST', // → serviceRequestCount
   ];
 
   Future<void> fetchAllPendingCallBackCount() async {
@@ -5220,37 +5475,44 @@ finish(context);
     callBack_AttendinglCount = 0;
     callBack_PendingCount = 0;
     callBack_ResolvedCount = 0;
-    callBack_TotalCount = 0; // Add a new variable for the total (initialize it here or in your class)
+    callBack_TotalCount =
+        0; // Add a new variable for the total (initialize it here or in your class)
 
-    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+    final collection =
+        FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
     final completedCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
-    .where("SPECIFIED_ASSIGNED_ID",arrayContains: userID)
+        .where("SPECIFIED_ASSIGNED_ID", arrayContains: userID)
         .where("CALLED_STATUS", isEqualTo: 'Completed')
         .count()
         .get();
 
     final pendingCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
-        .where("SPECIFIED_ASSIGNED_ID",arrayContains: userID)
+        .where("SPECIFIED_ASSIGNED_ID", arrayContains: userID)
         .where("CALLED_STATUS", isEqualTo: 'Pending')
         .count()
         .get();
 
     final totalCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
-        .where("SPECIFIED_ASSIGNED_ID",arrayContains: userID)
+        .where("SPECIFIED_ASSIGNED_ID", arrayContains: userID)
         .count()
         .get();
     final attendinCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
-        .where("SPECIFIED_ASSIGNED_ID",arrayContains: userID)
+        .where("SPECIFIED_ASSIGNED_ID", arrayContains: userID)
         .where("CALLED_STATUS", isEqualTo: 'Attending')
         .count()
         .get();
 
-    final results = await Future.wait([completedCountFuture, pendingCountFuture, totalCountFuture,attendinCountFuture]);
+    final results = await Future.wait([
+      completedCountFuture,
+      pendingCountFuture,
+      totalCountFuture,
+      attendinCountFuture
+    ]);
 
     callBack_ResolvedCount = results[0].count ?? 0;
     callBack_PendingCount = results[1].count ?? 0;
@@ -5259,12 +5521,15 @@ finish(context);
 
     notifyListeners();
   }
+
   Future<void> fetchAllPendingTaskTicketRaisedCount() async {
     ticketRaised_ResolvedCount = 0;
     ticketRaised_PendingCount = 0;
-    ticketRaisedCount = 0; // Add a new variable for the total (initialize it here or in your class)
+    ticketRaisedCount =
+        0; // Add a new variable for the total (initialize it here or in your class)
 
-    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+    final collection =
+        FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
     final completedCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'TICKET')
@@ -5278,12 +5543,8 @@ finish(context);
         .count()
         .get();
 
-
-    final totalCountFuture = collection
-        .where("CALL_TYPE", isEqualTo: 'TICKET')
-        .count()
-        .get();
-
+    final totalCountFuture =
+        collection.where("CALL_TYPE", isEqualTo: 'TICKET').count().get();
 
     final attendingCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'TICKET')
@@ -5291,61 +5552,68 @@ finish(context);
         .count()
         .get();
 
-    final results = await Future.wait([completedCountFuture, pendingCountFuture, totalCountFuture,attendingCountFuture]);
+    final results = await Future.wait([
+      completedCountFuture,
+      pendingCountFuture,
+      totalCountFuture,
+      attendingCountFuture
+    ]);
 
     ticketRaised_ResolvedCount = results[0].count ?? 0;
     ticketRaised_PendingCount = results[1].count ?? 0;
     ticketRaisedCount = results[2].count ?? 0; // Assign the total count
     ticketRaised_AttendingCount = results[3].count ?? 0;
 
-
     notifyListeners();
   }
+
   Future<void> fetchAllPendingTaskPhoneOrderCount() async {
-     phoneOrders_DeliveredCount = 0;
-     phoneOrders_PendingCount = 0;
-     phoneOrders_CancelledCount = 0;
-     phoneOrders_AttendingCount = 0;
+    phoneOrders_DeliveredCount = 0;
+    phoneOrders_PendingCount = 0;
+    phoneOrders_CancelledCount = 0;
+    phoneOrders_AttendingCount = 0;
 
-    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+    final collection =
+        FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
-     final results = await Future.wait([
-       collection
-           .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-           .where("PHONE_ORDER_STATUS", isEqualTo: 'COMPLETED')
-           .count()
-           .get(),
-       collection
-           .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-           .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
-           .where("CALLED_STATUS", isEqualTo: 'Pending')
-           .count()
-           .get(),
-       collection
-           .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-           .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
-           .count()
-           .get(),
-       collection
-           .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-           .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
-           .where("CALLED_STATUS", isEqualTo: 'ATTENDING')
-           .count()
-           .get(),
-     ]);
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
+          .where("CALLED_STATUS", isEqualTo: 'Pending')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
+          .where("CALLED_STATUS", isEqualTo: 'ATTENDING')
+          .count()
+          .get(),
+    ]);
 
-     phoneOrders_DeliveredCount = results[0].count??0;
-     phoneOrders_PendingCount = results[1].count??0;
-     phoneOrders_CancelledCount = results[2].count??0;
-     phoneOrders_AttendingCount = results[3].count??0;
-     notifyListeners();
+    phoneOrders_DeliveredCount = results[0].count ?? 0;
+    phoneOrders_PendingCount = results[1].count ?? 0;
+    phoneOrders_CancelledCount = results[2].count ?? 0;
+    phoneOrders_AttendingCount = results[3].count ?? 0;
+    notifyListeners();
   }
 
   Future<void> fetchAllPendingTaskLocationShiftedCount() async {
-     locationShifted_VerifiedCount = 0;
-     locationShifted_PendingCount = 0;
+    locationShifted_VerifiedCount = 0;
+    locationShifted_PendingCount = 0;
 
-    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+    final collection =
+        FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
     final results = await Future.wait([
       collection
@@ -5360,17 +5628,18 @@ finish(context);
           .get(),
     ]);
 
-     locationShifted_AttentingCount = results[0].count??0;
-     locationShifted_PendingCount = results[1].count??0;
+    locationShifted_AttentingCount = results[0].count ?? 0;
+    locationShifted_PendingCount = results[1].count ?? 0;
 
     notifyListeners();
   }
 
   Future<void> fetchAllPendingTaskNewCustomerCount() async {
-     newCustomer_PendingCount = 0;
-     newCustomer_AttendingCount = 0;
+    newCustomer_PendingCount = 0;
+    newCustomer_AttendingCount = 0;
 
-    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+    final collection =
+        FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
     final results = await Future.wait([
       collection
@@ -5385,17 +5654,18 @@ finish(context);
           .get(),
     ]);
 
-     newCustomer_PendingCount = results[0].count??0;
-     newCustomer_AttendingCount = results[1].count??0;
+    newCustomer_PendingCount = results[0].count ?? 0;
+    newCustomer_AttendingCount = results[1].count ?? 0;
 
     notifyListeners();
   }
 
   Future<void> fetchAllPendingTaskExistingCustomerCount() async {
-     existingCustomer_PendingCount = 0;
-     existingCustomer_AttendingCount = 0;
+    existingCustomer_PendingCount = 0;
+    existingCustomer_AttendingCount = 0;
 
-    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+    final collection =
+        FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
     final results = await Future.wait([
       collection
@@ -5410,45 +5680,47 @@ finish(context);
           .get(),
     ]);
 
-     existingCustomer_PendingCount = results[0].count??0;
-     existingCustomer_AttendingCount = results[1].count??0;
+    existingCustomer_PendingCount = results[0].count ?? 0;
+    existingCustomer_AttendingCount = results[1].count ?? 0;
 
     notifyListeners();
   }
 
   Future<void> fetchAllPendingServiceRequestCount() async {
-     serviceRequest_PendingCount = 0;
-     serviceRequest_AttendingCount = 0;
+    serviceRequest_PendingCount = 0;
+    serviceRequest_AttendingCount = 0;
 
-    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+    final collection =
+        FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
-     final results = await Future.wait([
-       collection
-           .where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
-           .where("CALLED_STATUS", isEqualTo: 'Pending')
-           .count()
-           .get(),
-       collection
-           .where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
-           .where("CALLED_STATUS", isEqualTo: 'Attending')
-           .count()
-           .get(),
-     ]);
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
+          .where("CALLED_STATUS", isEqualTo: 'Pending')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
+          .where("CALLED_STATUS", isEqualTo: 'Attending')
+          .count()
+          .get(),
+    ]);
 
-
-     serviceRequest_PendingCount = results[0].count??0;
-     serviceRequest_AttendingCount = results[1].count??0;
-print(serviceRequest_PendingCount);
-print(serviceRequest_AttendingCount);
-print("serviceRequest_AttendingCount");
+    serviceRequest_PendingCount = results[0].count ?? 0;
+    serviceRequest_AttendingCount = results[1].count ?? 0;
+    print(serviceRequest_PendingCount);
+    print(serviceRequest_AttendingCount);
+    print("serviceRequest_AttendingCount");
     notifyListeners();
   }
+
   Future<void> fetchAllPendingOtherCallCount() async {
     otherCall_AttentingCount = 0;
     otherCall_PendingCount = 0;
     otherCall_CompletedCount = 0;
 
-    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+    final collection =
+        FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
     final results = await Future.wait([
       collection
@@ -5468,18 +5740,20 @@ print("serviceRequest_AttendingCount");
           .get(),
     ]);
 
-    otherCall_PendingCount = results[0].count??0;
-    otherCall_AttentingCount = results[1].count??0;
-    otherCall_CompletedCount = results[2].count??0;
+    otherCall_PendingCount = results[0].count ?? 0;
+    otherCall_AttentingCount = results[1].count ?? 0;
+    otherCall_CompletedCount = results[2].count ?? 0;
 
     notifyListeners();
   }
+
   Future<void> fetchAllPendingReturnProductCount() async {
     returnProduct_PendingCount = 0;
     returnProduct_AttentingCount = 0;
-    returnProduct_CompletedCount =0;
+    returnProduct_CompletedCount = 0;
 
-    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+    final collection =
+        FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
     final results = await Future.wait([
       collection
@@ -5499,22 +5773,26 @@ print("serviceRequest_AttendingCount");
           .get(),
     ]);
 
-    returnProduct_PendingCount = results[0].count??0;
-    returnProduct_AttentingCount = results[1].count??0;
-    returnProduct_CompletedCount = results[2].count??0;
-    print("pending,......................."+returnProduct_PendingCount.toString());
-    print("attent,,,,,,,,,,,,,,,,,,,"+returnProduct_AttentingCount.toString());
+    returnProduct_PendingCount = results[0].count ?? 0;
+    returnProduct_AttentingCount = results[1].count ?? 0;
+    returnProduct_CompletedCount = results[2].count ?? 0;
+    print("pending,......................." +
+        returnProduct_PendingCount.toString());
+    print(
+        "attent,,,,,,,,,,,,,,,,,,," + returnProduct_AttentingCount.toString());
 
     notifyListeners();
   }
+
   int newConnection_PendingCount = 0;
   int newConnection_AttentingCount = 0;
 
   Future<void> fetchAllPendingNewConnectionCount() async {
-     newConnection_PendingCount = 0;
-     newConnection_AttentingCount = 0;
+    newConnection_PendingCount = 0;
+    newConnection_AttentingCount = 0;
 
-    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+    final collection =
+        FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
     final results = await Future.wait([
       collection
@@ -5529,8 +5807,8 @@ print("serviceRequest_AttendingCount");
           .get(),
     ]);
 
-     newConnection_PendingCount = results[0].count??0;
-     newConnection_AttentingCount = results[1].count??0;
+    newConnection_PendingCount = results[0].count ?? 0;
+    newConnection_AttentingCount = results[1].count ?? 0;
 
     notifyListeners();
   }
@@ -5541,7 +5819,8 @@ print("serviceRequest_AttendingCount");
     cancelledOrders_CompletedCount = 0;
     cancelledOrders_TotalCount = 0;
 
-    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    final collection =
+        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
       collection
@@ -5587,7 +5866,8 @@ print("serviceRequest_AttendingCount");
     rescheduledOrders_CompletedCount = 0;
     rescheduledOrders_TotalCount = 0;
 
-    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    final collection =
+        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
       collection
@@ -5619,15 +5899,14 @@ print("serviceRequest_AttendingCount");
     notifyListeners();
   }
 
+  String? _phoneOrderStatusSelectionForTable =
+      "Cancelled"; // Renamed from _selectedStatus
 
+  String? get phoneOrderStatusSelectionForTable =>
+      _phoneOrderStatusSelectionForTable;
 
-
-
-  String? _phoneOrderStatusSelectionForTable="Cancelled"; // Renamed from _selectedStatus
-
-  String? get phoneOrderStatusSelectionForTable => _phoneOrderStatusSelectionForTable;
-
-  ValueNotifier<String> selectedPhoneOrderCancelledScheduledNotifier = ValueNotifier(""); // Initialize as needed
+  ValueNotifier<String> selectedPhoneOrderCancelledScheduledNotifier =
+      ValueNotifier(""); // Initialize as needed
 
   void setStatusFilterForPhoneOrder(String status) {
     _phoneOrderStatusSelectionForTable = status;
@@ -5638,47 +5917,40 @@ print("serviceRequest_AttendingCount");
 
   int selectedTaskIndex = 0;
 
-  onItemTap(int index){
+  onItemTap(int index) {
     selectedTaskIndex = index;
     notifyListeners();
   }
 
 // Export Activities to Excel (uses filterActivityList from CustomerCareWebMainProvider)
-  Future<void> exportActivityReportToExcelForActivities(String type, BuildContext context) async {
-    CustomerCareWebMainProvider provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+  Future<void> exportActivityReportToExcelForActivities(
+      String type, BuildContext context) async {
+    CustomerCareWebMainProvider provider =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
     // Convert display names to internal call types
-    if(type=="All"){
-      type="ALL";
-    }
-    else if(type=="Phone Orders"){
-      type="PHONEORDER";
-    }else if(type=="Phoneorder"){
-      type="PHONEORDER";
-    }
-    else if( type=="Tickets Raised"){
-      type="TICKET";
-    }
-    else if( type=="Location Shifted"){
-      type="SHIFT_LOCATION";
-    }
-    else if( type=="Return Product"){
-      type="PRODUCT RETURN";
-    }
-    else if( type=="Service Request"){
-      type="SERVICE_REQUEST";
-    }
-    else if( type=="New Customer"){
-      type="NEW CUSTOMER";
-    }
-    else if( type=="New Connection"){
-      type="NEW_CONNECTION";
-    }
-    else if( type=="Other"){
-      type="OTHERCALL";
-    }
-    else if( type=="On Vacation"){
-      type="MARK VACATION";
+    if (type == "All") {
+      type = "ALL";
+    } else if (type == "Phone Orders") {
+      type = "PHONEORDER";
+    } else if (type == "Phoneorder") {
+      type = "PHONEORDER";
+    } else if (type == "Tickets Raised") {
+      type = "TICKET";
+    } else if (type == "Location Shifted") {
+      type = "SHIFT_LOCATION";
+    } else if (type == "Return Product") {
+      type = "PRODUCT RETURN";
+    } else if (type == "Service Request") {
+      type = "SERVICE_REQUEST";
+    } else if (type == "New Customer") {
+      type = "NEW CUSTOMER";
+    } else if (type == "New Connection") {
+      type = "NEW_CONNECTION";
+    } else if (type == "Other") {
+      type = "OTHERCALL";
+    } else if (type == "On Vacation") {
+      type = "MARK VACATION";
     }
     print("ioiioioi Activities $type");
 
@@ -5770,15 +6042,26 @@ print("serviceRequest_AttendingCount");
           "Follow Up By": "attentingBy",
           "Called By": "calledBy",
           "Status": "calledStatus",
-
         }
       },
       "MARK VACATION": {
         "headers": [
-          "Sl. No", "Region", "Route", "Agent Name",
-          "Customer Type", "Customer Name", "Customer ID", "Mobile Number",
-          "Service Day", "Date", "Time", "Vacation Start Date", "Vacation End Date", "Next Delivery Date",
-          "Assigned To", "Customer Message"
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Type",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Date",
+          "Time",
+          "Vacation Start Date",
+          "Vacation End Date",
+          "Next Delivery Date",
+          "Assigned To",
+          "Customer Message"
         ],
         "fieldMapping": {
           "Sl. No": "sl",
@@ -5800,8 +6083,22 @@ print("serviceRequest_AttendingCount");
         }
       },
       "OTHERCALL": {
-        "headers": ["Sl. No", "Region", "Route", "Agent Name", "Customer Type", "Customer Name", "Customer ID",
-          "Mobile Number", "Service Day", "Date", "Time", "Customer Message", "Follow up By", "Status"],
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Type",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Date",
+          "Time",
+          "Customer Message",
+          "Follow up By",
+          "Status"
+        ],
         "fieldMapping": {
           "Sl. No": "sl",
           "Region": "region",
@@ -6111,7 +6408,7 @@ print("serviceRequest_AttendingCount");
           "Date": "date",
           "Time": "time",
           "Assigned To": "assignedTo",
-          "Follow up By" : "attentingBy",
+          "Follow up By": "attentingBy",
           "Status": "customerStatus"
         }
       }
@@ -6125,7 +6422,8 @@ print("serviceRequest_AttendingCount");
     }
 
     List<String> headers = List<String>.from(config["headers"]);
-    Map<String, String> fieldMapping = Map<String, String>.from(config["fieldMapping"]);
+    Map<String, String> fieldMapping =
+        Map<String, String>.from(config["fieldMapping"]);
 
     // Create a new Excel workbook and worksheet
     final workbook = xlsio.Workbook();
@@ -6147,7 +6445,8 @@ print("serviceRequest_AttendingCount");
     // Set headers dynamically
     for (int i = 0; i < headers.length; i++) {
       sheet.getRangeByIndex(2, i + 1).setText(headers[i]);
-      sheet.setColumnWidthInPixels(i + 1, 150); // Set each column to 150 pixels wide
+      sheet.setColumnWidthInPixels(
+          i + 1, 150); // Set each column to 150 pixels wide
     }
 
     // Populate data rows dynamically from filterActivityList
@@ -6165,7 +6464,9 @@ print("serviceRequest_AttendingCount");
         if (value is num) {
           sheet.getRangeByIndex(rowIndex, j + 1).setNumber(value.toDouble());
         } else {
-          sheet.getRangeByIndex(rowIndex, j + 1).setText(value?.toString() ?? "");
+          sheet
+              .getRangeByIndex(rowIndex, j + 1)
+              .setText(value?.toString() ?? "");
         }
       }
     }
@@ -6181,9 +6482,9 @@ print("serviceRequest_AttendingCount");
       ..click();
     html.Url.revokeObjectUrl(url);
   }
-  Future<void> exportPhoneOrderActivitiesToExcel(
-      List<ActivityModel> activityList,String sheetName) async {
 
+  Future<void> exportPhoneOrderActivitiesToExcel(
+      List<ActivityModel> activityList, String sheetName) async {
     final xlsio.Workbook workbook = xlsio.Workbook();
     final xlsio.Worksheet sheet = workbook.worksheets[0];
     sheet.name = sheetName;
@@ -6284,5 +6585,5 @@ print("serviceRequest_AttendingCount");
 
     html.Url.revokeObjectUrl(url);
   }
-
 }
+    

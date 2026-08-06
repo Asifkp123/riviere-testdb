@@ -247,7 +247,7 @@ class _ChangeRollDialogState extends State<ChangeRollDialog> {
 
     if (role == 'Both') {
       // Show both WhatsApp and Call icons
-      icons.add(Icon(
+      icons.add(FaIcon(
         size: 16,
         FontAwesomeIcons.whatsapp,
         color: isSelected ? Colors.white : grey5454,
@@ -260,7 +260,7 @@ class _ChangeRollDialogState extends State<ChangeRollDialog> {
       ));
     } else if (role == 'Wati') {
       // Show only WhatsApp icon
-      icons.add(Icon(
+      icons.add(FaIcon(
         size: 16,
         FontAwesomeIcons.whatsapp,
         color: isSelected ? Colors.white : grey5454,

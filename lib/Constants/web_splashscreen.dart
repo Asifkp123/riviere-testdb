@@ -10,11 +10,12 @@ import '../Modules/Customer Care (Web)/Controllers/authProviderForCustomerCare.d
 import '../Modules/Customer Care (Web)/Controllers/home_screen_provider.dart';
 import '../Modules/Customer Care (Web)/views/HomeScreen_CustomerCare.dart';
 import '../Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/pendingTasksHomeFor_CustomerCare.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
-  @override
+  @override 
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
@@ -49,6 +50,26 @@ class _SplashScreenState extends State<SplashScreen> {
         var userName = prefs.getString("user_name");
         var password = prefs.getString("password");
         var designation = prefs.getString("Designation");
+        
+        var userIdVal = prefs.getString('adminDocId') ?? userName ?? 'Unknown';
+        var userNameVal = prefs.getString('adminName') ?? userName;
+        var userRoleVal = designation ?? 'Admin';
+        var deviceInfoVal = 'Web Browser';
+
+        print("===== FirestoreLogger setGlobalContext =====");
+        print("userId: $userIdVal");
+        print("userName: $userNameVal");
+        print("userRole: $userRoleVal");
+        print("deviceInfo: $deviceInfoVal");
+        print("============================================");
+
+        FirestoreLogger.I.setGlobalContext(
+          userId: userIdVal,
+          userName: userNameVal,
+          userRole: userRoleVal,
+          deviceInfo: deviceInfoVal,
+        );
+
         log.isPasswordVisible = false;
         print("$designation asdasdasdasdadsasd");
         if (userName != null && password != null) {
