@@ -3715,9 +3715,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // Append manual WhatsApp numbers
     if (whatsappIndexes.isEmpty) {
-      final filteredManual = manualWhatsappNumbers
-          .where((n) => n.trim().isNotEmpty)
-          .toList();
+      final filteredManual =
+          manualWhatsappNumbers.where((n) => n.trim().isNotEmpty).toList();
       if (filteredManual.isNotEmpty) {
         whatsappNumbers.addAll(filteredManual);
       } else if (isSameAsMobile && customerMobileNumbers.isNotEmpty) {
@@ -16618,8 +16617,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               "⚠️ [addOtherCallToFirestore] Error triggering notification: $e");
         });
       } catch (e) {
-        debugPrint(
-            "⚠️ [addOtherCallToFirestore] Notification block error: $e");
+        debugPrint("⚠️ [addOtherCallToFirestore] Notification block error: $e");
       }
 
       pro.fetchLastThreeActivityLogs(customerId);
@@ -17462,9 +17460,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           if (data['JOBROLL_TITLE'] != null) {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
-            if (
-            jobRollTitle == "Customer Care" ||
-            jobRollTitle == "Sales Executive" ||
+            if (jobRollTitle == "Customer Care" ||
+                jobRollTitle == "Sales Executive" ||
                 jobRollTitle == "Sales Manager") {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
@@ -28078,6 +28075,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         String backendUrl =
             "http://192.168.0.166:8080/api/notifications/send-phone-order";
 
+        final String selectedRole = selectedJobRoll.jobRollName;
         List<String> targetStaffIds = [];
         if (selectedRole == 'Sales Manager') {
           targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
