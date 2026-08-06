@@ -13198,15 +13198,16 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchBuildingsRouteWise(
-      String regionId, String routeNumber) async {
-      final session = FirestoreLogger.I.startSession(
-        functionName: 'fetchBuildingsRouteWise',
-      );    
-    try {
-      routeBuildingList.clear();
-      routeBuildingNumberList.clear();
+  String? _lastRouteWiseCacheKey;
+  List<AdvanceSearchModel> _cachedRouteBuildingList = [];
+  List<AdvanceSearchModel> _cachedRouteBuildingNumberList = [];
 
+  Future<void> fetchBuildingsRouteWise(
+      String regionId, String routeNumber, {bool forceRefresh = false}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchBuildingsRouteWise',
+    );    
+    try {
       final prefs = await SharedPreferences.getInstance();
       List<String> routeNumbers = prefs.getStringList('routeString') ?? [];
       if (routeNumbers.isEmpty && routeNumber.isNotEmpty) {
@@ -13217,6 +13218,22 @@ class SalesManProvider extends ChangeNotifier {
         debugPrint("No routes found for fetchBuildingsRouteWise");
         return;
       }
+
+      final String currentCacheKey = "$regionId:${routeNumbers.join(',')}";
+
+      // Reuse in-memory cache if params haven't changed and forceRefresh is false
+      if (!forceRefresh &&
+          _lastRouteWiseCacheKey == currentCacheKey &&
+          _cachedRouteBuildingList.isNotEmpty) {
+        routeBuildingList = List.from(_cachedRouteBuildingList);
+        routeBuildingNumberList = List.from(_cachedRouteBuildingNumberList);
+        filterRouteBuildingNumberList = List.from(routeBuildingNumberList);
+        notifyListeners();
+        return;
+      }
+
+      routeBuildingList.clear();
+      routeBuildingNumberList.clear();
 
       final querySnapshot = await db
           .collection("BUILDINGS")
@@ -13260,6 +13277,12 @@ class SalesManProvider extends ChangeNotifier {
         routeBuildingNumberList
             .sort((a, b) => a.buildingNumber.compareTo(b.buildingNumber));
         filterRouteBuildingNumberList = List.from(routeBuildingNumberList);
+
+        // Update in-memory cache
+        _lastRouteWiseCacheKey = currentCacheKey;
+        _cachedRouteBuildingList = List.from(routeBuildingList);
+        _cachedRouteBuildingNumberList = List.from(routeBuildingNumberList);
+
         debugPrint("Total Unique Buildings: ${routeBuildingList.length}");
         notifyListeners();
       }
