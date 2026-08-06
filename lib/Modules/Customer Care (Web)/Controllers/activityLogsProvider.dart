@@ -1517,6 +1517,9 @@ class ActivityLogsProvider with ChangeNotifier {
   //   }
   // }
   Future<void> fetchNextActivity(String callType) async {
+     final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNextActivity',
+    );
     print(
         "Fetching next activity for page ${activityLogsCurrentPageIndex + 1}, callType: $callType");
     int totalPages = (activityLogsDocCount / activityLogsPageSize).ceil();
@@ -1539,6 +1542,7 @@ class ActivityLogsProvider with ChangeNotifier {
           .limit(activityLogsPageSize);
 
       final value1 = await query.get();
+      session.trackRead('CUSTOMER_LOGS', 'get', value1.docs.length);
       print("Fetched ${value1.docs.length} documents");
 
       if (value1.docs.isNotEmpty) {
@@ -1556,6 +1560,7 @@ class ActivityLogsProvider with ChangeNotifier {
     } finally {
       isLoadingFetchactivityLogs = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -3579,11 +3584,16 @@ class ActivityLogsProvider with ChangeNotifier {
 
   List<RegionModel> regionModelList = [];
   Future<void> getRegionsForAdmin() async {
-    db
-        .collection("REGIONS")
-        .orderBy("ADDED_DATE", descending: true)
-        .get()
-        .then((value) {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getRegionsForAdmin',
+    );  
+    try {
+      var value = await db
+          .collection("REGIONS")
+          .orderBy("ADDED_DATE", descending: true)
+          .get();
+
+      session.trackRead('REGIONS', 'get', value.docs.length);
       if (value.docs.isNotEmpty) {
         regionModelList.clear();
         for (var element in value.docs) {
@@ -3592,7 +3602,11 @@ class ActivityLogsProvider with ChangeNotifier {
               element.id, reg["REGION_NAME"].toString() ?? "", false));
         }
       }
-    });
+    } catch (e) {
+      print("Error in getRegionsForAdmin: $e");
+    } finally {
+      session.end();
+    }
   }
 
   void resetAndFetchActivityLogProvider(String callType) {
@@ -3739,11 +3753,15 @@ class ActivityLogsProvider with ChangeNotifier {
   List<SelectedProduct> selectedProductsForCC = [];
 
   Future<void> getAllProducts(String? religion) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getAllProducts',
+    );  
     isLoadingProducts = true;
     notifyListeners();
 
     try {
       QuerySnapshot snapshot = await db.collection('PRODUCTS').get();
+       session.trackRead('PRODUCTS', 'get', snapshot.docs.length);
       couponsListNew.clear();
       accessoriesListNew.clear();
       petBottlesListNew.clear();
@@ -3791,10 +3809,14 @@ class ActivityLogsProvider with ChangeNotifier {
     } finally {
       isLoadingProducts = false;
       notifyListeners();
+      session.end();
     }
   }
 
   Future<void> fetchLastThreeActivityLogs(String userID) async {
+     final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchLastThreeActivityLogs',
+    );
     ThreeitemfilteractivityLogsList.clear();
     print("fetch staRTT");
     print(userID);
@@ -3806,6 +3828,7 @@ class ActivityLogsProvider with ChangeNotifier {
           .orderBy('CREATED_AT', descending: true)
           .limit(3)
           .get();
+          session.trackRead('CUSTOMER_LOGS', 'get', querySnapshot.docs.length);
 
       print(
           "📦 Fetched ${querySnapshot.docs.length} documents for customer $userID");
@@ -3829,6 +3852,7 @@ class ActivityLogsProvider with ChangeNotifier {
     print("fetch ENDED ${ThreeitemfilteractivityLogsList.length}");
 
     notifyListeners();
+    session.end();
   }
 
   String agentName = "";
