@@ -2117,6 +2117,9 @@ class DriverProvider with ChangeNotifier {
     String? transferId,     // ADD
     String? approvedBy,      // ADD
     String? staffJobRole,
+    String? itemRouteId,          // ADD — item.routeId
+    String? itemTransferToRouteId, // ADD — item.transferToRouteId
+    String? itemAddedBy,
   })
   async {
 
@@ -2155,6 +2158,15 @@ class DriverProvider with ChangeNotifier {
     }
     if (staffJobRole != null && staffJobRole.isNotEmpty) {        // ADD
       requestBody["staffJobRole"] = staffJobRole;                     // ADD
+    }
+    if (itemRouteId != null && itemRouteId.isNotEmpty) {              // ADD
+      requestBody["itemRouteId"] = itemRouteId;                         // ADD
+    }
+    if (itemTransferToRouteId != null && itemTransferToRouteId.isNotEmpty) { // ADD
+      requestBody["itemTransferToRouteId"] = itemTransferToRouteId;      // ADD
+    }
+    if (itemAddedBy != null && itemAddedBy.isNotEmpty) {               // ADD
+      requestBody["itemAddedBy"] = itemAddedBy;                           // ADD
     }
     if (senderRouteId != null && senderRouteId.isNotEmpty) {
       requestBody["senderRouteId"] = senderRouteId;
