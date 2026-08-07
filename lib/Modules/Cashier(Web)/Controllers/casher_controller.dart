@@ -11721,7 +11721,7 @@ class CashierProvider with ChangeNotifier {
         }
 
         // CANCEL CASE
-        if (agreementType == "CANCEL" && fromWhere != "LOST") {
+        if (agreementType == "CANCEL" && fromWhere != "LOST" && fromWhere != "ONLINE") {
           print("wsdffffffffffffff");
           if (depositCount > 0) {
             productsList.add({
@@ -11808,7 +11808,7 @@ class CashierProvider with ChangeNotifier {
         }
       });
 
-      if (agreementType == "CANCEL" && fromWhere != "LOST") {
+      if (agreementType == "CANCEL" && fromWhere != "LOST" && fromWhere != "ONLINE") {
         print("eeeeeeeeeeeeeee");
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
@@ -12414,7 +12414,7 @@ class CashierProvider with ChangeNotifier {
         }
 
         // CANCEL CASE
-        if (agreementType == "CANCEL" && fromWhere != "LOST") {
+        if (agreementType == "CANCEL" && fromWhere != "LOST" && fromWhere != "ONLINE") {
           print("wsdffffffffffffff");
           if (depositCount > 0) {
             productsList.add({
@@ -12501,7 +12501,7 @@ class CashierProvider with ChangeNotifier {
         }
       });
 
-      if (agreementType == "CANCEL" && fromWhere != "LOST") {
+      if (agreementType == "CANCEL" && fromWhere != "LOST" && fromWhere != "ONLINE") {
         print("eeeeeeeeeeeeeee");
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
