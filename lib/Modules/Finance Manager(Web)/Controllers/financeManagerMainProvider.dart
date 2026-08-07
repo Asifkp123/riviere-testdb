@@ -6254,7 +6254,6 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       // TODO: Replace with your actual backend URL base
       final url = Uri.parse("$backendUrl/api/finance-manager/region-wise-sales-count-and-amounts?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId");
 
-      print("Fetching region-wise sales reports from Node API: $url");
       final response = await http.get(url);
 
       if (response.statusCode == 200) {
@@ -9535,7 +9534,6 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       // TODO: Replace with your actual backend URL base
       final url = Uri.parse("$backendUrl/api/finance-manager/customers-by-cash-received?startDate=$startDateStr&endDate=$endDateStr");
 
-      print("Fetching global customers by cash received from Node API: $url");
       final response = await http.get(url);
 
       if (response.statusCode == 200) {
