@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Widgets/StockTransferContainerSeparate_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/connectivity_service.dart';
@@ -927,26 +928,7 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                 Expanded(
                   child: PrimaryButton_Widget(
                     text: "Ok",
-                    // onPressed: () async {
-                    //   if(driverProv.isApprovingDriverApp)return;
-                    //   if (driverProv.isItemLoading(item.id ?? '')) return;
-                    //   print("cliked.................");
-                    //   if (item.addedByType == "Driver") {
-                    //     print("cliked route..........................."+item.routeNumber!);
-                    //     print("cliked trnasfer to route..........................."+item.transferToRouteNumber!);
-                    //     await driverProv.approveTransfer(item);
-                    //     await driverProv.incrementReceiverStockDriver(senderDriverId: item.routeId,transferToRouteId: item.addedBy,routeNumber:item.routeNumber,from:"driver",transferToRouteNumber: item.transferToRouteNumber,regionId: item.regionId);
-                    //   } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
-                    //     await driverProv.approveTransfer(item);
-                    //     print("cliked route..........................."+item.routeNumber!);
-                    //     print("cliked trnasfer to route..........................."+item.transferToRouteNumber!);
-                    //     await driverProv.incrementReceiverStockDriver(regionId: item.regionId,transferToRouteId: item.transferToRouteId,from:"region",routeNumber: item.transferToRouteNumber,transferToRouteNumber: item.transferToRouteNumber);
-                    //   } else if (item.addedByType == "Sales Executive") {
-                    //     await driverProv.approveTransfer(item);
-                    //     await driverProv.incrementReceiverStockDriver(executiveId: item.addedBy,from:"executive",routeNumber: item.transferToRouteNumber,transferToRouteNumber: item.transferToRouteNumber);
-                    //   }
-                    //   Navigator.pop(context);
-                    // },
+
                     onPressed: () async {
                       if (driverProv.isApprovingDriverApp) return;
                       if (driverProv.isItemLoading(item.id ?? '')) return;
@@ -955,9 +937,12 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                       if (!hasNetwork) {
                         return;
                       }
-
+                      final prefs = await SharedPreferences.getInstance();
+                      final String approvedByValue = prefs.getString('userId') ?? "Staff";
+                      final String staffJobRoleValue = prefs.getString('job_role') ?? "Staff";
                       try {
                         driverProv.isApprovingDriverApp = true;
+                        driverProv.setItemLoading(item.id ?? '', true);
                         driverProv.notifyListeners();
 
                         // ADD: connectivity stream watch
@@ -979,7 +964,7 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                           Future(() async {
                             if (item.addedByType == "Driver") {
                               print("🔵 [DEBUG] Driver Type - Calling approveTransfer");
-                              await driverProv.approveTransfer(item);
+                              // await driverProv.approveTransfer(item);
                               await driverProv.incrementReceiverStockDriver(
                                 senderDriverId: item.routeId,
                                 transferToRouteId: item.addedBy,
@@ -990,11 +975,22 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                                 transferToExecutiveId: '',
                                 senderRouteId: '',
                                 executiveId: '',
+                                transferId: item.transferId,        // ADD
+                                approvedBy: approvedByValue,          // ADD
+                                staffJobRole: staffJobRoleValue,
+                                itemRouteId: item.routeId,                     // ADD
+                                itemTransferToRouteId: item.transferToRouteId, // ADD
+                                itemAddedBy: item.addedBy,
                               );
+                              driverProv.applyApprovedLocalState(item);
                             }
                             else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
                               print("🔵 [DEBUG] Region Type");
-                              await driverProv.approveTransfer(item);
+                              print("🟠 [CHECK] item.transferId        : '${item.transferId}'");
+                              print("🟠 [CHECK] item.routeId           : '${item.routeId}'");
+                              print("🟠 [CHECK] item.transferToRouteId : '${item.transferToRouteId}'");
+                              print("🟠 [CHECK] item.addedBy           : '${item.addedBy}'");
+                              // await driverProv.approveTransfer(item);
                               await driverProv.incrementReceiverStockDriver(
                                 regionId: item.regionId,
                                 transferToRouteId: item.transferToRouteId,
@@ -1005,11 +1001,18 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                                 senderDriverId: '',
                                 transferToExecutiveId: '',
                                 senderRouteId: '',
+                                transferId: item.transferId,        // ADD
+                                approvedBy: approvedByValue,          // ADD
+                                staffJobRole: staffJobRoleValue,
+                                itemRouteId: item.routeId,                     // ADD
+                                itemTransferToRouteId: item.transferToRouteId, // ADD
+                                itemAddedBy: item.addedBy,
                               );
+                              driverProv.applyApprovedLocalState(item);
                             }
                             else if (item.addedByType == "Sales Executive") {
                               print("🔵 [DEBUG] Executive Type");
-                              await driverProv.approveTransfer(item);
+                              // await driverProv.approveTransfer(item);
 
                               await driverProv.incrementReceiverStockDriver(
                                 executiveId: item.addedBy,
@@ -1021,8 +1024,14 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                                 senderDriverId: '',
                                 regionId: item.regionId,
                                 transferToRouteId: item.transferToRouteId,
-
+                                transferId: item.transferId,        // ADD
+                                approvedBy: approvedByValue,          // ADD
+                                staffJobRole: staffJobRoleValue,
+                                itemRouteId: item.routeId,                     // ADD
+                                itemTransferToRouteId: item.transferToRouteId, // ADD
+                                itemAddedBy: item.addedBy,
                               );
+                              driverProv.applyApprovedLocalState(item);
                             }
                           }),
                           networkWatcher(), // fires immediately when net cuts
@@ -1085,9 +1094,152 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                       } finally {
                         print("🟡 [DEBUG] Finally block executed - Resetting loading state");
                         driverProv.isApprovingDriverApp = false;
+                        driverProv.setItemLoading(item.id ?? '', false);
                         driverProv.notifyListeners();
                       }
                     },
+
+                    // onPressed: () async {
+                    //   if (driverProv.isApprovingDriverApp) return;
+                    //   if (driverProv.isItemLoading(item.id ?? '')) return;
+                    //
+                    //   bool hasNetwork = await checkNetworkBeforeAction(context);
+                    //   if (!hasNetwork) {
+                    //     return;
+                    //   }
+                    //
+                    //   try {
+                    //     driverProv.isApprovingDriverApp = true;
+                    //     driverProv.notifyListeners();
+                    //
+                    //     // ADD: connectivity stream watch
+                    //     bool networkLost = false;
+                    //     final connectSub = Connectivity().onConnectivityChanged.listen((results) {
+                    //       if (results.every((r) => r == ConnectivityResult.none)) {
+                    //         networkLost = true;
+                    //       }
+                    //     });
+                    //
+                    //     Future<void> networkWatcher() async {
+                    //       while (!networkLost) {
+                    //         await Future.delayed(const Duration(milliseconds: 500));
+                    //       }
+                    //       throw Exception("Network lost during transfer.");
+                    //     }
+                    //
+                    //     await Future.any([
+                    //       Future(() async {
+                    //         if (item.addedByType == "Driver") {
+                    //           print("🔵 [DEBUG] Driver Type - Calling approveTransfer");
+                    //           await driverProv.approveTransfer(item);
+                    //           await driverProv.incrementReceiverStockDriver(
+                    //             senderDriverId: item.routeId,
+                    //             transferToRouteId: item.addedBy,
+                    //             routeNumber: item.routeNumber,
+                    //             from: "driver",
+                    //             transferToRouteNumber: item.transferToRouteNumber,
+                    //             regionId: item.regionId,
+                    //             transferToExecutiveId: '',
+                    //             senderRouteId: '',
+                    //             executiveId: '',
+                    //           );
+                    //         }
+                    //         else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                    //           print("🔵 [DEBUG] Region Type");
+                    //           await driverProv.approveTransfer(item);
+                    //           await driverProv.incrementReceiverStockDriver(
+                    //             regionId: item.regionId,
+                    //             transferToRouteId: item.transferToRouteId,
+                    //             from: "region",
+                    //             routeNumber: item.transferToRouteNumber,
+                    //             transferToRouteNumber: item.transferToRouteNumber,
+                    //             executiveId: '',
+                    //             senderDriverId: '',
+                    //             transferToExecutiveId: '',
+                    //             senderRouteId: '',
+                    //           );
+                    //         }
+                    //         else if (item.addedByType == "Sales Executive") {
+                    //           print("🔵 [DEBUG] Executive Type");
+                    //           await driverProv.approveTransfer(item);
+                    //
+                    //           await driverProv.incrementReceiverStockDriver(
+                    //             executiveId: item.addedBy,
+                    //             from: "executive",
+                    //             routeNumber: item.transferToRouteNumber,
+                    //             transferToRouteNumber: item.transferToRouteNumber,
+                    //             senderRouteId: '',
+                    //             transferToExecutiveId: '',
+                    //             senderDriverId: '',
+                    //             regionId: item.regionId,
+                    //             transferToRouteId: item.transferToRouteId,
+                    //
+                    //           );
+                    //         }
+                    //       }),
+                    //       networkWatcher(), // fires immediately when net cuts
+                    //     ]);
+                    //
+                    //     await connectSub.cancel();
+                    //
+                    //     print("🟢 [DEBUG] All operations completed successfully");
+                    //
+                    //     if (!context.mounted) return;
+                    //
+                    //     if (Navigator.of(context, rootNavigator: true).canPop()) {
+                    //       Navigator.of(context, rootNavigator: true).pop();
+                    //     }
+                    //
+                    //     HoverSnackbar.show(
+                    //       "Transfer Success",
+                    //       "Stock updated successfully.",
+                    //       icon: Icons.check_circle_outline_rounded,
+                    //       backgroundColor: Colors.green.shade700,
+                    //       duration: const Duration(seconds: 3),
+                    //     );
+                    //
+                    //   } catch (e, stackTrace) {
+                    //     print("🔴 [DEBUG] ERROR CAUGHT IN onPressed: $e");
+                    //     print("🔴 [DEBUG] StackTrace: $stackTrace");
+                    //     driverProv.isApprovingDriverApp = false;
+                    //     driverProv.transferCancelled = true;
+                    //     driverProv.notifyListeners();
+                    //
+                    //     final isUnknownState = e.toString().contains("TIMEOUT_UNKNOWN_STATE");
+                    //
+                    //     if (!context.mounted) return;
+                    //
+                    //     if (Navigator.of(context, rootNavigator: true).canPop()) {
+                    //       Navigator.of(context, rootNavigator: true).pop();
+                    //     }
+                    //
+                    //     HoverSnackbar.show(
+                    //       isUnknownState ? "Status Unclear" : "Transfer Failed",
+                    //       isUnknownState
+                    //           ? "Request timed out. Please pull to refresh and check stock before retrying."
+                    //           : "Something went wrong or network lost. Please try again.",
+                    //       icon: Icons.error_outline_rounded,
+                    //       backgroundColor: isUnknownState ? Colors.orange.shade700 : Colors.red.shade700,
+                    //       duration: const Duration(seconds: 4),
+                    //     );
+                    //
+                    //     if (!isUnknownState) {
+                    //       await Future.delayed(const Duration(milliseconds: 500));
+                    //       await driverProv.ErorrTransfer(item);
+                    //
+                    //       if (!context.mounted) return;
+                    //
+                    //       if (Navigator.of(context, rootNavigator: true).canPop()) {
+                    //         Navigator.of(context, rootNavigator: true).pop();
+                    //       }
+                    //     }
+                    //
+                    //   } finally {
+                    //     print("🟡 [DEBUG] Finally block executed - Resetting loading state");
+                    //     driverProv.isApprovingDriverApp = false;
+                    //     driverProv.notifyListeners();
+                    //   }
+                    // },
                   ),
                 ),
 

@@ -504,8 +504,71 @@ class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
                                     const SizedBox(width: 10),
                                     _buildSalesExecutiveDropdown(
                                         context, 'totalSales'),
-
                                     const Spacer(),
+                                    InkWell(
+                                      onTap: () {
+                                        filterProvider.lastRouteDocument = null;
+                                        filterProvider.hasMoreRoutes = true;
+                                        filterProvider.routeDataList.clear();
+                                        filterProvider.totalRowData = null;
+
+                                        filterProvider.getDeliveryOrder(
+                                          filterProvider.fromDateDelivery ?? DateTime.now(),
+                                          filterProvider.toDateDelivery ?? DateTime.now(),
+                                        );
+                                      },
+                                      child: Container(
+                                        height: 40,
+                                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                                        decoration: BoxDecoration(
+                                          color: blue3F9D,
+                                          borderRadius: BorderRadius.circular(35),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.black.withOpacity(0.05),
+                                              blurRadius: 4,
+                                              offset: const Offset(0, 2),
+                                            ),
+                                          ],
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(Icons.search, color: whiteFFFF, size: 20),
+                                            sizedBoxWT8,
+                                            Text(
+                                              "Search",
+                                              style: TextStyle(
+                                                color: whiteFFFF,
+                                                fontWeight: wt600,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    InkWell(
+                                      onTap: () {
+                                        filterProvider.clearRouteFilters();
+                                      },
+                                      child: Container(
+                                        width: 40,
+                                        height: 40,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: blue3F9D,
+                                        ),
+                                        child: Icon(
+                                          Icons.replay,
+                                          size: 25,
+                                          color: whiteFFFF,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    // const Spacer(),
                                     Consumer<StoreManagerWebProvider>(
                                         builder: (context, storeManagerPro, _) {
                                       return InkWell(
@@ -791,12 +854,6 @@ class _RouteSelection2WidgetState extends State<RouteSelection2Widget> {
                     fieldTextEditingController.clear();
                     provider.lastRouteDocument = null;
                     provider.hasMoreRoutes = true;
-                    provider.routeDataList.clear();
-                    provider.totalRowData = null;
-
-                    provider.getDeliveryOrder(
-                        provider.fromDateDelivery ?? DateTime.now(),
-                        provider.toDateDelivery ?? DateTime.now());
                     fieldFocusNode.unfocus();
                   }
                 },
@@ -832,12 +889,6 @@ class _RouteSelection2WidgetState extends State<RouteSelection2Widget> {
                             fieldTextEditingController.clear();
                             provider.lastRouteDocument = null;
                             provider.hasMoreRoutes = true;
-                            provider.routeDataList.clear();
-                            provider.totalRowData = null;
-
-                            provider.getDeliveryOrder(
-                                provider.fromDateDelivery ?? DateTime.now(),
-                                provider.toDateDelivery ?? DateTime.now());
                             fieldFocusNode.unfocus();
                           },
                           child: const Icon(Icons.clear,
@@ -864,7 +915,6 @@ class _RouteSelection2WidgetState extends State<RouteSelection2Widget> {
                 provider.fromDateDelivery = startDate;
                 provider.toDateDelivery = endDate;
               }
-              provider.getDeliveryOrder(startDate, endDate);
               FocusScope.of(context).unfocus();
             },
             optionsViewBuilder: (BuildContext context,
@@ -1325,8 +1375,6 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
                         dateProvider.fromDateDelivery = start;
                         dateProvider.toDateDelivery = end;
                         dateProvider.notifyListeners();
-
-                        dateProvider.getDeliveryOrder(start!, end!);
                       } else {
                         if (pickedRange != null &&
                             pickedRange!.startDate != null) {
@@ -1339,9 +1387,6 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
                           dateProvider.fromDateDelivery = selectedStart;
                           dateProvider.toDateDelivery = selectedEnd;
                           dateProvider.notifyListeners();
-
-                          dateProvider.getDeliveryOrder(
-                              selectedStart, selectedEnd);
                         }
                       }
                     },
@@ -1408,10 +1453,7 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
 
                       dateProvider.routeDataList.clear();
                       dateProvider.totalRowData = null;
-
-                      dateProvider.getDeliveryOrder(
-                          dateProvider.fromDateDelivery ?? DateTime.now(),
-                          dateProvider.toDateDelivery ?? DateTime.now());
+                      dateProvider.notifyListeners();
                     },
                     child:
                         const Icon(Icons.clear, size: 20, color: Colors.grey),
@@ -2520,7 +2562,12 @@ void _showSalesExecutiveFilterDialog(
                   ),
                 ),
                 onPressed: () {
-                  provider.updateSelectedSalesExecutives(tempSelected, from);
+                  if (from == 'totalSales') {
+                    provider.selectedSalesExecutiveIds = tempSelected;
+                    provider.notifyListeners();
+                  } else {
+                    provider.updateSelectedSalesExecutives(tempSelected, from);
+                  }
                   Navigator.pop(ctx);
                 },
                 child:
