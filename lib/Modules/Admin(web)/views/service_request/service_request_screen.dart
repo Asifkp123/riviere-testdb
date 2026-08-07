@@ -997,7 +997,7 @@ class ServiceRequestScreen extends StatelessWidget {
       queryText: dbProvider.serviceRequestReportSearchQuery.text,
       statusQuery: dbProvider.selectedServiceRequestStatus,
       regionQuery: dbProvider.selectedServiceRequestRegion,
-      routeQuery: dbProvider.selectedServiceRequestRoute,
+      routeQuery: dbProvider.routeNumberController.text,
       customerTypeQuery: dbProvider.selectedServiceRequestCategory,
       saleTypeQuery: dbProvider.selectedServiceRequestSaleType,
       fromDate: adminController.fromEnquiryDate,
@@ -1117,13 +1117,16 @@ class ServiceRequestScreen extends StatelessWidget {
                             ? null
                             : dbProvider.selectedServiceRequestRegion,
 
-                        onChanged: (val) {
+                        onChanged: (val) async {
                           final selectedName =
                           val == 'All' ? 'Region' : val!;
 
                           dbProvider.setSelectedServiceRequestRegion(
                             selectedName,
                           );
+                          dbProvider.clearServiceRequestRoute('Route');
+                          dbProvider.routeNumberController.clear();
+                          await adminController.fetchRoutesByRegion(selectedName);
                         },
 
                         items: [
@@ -1137,31 +1140,56 @@ class ServiceRequestScreen extends StatelessWidget {
                         showShadow: false,
                       ),
                     ),
-                    CustomDropdownButton(
-                      height: 50,
-                      width: 150,
-                      key: ValueKey(dbProvider.selectedServiceRequestRegion),
-                      onChanged: (v) {
-                        debugPrint('🛣️ [Route Dropdown] onChanged: "$v"');
-                        dbProvider.setSelectedServiceRequestRoute(v ?? 'Route');
-                      },
-                      hintText: "Route",
-                      options: dbProvider.getRoutesByRegion(
-                        context,
-                        dbProvider.selectedServiceRequestRegion ?? 'All',
-                      ),
-                      onSelected: (String? selection) {
-                        if (selection != null) {
-                          debugPrint(
-                              '🛣️ [Route Dropdown] onSelected: "$selection"');
-                          dbProvider.setSelectedServiceRequestRoute(selection);
+                    Builder(
+                      builder: (context1) {
+                        final isRegionSelected = dbProvider.selectedServiceRequestRegion != 'Region' &&
+                            dbProvider.selectedServiceRequestRegion != null &&
+                            dbProvider.selectedServiceRequestRegion!.isNotEmpty;
+                        
+                        if (isRegionSelected && adminController.routeNumbersList.isEmpty && !adminController.isRoutesLoading) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            adminController.fetchRoutesByRegion(dbProvider.selectedServiceRequestRegion!);
+                          });
                         }
+                        
+                        return AbsorbPointer(
+                          absorbing: !isRegionSelected,
+                          child: SizedBox(
+                            width: 210,
+                            height: 50,
+                            child: CustomAutocompleteForRoute(
+                              controller: dbProvider.routeNumberController,
+                              key: ValueKey('${dbProvider.selectedServiceRequestRegion}_$isRegionSelected'),
+                              showTitle: false,
+                              title: "",
+                              hintText: "Select Routes",
+                              hintTextSize: 16,
+                              options: adminController.routeNumbersList,
+                              onSelected: (String? selection) {
+                                if (selection != null) {
+                                  dbProvider.setSelectedServiceRequestRoute(selection);
+                                }
+                              },
+                              onChanged: (value) {
+                                if (value.isEmpty) {
+                                  dbProvider.clearServiceRequestRoute('Route');
+                                  dbProvider.routeNumberController.clear();
+                                }
+                              },
+                              borderRadius: 30,
+                              borderColor: isRegionSelected ? grey9B9B : Colors.grey[300],
+                              backgroundColor: isRegionSelected ? Colors.white : Colors.grey[100],
+                              showShadow: isRegionSelected,
+                            ),
+                          ),
+                        );
                       },
                     ),
                     SizedBox(
                       width: 210,
                       height: 50,
                       child: CustomAutocompleteForRoute(
+                        key: ValueKey('building_name_${dbProvider.selectedServiceRequestRegion}_${dbProvider.selectedServiceRequestRoute}'),
                         title: '',
                         showTitle: false,
                         borderColor: grey9B9B,
@@ -1188,6 +1216,7 @@ class ServiceRequestScreen extends StatelessWidget {
                       width: 210,
                       height: 50,
                       child: CustomAutocompleteForRoute(
+                        key: ValueKey('building_number_${dbProvider.selectedServiceRequestRegion}_${dbProvider.selectedServiceRequestRoute}'),
                         title: '',
                         showTitle: false,
                         borderColor: grey9B9B,
@@ -1214,6 +1243,7 @@ class ServiceRequestScreen extends StatelessWidget {
                       width: 210,
                       height: 50,
                       child: CustomAutocompleteForRoute(
+                        key: ValueKey('product_${dbProvider.selectedServiceRequestRegion}_${dbProvider.selectedServiceRequestRoute}'),
                         title: '',
                         showTitle: false,
                         borderColor: grey9B9B,

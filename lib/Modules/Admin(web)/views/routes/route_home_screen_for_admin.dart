@@ -20,6 +20,7 @@ import '../../../SalesManager/controllers/salesManager/salesManagerMainProvider.
 import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/admin_web_controller.dart';
+import '../../models/adminModels.dart';
 import '../../widgets/custom_dropdown_widget.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRoutesScreen/addRoutesScreen.dart';
@@ -32,9 +33,17 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
   Widget build(BuildContext context) {
     final adminProvider = Provider.of<AdminProvider>(context, listen: false);
 
-    // Load all routes on screen init - no filter applied, no lag
+    // Load all routes on screen init - only if filter is active
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (adminProvider.filteradminViewRoutesList.isEmpty &&
+      if (adminProvider.selectedRouteNoForReport != 'All' &&
+          adminProvider.selectedRouteNoForReport != 'Route' &&
+          adminProvider.selectedRouteNoForReport.isNotEmpty) {
+        adminProvider.routeNumberController.text = adminProvider.selectedRouteNoForReport;
+      } else {
+        adminProvider.routeNumberController.clear();
+      }
+      if (adminProvider.isRouteFilterActive &&
+          adminProvider.filteradminViewRoutesList.isEmpty &&
           !adminProvider.isLoadingRoutes) {
         await adminProvider.fetchAdminRoutes();
       }
@@ -66,8 +75,8 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.all(8.0),
-          child: Consumer<AdminProvider>(
-              builder: (context2, adminProvider, child) {
+          child: Consumer2<AdminProvider, AdminWebProvider>(
+              builder: (context2, adminProvider, adminController, child) {
             return Column(
               children: [
                 Row(
@@ -141,10 +150,10 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                       /// Region Buttons Section
                       SizedBox(
                         width: 250,
-                        height: 45,
+                        height: 50,
                         child: CustomDropdownWidget(
                           title: '',
-                          height: 45,
+                          height: 50,
                           showTitle: false,
                           borderColor: grey9B9B,
                           borderRadius: 30,
@@ -153,42 +162,75 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                           textColor: grey5454,
                           fontSize: 12,
                           fontWeight: wt400,
-                          selectedValue: adminProvider.selectedRegions,
+                          selectedValue: adminProvider.selectedRegions == 'All'
+                              ? null
+                              : adminProvider.selectedRegions,
                           onChanged: (val) async {
+                            final selectedName = val == 'All' ? 'All' : val!;
                             print(
-                                "🔍 Region filter applied: $val - Fetching routes...");
+                                "🔍 Region filter applied: $selectedName - Fetching routes...");
                             adminProvider.clearRoutePagination();
-                            adminProvider.setSelectedLocRegions(val!, context);
+                            adminProvider.setSelectedLocRegions(selectedName, context);
+                            adminProvider.setSelectedRouteForRoutes('Route');
+                            adminProvider.routeNumberController.clear();
+                            await adminController.fetchRoutesByRegion(selectedName);
                             await adminProvider.fetchAdminRoutes();
                             print("✅ Routes fetched successfully");
                           },
-                          items: () {
-                            print(
-                                "🔵 allRegionsList length: ${adminProvider.allRegionsList.length}");
-                            print(
-                                "🔵 allRegionsList data: ${adminProvider.allRegionsList.map((e) => e.regionName).toList()}");
-                            return adminProvider.allRegionsList
+                          items: [
+                            'All',
+                            ...adminProvider.allRegionsList
                                 .map((e) => e.regionName ?? '')
-                                .toList();
-                          }(),
+                                .where((e) => e.isNotEmpty && e != 'All')
+                                .toSet()
+                                .toList(),
+                          ],
                           showShadow: true,
                         ),
                       ),
                       sizedBoxWT10,
-                      CustomDropdownButton(
-                        height: 45,
-                        width: 110,
-                        key: ValueKey(adminProvider.selectedRegions),
-                        initialValue: adminProvider.selectedRouteNoForReport,
-                        onChanged: (v) => adminProvider
-                            .setSelectedRouteForRoutes(v ?? 'Route'),
-                        hintText: "Route",
-                        options: adminProvider.getRoutesByRegion(
-                            context, adminProvider.selectedRegions),
-                        onSelected: (String? selection) {
-                          if (selection != null) {
-                            adminProvider.setSelectedRouteForRoutes(selection);
-                          }
+                      Builder(
+                        builder: (context1) {
+                          final isRegionSelected = adminProvider.selectedRegions != 'All' &&
+                              adminProvider.selectedRegions.isNotEmpty;
+
+                          // if (isRegionSelected && adminController.routeNumbersList.isEmpty && !adminController.isRoutesLoading) {
+                          //   WidgetsBinding.instance.addPostFrameCallback((_) {
+                          //     adminController.fetchRoutesByRegion(adminProvider.selectedRegions);
+                          //   });
+                          // }
+                          
+                          return AbsorbPointer(
+                            absorbing: !isRegionSelected,
+                            child: SizedBox(
+                              width: 210,
+                              height: 50,
+                              child: CustomAutocompleteForRoute(
+                                controller: adminProvider.routeNumberController,
+                                key: ValueKey('${adminProvider.selectedRegions}_$isRegionSelected'),
+                                showTitle: false,
+                                title: "",
+                                hintText: "Select Routes",
+                                hintTextSize: 12,
+                                options: adminController.routeNumbersList,
+                                onSelected: (String? selection) {
+                                  if (selection != null) {
+                                    adminProvider.setSelectedRouteForRoutes(selection);
+                                  }
+                                },
+                                onChanged: (value) {
+                                  if (value.isEmpty) {
+                                    adminProvider.clearServiceRequestRoute('Route');
+                                    adminProvider.routeNumberController.clear();
+                                  }
+                                },
+                                borderRadius: 30,
+                                borderColor: isRegionSelected ? grey9B9B : Colors.grey[300],
+                                backgroundColor: isRegionSelected ? Colors.white : Colors.grey[100],
+                                showShadow: isRegionSelected,
+                              ),
+                            ),
+                          );
                         },
                       ),
                       sizedBoxWT10,
@@ -320,6 +362,7 @@ Widget abuDhabiContent(BuildContext context, String addedBy,
                       routeData.routeNo, today, routeData.regionID);
                   adminProvider.getBuildingDetailsRoutes(
                     routeData.routeNo,
+                    routeData.regionName,
                   );
                   bmSalesProvider.setBranchRoute(
                     routeData.routeNo,
@@ -408,7 +451,9 @@ Widget abuDhabiContent(BuildContext context, String addedBy,
                                         builder: (context) => AlertDialog(
                                           title: const Text('Delete Route'),
                                           content: const Text(
-                                              'Are you sure you want to delete this route?'),
+                                            'Are you sure you want to delete this route?\n\n'
+                                                'This will also remove associated data from Staffs, Customers, Locations, and Buildings.',
+                                          ),
                                           actions: [
                                             // TextButton(
                                             //   onPressed: () {
@@ -427,7 +472,7 @@ Widget abuDhabiContent(BuildContext context, String addedBy,
                                               onPressed: () async {
                                                 back(context);
                                                 await value.deleteRoute(
-                                                    routeData.routID, context);
+                                                    routeData.routID,routeData.regionID,routeData.routeNo, context);
                                               },
                                               child: const Text('Delete'),
                                             ),

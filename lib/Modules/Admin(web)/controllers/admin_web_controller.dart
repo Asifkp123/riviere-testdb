@@ -479,6 +479,7 @@ class AdminWebProvider with ChangeNotifier {
     );
     try {
       isRoutesLoading = true;
+      routeNumbersList.clear();
       notifyListeners();
 
       if (region == 'All' || region.isEmpty) {

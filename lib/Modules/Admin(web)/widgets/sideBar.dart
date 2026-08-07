@@ -211,10 +211,11 @@ class SidebarForAdmin extends StatelessWidget {
               unselectedicon: "assets/web/adminImages/route.png",
               label: 'Routes',
               selected: sidebarProvider.selectedIndex == 4,
-              onTap: () {
+              onTap: () async {
                 sidebarProvider.setSelectedIndex(4);
                 sidebarProvider.setRouteSubIndex(0);
                 // adminProvider.resetAllFilters(context);
+               await adminProvider.clearRoutePagination();
                 adminProvider.fetchAllRegions();
               },
             ),
