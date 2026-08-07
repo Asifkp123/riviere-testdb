@@ -16163,16 +16163,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       bottleType = 'Five Gallon Bottle';
     }
 
-    // 1. Fetch Customer Data from Firestore
-    debugPrint('--- Step 2: Fetching Customer Doc for ID: $userId ---');
-    DocumentSnapshot customerDoc =
-        await db.collection("CUSTOMERS").doc(userId).get();
+    Stopwatch sw = Stopwatch()..start();
+    debugPrint('⏱️ [addCustomerComplaint] START (userId: $userId)');
 
-    if (customerDoc.exists && customerDoc.data() != null) {
-      Map<String, dynamic> customerData =
-          customerDoc.data() as Map<String, dynamic>;
+    Map<String, dynamic>? customerData = customerDataSalesMan;
+    if (customerData == null) {
+      DocumentSnapshot customerDoc =
+          await db.collection("CUSTOMERS").doc(userId).get();
+      if (customerDoc.exists && customerDoc.data() != null) {
+        customerData = customerDoc.data() as Map<String, dynamic>;
+      }
+    }
+    debugPrint('⏱️ [addCustomerComplaint] Customer doc ready: ${sw.elapsedMilliseconds} ms');
 
-      // Prioritize ID from customerDataSalesMan, then Firestore customerData
+    if (customerData != null) {
       String customerRegion =
           customerDataSalesMan?['REGION'] ?? customerData['REGION'] ?? '';
       String customerRegionId =
@@ -16184,12 +16188,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               '')
           .toString();
 
-      debugPrint('--- Step 3: Regional Data extracted ---');
-      debugPrint('REGION: $customerRegion');
-      debugPrint('REGION_ID: $customerRegionId'); // CHECK THIS IN LOG
-      debugPrint('ROUTE: $customerRoute');
-
-      // Complaint Data Object
       Map<String, dynamic> complaintData = {
         "COMPLAINT_ID": complaintId,
         "COMPLAINT_TYPES": selectedComplaints,
@@ -16212,7 +16210,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         complaintData.addAll(additionalData);
       }
 
-      // Complaint Logic for Salesman/Route Logs
       Map<String, dynamic> complaintDataSalesManMap = {
         "COMPLAINT_ID": complaintIdSale,
         "DOC_ID": complaintIdSale,
@@ -16220,7 +16217,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         "ADDED_BY_ID": staffId,
         "ADDED_BY": staffRole,
         "ADDED_BY_NAME": staffName,
-        "REGION_ID": customerRegionId, // THIS IS SAVED HERE
+        "REGION_ID": customerRegionId,
         "CALL_TYPE": "TICKET",
         "BOTTLE_TYPE": isBottleRelated ? bottleType : '',
         "BOTTLE_COUNT": isBottleRelated ? bottleCount : 0,
@@ -16242,7 +16239,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         "BUILDING_NAME": customerData['BUILDING_NAME'] ?? '',
       };
 
-      // Ticket Data Object
       final ticketData = {
         'CUSTOMER_ID': userId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
@@ -16282,27 +16278,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ADDED_ADMIN_TYPE': staffRole,
       };
 
-      debugPrint('--- Step 4: Final Check before Firestore Upload ---');
-      debugPrint('Final REGION_ID being saved: ${ticketData['REGION_ID']}');
-
-      // Batch Write to Firestore
-      await db
-          .collection("CUSTOMER_LOGS")
-          .doc(complaintIdSale)
-          .set(ticketData, SetOptions(merge: true));
-      await db
-          .collection("CUSTOMER_COMPLAINTS")
-          .doc(complaintId)
-          .set(complaintData, SetOptions(merge: true));
-      await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .doc(complaintIdSale)
-          .set(complaintDataSalesManMap, SetOptions(merge: true));
-
-      debugPrint('--- Step 5: Upload Complete ---');
-    } else {
-      debugPrint(
-          '!!! ERROR: Customer Document does not exist in Firestore for ID: $userId');
+      debugPrint('⏱️ [addCustomerComplaint] Executing parallel writes (non-blocking)...');
+      Future.wait([
+        db.collection("CUSTOMER_LOGS").doc(complaintIdSale).set(ticketData, SetOptions(merge: true)),
+        db.collection("CUSTOMER_COMPLAINTS").doc(complaintId).set(complaintData, SetOptions(merge: true)),
+        db.collection("CUSTOMER_CARE_LOGS").doc(complaintIdSale).set(complaintDataSalesManMap, SetOptions(merge: true)),
+      ]).then((_) {
+        debugPrint('⏱️ [addCustomerComplaint] 💥 Parallel writes DONE: ${sw.elapsedMilliseconds} ms');
+      }).catchError((e) {
+        debugPrint('⚠️ [addCustomerComplaint] Write error: $e');
+      });
     }
 
     notifyListeners();
@@ -16313,6 +16298,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String? complaintBrief,
       String? customerMessage,
       required BuildContext context}) async {
+    Stopwatch sw = Stopwatch()..start();
+    debugPrint('⏱️ [addTicketToFirestore] START (customerId: $customerId)');
+
     addTicketToloader = true;
     notifyListeners();
 
@@ -16330,10 +16318,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     String key = DateTime.now().microsecondsSinceEpoch.toString();
 
     try {
-      // Fetch customer details from Firestore
-      DocumentSnapshot customerDoc =
-          await db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
+      // Parallelize customer details & prefs fetching
+      final customerDocFuture =
+          db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
+      final prefsFuture = SharedPreferences.getInstance();
 
+      final customerDoc = await customerDocFuture;
       if (!customerDoc.exists) {
         return TicketResult(
             success: false, message: 'Customer not found in the database zzzz');
@@ -16342,12 +16332,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       Map<String, dynamic> customerData =
           customerDoc.data() as Map<String, dynamic>;
 
-      // Retrieve forwarded user details from SharedPreferences
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await prefsFuture;
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
       String? type = prefs.getString('Designation');
+
+      debugPrint('⏱️ [addTicketToFirestore] Customer doc & Prefs fetched: ${sw.elapsedMilliseconds} ms');
 
       // -- Prefixes for search
       Set<String> prefixes = {};
@@ -16439,6 +16430,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           folder: "COMPLAINT_IMAGES",
           docId: key,
         );
+        debugPrint('⏱️ [addTicketToFirestore] Image uploaded: ${sw.elapsedMilliseconds} ms');
       }
       String complaintId = 'Complaint${key}';
       Map<String, dynamic> complaintData = {
@@ -16456,48 +16448,35 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         "EFFECTIVE_DATE": DateTime.now(),
         "ADDED_BY": 'CUSTOMER',
       };
-      // Handle image upload to Firebase Storage
       if (compressedImage != null) {
-        ticketData['image'] = Blob(compressedImage!);
         ticketData['COMPLAINT_IMAGE'] = uploadedImageUrl;
       }
 
-      db
-          .collection("TICKETS")
-          .doc(key)
-          .set(ticketData, SetOptions(merge: true));
-      db
-          .collection("CUSTOMER_COMPLAINTS")
-          .doc(complaintId)
-          .set(complaintData, SetOptions(merge: true));
+      final List<Future<void>> writeFutures = [
+        db.collection("TICKETS").doc(key).set(ticketData, SetOptions(merge: true)),
+        db.collection("CUSTOMER_COMPLAINTS").doc(complaintId).set(complaintData, SetOptions(merge: true)),
+      ];
+
       if (designationID == selectedJobRollID) {
-        db
-            .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .doc(key)
-            .set(ticketData, SetOptions(merge: true));
-        try {
-          db
-              .collection("CUSTOMER_LOGS")
-              .doc(key)
-              .set(ticketData, SetOptions(merge: true));
-        } catch (e) {
-          print("Error writing to CUSTOMER_LOGS: $e");
-        }
-        pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
+        writeFutures.add(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true)));
+        writeFutures.add(db.collection("CUSTOMER_LOGS").doc(key).set(ticketData, SetOptions(merge: true)));
       } else {
-        db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc(key)
-            .set(ticketData, SetOptions(merge: true));
-        db
-            .collection("CUSTOMER_LOGS")
-            .doc(key)
-            .set(ticketData, SetOptions(merge: true));
-        pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
+        writeFutures.add(db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true)));
+        writeFutures.add(db.collection("CUSTOMER_LOGS").doc(key).set(ticketData, SetOptions(merge: true)));
       }
+
+      debugPrint('⏱️ [addTicketToFirestore] Executing parallel writes (non-blocking): ${sw.elapsedMilliseconds} ms');
+      Future.wait(writeFutures).then((_) {
+        debugPrint('⏱️ [addTicketToFirestore] 💥 Parallel writes DONE: ${sw.elapsedMilliseconds} ms');
+      }).catchError((e) {
+        debugPrint('⚠️ [addTicketToFirestore] Write error: $e');
+      });
+
+      pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
+
       clearCustomerMessage();
 
-      // 🔔 Send push notification based on selected Assign To role
+      // 🔔 Send push notification asynchronously (non-blocking)
       try {
         String backendUrl =
             "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
@@ -16518,7 +16497,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
                 .toString();
 
-        await http.post(
+        http.post(
           Uri.parse(backendUrl),
           headers: {"Content-Type": "application/json"},
           body: jsonEncode({
@@ -16535,11 +16514,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             "mainIssue": _mainComplaint ?? "",
             "subIssue": _subComplaint ?? "",
           }),
-        );
-        print(
-            "✅ Notification trigger sent for Ticket creation: Customer: ${customerData['CUSTOMER_NAME']}, Role: $selectedRole, Staff: $targetStaffIds");
+        ).then((res) {
+          print(
+              "✅ Notification trigger sent for Ticket creation: Customer: ${customerData['CUSTOMER_NAME']}, Role: $selectedRole, Staff: $targetStaffIds");
+        }).catchError((notifErr) {
+          print("⚠️ Error triggering notification on ticket creation: $notifErr");
+        });
       } catch (notifErr) {
-        print("⚠️ Error triggering notification on ticket creation: $notifErr");
+        print("⚠️ Error preparing notification payload: $notifErr");
       }
 
       return TicketResult(success: true, message: 'Ticket raised successfully');

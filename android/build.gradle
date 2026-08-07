@@ -54,7 +54,7 @@ allprojects {
     }
 }
 
-rootProject.buildDir = "C:/flutter_builds/${rootProject.name}/build"
+rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
