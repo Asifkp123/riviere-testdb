@@ -45,6 +45,14 @@ class _CouponBookSaleDetailScreenForHeadCashierState
         0.0,
         (sum, summary) => sum + summary.totalAmount,
       );
+      final double totalCustomer = summaries.fold<double>(
+        0.0,
+        (sum, summary) => sum + summary.customerCount,
+      );
+      final double totalQuantity = summaries.fold<double>(
+        0.0,
+        (sum, summary) => sum + summary.totalQuantity,
+      );
 
       if (_selectedCouponName != null &&
           summaries
@@ -208,15 +216,34 @@ class _CouponBookSaleDetailScreenForHeadCashierState
                       //     ),
                       //   ),
                       // ),
-                      _buildOverviewValue(
-                        '${amountFormat(totalAmountWithVat)} AED',
-                        'Payments',
-                      ),
+                      // _buildOverviewValue(
+                      //   '${amountFormat(totalAmountWithVat)} AED',
+                      //   'Payments',
+                      // ),
                     ],
                   ),
                 ],
               ),
-              sizedBoxHT20,
+              sizedBoxHT10,
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                alignment: Alignment.topRight,
+                child: Consumer<HeadCashierMainProvider>(
+                    builder: (context21, headMainPro, child) {
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          _buildSummaryColumn(
+                              '$totalCustomer',
+                              'Total Customer'),
+                          _buildSummaryColumn(
+                              '$totalQuantity', 'Book Count'),
+                          _buildSummaryColumn(
+                              '${amountFormat(totalAmountWithVat)} AED', 'Total Amount'),
+                        ],
+                      );
+                    }),
+              ),
               Expanded(
                 child: Row(
                   children: [
@@ -351,7 +378,29 @@ class _CouponBookSaleDetailScreenForHeadCashierState
       );
     });
   }
-
+  Widget _buildSummaryColumn(String value, String label) {
+    return Column(
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+            color: orange770A,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: grey5454,
+          ),
+        ),
+      ],
+    );
+  }
   Widget _buildSummarySection(HeadCashierMainProvider provider) {
     return Container(
       width: 230,
