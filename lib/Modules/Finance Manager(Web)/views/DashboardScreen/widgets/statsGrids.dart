@@ -75,6 +75,9 @@ class _StatsGridState extends State<StatsGrid> {
         builder: (context, provider, child) {
           print("UI Coupon Amount: ${provider.totalCouponBookSaleAmount}");
           print(widget.fromWhere);
+          String selectedRegionId = (provider.selectedRegionId != null && provider.selectedRegionId!.isNotEmpty)
+              ? provider.selectedRegionId!
+              : widget.selectedRegionId;
           double totalReceivedAmount = (provider.totalSalesByCashAmount +
                   provider.totalSalesByCardAmount + provider.totalSalesByOnlineAmount+
                   provider.couponReceivedCash) -
@@ -258,21 +261,21 @@ class _StatsGridState extends State<StatsGrid> {
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchTotalProductsFromTotalSalesForBM(
-                                firstDate, endDate, widget.selectedRegionId);
+                                firstDate, endDate, selectedRegionId);
                           });
                           callNext(
                               TotalSalesAmountForCashier(fromWhere: 'BM'),
                               context);
                         } else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await provider
                                   .fetchTotalProductsFromTotalSalesForHC(
                                       firstDate, endDate);
                             } else {
                               await provider
                                   .fetchTotalProductsFromTotalSalesForBM(
-                                      firstDate, endDate, widget.selectedRegionId);
+                                      firstDate, endDate, selectedRegionId);
                             }
                           });
                           callNext(
@@ -281,14 +284,14 @@ class _StatsGridState extends State<StatsGrid> {
                         } else {
                           print("adfjvnjwrhb ");
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await provider
                                   .fetchTotalProductsFromTotalSalesForHC(
                                       firstDate, endDate);
                             } else {
                               await provider
                                   .fetchTotalProductsFromTotalSalesForBM(
-                                      firstDate, endDate, widget.selectedRegionId);
+                                      firstDate, endDate, selectedRegionId);
                             }
                           });
                           value2.showTotalSalesAmountScreen();
@@ -313,19 +316,19 @@ class _StatsGridState extends State<StatsGrid> {
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchCustomersByCashReceivedForBM(
-                                firstDate, endDate, widget.selectedRegionId);
+                                firstDate, endDate, selectedRegionId);
                           });
                           callNext(
                               TotalReceivedAmountForCashier(fromWhere: 'BM'),
                               context);
                         } else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await provider.fetchCustomersByCashReceivedForHC(
                                   firstDate, endDate);
                             } else {
                               await provider.fetchCustomersByCashReceivedForBM(
-                                  firstDate, endDate, widget.selectedRegionId);
+                                  firstDate, endDate, selectedRegionId);
                             }
                           });
                           callNext(
@@ -333,12 +336,12 @@ class _StatsGridState extends State<StatsGrid> {
                               context);
                         } else {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await provider.fetchCustomersByCashReceivedForHC(
                                   firstDate, endDate);
                             } else {
                               await provider.fetchCustomersByCashReceivedForBM(
-                                  firstDate, endDate, widget.selectedRegionId);
+                                  firstDate, endDate, selectedRegionId);
                             }
                           });
                           value2.showTotalReceivedScreen();
@@ -363,32 +366,32 @@ class _StatsGridState extends State<StatsGrid> {
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchCustomersByPaymentTypeForBM(
-                                firstDate, endDate, 'CASH', widget.selectedRegionId);
+                                firstDate, endDate, 'CASH', selectedRegionId);
                           });
                           callNext(
                               SalesByCashForCashier(fromWhere: 'BM'), context);
                         } else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await provider.fetchCustomersByPaymentType(
                                   firstDate, endDate, 'CASH');
                             } else {
                               await provider.fetchCustomersByPaymentTypeForBM(
                                   firstDate, endDate, 'CASH',
-                                  widget.selectedRegionId);
+                                  selectedRegionId);
                             }
                           });
                           callNext(
                               SalesByCashForCashier(fromWhere: 'GM'), context);
                         } else {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await provider.fetchCustomersByPaymentType(
                                   firstDate, endDate, 'CASH');
                             } else {
                               await provider.fetchCustomersByPaymentTypeForBM(
                                   firstDate, endDate, 'CASH',
-                                  widget.selectedRegionId);
+                                  selectedRegionId);
                             }
                           });
                           value2.showSalesByCashScreen();
@@ -419,32 +422,32 @@ class _StatsGridState extends State<StatsGrid> {
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchCustomersByPaymentTypeForBM(
-                                firstDate, endDate, 'CARD', widget.selectedRegionId);
+                                firstDate, endDate, 'CARD', selectedRegionId);
                           });
                           callNext(
                               SalesByCardForCashier(fromWhere: 'BM'), context);
                         } else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await provider.fetchCustomersByPaymentType(
                                   firstDate, endDate, 'CARD');
                             } else {
                               await provider.fetchCustomersByPaymentTypeForBM(
                                   firstDate, endDate, 'CARD',
-                                  widget.selectedRegionId);
+                                  selectedRegionId);
                             }
                           });
                           callNext(
                               SalesByCardForCashier(fromWhere: 'GM'), context);
                         } else {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await provider.fetchCustomersByPaymentType(
                                   firstDate, endDate, 'CARD');
                             } else {
                               await provider.fetchCustomersByPaymentTypeForBM(
                                   firstDate, endDate, 'CARD',
-                                  widget.selectedRegionId);
+                                  selectedRegionId);
                             }
                           });
                           value2.showCardScreen();
@@ -463,6 +466,7 @@ class _StatsGridState extends State<StatsGrid> {
 // ── Sales By Online ───────────────────────────────────────
                     InkWell(
                       onTap: () async {
+                        print("DEBUG >>> selectedRegionId at tap: $selectedRegionId");
                         DateTime firstDate = DateTime(widget.selectedDate.year, widget.selectedDate.month, widget.selectedDate.day);
                         DateTime endDate = widget.endDate != null
                             ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
@@ -471,26 +475,26 @@ class _StatsGridState extends State<StatsGrid> {
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchCustomersByPaymentTypeForBM(
-                                firstDate, endDate, 'ONLINE', widget.selectedRegionId);
+                                firstDate, endDate, 'ONLINE', selectedRegionId);
                           });
                           callNext(SalesByOnlineForCashier(fromWhere: 'BM'), context);
                         } else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await provider.fetchCustomersByPaymentType(firstDate, endDate, 'ONLINE');
                             } else {
                               await provider.fetchCustomersByPaymentTypeForBM(
-                                  firstDate, endDate, 'ONLINE', widget.selectedRegionId);
+                                  firstDate, endDate, 'ONLINE', selectedRegionId);
                             }
                           });
                           callNext(SalesByOnlineForCashier(fromWhere: 'GM'), context);
                         } else {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await provider.fetchCustomersByPaymentType(firstDate, endDate, 'ONLINE');
                             } else {
                               await provider.fetchCustomersByPaymentTypeForBM(
-                                  firstDate, endDate, 'ONLINE', widget.selectedRegionId);
+                                  firstDate, endDate, 'ONLINE', selectedRegionId);
                             }
                           });
                           callNext(SalesByOnlineForCashier(fromWhere: 'BM'), context);
@@ -519,20 +523,20 @@ class _StatsGridState extends State<StatsGrid> {
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchCustomersByPaymentTypeForBM(
                                 firstDate, endDate, 'CREDIT',
-                                widget.selectedRegionId);
+                                selectedRegionId);
                           });
                           callNext(
                               CorporateCustomersForCashier(fromWhere: 'BM'),
                               context);
                         } else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await provider.fetchCustomersByPaymentType(
                                   firstDate, endDate, 'CREDIT');
                             } else {
                               await provider.fetchCustomersByPaymentTypeForBM(
                                   firstDate, endDate, 'CREDIT',
-                                  widget.selectedRegionId);
+                                  selectedRegionId);
                             }
                           });
                           callNext(
@@ -540,13 +544,13 @@ class _StatsGridState extends State<StatsGrid> {
                               context);
                         } else {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await provider.fetchCustomersByPaymentType(
                                   firstDate, endDate, 'CREDIT');
                             } else {
                               await provider.fetchCustomersByPaymentTypeForBM(
                                   firstDate, endDate, 'CREDIT',
-                                  widget.selectedRegionId);
+                                  selectedRegionId);
                             }
                           });
                           value2.showCorporateCutomerScreen();
@@ -578,32 +582,32 @@ class _StatsGridState extends State<StatsGrid> {
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchCustomersByPaymentTypeForBM(
                                 firstDate, endDate, 'LOST',
-                                widget.selectedRegionId);
+                                selectedRegionId);
                           });
                           callNext(
                               BottleLossForCashier(fromWhere: 'BM'), context);
                         } else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await provider.fetchCustomersByPaymentType(
                                   firstDate, endDate, 'LOST');
                             } else {
                               await provider.fetchCustomersByPaymentTypeForBM(
                                   firstDate, endDate, 'LOST',
-                                  widget.selectedRegionId);
+                                  selectedRegionId);
                             }
                           });
                           callNext(
                               BottleLossForCashier(fromWhere: 'GM'), context);
                         } else {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await provider.fetchCustomersByPaymentType(
                                   firstDate, endDate, 'LOST');
                             } else {
                               await provider.fetchCustomersByPaymentTypeForBM(
                                   firstDate, endDate, 'LOST',
-                                  widget.selectedRegionId);
+                                  selectedRegionId);
                             }
                           });
                           value2.showBottleLoseScreen();
@@ -631,7 +635,7 @@ class _StatsGridState extends State<StatsGrid> {
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchShortageOrExcessForBM(firstDate,
-                                endDate, 'Shortage', widget.selectedRegionId);
+                                endDate, 'Shortage', selectedRegionId);
                           });
                           callNext(
                               shortageExcess(
@@ -639,13 +643,13 @@ class _StatsGridState extends State<StatsGrid> {
                               context);
                         } else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await provider.fetchShortageOrExcess(
                                   firstDate, endDate, 'Shortage');
                             } else {
                               await provider.fetchShortageOrExcessForBM(
                                   firstDate, endDate, 'Shortage',
-                                  widget.selectedRegionId);
+                                  selectedRegionId);
                             }
                           });
                           callNext(
@@ -654,13 +658,13 @@ class _StatsGridState extends State<StatsGrid> {
                               context);
                         } else {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await provider.fetchShortageOrExcess(
                                   firstDate, endDate, 'Shortage');
                             } else {
                               await provider.fetchShortageOrExcessForBM(
                                   firstDate, endDate, 'Shortage',
-                                  widget.selectedRegionId);
+                                  selectedRegionId);
                             }
                           });
                           value2.showShortageScreen();
@@ -692,7 +696,7 @@ class _StatsGridState extends State<StatsGrid> {
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchCouponSalesForBM(
-                                firstDate, endDate, widget.selectedRegionId);
+                                firstDate, endDate, selectedRegionId);
                             await cashierProvider
                                 .fetchCouponReportsByRouteHeadCashier(
                                     firstDate, endDate, '', 'FM');
@@ -703,12 +707,12 @@ class _StatsGridState extends State<StatsGrid> {
                         }
                         else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await provider.fetchCouponSales(
                                   firstDate, endDate);
                             } else {
                               await provider.fetchCouponSalesForBM(
-                                  firstDate, endDate, widget.selectedRegionId);
+                                  firstDate, endDate, selectedRegionId);
                             }
                             DateTime startOfDay = headProvider.startCreditHeadDate != null
                                 ? DateTime(headProvider.startCreditHeadDate!.year, headProvider.startCreditHeadDate!.month, headProvider.startCreditHeadDate!.day, 0, 0, 0)
@@ -731,7 +735,7 @@ class _StatsGridState extends State<StatsGrid> {
                             DateTime endOfDay = headProvider.endCreditHeadDate != null
                                 ? DateTime(headProvider.endCreditHeadDate!.year, headProvider.endCreditHeadDate!.month, headProvider.endCreditHeadDate!.day, 23, 59, 59)
                                 : startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await cashierProvider
                                   .fetchCouponReportsByRouteHeadCashier(
                                       startOfDay, endOfDay, '', 'FM');
@@ -739,7 +743,7 @@ class _StatsGridState extends State<StatsGrid> {
                               await cashierProvider
                                   .fetchCouponReportsByRouteHeadCashier(
                                       startOfDay, endOfDay,
-                                      widget.selectedRegionId, 'sale');
+                                      selectedRegionId, 'sale');
                             }
                             cashierProvider.resetDateFiltertext();
                           });
@@ -771,7 +775,7 @@ class _StatsGridState extends State<StatsGrid> {
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchCustomersCreditForBM(
-                                firstDate, endDate, widget.selectedRegionId);
+                                firstDate, endDate, selectedRegionId);
                           });
                           callNext(
                               SalesByCreditCutomersForCashier(
@@ -779,12 +783,12 @@ class _StatsGridState extends State<StatsGrid> {
                               context);
                         } else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await provider.fetchCustomersCredit(
                                   firstDate, endDate);
                             } else {
                               await provider.fetchCustomersCreditForBM(
-                                  firstDate, endDate, widget.selectedRegionId);
+                                  firstDate, endDate, selectedRegionId);
                             }
                           });
                           callNext(
@@ -792,14 +796,14 @@ class _StatsGridState extends State<StatsGrid> {
                               context);
                         } else {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               print("ifasllllllllllllllllllllllll");
                               await provider.fetchCustomersCredit(
                                   firstDate, endDate);
                             } else {
                               print("elseeeeeeeeeeeeeeeee");
                               await provider.fetchCustomersCreditForBM(
-                                  firstDate, endDate, widget.selectedRegionId);
+                                  firstDate, endDate, selectedRegionId);
                             }
                           });
                           value2.showSalesByCreditScreen();
@@ -830,28 +834,28 @@ class _StatsGridState extends State<StatsGrid> {
                           print(' DEPOSIT RETURNED BM ');
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchDepositReturnsForBM(
-                                firstDate, endDate, widget.selectedRegionId);
+                                firstDate, endDate, selectedRegionId);
                           });
                           callNext(DepositReturn(fromWhere: 'BM'), context);
                         } else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await provider.fetchDepositReturns(
                                   '', firstDate, endDate);
                             } else {
                               await provider.fetchDepositReturnsForBM(
-                                  firstDate, endDate, widget.selectedRegionId);
+                                  firstDate, endDate, selectedRegionId);
                             }
                           });
                           callNext(DepositReturn(fromWhere: 'GM'), context);
                         } else {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await provider.fetchDepositReturns(
                                   '', firstDate, endDate);
                             } else {
                               await provider.fetchDepositReturnsForBM(
-                                  firstDate, endDate, widget.selectedRegionId);
+                                  firstDate, endDate, selectedRegionId);
                             }
                           });
                           value2.showDepositReturnScreen();
@@ -885,20 +889,20 @@ class _StatsGridState extends State<StatsGrid> {
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
                             await cashierProvider.fetchCouponBookSalesForCash(
-                                widget.selectedRegionId, '', firstDate, endDate);
+                                selectedRegionId, '', firstDate, endDate);
                           });
                           callNext(
                               CouponBookSaleForCashier(fromWhere: 'BM'),
                               context);
                         } else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await cashierProvider
                                   .fetchCouponBookSalesForFinAll(
                                       firstDate, endDate);
                             } else {
                               await cashierProvider.fetchCouponBookSalesForCash(
-                                  widget.selectedRegionId, '', firstDate, endDate);
+                                  selectedRegionId, '', firstDate, endDate);
                             }
                           });
                           callNext(
@@ -906,13 +910,13 @@ class _StatsGridState extends State<StatsGrid> {
                               context);
                         } else {
                           await _showLoadingAndExecute(context, () async {
-                            if (widget.selectedRegionId == "All") {
+                            if (selectedRegionId == "All") {
                               await cashierProvider
                                   .fetchCouponBookSalesForFinAll(
                                       firstDate, endDate);
                             } else {
                               await cashierProvider.fetchCouponBookSalesForCash(
-                                  widget.selectedRegionId, '', firstDate, endDate);
+                                  selectedRegionId, '', firstDate, endDate);
                             }
                           });
                           value2.showCouponBookSaleScreen();

@@ -557,14 +557,18 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                       'amount': totalAmount.toString(),
                                     });
 
-                                    // 2. Add to agreementItems using the "Coupon cooler" name and "Sale" type
-                                    agreementItems.add({
-                                      'name': "Coupon cooler",
-                                      'type': 'Sale',
-                                      'rate': rateValue.toString(),
-                                      'quantity': qty,
-                                      'amount': totalAmount.toString(),
-                                    });
+                                    // 2. Add to agreementItems using the "Coupon cooler" name ONLY if no COUPON_PRODUCT item was added
+                                    bool hasCouponProductInAgreement = agreementItems.any(
+                                        (item) => item['productStatus'] == "COUPON_PRODUCT" || item['PRODUCT_STATUS'] == "COUPON_PRODUCT");
+                                    if (!hasCouponProductInAgreement) {
+                                      agreementItems.add({
+                                        'name': "Coupon cooler",
+                                        'type': 'Sale',
+                                        'rate': rateValue.toString(),
+                                        'quantity': qty,
+                                        'amount': totalAmount.toString(),
+                                      });
+                                    }
                                   }
                                 } else {
                                   // Regular purchased coupons added to BOTH

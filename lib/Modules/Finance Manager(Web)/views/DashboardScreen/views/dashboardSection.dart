@@ -876,11 +876,15 @@ class Dashboardsection extends StatelessWidget {
                 }
             ),
             const SizedBox(height: 16),
-            StatsGrid(
-              fromWhere: 'FM',
-              selectedDate: dateProvider.startCreditHeadDate ?? DateTime.now(),
-              endDate: dateProvider.endCreditHeadDate,
-              selectedRegionId: value.selectedRegionId ?? "All",
+            Consumer<FinanaceManagerMainProvider>(
+              builder: (context, fmProvider, child) {
+                return StatsGrid(
+                  fromWhere: 'FM',
+                  selectedDate: dateProvider.startCreditHeadDate ?? DateTime.now(),
+                  endDate: dateProvider.endCreditHeadDate,
+                  selectedRegionId: fmProvider.selectedRegionId ?? "All",
+                );
+              },
             ),
             const SizedBox(height: 16),
           ],
@@ -1218,7 +1222,15 @@ class DashboardsectionGM extends StatelessWidget {
                 }
             ),
             const SizedBox(height: 16),
-            StatsGrid(fromWhere: 'GM',selectedDate: dateProvider.selectedDate,selectedRegionId: value.selectedRegionId ?? "All",),
+            Consumer<FinanaceManagerMainProvider>(
+              builder: (context, fmProvider, child) {
+                return StatsGrid(
+                  fromWhere: 'GM',
+                  selectedDate: dateProvider.selectedDate,
+                  selectedRegionId: fmProvider.selectedRegionId ?? "All",
+                );
+              },
+            ),
             const SizedBox(height: 16),
           ],
         ),

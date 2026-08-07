@@ -5,6 +5,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -18,6 +19,7 @@ class AddRoutesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<AdminProvider>(context,listen: false);
+    final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
     final _formKey = GlobalKey<FormState>();
     return Scaffold(
         body: Form(
@@ -54,17 +56,21 @@ class AddRoutesScreen extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  from!="edit"?SizedBox():  SizedBox(width: 10,),
-
-                  from=="edit"?  InkWell(
-                    onTap: () {
-                      back(context);
+                  if (from == "edit" || sidebarProvider.showAddRoute || Navigator.canPop(context)) ...[
+                    InkWell(
+                      onTap: () {
+                        if (sidebarProvider.showAddRoute) {
+                          sidebarProvider.setShowAddRoute(false);
+                        } else if (Navigator.canPop(context)) {
+                          back(context);
+                        }
                       },
-                    child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
-                  ):SizedBox(),
-      from!="edit"?SizedBox():  SizedBox(width: 10,),
+                      child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
                   Text_Widget(
-                    text: from=="edit"?"Edit route":"Add Route",
+                    text: from == "edit" ? "Edit route" : "Add Route",
                     fontSize: 22,
                     fontweight: wt500,
                   ),
@@ -265,13 +271,12 @@ class AddRoutesScreen extends StatelessWidget {
                                     Colors.green,
                                   ));
                             }
-                            else
+                             else
                               {
                                 provider.addRoute(addedBy,context);
-                                // provider.clearRouteControllers();
-
+                                sidebarProvider.setShowAddRoute(false);
                               }
-
+                
                           }}))
                   ],
                 );
