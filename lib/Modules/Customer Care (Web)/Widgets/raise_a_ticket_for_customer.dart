@@ -8,6 +8,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/AssignCheckBoxForCustomer.dart';
 import '../Controllers/pendingTasksProvider.dart';
+import '../modalClass/Ticket.dart';
 import '../modalClass/jobRoles.dart';
 import '../utils/ComplaintForm.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
@@ -426,6 +427,8 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                                   }
 
                                   if (value10.validateForm()) {
+                                    Stopwatch sw = Stopwatch()..start();
+                                    debugPrint("⏱️ [raiseTicketSubmit] START");
                                     value10.setLoading(true);
 
                                     try {
@@ -434,6 +437,7 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                                               .collection('CUSTOMERS')
                                               .doc(widget.cusId)
                                               .get();
+                                      debugPrint("⏱️ [raiseTicketSubmit] Customer doc fetched: ${sw.elapsedMilliseconds} ms");
 
                                       if (!context.mounted) return;
 
@@ -450,23 +454,7 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
 
                                       final customerData = customerDoc.data()!;
 
-                                      await value10.addCustomerComplaint(
-                                        customerData['CUSTOMER_ID'] ??
-                                            widget.cusId,
-                                        customerData['CUSTOMER_NAME'] ?? '',
-                                        value10.chosenComplaint ?? '',
-                                        value10.selectedSubOption ?? '',
-                                        value10.bottleQuantity,
-                                        value10.selectedSubOption ?? '',
-                                        value10.otherComplaintText ?? '',
-                                        '',
-                                        customerDataSalesMan: customerData,
-                                      );
-
-                                      if (!context.mounted) return;
-
-                                      final result =
-                                          await value10.addTicketToFirestore(
+                                      final result = await value10.addTicketToFirestore(
                                         customerId: widget.cusId,
                                         complaintBrief: value10
                                             .briefForTicketsController.text,
@@ -474,6 +462,7 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                                             value10.messageController.text,
                                         context: context,
                                       );
+                                      debugPrint("⏱️ [raiseTicketSubmit] Provider method finished: ${sw.elapsedMilliseconds} ms");
 
                                       if (!context.mounted) return;
 
@@ -484,6 +473,7 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                                             .fetchAllPendingTaskTicketRaisedCount();
                                       }
 
+                                      debugPrint("⏱️ [raiseTicketSubmit] 💥 UI Pop and SnackBar shown: ${sw.elapsedMilliseconds} ms");
                                       navigator.pop();
                                       messenger.showSnackBar(
                                         SnackBar(

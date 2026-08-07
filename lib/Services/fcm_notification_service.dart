@@ -238,8 +238,53 @@ class FcmNotificationService {
           roleUpper.contains('SALES MAN') ||
           (!isSalesManager && !isSalesExecutive && !isDriver);
 
+      final String screenVal =
+          (data['screen'] ?? data['Screen'] ?? '').toString().toUpperCase();
+      final String notifTypeVal = (data['notification_type'] ??
+              data['notificationType'] ??
+              data['type'] ??
+              '')
+          .toString()
+          .toUpperCase();
+      final String callTypeVal = (data['callType'] ?? data['call_type'] ?? '')
+          .toString()
+          .toUpperCase();
+      final String titleVal = (data['notificationTitle'] ??
+              data['title'] ??
+              message.notification?.title ??
+              '')
+          .toString()
+          .toUpperCase();
+      final String reqTypeVal =
+          (data['reqType'] ?? data['req_type'] ?? '').toString().toUpperCase();
+
       print(
-          "🚀 FCM Tap Handler - Role: $userRole (isSM: $isSalesManager, isSalesExecutive: $isSalesExecutive, isSalesman: $isSalesman, isDriver: $isDriver), Staff: $staffId, Route: $staffRoute");
+          "🔍 [FCM Tap Payload] screen: '$screenVal', notifType: '$notifTypeVal', callType: '$callTypeVal', reqType: '$reqTypeVal', title: '$titleVal'");
+
+      final bool isTicketOrRequest = notifTypeVal == 'TICKET' ||
+          reqTypeVal == 'TICKET' ||
+          callTypeVal.contains('SHIFT') ||
+          callTypeVal.contains('LOCATION') ||
+          callTypeVal.contains('RETURN') ||
+          callTypeVal.contains('SERVICE') ||
+          callTypeVal.contains('COMPLAINT') ||
+          titleVal.contains('SHIFT') ||
+          titleVal.contains('LOCATION') ||
+          titleVal.contains('RETURN') ||
+          titleVal.contains('SERVICE') ||
+          titleVal.contains('COMPLAINT');
+
+      final bool isPhoneOrder = !isTicketOrRequest &&
+          (notifTypeVal == 'PHONE_ORDER' ||
+              notifTypeVal == 'PHONEORDER' ||
+              screenVal == 'PHONE_ORDER_SCREEN' ||
+              screenVal == 'PHONEORDER' ||
+              screenVal.contains('PHONE_ORDER') ||
+              titleVal.contains('PHONE ORDER') ||
+              titleVal.contains('PHONEORDER'));
+
+      print(
+          "🚀 FCM Tap Handler - Role: $userRole (isSM: $isSalesManager, isSalesExecutive: $isSalesExecutive, isSalesman: $isSalesman, isDriver: $isDriver, isPhoneOrder: $isPhoneOrder, isTicketOrRequest: $isTicketOrRequest), Staff: $staffId, Route: $staffRoute");
 
       BuildContext? context = navigatorKey.currentContext;
       if (context == null && navigatorKey.currentState != null) {
@@ -250,6 +295,7 @@ class FcmNotificationService {
       // 1. SALES MANAGER -> AssignedToMeScreen
       // ==========================================
       if (isSalesManager) {
+        print("📌 [FCM Tap] Handled by Sales Manager logic");
         if (context != null) {
           try {
             final mainProvider =
@@ -266,6 +312,7 @@ class FcmNotificationService {
         }
 
         if (navigatorKey.currentState != null) {
+          print("✅ [SM Tap] Pushing AssignedToMeScreen");
           navigatorKey.currentState!.push(
             MaterialPageRoute(
               builder: (context) => AssignedToMeScreen(
@@ -282,9 +329,66 @@ class FcmNotificationService {
       }
 
       // ==========================================
-      // 2. SALES EXECUTIVE -> PhoneOrderScreen
+      // 2. SALES EXECUTIVE -> PhoneOrderScreen or PendingTaskScreenForSalesMan
       // ==========================================
       if (isSalesExecutive) {
+        print(
+            "📌 [SE Tap] Handled by Sales Executive logic. isPhoneOrder = $isPhoneOrder");
+        if (!isPhoneOrder) {
+          print(
+              "🚀 [SE Tap] Navigating to PendingTaskScreenForSalesMan (fromWhere: 'SE')");
+          // Direct non-PHONE_ORDER notifications (TICKET, COMPLAINT, SHIFT_LOCATION, SERVICE_REQUEST, PRODUCT_RETURN, etc.) for Sales Executive to PendingTaskScreenForSalesMan
+          if (context != null) {
+            try {
+              final saleExPro =
+                  Provider.of<SalesExecutiveProvider>(context, listen: false);
+              final driver =
+                  Provider.of<DriverProvider>(context, listen: false);
+              final salesmanPro =
+                  Provider.of<SalesManProvider>(context, listen: false);
+              final serviceReqPro = Provider.of<Servicerequestcontrollers>(
+                  context,
+                  listen: false);
+
+              saleExPro.fetchDeliveriesCount(regionId, 'PENDING');
+              salesmanPro.fetchAssignedPendingTasks(
+                  regionId, '', 'SALES_EXECUTIVE', staffId);
+              salesmanPro.fetchAssignedShiftedLocationTasks(staffId);
+              driver.fetchBottleProductIds();
+              serviceReqPro.setCategory('Pending');
+            } catch (e) {
+              print(
+                  "⚠️ Error preparing Sales Executive PendingTaskScreenForSalesMan: $e");
+            }
+          }
+
+          if (navigatorKey.currentState != null) {
+            print(
+                "✅ [SE Tap] Pushed PendingTaskScreenForSalesMan successfully");
+            navigatorKey.currentState!.push(
+              MaterialPageRoute(
+                builder: (context) => PendingTaskScreenForSalesMan(
+                  addedById: staffId,
+                  addedbyName: staffName,
+                  addedbyPhone: staffPhone,
+                  addedRoute: '',
+                  region: regionName,
+                  regionId: regionId,
+                  taskId: '',
+                  fromWhere: 'SE',
+                  routeId: '',
+                ),
+              ),
+            );
+            return;
+          } else {
+            print("❌ [SE Tap] navigatorKey.currentState is NULL!");
+          }
+        } else {
+          print("🚀 [SE Tap] Navigating to PhoneOrderScreen");
+        }
+
+        // PHONE_ORDER notification case for Sales Executive
         String selectedRoute = staffRoute;
         if (context != null) {
           try {
@@ -307,7 +411,7 @@ class FcmNotificationService {
 
             if (regionName.isNotEmpty) {
               try {
-                await salesExecutiveProvider.fetchCouponRegionWise(regionName);
+                salesExecutiveProvider.fetchCouponRegionWise(regionName);
               } catch (_) {}
             }
 
@@ -315,30 +419,29 @@ class FcmNotificationService {
               selectedRoute = salesExecutiveProvider.homeSelectedRoute;
             }
 
-            await salesManPro.fetchPhoneOrdersForSalesMan(
+            salesManPro
+                .fetchPhoneOrdersForSalesMan(
               regionId,
               'Sales Executive',
               selectedRoute,
               "PENDING",
               firstDate,
               endDate,
-            );
-
-            salesHomePro.selectCategoryPhoneOrder('Pending');
-
-            await salesManPro.markOrdersAsViewed(staffId);
+            )
+                .then((_) {
+              salesHomePro.selectCategoryPhoneOrder('Pending');
+              salesManPro.markOrdersAsViewed(staffId);
+              salesManPro.setPhoneOrdersLoading(false);
+            }).catchError((e) {
+              salesManPro.setPhoneOrdersLoading(false);
+            });
           } catch (e) {
             print("⚠️ Error preparing Sales Executive PhoneOrderScreen: $e");
-          } finally {
-            try {
-              final salesManPro =
-                  Provider.of<SalesManProvider>(context, listen: false);
-              salesManPro.setPhoneOrdersLoading(false);
-            } catch (_) {}
           }
         }
 
         if (navigatorKey.currentState != null) {
+          print("✅ [SE Tap] Pushed PhoneOrderScreen successfully");
           navigatorKey.currentState!.push(
             MaterialPageRoute(
               builder: (context) => PhoneOrderScreen(
@@ -353,13 +456,73 @@ class FcmNotificationService {
             ),
           );
           return;
+        } else {
+          print("❌ [SE Tap] navigatorKey.currentState is NULL!");
         }
       }
 
       // ==========================================
-      // 3. SALESMAN -> PhoneOrderScreen
+      // 3. SALESMAN -> PendingTaskScreenForSalesMan or PhoneOrderScreen
       // ==========================================
       if (isSalesman) {
+        if (!isPhoneOrder) {
+          // Direct non-PHONE_ORDER notifications (TICKET, COMPLAINT, SHIFT_LOCATION, SERVICE_REQUEST, PRODUCT_RETURN, etc.) to PendingTaskScreenForSalesMan
+          if (context != null) {
+            try {
+              final serviceReqPro = Provider.of<Servicerequestcontrollers>(
+                  context,
+                  listen: false);
+              final salesmanPro =
+                  Provider.of<SalesManProvider>(context, listen: false);
+              final driverPro =
+                  Provider.of<DriverProvider>(context, listen: false);
+
+              serviceReqPro.setCategory('Pending');
+              salesmanPro.fetchAssignedPendingTasks(
+                  regionId, staffRoute, 'SALESMAN', staffId);
+              salesmanPro.fetchAssignedShiftedLocationTasks(staffId);
+              serviceReqPro.fetchPendingServiceRequests(staffRoute, regionId);
+              driverPro.fetchBottleProductIds();
+            } catch (e) {
+              print(
+                  "⚠️ Error preparing Salesman PendingTaskScreenForSalesMan: $e");
+            }
+          }
+
+          if (navigatorKey.currentState != null) {
+            String routeIdVal = '';
+            try {
+              final routeIdList = prefs.getStringList('routeId');
+              if (routeIdList != null && routeIdList.isNotEmpty) {
+                routeIdVal = routeIdList.first;
+              }
+            } catch (_) {}
+            if (routeIdVal.isEmpty) {
+              routeIdVal = prefs.getString('routeId') ??
+                  prefs.getString('driverrouteId') ??
+                  '';
+            }
+
+            navigatorKey.currentState!.push(
+              MaterialPageRoute(
+                builder: (context) => PendingTaskScreenForSalesMan(
+                  addedById: staffId,
+                  addedbyName: staffName,
+                  addedbyPhone: staffPhone,
+                  addedRoute: staffRoute,
+                  region: regionName,
+                  regionId: regionId,
+                  taskId: '',
+                  fromWhere: 'SM',
+                  routeId: routeIdVal,
+                ),
+              ),
+            );
+            return;
+          }
+        }
+
+        // PHONE_ORDER notification case for Salesman
         if (context != null) {
           try {
             final salesManPro =
@@ -376,18 +539,21 @@ class FcmNotificationService {
             salesManPro.updatePhoneOrderDate(now);
             salesManPro.resetSaleState();
 
-            await salesManPro.fetchPhoneOrdersForSalesMan(
+            salesManPro
+                .fetchPhoneOrdersForSalesMan(
               regionId,
               userRole,
               staffRoute,
               "PENDING",
               firstDate,
               endDate,
-            );
-
-            salesHomePro.selectCategoryPhoneOrder('Pending');
-
-            await salesManPro.markOrdersAsViewed(staffId);
+            )
+                .then((_) {
+              salesHomePro.selectCategoryPhoneOrder('Pending');
+              salesManPro.markOrdersAsViewed(staffId);
+            }).catchError((e) {
+              print("⚠️ Error prefetching Salesman phone orders: $e");
+            });
           } catch (e) {
             print("⚠️ Error preparing Salesman PhoneOrderScreen: $e");
           }
@@ -403,6 +569,7 @@ class FcmNotificationService {
                 userRouteNumber: staffRoute,
                 fromWhere: 'SALESMAN',
                 userDesignation: userRole,
+                isFromPhoneOrder: 'YES',
               ),
             ),
           );
@@ -411,55 +578,100 @@ class FcmNotificationService {
       }
 
       // ==========================================
-      // 4. DRIVER -> PhoneOrderScreen
+      // 4. DRIVER -> PhoneOrderScreen (for PHONE_ORDER) or NavBarScreen_Driver (App Home)
       // ==========================================
       if (isDriver) {
-        if (context != null) {
-          try {
-            final salesManPro =
-                Provider.of<SalesManProvider>(context, listen: false);
-            final salesHomePro =
-                Provider.of<SalesmenHomescreenProvider>(context, listen: false);
+        final String driverRole = userRole.isNotEmpty ? userRole : 'Driver';
 
-            DateTime now = DateTime.now();
-            DateTime firstDate = DateTime(now.year, now.month, now.day);
-            DateTime endDate = firstDate
-                .add(const Duration(hours: 23, minutes: 59, seconds: 59));
+        if (isPhoneOrder) {
+          print(
+              "🔔 Driver Phone Order Notification Tapped -> Navigating immediately to PhoneOrderScreen");
+          DateTime now = DateTime.now();
+          DateTime firstDate = DateTime(now.year, now.month, now.day);
+          DateTime endDate = firstDate
+              .add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-            salesManPro.updatePhoneOrderDate(now);
-            salesManPro.resetSaleState();
+          if (context != null) {
+            try {
+              final salesManPro =
+                  Provider.of<SalesManProvider>(context, listen: false);
+              final salesHomePro = Provider.of<SalesmenHomescreenProvider>(
+                  context,
+                  listen: false);
 
-            await salesManPro.fetchPhoneOrdersForSalesMan(
-              regionId,
-              userRole,
-              staffRoute,
-              "PENDING",
-              firstDate,
-              endDate,
-            );
+              salesManPro.updatePhoneOrderDate(now);
+              salesManPro.resetSaleState();
 
-            salesHomePro.selectCategoryPhoneOrder('Pending');
-
-            await salesManPro.markOrdersAsViewed(staffId);
-          } catch (e) {
-            print("⚠️ Error preparing Driver PhoneOrderScreen: $e");
+              salesManPro
+                  .fetchPhoneOrdersForSalesMan(
+                regionId,
+                driverRole,
+                staffRoute,
+                "PENDING",
+                firstDate,
+                endDate,
+              )
+                  .then((_) {
+                salesHomePro.selectCategoryPhoneOrder('Pending');
+                salesManPro.markOrdersAsViewed(staffId);
+              }).catchError((e) {
+                print("⚠️ Error prefetching Driver phone orders: $e");
+              });
+            } catch (e) {
+              print("⚠️ Error preparing Driver PhoneOrderScreen: $e");
+            }
           }
-        }
 
-        if (navigatorKey.currentState != null) {
-          navigatorKey.currentState!.push(
-            MaterialPageRoute(
-              builder: (context) => PhoneOrderScreen(
-                addedByName: staffName,
-                addedById: staffId,
-                addedByPhone: staffPhone,
-                userRouteNumber: staffRoute,
-                fromWhere: 'DRIVER',
-                userDesignation: userRole,
+          if (navigatorKey.currentState != null) {
+            navigatorKey.currentState!.push(
+              MaterialPageRoute(
+                builder: (context) => PhoneOrderScreen(
+                  addedByName: staffName,
+                  addedById: staffId,
+                  addedByPhone: staffPhone,
+                  userRouteNumber: staffRoute,
+                  fromWhere: 'DRIVER',
+                  userDesignation: driverRole,
+                  isFromPhoneOrder: 'YES',
+                ),
               ),
-            ),
-          );
-          return;
+            );
+            return;
+          }
+        } else {
+          // NON-PHONE_ORDER notification for Driver -> Navigate to App Home (NavBarScreen_Driver)
+          print(
+              "🔔 Driver Non-Phone Order Notification Tapped -> Navigating to NavBarScreen_Driver");
+          String routeIdVal = '';
+          try {
+            final routeIdList = prefs.getStringList('routeId');
+            if (routeIdList != null && routeIdList.isNotEmpty) {
+              routeIdVal = routeIdList.first;
+            }
+          } catch (_) {}
+          if (routeIdVal.isEmpty) {
+            routeIdVal = prefs.getString('driverrouteId') ??
+                prefs.getString('routeId') ??
+                '';
+          }
+
+          if (navigatorKey.currentState != null) {
+            navigatorKey.currentState!.push(
+              MaterialPageRoute(
+                builder: (context) => NavBarScreen_Driver(
+                  userName: staffName,
+                  userId: staffId,
+                  userPhone: staffPhone,
+                  userRouteNumber: staffRoute,
+                  userRegionId: regionId,
+                  userRegion: regionName,
+                  userDesignation: driverRole,
+                  userRouteId: routeIdVal,
+                ),
+              ),
+            );
+            return;
+          }
         }
       }
     } catch (e) {

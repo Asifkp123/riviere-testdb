@@ -1061,7 +1061,7 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
           sizedBoxHT10,
           _buildOnlineHeader(),
           sizedBoxHT10,
-          widget.fromWhere == "HC"?
+          widget.fromWhere == "HC"|| widget.fromWhere == "BM"|| widget.fromWhere == "GM"|| widget.fromWhere == "HC"?
               SizedBox():
           Consumer<CashierProvider>(
             builder: (context32, cashierPro, child) {
@@ -1162,7 +1162,7 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
               );
             },
           ):
-          widget.fromWhere == "BM"?
+          widget.fromWhere == "BM"|| widget.fromWhere == "GM"?
           Consumer<FinanaceManagerMainProvider>(
             builder: (context, hcProvider, child) {
               return Row(
@@ -1248,7 +1248,7 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
           ),
         )
             :
-        widget.fromWhere == "BM"?
+        widget.fromWhere == "BM"|| widget.fromWhere == "GM"?
         Expanded(
           child: Consumer<FinanaceManagerMainProvider>(
             builder: (context34, cashierPro, child) {

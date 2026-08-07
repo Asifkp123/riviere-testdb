@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Widgets/AlertBoxes/alertBox_Approved.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/connectivity_service.dart';
 import '../../../../Constants/fontSize.dart';
@@ -703,6 +704,129 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                     //     },
                     //   ),
                     // ),
+                    // Expanded(
+                    //   child: PrimaryButton_Widget(
+                    //     text: "Ok",
+                    //     onPressed: () async {
+                    //       if (exeProv.isApprovingDriverToExecutive) return;
+                    //
+                    //       bool hasNetwork = await checkNetworkBeforeAction(context);
+                    //       if (!hasNetwork) {
+                    //         return;
+                    //       }
+                    //
+                    //       try {
+                    //         exeProv.isApprovingDriverToExecutive = true;
+                    //         exeProv.notifyListeners();
+                    //
+                    //         bool networkLost = false;
+                    //         final connectSub = Connectivity().onConnectivityChanged.listen((results) {
+                    //           if (results.every((r) => r == ConnectivityResult.none)) {
+                    //             networkLost = true;
+                    //           }
+                    //         });
+                    //
+                    //         Future<void> networkWatcher() async {
+                    //           while (!networkLost) {
+                    //             await Future.delayed(const Duration(milliseconds: 500));
+                    //           }
+                    //           throw Exception("Network lost during transfer.");
+                    //         }
+                    //
+                    //         await Future.any([
+                    //           Future(() async {
+                    //             if (item.addedByType == "Driver") {
+                    //               await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, item.routeId.first);
+                    //               await exeProv.incrementInStockExecutive(
+                    //                 routeId: item.routeId.first,
+                    //                 driverId: item.addedById,
+                    //                 routeNumber: item.routeNumber.first,
+                    //                 regionId: item.regionId,
+                    //                 from: "driver",
+                    //                 transferDocId: item.docId,
+                    //                 executiveId: '',
+                    //                 transferToExecutiveId: item.transferToExecutiveId,
+                    //               );
+                    //             } else if (item.addedByType == "Sales Executive") {
+                    //               await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, '', senderExecutiveId: item.addedById);
+                    //               await exeProv.incrementInStockExecutive(
+                    //                 executiveId: item.addedById,
+                    //                 from: "executive",
+                    //                 transferDocId: item.docId,
+                    //                 transferToExecutiveId: '',
+                    //                 regionId: item.regionId,
+                    //                 routeNumber: '',
+                    //                 routeId: '',
+                    //                 driverId: '',
+                    //               );
+                    //             } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                    //               await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, '');
+                    //               print("executiveId for increment stock : ${item.transferId}");
+                    //               await exeProv.incrementInStockExecutive(
+                    //                 executiveId: item.transferToExecutiveId,
+                    //                 regionId: item.regionId,
+                    //                 from: "region",
+                    //                 transferDocId: item.docId,
+                    //                 driverId: '',
+                    //                 routeId: item.regionId,
+                    //                 routeNumber: '',
+                    //                 transferToExecutiveId: '',
+                    //               );
+                    //             }
+                    //           }),
+                    //           networkWatcher(), // fires immediately when net cuts
+                    //         ]);
+                    //
+                    //         await connectSub.cancel();
+                    //
+                    //         print("🟢 [DEBUG] All operations completed successfully");
+                    //
+                    //         if (!context.mounted) return;
+                    //         Navigator.pop(context);
+                    //
+                    //         HoverSnackbar.show(
+                    //           "Transfer Success",
+                    //           "Stock updated successfully.",
+                    //           icon: Icons.check_circle_outline_rounded,
+                    //           backgroundColor: Colors.green.shade700,
+                    //           duration: const Duration(seconds: 3),
+                    //         );
+                    //
+                    //       } catch (e, stackTrace) {
+                    //         print("🔴 [DEBUG] ERROR: $e");
+                    //         print("🔴 [DEBUG] StackTrace: $stackTrace");
+                    //         exeProv.isApprovingDriverToExecutive = false;
+                    //         exeProv.notifyListeners();
+                    //
+                    //         final isUnknownState = e.toString().contains("TIMEOUT_UNKNOWN_STATE");
+                    //
+                    //         if (!context.mounted) return;
+                    //         Navigator.pop(context);
+                    //
+                    //         HoverSnackbar.show(
+                    //           isUnknownState ? "Status Unclear" : "Transfer Failed",
+                    //           isUnknownState
+                    //               ? "Request timed out. Please pull to refresh and check stock before retrying."
+                    //               : "Something went wrong or network lost. Please try again.",
+                    //           icon: Icons.error_outline_rounded,
+                    //           backgroundColor: isUnknownState ? Colors.orange.shade700 : Colors.red.shade700,
+                    //           duration: const Duration(seconds: 4),
+                    //         );
+                    //
+                    //         if (!isUnknownState) {
+                    //           await Future.delayed(const Duration(milliseconds: 500));
+                    //           await exeProv.revertTransferToPending(item.docId);
+                    //
+                    //           if (!context.mounted) return;
+                    //         }
+                    //
+                    //       } finally {
+                    //         exeProv.isApprovingDriverToExecutive = false;
+                    //         exeProv.notifyListeners();
+                    //       }
+                    //     },
+                    //   ),
+                    // ),
                     Expanded(
                       child: PrimaryButton_Widget(
                         text: "Ok",
@@ -713,7 +837,11 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                           if (!hasNetwork) {
                             return;
                           }
-
+                          final prefs = await SharedPreferences.getInstance();
+                          final String approvedByUserIdValue = prefs.getString('userId') ?? "";
+                          final String approvedByUserNameValue = prefs.getString('userName') ?? "";
+                          final String approvedByPhoneValue = prefs.getString('phoneNumber') ?? "";
+                          final String approvedByJobRoleValue = prefs.getString('job_role') ?? "";
                           try {
                             exeProv.isApprovingDriverToExecutive = true;
                             exeProv.notifyListeners();
@@ -735,7 +863,7 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                             await Future.any([
                               Future(() async {
                                 if (item.addedByType == "Driver") {
-                                  await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, item.routeId.first);
+                                  // await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, item.routeId.first);
                                   await exeProv.incrementInStockExecutive(
                                     routeId: item.routeId.first,
                                     driverId: item.addedById,
@@ -745,9 +873,18 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                                     transferDocId: item.docId,
                                     executiveId: '',
                                     transferToExecutiveId: item.transferToExecutiveId,
+
+                                    approveDocId: item.docId,                          // ADD
+                                    approveExecutiveId: item.transferToExecutiveId,    // ADD
+                                    approveReceiverRouteId: item.routeId.first,         // ADD
+                                    approvedByUserId: approvedByUserIdValue,              // ADD
+                                    approvedByUserName: approvedByUserNameValue,          // ADD
+                                    approvedByPhone: approvedByPhoneValue,                // ADD
+                                    approvedByJobRole: approvedByJobRoleValue,
                                   );
+                                  exeProv.applyApprovedLocalStateExecutive(item);
                                 } else if (item.addedByType == "Sales Executive") {
-                                  await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, '', senderExecutiveId: item.addedById);
+                                  // await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, '', senderExecutiveId: item.addedById);
                                   await exeProv.incrementInStockExecutive(
                                     executiveId: item.addedById,
                                     from: "executive",
@@ -757,9 +894,18 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                                     routeNumber: '',
                                     routeId: '',
                                     driverId: '',
+
+                                    approveDocId: item.docId,                          // ADD
+                                    approveExecutiveId: item.transferToExecutiveId,    // ADD
+                                    approveSenderExecutiveId: item.addedById,            // ADD
+                                    approvedByUserId: approvedByUserIdValue,              // ADD
+                                    approvedByUserName: approvedByUserNameValue,          // ADD
+                                    approvedByPhone: approvedByPhoneValue,                // ADD
+                                    approvedByJobRole: approvedByJobRoleValue,
                                   );
+                                  exeProv.applyApprovedLocalStateExecutive(item);
                                 } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
-                                  await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, '');
+                                  // await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, '');
                                   print("executiveId for increment stock : ${item.transferId}");
                                   await exeProv.incrementInStockExecutive(
                                     executiveId: item.transferToExecutiveId,
@@ -770,7 +916,15 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                                     routeId: item.regionId,
                                     routeNumber: '',
                                     transferToExecutiveId: '',
+
+                                    approveDocId: item.docId,                          // ADD
+                                    approveExecutiveId: item.transferToExecutiveId,    // ADD
+                                    approvedByUserId: approvedByUserIdValue,              // ADD
+                                    approvedByUserName: approvedByUserNameValue,          // ADD
+                                    approvedByPhone: approvedByPhoneValue,                // ADD
+                                    approvedByJobRole: approvedByJobRoleValue,
                                   );
+                                  exeProv.applyApprovedLocalStateExecutive(item);
                                 }
                               }),
                               networkWatcher(), // fires immediately when net cuts

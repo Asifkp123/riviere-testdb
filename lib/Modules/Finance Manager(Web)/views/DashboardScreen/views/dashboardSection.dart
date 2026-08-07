@@ -876,11 +876,15 @@ class Dashboardsection extends StatelessWidget {
                 }
             ),
             const SizedBox(height: 16),
-            StatsGrid(
-              fromWhere: 'FM',
-              selectedDate: dateProvider.startCreditHeadDate ?? DateTime.now(),
-              endDate: dateProvider.endCreditHeadDate,
-              selectedRegionId: value.selectedRegionId ?? "All",
+            Consumer<FinanaceManagerMainProvider>(
+              builder: (context, fmProvider, child) {
+                return StatsGrid(
+                  fromWhere: 'FM',
+                  selectedDate: dateProvider.startCreditHeadDate ?? DateTime.now(),
+                  endDate: dateProvider.endCreditHeadDate,
+                  selectedRegionId: fmProvider.selectedRegionId ?? "All",
+                );
+              },
             ),
             const SizedBox(height: 16),
           ],
@@ -1044,6 +1048,7 @@ class DashboardsectionGM extends StatelessWidget {
                             ? ['All']
                             : ['All', ...value1.regionsListForFM.map((region) => region.regionName).toList()],
                         onTabChanged: (String selectedRegion) async {
+                          print("DEBUG >>> Tab tapped: $selectedRegion");
                           String regionId = "All";
 
                           if (selectedRegion != "All") {
@@ -1052,9 +1057,11 @@ class DashboardsectionGM extends StatelessWidget {
                               orElse: () => RegionModelForFc("", "", false),
                             );
                             regionId = selectedRegionModel.regionId;
+                            print("DEBUG >>> Matched regionId: $regionId");
                           }
 
                           value.setSelectedRegion(regionId, selectedRegion);
+                          print("DEBUG >>> value1.selectedRegionId after set: ${value1.selectedRegionId}");   // 3
                           DateTime day = dateProvider.selectedDate;
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
@@ -1218,7 +1225,15 @@ class DashboardsectionGM extends StatelessWidget {
                 }
             ),
             const SizedBox(height: 16),
-            StatsGrid(fromWhere: 'GM',selectedDate: dateProvider.selectedDate,selectedRegionId: value.selectedRegionId ?? "All",),
+            Consumer<FinanaceManagerMainProvider>(
+              builder: (context, fmProvider, child) {
+                return StatsGrid(
+                  fromWhere: 'GM',
+                  selectedDate: dateProvider.selectedDate,
+                  selectedRegionId: fmProvider.selectedRegionId ?? "All",
+                );
+              },
+            ),
             const SizedBox(height: 16),
           ],
         ),

@@ -18,7 +18,7 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<SalesExecutiveProvider>(
       builder: (context1, provider, child) {
-        if (!provider.isPetBottleCustomer) return const SizedBox.shrink();
+        // if (!provider.isPetBottleCustomer) return const SizedBox.shrink();
 
         var selectedProducts = provider.petBottleList
             .where((product) => product.isSelected)

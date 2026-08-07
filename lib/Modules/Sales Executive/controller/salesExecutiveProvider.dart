@@ -3543,7 +3543,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       Map<String, dynamic> productsMap = {};
       if (fromWhere == "NEW") {
-        if (isPetBottleCustomer) {
+        if (isPetBottleCustomer || petBottleList.any((product) => product.isSelected)) {
           for (var petBottle in petBottleList
               .where((product) => product.isSelected)
               .toSet()
@@ -3580,7 +3580,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           enquiryMap["PRODUCTS"] = productsMap;
         }
       } else {
-        if (isPetBottleCustomer) {
+        if (isPetBottleCustomer || petBottleList.any((product) => product.isSelected)) {
           for (var petBottle in petBottleList
               .where((product) => product.isSelected)
               .toSet()
@@ -14043,7 +14043,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   // }
   Future<void> stockTransferApprove(
       String actualDocId, String executiveId, String receiverRouteId,
-      {String? senderExecutiveId}) async {
+      {String? senderExecutiveId})
+  async {
     print(
         "Starting stockTransferApprove for docId: $actualDocId, executiveId: $executiveId, receiverRouteId: $receiverRouteId");
     // isApprovingDriverToExecutive = true;
@@ -14183,7 +14184,13 @@ class SalesExecutiveProvider with ChangeNotifier {
       rethrow;
     }
   }
-
+  void applyApprovedLocalStateExecutive(StockTransferModel item) {
+    item.transferStatus = "Approved";
+    filterStockTransferList.removeWhere(
+          (e) => e.docId == item.docId || e.transferId == item.transferId,
+    );
+    notifyListeners();
+  }
   Future<void> revertTransferToPending(String actualDocId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'revertTransferToPending',
@@ -18385,7 +18392,16 @@ class SalesExecutiveProvider with ChangeNotifier {
     String? routeNumber,
     String? from,
     String? transferDocId,
-  }) async {
+    String? approveDocId,
+    String? approveExecutiveId,
+    String? approveReceiverRouteId,
+    String? approveSenderExecutiveId,
+    String? approvedByUserId,
+    String? approvedByUserName,
+    String? approvedByPhone,
+    String? approvedByJobRole,
+  })
+  async {
     final prefs = await SharedPreferences.getInstance();
     final String? userId = prefs.getString('userId');
 
@@ -18411,6 +18427,14 @@ class SalesExecutiveProvider with ChangeNotifier {
               "from": from,
               "transferDocId": transferDocId,
               "userId": userId,
+              "approveDocId": approveDocId,
+              "approveExecutiveId": approveExecutiveId,
+              "approveReceiverRouteId": approveReceiverRouteId,
+              "approveSenderExecutiveId": approveSenderExecutiveId,
+              "approvedByUserId": approvedByUserId,
+              "approvedByUserName": approvedByUserName,
+              "approvedByPhone": approvedByPhone,
+              "approvedByJobRole": approvedByJobRole,
             }),
           )
           .timeout(const Duration(seconds: 30));
@@ -25021,7 +25045,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     // Check Pet Bottle Prices and FOC if applicable
-    if (isPetBottleCustomer) {
+    if (isPetBottleCustomer || petBottleList.any((product) => product.isSelected)) {
       for (var product in petBottleList) {
         if (product.isSelected) {
           // Strict Price check - maintain strict equality
