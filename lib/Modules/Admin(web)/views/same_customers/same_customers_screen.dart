@@ -214,7 +214,7 @@ class SameCustomersScreen extends StatelessWidget {
                     builder: (context1) {
                       final isRegionSelected = dbProvider.selectedCity != 'All' &&
                           dbProvider.selectedCity.isNotEmpty;
-                      
+
                       if (isRegionSelected && adminController.routeNumbersList.isEmpty && !adminController.isRoutesLoading) {
                         WidgetsBinding.instance.addPostFrameCallback((_) {
                           adminController.fetchRoutesByRegion(dbProvider.selectedCity);
@@ -271,8 +271,8 @@ class SameCustomersScreen extends StatelessWidget {
                       selectedValue: adminController.selectedEnquiryBy,
                       onChanged: (val) async {
                         adminController.setSelectedEnquiryBy(val);
-                        await adminController.fetchExecutivesByRegion(
-                            adminController.selectedCityRegion, val!);
+                        await adminController.fetchExecutivesByRegionRoute(
+                            adminController.selectedCityRegion, val!,dbProvider.routeNumberController.text);
                       },
                       items: const [
                         "Salesman",

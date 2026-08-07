@@ -120,7 +120,7 @@ class AdminProvider with ChangeNotifier {
       await getRegionsForAdmin();
       await fetchJobRoles();
       getJobRollForAdmin();
-      await getRouteDetails(); // ✅ Fetch route details on startup
+      // await getRouteDetails(); // ✅ Fetch route details on startup
       await getLocations();
     }
 
@@ -4503,7 +4503,7 @@ List<String> locationNamesTo=[];
     session.end();
   }
 
-  Future<void> getBuildingDetailsRoutes(String routeno) async {
+  Future<void> getBuildingDetailsRoutes(String routeno,String regionName,) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getBuildingDetailsRoutes',
     );
@@ -4512,6 +4512,7 @@ List<String> locationNamesTo=[];
 
     var datas = await db
         .collection("BUILDINGS")
+        .where("REGION", isEqualTo: regionName)
         .where("ROUTE_NUMBER", isEqualTo: routeno)
         .orderBy("ADDED_DATE", descending: true)
         .get();
@@ -6785,6 +6786,16 @@ List<String> locationNamesTo=[];
     selectedStaffRole = staffRole ?? 'All';
     _selectedRouteNoForReport = staffRoute ?? '';
     selectedStatuss = status ?? 'Active';
+
+    if (!isAnyStaffFilterActive()) {
+      filteredStaffList.clear();
+      addStaffDetailsList.clear();
+      staffList.clear();
+      staffDocCount = 0;
+      isStaffLoading = false;
+      notifyListeners();
+      return;
+    }
 
     try {
       // reset pagination
@@ -14433,70 +14444,62 @@ List<String> locationNamesTo=[];
         .toList();
   }
 
-  // Future<void> deleteRoute(String routeId) async {
-  //   try {
-  //     await db.collection("ROUTES").doc(routeId).delete();
-  //
-  //     // ✅ Remove from local list
-  //     routeDetailsList.removeWhere((route) => route.routeId == routeId);
-  //
-  //     notifyListeners(); // ✅ Notify UI to update
-  //
-  //     print("Route deleted successfully.");
-  //   } catch (e) {
-  //     print("Error deleting route: $e");
-  //   }
-  // }
   // Future<void> deleteRoute(String routeId, BuildContext context) async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'deleteRoute',
+  //   );
+  //   final messenger = ScaffoldMessenger.of(context);
+  //   final navigator = Navigator.of(context, rootNavigator: true);
+  //
   //   try {
   //     isAddingRoute = true;
   //     notifyListeners();
-
-  //     print("🗑️ Deleting Route: $routeId");
-
-  //     /// ================= DELETE PRODUCTS SUBCOLLECTION =================
+  //
+  //     showDialog(
+  //       context: context,
+  //       barrierDismissible: false,
+  //       builder: (context) => const Center(
+  //         child: CircularProgressIndicator(),
+  //       ),
+  //     );
+  //
   //     final productsSnapshot = await db
   //         .collection("STOCKS")
   //         .doc(routeId)
   //         .collection("PRODUCTS")
   //         .get();
-
+  //         session.trackRead('STOCKS', 'query', productsSnapshot.docs.length);
+  //
   //     if (productsSnapshot.docs.isNotEmpty) {
   //       WriteBatch batch = db.batch();
-
   //       for (var doc in productsSnapshot.docs) {
   //         batch.delete(doc.reference);
   //       }
-
   //       await batch.commit();
   //     }
-
-  //     /// ================= DELETE STOCK DOCUMENT =================
+  //
   //     await db.collection("STOCKS").doc(routeId).delete();
-
-  //     /// ================= DELETE ROUTE DOCUMENT =================
+  //     session.trackDelete('STOCKS', 'doc', 1);
   //     await db.collection("ROUTES").doc(routeId).delete();
-
-  //     /// ================= ✅ UPDATE BOTH LISTS =================
+  //     session.trackDelete('STOCKS', 'doc', 1);
+  //
   //     routeDetailsList.removeWhere((route) => route.routeId == routeId);
-
   //     filteradminViewRoutesList.removeWhere((route) => route.routID == routeId);
-
+  //
   //     notifyListeners();
-
-  //     /// ================= UI FEEDBACK =================
-  //     ScaffoldMessenger.of(context).showSnackBar(
+  //
+  //     navigator.pop();
+  //
+  //     messenger.showSnackBar(
   //       const SnackBar(
   //         content: Text('Route deleted successfully!'),
-  //         backgroundColor: Colors.red,
+  //         backgroundColor: Colors.green,
   //       ),
   //     );
-
-  //     print("✅ Route deleted successfully");
   //   } catch (e) {
-  //     print("❌ Error deleting route: $e");
-
-  //     ScaffoldMessenger.of(context).showSnackBar(
+  //     navigator.pop();
+  //
+  //     messenger.showSnackBar(
   //       const SnackBar(
   //         content: Text('Error deleting route'),
   //         backgroundColor: Colors.red,
@@ -14505,13 +14508,29 @@ List<String> locationNamesTo=[];
   //   } finally {
   //     isAddingRoute = false;
   //     notifyListeners();
+  //     session.end();
   //   }
   // }
+  Future<void> _commitInChunks(List<DocumentReference> refs) async {
+    const chunkSize = 450; // headroom under Firestore's 500-op batch limit
+    for (var i = 0; i < refs.length; i += chunkSize) {
+      final end = (i + chunkSize > refs.length) ? refs.length : i + chunkSize;
+      final chunk = refs.sublist(i, end);
+      final batch = db.batch();
+      for (final ref in chunk) {
+        batch.delete(ref);
+      }
+      await batch.commit();
+    }
+  }
 
-  Future<void> deleteRoute(String routeId, BuildContext context) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'deleteRoute',
-    );
+  Future<void> deleteRoute(
+      String routeId,
+      String regionId,
+      String routeNumber,
+      BuildContext context,
+      ) async {
+    final session = FirestoreLogger.I.startSession(functionName: 'deleteRoute');
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context, rootNavigator: true);
 
@@ -14527,25 +14546,71 @@ List<String> locationNamesTo=[];
         ),
       );
 
-      final productsSnapshot = await db
-          .collection("STOCKS")
-          .doc(routeId)
-          .collection("PRODUCTS")
-          .get();
-          session.trackRead('STOCKS', 'query', productsSnapshot.docs.length);
+      // Run all the lookup queries concurrently
+      final results = await Future.wait([
+        db.collection("STOCKS").doc(routeId).collection("PRODUCTS").get(),
+        db
+            .collection("STAFF_DETAILS")
+            .where("STAFF_ROUTE_ID", arrayContains: routeId)
+            .where("STAFF_JOB_ROLE", whereIn: ["Driver", "Salesman"])
+            .get(),
+        db
+            .collection("CUSTOMERS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .get(),
+        db
+            .collection("LOCATIONS")
+            .where("LOCATION_ROUTE_ID", isEqualTo: routeId)
+            .get(),
+        db
+            .collection("BUILDINGS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .get(),
+      ]);
+
+      final productsSnapshot = results[0];
+      final staffSnapshot = results[1];
+      final customersSnapshot = results[2];
+      final locationsSnapshot = results[3];
+      final buildingsSnapshot = results[4];
+
+      session.trackRead('STOCKS', 'query', productsSnapshot.docs.length);
+      session.trackRead('STAFF_DETAILS', 'query', staffSnapshot.docs.length);
+      session.trackRead('CUSTOMERS', 'query', customersSnapshot.docs.length);
+      session.trackRead('LOCATIONS', 'query', locationsSnapshot.docs.length);
+      session.trackRead('BUILDINGS', 'query', buildingsSnapshot.docs.length);
 
       if (productsSnapshot.docs.isNotEmpty) {
-        WriteBatch batch = db.batch();
-        for (var doc in productsSnapshot.docs) {
-          batch.delete(doc.reference);
-        }
-        await batch.commit();
+        await _commitInChunks(productsSnapshot.docs.map((d) => d.reference).toList());
+        session.trackDelete('STOCKS', 'query', productsSnapshot.docs.length);
+      }
+
+      if (staffSnapshot.docs.isNotEmpty) {
+        await _commitInChunks(staffSnapshot.docs.map((d) => d.reference).toList());
+        session.trackDelete('STAFF_DETAILS', 'query', staffSnapshot.docs.length);
+      }
+
+      if (customersSnapshot.docs.isNotEmpty) {
+        await _commitInChunks(customersSnapshot.docs.map((d) => d.reference).toList());
+        session.trackDelete('CUSTOMERS', 'query', customersSnapshot.docs.length);
+      }
+
+      if (locationsSnapshot.docs.isNotEmpty) {
+        await _commitInChunks(locationsSnapshot.docs.map((d) => d.reference).toList());
+        session.trackDelete('LOCATIONS', 'query', locationsSnapshot.docs.length);
+      }
+
+      if (buildingsSnapshot.docs.isNotEmpty) {
+        await _commitInChunks(buildingsSnapshot.docs.map((d) => d.reference).toList());
+        session.trackDelete('BUILDINGS', 'query', buildingsSnapshot.docs.length);
       }
 
       await db.collection("STOCKS").doc(routeId).delete();
       session.trackDelete('STOCKS', 'doc', 1);
       await db.collection("ROUTES").doc(routeId).delete();
-      session.trackDelete('STOCKS', 'doc', 1);
+      session.trackDelete('ROUTES', 'doc', 1);
 
       routeDetailsList.removeWhere((route) => route.routeId == routeId);
       filteradminViewRoutesList.removeWhere((route) => route.routID == routeId);
@@ -17648,6 +17713,17 @@ List<String> locationNamesTo=[];
 // ─────────────────────────────────────────────────────────────────────────────
   static const int _routeBatchSize = 3;
 
+  bool get isRouteFilterActive {
+    final bool hasRegionFilter = _selectedRegions != null &&
+        _selectedRegions != 'All' &&
+        _selectedRegions.isNotEmpty;
+    final bool hasRouteFilter = _selectedRouteNoForReport != null &&
+        _selectedRouteNoForReport != 'All' &&
+        _selectedRouteNoForReport != 'Route' &&
+        _selectedRouteNoForReport.isNotEmpty;
+    return hasRegionFilter || hasRouteFilter;
+  }
+
   Future<void> fetchAdminRoutes() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAdminRoutes',
@@ -17664,6 +17740,14 @@ List<String> locationNamesTo=[];
       routeLastDocument = null;
       adminViewRoutesList.clear();
       filteradminViewRoutesList.clear();
+
+      if (!isRouteFilterActive) {
+        print("⚠️ fetchAdminRoutes: No active filters. Skipping Firestore query.");
+        _totalRouteDocCount = 0;
+        routeDocCount = 0;
+        hasMoreRoutes = false;
+        return;
+      }
 
       final t0 = DateTime.now();
       print("⏱️ [1] fetchAdminRoutes started");
@@ -18068,7 +18152,7 @@ List<String> locationNamesTo=[];
     }
   }
 
-  void clearRoutePagination() {
+  Future<void> clearRoutePagination()async {
     _selectedRouteNoForReport = "";
     _selectedRegions = 'All';
     searchRouteController.clear();
@@ -18079,6 +18163,7 @@ List<String> locationNamesTo=[];
     filteradminViewRoutesList.clear();
     _totalRouteDocCount = 0;
     routeDocCount = 0;
+    routeNumberController.clear();
     notifyListeners();
   }
 
@@ -19492,7 +19577,7 @@ List<String> locationNamesTo=[];
 
     if (customer.route.isNotEmpty) {
       await loadLocationsForRoute(customer.route);
-      await getBuildingDetailsRoutes(customer.route);
+      await getBuildingDetailsRoutes(customer.route,customer.region);
     }
 
     notifyListeners();
@@ -20052,6 +20137,22 @@ List<String> locationNamesTo=[];
     ],
   };
 
+  bool isAnyStaffFilterActive({String? queryText}) {
+    final searchVal = (queryText ?? searchStaffController.text).trim();
+    final region = _selectedRegionName.trim();
+    final route = _selectedRouteNoForReport.trim();
+    final designation = selectedStaffRole.trim();
+    final status = selectedStatuss.trim();
+
+    final hasSearch = searchVal.isNotEmpty;
+    final hasRegion = region.isNotEmpty && region != 'All' && region != 'Region';
+    final hasRoute = route.isNotEmpty && route != 'Route';
+    final hasDesignation = designation.isNotEmpty && designation != 'All' && designation != 'Designation';
+    final hasStatus = status == 'Vacation';
+
+    return hasSearch || hasRegion || hasRoute || hasDesignation || hasStatus;
+  }
+
   bool hasStaffActiveFilters({
     String? queryText,
     String? regionQuery,
@@ -20115,6 +20216,17 @@ List<String> locationNamesTo=[];
       selectedStatuss = statusQuery;
       _selectedIndex = (statusQuery == 'Active') ? 0 : 1;
     }
+
+    if (!isAnyStaffFilterActive(queryText: queryText)) {
+      filteredStaffList.clear();
+      addStaffDetailsList.clear();
+      staffList.clear();
+      staffDocCount = 0;
+      isStaffLoading = false;
+      notifyListeners();
+      return;
+    }
+
     try {
       final hasFilters = hasStaffActiveFilters(
         queryText: queryText ?? searchStaffController.text,
@@ -30072,7 +30184,7 @@ String customerFirebaseIndex='';
       buildingDetailsList
           .removeWhere((building) => building.buildingId == buidingId);
       changeRoute = false;
-      getBuildingDetailsRoutes(selectedRouteNo);
+      getBuildingDetailsRoutes(selectedRouteNo,_selectedRegion);
       finish(context); // ✅ Close the alert/dialog
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -40650,6 +40762,10 @@ return [];
     serviceRequestBuildingNumberController.clear();
     serviceRequestProductController.clear();
 
+    serviceRequestBuildingNameList = [];
+    serviceRequestBuildingNumberList = [];
+    serviceRequestProductList = [];
+
     notifyListeners(); // Refresh UI to show loading/empty state
     _triggerInitialReportFetch();
   }
@@ -40664,6 +40780,33 @@ return [];
     serviceRequestBuildingNameController.clear();
     serviceRequestBuildingNumberController.clear();
     serviceRequestProductController.clear();
+
+    serviceRequestBuildingNameList = [];
+    serviceRequestBuildingNumberList = [];
+    serviceRequestProductList = [];
+
+    _triggerInitialReportFetch();
+    fetchServiceRequestBuildingSuggestions();
+
+  }
+  void clearServiceRequestRoute(String value){
+    selectedServiceRequestRoute = value;
+    notifyListeners();
+  }
+  void clearRoutes(String value){
+    selectedServiceRequestRoute = value;
+
+    // Clear building & product selection when route changes
+    selectedServiceRequestBuildingName = null;
+    selectedServiceRequestBuildingNumber = null;
+    selectedServiceRequestProduct = null;
+    serviceRequestBuildingNameController.clear();
+    serviceRequestBuildingNumberController.clear();
+    serviceRequestProductController.clear();
+
+    serviceRequestBuildingNameList = [];
+    serviceRequestBuildingNumberList = [];
+    serviceRequestProductList = [];
 
     _triggerInitialReportFetch();
   }
@@ -40713,7 +40856,7 @@ return [];
       fromDate: fromServiceRequestDate,
       toDate: toServiceRequestDate,
     );
-    fetchServiceRequestBuildingSuggestions();
+    // fetchServiceRequestBuildingSuggestions();
     notifyListeners();
   }
 
@@ -40722,6 +40865,10 @@ return [];
       functionName: 'fetchServiceRequestBuildingSuggestions',
     );
     try {
+      serviceRequestBuildingNameList.clear();
+      serviceRequestBuildingNumberList.clear();
+      notifyListeners();
+
       final isRegionSelected = selectedServiceRequestRegion != null &&
           selectedServiceRequestRegion!.isNotEmpty &&
           selectedServiceRequestRegion != 'Region' &&
@@ -40743,18 +40890,18 @@ return [];
       }
 
       Query query = db.collection('BUILDINGS');
-      if (isRegionSelected) {
+      // if (isRegionSelected) {
         if (regionId != null) {
           query = query.where('REGION_ID', isEqualTo: regionId);
         } else {
           query = query.where('REGION',
               isEqualTo: selectedServiceRequestRegion!.trim());
         }
-      }
-      if (isRouteSelected) {
+      // }
+      // if (isRouteSelected) {
         query = query.where('ROUTE_NUMBER',
             isEqualTo: selectedServiceRequestRoute!.trim());
-      }
+      // }
 
       final querySnapshot = await query.get();
       session.trackRead('BUILDINGS', 'query', querySnapshot.docs.length);
@@ -40774,7 +40921,6 @@ return [];
           numbers.add(number);
         }
       }
-
       serviceRequestBuildingNameList = names.toSet().toList()..sort();
       serviceRequestBuildingNumberList = numbers.toSet().toList()..sort();
       notifyListeners();
@@ -41090,6 +41236,7 @@ return [];
     serviceRequestBuildingNameController.clear();
     serviceRequestBuildingNumberController.clear();
     serviceRequestProductController.clear();
+    routeNumberController.clear();
 
     serviceRequestBuildingNameList = [];
     serviceRequestBuildingNumberList = [];

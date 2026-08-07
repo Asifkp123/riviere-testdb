@@ -683,7 +683,7 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                 if (selection != null) {
                   dbProvider.setSelectedRouteForCustomerReport(selection);
                   await Future.wait([
-                    dbProvider.getBuildingDetailsRoutes(selection),
+                    dbProvider.getBuildingDetailsRoutes(selection,dbProvider.selectedCity),
                     dbProvider.loadLocationsForRoute(selection),
                   ]);
                   // await dbProvider.fetchInitialCustomersDetailsReport(
