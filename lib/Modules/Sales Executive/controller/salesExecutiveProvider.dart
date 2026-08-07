@@ -3543,7 +3543,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       Map<String, dynamic> productsMap = {};
       if (fromWhere == "NEW") {
-        if (isPetBottleCustomer) {
+        if (isPetBottleCustomer || petBottleList.any((product) => product.isSelected)) {
           for (var petBottle in petBottleList
               .where((product) => product.isSelected)
               .toSet()
@@ -3580,7 +3580,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           enquiryMap["PRODUCTS"] = productsMap;
         }
       } else {
-        if (isPetBottleCustomer) {
+        if (isPetBottleCustomer || petBottleList.any((product) => product.isSelected)) {
           for (var petBottle in petBottleList
               .where((product) => product.isSelected)
               .toSet()
@@ -25021,7 +25021,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     // Check Pet Bottle Prices and FOC if applicable
-    if (isPetBottleCustomer) {
+    if (isPetBottleCustomer || petBottleList.any((product) => product.isSelected)) {
       for (var product in petBottleList) {
         if (product.isSelected) {
           // Strict Price check - maintain strict equality

@@ -357,9 +357,68 @@ class FcmNotificationService {
       }
 
       // ==========================================
-      // 3. SALESMAN -> PhoneOrderScreen
+      // 3. SALESMAN -> PendingTaskScreenForSalesMan or PhoneOrderScreen
       // ==========================================
       if (isSalesman) {
+        final bool isPhoneOrder = (notifType == 'PHONE_ORDER');
+
+        if (!isPhoneOrder) {
+          // Direct non-PHONE_ORDER notifications (TICKET, COMPLAINT, SHIFT_LOCATION, SERVICE_REQUEST, PRODUCT_RETURN, etc.) to PendingTaskScreenForSalesMan
+          if (context != null) {
+            try {
+              final serviceReqPro =
+                  Provider.of<Servicerequestcontrollers>(context, listen: false);
+              final salesmanPro =
+                  Provider.of<SalesManProvider>(context, listen: false);
+              final driverPro =
+                  Provider.of<DriverProvider>(context, listen: false);
+
+              serviceReqPro.setCategory('Pending');
+              await salesmanPro.fetchAssignedPendingTasks(
+                  regionId, staffRoute, 'SALESMAN', staffId);
+              await salesmanPro.fetchAssignedShiftedLocationTasks(staffId);
+              await serviceReqPro.fetchPendingServiceRequests(
+                  staffRoute, regionId);
+              await driverPro.fetchBottleProductIds();
+            } catch (e) {
+              print("⚠️ Error preparing Salesman PendingTaskScreenForSalesMan: $e");
+            }
+          }
+
+          if (navigatorKey.currentState != null) {
+            String routeIdVal = '';
+            try {
+              final routeIdList = prefs.getStringList('routeId');
+              if (routeIdList != null && routeIdList.isNotEmpty) {
+                routeIdVal = routeIdList.first;
+              }
+            } catch (_) {}
+            if (routeIdVal.isEmpty) {
+              routeIdVal = prefs.getString('routeId') ??
+                  prefs.getString('driverrouteId') ??
+                  '';
+            }
+
+            navigatorKey.currentState!.push(
+              MaterialPageRoute(
+                builder: (context) => PendingTaskScreenForSalesMan(
+                  addedById: staffId,
+                  addedbyName: staffName,
+                  addedbyPhone: staffPhone,
+                  addedRoute: staffRoute,
+                  region: regionName,
+                  regionId: regionId,
+                  taskId: '',
+                  fromWhere: 'SM',
+                  routeId: routeIdVal,
+                ),
+              ),
+            );
+            return;
+          }
+        }
+
+        // PHONE_ORDER notification case
         if (context != null) {
           try {
             final salesManPro =
