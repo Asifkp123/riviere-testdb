@@ -1044,6 +1044,7 @@ class DashboardsectionGM extends StatelessWidget {
                             ? ['All']
                             : ['All', ...value1.regionsListForFM.map((region) => region.regionName).toList()],
                         onTabChanged: (String selectedRegion) async {
+                          print("DEBUG >>> Tab tapped: $selectedRegion");
                           String regionId = "All";
 
                           if (selectedRegion != "All") {
@@ -1052,9 +1053,11 @@ class DashboardsectionGM extends StatelessWidget {
                               orElse: () => RegionModelForFc("", "", false),
                             );
                             regionId = selectedRegionModel.regionId;
+                            print("DEBUG >>> Matched regionId: $regionId");
                           }
 
                           value.setSelectedRegion(regionId, selectedRegion);
+                          print("DEBUG >>> value1.selectedRegionId after set: ${value1.selectedRegionId}");   // 3
                           DateTime day = dateProvider.selectedDate;
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));

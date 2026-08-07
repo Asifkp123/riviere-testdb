@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Widgets/StockTransferContainerSeparate_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/connectivity_service.dart';
@@ -955,9 +956,12 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                       if (!hasNetwork) {
                         return;
                       }
-
+                      final prefs = await SharedPreferences.getInstance();
+                      final String approvedByValue = prefs.getString('userId') ?? "Staff";
+                      final String staffJobRoleValue = prefs.getString('job_role') ?? "Staff";
                       try {
                         driverProv.isApprovingDriverApp = true;
+                        driverProv.setItemLoading(item.id ?? '', true);
                         driverProv.notifyListeners();
 
                         // ADD: connectivity stream watch
@@ -979,7 +983,7 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                           Future(() async {
                             if (item.addedByType == "Driver") {
                               print("🔵 [DEBUG] Driver Type - Calling approveTransfer");
-                              await driverProv.approveTransfer(item);
+                              // await driverProv.approveTransfer(item);
                               await driverProv.incrementReceiverStockDriver(
                                 senderDriverId: item.routeId,
                                 transferToRouteId: item.addedBy,
@@ -990,11 +994,15 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                                 transferToExecutiveId: '',
                                 senderRouteId: '',
                                 executiveId: '',
+                                transferId: item.transferId,        // ADD
+                                approvedBy: approvedByValue,          // ADD
+                                staffJobRole: staffJobRoleValue,
                               );
+                              driverProv.applyApprovedLocalState(item);
                             }
                             else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
                               print("🔵 [DEBUG] Region Type");
-                              await driverProv.approveTransfer(item);
+                              // await driverProv.approveTransfer(item);
                               await driverProv.incrementReceiverStockDriver(
                                 regionId: item.regionId,
                                 transferToRouteId: item.transferToRouteId,
@@ -1005,11 +1013,15 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                                 senderDriverId: '',
                                 transferToExecutiveId: '',
                                 senderRouteId: '',
+                                transferId: item.transferId,        // ADD
+                                approvedBy: approvedByValue,          // ADD
+                                staffJobRole: staffJobRoleValue,
                               );
+                              driverProv.applyApprovedLocalState(item);
                             }
                             else if (item.addedByType == "Sales Executive") {
                               print("🔵 [DEBUG] Executive Type");
-                              await driverProv.approveTransfer(item);
+                              // await driverProv.approveTransfer(item);
 
                               await driverProv.incrementReceiverStockDriver(
                                 executiveId: item.addedBy,
@@ -1021,8 +1033,11 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                                 senderDriverId: '',
                                 regionId: item.regionId,
                                 transferToRouteId: item.transferToRouteId,
-
+                                transferId: item.transferId,        // ADD
+                                approvedBy: approvedByValue,          // ADD
+                                staffJobRole: staffJobRoleValue,
                               );
+                              driverProv.applyApprovedLocalState(item);
                             }
                           }),
                           networkWatcher(), // fires immediately when net cuts
@@ -1085,6 +1100,7 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                       } finally {
                         print("🟡 [DEBUG] Finally block executed - Resetting loading state");
                         driverProv.isApprovingDriverApp = false;
+                        driverProv.setItemLoading(item.id ?? '', false);
                         driverProv.notifyListeners();
                       }
                     },

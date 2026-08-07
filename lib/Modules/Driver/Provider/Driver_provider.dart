@@ -2114,6 +2114,9 @@ class DriverProvider with ChangeNotifier {
     String? routeNumber,
     String? transferToRouteNumber,
     String? from,
+    String? transferId,     // ADD
+    String? approvedBy,      // ADD
+    String? staffJobRole,
   })
   async {
 
@@ -2144,7 +2147,15 @@ class DriverProvider with ChangeNotifier {
       "routeNumber": routeNumber,
       "regionId": regionId,
     };
-
+    if (transferId != null && transferId.isNotEmpty) {            // ADD
+      requestBody["transferId"] = transferId;                       // ADD
+    }
+    if (approvedBy != null && approvedBy.isNotEmpty) {            // ADD
+      requestBody["approvedBy"] = approvedBy;                        // ADD
+    }
+    if (staffJobRole != null && staffJobRole.isNotEmpty) {        // ADD
+      requestBody["staffJobRole"] = staffJobRole;                     // ADD
+    }
     if (senderRouteId != null && senderRouteId.isNotEmpty) {
       requestBody["senderRouteId"] = senderRouteId;
     }
@@ -6132,67 +6143,74 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future approveTransfer(StockTransferClass item) async {
-    try {
-      print(
-          "STOCKS staringgggggggggggggggggggggggggg errrroprororo: ${item.transferId}");
-      setItemLoading(item.id ?? '', true);
-      approvingItems[item.transferId ?? ''] = true;
-      notifyListeners();
+  // Future approveTransfer(StockTransferClass item) async {
+  //   try {
+  //     print(
+  //         "STOCKS staringgggggggggggggggggggggggggg errrroprororo: ${item.transferId}");
+  //     setItemLoading(item.id ?? '', true);
+  //     approvingItems[item.transferId ?? ''] = true;
+  //     notifyListeners();
+  //
+  //     String approvedBy = currentStaffDetails?.staffId?.isNotEmpty == true
+  //         ? currentStaffDetails!.staffId
+  //         : currentStaffDetails?.staffId ?? "Staff";
+  //
+  //     var querySnapshot;
+  //     var querySnapshotString = await db
+  //         .collection("STOCK_TRANSFER")
+  //         .where('TRANSFER_ID', isEqualTo: item.transferId)
+  //         .where('TRANSFER_TO_ROUTE_NUMBER',
+  //             isEqualTo: item.transferToRouteNumber)
+  //         .get();
+  //
+  //     if (querySnapshotString.docs.isEmpty) {
+  //       var querySnapshotArray = await db
+  //           .collection("STOCK_TRANSFER")
+  //           .where('TRANSFER_ID', isEqualTo: item.transferId)
+  //           .where('TRANSFER_TO_ROUTE_NUMBER',
+  //               arrayContains: item.transferToRouteNumber)
+  //           .get();
+  //       querySnapshot = querySnapshotArray;
+  //     } else {
+  //       querySnapshot = querySnapshotString;
+  //     }
+  //
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       for (var doc in querySnapshot.docs) {
+  //         await db.collection("STOCK_TRANSFER").doc(doc.id).set({
+  //           'APPROVED_BY': approvedBy,
+  //           'APPROVED_DATE': DateTime.now(),
+  //           'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
+  //           'TRANSFER_STATUS': "Approved"
+  //         }, SetOptions(merge: true));
+  //       }
+  //
+  //       await updateStocksSubcollection(item, approvedBy);
+  //       item.transferStatus = "Approved";
+  //
+  //       loadedOnlyList.removeWhere((e) => e.transferId == item.transferId);
+  //       unloadedOnlyList.removeWhere((e) => e.transferId == item.transferId);
+  //       loadedAndUnloadedList
+  //           .removeWhere((e) => e.transferId == item.transferId);
+  //
+  //       notifyListeners();
+  //     }
+  //   } catch (e) {
+  //     print("Error in approveTransfer: $e");
+  //   } finally {
+  //     setItemLoading(item.id ?? '', false);
+  //     approvingItems[item.transferId ?? ''] = false;
+  //     notifyListeners();
+  //   }
+  // }
+  void applyApprovedLocalState(StockTransferClass item) {
+    item.transferStatus = "Approved";
 
-      String approvedBy = currentStaffDetails?.staffId?.isNotEmpty == true
-          ? currentStaffDetails!.staffId
-          : currentStaffDetails?.staffId ?? "Staff";
+    loadedOnlyList.removeWhere((e) => e.transferId == item.transferId);
+    unloadedOnlyList.removeWhere((e) => e.transferId == item.transferId);
+    loadedAndUnloadedList.removeWhere((e) => e.transferId == item.transferId);
 
-      var querySnapshot;
-      var querySnapshotString = await db
-          .collection("STOCK_TRANSFER")
-          .where('TRANSFER_ID', isEqualTo: item.transferId)
-          .where('TRANSFER_TO_ROUTE_NUMBER',
-              isEqualTo: item.transferToRouteNumber)
-          .get();
-
-      if (querySnapshotString.docs.isEmpty) {
-        var querySnapshotArray = await db
-            .collection("STOCK_TRANSFER")
-            .where('TRANSFER_ID', isEqualTo: item.transferId)
-            .where('TRANSFER_TO_ROUTE_NUMBER',
-                arrayContains: item.transferToRouteNumber)
-            .get();
-        querySnapshot = querySnapshotArray;
-      } else {
-        querySnapshot = querySnapshotString;
-      }
-
-      if (querySnapshot.docs.isNotEmpty) {
-        for (var doc in querySnapshot.docs) {
-          await db.collection("STOCK_TRANSFER").doc(doc.id).set({
-            'APPROVED_BY': approvedBy,
-            'APPROVED_DATE': DateTime.now(),
-            'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
-            'TRANSFER_STATUS': "Approved"
-          }, SetOptions(merge: true));
-        }
-
-        await updateStocksSubcollection(item, approvedBy);
-        item.transferStatus = "Approved";
-
-        loadedOnlyList.removeWhere((e) => e.transferId == item.transferId);
-        unloadedOnlyList.removeWhere((e) => e.transferId == item.transferId);
-        loadedAndUnloadedList
-            .removeWhere((e) => e.transferId == item.transferId);
-
-        // await getStockTransferPending();
-        // await getStockTransferApproved();
-        notifyListeners();
-      }
-    } catch (e) {
-      print("Error in approveTransfer: $e");
-    } finally {
-      setItemLoading(item.id ?? '', false);
-      approvingItems[item.transferId ?? ''] = false;
-      notifyListeners();
-    }
+    notifyListeners();
   }
   Future ErorrTransfer(StockTransferClass item) async {
     try {
