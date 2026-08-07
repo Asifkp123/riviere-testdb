@@ -392,7 +392,9 @@ class AddOtherProductDropDown extends StatelessWidget {
                       color:
                           isSelected ? const Color(0xFFE9F6FF) : Colors.white,
                       border: Border.all(
-                        color: isSelected ? Colors.amber : Colors.grey.shade300,
+                        color: isSelected
+                            ? const Color(0xFF0A84FF)
+                            : Colors.grey.shade300,
                         width: 1.5,
                       ),
                       borderRadius: BorderRadius.circular(10),
