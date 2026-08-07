@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../modalClass/customerSearch.dart';
@@ -285,16 +286,23 @@ class HomeScreenProviderForCC with ChangeNotifier {
   String agentPhone = "";
   String agentId = "";
   Future<void> fetchProfileDetails() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchProfileDetails',
+    );
     try {
       final pref = await SharedPreferences.getInstance();
-      agentId = pref.getString("id") ?? "Unknown";        // ✅ assigning to class variable
+      agentId =
+          pref.getString("id") ?? "Unknown"; // ✅ assigning to class variable
       agentName = pref.getString("user_name") ?? "Unknown";
       agentPhone = pref.getString("phone") ?? "Unknown";
 
-      final docSnapshot = await db.collection("STAFF_DETAILS").doc(agentId).get();
+      final docSnapshot =
+          await db.collection("STAFF_DETAILS").doc(agentId).get();
+      session.trackRead('STAFF_DETAILS', 'get', 1);
 
       if (docSnapshot.exists) {
-        Map<String, dynamic> profileData = docSnapshot.data() as Map<String, dynamic>;
+        Map<String, dynamic> profileData =
+            docSnapshot.data() as Map<String, dynamic>;
         String firstName = (profileData["FIRST_NAME"] ?? "").toString().trim();
         if (firstName.isNotEmpty) {
           agentName = firstName;
@@ -305,8 +313,8 @@ class HomeScreenProviderForCC with ChangeNotifier {
       }
     } catch (e) {
       print("Error fetching profile details: $e");
+    } finally {
+      session.end();
     }
   }
-
-
 }

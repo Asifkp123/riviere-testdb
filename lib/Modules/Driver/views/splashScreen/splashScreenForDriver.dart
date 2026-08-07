@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Salesman/controllers/authProviderForSalesMan.dar
 import '../../../Sales Executive/controller/authProviderForSE.dart';
 import '../loginScreen/loginScreenForDriver.dart';
 import '../navBarScreen_Driver/navBarScreen_Driver.dart'; // Import NavBarScreen
+import 'package:riviere/Services/firestore_logger.dart';
 
 class SplashScreenForDriver extends StatefulWidget {
   const SplashScreenForDriver({super.key});
@@ -21,6 +22,10 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
   @override
   void initState() {
     super.initState();
+    FirestoreLogger.I.setLocalContext(
+      moduleName: 'Driver',
+      screenName: 'Driver Splash Screen',
+    );
     _initializeApp();
   }
 
@@ -51,7 +56,7 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
       authProvider.fixedOtpChecking();
 
       if (splashShown) {
-        _navigateToNextScreen(isLoggedIn, phone);
+        _navigateToNextScreen(prefs, isLoggedIn, phone);
         return;
       }
 
@@ -62,7 +67,7 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
 
       if (!mounted) return;
 
-      _navigateToNextScreen(isLoggedIn, phone);
+      _navigateToNextScreen(prefs, isLoggedIn, phone);
     } catch (e) {
       print("Error in splash screen: $e");
 
@@ -72,13 +77,22 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
     }
   }
 
-  void _navigateToNextScreen(bool isLoggedIn, String? phone) {
+  Future<void> _navigateToNextScreen(SharedPreferences prefs, bool isLoggedIn, String? phone) async {
     if (!mounted) return;
 
     AuthProviderForDriver authProvider =
     Provider.of<AuthProviderForDriver>(context, listen: false);
 
     if (phone != null && phone.isNotEmpty && isLoggedIn) {
+      FirestoreLogger.I.setGlobalContext(
+        userId: prefs.getString('userId') ?? phone,
+        userName: prefs.getString('userName'),
+        userRole: 'Driver',
+        route: prefs.getString('route'),
+        jobRole: prefs.getString('job_role'),
+        region: prefs.getString('region'),
+        deviceInfo: 'Mobile',
+      );
       authProvider.userAuthorizedForDriver(phone, 'DRIVER', context);
     } else {
       // Navigate to login screen

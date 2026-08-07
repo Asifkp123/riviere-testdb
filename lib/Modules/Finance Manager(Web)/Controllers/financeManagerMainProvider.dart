@@ -12490,7 +12490,8 @@ print("clikedroute,,,,,,,,,,,,,,,,");
   /// backend function
 
   Future<void> fetchCustomersByPaymentTypeForBM(
-      DateTime firstDate, DateTime endDate, String fromWhere, String regionId) async {
+      DateTime firstDate, DateTime endDate, String fromWhere, String regionId)
+  async {
     try {
       customersByPaymentTypeList.clear();
       notifyListeners();
@@ -12498,7 +12499,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       // Format dates to YYYY-MM-DD
       final startDateStr = "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
       final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
-
+      print("DEBUG >>> fetchCustomersByPaymentTypeForBM called with regionId: $regionId");
       // TODO: Replace with your actual backend URL base
       final url = Uri.parse("$backendUrl/api/finance-manager/region-wise-customers-by-payment-type?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere&regionId=$regionId");
 

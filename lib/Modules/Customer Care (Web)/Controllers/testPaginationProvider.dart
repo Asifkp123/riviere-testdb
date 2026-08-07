@@ -1,6 +1,7 @@
 // main_provider.dart
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 class PaginationProviderTest with ChangeNotifier {
   List<ServiceRequest> pendingTasks = [];
@@ -31,7 +32,10 @@ class PaginationProviderTest with ChangeNotifier {
       "${cusMonth.day}/${cusMonth.month}/${cusMonth.year}";
 
   Future<void> fetchPendingTasks() async {
-    // try {
+      final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchPendingTasks',
+    );
+    try {
       Query query = db.collection('CUSTOMER_CARE_PENDING_TASKS')
           .orderBy('CREATED_AT', descending: true);
       print(selectedPTCategory+"asdasdasd");
@@ -39,14 +43,18 @@ class PaginationProviderTest with ChangeNotifier {
         query = query.where('CALL_TYPE', isEqualTo: selectedPTCategory);
 
       final snapshot = await query.get();
+      session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'get', snapshot.docs.length);
       pendingTasks = snapshot.docs
           .map((doc) => ServiceRequest.fromJson(doc.data() as Map<String, dynamic>, doc.id))
           .toList();
 
       applyFilters();
-    // } catch (e) {
-    //   print('Error fetching pending tasks: $e');
-    // }
+    } catch (e) {
+      print('Error fetching pending tasks: $e');
+    }
+    finally{
+      session.end();
+    }
   }
 
   void applyFilters() {

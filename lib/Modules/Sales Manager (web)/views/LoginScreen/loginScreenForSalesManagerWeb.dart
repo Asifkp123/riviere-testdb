@@ -15,6 +15,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/controllers/authProviderForSalesManager.dart';
 import 'package:riviere/Modules/Sales Manager (web)/views/HomeScreen/homeScreenForSMWeb.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 class LoginScreenForSalesManagerWeb extends StatefulWidget {
   const LoginScreenForSalesManagerWeb({super.key});
@@ -39,6 +40,10 @@ class _LoginScreenForSalesManagerWebState
   @override
   void initState() {
     super.initState();
+    FirestoreLogger.I.setLocalContext(
+      moduleName: 'SalesManagerWeb',
+      screenName: 'Sales Manager Web Login Screen',
+    );
     _fetchFixedOtps();
     _checkExistingSession();
   }
@@ -59,6 +64,14 @@ class _LoginScreenForSalesManagerWebState
         region != null &&
         regionId != null) {
       if (mounted) {
+        FirestoreLogger.I.setGlobalContext(
+          userId: userId,
+          userName: userName,
+          userRole: 'Sales Manager',
+          jobRole: jobRole,
+          region: region,
+          deviceInfo: 'Web Browser',
+        );
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(
             builder: (context) => HomeScreenForSalesManagerWeb(

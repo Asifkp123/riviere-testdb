@@ -1223,21 +1223,21 @@ class CustomerEditDetailScreen extends StatelessWidget {
                         child: Builder(
                           builder: (context) {
                             final selectedRegion = editData["REGION"]?.toString() ?? "";
-                            List<String> routeOptions = [];
-                            if (selectedRegion.isNotEmpty) {
-                              routeOptions = provider
-                                  .getRoutesByRegion(context, selectedRegion)
-                                  .where((n) => n.isNotEmpty)
-                                  .toSet()
-                                  .toList();
-                            }
+                            List<String> routeOptions = provider
+                                .getRoutesByRegion(context, selectedRegion)
+                                .where((n) => n.isNotEmpty)
+                                .toSet()
+                                .toList();
+
                             if (routeOptions.isEmpty) {
                               routeOptions = provider.routeDetailsList
                                   .map((e) => e.routeNo)
+                                  .followedBy(provider.adminViewRoutesList.map((e) => e.routeNo))
                                   .where((n) => n.isNotEmpty)
                                   .toSet()
                                   .toList();
                             }
+
                             final currentVal =
                                 editData["ROUTE_NUMBER"]?.toString() ?? "";
                             if (currentVal.isNotEmpty &&

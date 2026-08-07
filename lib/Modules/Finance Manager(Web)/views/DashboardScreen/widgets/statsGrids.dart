@@ -76,7 +76,7 @@ class _StatsGridState extends State<StatsGrid> {
           print("UI Coupon Amount: ${provider.totalCouponBookSaleAmount}");
           print(widget.fromWhere);
           double totalReceivedAmount = (provider.totalSalesByCashAmount +
-                  provider.totalSalesByCardAmount +
+                  provider.totalSalesByCardAmount + provider.totalSalesByOnlineAmount+
                   provider.couponReceivedCash) -
               provider.depositReturnedAmount.abs();
           return SingleChildScrollView(
@@ -463,6 +463,7 @@ class _StatsGridState extends State<StatsGrid> {
 // ── Sales By Online ───────────────────────────────────────
                     InkWell(
                       onTap: () async {
+                        print("DEBUG >>> selectedRegionId at tap: ${widget.selectedRegionId}");
                         DateTime firstDate = DateTime(widget.selectedDate.year, widget.selectedDate.month, widget.selectedDate.day);
                         DateTime endDate = widget.endDate != null
                             ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)

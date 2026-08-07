@@ -130,6 +130,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/store_manage
 import 'package:riviere/Modules/store%20manager%20(Web)/views/homeScreen/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../Controllers/StoreManagerNotificationController.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 class SplashScreenForStoreManager extends StatefulWidget {
   const SplashScreenForStoreManager({super.key});
@@ -147,6 +148,10 @@ class _SplashScreenForStoreManagerState
   @override
   void initState() {
     super.initState();
+    FirestoreLogger.I.setLocalContext(
+      moduleName: 'StoreManagerWeb',
+      screenName: 'Store Manager Splash Screen',
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _storeManagerProvider =
           Provider.of<StoreManagerWebProvider>(context, listen: false);
@@ -186,6 +191,14 @@ class _SplashScreenForStoreManagerState
       await Future.delayed(const Duration(milliseconds: 500));
 
       if (mounted) {
+        FirestoreLogger.I.setGlobalContext(
+          userId: localPrefs.getString('userId') ?? savedPhone,
+          userName: localPrefs.getString('staffName'),
+          userRole: 'Store Manager',
+          jobRole: localPrefs.getString('job_role') ?? 'Store Manager',
+          region: localPrefs.getString('staffRegion'),
+          deviceInfo: 'Web Browser',
+        );
 
         _navigateToHome(savedRegionId, routeId);
       } else {

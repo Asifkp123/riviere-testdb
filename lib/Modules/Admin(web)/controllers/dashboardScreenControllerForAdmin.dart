@@ -35,8 +35,16 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     notifyListeners();
   }
 
+  bool showAddRoute = false;
+
+  void setShowAddRoute(bool value) {
+    showAddRoute = value;
+    notifyListeners();
+  }
+
   void setSelectedIndex(int index) {
     _selectedIndex = index;
+    showAddRoute = false;
     notifyListeners();
   }
 

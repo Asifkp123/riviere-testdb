@@ -24,6 +24,7 @@ import '../../models/adminModels.dart';
 import '../../widgets/custom_dropdown_widget.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRoutesScreen/addRoutesScreen.dart';
+import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 
 class RouteHomeScreenForAdmin extends StatelessWidget {
   String addedBy;
@@ -88,45 +89,67 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                       fontweight: wt500,
                       color: black1111,
                     ),
-                    Container(
-                      width: width / 8.53,
-                      height: 44,
-                      padding: const EdgeInsets.fromLTRB(15, 10, 18, 10),
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        border: Border.all(color: grey9B9B),
-                        borderRadius: BorderRadius.circular(30),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x1A000000),
-                            offset: Offset(0, 4),
-                            blurRadius: 10,
-                            spreadRadius: -2,
-                          ),
-                          BoxShadow(
-                            color: Color(0x33000000),
-                            offset: Offset(0, 4),
-                            blurRadius: 10,
-                            spreadRadius: -2,
-                          ),
-                        ],
-                      ),
-                      child: TextField(
-                        controller: adminProvider.searchRouteController,
-                        onChanged: (value) {
-                          adminProvider.searchRoutes(
-                              value); // Call search function on text change
-                        },
-                        textAlign: TextAlign.start,
-                        textAlignVertical: TextAlignVertical.center,
-                        decoration: InputDecoration(
-                          contentPadding: EdgeInsets.symmetric(vertical: 10),
-                          hintText: "Search here",
-                          hintStyle: TextStyle(color: grey5454),
-                          border: InputBorder.none,
-                          prefixIcon: Icon(Icons.search, color: black1111),
+                    Row(
+                      children: [
+                        PrimaryButton_Widget(
+                          text: '+ Add Route',
+                          width: 150,
+                          height: 44,
+                          fontSize: 14,
+                          fontweight: wt500,
+                          onPressed: () {
+                            adminProvider.getRegionsForAddRoute();
+                            adminProvider.clearRouteControllers();
+                            final dashboardProvider =
+                                Provider.of<DashboardScreenProviderForAdmin>(
+                              context,
+                              listen: false,
+                            );
+                            dashboardProvider.setShowAddRoute(true);
+                          },
                         ),
-                      ),
+                        sizedBoxWT10,
+                        Container(
+                          width: width / 8.53,
+                          height: 44,
+                          padding: const EdgeInsets.fromLTRB(15, 10, 18, 10),
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            border: Border.all(color: grey9B9B),
+                            borderRadius: BorderRadius.circular(30),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x1A000000),
+                                offset: Offset(0, 4),
+                                blurRadius: 10,
+                                spreadRadius: -2,
+                              ),
+                              BoxShadow(
+                                color: Color(0x33000000),
+                                offset: Offset(0, 4),
+                                blurRadius: 10,
+                                spreadRadius: -2,
+                              ),
+                            ],
+                          ),
+                          child: TextField(
+                            controller: adminProvider.searchRouteController,
+                            onChanged: (value) {
+                              adminProvider.searchRoutes(
+                                  value); // Call search function on text change
+                            },
+                            textAlign: TextAlign.start,
+                            textAlignVertical: TextAlignVertical.center,
+                            decoration: InputDecoration(
+                              contentPadding: EdgeInsets.symmetric(vertical: 10),
+                              hintText: "Search here",
+                              hintStyle: TextStyle(color: grey5454),
+                              border: InputBorder.none,
+                              prefixIcon: Icon(Icons.search, color: black1111),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
