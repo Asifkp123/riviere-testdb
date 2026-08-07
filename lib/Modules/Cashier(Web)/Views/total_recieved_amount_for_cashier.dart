@@ -300,7 +300,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
             builder: (context, hcProvider, child) {
               return Text_Widget(
                 text: "${amountFormat(
-                    (hcProvider.totalSalesByCashAmount + hcProvider.totalSalesByCardAmount) - hcProvider.depositReturnedAmount.abs()
+                    (hcProvider.totalSalesByCashAmount + hcProvider.totalSalesByCardAmount+hcProvider.totalSalesByOnlineAmount) - hcProvider.depositReturnedAmount.abs()
                 )} AED",
                 fontSize: 32,
                 fontweight: wt800,
@@ -312,7 +312,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
             builder: (context, hcProvider, child) {
               return Text_Widget(
                 text: "${amountFormat(
-                    (hcProvider.totalSalesByCashAmount + hcProvider.totalSalesByCardAmount) - hcProvider.depositReturnedAmount.abs()
+                    (hcProvider.totalSalesByCashAmount + hcProvider.totalSalesByCardAmount+hcProvider.totalSalesByOnlineAmount) - hcProvider.depositReturnedAmount.abs()
                 )} AED",
                 fontSize: 32,
                 fontweight: wt800,

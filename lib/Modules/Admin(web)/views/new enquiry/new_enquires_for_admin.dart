@@ -345,35 +345,41 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                    );
                                  }),
                                 const SizedBox(width: 10),
-                                SizedBox(
-                                  width: 200,
-                                  height: 50,
-                                  child: CustomDropdownWidget(
-                                    title: '',
-                                    showTitle: false,
-                                    borderColor: grey9B9B,
-                                    borderRadius: 30,
-                                    width: 250,
-                                    label: 'Enquiry By',
-                                    textColor: grey5454,
-                                    fontSize: 16,
-                                    fontWeight: wt400,
-                                    selectedValue:
-                                        adminController.selectedEnquiryBy,
-                                    onChanged: (val) async {
-                                      adminController.setSelectedEnquiryBy(val);
-                                      await adminController
-                                          .fetchExecutivesByRegion(
-                                              adminController.selectedCityRegion,
-                                              val!);
-                                    },
-                                    items: const [
-                                      'Sales Executive',
-                                      'Customer Care',
-                                      'Salesman'
-                                    ],
-                                    showShadow: true,
-                                  ),
+                                Consumer<AdminWebProvider>(
+                                    builder: (context1, adWebPro, _) {
+                                    return SizedBox(
+                                      width: 200,
+                                      height: 50,
+                                      child: CustomDropdownWidget(
+                                        title: '',
+                                        showTitle: false,
+                                        borderColor: grey9B9B,
+                                        borderRadius: 30,
+                                        width: 250,
+                                        label: 'Enquiry By',
+                                        textColor: grey5454,
+                                        fontSize: 16,
+                                        fontWeight: wt400,
+                                        selectedValue:
+                                            adminController.selectedEnquiryBy,
+                                        onChanged: (val) async {
+                                          adminController.setSelectedEnquiryBy(val);
+                                          await adminController
+                                              .fetchExecutivesByRegionRoute(
+                                                  adminController.selectedCityRegion,
+                                                  val!,
+                                            adWebPro.routeController.text,
+                                          );
+                                        },
+                                        items: const [
+                                          'Sales Executive',
+                                          'Customer Care',
+                                          'Salesman'
+                                        ],
+                                        showShadow: true,
+                                      ),
+                                    );
+                                  }
                                 ),
                               ],
                             ),
