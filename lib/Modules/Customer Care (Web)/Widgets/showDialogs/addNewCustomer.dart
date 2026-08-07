@@ -1402,7 +1402,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               },
                             ),
 
-
                             const SizedBox(height: 16),
 
                             // Row 2: Customer Type, Route, Location
@@ -1668,6 +1667,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   selection.buildingName);
                                               nValue.setSectionNo(
                                                   selection.section);
+                                              nValue.fetchStaffNameForSection(
+                                                  selection.section);
 
                                               String buildingId = selection
                                                       .buildingId.isNotEmpty
@@ -1721,6 +1722,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                               nValue.setBuildingNumberSelection(
                                                   selection.buildingNumber);
                                               nValue.setSectionNo(
+                                                  selection.section);
+                                              nValue.fetchStaffNameForSection(
                                                   selection.section);
 
                                               String buildingId = selection
