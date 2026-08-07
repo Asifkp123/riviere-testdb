@@ -413,24 +413,29 @@ class AdminWebProvider with ChangeNotifier {
 
   Future<void> fetchExecutivesByRegionRoute(
       String region, String role, String routeNo) async {
-    print('Fetching executives for $region | $role | $routeNo');
+    try {
+      debugPrint('Fetching executives for $region | $role | $routeNo');
 
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchExecutivesByRegionRoute',
-    );
+      final session = FirestoreLogger.I.startSession(
+        functionName: 'fetchExecutivesByRegionRoute',
+      );
 
-    var query = FirebaseFirestore.instance
-        .collection('STAFF_DETAILS')
-        .where('STAFF_JOB_ROLE', isEqualTo: role)
-        .where('STAFF_ROUTE', arrayContains: routeNo);
+      var query = FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: role)
+          .where('STAFF_ROUTE', arrayContains: routeNo);
 
-    final snapshot = await query.get();
-    session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
-    executiveList =
-        snapshot.docs.map((doc) => doc['STAFF_NAME'] as String).toList();
-
-    notifyListeners();
-    session.end();
+      final snapshot = await query.get();
+      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
+      executiveList =
+          snapshot.docs.map((doc) => doc['STAFF_NAME'] as String).toList();
+      print(executiveList);
+      notifyListeners();
+      session.end();
+    }
+    catch(e){
+      debugPrint('failed to fetch : $e');
+    }
   }
 
   Future<void> setSelectedCity(String city) async {

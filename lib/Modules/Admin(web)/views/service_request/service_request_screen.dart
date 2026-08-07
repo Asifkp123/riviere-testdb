@@ -973,25 +973,25 @@ class ServiceRequestScreen extends StatelessWidget {
     AdminProvider dbProvider,
     AdminWebProvider adminController,
   ) {
-    debugPrint('');
-    debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    debugPrint('🔄 [_triggerFetch] CALLED');
-    debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    debugPrint(
-        '   📝 queryText    : "${dbProvider.serviceRequestReportSearchQuery.text}"');
-    debugPrint(
-        '   🔖 statusQuery  : "${dbProvider.selectedServiceRequestStatus}"');
-    debugPrint(
-        '   🌍 regionQuery  : "${dbProvider.selectedServiceRequestRegion}"');
-    debugPrint(
-        '   🛣️  routeQuery   : "${dbProvider.selectedServiceRequestRoute}"');
-    debugPrint(
-        '   👤 customerType : "${dbProvider.selectedServiceRequestCategory}"');
-    debugPrint(
-        '   💼 saleType     : "${dbProvider.selectedServiceRequestSaleType}"');
-    debugPrint('   📅 fromDate     : ${adminController.fromEnquiryDate}');
-    debugPrint('   📅 toDate       : ${adminController.toEnquiryDate}');
-    debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    // debugPrint('');
+    // debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    // debugPrint('🔄 [_triggerFetch] CALLED');
+    // debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    // debugPrint(
+    //     '   📝 queryText    : "${dbProvider.serviceRequestReportSearchQuery.text}"');
+    // debugPrint(
+    //     '   🔖 statusQuery  : "${dbProvider.selectedServiceRequestStatus}"');
+    // debugPrint(
+    //     '   🌍 regionQuery  : "${dbProvider.selectedServiceRequestRegion}"');
+    // debugPrint(
+    //     '   🛣️  routeQuery   : "${dbProvider.selectedServiceRequestRoute}"');
+    // debugPrint(
+    //     '   👤 customerType : "${dbProvider.selectedServiceRequestCategory}"');
+    // debugPrint(
+    //     '   💼 saleType     : "${dbProvider.selectedServiceRequestSaleType}"');
+    // debugPrint('   📅 fromDate     : ${adminController.fromEnquiryDate}');
+    // debugPrint('   📅 toDate       : ${adminController.toEnquiryDate}');
+    // debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
 
     dbProvider.fetchInitialServiceRequestReport(
       queryText: dbProvider.serviceRequestReportSearchQuery.text,

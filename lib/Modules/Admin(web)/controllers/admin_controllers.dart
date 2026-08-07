@@ -120,7 +120,7 @@ class AdminProvider with ChangeNotifier {
       await getRegionsForAdmin();
       await fetchJobRoles();
       getJobRollForAdmin();
-      await getRouteDetails(); // ✅ Fetch route details on startup
+      // await getRouteDetails(); // ✅ Fetch route details on startup
       await getLocations();
     }
 
@@ -6786,6 +6786,16 @@ List<String> locationNamesTo=[];
     selectedStaffRole = staffRole ?? 'All';
     _selectedRouteNoForReport = staffRoute ?? '';
     selectedStatuss = status ?? 'Active';
+
+    if (!isAnyStaffFilterActive()) {
+      filteredStaffList.clear();
+      addStaffDetailsList.clear();
+      staffList.clear();
+      staffDocCount = 0;
+      isStaffLoading = false;
+      notifyListeners();
+      return;
+    }
 
     try {
       // reset pagination
@@ -20127,6 +20137,22 @@ List<String> locationNamesTo=[];
     ],
   };
 
+  bool isAnyStaffFilterActive({String? queryText}) {
+    final searchVal = (queryText ?? searchStaffController.text).trim();
+    final region = _selectedRegionName.trim();
+    final route = _selectedRouteNoForReport.trim();
+    final designation = selectedStaffRole.trim();
+    final status = selectedStatuss.trim();
+
+    final hasSearch = searchVal.isNotEmpty;
+    final hasRegion = region.isNotEmpty && region != 'All' && region != 'Region';
+    final hasRoute = route.isNotEmpty && route != 'Route';
+    final hasDesignation = designation.isNotEmpty && designation != 'All' && designation != 'Designation';
+    final hasStatus = status == 'Vacation';
+
+    return hasSearch || hasRegion || hasRoute || hasDesignation || hasStatus;
+  }
+
   bool hasStaffActiveFilters({
     String? queryText,
     String? regionQuery,
@@ -20190,6 +20216,17 @@ List<String> locationNamesTo=[];
       selectedStatuss = statusQuery;
       _selectedIndex = (statusQuery == 'Active') ? 0 : 1;
     }
+
+    if (!isAnyStaffFilterActive(queryText: queryText)) {
+      filteredStaffList.clear();
+      addStaffDetailsList.clear();
+      staffList.clear();
+      staffDocCount = 0;
+      isStaffLoading = false;
+      notifyListeners();
+      return;
+    }
+
     try {
       final hasFilters = hasStaffActiveFilters(
         queryText: queryText ?? searchStaffController.text,

@@ -229,7 +229,7 @@ class SidebarForAdmin extends StatelessWidget {
                 adminProvider.clearStaff();
                 adminProvider.setSelectedStaffRole("All");
                 adminProvider.setSelectedRegion("All");
-                adminProvider.fetchStaffDetails();
+                // adminProvider.fetchStaffDetails();
               },
             ),
             SidebarItemForAdmin(
