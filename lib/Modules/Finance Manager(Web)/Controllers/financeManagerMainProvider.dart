@@ -5732,7 +5732,6 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       // TODO: Replace with your actual backend URL base
       final url = Uri.parse("$backendUrl/api/finance-manager/all-sales-count-and-amounts?startDate=$startDateStr&endDate=$endDateStr");
 
-      print("Fetching sales reports from Node API: $url");
       final response = await http.get(url);
 
       if (response.statusCode == 200) {
@@ -6254,7 +6253,6 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       // TODO: Replace with your actual backend URL base
       final url = Uri.parse("$backendUrl/api/finance-manager/region-wise-sales-count-and-amounts?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId");
 
-      print("Fetching region-wise sales reports from Node API: $url");
       final response = await http.get(url);
 
       if (response.statusCode == 200) {
@@ -7597,6 +7595,8 @@ print("clikedroute,,,,,,,,,,,,,,,,");
 
   Future<void> fetchTotalProductsFromTotalSalesForHC(DateTime firstDate, DateTime endDate) async {
     try {
+      print("regionId567");
+
       totalSalesProductsHistory.clear();
       totalVatAmount = 0.0;
       notifyListeners();
@@ -7608,7 +7608,6 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       // TODO: Replace with your actual backend URL base
       final url = Uri.parse("$backendUrl/api/finance-manager/total-products-sales-history?startDate=$startDateStr&endDate=$endDateStr");
 
-      print("Fetching total products sales reports from Node API: $url");
       final response = await http.get(url);
 
       if (response.statusCode == 200) {
@@ -8276,6 +8275,8 @@ print("clikedroute,,,,,,,,,,,,,,,,");
 
 
   Future<void>fetchTotalProductsFromTotalSalesForBM(DateTime firstDate, DateTime endDate, String regionId) async {
+    print(regionId);
+    print("regionId123");
     try {
       totalSalesProductsHistory.clear();
       totalVatAmount = 0.0;
@@ -8288,13 +8289,14 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       // TODO: Replace with your actual backend URL base
       final url = Uri.parse("$backendUrl/api/finance-manager/region-wise-total-products-sales-history?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId");
 
-      print("Fetching region-wise total products sales reports from Node API: $url");
       final response = await http.get(url);
 
       if (response.statusCode == 200) {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final data = jsonResponse['data'];
+          print(data);
+          print("data");
 
           // Assign results to variables
           totalVatAmount = (data['totalVatAmount'] ?? 0.0).toDouble();
@@ -9535,7 +9537,6 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       // TODO: Replace with your actual backend URL base
       final url = Uri.parse("$backendUrl/api/finance-manager/customers-by-cash-received?startDate=$startDateStr&endDate=$endDateStr");
 
-      print("Fetching global customers by cash received from Node API: $url");
       final response = await http.get(url);
 
       if (response.statusCode == 200) {
