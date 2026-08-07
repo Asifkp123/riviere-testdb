@@ -142,6 +142,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         _routeNo = '';
         _routeID = '';
         _selectedRoutes = '';
+        clearAssignToSelectionsShiftLocation();
       }
     });
     if (kIsWeb) {
@@ -24122,6 +24123,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
     selectedAgents.clear();
     selectedExecutive.clear();
+    notifyListeners();
+  }
+
+  void clearAssignToSelectionsShiftLocation() {
+    for (int i = 0; i < fetchShiftLocationJobRolesList.length; i++) {
+      fetchShiftLocationJobRolesList[i].isJobRollSelected = false;
+    }
+    selectedAgents.clear();
+    selectedExecutive.clear();
+    selectedPhoneOrderRouteId = null;
     notifyListeners();
   }
 

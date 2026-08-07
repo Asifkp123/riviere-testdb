@@ -3332,9 +3332,6 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
                     "provider.fetchShiftLocationJobRolesList[index].jobRollName");
 
                 if (newValue == true &&
-                    provider.fetchShiftLocationJobRolesList[index]
-                            .jobRollName ==
-                        'Route' &&
                     provider.routeController.text.trim().isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
