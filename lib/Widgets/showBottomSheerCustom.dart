@@ -543,6 +543,7 @@ void showBuildingNameBottomSheet(
     GlobalKey<FormState> formKey) {
   TextEditingController searchController = TextEditingController();
   searchController.text = buildingNameController;
+  Provider.of<SalesExecutiveProvider>(context, listen: false).fetchSalesmanStaff();
 
   int? selectedIndex;
   showModalBottomSheet(
@@ -679,6 +680,18 @@ void showBuildingNameBottomSheet(
                   Expanded(
                     child: Consumer<SalesExecutiveProvider>(
                         builder: (context125, provider, child) {
+                      final Map<String, String> sectionStaffMap = {};
+                      for (var staff in provider.salesmanStaffList) {
+                        final sec = staff['section'];
+                        final name = staff['name'];
+                        if (sec != null && sec.isNotEmpty && name != null && name.isNotEmpty) {
+                          if (sectionStaffMap.containsKey(sec)) {
+                            sectionStaffMap[sec] = '${sectionStaffMap[sec]}, $name';
+                          } else {
+                            sectionStaffMap[sec] = name;
+                          }
+                        }
+                      }
                       return provider.filteredBuildingsList.isNotEmpty
                           ? ListView.separated(
                               itemCount: provider.filteredBuildingsList.length,
@@ -689,6 +702,9 @@ void showBuildingNameBottomSheet(
                                 bool isSelected = selectedIndex == index;
                                 var item =
                                     provider.filteredBuildingsList[index];
+                                final staffNames = item.section.isNotEmpty
+                                    ? (sectionStaffMap[item.section] ?? '')
+                                    : '';
                                 return InkWell(
                                   onTap: () {
                                     setState(() {
@@ -711,7 +727,9 @@ void showBuildingNameBottomSheet(
                                         horizontal: 10,
                                       ),
                                       child: Text(
-                                        "${item.buildingName} - No:${item.buildingNumber}",
+                                        "${item.buildingName} - No:${item.buildingNumber}${item.section.isNotEmpty ? ' - ${item.section}' : ''}${provider.isLoadingSalesmanStaff && item.section.isNotEmpty && staffNames.isEmpty ? ' (Loading...)' : (staffNames.isNotEmpty ? ' ($staffNames)' : '')}",
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           fontSize: 15,
                                           fontFamily: "Poppins",
@@ -751,6 +769,7 @@ void showBuildingNumberBottomSheet(
     GlobalKey<FormState> formKey) {
   TextEditingController searchController = TextEditingController();
   searchController.text = buildingNumberController;
+  Provider.of<SalesExecutiveProvider>(context, listen: false).fetchSalesmanStaff();
 
   int? selectedIndex;
   showModalBottomSheet(
@@ -887,6 +906,18 @@ void showBuildingNumberBottomSheet(
                   Expanded(
                     child: Consumer<SalesExecutiveProvider>(
                         builder: (context125, provider, child) {
+                      final Map<String, String> sectionStaffMap = {};
+                      for (var staff in provider.salesmanStaffList) {
+                        final sec = staff['section'];
+                        final name = staff['name'];
+                        if (sec != null && sec.isNotEmpty && name != null && name.isNotEmpty) {
+                          if (sectionStaffMap.containsKey(sec)) {
+                            sectionStaffMap[sec] = '${sectionStaffMap[sec]}, $name';
+                          } else {
+                            sectionStaffMap[sec] = name;
+                          }
+                        }
+                      }
                       return provider.filteredBuildingsList.isNotEmpty
                           ? ListView.separated(
                               itemCount: provider.filteredBuildingsList.length,
@@ -897,6 +928,9 @@ void showBuildingNumberBottomSheet(
                                 bool isSelected = selectedIndex == index;
                                 var item =
                                     provider.filteredBuildingsList[index];
+                                final staffNames = item.section.isNotEmpty
+                                    ? (sectionStaffMap[item.section] ?? '')
+                                    : '';
                                 return InkWell(
                                   onTap: () {
                                     setState(() {
@@ -919,7 +953,9 @@ void showBuildingNumberBottomSheet(
                                         horizontal: 10,
                                       ),
                                       child: Text(
-                                        "${item.buildingName} - No:${item.buildingNumber}",
+                                        "${item.buildingName} - No:${item.buildingNumber}${item.section.isNotEmpty ? ' - ${item.section}' : ''}${provider.isLoadingSalesmanStaff && item.section.isNotEmpty && staffNames.isEmpty ? ' (Loading...)' : (staffNames.isNotEmpty ? ' ($staffNames)' : '')}",
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           fontSize: 15,
                                           fontFamily: "Poppins",
@@ -1423,7 +1459,24 @@ void addNewBuildingBottomSheet(BuildContext context, String route,
                             decoration: InputDecoration(
                               contentPadding: const EdgeInsets.symmetric(
                                   vertical: 1, horizontal: 10),
-                              hintText: "Building Section",
+                              hintText: provider.isLoadingSalesmanStaff
+                                  ? "Loading Building Section..."
+                                  : "Building Section",
+                              suffixIcon: provider.isLoadingSalesmanStaff
+                                  ? const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: Center(
+                                        child: SizedBox(
+                                          width: 14,
+                                          height: 14,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        ),
+                                      ),
+                                    )
+                                  : null,
                               hintStyle: TextStyle(
                                   fontSize: 12,
                                   fontWeight: wt400,
