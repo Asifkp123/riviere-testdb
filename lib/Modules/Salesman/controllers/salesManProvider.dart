@@ -5085,6 +5085,7 @@ class SalesManProvider extends ChangeNotifier {
     addPrefixes(customerData.customerId.toLowerCase());
 
     // 🔹 Order Basic Info
+    phoneMap['ORDER_NUMBER']=generateShortOrderNumber('PH');
     phoneMap["PHONE_ORDER_ID"] = key;
     phoneMap["ID"] = key;
     phoneMap["DOC_ID"] = key;
@@ -5240,7 +5241,13 @@ class SalesManProvider extends ChangeNotifier {
 
     notifyListeners();
   }
-
+  String generateShortOrderNumber([String prefix = '']) {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    final random = Random();
+    final suffix =
+    List.generate(5, (index) => chars[random.nextInt(chars.length)]).join();
+    return "$prefix$suffix";
+  }
   Future<SummaryDetailsModel?> getCompletedPhoneOrderSummaryDetails(
       String phoneOrderId, var startDate, var endDate) async {
         final session = FirestoreLogger.I.startSession(

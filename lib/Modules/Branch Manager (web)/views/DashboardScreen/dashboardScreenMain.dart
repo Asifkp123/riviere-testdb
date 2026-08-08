@@ -222,6 +222,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         DateTime firstDate = DateTime(day.year, day.month, day.day);
         DateTime endDate =
             firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+        hcDash.updateDate(firstDate, endDate: endDate);
         print('jdddddddddddddddddddd ${widget.regionId} ');
         fmPro.fetchSalesCountAndAmountsByRegion(
             firstDate, endDate, widget.regionId);
@@ -347,6 +348,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         fromWhere: "BM",
         selectedDate: DateTime.now(),
         selectedRegionId: widget.regionId,
+        selectedRegionName:widget.regionName,
       ),
       // DashboardScreenForAccInBM(),
       // HeadCashierScreenBM(),
