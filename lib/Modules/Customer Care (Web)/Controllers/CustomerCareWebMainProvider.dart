@@ -29226,6 +29226,77 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<BuildingNewModel> buildingSuggestions = [];
   bool isSearchingBuildings = false;
 
+  Map<String, String> sectionStaffMap = {};
+
+  Future<void> fetchStaffForSections() async {
+    try {
+      final snapshot =
+          await FirebaseFirestore.instance.collection('STAFF_DETAILS').get();
+      sectionStaffMap.clear();
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        final staffName =
+            data['STAFF_NAME'] ?? data['staffName'] ?? data['NAME'] ?? data['name'] ?? '';
+        final section =
+            data['SECTION'] ?? data['STAFF_SECTION'] ?? data['section'];
+        if (staffName.toString().isNotEmpty && section != null) {
+          if (section is List) {
+            for (var s in section) {
+              final secStr = s.toString().trim();
+              if (secStr.isNotEmpty) {
+                sectionStaffMap[secStr] = staffName.toString();
+                sectionStaffMap[secStr.toLowerCase()] = staffName.toString();
+              }
+            }
+          } else {
+            final secStr = section.toString().trim();
+            if (secStr.isNotEmpty) {
+              sectionStaffMap[secStr] = staffName.toString();
+              sectionStaffMap[secStr.toLowerCase()] = staffName.toString();
+            }
+          }
+        }
+      }
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching section staff map: $e");
+    }
+  }
+
+  Future<String> fetchStaffNameForSection(String section,
+      {String? region, String? routeNumber}) async {
+    if (section.isEmpty) return '';
+    final key = section.trim();
+    if (sectionStaffMap.containsKey(key)) {
+      return sectionStaffMap[key]!;
+    }
+    if (sectionStaffMap.containsKey(key.toLowerCase())) {
+      return sectionStaffMap[key.toLowerCase()]!;
+    }
+    try {
+      if (sectionStaffMap.isEmpty) {
+        await fetchStaffForSections();
+      }
+      if (sectionStaffMap.containsKey(key)) return sectionStaffMap[key]!;
+      if (sectionStaffMap.containsKey(key.toLowerCase())) {
+        return sectionStaffMap[key.toLowerCase()]!;
+      }
+
+      if (routeNumber != null && routeNumber.isNotEmpty) {
+        String name = await fetchSalesManName(routeNumber, region ?? '', section);
+        if (name.isNotEmpty) {
+          sectionStaffMap[key] = name;
+          sectionStaffMap[key.toLowerCase()] = name;
+          notifyListeners();
+          return name;
+        }
+      }
+    } catch (e) {
+      print("Error fetching staff name for section $section: $e");
+    }
+    return '';
+  }
+
   Future<void> searchBuildings(String query, {String? routeNumber}) async {
     if (query.isEmpty) {
       buildingSuggestions = [];

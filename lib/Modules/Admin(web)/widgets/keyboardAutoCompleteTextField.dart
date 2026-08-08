@@ -2799,35 +2799,57 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
                       ),
                     )
                         : ListView.builder(
-                      controller: _scrollController,
-                      itemCount: _filteredOptions.length,
-                      itemBuilder: (context, index) {
-                        return Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: () => _selectOptions(_filteredOptions[index]),
-                            child: ListTile(
-                              title: Text(
-                                _filteredOptions[index].buildingName, // Adjust to the appropriate property
-                                style: TextStyle(
-                                  color: index == _selectedIndex
-                                      ? Colors.black87
-                                      : Colors.black87,
-                                  fontWeight: index == _selectedIndex
-                                      ? FontWeight.normal // Use fontWeights.wt400 if defined
-                                      : FontWeight.normal,
+                            controller: _scrollController,
+                            itemCount: _filteredOptions.length,
+                            itemBuilder: (context, index) {
+                              final option = _filteredOptions[index];
+                              final provider =
+                                  context.read<CustomerCareWebMainProvider>();
+                              final sec = option.section;
+                              final staffName =
+                                  provider.sectionStaffMap[sec] ??
+                                      provider.sectionStaffMap[
+                                          sec.toLowerCase()] ??
+                                      '';
+                              final subtitleText = [
+                                if (sec.isNotEmpty) '$sec',
+                                if (staffName.isNotEmpty)
+                                  'Staff: $staffName',
+                              ].join(' | ');
+
+                              return Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap: () => _selectOptions(option),
+                                  child: ListTile(
+                                    title: Text(
+                                      option.buildingName,
+                                      style: TextStyle(
+                                        color: Colors.black87,
+                                        fontWeight: index == _selectedIndex
+                                            ? FontWeight.w600
+                                            : FontWeight.normal,
+                                      ),
+                                    ),
+                                    subtitle: subtitleText.isNotEmpty
+                                        ? Text(
+                                            subtitleText,
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              color: Colors.grey[600],
+                                            ),
+                                          )
+                                        : null,
+                                    tileColor: index == _selectedIndex
+                                        ? Colors.blue.withOpacity(0.15)
+                                        : null,
+                                  ),
                                 ),
-                              ),
-                              tileColor: index == _selectedIndex
-                                  ? Colors.blue.withOpacity(0.3)
-                                  : null,
-                            ),
+                              );
+                            },
                           ),
-                        );
-                      },
-                    ),
-                  ),
-              ],
+              )]
+            
             ),
           ),
         ),
@@ -3138,33 +3160,59 @@ class _KeyboardAutocompleteTextFieldNewForBuildingNumberState
                       ),
                     )
                         : ListView.builder(
-                      controller: _scrollController,
-                      itemCount: _filteredOptions.length,
-                      itemBuilder: (context, index) {
-                        return Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: () => _selectOptions(_filteredOptions[index]),
-                            child: ListTile(
-                              title: Text(
-                                _filteredOptions[index].buildingNumber, // Adjust to the appropriate property
-                                style: TextStyle(
-                                  color: index == _selectedIndex
-                                      ? Colors.black87
-                                      : Colors.black87,
-                                  fontWeight: index == _selectedIndex
-                                      ? FontWeight.normal // Use fontWeights.wt400 if defined
-                                      : FontWeight.normal,
+                            controller: _scrollController,
+                            itemCount: _filteredOptions.length,
+                            itemBuilder: (context, index) {
+                              final option = _filteredOptions[index];
+                              final provider =
+                                  context.read<CustomerCareWebMainProvider>();
+                              final sec = option.section;
+                              final staffName =
+                                  provider.sectionStaffMap[sec] ??
+                                      provider.sectionStaffMap[
+                                          sec.toLowerCase()] ??
+                                      '';
+                              final subtitleText = [
+                                // if (option.buildingName.isNotEmpty)
+                                //   option.buildingName,
+                                if (sec.isNotEmpty) '$sec',
+                                if (staffName.isNotEmpty)
+                                  'Staff: $staffName',
+                              ].join(' | ');
+
+                              return Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap: () => _selectOptions(option),
+                                  child: ListTile(
+                                    title: Text(
+                                      option.buildingNumber.isNotEmpty
+                                          ? option.buildingNumber
+                                          : option.buildingName,
+                                      style: TextStyle(
+                                        color: Colors.black87,
+                                        fontWeight: index == _selectedIndex
+                                            ? FontWeight.w600
+                                            : FontWeight.normal,
+                                      ),
+                                    ),
+                                    subtitle: subtitleText.isNotEmpty
+                                        ? Text(
+                                            subtitleText,
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              color: Colors.grey[600],
+                                            ),
+                                          )
+                                        : null,
+                                    tileColor: index == _selectedIndex
+                                        ? Colors.blue.withOpacity(0.15)
+                                        : null,
+                                  ),
                                 ),
-                              ),
-                              tileColor: index == _selectedIndex
-                                  ? Colors.blue.withOpacity(0.3)
-                                  : null,
-                            ),
+                              );
+                            },
                           ),
-                        );
-                      },
-                    ),
                   ),
               ],
             ),
