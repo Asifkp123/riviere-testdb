@@ -1,3 +1,4 @@
+import 'package:riviere/Services/firestore_logger.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
@@ -82,11 +83,15 @@ class DriverProvider with ChangeNotifier {
 
   List<String> assignedRoutes = [];
   Future<void> loadRoutesForRegion(String regionName) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'loadRoutesForRegion',
+    );
     try {
       final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("ROUTES")
           .where("REGION_NAME", isEqualTo: regionName)
           .get();
+          session.trackRead('ROUTES', 'query', querySnapshot.size);
 
       print("Found ${querySnapshot.docs.length} routes for region $regionName");
 
@@ -109,6 +114,9 @@ class DriverProvider with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("Error fetching routes by region: $e");
+    }
+    finally {
+      session.end();
     }
   }
 
@@ -406,7 +414,11 @@ class DriverProvider with ChangeNotifier {
   // dropDown region
   List<Map<String, dynamic>> routes = [];
   Future<void> fetchRoutes() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRoutes',
+    );
     QuerySnapshot routesSnapshot = await db.collection("ROUTES").get();
+    session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
     routes = routesSnapshot.docs.map((doc) {
       return {
         'routeNumber': doc['ROUTE_NUMBER'],
@@ -414,6 +426,7 @@ class DriverProvider with ChangeNotifier {
       };
     }).toList();
     notifyListeners();
+    session.end();
   }
 
   String _selectedRoute = '';
@@ -646,12 +659,16 @@ class DriverProvider with ChangeNotifier {
 
   /// New driver details
   Future<void> getAllDriverDetails() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getAllDriverDetails',
+    );
     try {
       final operatorsSnapshot = await FirebaseFirestore.instance
           .collection("STAFF_DETAILS")
           .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
           .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
           .get();
+          session.trackRead('STAFF_DETAILS', 'query', operatorsSnapshot.docs.length);
 
       loginStoreDriverList = [];
       Set<String> regions = {};
@@ -722,6 +739,7 @@ class DriverProvider with ChangeNotifier {
             .where('STAFF_REGION', isEqualTo: region)
             .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
             .get();
+        session.trackRead('STAFF_DETAILS', 'query', salesExecSnapshot.docs.length);
 
         print(
             "Found ${salesExecSnapshot.docs.length} executives for region $region");
@@ -790,6 +808,9 @@ class DriverProvider with ChangeNotifier {
     } catch (e) {
       print("Error fetching staff details: $e");
     }
+    finally {
+      session.end();
+    }
   }
 
 // get alll products......
@@ -800,9 +821,13 @@ class DriverProvider with ChangeNotifier {
   List<ProductClass> emptyFiveGallonList = [];
 
   Future<void> fetchFiveGallonBottles() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchFiveGallonBottles',
+    );
     try {
       final snapshot =
           await FirebaseFirestore.instance.collection('PRODUCTS').get();
+          session.trackRead('PRODUCTS', 'query', snapshot.size);
 
       final allProducts = snapshot.docs.map((doc) {
         return ProductClass.fromFirestore(doc.data());
@@ -824,18 +849,25 @@ class DriverProvider with ChangeNotifier {
     } catch (e) {
       print("Error fetching bottles: $e");
     }
+    finally {
+      session.end();
+    }
   }
 
   List<LoadedClass> loadingList = [];
   List<UnloadedClass> unloadedList = [];
 
   Future<void> getAllProducts() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getAllProducts',
+    );
     try {
       accessoriesList.clear();
       petBottlesList.clear();
       fiveGallonList.clear();
 
       var productData = await db.collection("PRODUCTS").get();
+      session.trackRead('PRODUCTS', 'query', productData.docs.length);
 
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
@@ -939,6 +971,9 @@ class DriverProvider with ChangeNotifier {
       }
     } catch (error) {
       print("Error fetching products: $error");
+    }
+    finally {
+      session.end();
     }
   }
 
@@ -1102,6 +1137,9 @@ class DriverProvider with ChangeNotifier {
   }
 
   Future<void> loadSalesExecutives(String regionId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'loadSalesExecutives',
+    );
     try {
       print("fetchingn starting............executive");
       final data = await FirebaseFirestore.instance
@@ -1109,6 +1147,7 @@ class DriverProvider with ChangeNotifier {
           .where('STAFF_REGION_ID', isEqualTo: regionId)
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
           .get();
+          session.trackRead('STAFF_DETAILS', 'query', data.size);
 
       List<StaffDetailsClass> executives = [];
 
@@ -1206,11 +1245,17 @@ class DriverProvider with ChangeNotifier {
       regionSalesExecutives[regionId] = [];
       notifyListeners();
     }
+    finally {
+      session.end();
+    }
   }
 
   // Add StockTransfer................
   bool isLoadingStock = false;
   Future<void> addStockTransferDriver() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addStockTransferDriver',
+    );
     print(" Validation passed! Adding stock transfer...");
     print("Selected Route: $selectedRoute");
     print("Selected Executive: $selectedExecutive");
@@ -1457,6 +1502,7 @@ class DriverProvider with ChangeNotifier {
         }
 
         batch.set(loadedTransferRef, loadedData);
+        session.trackWrite('STOCK_TRANSFER', 'doc');
         if (stocksDocumentId.isNotEmpty) {
           DocumentReference stocksRef = db
               .collection("STOCKS")
@@ -1465,6 +1511,7 @@ class DriverProvider with ChangeNotifier {
               .doc(LdocumentId);
 
           batch.set(stocksRef, loadedData);
+          session.trackWrite('STOCK_TRANSFER', 'doc');
         }
         if (stocksDocumentDriver.isNotEmpty) {
           DocumentReference stocksRef = db
@@ -1474,6 +1521,7 @@ class DriverProvider with ChangeNotifier {
               .doc(LdocumentId);
 
           batch.set(stocksRef, loadedData);
+          session.trackWrite('STOCK_TRANSFER', 'doc');
         }
       }
 
@@ -1527,6 +1575,7 @@ class DriverProvider with ChangeNotifier {
         }
 
         batch.set(unloadedTransferRef, unloadedData);
+        session.trackWrite('STOCK_TRANSFER', 'doc');
       }
 
       try {
@@ -1558,6 +1607,9 @@ class DriverProvider with ChangeNotifier {
       print("Driver-to-Driver stock transfer unexpected error: $e");
       isLoadingStock = false;
       notifyListeners();
+    }
+    finally {
+      session.end();
     }
   }
   Future<void> pendingStatusAdd({
@@ -1673,6 +1725,9 @@ class DriverProvider with ChangeNotifier {
   Timer? stockCheckTimer;
   Future<void> checkBottleStockRealTime(
       String bottleType, String enteredQuantity, BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'checkBottleStockRealTime',
+    );
     try {
       String warningKey = "${bottleType}_${enteredQuantity}";
 
@@ -1698,6 +1753,7 @@ class DriverProvider with ChangeNotifier {
           .where("TYPE", isEqualTo: "Route")
           .where("TYPE_NAME", isEqualTo: routeId)
           .get();
+      session.trackRead('STOCKS', 'query', driverQuery.docs.length);
 
       if (driverQuery.docs.isEmpty) {
         return;
@@ -1709,6 +1765,7 @@ class DriverProvider with ChangeNotifier {
           .collection("STOCKS")
           .doc(driverId)
           .get();
+      session.trackRead('STOCKS', 'doc', 1);
 
       Map<String, dynamic>? driverData =
           driverDoc.data() as Map<String, dynamic>?;
@@ -1753,11 +1810,16 @@ class DriverProvider with ChangeNotifier {
       }
     } catch (e) {
       print("Error in checkBottleStockRealTime: $e");
+    } finally {
+      session.end();
     }
   }
 
   Future<void> checkProductStockRealTime(String productId, String productName,
       String enteredQuantity, BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'checkProductStockRealTime',
+    );
     try {
       String warningKey = "${productId}_${enteredQuantity}";
       if (hasShownStockWarning[warningKey] == true) {
@@ -1781,6 +1843,7 @@ class DriverProvider with ChangeNotifier {
           .where("TYPE", isEqualTo: "Route")
           .where("TYPE_NAME", isEqualTo: routeId)
           .get();
+      session.trackRead('STOCKS', 'query', driverQuery.docs.length);
 
       if (driverQuery.docs.isEmpty) {
         return;
@@ -1794,6 +1857,7 @@ class DriverProvider with ChangeNotifier {
           .collection("PRODUCTS")
           .where("PRODUCT_ID", isEqualTo: productId)
           .get();
+      session.trackRead('PRODUCTS', 'query', productQuery.docs.length);
 
       if (productQuery.docs.isNotEmpty) {
         Map<String, dynamic> productData =
@@ -1829,11 +1893,16 @@ class DriverProvider with ChangeNotifier {
       }
     } catch (e) {
       print("Error in checkProductStockRealTime: $e");
+    } finally {
+      session.end();
     }
   }
 
   Future<String?> getProductId(
       String warehouseId, String productName, String categoryName) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getProductId',
+    );
     try {
       QuerySnapshot productQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
@@ -1842,14 +1911,17 @@ class DriverProvider with ChangeNotifier {
           .where("PRODUCT_CATEGORY_NAME", isEqualTo: categoryName)
           .where("NAME", isEqualTo: productName)
           .get();
+      session.trackRead('PRODUCTS', 'query', productQuery.docs.length);
 
       if (productQuery.docs.isNotEmpty) {
-        return productQuery.docs.first.get("PRODUCT_ID");
+        return productQuery.docs.first.id;
       }
       return null;
     } catch (e) {
-      print("Error fetching product ID: $e");
+      debugPrint("Error fetching product ID: $e");
       return null;
+    } finally {
+      session.end();
     }
   }
 
@@ -1857,11 +1929,15 @@ class DriverProvider with ChangeNotifier {
   bool isCancellingDriverApp = false;
 
   Future<void> approveTransferForCalculation(String transferId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'approveTransferForCalculation',
+    );
     try {
       QuerySnapshot transferDocs = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
           .where("TRANSFER_ID", isEqualTo: transferId)
           .get();
+          session.trackRead('STOCK_TRANSFER', 'query', transferDocs.size);
 
       for (var doc in transferDocs.docs) {
         var transferData = doc.data() as Map<String, dynamic>;
@@ -1871,6 +1947,9 @@ class DriverProvider with ChangeNotifier {
       await getStockTransferPending();
     } catch (e) {
       print("Transfer approval error: $e");
+    }
+    finally {
+      session.end();
     }
   }
 
@@ -1936,6 +2015,9 @@ class DriverProvider with ChangeNotifier {
   // Core calculation: Loaded - Unloaded = Final Stock
   Future<void> _updateStockWithCalculation(DocumentSnapshot senderDoc,
       DocumentSnapshot receiverDoc, Map<String, dynamic> transferData) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_updateStockWithCalculation',
+    );
     try {
       var senderData = senderDoc.data() as Map<String, dynamic>;
       var receiverData = receiverDoc.data() as Map<String, dynamic>;
@@ -1971,6 +2053,7 @@ class DriverProvider with ChangeNotifier {
         "EMPTY_FIVE_GALLON_BOTTLE_STOCK": senderNewEmpty,
         "LAST_UPDATED": Timestamp.now()
       }));
+      session.trackUpdate('COLLECTION', 'doc');
 
       // Update receiver stock
       operations.add(receiverDoc.reference.update({
@@ -1978,6 +2061,7 @@ class DriverProvider with ChangeNotifier {
         "EMPTY_FIVE_GALLON_BOTTLE_STOCK": receiverNewEmpty,
         "LAST_UPDATED": Timestamp.now()
       }));
+      session.trackUpdate('COLLECTION', 'doc');
 
       // Update products subcollection
       if (filledBottles > 0) {
@@ -2011,12 +2095,18 @@ class DriverProvider with ChangeNotifier {
       await Future.wait(operations);
     } catch (e) {
       print("Stock calculation update error: $e");
+    } finally {
+      session.end();
     }
   }
 
   // Helper function to get route stock
   Future<DocumentSnapshot?> _getRouteStock(
       String regionId, dynamic routeNumber) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_getRouteStock',
+    );
+  try {
     String route = routeNumber is List
         ? routeNumber.first.toString()
         : routeNumber.toString();
@@ -2027,37 +2117,60 @@ class DriverProvider with ChangeNotifier {
         .where("REGION_ID", isEqualTo: regionId)
         .where("TYPE_NAME", isEqualTo: route)
         .get();
+      session.trackRead('STOCKS', 'query', query.docs.length);
 
     return query.docs.isNotEmpty ? query.docs.first : null;
+    } finally {
+      session.end();
+    }
   }
 
   // Helper function to get executive stock
   Future<DocumentSnapshot?> _getExecutiveStock(
       String executiveId, String regionId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_getExecutiveStock',
+    );
+  try {
     QuerySnapshot query = await FirebaseFirestore.instance
         .collection("STOCKS")
         .where("TYPE", isEqualTo: "Sales Executive")
         .where("TYPE_ID", isEqualTo: executiveId)
         .where("REGION_ID", isEqualTo: regionId)
         .get();
+    session.trackRead('STOCKS', 'query', query.docs.length);
 
     return query.docs.isNotEmpty ? query.docs.first : null;
+    } finally {
+      session.end();
+    }
   }
 
   // Helper function to get store stock
   Future<DocumentSnapshot?> _getStoreStock(String regionId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_getStoreStock',
+    );
+  try {
     QuerySnapshot query = await FirebaseFirestore.instance
         .collection("STOCKS")
         .where("TYPE", isEqualTo: "Store")
         .where("REGION_ID", isEqualTo: regionId)
         .get();
+    session.trackRead('STOCKS', 'query', query.docs.length);
 
     return query.docs.isNotEmpty ? query.docs.first : null;
+    } finally {
+      session.end();
+    }
   }
 
   // Simplified product stock update
   Future<void> _updateProductStock(
       String stockDocId, String productName, int quantity) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_updateProductStock',
+    );
     try {
       QuerySnapshot productQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
@@ -2065,21 +2178,28 @@ class DriverProvider with ChangeNotifier {
           .collection("PRODUCTS")
           .where("PRODUCT_NAME", isEqualTo: productName)
           .get();
+      session.trackRead('PRODUCTS', 'query', productQuery.docs.length);
 
       if (productQuery.docs.isNotEmpty) {
         await productQuery.docs.first.reference.update({
           "STOCK": FieldValue.increment(quantity),
           "LAST_UPDATE": Timestamp.now()
         });
+        session.trackUpdate('PRODUCTS', 'doc');
       }
     } catch (e) {
       print("Product stock update error: $e");
+    } finally {
+      session.end();
     }
   }
 
   // Simplified other product stock update
   Future<void> _updateOtherProductStock(
       String stockDocId, String productId, int quantity) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_updateOtherProductStock',
+    );
     try {
       QuerySnapshot productQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
@@ -2087,15 +2207,19 @@ class DriverProvider with ChangeNotifier {
           .collection("PRODUCTS")
           .where("PRODUCT_ID", isEqualTo: productId)
           .get();
+      session.trackRead('PRODUCTS', 'query', productQuery.docs.length);
 
       if (productQuery.docs.isNotEmpty) {
         await productQuery.docs.first.reference.update({
           "STOCK": FieldValue.increment(quantity),
           "LAST_UPDATE": Timestamp.now()
         });
+        session.trackUpdate('PRODUCTS', 'doc');
       }
     } catch (e) {
       print("Other product stock update error: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -2192,7 +2316,7 @@ class DriverProvider with ChangeNotifier {
         url,
         headers: {"Content-Type": "application/json"},
         body: jsonEncode(requestBody),
-      ).timeout(const Duration(seconds: 30));
+      ).timeout(const Duration(minutes: 5));
 
       log("🔵 incrementReceiverStockDriver: response ${response.statusCode} -> ${response.body}");
 
@@ -4163,6 +4287,9 @@ class DriverProvider with ChangeNotifier {
   // }
 
   Future<void> updateDriverApproval(String transferId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateDriverApproval',
+    );
     try {
       isApprovingDriverApp = true;
       notifyListeners();
@@ -4171,6 +4298,7 @@ class DriverProvider with ChangeNotifier {
           .collection("STOCK_TRANSFER")
           .where("TRANSFER_ID", isEqualTo: transferId)
           .get();
+          session.trackRead('STOCK_TRANSFER', 'query', transferDocs.size);
 
       List<Future<void>> parallelOperations = [];
 
@@ -4202,6 +4330,9 @@ class DriverProvider with ChangeNotifier {
       print("Driver Approval error: $e");
       isApprovingDriverApp = false;
       notifyListeners();
+    }
+    finally {
+      session.end();
     }
   }
 
@@ -4377,8 +4508,10 @@ class DriverProvider with ChangeNotifier {
   }
 
   Future<void> _updateSenderProductStock(String stockDocId, String productName,
-      String productCategory, int increment, String productType)
-  async {
+      String productCategory, int increment, String productType) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_updateSenderProductStock',
+    );
     try {
       String? productId =
           await getProductId(stockDocId, productName, productCategory);
@@ -4390,6 +4523,7 @@ class DriverProvider with ChangeNotifier {
             .collection("PRODUCTS")
             .where("PRODUCT_ID", isEqualTo: productId)
             .get();
+        session.trackRead('PRODUCTS', 'query', productQuery.docs.length);
 
         if (productQuery.docs.isNotEmpty) {
           await productQuery.docs.first.reference.update({
@@ -4397,11 +4531,13 @@ class DriverProvider with ChangeNotifier {
                 increment), // Sender decrement (negative value)
             "LAST_UPDATE": Timestamp.now()
           });
-          // print("Sender Driver - $productType subcollection decremented by ${increment.abs()}");
+          session.trackUpdate('PRODUCTS', 'doc');
         }
       }
     } catch (e) {
       print("Sender product stock update error for $productType: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -4412,6 +4548,9 @@ class DriverProvider with ChangeNotifier {
       String productCategory,
       int increment,
       String productType) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_updateReceiverProductStock',
+    );
     try {
       String? productId =
           await getProductId(stockDocId, productName, productCategory);
@@ -4423,6 +4562,7 @@ class DriverProvider with ChangeNotifier {
             .collection("PRODUCTS")
             .where("PRODUCT_ID", isEqualTo: productId)
             .get();
+        session.trackRead('PRODUCTS', 'query', productQuery.docs.length);
 
         if (productQuery.docs.isNotEmpty) {
           await productQuery.docs.first.reference.update({
@@ -4430,17 +4570,22 @@ class DriverProvider with ChangeNotifier {
                 increment), // Receiver increment (positive value)
             "LAST_UPDATE": Timestamp.now()
           });
-          // print("Receiver Driver - $productType subcollection incremented by $increment");
+          session.trackUpdate('PRODUCTS', 'doc');
         }
       }
     } catch (e) {
       print("Receiver product stock update error for $productType: $e");
+    } finally {
+      session.end();
     }
   }
 
 //  sender other products stock updates (DECREMENT)
   Future<void> _updateSenderOtherProductStock(
       String stockDocId, String productId, int quantityIncrement) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_updateSenderOtherProductStock',
+    );
     try {
       QuerySnapshot productQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
@@ -4448,6 +4593,7 @@ class DriverProvider with ChangeNotifier {
           .collection("PRODUCTS")
           .where("PRODUCT_ID", isEqualTo: productId)
           .get();
+      session.trackRead('PRODUCTS', 'query', productQuery.docs.length);
 
       if (productQuery.docs.isNotEmpty) {
         await productQuery.docs.first.reference.update({
@@ -4455,18 +4601,23 @@ class DriverProvider with ChangeNotifier {
               quantityIncrement), // Sender decrement (negative value)
           "LAST_UPDATE": Timestamp.now()
         });
-        // print("Sender Driver - Product $productId decremented by ${quantityIncrement.abs()}");
+        session.trackUpdate('PRODUCTS', 'doc');
       } else {
         print("Product $productId not found in sender driver stock");
       }
     } catch (e) {
       print("Sender other product stock update error: $e");
+    } finally {
+      session.end();
     }
   }
 
 //  receiver other products stock updates (INCREMENT)
   Future<void> _updateReceiverOtherProductStock(
       String stockDocId, String productId, int quantityIncrement) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_updateReceiverOtherProductStock',
+    );
     try {
       QuerySnapshot productQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
@@ -4474,23 +4625,27 @@ class DriverProvider with ChangeNotifier {
           .collection("PRODUCTS")
           .where("PRODUCT_ID", isEqualTo: productId)
           .get();
+      session.trackRead('PRODUCTS', 'query', productQuery.docs.length);
 
       if (productQuery.docs.isNotEmpty) {
         await productQuery.docs.first.reference.update({
           "STOCK": FieldValue.increment(quantityIncrement),
           "LAST_UPDATE": Timestamp.now()
         });
-        // print("Receiver Driver - Product $productId incremented by $quantityIncrement");
-      } else {
-        // print("Receiver Driver - New product $productId created with stock $quantityIncrement");
+        session.trackUpdate('PRODUCTS', 'doc');
       }
     } catch (e) {
       print("Receiver other product stock update error: $e");
+    } finally {
+      session.end();
     }
   }
 
   Future<void> updateSenderExecutiveStock(
       Map<String, dynamic> transferData) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateSenderExecutiveStock',
+    );
     try {
       String senderExecutiveId = transferData["ADDED_BY"] ?? "";
       String senderRegionId = transferData["REGION_ID"] ?? "";
@@ -4505,6 +4660,7 @@ class DriverProvider with ChangeNotifier {
           .where("TYPE_ID", isEqualTo: senderExecutiveId)
           .where("REGION_ID", isEqualTo: senderRegionId)
           .get();
+      session.trackRead('STOCKS', 'query', senderExecutiveStock.docs.length);
 
       if (senderExecutiveStock.docs.isNotEmpty) {
         String stockDocId = senderExecutiveStock.docs.first.id;
@@ -4529,6 +4685,7 @@ class DriverProvider with ChangeNotifier {
                 FieldValue.increment(-emptyBottles),
             "LAST_UPDATED": Timestamp.now()
           }));
+          session.trackUpdate('STOCKS', 'doc');
 
           // Filled bottles product update
           if (filledBottles > 0) {
@@ -4570,6 +4727,8 @@ class DriverProvider with ChangeNotifier {
       }
     } catch (e) {
       print("Error updating sender executive stock: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -4580,6 +4739,9 @@ class DriverProvider with ChangeNotifier {
       String productCategory,
       int increment,
       String productType) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_updateExecutiveProductStock',
+    );
     try {
       String? productId =
           await getProductId(stockDocId, productName, productCategory);
@@ -4591,6 +4753,7 @@ class DriverProvider with ChangeNotifier {
             .collection("PRODUCTS")
             .where("PRODUCT_ID", isEqualTo: productId)
             .get();
+        session.trackRead('PRODUCTS', 'query', productQuery.docs.length);
 
         if (productQuery.docs.isNotEmpty) {
           await productQuery.docs.first.reference.update({
@@ -4599,16 +4762,22 @@ class DriverProvider with ChangeNotifier {
             "LAST_UPDATE": Timestamp.now()
           });
           // print("Executive - $productType subcollection decremented by ${increment.abs()}");
+          session.trackUpdate('PRODUCTS', 'doc');
         }
       }
     } catch (e) {
       print("Executive product stock update error for $productType: $e");
+    } finally {
+      session.end();
     }
   }
 
 //  executive other products stock updates (DECREMENT)
   Future<void> _updateExecutiveOtherProductStock(
       String stockDocId, String productId, int quantityIncrement) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_updateExecutiveOtherProductStock',
+    );
     try {
       QuerySnapshot productQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
@@ -4616,6 +4785,7 @@ class DriverProvider with ChangeNotifier {
           .collection("PRODUCTS")
           .where("PRODUCT_ID", isEqualTo: productId)
           .get();
+      session.trackRead('PRODUCTS', 'query', productQuery.docs.length);
 
       if (productQuery.docs.isNotEmpty) {
         await productQuery.docs.first.reference.update({
@@ -4623,16 +4793,21 @@ class DriverProvider with ChangeNotifier {
               quantityIncrement), // Executive decrement (negative value)
           "LAST_UPDATE": Timestamp.now()
         });
-        // print("Executive - Product $productId decremented by ${quantityIncrement.abs()}");
+        session.trackUpdate('PRODUCTS', 'doc');
       } else {
         print("Product $productId not found in sender executive stock");
       }
     } catch (e) {
       print("Executive other product stock update error: $e");
+    } finally {
+      session.end();
     }
   }
 
   Future<void> cancelRouteTransfer(String transferId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'cancelRouteTransfer',
+    );
     try {
       isCancellingDriverApp = true;
       notifyListeners();
@@ -4641,6 +4816,7 @@ class DriverProvider with ChangeNotifier {
           .collection("STOCK_TRANSFER")
           .where("TRANSFER_ID", isEqualTo: transferId)
           .get();
+          session.trackRead('STOCK_TRANSFER', 'query', transferDocs.size);
 
       WriteBatch batch = FirebaseFirestore.instance.batch();
 
@@ -4659,6 +4835,9 @@ class DriverProvider with ChangeNotifier {
       print("Cancel driver transfer error: $e");
       isCancellingDriverApp = false;
       notifyListeners();
+    }
+    finally {
+      session.end();
     }
   }
 
@@ -4804,6 +4983,9 @@ class DriverProvider with ChangeNotifier {
   Set<String> processedTransferIds = <String>{};
 
   Future<void> getStockTransferPending() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getStockTransferPending',
+    );
     try {
       print("Fetching pending stock transfers...");
       if (isProcessing) return;
@@ -5091,6 +5273,9 @@ class DriverProvider with ChangeNotifier {
       print("Error getting stock transfers for pending: $e");
       print("Stack trace: $stackTrace");
       isProcessing = false;
+    }
+    finally {
+      session.end();
     }
   }
 
@@ -5771,6 +5956,9 @@ class DriverProvider with ChangeNotifier {
   List<StockTransferClass> approvedUnloadedList = [];
   List<StockTransferClass> approvedLoadedAndUnloadedList = [];
   Future<void> getStockTransferApproved({DateTime? filterDate}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getStockTransferApproved',
+    );
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('regionId');
 
@@ -5805,6 +5993,7 @@ class DriverProvider with ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('APPROVED_USER_TYPE', isEqualTo: "Driver")
           .get();
+          session.trackRead('STOCK_TRANSFER', 'query', allApprovedSnapshot.size);
 
       QuerySnapshot allApprovedSnapshot2 = await db
           .collection("STOCK_TRANSFER")
@@ -5814,6 +6003,7 @@ class DriverProvider with ChangeNotifier {
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
+          session.trackRead('STOCK_TRANSFER', 'query', allApprovedSnapshot2.size);
 
       approvedLoadedList.clear();
       approvedUnloadedList.clear();
@@ -5945,6 +6135,9 @@ class DriverProvider with ChangeNotifier {
       print("Error getting approved stock transfers: $e");
       print(st);
     }
+    finally {
+      session.end();
+    }
   }
 
   List<StockTransferClass> rejectedLoadedList = [];
@@ -5955,6 +6148,9 @@ class DriverProvider with ChangeNotifier {
   List<StockTransferClass> filteredRejectedLoadedList = [];
 
   Future<void> getStockTransferRejected({DateTime? filterDate}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getStockTransferRejected',
+    );
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('regionId');
 
@@ -5991,6 +6187,7 @@ class DriverProvider with ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('REJECTED_USER_TYPE', isEqualTo: "Driver")
           .get();
+          session.trackRead('STOCK_TRANSFER', 'query', allRejectedSnapshot.size);
 
       // Query for rejected transfers added by this driver
       QuerySnapshot allRejectedSnapshot2 = await db
@@ -6001,6 +6198,7 @@ class DriverProvider with ChangeNotifier {
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
+          session.trackRead('STOCK_TRANSFER', 'query', allRejectedSnapshot2.size);
 
       rejectedLoadedList.clear();
       rejectedUnloadedList.clear();
@@ -6136,6 +6334,9 @@ class DriverProvider with ChangeNotifier {
     } catch (e, st) {
       print("Error getting rejected stock transfers: $e");
       print(st);
+    }
+    finally {
+      session.end();
     }
   }
 
@@ -6284,10 +6485,14 @@ class DriverProvider with ChangeNotifier {
     }
   }
   Future<void> _updateReceiverStock(StockTransferClass item) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_updateReceiverStock',
+    );
     final receiverStockDoc = await FirebaseFirestore.instance
         .collection('STOCKS')
         .where('TYPE_ID', isEqualTo: item.transferToRouteId)
         .get();
+        session.trackRead('STOCKS', 'query', receiverStockDoc.size);
     if (receiverStockDoc.docs.isNotEmpty) {
       final receiverTransferQuery = await FirebaseFirestore.instance
           .collection('STOCKS')
@@ -6295,18 +6500,25 @@ class DriverProvider with ChangeNotifier {
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_ID', isEqualTo: item.transferId)
           .get();
+          session.trackRead('STOCKS', 'query', receiverTransferQuery.size);
       for (var doc in receiverTransferQuery.docs) {
         await doc.reference.set({'TRANSFER_STATUS': "Pending"}, SetOptions(merge: true));
+        session.trackWrite('STOCKS', 'doc');
       }
     }
+    session.end();
   }
 
   Future<void> _updateSenderStock(StockTransferClass item) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_updateSenderStock',
+    );
     if (item.routeId == item.transferToRouteId) return;
     final senderStockDoc = await FirebaseFirestore.instance
         .collection('STOCKS')
         .where('TYPE_ID', isEqualTo: item.routeId)
         .get();
+        session.trackRead('STOCKS', 'query', senderStockDoc.size);
     if (senderStockDoc.docs.isNotEmpty) {
       final senderTransferQuery = await FirebaseFirestore.instance
           .collection('STOCKS')
@@ -6314,17 +6526,24 @@ class DriverProvider with ChangeNotifier {
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_ID', isEqualTo: item.transferId)
           .get();
+          session.trackRead('STOCKS', 'query', senderTransferQuery.size);
       for (var doc in senderTransferQuery.docs) {
         await doc.reference.set({'TRANSFER_STATUS': "Pending"}, SetOptions(merge: true));
+        session.trackWrite('STOCKS', 'doc');
       }
     }
+    session.end();
   }
 
   Future<void> _updateAddedByStock(StockTransferClass item) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_updateAddedByStock',
+    );
     final addedByStockDoc = await FirebaseFirestore.instance
         .collection('STOCKS')
         .where('TYPE_ID', isEqualTo: item.addedBy)
         .get();
+        session.trackRead('STOCKS', 'query', addedByStockDoc.size);
     if (addedByStockDoc.docs.isNotEmpty) {
       final addedByTransferQuery = await FirebaseFirestore.instance
           .collection('STOCKS')
@@ -6332,14 +6551,21 @@ class DriverProvider with ChangeNotifier {
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_ID', isEqualTo: item.transferId)
           .get();
+          session.trackRead('STOCKS', 'query', addedByTransferQuery.size);
       for (var doc in addedByTransferQuery.docs) {
         await doc.reference.set({'TRANSFER_STATUS': "Pending"}, SetOptions(merge: true));
+        session.trackWrite('STOCKS', 'doc');
       }
     }
+    session.end();
   }
   bool isRejected = false;
   Future rejectTransfer(StockTransferClass item) async {
     isRejected = true;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'rejectTransfer',
+    );
+  try {
     notifyListeners();
 
     String rejectedBy = currentStaffDetails?.staffId?.isNotEmpty == true
@@ -6369,6 +6595,7 @@ class DriverProvider with ChangeNotifier {
           'REJECTED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
           'TRANSFER_STATUS': "Rejected"
         }, SetOptions(merge: true));
+        session.trackWrite('STOCK_TRANSFER', 'doc');
 
         await db
             .collection("STOCKS")
@@ -6382,6 +6609,7 @@ class DriverProvider with ChangeNotifier {
           'REJECTED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
           'TRANSFER_STATUS': "Rejected"
         }, SetOptions(merge: true));
+        session.trackWrite('STOCK_TRANSFER', 'doc');
       }
     } else {
 
@@ -6392,6 +6620,7 @@ class DriverProvider with ChangeNotifier {
         'REJECTED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
         'TRANSFER_STATUS': "Rejected"
       }, SetOptions(merge: true));
+      session.trackWrite('STOCK_TRANSFER', 'doc');
 
       await db
           .collection("STOCKS")
@@ -6405,6 +6634,7 @@ class DriverProvider with ChangeNotifier {
         'REJECTED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
         'TRANSFER_STATUS': "Rejected"
       }, SetOptions(merge: true));
+      session.trackWrite('STOCK_TRANSFER', 'doc');
     }
 
     item.transferStatus = "Rejected";
@@ -6417,11 +6647,16 @@ class DriverProvider with ChangeNotifier {
     await getStockTransferRejected();
     isRejected = false;
     notifyListeners();
+  } finally {
+    session.end();
+  }
   }
 
   Future<void> updateStocksSubcollection(
-      StockTransferClass item, String approvedBy)
-  async {
+      StockTransferClass item, String approvedBy) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateStocksSubcollection',
+    );
     try {
       // ===== Receiver STOCK update =====
       final receiverStockDoc = await FirebaseFirestore.instance
@@ -6438,6 +6673,7 @@ class DriverProvider with ChangeNotifier {
             .collection('STOCK_TRANSFER')
             .where('TRANSFER_ID', isEqualTo: item.transferId)
             .get();
+        session.trackRead('STOCKS', 'query', receiverTransferQuery.docs.length);
 
         for (var doc in receiverTransferQuery.docs) {
           await doc.reference.set({
@@ -6446,6 +6682,7 @@ class DriverProvider with ChangeNotifier {
             'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
             'TRANSFER_STATUS': "Approved",
           }, SetOptions(merge: true));
+          session.trackWrite('STOCKS', 'doc');
         }
       }
 
@@ -6455,6 +6692,7 @@ class DriverProvider with ChangeNotifier {
             .collection('STOCKS')
             .where('TYPE_ID', isEqualTo: item.routeId)
             .get();
+        session.trackRead('STOCKS', 'query', senderStockDoc.docs.length);
 
         if (senderStockDoc.docs.isNotEmpty) {
           final senderStockDocId = senderStockDoc.docs.first.id;
@@ -6465,6 +6703,7 @@ class DriverProvider with ChangeNotifier {
               .collection('STOCK_TRANSFER')
               .where('TRANSFER_ID', isEqualTo: item.transferId)
               .get();
+          session.trackRead('STOCKS', 'query', senderTransferQuery.docs.length);
 
           for (var doc in senderTransferQuery.docs) {
             await doc.reference.set({
@@ -6481,6 +6720,7 @@ class DriverProvider with ChangeNotifier {
           .collection('STOCKS')
           .where('TYPE_ID', isEqualTo: item.addedBy)
           .get();
+      session.trackRead('STOCKS', 'query', addedByStockDoc.docs.length);
 
       if (addedByStockDoc.docs.isNotEmpty) {
         final addedByStockDocId = addedByStockDoc.docs.first.id;
@@ -6491,6 +6731,7 @@ class DriverProvider with ChangeNotifier {
             .collection('STOCK_TRANSFER')
             .where('TRANSFER_ID', isEqualTo: item.transferId)
             .get();
+        session.trackRead('STOCKS', 'query', addedByTransferQuery.docs.length);
 
         for (var doc in addedByTransferQuery.docs) {
           await doc.reference.set({
@@ -6500,17 +6741,23 @@ class DriverProvider with ChangeNotifier {
             'TRANSFER_STATUS': "Approved",
           }, SetOptions(merge: true));
         }
+        session.trackWrite('STOCKS', 'doc',addedByTransferQuery.size);
       }
 
       print(
           "STOCKS subcollection updated successfully for transfer ID: ${item.transferId}");
     } catch (e) {
       print("Error updating STOCKS subcollection: $e");
+    } finally {
+      session.end();
     }
   }
+
   Future<void> updateStocksSubcollectionErorr(
-      StockTransferClass item, String approvedBy)
-  async {
+      StockTransferClass item, String approvedBy) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateStocksSubcollectionErorr',
+    );
     try {
       print(
           "STOCKS subcollection startedddddddddddddddddddddddd: ${item.transferId}");
@@ -6529,12 +6776,14 @@ class DriverProvider with ChangeNotifier {
             .collection('STOCK_TRANSFER')
             .where('TRANSFER_ID', isEqualTo: item.transferId)
             .get();
+        session.trackRead('STOCKS', 'query', receiverTransferQuery.docs.length);
 
         for (var doc in receiverTransferQuery.docs) {
           await doc.reference.set({
 
             'TRANSFER_STATUS': "Pending",
           }, SetOptions(merge: true));
+          session.trackWrite('STOCKS', 'doc');
         }
       }
 
@@ -6589,6 +6838,8 @@ class DriverProvider with ChangeNotifier {
           "STOCKS subcollection updated successfully for transfer ID erererereoooo: ${item.transferId}");
     } catch (e) {
       print("Error updating STOCKS subcollection: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -6872,9 +7123,13 @@ class DriverProvider with ChangeNotifier {
   }
 
   Future<DriverStock?> getDriverStockHome(String routeId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getDriverStockHome',
+    );
     try {
       DocumentSnapshot stockSnapshot =
           await db.collection("STOCKS").doc(routeId).get();
+          session.trackRead('STOCKS', 'query', 1);
       if (!stockSnapshot.exists) {
         return null;
       }
@@ -6907,6 +7162,7 @@ class DriverProvider with ChangeNotifier {
           .doc(routeId)
           .collection("PRODUCTS")
           .get();
+          session.trackRead('STOCKS', 'query', productsSnapshot.docs.length);
 
       List<StockItem> petBottles = [];
       List<StockItem> accessories = [];
@@ -6963,10 +7219,16 @@ class DriverProvider with ChangeNotifier {
       print("StackTrace: $stackTrace");
       return null;
     }
+    finally {
+      session.end();
+    }
   }
 
   List<CouponItem> staffCoupons = [];
   Future<void> getStaffCoupons(String staffId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getStaffCoupons',
+    );
     print("tjis called 1234");
     try {
       QuerySnapshot productsSnapshot = await db
@@ -6974,6 +7236,7 @@ class DriverProvider with ChangeNotifier {
           .doc(staffId)
           .collection("PRODUCTS")
           .get();
+          session.trackRead('STOCKS', 'query', productsSnapshot.size);
 
       staffCoupons.clear();
 
@@ -6998,9 +7261,15 @@ class DriverProvider with ChangeNotifier {
     } catch (e) {
       print("Error fetching staff coupons: $e");
     }
+    finally {
+      session.end();
+    }
   }
 
   Future<DriverStock?> getDriverStockHome2() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getDriverStockHome2',
+    );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? routeId = prefs.getString('routeId');
@@ -7008,6 +7277,7 @@ class DriverProvider with ChangeNotifier {
       // Await the document snapshot properly
       DocumentSnapshot stockSnapshot =
           await db.collection("STOCKS").doc(routeId).get();
+          session.trackRead('STOCKS', 'query', 1);
       if (!stockSnapshot.exists) {
         return null;
       }
@@ -7031,6 +7301,7 @@ class DriverProvider with ChangeNotifier {
           .doc(routeId)
           .collection("PRODUCTS")
           .get();
+          session.trackRead('STOCKS', 'query', productsSnapshot.size);
 
       List<StockItem> petBottles = [];
       List<StockItem> accessories = [];
@@ -7081,6 +7352,9 @@ class DriverProvider with ChangeNotifier {
       print("Error fetching driver stockkkkkkkk: $e");
       print("StackTrace: $stackTrace");
       return null;
+    }
+    finally {
+      session.end();
     }
   }
 
@@ -7359,11 +7633,15 @@ class DriverProvider with ChangeNotifier {
   String get status => _status;
 
   Future<void> fetchTransferStatus() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchTransferStatus',
+    );
     try {
       DocumentSnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .doc('your_document_id')
           .get();
+      session.trackRead('STOCK_TRANSFER', 'doc', snapshot.exists ? 1 : 0);
 
       if (snapshot.exists) {
         _status = snapshot["TRANSFER_STATUS"] ?? "Unknown";
@@ -7372,8 +7650,10 @@ class DriverProvider with ChangeNotifier {
       }
     } catch (e) {
       _status = "Error";
+    } finally {
+      notifyListeners();
+      session.end();
     }
-    notifyListeners();
   }
 
   // shortage ....
@@ -7468,6 +7748,9 @@ class DriverProvider with ChangeNotifier {
 
   Future<BuildingsData> fetchAllSharedBuildings(
       DateTime startDate, DateTime endDate, String region) async {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'fetchAllSharedBuildings',
+        );
     isBuildingLoad = true;
     notifyListeners();
 
@@ -7477,6 +7760,7 @@ class DriverProvider with ChangeNotifier {
         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
         .get();
+        session.trackRead('DRIVER_SALES', 'query', driverSalesSnapshot.size);
 
     List<String> buildingIds = driverSalesSnapshot.docs
         .map((doc) => (doc.data()["BUILDING_ID"] ?? "").toString())
@@ -7494,6 +7778,7 @@ class DriverProvider with ChangeNotifier {
         .collection('CUSTOMERS')
         .where("BUILDING_ID", whereIn: buildingIds)
         .get();
+        session.trackRead('DRIVER_SALES', 'query', 1);
 
     List<Map<String, dynamic>> allCustomers = customerSnapshot.docs.map((doc) {
       final data = doc.data();
@@ -7504,6 +7789,7 @@ class DriverProvider with ChangeNotifier {
     isBuildingLoad = false;
     notifyListeners();
 
+    session.end();
     return BuildingsData.fromEnquiries(allCustomers, buildingIds, {}, {});
   }
 
@@ -7529,6 +7815,9 @@ class DriverProvider with ChangeNotifier {
     String routeNumber,
     String regionId,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSharedToDriverPendingBuilding',
+    );
     sharedBuildingCustomersCount = 0;
     isBuildingLoad = true;
     notifyListeners();
@@ -7558,6 +7847,7 @@ class DriverProvider with ChangeNotifier {
           .collection("BUILDINGS")
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
           .get();
+          session.trackRead('BUILDINGS', 'query', buildingsSnap.size);
 
       final Map<String, int> buildingOrderMap = {};
 
@@ -7619,6 +7909,7 @@ class DriverProvider with ChangeNotifier {
     } finally {
       isBuildingLoad = false;
       notifyListeners();
+      session.end();
     }
 
     debugPrint(
@@ -7653,6 +7944,7 @@ class DriverProvider with ChangeNotifier {
     String routeNumber,
     String regionId,
   ) async {
+    final session = FirestoreLogger.I.startSession(functionName: 'fetchSharedPendingBuildings');
     isBuildingLoad = true;
     notifyListeners();
 
@@ -7686,6 +7978,8 @@ class DriverProvider with ChangeNotifier {
       final results = await Future.wait([driverSalesFuture, billsFuture]);
       final driverSalesSnapshot = results[0];
       final billSnapshot = results[1];
+      session.trackRead('DRIVER_SALES', 'query', driverSalesSnapshot.size);
+      session.trackRead('BILLS', 'query', billSnapshot.size);
 
       if (driverSalesSnapshot.docs.isEmpty) {
         print("❌ No driver sales found");
@@ -7746,6 +8040,7 @@ class DriverProvider with ChangeNotifier {
               .doc(dsId)
               .collection("SELECTED_CUSTOMERS")
               .get();
+              session.trackRead('DRIVER_SALES', 'query', selectedSnap.size);
 
           dsSelectedMap[dsId] = selectedSnap.docs.map((d) => d.id).toList();
         }
@@ -7764,6 +8059,7 @@ class DriverProvider with ChangeNotifier {
             .where("BUILDING_ID", whereIn: buildingIds)
             .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
             .get();
+            session.trackRead('DRIVER_SALES', 'query', customerSnapshot.size);
 
         allCustomers = customerSnapshot.docs.map((doc) {
           final data = doc.data();
@@ -7779,6 +8075,7 @@ class DriverProvider with ChangeNotifier {
             .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
             .where("BUILDING_ID", whereIn: buildingIds)
             .get();
+            session.trackRead('DRIVER_SALES', 'query', customerSnapshot.size);
 
         allCustomers = customerSnapshot.docs.map((doc) {
           final data = doc.data();
@@ -7911,6 +8208,7 @@ class DriverProvider with ChangeNotifier {
     } finally {
       isBuildingLoad = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -7941,6 +8239,7 @@ class DriverProvider with ChangeNotifier {
     String routeNumber,
     String regionId,
   ) async {
+    final session = FirestoreLogger.I.startSession(functionName: "fetchSharedCompletedBuildings");
     isBuildingLoad = true;
     notifyListeners();
 
@@ -7972,6 +8271,8 @@ class DriverProvider with ChangeNotifier {
     final results = await Future.wait([driverSalesFuture, billFuture]);
     final driverSalesSnapshot = results[0];
     final billSnapshot = results[1];
+    session.trackRead('DRIVER_SALES', 'query', driverSalesSnapshot.size);
+    session.trackRead('BILLS', 'query', billSnapshot.size);
 
     // Get unique building IDs
     final buildingIds = driverSalesSnapshot.docs
@@ -7997,6 +8298,7 @@ class DriverProvider with ChangeNotifier {
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .where("BUILDING_ID", whereIn: chunk)
           .get();
+          session.trackRead('CUSTOMERS', 'query', customerSnapshot.size);
 
       rawData.addAll(customerSnapshot.docs.map((doc) {
         final data = doc.data();
@@ -8020,6 +8322,7 @@ class DriverProvider with ChangeNotifier {
     isBuildingLoad = false;
     notifyListeners();
 
+    session.end();
     return BuildingsData.fromEnquiries(completedCustomers, buildingIds, {}, {});
   }
 
@@ -8050,6 +8353,7 @@ class DriverProvider with ChangeNotifier {
     String routeNumber,
     String regionId,
   ) async {
+    final session = FirestoreLogger.I.startSession(functionName: "fetchSharedCancelledBuildings");
     isBuildingLoad = true;
     notifyListeners();
 
@@ -8082,6 +8386,8 @@ class DriverProvider with ChangeNotifier {
     final results = await Future.wait([driverSalesFuture, billFuture]);
     final driverSalesSnapshot = results[0];
     final billSnapshot = results[1];
+    session.trackRead('DRIVER_SALES', 'query', driverSalesSnapshot.size);
+    session.trackRead('BILLS', 'query', billSnapshot.size);
 
     // Get unique building IDs
     final buildingIds = driverSalesSnapshot.docs
@@ -8108,6 +8414,7 @@ class DriverProvider with ChangeNotifier {
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .where("BUILDING_ID", whereIn: chunk)
           .get();
+          session.trackRead('CUSTOMERS', 'query', customerSnapshot.size);
 
       rawData.addAll(customerSnapshot.docs.map((doc) {
         final data = doc.data();
@@ -8155,6 +8462,7 @@ class DriverProvider with ChangeNotifier {
     isBuildingLoad = false;
     notifyListeners();
 
+    session.end();
     return BuildingsData.fromEnquiries(cancelledCustomers, buildingIds, {}, {});
   }
 
@@ -8724,9 +9032,13 @@ class DriverProvider with ChangeNotifier {
   }
 
   Future<void> getAllProductsNameForReport() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getAllProductsNameForReport',
+    );
     try {
       final productData =
           await FirebaseFirestore.instance.collection("PRODUCTS").get();
+          session.trackRead('PRODUCTS', 'query', productData.size);
       Set<String> uniqueProductNames = {};
 
       for (var doc in productData.docs) {
@@ -8759,6 +9071,9 @@ class DriverProvider with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("Errrrror fetching products...... $e");
+    }
+    finally {
+      session.end();
     }
   }
 
@@ -8930,10 +9245,14 @@ class DriverProvider with ChangeNotifier {
   List<LoadedClass> productList = [];
 
   Future<void> reloadStockTransferDataLists() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'reloadStockTransferDataLists',
+    );
     try {
       productList.clear();
 
       var productData = await db.collection("PRODUCTS").get();
+      session.trackRead('PRODUCTS', 'query', productData.docs.length);
 
       for (var doc in productData.docs) {
         Map<String, dynamic> productMap = doc.data();
@@ -8965,15 +9284,22 @@ class DriverProvider with ChangeNotifier {
     } catch (error) {
       print("Stock Transfer error : $error");
     }
+    finally {
+      session.end();
+    }
   }
 
   // for excesss....
 
   Future<void> productsForShortageAndExcess() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'productsForShortageAndExcess',
+    );
     try {
       loadingList.clear();
 
       var productData = await db.collection("PRODUCTS").get();
+      session.trackRead('PRODUCTS', 'query', productData.docs.length);
 
       for (var doc in productData.docs) {
         Map<String, dynamic> productMap = doc.data();
@@ -8996,11 +9322,17 @@ class DriverProvider with ChangeNotifier {
     } catch (error) {
       print("Stock Transfer error : $error");
     }
+    finally {
+      session.end();
+    }
   }
 
   // add Special Order .......
 
   Future<void> addSpecialRequest() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addSpecialRequest',
+    );
     String id = DateTime.now().millisecondsSinceEpoch.toString();
     String transferId = DateTime.now().millisecondsSinceEpoch.toString();
 
@@ -9107,6 +9439,7 @@ class DriverProvider with ChangeNotifier {
       };
 
       db.collection("SPECIAL_ORDER_REQUEST").doc(id).set(orderDate);
+      session.trackWrite('SPECIAL_ORDER_REQUEST', 'doc');
       this.specialOrderItems = [];
 
       int fiveGallonQuantity =
@@ -9136,6 +9469,7 @@ class DriverProvider with ChangeNotifier {
         product.controller.clear();
       }
     }
+    session.end();
   }
 
   List<Map<String, dynamic>> specialOrderItems = [];
@@ -9143,6 +9477,9 @@ class DriverProvider with ChangeNotifier {
   bool isLoadingSpecialOrders = false;
 
   Future<void> getSpecialOrders() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getSpecialOrders',
+    );
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? routeNumber = prefs.getString('route');
     try {
@@ -9164,6 +9501,7 @@ class DriverProvider with ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("ROUTE_NUMBER", arrayContains: routeNumber)
           .get();
+          session.trackRead('SPECIAL_ORDER_REQUEST', 'query', querySnapshot.size);
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -9193,6 +9531,9 @@ class DriverProvider with ChangeNotifier {
       clearControllers();
       notifyListeners();
     }
+    finally {
+      session.end();
+    }
   }
 
   /// addDamage ........
@@ -9203,6 +9544,9 @@ class DriverProvider with ChangeNotifier {
   bool _isSubmittingDamage = false;
   bool get isSubmittingDamage => _isSubmittingDamage;
   Future<void> addDamage() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addDamage',
+    );
     String id = DateTime.now().millisecondsSinceEpoch.toString();
 
     int filledFiveGallonCount =
@@ -9271,6 +9615,7 @@ class DriverProvider with ChangeNotifier {
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
+      session.trackWrite('MARK_DAMAGE', 'doc');
 
       await calculateCurrentStock();
       String routeId = (currentStaffDetails?.staffRouteId ?? []).join();
@@ -9285,6 +9630,7 @@ class DriverProvider with ChangeNotifier {
       _isSubmittingDamage = false;
       notifyListeners();
     }
+    session.end();
   }
 
   /// for salesMen replace clik time add the damage.........
@@ -9444,6 +9790,9 @@ class DriverProvider with ChangeNotifier {
   }
 
   Future<void> calculateCurrentStock() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'calculateCurrentStock',
+    );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('regionId');
@@ -9470,9 +9819,11 @@ class DriverProvider with ChangeNotifier {
       final damageFilledAgg = await damageFilledQuery
           .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
           .get();
+          session.trackRead('MARK_DAMAGE', 'query', 1);
       final damageEmptyAgg = await damageFilledQuery
           .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
           .get();
+          session.trackRead('MARK_DAMAGE', 'query', 1);
 
       int totalDamagedFilled =
           damageFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
@@ -9489,8 +9840,10 @@ class DriverProvider with ChangeNotifier {
 
       final loadedFilledAgg =
           await loadedQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
+          session.trackRead('MARK_DAMAGE', 'query', 1);
       final loadedEmptyAgg =
           await loadedQuery.aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE')).get();
+          session.trackRead('MARK_DAMAGE', 'query', 1);
 
       int totalLoadedFilled =
           loadedFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
@@ -9507,8 +9860,10 @@ class DriverProvider with ChangeNotifier {
 
       final unloadedFilledAgg =
           await unloadedQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
+          session.trackRead('MARK_DAMAGE', 'query', 1);
       final unloadedEmptyAgg =
           await unloadedQuery.aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE')).get();
+          session.trackRead('MARK_DAMAGE', 'query', 1);
 
       int totalUnloadedFilled =
           unloadedFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
@@ -9582,6 +9937,7 @@ class DriverProvider with ChangeNotifier {
           .collection('STOCKS')
           .where('TYPE_ID', isEqualTo: routeId)
           .get();
+          session.trackRead('STOCKS', 'query', stockDoc.size);
 
       if (stockDoc.docs.isEmpty) {
         print("No STOCK document found for route $routeId");
@@ -9601,6 +9957,7 @@ class DriverProvider with ChangeNotifier {
       batch.update(
           FirebaseFirestore.instance.collection('STOCKS').doc(stockDocId),
           mainDocUpdate);
+      session.trackUpdate('STOCKS', 'doc');
       String? filledBottleId =
           stockData['FILLED_FIVE_GALLON_BOTTLE_ID']?.toString();
       String? emptyBottleId =
@@ -9616,12 +9973,14 @@ class DriverProvider with ChangeNotifier {
             .collection('PRODUCTS')
             .where('PRODUCT_ID', isEqualTo: filledBottleId)
             .get();
+            session.trackRead('STOCKS', 'query', 1);
 
         if (filledProductQuery.docs.isNotEmpty) {
           batch.update(filledProductQuery.docs.first.reference, {
             'STOCK': finalFilledStock,
             'LAST_UPDATE': Timestamp.now(),
           });
+          session.trackUpdate('STOCKS', 'doc');
           print("Filled product batch update added");
         } else {
           print("Filled product document not found in PRODUCTS subcollection");
@@ -9635,12 +9994,14 @@ class DriverProvider with ChangeNotifier {
             .collection('PRODUCTS')
             .where('PRODUCT_ID', isEqualTo: emptyBottleId)
             .get();
+            session.trackRead('STOCKS', 'query', 1);
 
         if (emptyProductQuery.docs.isNotEmpty) {
           batch.update(emptyProductQuery.docs.first.reference, {
             'STOCK': finalEmptyStock,
             'LAST_UPDATE': Timestamp.now(),
           });
+          session.trackUpdate('STOCKS', 'doc');
           print("Empty product batch update added");
         } else {
           print("Empty product document not found in PRODUCTS subcollection");
@@ -9655,10 +10016,16 @@ class DriverProvider with ChangeNotifier {
     } catch (e) {
       print("Error calculating stock: $e");
     }
+    finally {
+      session.end();
+    }
   }
 
   Future<void> calculateCurrentStockReplacement(
       String regionId, String routeId, String routeNumber) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'calculateCurrentStockReplacement',
+    );
     try {
       print("Calculating stock for routeId: $routeId,  regionId: $regionId");
       DateTime now = DateTime.now();
@@ -9784,6 +10151,7 @@ class DriverProvider with ChangeNotifier {
           .collection('STOCKS')
           .where('TYPE_ID', isEqualTo: routeId)
           .get();
+      session.trackRead('STOCKS', 'query', stockDoc.size);
 
       if (stockDoc.docs.isEmpty) {
         print("No STOCK document found for route $routeId");
@@ -9803,6 +10171,7 @@ class DriverProvider with ChangeNotifier {
       batch.update(
           FirebaseFirestore.instance.collection('STOCKS').doc(stockDocId),
           mainDocUpdate);
+      session.trackUpdate('STOCKS', 'doc');
       String? filledBottleId =
           stockData['FILLED_FIVE_GALLON_BOTTLE_ID']?.toString();
       String? emptyBottleId =
@@ -9818,12 +10187,14 @@ class DriverProvider with ChangeNotifier {
             .collection('PRODUCTS')
             .where('PRODUCT_ID', isEqualTo: filledBottleId)
             .get();
+        session.trackRead('STOCKS', 'query', 1);
 
         if (filledProductQuery.docs.isNotEmpty) {
           batch.update(filledProductQuery.docs.first.reference, {
             'STOCK': finalFilledStock,
             'LAST_UPDATE': Timestamp.now(),
           });
+          session.trackUpdate('STOCKS', 'doc');
           print("Filled product batch update added");
         } else {
           print("Filled product document not found in PRODUCTS subcollection");
@@ -9837,12 +10208,14 @@ class DriverProvider with ChangeNotifier {
             .collection('PRODUCTS')
             .where('PRODUCT_ID', isEqualTo: emptyBottleId)
             .get();
+        session.trackRead('STOCKS', 'query', emptyProductQuery.size);
 
         if (emptyProductQuery.docs.isNotEmpty) {
           batch.update(emptyProductQuery.docs.first.reference, {
             'STOCK': finalEmptyStock,
             'LAST_UPDATE': Timestamp.now(),
           });
+          session.trackUpdate('STOCKS', 'doc');
           print("Empty product batch update added");
         } else {
           print("Empty product document not found in PRODUCTS subcollection");
@@ -9856,10 +10229,15 @@ class DriverProvider with ChangeNotifier {
       print("STOCKS and PRODUCTS updated successfully");
     } catch (e) {
       print("Error calculating stock: $e");
+    } finally {
+      session.end();
     }
   }
 
   Future<DamageModel?> fetchTodayDamage() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchTodayDamage',
+    );
     final now = DateTime.now();
     final startOfToday = DateTime(now.year, now.month, now.day);
     final startOfTomorrow = startOfToday.add(const Duration(days: 1));
@@ -9877,7 +10255,9 @@ class DriverProvider with ChangeNotifier {
         .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
         .where("ADDED_DATE", isLessThan: endDate)
         .get();
+        session.trackRead('MARK_DAMAGE', 'query', snapshot.size);
 
+    session.end();
     if (snapshot.docs.isNotEmpty) {
       return DamageModel.fromMap(snapshot.docs.first.data());
     }
@@ -9885,6 +10265,9 @@ class DriverProvider with ChangeNotifier {
   }
 
   Future<void> updateDamage(String docId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateDamage',
+    );
     int filledFiveGallonCount =
         int.tryParse(loadingFiveGallonBottleController.text) ?? 0;
     int emptyFiveGallonCount =
@@ -9920,6 +10303,7 @@ class DriverProvider with ChangeNotifier {
       "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
       "ADDED_DATE": addedDate,
     });
+    session.trackUpdate('MARK_DAMAGE', 'doc');
 
     await calculateCurrentStock();
     String routeId = (currentStaffDetails?.staffRouteId ?? []).join();
@@ -9930,6 +10314,7 @@ class DriverProvider with ChangeNotifier {
     loadedEmptyFiveGallonBottleController.clear();
 
     notifyListeners();
+    session.end();
   }
 
   bool hasTodayDamageData = false;
@@ -9937,6 +10322,9 @@ class DriverProvider with ChangeNotifier {
   String damageButtonText = "Mark Damage";
 
   Future<void> checkTodayDamageData() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'checkTodayDamageData',
+    );
     print("Checking today's damage data...");
     try {
       DateTime today = DateTime.now();
@@ -9953,6 +10341,7 @@ class DriverProvider with ChangeNotifier {
           .where("ROUTE_ID", arrayContains: routeId)
           .where("ADDED_BY", isEqualTo: userId)
           .get();
+      session.trackRead('MARK_DAMAGE', 'query', querySnapshot.size);
       if (querySnapshot.docs.isEmpty) {
         print("No damage data found for today.");
         return;
@@ -9996,9 +10385,15 @@ class DriverProvider with ChangeNotifier {
       damageButtonText = "Mark Damage";
       notifyListeners();
     }
+    finally {
+      session.end();
+    }
   }
 
   Future<void> checkTodayClosingData() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'checkTodayClosingData',
+    );
     try {
       DateTime today = DateTime.now();
       String todayDateString =
@@ -10014,6 +10409,7 @@ class DriverProvider with ChangeNotifier {
           .where("ADDED_ROUTE_ID", isEqualTo: routeId)
           .where("STATUS", isEqualTo: "Closed")
           .get();
+          session.trackRead('DAILY_CLOSING', 'query', querySnapshot.size);
       if (querySnapshot.docs.isEmpty) {
         print("No damage data found for today.");
         return;
@@ -10054,6 +10450,9 @@ class DriverProvider with ChangeNotifier {
       hasTodayClosingData = false;
       notifyListeners();
     }
+    finally {
+      session.end();
+    }
   }
 
   int _totalDamagedCountHome = 0;
@@ -10065,6 +10464,9 @@ class DriverProvider with ChangeNotifier {
   int get totalDamagedCountHome => _totalDamagedCountHome;
 
   Future<void> getDamageDataHome() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getDamageDataHome',
+    );
     print("cndvdufvbdubu $istockLoading");
     if (istockLoading) {
       print("Already loading... prevent double call");
@@ -10098,6 +10500,7 @@ class DriverProvider with ChangeNotifier {
           .where("ADDED_BY_TYPE", isEqualTo: "Driver")
           .where("ROUTE_NUMBER", arrayContains: routeNumber)
           .get();
+      session.trackRead('MARK_DAMAGE', 'query', querySnapshot.size);
 
       if (querySnapshot.docs.isEmpty) {
         log("No damage data found for today.");
@@ -10127,6 +10530,9 @@ class DriverProvider with ChangeNotifier {
     } catch (e) {
       print("Error fetching damage data $e");
     }
+    finally {
+      session.end();
+    }
   }
 
   Future<void> getDamageDataHomeReplace(
@@ -10136,6 +10542,7 @@ class DriverProvider with ChangeNotifier {
       print("Already loading... prevent double call");
       return;
     }
+    final session = FirestoreLogger.I.startSession(functionName: "getDamageDataHomeReplace");
     try {
       istockLoading = true;
       notifyListeners();
@@ -10158,6 +10565,7 @@ class DriverProvider with ChangeNotifier {
           // .where("UNLOADED", isEqualTo: "NO")
           .where("ROUTE_NUMBER", arrayContains: routeNumber)
           .get();
+          session.trackRead('MARK_DAMAGE', 'query', querySnapshot.size);
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -10181,10 +10589,15 @@ class DriverProvider with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("Error fetching damage data $e");
+    } finally {
+      session.end();
     }
   }
 
   Future<void> getStockTransferDamageSum() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getStockTransferDamageSum',
+    );
     try {
       _finalDamagedCount = 0;
       _stockTransferDamageSum = 0;
@@ -10208,6 +10621,7 @@ class DriverProvider with ChangeNotifier {
           .where("TRANSFER_STATUS", isEqualTo: "Approved")
           .where("TRANSFER_TO_ROUTE_NUMBER", isEqualTo: routeNumber)
           .get();
+          session.trackRead('STOCK_TRANSFER', 'query', querySnapshot.size);
 
       if (querySnapshot.docs.isNotEmpty) {
         for (var doc in querySnapshot.docs) {
@@ -10246,10 +10660,16 @@ class DriverProvider with ChangeNotifier {
       print("Error fetching stock transfer damage data: $e");
       _finalDamagedCount = _totalDamagedCountHome;
     }
+    finally {
+      session.end();
+    }
   }
 
   Future<void> getStockTransferDamageSumReplace(
       String routeNumber, String regionId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getStockTransferDamageSumReplace',
+    );
     try {
       _finalDamagedCount = 0;
       _stockTransferDamageSum = 0;
@@ -10270,6 +10690,7 @@ class DriverProvider with ChangeNotifier {
           .where("TRANSFER_STATUS", isEqualTo: "Approved")
           .where("TRANSFER_TO_ROUTE_NUMBER", isEqualTo: routeNumber)
           .get();
+      session.trackRead('STOCK_TRANSFER', 'query', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isNotEmpty) {
         for (var doc in querySnapshot.docs) {
@@ -10307,10 +10728,15 @@ class DriverProvider with ChangeNotifier {
     } catch (e) {
       print("Error fetching stock transfer damage data: $e");
       _finalDamagedCount = _totalDamagedCountHome;
+    } finally {
+      session.end();
     }
   }
 
   Future<void> getDamageDataForSalesManager(String routeId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getDamageDataForSalesManager',
+    );
     try {
       _totalDamagedCountHome = 0;
       int totalFilledDamage = 0;
@@ -10329,6 +10755,7 @@ class DriverProvider with ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("ROUTE_ID", arrayContains: routeId)
           .get();
+          session.trackRead('MARK_DAMAGE', 'query', querySnapshot.size);
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -10351,6 +10778,9 @@ class DriverProvider with ChangeNotifier {
     } catch (e) {
       print("Error fetching damage data $e");
     }
+    finally {
+      session.end();
+    }
   }
 
   String _selectedExcessShortageTab = "Shortage";
@@ -10368,6 +10798,9 @@ class DriverProvider with ChangeNotifier {
   bool isShortageLoading = false;
   String? currentRemark;
   Future<void> addExcessOrShortage() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addExcessOrShortage',
+    );
     //
     // isShortageLoading = true;
     // notifyListeners();
@@ -10561,6 +10994,7 @@ class DriverProvider with ChangeNotifier {
       };
 
       await db.collection("SHORTAGE_OR_EXCESS").doc(id).set(orderDate);
+      session.trackWrite('SHORTAGE_OR_EXCESS', 'doc');
       this.shortageItems = [];
 
       int fiveGallonQuantity =
@@ -10591,9 +11025,13 @@ class DriverProvider with ChangeNotifier {
       await getExcessShortageDataForSalesReport();
       notifyListeners();
     }
+    session.end();
   }
 
   Future<void> getExcessShortageData() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getExcessShortageData',
+    );
     try {
       isLoadingExcessShortage = true;
       notifyListeners();
@@ -10623,6 +11061,7 @@ class DriverProvider with ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("ROUTE_NUMBER", arrayContains: routeToQuery)
           .get();
+          session.trackRead('SHORTAGE_OR_EXCESS', 'query', querySnapshot.size);
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -10646,6 +11085,9 @@ class DriverProvider with ChangeNotifier {
       isLoadingExcessShortage = false;
       notifyListeners();
     }
+    finally {
+      session.end();
+    }
   }
 
   /// for salesReport...
@@ -10655,6 +11097,9 @@ class DriverProvider with ChangeNotifier {
   List<String> shortageRemarks = [];
   List<String> excessRemarks = [];
   Future<void> getExcessShortageDataForSalesReport() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getExcessShortageDataForSalesReport',
+    );
     if (isLoadingExcessShortage) {
       print("Already loading... prevent double call");
       return;
@@ -10690,6 +11135,7 @@ class DriverProvider with ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("ROUTE_NUMBER", arrayContains: routeToQuery)
           .get();
+          session.trackRead('SHORTAGE_OR_EXCESS', 'query', querySnapshot.size);
       String? shortageApprovalStatus;
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -10741,12 +11187,18 @@ class DriverProvider with ChangeNotifier {
       isLoadingExcessShortage = false;
       notifyListeners();
     }
+    finally {
+      session.end();
+    }
   }
 
   List<NotificationModel> notificationList = [];
   int unreadCount = 0;
   StreamSubscription<QuerySnapshot>? _notificationSubscription;
   void startNotificationListener() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'startNotificationListener',
+    );
     try {
       await _notificationSubscription?.cancel();
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -10809,9 +11261,15 @@ class DriverProvider with ChangeNotifier {
     } catch (e) {
       print('Error starting notification listener: $e');
     }
+    finally {
+      session.end();
+    }
   }
 
   Future<void> markNotificationsAsRead() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'markNotificationsAsRead',
+    );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('userId');
@@ -10823,12 +11281,14 @@ class DriverProvider with ChangeNotifier {
               .where('NOTIFICATION_ID', isEqualTo: notification.id)
               .get()
               .then((querySnapshot) {
+              session.trackRead('NOTIFICATIONS', 'query', querySnapshot.size);
             for (var doc in querySnapshot.docs) {
               List<String> viewedBy =
                   List<String>.from(doc.data()['VIEWED_BY'] ?? []);
               if (!viewedBy.contains(userId)) {
                 viewedBy.add(userId);
                 doc.reference.update({'VIEWED_BY': viewedBy});
+                session.trackUpdate('NOTIFICATIONS', 'doc');
               }
             }
           });
@@ -10838,6 +11298,8 @@ class DriverProvider with ChangeNotifier {
       }
     } catch (e) {
       print('Error marking notifications as read: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -10856,6 +11318,9 @@ class DriverProvider with ChangeNotifier {
   bool isLoadingCreditAmount = false;
 
   Future<void> fetchCreditAmount() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCreditAmount',
+    );
     isLoadingCreditAmount = true;
     notifyListeners();
 
@@ -10877,6 +11342,7 @@ class DriverProvider with ChangeNotifier {
           .where('STAFF_ID', isEqualTo: staffID)
           .aggregate(sum('PENDING_AMOUNT'))
           .get();
+          session.trackRead('CASHIER_SETTLEMENT', 'agg', 1);
 
       double pendingAmount =
           (pendingQuery.getSum('PENDING_AMOUNT') ?? 0).toDouble();
@@ -10889,6 +11355,7 @@ class DriverProvider with ChangeNotifier {
           .where('STAFF_ID', isEqualTo: staffID)
           .aggregate(sum('RECEIVED_AMOUNT'))
           .get();
+          session.trackRead('CASHIER_SETTLEMENT', 'agg', 1);
 
       double receivedAmount =
           (receivedQuery.getSum('RECEIVED_AMOUNT') ?? 0).toDouble();
@@ -10899,6 +11366,7 @@ class DriverProvider with ChangeNotifier {
           .where('STAFF_ID', isEqualTo: staffID)
           .aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS'))
           .get();
+          session.trackRead('CASHIER_SETTLEMENT', 'agg', 1);
 
       double shortageTakenAmount =
       (shortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0).toDouble();
@@ -10910,15 +11378,19 @@ class DriverProvider with ChangeNotifier {
       print("Total Credit Amount (Pending - Received): $totalCreditAmount");
     } catch (e) {
       print("Error fetching credit amount: $e");
+    } finally {
+      isLoadingCreditAmount = false;
+      notifyListeners();
+      session.end();
     }
-
-    isLoadingCreditAmount = false;
-    notifyListeners();
   }
 
   Future<void> fetchCreditAmountForBM(
       String? regionId, String? routeNumber) async {
     isLoadingCreditAmount = true;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCreditAmountForBM',
+    );
     notifyListeners();
 
     totalCreditAmount = 0.0;
@@ -10929,6 +11401,7 @@ class DriverProvider with ChangeNotifier {
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', arrayContains: routeNumber)
           .get();
+      session.trackRead('CASHIER_SETTLEMENT', 'query', creditSnapshot.docs.length);
 
       for (var doc in creditSnapshot.docs) {
         final data = doc.data();
@@ -10940,10 +11413,11 @@ class DriverProvider with ChangeNotifier {
       print("Total Credit Amount: $totalCreditAmount");
     } catch (e) {
       print("Error fetching credit amount: $e");
+    } finally {
+      isLoadingCreditAmount = false;
+      notifyListeners();
+      session.end();
     }
-
-    isLoadingCreditAmount = false;
-    notifyListeners();
   }
 
   Future<void> loadTodayDamageData() async {
@@ -11201,6 +11675,9 @@ class DriverProvider with ChangeNotifier {
   /// block continue button no stock .....................
   bool isValidating = false;
   Future<bool> validateAllStocksBeforeContinue(BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'validateAllStocksBeforeContinue',
+    );
     try {
       isValidating = true;
       notifyListeners();
@@ -11213,6 +11690,7 @@ class DriverProvider with ChangeNotifier {
           .collection("STOCKS")
           .where("TYPE_ID", isEqualTo: routeId)
           .get();
+          session.trackRead('STOCKS', 'query', warehouseQuery.size);
 
       if (warehouseQuery.docs.isEmpty) {
         return true;
@@ -11223,6 +11701,7 @@ class DriverProvider with ChangeNotifier {
           .collection("STOCKS")
           .doc(routeIdd)
           .get();
+          session.trackRead('STOCKS', 'query', 1);
 
       Map<String, dynamic>? warehouseData =
           warehouseDoc.data() as Map<String, dynamic>?;
@@ -11265,6 +11744,7 @@ class DriverProvider with ChangeNotifier {
               .collection("PRODUCTS")
               .where("PRODUCT_ID", isEqualTo: item.productId)
               .get();
+              session.trackRead('STOCKS', 'query', productQuery.size);
 
           int availableStock = 0;
           if (productQuery.docs.isNotEmpty) {
@@ -11294,6 +11774,8 @@ class DriverProvider with ChangeNotifier {
     } catch (e) {
       print("Error in validateAllStocksBeforeContinue: $e");
       return true;
+    } finally {
+      session.end();
     }
   }
 
@@ -11421,13 +11903,16 @@ class DriverProvider with ChangeNotifier {
     String staffId,
     int totalFilledCount,
     int totalEmptyCount,
-  )
-  async {
+  ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'validateDamageStockBeforeSubmit',
+    );
     try {
       List<Map<String, dynamic>> stockErrors = [];
 
       DocumentSnapshot staffStockDoc =
           await db.collection("STOCKS").doc(staffId).get();
+      session.trackRead('STOCKS', 'doc', staffStockDoc.exists ? 1 : 0);
 
       if (!staffStockDoc.exists) {
         return true;
@@ -11474,6 +11959,8 @@ class DriverProvider with ChangeNotifier {
     } catch (e) {
       print("Error in validateDamageStockBeforeSubmit: $e");
       return true;
+    } finally {
+      session.end();
     }
   }
 
@@ -11487,12 +11974,16 @@ class DriverProvider with ChangeNotifier {
   bool isLoadingDriverCouponRejected = false;
 
   Future<void> getStaffCouponsHome(String staffId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getStaffCouponsHome',
+    );
     try {
       QuerySnapshot productsSnapshot = await db
           .collection("STOCKS")
           .doc(staffId)
           .collection("PRODUCTS")
           .get();
+          session.trackRead('STOCKS', 'query', productsSnapshot.size);
 
       staffCoupons.clear();
 
@@ -11516,10 +12007,15 @@ class DriverProvider with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("Error fetching staff coupons: $e");
+    } finally {
+      session.end();
     }
   }
 
   Future<void> getDriverPendingCoupons(String driverId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getDriverPendingCoupons',
+    );
     if (isLoadingDriverCouponPending) return;
     isLoadingDriverCouponPending = true;
     notifyListeners();
@@ -11541,6 +12037,7 @@ class DriverProvider with ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .orderBy('ADDED_DATE', descending: true)
           .get();
+          session.trackRead('STOCK_TRANSFER', 'query', snapshot.size);
 
       driverCouponPendingList.clear();
       for (var doc in snapshot.docs) {
@@ -11553,10 +12050,14 @@ class DriverProvider with ChangeNotifier {
     } finally {
       isLoadingDriverCouponPending = false;
       notifyListeners();
+      session.end();
     }
   }
 
   Future<void> getDriverApprovedCoupons(String driverId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getDriverApprovedCoupons',
+    );
     if (isLoadingDriverCouponApproved) return;
     isLoadingDriverCouponApproved = true;
     notifyListeners();
@@ -11574,6 +12075,7 @@ class DriverProvider with ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .orderBy('ADDED_DATE', descending: true)
           .get();
+          session.trackRead('STOCK_TRANSFER', 'query', snapshot.size);
 
       driverCouponApprovedList.clear();
       for (var doc in snapshot.docs) {
@@ -11586,10 +12088,14 @@ class DriverProvider with ChangeNotifier {
     } finally {
       isLoadingDriverCouponApproved = false;
       notifyListeners();
+      session.end();
     }
   }
 
   Future<void> getDriverRejectedCoupons(String driverId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getDriverRejectedCoupons',
+    );
     if (isLoadingDriverCouponRejected) return;
     isLoadingDriverCouponRejected = true;
     notifyListeners();
@@ -11608,6 +12114,7 @@ class DriverProvider with ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .orderBy('ADDED_DATE', descending: true)
           .get();
+          session.trackRead('STOCK_TRANSFER', 'query', snapshot.size);
 
       driverCouponRejectedList.clear();
       for (var doc in snapshot.docs) {
@@ -11620,6 +12127,7 @@ class DriverProvider with ChangeNotifier {
     } finally {
       isLoadingDriverCouponRejected = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -12214,6 +12722,9 @@ class DriverProvider with ChangeNotifier {
   }
 
   Future<void> fetchDriverCouponReport(String driverId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchDriverCouponReport',
+    );
     if (isDriverLoadingReport) return;
 
     isDriverLoadingReport = true;
@@ -12234,6 +12745,7 @@ class DriverProvider with ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .orderBy('ADDED_DATE', descending: true)
           .get();
+          session.trackRead('STOCK_TRANSFER', 'query', snapshot.size);
 
       driverAllReportData.clear();
       Set<String> couponIds = {};
@@ -12268,6 +12780,7 @@ class DriverProvider with ChangeNotifier {
         for (String couponId in couponIds) {
           futures.add(db.collection('COUPONS').doc(couponId).get());
         }
+          session.trackRead('STOCK_TRANSFER', 'query', couponIds.length);
 
         List<DocumentSnapshot> couponDocs = await Future.wait(futures);
 
@@ -12289,6 +12802,7 @@ class DriverProvider with ChangeNotifier {
     } finally {
       isDriverLoadingReport = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -12307,6 +12821,9 @@ class DriverProvider with ChangeNotifier {
   String emptyFiveGallonId = '';
 
   Future<void> fetchBottleProductIds() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchBottleProductIds',
+    );
     try {
       // Filled Five Gallon Bottle — exact name match
       final filledSnap = await FirebaseFirestore.instance
@@ -12314,6 +12831,7 @@ class DriverProvider with ChangeNotifier {
           .where('PRODUCT_NAME', isEqualTo: 'Filled Five Gallon Bottle')
           .limit(1)
           .get();
+          session.trackRead('PRODUCTS', 'query', 1);
 
       if (filledSnap.docs.isNotEmpty) {
         filledFiveGallonId = filledSnap.docs.first.data()['PRODUCT_ID'] ?? '';
@@ -12328,6 +12846,7 @@ class DriverProvider with ChangeNotifier {
           .where('PRODUCT_NAME', isEqualTo: 'Empty Five Gallon Bottle')
           .limit(1)
           .get();
+          session.trackRead('PRODUCTS', 'query', 1);
 
       if (emptySnap.docs.isNotEmpty) {
         emptyFiveGallonId = emptySnap.docs.first.data()['PRODUCT_ID'] ?? '';
@@ -12339,6 +12858,9 @@ class DriverProvider with ChangeNotifier {
       print("✅ Bottle IDs fetched — Filled: $filledFiveGallonId, Empty: $emptyFiveGallonId");
     } catch (e) {
       print("Error fetching bottle product IDs: $e");
+    }
+    finally {
+      session.end();
     }
   }
 }

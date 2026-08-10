@@ -3268,7 +3268,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 salesmanPro.cancelledFocBottles = 0;
                                 salesmanPro.lostFocQuantity = 0;
                                 salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
-
+                                salesmanPro.clearProducts();
 
                                 final prefs = await SharedPreferences.getInstance();
                                 List<String>? staffRouteId = prefs.getStringList('routeId') ?? [];

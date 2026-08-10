@@ -1590,12 +1590,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
                   : (callType == "TICKET"
                       ? "New Ticket Assigned"
                       : "New Task Assigned")),
-          "notificationType": (callType == "TICKET" ||
-                  callType == "SHIFT_LOCATION" ||
-                  callType == "SERVICE_REQUEST" ||
-                  callType == "SERVICE REQUEST")
-              ? "TICKET"
-              : "PHONE_ORDER",
+          "notificationType":
+              (callType == "PHONE_ORDER" || callType == "PHONE ORDER")
+                  ? "PHONE_ORDER"
+                  : "TICKET",
         };
 
         print("🚀 [assignRouteToTask] Posting to backend: $backendUrl");

@@ -18442,7 +18442,7 @@ class SalesExecutiveProvider with ChangeNotifier {
               "approvedByJobRole": approvedByJobRole,
             }),
           )
-          .timeout(const Duration(seconds: 30));
+          .timeout(const Duration(minutes: 5));
 
       log("🔵 incrementInStockExecutive: response ${response.statusCode} -> ${response.body}");
 
