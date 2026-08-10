@@ -263,23 +263,35 @@ class FcmNotificationService {
 
       final bool isTicketOrRequest = notifTypeVal == 'TICKET' ||
           reqTypeVal == 'TICKET' ||
+          callTypeVal.contains('CONNECTION') ||
+          callTypeVal.contains('NEW_CONNECTION') ||
+          callTypeVal.contains('OTHER') ||
           callTypeVal.contains('SHIFT') ||
           callTypeVal.contains('LOCATION') ||
           callTypeVal.contains('RETURN') ||
           callTypeVal.contains('SERVICE') ||
           callTypeVal.contains('COMPLAINT') ||
+          titleVal.contains('CONNECTION') ||
+          titleVal.contains('OTHER') ||
           titleVal.contains('SHIFT') ||
           titleVal.contains('LOCATION') ||
           titleVal.contains('RETURN') ||
           titleVal.contains('SERVICE') ||
-          titleVal.contains('COMPLAINT');
+          titleVal.contains('COMPLAINT') ||
+          titleVal.contains('TICKET') ||
+          titleVal.contains('AGREEMENT') ||
+          titleVal.contains('ASSIGNED') ||
+          titleVal.contains('TASK') ||
+          titleVal.contains('NEW CONNECTION');
 
       final bool isPhoneOrder = !isTicketOrRequest &&
           (notifTypeVal == 'PHONE_ORDER' ||
               notifTypeVal == 'PHONEORDER' ||
-              screenVal == 'PHONE_ORDER_SCREEN' ||
-              screenVal == 'PHONEORDER' ||
-              screenVal.contains('PHONE_ORDER') ||
+              callTypeVal == 'PHONE_ORDER' ||
+              callTypeVal == 'PHONEORDER' ||
+              (screenVal == 'PHONE_ORDER_SCREEN' &&
+                  notifTypeVal != 'TICKET' &&
+                  reqTypeVal != 'TICKET') ||
               titleVal.contains('PHONE ORDER') ||
               titleVal.contains('PHONEORDER'));
 
