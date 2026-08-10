@@ -904,6 +904,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
       addPrefixes(effectiveCusCode);
+      addPrefixes(effectiveCusCode.toLowerCase());
       addPrefixes(phoneOrderId.toLowerCase());
       addPrefixes(targetCusId.toLowerCase());
 
@@ -9240,15 +9241,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String routeId,
       String routeName,
       String customerPrice,
-      int dsrBottles) async {
+      int dsrBottles,
+      {String customerCode = ''}) async {
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     pro.selectedCustomerID = cutomerID;
+    pro.selectedCustomerCode = customerCode;
     pro.selectedCustomerRegion = region;
     pro.selectedCustomerRouteId = routeId;
     pro.selectedCustomerRouteName = routeName;
     pro.selectedCustomerPrice = customerPrice;
     pro.selectedCustomerDsrBottles = dsrBottles;
     print("selected customeridddddddd +${pro.selectedCustomerID}");
+    print("selected customer code +${pro.selectedCustomerCode}");
     print("selected customeridddddddd12121 +${pro.selectedCustomerRegion}");
     print("selected customerid11111111111 +${pro.selectedCustomerRouteId}");
     print("selected customerid +${pro.selectedCustomerRouteName}");
