@@ -29787,6 +29787,33 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     String key = DateTime.now().microsecondsSinceEpoch.toString();
     String billId = '${route}_$key';
 
+    // Extract CUSTOMER_CODE and SEARCHABLE_FIELD elements robustly
+    String customerCode = (customerData['CUSTOMER_CODE'] ??
+            customerData['CUSTOMER_CODE_LEGACY'] ??
+            customerData['CUSTOMER_NUMBER'] ??
+            '')
+        .toString();
+
+    String customerName = (customerData['CUSTOMER_NAME'] ??
+            customerData['NAME'] ??
+            '')
+        .toString();
+
+    String customerPhone = (customerData['CUSTOMER_PHONE'] ??
+            customerData['PHONE'] ??
+            customerData['MOBILE_NUMBER'] ??
+            '')
+        .toString();
+
+    String customerId = (customerData['CUSTOMER_ID'] ?? '').toString();
+
+    List<String> searchableField = [
+      customerName.toLowerCase(),
+      customerPhone.toLowerCase(),
+      customerCode.toLowerCase(),
+      customerId.toLowerCase(),
+    ];
+
     // Resolve the actual route document ID if it was passed as route number or '-'
     String resolvedRouteId = routeId;
     if (!resolvedRouteId.startsWith('Route')) {
@@ -29853,10 +29880,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ??
           customerData['CLASSIFICATION'] ??
           '',
-      'CUSTOMER_ID': customerData['CUSTOMER_ID'] ?? '',
-      'CUSTOMER_CODE': customerData['CUSTOMER_CODE'] ?? '',
-      'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
-      'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+      'CUSTOMER_ID': customerId,
+      'CUSTOMER_CODE': customerCode,
+      'CUSTOMER_PHONE': customerPhone,
+      'CUSTOMER_NAME': customerName,
       'PET_BOTTLE_CUSTOMER': customerData['PET_BOTTLE_CUSTOMER'] ?? 'NO',
       'ROUTE_NUMBER': route,
       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
@@ -29873,14 +29900,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'ADDED_BY_DATE': addedDate,
       'ADDED_BY_DATE_MILLIS': DateTime.now().microsecondsSinceEpoch,
       'ORDER_TYPE': 'DSR',
+      'SEARCHABLE_FIELD': searchableField,
     };
 
     // --- CUSTOMER_LOGS / CUSTOMER_CARE_PENDING_TASKS / CUSTOMER_CARE_LOGS map ---
     // Mirrors the cancelMapForCustomerCare structure from cancelCustomerOrder.
     final cancelMapForCustomerCare = {
       'BILL_ID': billId,
-      'CUSTOMER_ID': customerData['CUSTOMER_ID'] ?? '',
-      'CUSTOMER_CODE': customerData['CUSTOMER_CODE'] ?? '',
+      'CUSTOMER_ID': customerId,
+      'CUSTOMER_CODE': customerCode,
       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
       'SECTION': customerData['SECTION'] ?? '',
       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ??
@@ -29888,8 +29916,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           '',
       'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? [],
       'FLOOR': customerData['FLOOR'] ?? '',
-      'NAME': customerData['CUSTOMER_NAME'] ?? '',
-      'PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+      'NAME': customerName,
+      'PHONE': customerPhone,
       'REGION': customerData['REGION'] ?? '',
       'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
       'ROUTE': route,
@@ -29906,12 +29934,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'CANCELLED_BY_ID': agentID,
       'PHONE_ORDER_STATUS': 'CANCELLED',
       'CALL_TYPE_STATUS': 'CANCELLED',
-      'SEARCHABLE_FIELD': [
-        (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase(),
-        (customerData['CUSTOMER_PHONE'] ?? '').toString().toLowerCase(),
-        (customerData['CUSTOMER_CODE'] ?? '').toString().toLowerCase(),
-        (customerData['CUSTOMER_ID'] ?? '').toString().toLowerCase(),
-      ],
+      'SEARCHABLE_FIELD': searchableField,
       'DATE': DateFormat('yyyy-MM-dd').format(selectedDate),
       'TIME': DateFormat('HH:mm:ss').format(DateTime.now()),
       'CREATED_AT': FieldValue.serverTimestamp(),
@@ -29936,10 +29959,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'CANCELLED_DATE': FieldValue.serverTimestamp(),
       'REGION': customerData['REGION'] ?? '',
       'ROUTE': route,
-      'CUSTOMER_CODE': customerData['CUSTOMER_CODE'] ?? '',
-      'CUSTOMER_ID': customerData['CUSTOMER_ID'] ?? '',
-      'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
-      'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+      'CUSTOMER_CODE': customerCode,
+      'CUSTOMER_ID': customerId,
+      'CUSTOMER_NAME': customerName,
+      'CUSTOMER_PHONE': customerPhone,
       'LOCATION': customerData['LOCATION'] ?? '',
       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
       'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
@@ -29953,6 +29976,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ??
           customerData['CLASSIFICATION'] ??
           '',
+      'SEARCHABLE_FIELD': searchableField,
     };
     await db.collection('CANCELLED_DSR').doc(billId).set(cancelledDsrMap);
 
@@ -29977,7 +30001,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // Write DSR remark to customer sub-collection
     await db
         .collection('CUSTOMERS')
-        .doc(customerData['CUSTOMER_ID'])
+        .doc(customerId)
         .collection('DSR_REMARKS')
         .doc(key)
         .set({
@@ -29989,6 +30013,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'CANCELLED_DATE': DateTime.now(),
       'CANCELLED_DATE_MILLIS': DateTime.now().microsecondsSinceEpoch,
       'CUSTOMER_MESSAGE': customerMessage,
+      'CUSTOMER_CODE': customerCode,
+      'SEARCHABLE_FIELD': searchableField,
     }, SetOptions(merge: true));
 
     notifyListeners();
