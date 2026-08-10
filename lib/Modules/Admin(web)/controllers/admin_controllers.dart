@@ -31242,39 +31242,147 @@ String customerFirebaseIndex='';
     final session = FirestoreLogger.I.startSession(
       functionName: 'saveCouponOrder',
     );
+
     try {
-      final WriteBatch batch = db.batch();
+      // Helper to queue batch writes and commit automatically when reaching 400 operations
+      // (Respects Firestore's 500 operations per WriteBatch limit)
+      WriteBatch currentBatch = db.batch();
+      int opCount = 0;
+
+      Future<void> queueBatchWrite(
+        DocumentReference ref,
+        Map<String, dynamic> data,
+      ) async {
+        currentBatch.set(ref, data, SetOptions(merge: true));
+        opCount++;
+        if (opCount >= 400) {
+          await currentBatch.commit();
+          currentBatch = db.batch();
+          opCount = 0;
+        }
+      }
+
+      // Step 1: Update master COUPONS collection in Firestore (only write if INDEX changed)
       for (int i = 0; i < rearrangeCouponsList.length; i++) {
         final docId = (rearrangeCouponsList[i]["DOC_ID"] ?? "").toString();
         if (docId.isNotEmpty) {
-          final docRef = db.collection("COUPONS").doc(docId);
-          batch.set(docRef, {"INDEX": i}, SetOptions(merge: true));
-          session.trackWrite('COUPONS', 'doc', 1);
-        }
-      }
-
-      try {
-        final stocksSnap = await db.collection("STOCKS").get();
-        for (var stockDoc in stocksSnap.docs) {
-          for (int i = 0; i < rearrangeCouponsList.length; i++) {
-            final cId = (rearrangeCouponsList[i]["COUPON_ID"] ?? rearrangeCouponsList[i]["DOC_ID"] ?? "").toString();
-            if (cId.isNotEmpty) {
-              final prodRef = stockDoc.reference.collection("PRODUCTS").doc(cId);
-              batch.set(prodRef, {"INDEX": i}, SetOptions(merge: true));
-            }
+          final currentIdx = _parseCouponIndex(rearrangeCouponsList[i]["INDEX"]);
+          if (currentIdx != i) {
+            final docRef = db.collection("COUPONS").doc(docId);
+            await queueBatchWrite(docRef, {"INDEX": i});
+            session.trackWrite('COUPONS', 'doc', 1);
           }
         }
-      } catch (err) {
-        print("Note: STOCKS index update error: $err");
       }
 
-      await batch.commit();
+      // Step 2: Build mapping of target Coupon IDs (COUPON_ID & DOC_ID) -> new INDEX
+      Map<String, int> couponIndexMap = {};
+      Set<String> targetIds = {};
 
-      // Update local memory indices
+      for (int i = 0; i < rearrangeCouponsList.length; i++) {
+        final cId = (rearrangeCouponsList[i]["COUPON_ID"] ?? "").toString();
+        final docId = (rearrangeCouponsList[i]["DOC_ID"] ?? "").toString();
+
+        if (cId.isNotEmpty) {
+          couponIndexMap[cId] = i;
+          targetIds.add(cId);
+        }
+        if (docId.isNotEmpty) {
+          couponIndexMap[docId] = i;
+          targetIds.add(docId);
+        }
+      }
+
+      // Step 3: Targeted update of STOCKS/{stockId}/PRODUCTS subcollections
+      if (targetIds.isNotEmpty) {
+        try {
+          Set<String> processedRefPaths = {};
+          final List<String> idList = targetIds.toList();
+
+          // Firestore 'whereIn' supports a maximum of 30 items per query
+          const int chunkSize = 30;
+          List<List<String>> chunks = [];
+          for (int i = 0; i < idList.length; i += chunkSize) {
+            chunks.add(
+              idList.sublist(
+                i,
+                i + chunkSize > idList.length ? idList.length : i + chunkSize,
+              ),
+            );
+          }
+
+          List<QuerySnapshot<Map<String, dynamic>>> queryResults = [];
+          
+          try {
+            // Primary Strategy: Collection Group Queries across chunks
+            // Requires Collection Group Index: PRODUCTS -> COUPON_ID (Ascending)
+            final futures = chunks.map((chunk) {
+              return db
+                  .collectionGroup("PRODUCTS")
+                  .where("COUPON_ID", whereIn: chunk)
+                  .get();
+            });
+            queryResults = await Future.wait(futures);
+          } catch (cgErr) {
+            print(
+              "CollectionGroup query notice (Collection Group Index missing for PRODUCTS.COUPON_ID): $cgErr\n"
+              "To enable max performance, create a COLLECTION_GROUP index on PRODUCTS with field COUPON_ID in Firebase Console.",
+            );
+            // Targeted Fallback Strategy: Perform targeted queries per stock without full subcollection scans
+            final stocksSnap = await db.collection("STOCKS").get();
+            List<Future<QuerySnapshot<Map<String, dynamic>>>> fallbackFutures = [];
+            for (var sDoc in stocksSnap.docs) {
+              for (var chunk in chunks) {
+                fallbackFutures.add(
+                  sDoc.reference
+                      .collection("PRODUCTS")
+                      .where("COUPON_ID", whereIn: chunk)
+                      .get(),
+                );
+              }
+            }
+            queryResults = await Future.wait(fallbackFutures);
+          }
+
+          // Step 4: Process documents and write ONLY when INDEX actually changed
+          for (var snap in queryResults) {
+            for (var pDoc in snap.docs) {
+              final refPath = pDoc.reference.path;
+              if (processedRefPaths.contains(refPath)) continue; // Avoid duplicate writes
+              processedRefPaths.add(refPath);
+
+              final pData = pDoc.data();
+              final pId = (pData["COUPON_ID"] ?? pDoc.id).toString();
+              final int? newIndex = couponIndexMap[pId] ?? couponIndexMap[pDoc.id];
+
+              if (newIndex != null) {
+                final int currentIdx = _parseCouponIndex(
+                  pData["INDEX"] ?? pData["INDEX_NUMBER"] ?? pData["SORT_INDEX"],
+                );
+                // Requirement 9: Only write when INDEX value has actually changed!
+                if (currentIdx != newIndex) {
+                  await queueBatchWrite(pDoc.reference, {"INDEX": newIndex});
+                }
+              }
+            }
+          }
+        } catch (err) {
+          print("Note: STOCKS index update error: $err");
+        }
+      }
+
+      // Commit any remaining writes in batch
+      if (opCount > 0) {
+        await currentBatch.commit();
+      }
+
+      // Step 5: Update in-memory data structures
       for (int i = 0; i < rearrangeCouponsList.length; i++) {
         final docId = (rearrangeCouponsList[i]["DOC_ID"] ?? "").toString();
         rearrangeCouponsList[i]["INDEX"] = i;
-        final idx = adminCouponsList.indexWhere((c) => (c["DOC_ID"] ?? "").toString() == docId);
+        final idx = adminCouponsList.indexWhere(
+          (c) => (c["DOC_ID"] ?? "").toString() == docId,
+        );
         if (idx != -1) {
           adminCouponsList[idx]["INDEX"] = i;
         }
