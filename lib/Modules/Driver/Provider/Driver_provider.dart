@@ -2128,7 +2128,8 @@ class DriverProvider with ChangeNotifier {
     final String routeId = routeIds?.join(",") ?? "";
     final String? userId = prefs.getString('userId');
 
-    final url = Uri.parse("$backendUrl/api/increment-receiver-stock-driver");
+    // final url = Uri.parse("$backendUrl/api/increment-receiver-stock-driver");
+    final url = Uri.parse("$backendUrl/api/increment-receiver-stock-driver-test");
 
     log("🔵 incrementReceiverStockDriver: calling $url");
     log("🟣 [PARAMS] from                  : '$from'");

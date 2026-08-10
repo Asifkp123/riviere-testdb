@@ -18409,7 +18409,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     final String? userId = prefs.getString('userId');
 
-    final url = Uri.parse("$backendUrl/api/increment-in-stock-executive");
+    // final url = Uri.parse("$backendUrl/api/increment-in-stock-executive");
+    final url = Uri.parse("$backendUrl/api/increment-in-stock-executive-test");
 
     log("🔵 incrementInStockExecutive: calling $url");
     log("🔵 params -> transferToExecutiveId:$transferToExecutiveId, executiveId:$executiveId, "
