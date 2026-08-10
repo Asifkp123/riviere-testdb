@@ -8076,7 +8076,8 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  }) async {
+  })
+  async {
     try {
       print(ticketData);
       print("DEBUG: context is $context");
@@ -9458,7 +9459,8 @@ class SalesManProvider extends ChangeNotifier {
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId) async {
+      String phoneOrderId)
+  async {
         final session = FirestoreLogger.I.startSession(
           functionName: 'processExtraAgreement',
         );    print("DEBUG: processExtraAgreement called for Bill $key");
@@ -9576,6 +9578,15 @@ class SalesManProvider extends ChangeNotifier {
       // Signal that an agreement has been generated so the UI shows the document.
       isCoolerAdded = true;
       notifyAgreementPdf(true);
+      _verifyAgreementSaved(
+        "Ex$key",
+        context,
+        routeNumber: customerData.route,
+        customerId: customerData.customerId,
+        customerName: customerData.customerName,
+        billId: "${customerData.route}_$key",
+        fromWhere: fromWhere,
+      );
     }
 
     if (fromWhere == "PHONE_ORDER" && extraProductsMap.isNotEmpty) {
@@ -10737,7 +10748,8 @@ class SalesManProvider extends ChangeNotifier {
       double totalPrice,
       {Map<String, dynamic>? extraFields,
       String? callType,
-      TicketModelSm? ticketData}) async {
+      TicketModelSm? ticketData})
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'createAgreement',
     );
@@ -23989,6 +24001,65 @@ class SalesManProvider extends ChangeNotifier {
     isFetchingComplaintProducts = false;
     notifyListeners();
   }
+
+  void _verifyAgreementSaved(
+      String agreementId,
+      BuildContext context, {
+        required String routeNumber,
+        required String customerId,
+        required String customerName,
+        required String billId,
+        required String fromWhere,
+      }) {
+    Future.delayed(const Duration(seconds: 12), () async {
+      try {
+        final doc = await db.collection("SERVICE_AGREEMENTS").doc(agreementId).get();
+
+        if (!doc.exists) {
+          debugPrint("⚠️ Agreement $agreementId NOT on server");
+
+          // 🔍 Log the missing-agreement event for later investigation
+          await db.collection("STOCK_UPDATE_DEBUG_LOGS").doc(agreementId).set({
+            "AGREEMENT_ID": agreementId,
+            "STATUS": "EXTRA AGREEMENT MISSING",
+            "ROUTE_NUMBER": routeNumber,
+            "CUSTOMER_ID": customerId,
+            "CUSTOMER_NAME": customerName,
+            "BILL_ID": billId,
+            "FROM_WHERE": fromWhere,
+            "DETECTED_AT": DateTime.now().toIso8601String(),
+            "DETECTED_AT_MILLIS": DateTime.now().millisecondsSinceEpoch,
+          }, SetOptions(merge: true));
+
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text("Extra agreement was not saved, please check"),
+              ),
+            );
+          }
+        } else {
+          debugPrint("✅ Agreement $agreementId confirmed on server");
+        }
+      } catch (e) {
+        debugPrint("⚠️ Verify failed for $agreementId: $e");
+
+        await db.collection("STOCK_UPDATE_DEBUG_LOGS").doc(agreementId).set({
+          "AGREEMENT_ID": agreementId,
+          "STATUS": "VERIFY_FAILED",
+          "ERROR": e.toString(),
+          "ROUTE_NUMBER": routeNumber,
+          "CUSTOMER_ID": customerId,
+          "CUSTOMER_NAME": customerName,
+          "BILL_ID": billId,
+          "FROM_WHERE": fromWhere,
+          "DETECTED_AT": DateTime.now().toIso8601String(),
+          "DETECTED_AT_MILLIS": DateTime.now().millisecondsSinceEpoch,
+        }, SetOptions(merge: true));
+      }
+    });
+  }
+
 
   Future<bool> fetchAlgoliaConfig(String docId) async {
     final session = FirestoreLogger.I.startSession(
