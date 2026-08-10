@@ -5085,6 +5085,7 @@ class SalesManProvider extends ChangeNotifier {
     addPrefixes(customerData.customerId.toLowerCase());
 
     // 🔹 Order Basic Info
+    phoneMap['ORDER_NUMBER']=generateShortOrderNumber('PH');
     phoneMap["PHONE_ORDER_ID"] = key;
     phoneMap["ID"] = key;
     phoneMap["DOC_ID"] = key;
@@ -5240,7 +5241,13 @@ class SalesManProvider extends ChangeNotifier {
 
     notifyListeners();
   }
-
+  String generateShortOrderNumber([String prefix = '']) {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    final random = Random();
+    final suffix =
+    List.generate(5, (index) => chars[random.nextInt(chars.length)]).join();
+    return "$prefix$suffix";
+  }
   Future<SummaryDetailsModel?> getCompletedPhoneOrderSummaryDetails(
       String phoneOrderId, var startDate, var endDate) async {
         final session = FirestoreLogger.I.startSession(
@@ -13291,14 +13298,15 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchLocationRouteWise(
-      String regionId, String routeNumber) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'fetchLocationRouteWise',
-        );
-    try {
-      routeLocationList.clear();
+  String? _lastLocationCacheKey;
+  List<AdvanceLocationModel> _cachedRouteLocationList = [];
 
+  Future<void> fetchLocationRouteWise(
+      String regionId, String routeNumber, {bool forceRefresh = false}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchLocationRouteWise',
+    );
+    try {
       final prefs = await SharedPreferences.getInstance();
       List<String> routeNumbers = prefs.getStringList('routeString') ?? [];
       if (routeNumbers.isEmpty && routeNumber.isNotEmpty) {
@@ -13310,12 +13318,24 @@ class SalesManProvider extends ChangeNotifier {
         return;
       }
 
+      final String currentCacheKey = "$regionId:${routeNumbers.join(',')}";
+
+      if (!forceRefresh &&
+          _lastLocationCacheKey == currentCacheKey &&
+          _cachedRouteLocationList.isNotEmpty) {
+        routeLocationList = List.from(_cachedRouteLocationList);
+        notifyListeners();
+        return;
+      }
+
+      routeLocationList.clear();
+
       final querySnapshot = await db
           .collection("LOCATIONS")
           .where("LOCATION_REGION_ID", isEqualTo: regionId)
           .where("LOCATION_ROUTE", whereIn: routeNumbers)
           .get();
-          session.trackRead('LOCATIONS', 'query', querySnapshot.size);
+      session.trackRead('LOCATIONS', 'query', querySnapshot.size);
 
       if (querySnapshot.docs.isNotEmpty) {
         // Using a Map to track unique locations by name
@@ -13343,6 +13363,9 @@ class SalesManProvider extends ChangeNotifier {
         // Optional: Sort the list alphabetically by location name for better UI
         routeLocationList.sort((a, b) => a.location.compareTo(b.location));
 
+        _lastLocationCacheKey = currentCacheKey;
+        _cachedRouteLocationList = List.from(routeLocationList);
+
         notifyListeners();
       }
     } catch (e) {
@@ -13352,22 +13375,38 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  String? _lastFloorsCacheKey;
+  List<AdvanceSearchFloorModel> _cachedRouteFloorNumbersList = [];
+
   Future<void> fetchBuildingsFloorsWise(
     String regionId,
-    String routeNumber,
-  ) async {
+    String routeNumber, {
+    bool forceRefresh = false,
+  }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBuildingsFloorsWise',
     );
     try {
+      final String currentCacheKey = "$regionId:$routeNumber";
+
+      if (!forceRefresh &&
+          _lastFloorsCacheKey == currentCacheKey &&
+          _cachedRouteFloorNumbersList.isNotEmpty) {
+        routeFloorNumbersList = List.from(_cachedRouteFloorNumbersList);
+        filterRouteFloorNumbersList = List.from(routeFloorNumbersList);
+        notifyListeners();
+        return;
+      }
+
       filterRouteFloorNumbersList.clear();
       routeFloorNumbersList.clear();
+
       final querySnapshot = await db
           .collection("FLOOR_NUMBERS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .get();
-          session.trackRead('FLOOR_NUMBERS', 'query', querySnapshot.size);
+      session.trackRead('FLOOR_NUMBERS', 'query', querySnapshot.size);
 
       if (querySnapshot.docs.isNotEmpty) {
         filterRouteFloorNumbersList.clear();
@@ -13386,6 +13425,9 @@ class SalesManProvider extends ChangeNotifier {
           ));
         }
 
+        _lastFloorsCacheKey = currentCacheKey;
+        _cachedRouteFloorNumbersList = List.from(routeFloorNumbersList);
+
         debugPrint("Total Unique Floors: ${routeFloorNumbersList.length}");
         notifyListeners();
       }
@@ -13396,14 +13438,28 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  String? _lastRoomsCacheKey;
+  List<AdvanceSearchRoomModel> _cachedRouteRoomNumbersList = [];
+
   Future<void> fetchBuildingsRoomsWise(
     String regionId,
-    String routeNumber,
-  ) async {
-      final session = FirestoreLogger.I.startSession(
-        functionName: 'fetchBuildingsRoomsWise',
-      );
+    String routeNumber, {
+    bool forceRefresh = false,
+  }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchBuildingsRoomsWise',
+    );
     try {
+      final String currentCacheKey = "$regionId:$routeNumber";
+
+      if (!forceRefresh &&
+          _lastRoomsCacheKey == currentCacheKey &&
+          _cachedRouteRoomNumbersList.isNotEmpty) {
+        routeRoomNumbersList = List.from(_cachedRouteRoomNumbersList);
+        notifyListeners();
+        return;
+      }
+
       routeRoomNumbersList.clear();
 
       final querySnapshot = await db
@@ -13411,7 +13467,7 @@ class SalesManProvider extends ChangeNotifier {
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .get();
-          session.trackRead('ROOM_NUMBERS', 'query', querySnapshot.size);
+      session.trackRead('ROOM_NUMBERS', 'query', querySnapshot.size);
 
       if (querySnapshot.docs.isNotEmpty) {
         routeRoomNumbersList.clear();
@@ -13428,6 +13484,9 @@ class SalesManProvider extends ChangeNotifier {
             map["ROOM_NUMBER"] ?? '',
           );
         }).toList();
+
+        _lastRoomsCacheKey = currentCacheKey;
+        _cachedRouteRoomNumbersList = List.from(routeRoomNumbersList);
 
         debugPrint("Total Rooms: ${routeRoomNumbersList.length}");
         notifyListeners();

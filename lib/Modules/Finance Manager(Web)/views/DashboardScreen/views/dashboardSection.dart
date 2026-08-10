@@ -883,6 +883,7 @@ class Dashboardsection extends StatelessWidget {
                   selectedDate: dateProvider.startCreditHeadDate ?? DateTime.now(),
                   endDate: dateProvider.endCreditHeadDate,
                   selectedRegionId: fmProvider.selectedRegionId ?? "All",
+                  selectedRegionName: fmProvider.selectedRegionName??'All',
                 );
               },
             ),
@@ -1231,6 +1232,7 @@ class DashboardsectionGM extends StatelessWidget {
                   fromWhere: 'GM',
                   selectedDate: dateProvider.selectedDate,
                   selectedRegionId: fmProvider.selectedRegionId ?? "All",
+                  selectedRegionName: fmProvider.selectedRegionName??'All',
                 );
               },
             ),

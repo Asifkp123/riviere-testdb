@@ -9763,6 +9763,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool isLoadingSalesmanStaff = false;
   List<Map<String, String>> salesmanStaffList = [];
 
   Future<void> fetchSalesmanStaff() async {
@@ -9771,6 +9772,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       customTag: 'route-$selectedRoute',
     );
     try {
+      isLoadingSalesmanStaff = true;
+      notifyListeners();
+
       salesmanStaffList.clear();
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -9790,12 +9794,12 @@ class SalesExecutiveProvider with ChangeNotifier {
           'section': doc['SECTION'] ?? '',
         });
       }
-
-      notifyListeners();
     } catch (e) {
       session.trackError(e.toString());
       rethrow;
     } finally {
+      isLoadingSalesmanStaff = false;
+      notifyListeners();
       session.end();
     }
   }
