@@ -149,6 +149,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     final Random random = Random();
     return (100000 + random.nextInt(900000)).toString();
   }
+
   /// for fixed otp
   List<String> fixedOtpList = [];
   void fixedOtpChecking() {
@@ -215,33 +216,32 @@ class AuthProviderForSalesMan with ChangeNotifier {
     });
   }
 
-
   String? packageName;
   Future<void> getPackageName() async {
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
     packageName = packageInfo.packageName;
     notifyListeners();
     print("${packageName}  packagenameee");
-
   }
 
-  void clearLoginControllers(){
+  void clearLoginControllers() {
     mobileController.clear();
     isLoading = false;
     notifyListeners();
   }
 
-  String staffId="";
-  String staffName="";
-  String staffFirstName="";
-  String staffPhone= "";
-  String staffRegion= "";
-  String staffRegionId="";
+  String staffId = "";
+  String staffName = "";
+  String staffFirstName = "";
+  String staffPhone = "";
+  String staffRegion = "";
+  String staffRegionId = "";
   String staffRoute = "";
   List<String> staffRouteId = [];
-  String staffEmployeeId="";
-  String staffDesignation="";
-  Future<void> refreshUserDataInBackground(String phoneNumber, BuildContext context) async {
+  String staffEmployeeId = "";
+  String staffDesignation = "";
+  Future<void> refreshUserDataInBackground(
+      String phoneNumber, BuildContext context) async {
     try {
       print("Background refresh started for phone: $phoneNumber");
 
@@ -374,7 +374,6 @@ class AuthProviderForSalesMan with ChangeNotifier {
   //
   // }
 
-
   Future<void> clearPrefsExcept(String keyToKeep) async {
     final prefs = await SharedPreferences.getInstance();
 
@@ -414,11 +413,11 @@ class AuthProviderForSalesMan with ChangeNotifier {
     notifyListeners();
   }
 
-
-
-  Future<void> userAuthorizedForSalesMan(String? phoneNumber, BuildContext context) async {
+  Future<void> userAuthorizedForSalesMan(
+      String? phoneNumber, BuildContext context) async {
     print("salesman phone ${phoneNumber!}");
-    staffId = staffName = staffFirstName = staffPhone = staffRegion = staffRegionId = staffEmployeeId = staffDesignation = "";
+    staffId = staffName = staffFirstName = staffPhone =
+        staffRegion = staffRegionId = staffEmployeeId = staffDesignation = "";
     staffRoute = "";
     staffRouteId = [];
 
@@ -481,28 +480,36 @@ class AuthProviderForSalesMan with ChangeNotifier {
     // Run location update in background
     () async {}();
 
-    final salesManProvider = Provider.of<SalesManProvider>(context, listen: false);
-    final salesmanHomeProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
-    final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
-    AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
+    final salesManProvider =
+        Provider.of<SalesManProvider>(context, listen: false);
+    final salesmanHomeProvider =
+        Provider.of<SalesmenHomescreenProvider>(context, listen: false);
+    final salesExecutiveProvider =
+        Provider.of<SalesExecutiveProvider>(context, listen: false);
+    AuthProviderForSalesMan authProviderForSalesMan =
+        Provider.of<AuthProviderForSalesMan>(context, listen: false);
     authProviderForSalesMan.fixedOtpChecking();
     final now = DateTime.now();
     final firstDate = DateTime(now.year, now.month, now.day);
-    final endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    final endDate =
+        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     salesManProvider.clearCachedSection();
     salesmanHomeProvider.toggleModeBuildingList();
-    print('${staffRouteId.first} uuuuuu $staffRoute $staffRegionId '+staffSection);
+    print('${staffRouteId.first} uuuuuu $staffRoute $staffRegionId ' +
+        staffSection);
     await Future.wait([
-      salesManProvider.fetchSaleBuildings('pending', firstDate, endDate, staffRouteId.first, staffRoute, staffRegionId, staffSection),
-    salesManProvider.fetchBuildingsRouteWise(staffRegionId, staffRoute),
-    salesManProvider.fetchLocationRouteWise(staffRegionId, staffRoute),
-    salesManProvider.fetchBuildingsFloorsWise(staffRegionId, staffRoute),
-    salesManProvider.fetchBuildingsRoomsWise(staffRegionId, staffRoute),
-    salesExecutiveProvider.fetchDeliveryDays(),
+      salesManProvider.fetchSaleBuildings('pending', firstDate, endDate,
+          staffRouteId.first, staffRoute, staffRegionId, staffSection),
+      salesManProvider.fetchBuildingsRouteWise(staffRegionId, staffRoute),
+      salesManProvider.fetchLocationRouteWise(staffRegionId, staffRoute),
+      salesManProvider.fetchBuildingsFloorsWise(staffRegionId, staffRoute),
+      salesManProvider.fetchBuildingsRoomsWise(staffRegionId, staffRoute),
+      salesExecutiveProvider.fetchDeliveryDays(),
       // salesManRequestProvider.fetchPendingServiceRequests(staffRoute,staffRegionId),
     ]);
-///16-03 commented
+
+    ///16-03 commented
     // salesExecutiveProvider.fetchDeliveryDays();
 
     salesExecutiveProvider.fetchWaterPriceByRegion();
@@ -522,9 +529,8 @@ class AuthProviderForSalesMan with ChangeNotifier {
     // salesManProvider.getAllCoupons();
     ///16-03 commented
 
-
     pushAndRemoveUntil(
-        NavBarScreenForSaleMan(
+      NavBarScreenForSaleMan(
         userId: staffId,
         userName: staffName,
         userPhone: staffPhone,
@@ -540,8 +546,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     dismissLoginBool();
   }
 
-
-  Future<void> sendOTP(BuildContext context,String mobileNumber) async {
+  Future<void> sendOTP(BuildContext context, String mobileNumber) async {
     if (isLoading) return; // Prevent multiple taps
 
     // if (!_isConnected) {
@@ -606,7 +611,8 @@ class AuthProviderForSalesMan with ChangeNotifier {
       _otp = generatedOTP;
       print("Generated OTP: $_otp"); // Debug print
 
-      String template = "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
+      String template =
+          "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
       final uri = Uri.parse('https://m1.sarv.com/api/v2.0/sms_campaign.php'
           '?token=140634824266559c35cb5aa4.81948085'
           '&user_id=76595417'
@@ -629,7 +635,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
         await db.collection("LOGINS").doc(adminId).set({
           'MOBILE': mobileNumber,
           'OTP': generatedOTP,
-          'DESIGNATION':'Salesman',
+          'DESIGNATION': 'Salesman',
           'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         });
 
@@ -642,7 +648,11 @@ class AuthProviderForSalesMan with ChangeNotifier {
             backgroundColor: Colors.green,
           ),
         );
-          callNextReplacement(OtpVerificationScreenSalesMan(phone: mobileNumber,), context);
+        callNextReplacement(
+            OtpVerificationScreenSalesMan(
+              phone: mobileNumber,
+            ),
+            context);
         dismissLoginBool();
       } else {
         throw Exception('HTTP Error: ${response.statusCode}');
@@ -660,7 +670,8 @@ class AuthProviderForSalesMan with ChangeNotifier {
       notifyListeners();
     }
   }
-  Future<void> verifyOtp(BuildContext context,String mobileNumber) async {
+
+  Future<void> verifyOtp(BuildContext context, String mobileNumber) async {
     if (isLoading) return; // Prevent multiple taps
 
     // if (!_isConnected) {
@@ -708,12 +719,12 @@ class AuthProviderForSalesMan with ChangeNotifier {
         await db.collection("LOGINS").doc(adminId).set({
           'MOBILE': mobileNumber,
           'OTP': _otp,
-          'DESIGNATION':'Salesman',
+          'DESIGNATION': 'Salesman',
           'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
-        userAuthorizedForSalesMan(mobileNumber,context);
+        userAuthorizedForSalesMan(mobileNumber, context);
 
-       // callNext(NavBarScreen(userId: '', userName: '', userPhone: '', region: '', regionId: '',), context);
+        // callNext(NavBarScreen(userId: '', userName: '', userPhone: '', region: '', regionId: '',), context);
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -721,7 +732,6 @@ class AuthProviderForSalesMan with ChangeNotifier {
             backgroundColor: Colors.green,
           ),
         );
-
       } catch (e) {
         print("Error updating login data: $e");
       }
@@ -737,15 +747,19 @@ class AuthProviderForSalesMan with ChangeNotifier {
     notifyListeners();
   }
 
-  isLoadingLogin(){
+  isLoadingLogin() {
     isLoading = true;
     notifyListeners();
   }
-  dismissLoginBool(){
+
+  dismissLoginBool() {
     isLoading = false;
     notifyListeners();
   }
-  logOutAlert(BuildContext context,) {
+
+  logOutAlert(
+    BuildContext context,
+  ) {
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
     AlertDialog alert = AlertDialog(
@@ -772,61 +786,64 @@ class AuthProviderForSalesMan with ChangeNotifier {
                 ),
                 child: TextButton(
                     child:
-                    const Text('No', style: TextStyle(color: Colors.black)),
+                        const Text('No', style: TextStyle(color: Colors.black)),
                     onPressed: () {
                       finish(context);
                       // finish(context);
                     }),
               ),
-              Consumer2<SalesManProvider,AuthProviderForRiviere>(
-                builder: (context32,salesmanPro,authPro,child) {
-                  return Container(
-                    height: 35,
-                    width: 100,
-                    decoration: BoxDecoration(
-                      border: Border.all(color: violet3F9D),
-                      color: violet3F9D,
-                      borderRadius: BorderRadius.circular(
-                        10,
-                      ),
+              Consumer2<SalesManProvider, AuthProviderForRiviere>(
+                  builder: (context32, salesmanPro, authPro, child) {
+                return Container(
+                  height: 35,
+                  width: 100,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: violet3F9D),
+                    color: violet3F9D,
+                    borderRadius: BorderRadius.circular(
+                      10,
                     ),
-                    child: TextButton(
-                        child: const Text(
-                          'Yes',
-                          style: TextStyle(color: Colors.white),
-                        ),
-                        onPressed: () async {
-                          SharedPreferences prefs =
-                          await SharedPreferences.getInstance();
-                          String? staffId = prefs.getString('userId') ??
-                              prefs.getString('id') ??
-                              prefs.getString('staffId');
-                          if (staffId != null && staffId.isNotEmpty) {
-                            FirebaseFirestore.instance
-                                .collection('STAFF_DETAILS')
-                                .doc(staffId)
-                                .set({'FCM_ID': ''}, SetOptions(merge: true))
-                                .then((_) {
-                              print("✅ Cleared FCM_ID in STAFF_DETAILS for Salesman: $staffId");
-                            }).catchError((e) {
-                              print("⚠️ Error clearing FCM_ID on Salesman logout: $e");
-                            });
-                          }
-                          await prefs.clear();
-                          mobileController.clear();
-                          otpController.clear();
-                          authPro.clearLoginControllers();
-                          salesmanPro.clearCachedSection();
-                          if (context.mounted) {
-                            Navigator.of(context).pushAndRemoveUntil(
-                                MaterialPageRoute(builder: (context) => const LoginScreenForRiviere()),
-                                    (Route<dynamic> route) => false);
-                          }
-                          notifyListeners();
-                        }),
-                  );
-                }
-              ),
+                  ),
+                  child: TextButton(
+                      child: const Text(
+                        'Yes',
+                        style: TextStyle(color: Colors.white),
+                      ),
+                      onPressed: () async {
+                        SharedPreferences prefs =
+                            await SharedPreferences.getInstance();
+                        String? staffId = prefs.getString('userId') ??
+                            prefs.getString('id') ??
+                            prefs.getString('staffId');
+                        if (staffId != null && staffId.isNotEmpty) {
+                          FirebaseFirestore.instance
+                              .collection('STAFF_DETAILS')
+                              .doc(staffId)
+                              .set({'FCM_ID': ''},
+                                  SetOptions(merge: true)).then((_) {
+                            print(
+                                "✅ Cleared FCM_ID in STAFF_DETAILS for Salesman: $staffId");
+                          }).catchError((e) {
+                            print(
+                                "⚠️ Error clearing FCM_ID on Salesman logout: $e");
+                          });
+                        }
+                        await prefs.clear();
+                        mobileController.clear();
+                        otpController.clear();
+                        authPro.clearLoginControllers();
+                        salesmanPro.clearCachedSection();
+                        if (context.mounted) {
+                          Navigator.of(context).pushAndRemoveUntil(
+                              MaterialPageRoute(
+                                  builder: (context) =>
+                                      const LoginScreenForRiviere()),
+                              (Route<dynamic> route) => false);
+                        }
+                        notifyListeners();
+                      }),
+                );
+              }),
             ],
           ),
         ],
@@ -840,6 +857,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
       },
     );
   }
+
   // void lockApp() {
   //   mRoot.child("0").onValue.listen((event) {
   //     if (event.snapshot.value != null) {
@@ -864,20 +882,18 @@ class AuthProviderForSalesMan with ChangeNotifier {
   //   });
   // }
   String? appVersion;
-  String currentVersion='';
-  String buildNumber="";
+  String currentVersion = '';
+  String buildNumber = "";
   Future<void> getAppVersion() async {
     PackageInfo.fromPlatform().then((value) {
-      currentVersion=value.version;
+      currentVersion = value.version;
       buildNumber = value.buildNumber;
-      appVersion=buildNumber;
+      appVersion = buildNumber;
 
-      print(appVersion.toString()+"edfesappversion");
-
+      print(appVersion.toString() + "edfesappversion");
 
       notifyListeners();
     });
-
   }
 
   void startSmsListener() async {
