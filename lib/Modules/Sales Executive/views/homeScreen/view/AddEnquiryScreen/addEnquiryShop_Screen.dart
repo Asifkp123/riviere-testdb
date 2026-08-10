@@ -641,6 +641,29 @@ print("sdfsdfsdfsdfsdfsdfds");
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context12, provider, child) {
+            return TextFormField_Widget(
+              controller: provider.enquiryTrnNumberController,
+              showMandatoryIcon: provider.isCreditCustomer ? true : false,
+              title: "TR Number",
+              keyboardType: TextInputType.phone,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+              ],
+              validator: (value) {
+                if (provider.isCreditCustomer &&
+                    (value == null || value!.isEmpty)) {
+                  return 'Please enter TR number';
+                }
+                return null;
+              },
+            );
+          }),
+
+          const SizedBox(
+            height: 5,
+          ),
+          Consumer<SalesExecutiveProvider>(
+              builder: (context12, provider, child) {
             final isNewLocation = provider.isNewLocation();
             
             return Column(
