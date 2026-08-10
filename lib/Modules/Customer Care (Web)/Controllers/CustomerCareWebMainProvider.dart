@@ -136,6 +136,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     });
     buildingNameController.addListener(() {
       _selectedBuildingName = buildingNameController.text;
+      if (buildingNameController.text.isEmpty) {
+        _sectionNo = '';
+      }
     });
     routeController.addListener(() {
       if (routeController.text.isEmpty) {
@@ -2730,6 +2733,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     streetNameController.clear();
     landMarkController.clear();
     whatsappNumbers.clear(); // Use clear() instead of reassigning
+    _sectionNo = '';
+    _selectedBuildingName = '';
+    _buildingId = '';
     _regionName = '';
     _regionId = '';
     isBachelor = false;
