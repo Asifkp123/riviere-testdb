@@ -765,7 +765,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       BuildContext context,
       String routeId,
       int cusDsrBottles,
-      {bool isEditDetails = false}) async {
+      {bool isEditDetails = false,
+      String customerCode = ''}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addCustomerPhoneOrder',
     );
@@ -815,10 +816,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           : '';
 
       /// ✅ FIX: USE customerId PARAMETER
+      final targetCusId = customerId.isNotEmpty
+          ? customerId
+          : activityLogsPro.selectedCustomerID;
 
       final customerDocFuture = db
           .collection('CUSTOMERS')
-          .doc(activityLogsPro.selectedCustomerID)
+          .doc(targetCusId)
           .get();
 
       final oldDocFuture =
@@ -891,12 +895,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
+      final effectiveCusCode = (customerData['CUSTOMER_CODE'] != null &&
+              customerData['CUSTOMER_CODE'].toString().isNotEmpty)
+          ? customerData['CUSTOMER_CODE'].toString()
+          : customerCode;
+
       addPrefixes(
           (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
-      addPrefixes((customerData['CUSTOMER_CODE'] ?? '').toString());
+      addPrefixes(effectiveCusCode);
       addPrefixes(phoneOrderId.toLowerCase());
-      addPrefixes(customerId.toLowerCase());
+      addPrefixes(targetCusId.toLowerCase());
 
       final newProducts = convertProductsToMap(selectedProductsForCC);
 
@@ -941,7 +950,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'PHONE_ORDER_DELIVERY_DATE': selectedDate,
 
         // -- Customer details
-        'CUSTOMER_ID': activityLogsPro.selectedCustomerID,
+        'CUSTOMER_ID': targetCusId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'REGION_ID': customerData['REGION_ID'] ?? '',
         'CUSTOMER_PRICE': _parseToInt(customerData['CUSTOMER_PRICE']),
@@ -960,7 +969,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'STREET_NAME': customerData['STREET_NAME'] ?? '',
         'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
         'LAND_MARK': customerData['LAND_MARK'] ?? '',
-        'CUSTOMER_CODE': customerData['CUSTOMER_CODE'] ?? '',
+        'CUSTOMER_CODE': effectiveCusCode,
 
         'ADDED_BY_NAME': forwardedByName,
         'ORDER_BY_NAME': forwardedByName,

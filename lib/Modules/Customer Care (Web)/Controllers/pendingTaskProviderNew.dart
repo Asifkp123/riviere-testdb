@@ -1483,6 +1483,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
         routeId: activity.customerRoute,
         cusDsrBottles: activity.customerDsrBottles ?? 0,
         routeNo: activity.customerRoute,
+        customerCode: activity.customerCode,
       ),
       context,
     );
