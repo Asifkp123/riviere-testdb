@@ -890,8 +890,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // -- Prefixes for search
       Set<String> prefixes = {};
       void addPrefixes(String str) {
-        for (int i = 1; i <= str.length; i++) {
-          prefixes.add(str.substring(0, i));
+        String lowerStr = str.toLowerCase();
+        for (int i = 1; i <= lowerStr.length; i++) {
+          prefixes.add(lowerStr.substring(0, i));
         }
       }
 
@@ -4955,6 +4956,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         Map<String, dynamic> customerData =
             customerDoc.data() as Map<String, dynamic>;
         map["CALL_TYPE"] = "NEW_CONNECTION";
+        map["CUSTOMER_CODE"] = customerData["CUSTOMER_CODE"] ?? "";
+        map["ADDED_BY_CUSTOMER_CODE"] = customerData["CUSTOMER_CODE"] ?? "";
         map["REQUIRED_BOTTLES"] = noOfDispenserController.text.trim();
 
         map["NEW_CONNECTION_ADDED_TO"] = id;
@@ -4982,6 +4985,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["CUSTOMER_PRICE"] =
             int.tryParse(previousAmountController.text.trim()) ?? 0;
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
+        map["SEARCHABLE_FIELD"] = generateTrigrams(
+          map["CUSTOMER_NAME_LOWERCASE"] as String?,
+          map["CUSTOMER_PHONE"] as String?,
+          map['CUSTOMER_CODE'] as String?,
+          map[id.toLowerCase()] as String?,
+          map["BUILDING_NAME_LOWERCASE"] as String?,
+          map["MAIN_ROAD_LOWERCASE"] as String?,
+          whatsappNumbers?.isNotEmpty == true ? whatsappNumbers![0] : null,
+          map["STREET_NAME_LOWERCASE"] as String?,
+          map["REGION"] as String?,
+          map["LOCATION"] as String?,
+          map["EMAIL_ID_LOWERCASE"] as String?,
+          map["CUSTOMER_ID"] as String?,
+        );
 
         batch.set(
           db.collection("CUSTOMERS").doc(connectionAddedBy),
@@ -11420,7 +11437,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Apply search filter
       if (activitySearchController.text.isNotEmpty) {
         query = query.where("SEARCHABLE_FIELD",
-            arrayContainsAny: [activitySearchController.text]);
+            arrayContainsAny: [activitySearchController.text.toLowerCase()]);
       }
 
       // Apply date filters
@@ -15619,8 +15636,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // -- Prefixes for search
       Set<String> prefixes = {};
       void addPrefixes(String str) {
-        for (int i = 1; i <= str.length; i++) {
-          prefixes.add(str.substring(0, i));
+        String lowerStr = str.toLowerCase();
+        for (int i = 1; i <= lowerStr.length; i++) {
+          prefixes.add(lowerStr.substring(0, i));
         }
       }
 
@@ -15634,6 +15652,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final ticketData = {
         'ORDER_NUMBER': generateShortOrderNumber('VC'),
         'CUSTOMER_ID': customerId,
+        'CUSTOMER_CODE': customerData['CUSTOMER_CODE'] ?? '',
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
@@ -16270,8 +16289,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ADDED_BY_NAME': staffName,
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
-          customerData['CUSTOMER_PHONE'] ?? '',
-          customerData['CUSTOMER_CODE'].toString() ?? '',
+          (customerData['CUSTOMER_PHONE'] ?? '').toString().toLowerCase(),
+          (customerData['CUSTOMER_CODE'] ?? '').toString().toLowerCase(),
           complaintIdSale.toLowerCase(),
           userId.toLowerCase()
         ],
@@ -16356,8 +16375,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // -- Prefixes for search
       Set<String> prefixes = {};
       void addPrefixes(String str) {
-        for (int i = 1; i <= str.length; i++) {
-          prefixes.add(str.substring(0, i));
+        String lowerStr = str.toLowerCase();
+        for (int i = 1; i <= lowerStr.length; i++) {
+          prefixes.add(lowerStr.substring(0, i));
         }
       }
 
@@ -16373,6 +16393,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final ticketData = {
         'ORDER_NUMBER': ticketOrderNum,
         'CUSTOMER_ID': pro.selectedCustomerID,
+        'CUSTOMER_CODE': customerData['CUSTOMER_CODE'] ?? '',
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
@@ -16456,6 +16477,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         "STATUS": "PENDING",
         "CALL_TYPE_STATUS": "PENDING",
         "CUSTOMER_ID": pro.selectedCustomerID,
+        "CUSTOMER_CODE": customerData['CUSTOMER_CODE'] ?? '',
         "CUSTOMER_NAME": customerData['CUSTOMER_NAME'] ?? '',
         "ADDED_DATE": DateTime.now(),
         "EFFECTIVE_DATE": DateTime.now(),
@@ -16626,8 +16648,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // -- Prefixes for search
       Set<String> prefixes = {};
       void addPrefixes(String str) {
-        for (int i = 1; i <= str.length; i++) {
-          prefixes.add(str.substring(0, i));
+        String lowerStr = str.toLowerCase();
+        for (int i = 1; i <= lowerStr.length; i++) {
+          prefixes.add(lowerStr.substring(0, i));
         }
       }
 
@@ -16643,6 +16666,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             ? (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('OT'))
             : generateShortOrderNumber('OT'),
         'CUSTOMER_ID': customerId,
+        'CUSTOMER_CODE': customerData['CUSTOMER_CODE'] ?? '',
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
@@ -17025,8 +17049,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // -- Prefixes for search
       Set<String> prefixes = {};
       void addPrefixes(String str) {
-        for (int i = 1; i <= str.length; i++) {
-          prefixes.add(str.substring(0, i));
+        String lowerStr = str.toLowerCase();
+        for (int i = 1; i <= lowerStr.length; i++) {
+          prefixes.add(lowerStr.substring(0, i));
         }
       }
 
@@ -20682,7 +20707,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     final prefixes = <String>{};
     void addPrefixes(String s) {
-      for (int i = 1; i <= s.length; i++) prefixes.add(s.substring(0, i));
+      String lowerStr = s.toLowerCase();
+      for (int i = 1; i <= lowerStr.length; i++) prefixes.add(lowerStr.substring(0, i));
     }
 
     addPrefixes((customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
@@ -21295,10 +21321,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       updatedData['ORDERED_PRODUCTS'] =
           convertProductsToMap(selectedProductsForCC);
 
+      Set<String> prefixes = {};
+      void addPrefixes(String str) {
+        String lowerStr = str.toLowerCase();
+        for (int i = 1; i <= lowerStr.length; i++) {
+          prefixes.add(lowerStr.substring(0, i));
+        }
+      }
+
+      addPrefixes(
+          (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
+      addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes((customerData['CUSTOMER_CODE'] ?? '').toString());
+      addPrefixes(docId.toLowerCase());
+      addPrefixes(customerId.toLowerCase());
+
       // ✅ FIX 2: Use existing docId + preserve CUSTOMER_STATUS
       final fullTicketData = {
         ...customerData,
         ...updatedData,
+        'CUSTOMER_CODE': customerData['CUSTOMER_CODE'] ?? '',
         'ORDER_NUMBER':
             oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('SL'),
         'CUSTOMER_ID': customerId,
@@ -21309,11 +21351,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'TIME': getUAEDateTime().toString().split(' ')[1],
         'CALL_TYPE': "SHIFT_LOCATION",
         'CREATED_AT': getUAETimestamp(),
-        'SEARCHABLE_FIELD': [
-          customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
-          customerData['CUSTOMER_PHONE'] ?? '',
-          customerId.toLowerCase()
-        ],
+        'SEARCHABLE_FIELD': prefixes.toList(),
         'CUSTOMER_STATUS':
             customerData['CUSTOMER_STATUS'] ?? 'PENDING', // ✅ preserve status
         'LOCATION': customerData['LOCATION'] ?? '-',
@@ -23722,8 +23760,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
       Set<String> prefixes = {};
       void addPrefixes(String str) {
-        for (int i = 1; i <= str.length; i++) {
-          prefixes.add(str.substring(0, i));
+        String lowerStr = str.toLowerCase();
+        for (int i = 1; i <= lowerStr.length; i++) {
+          prefixes.add(lowerStr.substring(0, i));
         }
       }
 
@@ -28239,8 +28278,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       Set<String> prefixes = {};
       void addPrefixes(String str) {
-        for (int i = 1; i <= str.length; i++) {
-          prefixes.add(str.substring(0, i));
+        String lowerStr = str.toLowerCase();
+        for (int i = 1; i <= lowerStr.length; i++) {
+          prefixes.add(lowerStr.substring(0, i));
         }
       }
 
@@ -28256,6 +28296,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             ? (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('RP'))
             : generateShortOrderNumber('RP'),
         'CUSTOMER_ID': customerId,
+        'CUSTOMER_CODE': customerData['CUSTOMER_CODE'] ?? '',
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
         'CUSTOMER_PRICE': customerData['CUSTOMER_PRICE'] ?? 0.0,
@@ -29813,6 +29854,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           customerData['CLASSIFICATION'] ??
           '',
       'CUSTOMER_ID': customerData['CUSTOMER_ID'] ?? '',
+      'CUSTOMER_CODE': customerData['CUSTOMER_CODE'] ?? '',
       'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
       'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
       'PET_BOTTLE_CUSTOMER': customerData['PET_BOTTLE_CUSTOMER'] ?? 'NO',
@@ -29838,6 +29880,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     final cancelMapForCustomerCare = {
       'BILL_ID': billId,
       'CUSTOMER_ID': customerData['CUSTOMER_ID'] ?? '',
+      'CUSTOMER_CODE': customerData['CUSTOMER_CODE'] ?? '',
       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
       'SECTION': customerData['SECTION'] ?? '',
       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ??
@@ -29865,7 +29908,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'CALL_TYPE_STATUS': 'CANCELLED',
       'SEARCHABLE_FIELD': [
         (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase(),
-        (customerData['CUSTOMER_PHONE'] ?? '').toString(),
+        (customerData['CUSTOMER_PHONE'] ?? '').toString().toLowerCase(),
+        (customerData['CUSTOMER_CODE'] ?? '').toString().toLowerCase(),
         (customerData['CUSTOMER_ID'] ?? '').toString().toLowerCase(),
       ],
       'DATE': DateFormat('yyyy-MM-dd').format(selectedDate),
