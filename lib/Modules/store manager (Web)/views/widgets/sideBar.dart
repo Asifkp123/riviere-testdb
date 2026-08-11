@@ -125,7 +125,7 @@ class Sidebar extends StatelessWidget {
                         await value.getStoreManagerApprovalPendingExecutive(
                             regionId: regionId);
                         await value.fetchDailyClosingCounts(
-                            regionId: regionId ?? '');
+                           );
                         print("✅ Route tab data loading completed");
                       });
                     }),

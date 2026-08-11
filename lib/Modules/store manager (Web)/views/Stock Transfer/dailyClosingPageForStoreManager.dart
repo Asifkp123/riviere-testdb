@@ -198,7 +198,7 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                                 print("Error: Route number is null, skipping route closing");
                               }
                             }
-                            await storeProvider.fetchDailyClosingCounts(regionId: regionId??'');
+                            await storeProvider.fetchDailyClosingCounts();
                             Navigator.pop(context);
 
                             provider.selectedIndex == 0
