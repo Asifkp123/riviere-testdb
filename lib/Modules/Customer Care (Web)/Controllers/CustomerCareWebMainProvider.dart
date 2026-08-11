@@ -458,7 +458,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           'regionName': data?['REGION_NAME'] ?? '',
         };
       }).toList();
-
+      if (routeController.text.trim().isNotEmpty) {
+        phoneOrderRoutesList = phoneOrderRoutesList
+            .where((route) =>
+        route['routeNumber'].toString().trim() ==
+            routeController.text.trim())
+            .toList();
+      }
       print("📋 Final routes list: $phoneOrderRoutesList");
       routesLoader = false;
 
