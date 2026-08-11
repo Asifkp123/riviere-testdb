@@ -5609,6 +5609,10 @@ List<String> locationNamesTo=[];
         staffDetails["SECTION"] = selectedSection;
       }
 
+      if (_selectedJobRole.toLowerCase() == "admin") {
+        staffDetails["PERMISSIONS"] = getFormattedAdminPermissions();
+      }
+
       await db
           .collection("STAFF_DETAILS")
           .doc(staffId)
@@ -5616,7 +5620,7 @@ List<String> locationNamesTo=[];
           session.trackWrite('PRODUCTS', 'doc', 1);
 
       //admin section
-      if (_selectedJobRole == "Admin") {
+      if (_selectedJobRole == "Admin" || _selectedJobRole.toLowerCase() == "admin") {
         final Map<String, dynamic> adminData = {
           "ADMIN_NAME": fullName,
           "ADMIN_PHONE": staffPhoneNumberController.text.trim(),
@@ -5624,6 +5628,7 @@ List<String> locationNamesTo=[];
           "ADDED_BY": addedBy,
           "STATUS": "ACTIVE",
           "ADDED_TIME": timestampNow,
+          "PERMISSIONS": getFormattedAdminPermissions(),
         };
         await db
             .collection("ADMINS")
@@ -9311,6 +9316,10 @@ List<String> locationNamesTo=[];
         editStaff["SECTION"] = selectedSection;
       }
 
+      if (_selectedJobRole.toLowerCase() == "admin") {
+        editStaff["PERMISSIONS"] = getFormattedAdminPermissions();
+      }
+
       // Update staff document
       await db
           .collection("STAFF_DETAILS")
@@ -9332,13 +9341,14 @@ List<String> locationNamesTo=[];
           session.trackWrite('STAFF_DETAILS', 'doc');
 
       // Update Admin record if applicable
-      if (_selectedJobRole == "Admin") {
+      if (_selectedJobRole == "Admin" || _selectedJobRole.toLowerCase() == "admin") {
         final Map<String, dynamic> adminData = {
           "ADMIN_NAME": fullName,
           "ADMIN_PHONE": staffPhoneNumberController.text.trim(),
           "ADMIN_ID": staffId,
           "STATUS": "ACTIVE",
           "UPDATED_TIME": timestampNow,
+          "PERMISSIONS": getFormattedAdminPermissions(),
         };
         await db
             .collection("ADMINS")
@@ -9572,6 +9582,12 @@ List<String> locationNamesTo=[];
         staffImageUrl = data["STAFF_IMAGE"] ?? '';
         // Clear any previously selected new image
         _tempDeactivationStatus = data["ACTIVE_CUSTOMER"] == "NO";
+        if (data.containsKey("PERMISSIONS") || data.containsKey("PERMISSIONS")) {
+          Map<String, dynamic> rawPerms = Map<String, dynamic>.from(data["PERMISSIONS"] ?? data["PERMISSIONS"] ?? {});
+          initAdminPermissions(existingPermissions: rawPerms);
+        } else {
+          initAdminPermissions();
+        }
         notifyListeners();
       }
     } catch (e) {
@@ -9660,6 +9676,98 @@ List<String> locationNamesTo=[];
     notifyListeners();
   }
 
+  // Admin Permissions state
+  Map<String, Map<String, bool>> adminPermissions = {};
+
+  void initAdminPermissions({Map<String, dynamic>? existingPermissions}) {
+    final modules = [
+      {'key': 'new_enquiry', 'actions': ['view', 'edit']},
+      {'key': 'phone_order', 'actions': ['view']},
+      {'key': 'same_customer', 'actions': ['view']},
+      {'key': 'service_request', 'actions': ['view']},
+      {'key': 'routes', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'staffs', 'actions': ['view', 'add', 'edit', 'delete', 'mark_vacation']},
+      {'key': 'coupons', 'actions': ['add', 'delete']},
+      {'key': 'products', 'actions': ['add', 'edit', 'delete']},
+      {'key': 'manage_notifications', 'actions': ['add']},
+      {'key': 'customers', 'actions': ['edit']},
+      {'key': 'reports', 'actions': ['view']},
+      {'key': 'complaint_category', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'region', 'actions': ['add', 'edit', 'delete']},
+      {'key': 'location', 'actions': ['add', 'edit', 'delete']},
+      {'key': 'buildings', 'actions': ['add', 'edit', 'delete']},
+      {'key': 'customer_type', 'actions': ['add', 'edit', 'delete']},
+      {'key': 'add_job_role', 'actions': ['add', 'edit', 'delete']},
+      {'key': 'current_supplier', 'actions': ['add', 'edit', 'delete']},
+      {'key': 'update_agreement', 'actions': ['view']},
+      {'key': 'update_permission', 'actions': ['view']},
+      {'key': 'dsr_clearance', 'actions': ['view']},
+      {'key': 'sales_clearance', 'actions': ['view']},
+      {'key': 'bulk_change', 'actions': ['view']},
+      {'key': 'compositions', 'actions': ['add', 'edit', 'delete']},
+      {'key': 'price_request', 'actions': ['view']},
+      {'key': 'default_region', 'actions': ['view']},
+    ];
+
+    Map<String, Map<String, bool>> newPerms = {};
+    for (var mod in modules) {
+      String modKey = mod['key'] as String;
+      List<String> actions = mod['actions'] as List<String>;
+      Map<String, bool> actionMap = {};
+
+      Map<String, dynamic>? existingMod = (existingPermissions != null && existingPermissions[modKey] != null)
+          ? Map<String, dynamic>.from(existingPermissions[modKey])
+          : null;
+
+      for (var act in actions) {
+        if (existingMod != null && existingMod.containsKey(act)) {
+          actionMap[act] = existingMod[act] == true;
+        } else {
+          actionMap[act] = false;
+        }
+      }
+      newPerms[modKey] = actionMap;
+    }
+
+    adminPermissions = newPerms;
+    notifyListeners();
+  }
+
+  void toggleAdminPermission(String moduleKey, String actionKey, bool value) {
+    if (!adminPermissions.containsKey(moduleKey)) {
+      adminPermissions[moduleKey] = {};
+    }
+    adminPermissions[moduleKey]![actionKey] = value;
+    notifyListeners();
+  }
+
+  void toggleAllPermissionsForModule(String moduleKey, bool selectAll) {
+    if (adminPermissions.containsKey(moduleKey)) {
+      adminPermissions[moduleKey]!.updateAll((key, value) => selectAll);
+      notifyListeners();
+    }
+  }
+
+  void toggleSelectAllGlobalPermissions(bool selectAll) {
+    adminPermissions.forEach((modKey, actMap) {
+      actMap.updateAll((key, value) => selectAll);
+    });
+    notifyListeners();
+  }
+
+  void clearAdminPermissions() {
+    adminPermissions.clear();
+    notifyListeners();
+  }
+
+  Map<String, dynamic> getFormattedAdminPermissions() {
+    Map<String, dynamic> result = {};
+    adminPermissions.forEach((modKey, actMap) {
+      result[modKey] = Map<String, dynamic>.from(actMap);
+    });
+    return result;
+  }
+
   // Clear Staff Details........
   void clearStaffField() {
     staffEmployeeIdController.clear();
@@ -9679,6 +9787,7 @@ List<String> locationNamesTo=[];
     selectedStaffImage = null;
     base64CompressedStaffImage = '';
     staffImageUrl = '';
+    clearAdminPermissions();
     notifyListeners();
   }
 
