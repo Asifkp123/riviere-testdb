@@ -2547,6 +2547,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final QuerySnapshot querySnapshot = await query.get();
       session.trackRead('ROUTE_NUMBER', 'get', querySnapshot.docs.length);
       if (querySnapshot.docs.isEmpty) {
+        buildingsList = [];
+        filteredBuildingsList = [];
+        notifyListeners();
         return [];
       }
       final List<BuildingModel> tempList = querySnapshot.docs.map((doc) {
@@ -29522,38 +29525,102 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  Future<String> fetchStaffNameForSection(String section,
-      {String? region, String? routeNumber}) async {
-    if (section.isEmpty) return '';
-    final key = section.trim();
-    if (sectionStaffMap.containsKey(key)) {
-      return sectionStaffMap[key]!;
-    }
-    if (sectionStaffMap.containsKey(key.toLowerCase())) {
-      return sectionStaffMap[key.toLowerCase()]!;
-    }
+  Future<String> fetchStaffByRouteAndSection(
+      String routeNumber, String section) async {
+    final cleanRoute = routeNumber.trim();
+    final cleanSection = section.trim();
+    if (cleanSection.isEmpty) return '';
+
+    _sectionNo = cleanSection;
+
     try {
-      if (sectionStaffMap.isEmpty) {
-        await fetchStaffForSections();
+      Query query = db.collection('STAFF_DETAILS');
+      if (cleanRoute.isNotEmpty) {
+        query = query.where('STAFF_ROUTE', arrayContains: cleanRoute);
       }
-      if (sectionStaffMap.containsKey(key)) return sectionStaffMap[key]!;
-      if (sectionStaffMap.containsKey(key.toLowerCase())) {
-        return sectionStaffMap[key.toLowerCase()]!;
+      if (cleanSection.isNotEmpty) {
+        query = query.where('SECTION', isEqualTo: cleanSection);
+      }
+     
+
+      QuerySnapshot snapshot;
+      try {
+        snapshot = await query.get();
+      } catch (e) {
+        print("Composite query failed: $e, falling back to STAFF_ROUTE query");
+        snapshot = await db
+            .collection('STAFF_DETAILS')
+            .where('STAFF_ROUTE', arrayContains: cleanRoute)
+            .get();
       }
 
-      if (routeNumber != null && routeNumber.isNotEmpty) {
-        String name = await fetchSalesManName(routeNumber, region ?? '', section);
-        if (name.isNotEmpty) {
-          sectionStaffMap[key] = name;
-          sectionStaffMap[key.toLowerCase()] = name;
+      if (snapshot.docs.isEmpty && cleanSection.isNotEmpty) {
+        try {
+          snapshot = await db
+              .collection('STAFF_DETAILS')
+              .where('SECTION', isEqualTo: cleanSection)
+              .get();
+        } catch (_) {}
+      }
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final staffName = (data['STAFF_NAME'] ??
+                data['staffName'] ??
+                data['NAME'] ??
+                data['name'] ??
+                '')
+            .toString()
+            .trim();
+        if (staffName.isEmpty) continue;
+
+        // Extract routes from STAFF_DETAILS document
+        List<String> routes = [];
+        final staffRouteData = data['STAFF_ROUTE'] ??
+            data['STAFF_ROUTE_ID'] ??
+            data['staffRoute'];
+        if (staffRouteData is List) {
+          routes = staffRouteData.map((e) => e.toString().trim()).toList();
+        } else if (staffRouteData != null) {
+          routes = [staffRouteData.toString().trim()];
+        }
+
+        // Extract sections from STAFF_DETAILS document
+        List<String> sections = [];
+        final sectionData =
+            data['SECTION'] ?? data['STAFF_SECTION'] ?? data['section'];
+        if (sectionData is List) {
+          sections = sectionData.map((e) => e.toString().trim()).toList();
+        } else if (sectionData != null) {
+          sections = [sectionData.toString().trim()];
+        }
+
+        // Check matching condition: route matching AND section matching
+        bool routeMatches = cleanRoute.isEmpty ||
+            routes.any((r) => r.toLowerCase() == cleanRoute.toLowerCase());
+        bool sectionMatches =
+            sections.any((s) => s.toLowerCase() == cleanSection.toLowerCase());
+
+        if (routeMatches && sectionMatches) {
+          sectionStaffMap[cleanSection] = staffName;
+          sectionStaffMap[cleanSection.toLowerCase()] = staffName;
           notifyListeners();
-          return name;
+          return staffName;
         }
       }
     } catch (e) {
-      print("Error fetching staff name for section $section: $e");
+      print("Error in fetchStaffByRouteAndSection: $e");
     }
+
+    notifyListeners();
     return '';
+  }
+
+  Future<String> fetchStaffNameForSection(String section,
+      {String? region, String? routeNumber}) async {
+    if (section.isEmpty) return '';
+    final activeRoute = routeNumber ?? routeNo;
+    return fetchStaffByRouteAndSection(activeRoute, section);
   }
 
   Future<void> searchBuildings(String query, {String? routeNumber}) async {
