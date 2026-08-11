@@ -1555,6 +1555,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                             .fetchStaffByRouteAndSection(
                                                           selection.routeNo,
                                                           b.section,
+                                                          region: routeValue.regionName,
                                                         );
                                                       }
                                                     }

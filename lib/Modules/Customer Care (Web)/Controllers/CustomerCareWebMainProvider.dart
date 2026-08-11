@@ -29526,32 +29526,40 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<String> fetchStaffByRouteAndSection(
-      String routeNumber, String section) async {
+      String routeNumber, String section,
+      {String? region}) async {
     final cleanRoute = routeNumber.trim();
     final cleanSection = section.trim();
+    final cleanRegion = (region ?? regionName).trim();
     if (cleanSection.isEmpty) return '';
 
     _sectionNo = cleanSection;
 
     try {
       Query query = db.collection('STAFF_DETAILS');
+      if (cleanRegion.isNotEmpty) {
+        query = query.where('STAFF_REGION', isEqualTo: cleanRegion);
+      }
       if (cleanRoute.isNotEmpty) {
         query = query.where('STAFF_ROUTE', arrayContains: cleanRoute);
       }
       if (cleanSection.isNotEmpty) {
         query = query.where('SECTION', isEqualTo: cleanSection);
       }
-     
 
       QuerySnapshot snapshot;
       try {
         snapshot = await query.get();
       } catch (e) {
-        print("Composite query failed: $e, falling back to STAFF_ROUTE query");
-        snapshot = await db
-            .collection('STAFF_DETAILS')
-            .where('STAFF_ROUTE', arrayContains: cleanRoute)
-            .get();
+        print("Composite query failed: $e, falling back to STAFF_ROUTE and SECTION");
+        Query fallbackQuery = db.collection('STAFF_DETAILS');
+        if (cleanRoute.isNotEmpty) {
+          fallbackQuery = fallbackQuery.where('STAFF_ROUTE', arrayContains: cleanRoute);
+        }
+        if (cleanSection.isNotEmpty) {
+          fallbackQuery = fallbackQuery.where('SECTION', isEqualTo: cleanSection);
+        }
+        snapshot = await fallbackQuery.get();
       }
 
       if (snapshot.docs.isEmpty && cleanSection.isNotEmpty) {
@@ -29574,6 +29582,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .trim();
         if (staffName.isEmpty) continue;
 
+        // Extract region from STAFF_DETAILS document
+        final staffRegion = (data['STAFF_REGION'] ??
+                data['REGION'] ??
+                data['region'] ??
+                '')
+            .toString()
+            .trim();
+
         // Extract routes from STAFF_DETAILS document
         List<String> routes = [];
         final staffRouteData = data['STAFF_ROUTE'] ??
@@ -29595,13 +29611,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           sections = [sectionData.toString().trim()];
         }
 
-        // Check matching condition: route matching AND section matching
+        // Check matching condition: region, route, and section
+        bool regionMatches = cleanRegion.isEmpty ||
+            staffRegion.isEmpty ||
+            staffRegion.toLowerCase() == cleanRegion.toLowerCase();
         bool routeMatches = cleanRoute.isEmpty ||
             routes.any((r) => r.toLowerCase() == cleanRoute.toLowerCase());
         bool sectionMatches =
             sections.any((s) => s.toLowerCase() == cleanSection.toLowerCase());
 
-        if (routeMatches && sectionMatches) {
+        if (regionMatches && routeMatches && sectionMatches) {
           sectionStaffMap[cleanSection] = staffName;
           sectionStaffMap[cleanSection.toLowerCase()] = staffName;
           notifyListeners();
@@ -29620,7 +29639,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       {String? region, String? routeNumber}) async {
     if (section.isEmpty) return '';
     final activeRoute = routeNumber ?? routeNo;
-    return fetchStaffByRouteAndSection(activeRoute, section);
+    final activeRegion = region ?? regionName;
+    return fetchStaffByRouteAndSection(activeRoute, section,
+        region: activeRegion);
   }
 
   Future<void> searchBuildings(String query, {String? routeNumber}) async {
