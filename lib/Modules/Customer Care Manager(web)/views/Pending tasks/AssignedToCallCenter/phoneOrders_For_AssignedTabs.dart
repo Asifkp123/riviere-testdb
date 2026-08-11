@@ -1062,6 +1062,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                         PhoneOrderPage_CustomerCareWeb(
                                                                           region: activity.customerRegion,
                                                                           cusID: activity.customerId,
+                                                                          customerCode: activity.customerCode,
                                                                           docID: activity.id,
                                                                           isEdit: true,
                                                                           isEditDetails: false,

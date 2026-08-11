@@ -1277,6 +1277,7 @@ class ActivityLogsProvider with ChangeNotifier {
   }
 
   String selectedCustomerID = "";
+  String selectedCustomerCode = "";
   String selectedCustomerRegion = "";
   String selectedCustomerRouteId = "";
   String selectedCustomerRouteNO = "";
@@ -1298,8 +1299,13 @@ class ActivityLogsProvider with ChangeNotifier {
 
       if (doc.exists) {
         final data = doc.data();
-        if (data != null && data.containsKey('DSR_BOTTLES')) {
-          selectedCustomerDsrBottles = (data['DSR_BOTTLES'] as num).toInt();
+        if (data != null) {
+          if (data.containsKey('DSR_BOTTLES')) {
+            selectedCustomerDsrBottles = (data['DSR_BOTTLES'] as num).toInt();
+          }
+          if (data.containsKey('CUSTOMER_CODE')) {
+            selectedCustomerCode = (data['CUSTOMER_CODE'] ?? '').toString();
+          }
         }
       }
     } catch (e) {

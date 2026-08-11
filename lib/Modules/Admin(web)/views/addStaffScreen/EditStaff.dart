@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/TextField.dart';
+import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/admin_permissions_dialog.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -333,7 +334,59 @@ class StaffEditPage extends StatelessWidget {
                                       ],
                                     ),
                                   );
-                                } else if (["customer care manager", "finance manager", "general manager", "admin"]
+                                }
+                                // else if (v.selectedJobRole.toLowerCase() == "admin")
+                                // {
+                                //   return Expanded(
+                                //     child: Column(
+                                //       crossAxisAlignment: CrossAxisAlignment.start,
+                                //       children: [
+                                //         Padding(
+                                //           padding: const EdgeInsets.only(left: 8.0),
+                                //           child: Text(
+                                //             'Admin Permissions',
+                                //             style: TextStyle(
+                                //               fontSize: 12,
+                                //               color: Colors.grey[600],
+                                //             ),
+                                //           ),
+                                //         ),
+                                //         const SizedBox(height: 4),
+                                //         OutlinedButton.icon(
+                                //           onPressed: () {
+                                //             if (v.adminPermissions.isEmpty) {
+                                //               v.initAdminPermissions();
+                                //             }
+                                //             showDialog(
+                                //               context: context,
+                                //               barrierDismissible: false,
+                                //               builder: (dialogCtx) => AdminPermissionsDialog(
+                                //                 onSave: () {},
+                                //               ),
+                                //             );
+                                //           },
+                                //           icon: const Icon(Icons.admin_panel_settings, size: 18, color: blue3F9D),
+                                //           label: Text(
+                                //             'Manage Permissions',
+                                //             style: GoogleFonts.poppins(
+                                //               fontSize: 13,
+                                //               fontWeight: wt600,
+                                //               color: blue3F9D,
+                                //             ),
+                                //           ),
+                                //           style: OutlinedButton.styleFrom(
+                                //             side: const BorderSide(color: blue3F9D),
+                                //             fixedSize: const Size.fromHeight(45),
+                                //             shape: RoundedRectangleBorder(
+                                //               borderRadius: BorderRadius.circular(10),
+                                //             ),
+                                //           ),
+                                //         ),
+                                //       ],
+                                //     ),
+                                //   );
+                                // }
+                                else if (["customer care manager", "finance manager", "general manager"]
                                     .contains(v.selectedJobRole.toLowerCase())) {
                                   return const Expanded(child: SizedBox());
                                 } else {
@@ -1335,29 +1388,85 @@ class StaffEditPage extends StatelessWidget {
                                   }
 
                                   try {
-                                    staffValue.isStaffLoading = true;
-                                    staffValue.notifyListeners();
+                                    if (staffValue.selectedJobRole.toLowerCase() == "admin") {
+                                      staffValue.isStaffLoading = false;
+                                      staffValue.notifyListeners();
+                                      if (staffValue.adminPermissions.isEmpty) {
+                                        staffValue.initAdminPermissions();
+                                      }
+                                      if (!context.mounted) return;
+                                      showDialog(
+                                        context: context,
+                                        barrierDismissible: false,
+                                        builder: (dialogCtx) => AdminPermissionsDialog(
+                                          onSave: () async {
+                                            try {
+                                              staffValue.isStaffLoading = true;
+                                              staffValue.notifyListeners();
 
-                                    // Update image if needed and edit staff details
-                                    await staffValue.updateStaffImage(staffId);
-                                    await staffValue.editStaffDetails(context, staffId);
+                                              await staffValue.updateStaffImage(staffId);
+                                              await staffValue.editStaffDetails(context, staffId);
 
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Staff details updated successfully!'),
-                                        backgroundColor: Colors.green,
-                                      ),
-                                    );
+                                              if (context.mounted) {
+                                                ScaffoldMessenger.of(context).showSnackBar(
+                                                  const SnackBar(
+                                                    content: Text('Staff details updated successfully!'),
+                                                    backgroundColor: Colors.green,
+                                                  ),
+                                                );
 
-                                    // Navigate back to home after successful update
-                                    callNextReplacement(
-                                      HomeScreenForAdmin(
-                                        addedByName: '',
-                                        addedByPhone: '',
-                                        addedById: '',
-                                      ),
-                                      context,
-                                    );
+                                                callNextReplacement(
+                                                  HomeScreenForAdmin(
+                                                    addedByName: '',
+                                                    addedByPhone: '',
+                                                    addedById: '',
+                                                  ),
+                                                  context,
+                                                );
+                                              }
+                                            } catch (e) {
+                                              if (context.mounted) {
+                                                ScaffoldMessenger.of(context).showSnackBar(
+                                                  SnackBar(
+                                                    content: Text('Error updating staff details: $e'),
+                                                    backgroundColor: Colors.red,
+                                                  ),
+                                                );
+                                              }
+                                            } finally {
+                                              staffValue.isStaffLoading = false;
+                                              staffValue.notifyListeners();
+                                            }
+                                          },
+                                        ),
+                                      );
+                                    } else {
+                                      staffValue.isStaffLoading = true;
+                                      staffValue.notifyListeners();
+
+                                      // Update image if needed and edit staff details
+                                      await staffValue.updateStaffImage(staffId);
+                                      await staffValue.editStaffDetails(context, staffId);
+
+                                      if (context.mounted) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(
+                                            content: Text('Staff details updated successfully!'),
+                                            backgroundColor: Colors.green,
+                                          ),
+                                        );
+
+                                        // Navigate back to home after successful update
+                                        callNextReplacement(
+                                          HomeScreenForAdmin(
+                                            addedByName: '',
+                                            addedByPhone: '',
+                                            addedById: '',
+                                          ),
+                                          context,
+                                        );
+                                      }
+                                    }
                                   } catch (e) {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
@@ -1366,8 +1475,10 @@ class StaffEditPage extends StatelessWidget {
                                       ),
                                     );
                                   } finally {
-                                    staffValue.isStaffLoading = false;
-                                    staffValue.notifyListeners();
+                                    if (staffValue.selectedJobRole.toLowerCase() != "admin") {
+                                      staffValue.isStaffLoading = false;
+                                      staffValue.notifyListeners();
+                                    }
                                   }
                                 },
                                 style: ElevatedButton.styleFrom(

@@ -3031,7 +3031,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     String logId,
     bool isFromTask,
     bool isFromCustReq,
-  ) async {
+  )
+  async {
     isEnquiryLoaderOn();
     try {
       log("Document Id : $docId");
@@ -21825,6 +21826,45 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
   }
 
+  bool sameCustomerFiveFieldMatch = false;
+  Future<void> checkFiveFieldSameCustomer() async {
+    final location = enquiryCustomerLocationCt.text.trim();
+    final building = enquiryCustomerBuildingNameCt.text.trim();
+    final buildingNumber = enquiryCustomerBuildingNumberCt.text.trim();
+    final floor = enquiryCustomerFloorCt.text.trim();
+    final room = enquiryCustomerRoomNumberCt.text.trim();
+
+    if (location.isEmpty || building.isEmpty || buildingNumber.isEmpty || floor.isEmpty || room.isEmpty) {
+      sameCustomerFiveFieldMatch = false;
+      notifyListeners();
+      return;
+    }
+
+    final q = await FirebaseFirestore.instance
+        .collection('ENQUIRIES')
+        .where('LOCATION', isEqualTo: location)
+        .where('BUILDING_NAME', isEqualTo: building)
+        .where('BUILDING_NUMBER', isEqualTo: buildingNumber)
+        .where('FLOOR', isEqualTo: floor)
+        .where('ROOM_NUMBER', isEqualTo: room)
+        .get();
+
+    bool matchFound = false;
+    if (q.docs.isNotEmpty) {
+      if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
+        matchFound = q.docs.any((doc) {
+          final data = doc.data() as Map<String, dynamic>?;
+          final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
+          return docEnquiryId != currentEnquiryId;
+        });
+      } else {
+        matchFound = true;
+      }
+    }
+
+    sameCustomerFiveFieldMatch = matchFound;
+    notifyListeners();
+  }
   List<String> getAllEnteredPhoneNumbers() {
     final Set<String> phones = {};
 
