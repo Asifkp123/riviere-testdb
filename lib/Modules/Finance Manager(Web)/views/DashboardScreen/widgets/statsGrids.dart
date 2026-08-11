@@ -596,7 +596,7 @@ class _StatsGridState extends State<StatsGrid> {
                               TotalSalesAmountForCashier(fromWhere: 'GM'),
                               context);
                         } else {
-                          print("adfjvnjwrhb ");
+                          print("fmm ");
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider
@@ -612,7 +612,7 @@ class _StatsGridState extends State<StatsGrid> {
                         }
                       },
                       child: TotalAmountCardForHeadCashier(
-                          title: "Total Sales Amount",
+                          title: " Total Sales Amount",
                           amount: amountFormat(provider.totalSalesAmount),
                           amountColor: blue3F9D),
                     ),
