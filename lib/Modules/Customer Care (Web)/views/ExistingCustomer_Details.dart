@@ -163,6 +163,10 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                         customer[
                                                                 'DSR_BOTTLES'] ??
                                                             0,
+                                                        customerCode: (customer[
+                                                                    'CUSTOMER_CODE'] ??
+                                                                '')
+                                                            .toString(),
                                                       );
                                                       careDetailsPro
                                                           .loadInHandProductData(
@@ -585,6 +589,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                       region,
                                                                   cusID: value123
                                                                       .selectedCustomerID,
+                                                                  customerCode: value123
+                                                                      .selectedCustomerCode,
                                                                   docID: "",
                                                                   isEdit: false,
                                                                   routeId: value123
