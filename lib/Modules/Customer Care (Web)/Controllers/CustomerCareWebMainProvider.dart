@@ -23783,7 +23783,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       try {
         QuerySnapshot allExecsSnapshot = await db
             .collection('STAFF_DETAILS')
-            .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+            .where('STAFF_JOB_ROLE', whereIn: [
+              'Sales Executive',
+              'Sales executive',
+              'sales executive',
+              'Salesman',
+              'Sales Man'
+            ])
             .get();
 
         if (allExecsSnapshot.docs.isNotEmpty) {
@@ -23792,7 +23798,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
       } catch (e) {
-        print("Fetch all Sales Executives for search failed: $e");
+        print("Fetch all Sales Executives for search with whereIn failed: $e");
+        try {
+          QuerySnapshot fallbackSnapshot = await db
+              .collection('STAFF_DETAILS')
+              .get();
+          for (var doc in fallbackSnapshot.docs) {
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+            final role = (data['STAFF_JOB_ROLE'] ?? '').toString().toLowerCase();
+            if (role.contains('executive') || role.contains('sales')) {
+              addDocToList(doc, allSalesExecutiveList);
+            }
+          }
+        } catch (err) {
+          print("Fallback fetch all staff failed: $err");
+        }
       }
 
       // Default list strictly contains route recommendations (or empty if no route match)
@@ -23819,10 +23839,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       salesExecutiveList.clear();
       notifyListeners();
 
-      QuerySnapshot querySnapshot = await db
-          .collection('STAFF_DETAILS')
-          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-          .get();
+      QuerySnapshot querySnapshot;
+      try {
+        querySnapshot = await db
+            .collection('STAFF_DETAILS')
+            .where('STAFF_JOB_ROLE', whereIn: [
+              'Sales Executive',
+              'Sales executive',
+              'sales executive',
+              'Salesman',
+              'Sales Man'
+            ])
+            .get();
+      } catch (_) {
+        querySnapshot = await db.collection('STAFF_DETAILS').get();
+      }
 
       if (querySnapshot.docs.isNotEmpty) {
         print(
@@ -28836,10 +28867,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       isLoadingExecutive = true;
       salesExecutiveList.clear();
 
-      QuerySnapshot querySnapshot = await db
-          .collection('STAFF_DETAILS')
-          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-          .get();
+      QuerySnapshot querySnapshot;
+      try {
+        querySnapshot = await db
+            .collection('STAFF_DETAILS')
+            .where('STAFF_JOB_ROLE', whereIn: [
+              'Sales Executive',
+              'Sales executive',
+              'sales executive',
+              'Salesman',
+              'Sales Man'
+            ])
+            .get();
+      } catch (_) {
+        querySnapshot = await db.collection('STAFF_DETAILS').get();
+      }
 
       if (querySnapshot.docs.isNotEmpty) {
         print("hehasjdassadasdasdasd");
