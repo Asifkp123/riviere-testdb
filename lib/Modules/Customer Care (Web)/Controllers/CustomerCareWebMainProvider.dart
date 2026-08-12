@@ -136,12 +136,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     });
     buildingNameController.addListener(() {
       _selectedBuildingName = buildingNameController.text;
+      if (buildingNameController.text.isEmpty) {
+        _sectionNo = '';
+      }
     });
     routeController.addListener(() {
       if (routeController.text.isEmpty) {
         _routeNo = '';
         _routeID = '';
         _selectedRoutes = '';
+        clearAssignToSelectionsShiftLocation();
       }
     });
     if (kIsWeb) {
@@ -2729,6 +2733,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     streetNameController.clear();
     landMarkController.clear();
     whatsappNumbers.clear(); // Use clear() instead of reassigning
+    _sectionNo = '';
+    _selectedBuildingName = '';
+    _buildingId = '';
     _regionName = '';
     _regionId = '';
     isBachelor = false;
@@ -23331,6 +23338,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<Callbackmodel> agentsList = [];
   List<Callbackmodel> salesAgentList = [];
   List<Callbackmodel> salesExecutiveList = [];
+  List<Callbackmodel> recommendedExecutiveList = [];
+  List<Callbackmodel> allSalesExecutiveList = [];
   bool selectedAll = false;
   bool selectSalesExecutiveAll = false;
   Callbackmodel? selectedAgent;
@@ -23622,6 +23631,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             ),
           );
         }
+
+        // Fallback: If region filter yielded no managers, load all Sales Managers
+        if (salesAgentList.isEmpty && regTrim.isNotEmpty) {
+          for (var doc in querySnapshot.docs) {
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+            salesAgentList.add(
+              Callbackmodel(
+                agentName: data['STAFF_NAME'] ?? '',
+                agentID: doc.id,
+                agentPhone: data['STAFF_PHONE'] ?? '',
+              ),
+            );
+          }
+        }
       }
     } catch (e) {
       print("Error fetching Sales Managers: $e");
@@ -23643,6 +23666,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     try {
       isLoadingExecutive = true;
       salesExecutiveList.clear();
+      recommendedExecutiveList.clear();
+      allSalesExecutiveList.clear();
       notifyListeners();
 
       QuerySnapshot? querySnapshot;
@@ -23703,60 +23728,114 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
-      // 5. Fallback: Fetch all Sales Executives
-      if (querySnapshot == null || querySnapshot.docs.isEmpty) {
-        try {
-          querySnapshot = await db
-              .collection('STAFF_DETAILS')
-              .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-              .get();
-        } catch (e) {
-          print("Query 5 (All Sales Executives) failed: $e");
-        }
-      }
-
-      if (querySnapshot != null && querySnapshot.docs.isNotEmpty) {
-        print("Fetched ${querySnapshot.docs.length} Sales Executives");
-        final targetRegion = region.trim().toLowerCase();
-        for (var doc in querySnapshot.docs) {
+      void addDocToList(QueryDocumentSnapshot doc, List<Callbackmodel> list) {
+        final agentId = doc.id;
+        if (!list.any((a) => a.agentID == agentId)) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-
-          if (targetRegion.isNotEmpty) {
-            final staffRegion =
-                data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
-            final staffRegionId =
-                data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
-
-            bool regionMatches = false;
-            if (data['STAFF_REGION'] is List) {
-              final list = data['STAFF_REGION'] as List;
-              regionMatches = list.any(
-                  (e) => e.toString().trim().toLowerCase() == targetRegion);
-            } else if (data['STAFF_REGION_ID'] is List) {
-              final list = data['STAFF_REGION_ID'] as List;
-              regionMatches = list.any(
-                  (e) => e.toString().trim().toLowerCase() == targetRegion);
-            } else {
-              regionMatches = (staffRegion == targetRegion ||
-                  staffRegionId == targetRegion ||
-                  staffRegion.contains(targetRegion) ||
-                  (staffRegion.isNotEmpty &&
-                      targetRegion.contains(staffRegion)));
-            }
-
-            if (!regionMatches) continue;
-          }
-
-          salesExecutiveList.add(
+          list.add(
             Callbackmodel(
               agentName: data['STAFF_NAME'] ?? '',
-              agentID: doc.id,
+              agentID: agentId,
               agentPhone:
                   data['STAFF_PHONE_NUMBER'] ?? data['STAFF_PHONE'] ?? '',
             ),
           );
         }
       }
+
+      bool checkRegionMatch(Map<String, dynamic> data, String targetRegion) {
+        if (targetRegion.isEmpty) return true;
+        final staffRegion =
+            data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
+        final staffRegionId =
+            data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
+
+        if (data['STAFF_REGION'] is List) {
+          final list = data['STAFF_REGION'] as List;
+          return list.any(
+              (e) => e.toString().trim().toLowerCase() == targetRegion);
+        } else if (data['STAFF_REGION_ID'] is List) {
+          final list = data['STAFF_REGION_ID'] as List;
+          return list.any(
+              (e) => e.toString().trim().toLowerCase() == targetRegion);
+        } else {
+          return (staffRegion == targetRegion ||
+              staffRegionId == targetRegion ||
+              staffRegion.contains(targetRegion) ||
+              (staffRegion.isNotEmpty &&
+                  targetRegion.contains(staffRegion)));
+        }
+      }
+
+      final targetRegion = region.trim().toLowerCase();
+
+      // Populate recommendations from route matches
+      if (querySnapshot != null && querySnapshot.docs.isNotEmpty) {
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          if (checkRegionMatch(data, targetRegion)) {
+            addDocToList(doc, recommendedExecutiveList);
+          }
+        }
+      }
+
+      // Always fetch all Sales Executives for full search functionality
+      try {
+        QuerySnapshot allExecsSnapshot = await db
+            .collection('STAFF_DETAILS')
+            .where('STAFF_JOB_ROLE', whereIn: [
+              'Sales Executive',
+              'Sales executive',
+              'sales executive',
+              'Salesman',
+              'Sales Man'
+            ])
+            .get();
+
+        if (allExecsSnapshot.docs.isNotEmpty) {
+          for (var doc in allExecsSnapshot.docs) {
+            addDocToList(doc, allSalesExecutiveList);
+
+            // Fallback: If route match is empty or no route selected, recommend executives based on Region
+            if (recommendedExecutiveList.isEmpty && targetRegion.isNotEmpty) {
+              Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+              if (checkRegionMatch(data, targetRegion)) {
+                addDocToList(doc, recommendedExecutiveList);
+              }
+            }
+          }
+        }
+      } catch (e) {
+        print("Fetch all Sales Executives for search with whereIn failed: $e");
+        try {
+          QuerySnapshot fallbackSnapshot = await db
+              .collection('STAFF_DETAILS')
+              .get();
+          for (var doc in fallbackSnapshot.docs) {
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+            final role = (data['STAFF_JOB_ROLE'] ?? '').toString().toLowerCase();
+            if (role.contains('executive') || role.contains('sales')) {
+              addDocToList(doc, allSalesExecutiveList);
+
+              if (recommendedExecutiveList.isEmpty && targetRegion.isNotEmpty) {
+                if (checkRegionMatch(data, targetRegion)) {
+                  addDocToList(doc, recommendedExecutiveList);
+                }
+              }
+            }
+          }
+        } catch (err) {
+          print("Fallback fetch all staff failed: $err");
+        }
+      }
+
+      // Fallback: If recommendedExecutiveList is empty, populate with all Sales Executives
+      if (recommendedExecutiveList.isEmpty) {
+        recommendedExecutiveList = List.from(allSalesExecutiveList);
+      }
+
+      // Default list contains recommendations or all executives if no specific recommendation
+      salesExecutiveList = List.from(recommendedExecutiveList);
     } catch (e) {
       print("Error fetching Sales Executives: $e");
       ScaffoldMessenger.of(context).showSnackBar(
@@ -23779,10 +23858,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       salesExecutiveList.clear();
       notifyListeners();
 
-      QuerySnapshot querySnapshot = await db
-          .collection('STAFF_DETAILS')
-          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-          .get();
+      QuerySnapshot querySnapshot;
+      try {
+        querySnapshot = await db
+            .collection('STAFF_DETAILS')
+            .where('STAFF_JOB_ROLE', whereIn: [
+              'Sales Executive',
+              'Sales executive',
+              'sales executive',
+              'Salesman',
+              'Sales Man'
+            ])
+            .get();
+      } catch (_) {
+        querySnapshot = await db.collection('STAFF_DETAILS').get();
+      }
 
       if (querySnapshot.docs.isNotEmpty) {
         print(
@@ -23790,8 +23880,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         final targetRegionName = regionName.trim().toLowerCase();
         final targetRegionId = regionId.trim().toLowerCase();
 
+        allSalesExecutiveList.clear();
+        recommendedExecutiveList.clear();
+
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          final agentModel = Callbackmodel(
+            agentName: data['STAFF_NAME'] ?? '',
+            agentID: doc.id,
+            agentPhone:
+                data['STAFF_PHONE_NUMBER'] ?? data['STAFF_PHONE'] ?? '',
+          );
+
+          if (!allSalesExecutiveList.any((a) => a.agentID == doc.id)) {
+            allSalesExecutiveList.add(agentModel);
+          }
 
           if (targetRegionName.isNotEmpty || targetRegionId.isNotEmpty) {
             final staffRegion =
@@ -23842,15 +23946,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             if (!regionMatches) continue;
           }
 
-          salesExecutiveList.add(
-            Callbackmodel(
-              agentName: data['STAFF_NAME'] ?? '',
-              agentID: doc.id,
-              agentPhone:
-                  data['STAFF_PHONE_NUMBER'] ?? data['STAFF_PHONE'] ?? '',
-            ),
-          );
+          if (!recommendedExecutiveList.any((a) => a.agentID == doc.id)) {
+            recommendedExecutiveList.add(agentModel);
+          }
         }
+        if (recommendedExecutiveList.isEmpty) {
+          recommendedExecutiveList = List.from(allSalesExecutiveList);
+        }
+        salesExecutiveList = List.from(recommendedExecutiveList);
       }
     } catch (e) {
       print("Error fetching Sales Executives by region: $e");
@@ -24122,6 +24225,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
     selectedAgents.clear();
     selectedExecutive.clear();
+    notifyListeners();
+  }
+
+  void clearAssignToSelectionsShiftLocation() {
+    for (int i = 0; i < fetchShiftLocationJobRolesList.length; i++) {
+      fetchShiftLocationJobRolesList[i].isJobRollSelected = false;
+    }
+    selectedAgents.clear();
+    selectedExecutive.clear();
+    selectedPhoneOrderRouteId = null;
     notifyListeners();
   }
 
@@ -28776,16 +28889,41 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       isLoadingExecutive = true;
       salesExecutiveList.clear();
 
-      QuerySnapshot querySnapshot = await db
-          .collection('STAFF_DETAILS')
-          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-          .get();
+      QuerySnapshot querySnapshot;
+      try {
+        querySnapshot = await db
+            .collection('STAFF_DETAILS')
+            .where('STAFF_JOB_ROLE', whereIn: [
+              'Sales Executive',
+              'Sales executive',
+              'sales executive',
+              'Salesman',
+              'Sales Man'
+            ])
+            .get();
+      } catch (_) {
+        querySnapshot = await db.collection('STAFF_DETAILS').get();
+      }
 
       if (querySnapshot.docs.isNotEmpty) {
         print("hehasjdassadasdasdasd");
         final targetRegion = region.trim().toLowerCase();
+
+        allSalesExecutiveList.clear();
+        recommendedExecutiveList.clear();
+
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          final agentModel = Callbackmodel(
+            agentName: data['STAFF_NAME'] ?? '',
+            agentID: doc.id,
+            agentPhone: data['STAFF_PHONE_NUMBER'] ?? data['STAFF_PHONE'] ?? '',
+          );
+
+          if (!allSalesExecutiveList.any((a) => a.agentID == doc.id)) {
+            allSalesExecutiveList.add(agentModel);
+          }
 
           if (targetRegion.isNotEmpty) {
             final staffRegion =
@@ -28813,14 +28951,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             if (!regionMatches) continue;
           }
 
-          salesExecutiveList.add(
-            Callbackmodel(
-              agentName: data['STAFF_NAME'] ?? '',
-              agentID: doc.id,
-              agentPhone: data['STAFF_PHONE'] ?? '',
-            ),
-          );
+          if (!recommendedExecutiveList.any((a) => a.agentID == doc.id)) {
+            recommendedExecutiveList.add(agentModel);
+          }
         }
+        if (recommendedExecutiveList.isEmpty) {
+          recommendedExecutiveList = List.from(allSalesExecutiveList);
+        }
+        salesExecutiveList = List.from(recommendedExecutiveList);
       }
     } catch (e) {
       print("Error fetching Sales Managers: $e");

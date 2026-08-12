@@ -30,7 +30,7 @@ import 'cashier_settlementreport.dart';
 import 'credit_settlement_screen.dart';
 import 'notifications.dart';
 
-const String localCashierVersion = "8";
+const String localCashierVersion = "9";
 
 class CashierMainHomeScreen extends StatelessWidget {
   String userName, userId, userPhone, regionId, regionName, routeNumber;
@@ -46,8 +46,7 @@ class CashierMainHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print("routeeeeee Cashier Main Home Screen: $routeNumber");
-    print("Cashieriddddddddddddddddd: $userId");
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     HeadCashierDashboardScreenProvider headProvider =

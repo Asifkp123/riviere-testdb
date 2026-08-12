@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'admin_controllers.dart';
 import 'admin_web_controller.dart';
 
 class AuthProviderForAdmin with ChangeNotifier {
@@ -244,6 +245,14 @@ print("phoneNumberphoneNumber");
       await prefs.setString('adminName', staffName);
       await prefs.setString('mobileNumber', staffPhone);
       await prefs.setString('adminDocId', adminDocId);
+
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      if (map.containsKey("PERMISSIONS")) {
+        Map<String, dynamic> rawPerms = Map<String, dynamic>.from(map["PERMISSIONS"] ?? {});
+        adminPro.initAdminPermissions(existingPermissions: rawPerms);
+      } else {
+        adminPro.initAdminPermissions();
+      }
       // adWebPro.fetchInitialEnquiries(
       //   DateTime.now().subtract(Duration(
       //     hours: DateTime.now().hour,
@@ -326,6 +335,14 @@ print("phoneNumberphoneNumber");
         await prefs.setString('adminDocId', adminDocId);
         await prefs.setString('adminName', adminName);
         await prefs.setString('adminType', 'Admin');
+
+        final adminPro = Provider.of<AdminProvider>(context, listen: false);
+        if (data.containsKey("PERMISSIONS")) {
+          Map<String, dynamic> rawPerms = Map<String, dynamic>.from(data["PERMISSIONS"] ?? {});
+          adminPro.initAdminPermissions(existingPermissions: rawPerms);
+        } else {
+          adminPro.initAdminPermissions();
+        }
         otpController.clear();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
