@@ -44,6 +44,7 @@ import '../new enquiry/new_enquires_for_admin.dart';
 import '../priceRequestsScreen/priceRequestsListScreen.dart';
 import '../routes/routeDetailScreen_for_admin.dart';
 import '../same_customers/same_customers_screen.dart';
+import '../profile/views/admin_profile_screen.dart';
 import '../service_request/service_request_screen.dart';
 
 const int _adminCouponTabIndex = 6;
@@ -361,6 +362,12 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
 
       case 21:
         return sections[21];
+
+      case 30:
+        return AdminProfileScreen(
+          adminName: widget.addedByName,
+          adminPhone: widget.addedByPhone,
+        );
 
       default:
         if (sidebarProvider.selectedIndex < 0 ||
