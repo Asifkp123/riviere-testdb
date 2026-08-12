@@ -12052,8 +12052,10 @@ class SalesManProvider extends ChangeNotifier {
   void calculateFiveGallonTotalPrice(CustomerDetailsModel customerData) {
     print(customerData.customerId);
     print("customerData.customerId");
-    extraFiveGallonTotalPrice =
-        extraFiveGallonDepositQty * customerData.fiveGallonBottle.depositPrice;
+    double depositRate = (salesExecutiveProvider.fiveGallonBottlePrice > 0)
+        ? salesExecutiveProvider.fiveGallonBottlePrice
+        : customerData.fiveGallonBottle.depositPrice;
+    extraFiveGallonTotalPrice = extraFiveGallonDepositQty * depositRate;
     extraGrandTotal(); // ✅ Recalculate extraAgreementGrandTotal when price changes
     notifyListeners();
   }
