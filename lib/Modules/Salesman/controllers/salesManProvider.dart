@@ -34,7 +34,7 @@ import '../../../utils/api_urls.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
-import '../../Sales Executive/models/customerDetailsModel.dart';
+import 'package:riviere/Modules/Sales%20Executive/models/customerDetailsModel.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../Store Operator/modals/class.dart';
 import '../models/CouponListModel.dart';
@@ -9488,6 +9488,9 @@ class SalesManProvider extends ChangeNotifier {
         couponProducts.forEach((productId, productData) {
           final pd = productData as Map<String, dynamic>;
           final productKey = "${baseTime}_cp_$cpIndex";
+          final double itemPrice = coupon.couponPrice > 0
+              ? coupon.couponPrice.toDouble()
+              : ((pd['PRICE'] as num?)?.toDouble() ?? 0.0);
 
           extraProductsMap[productKey] = {
             "AGREEMENT_TYPE": "EXTRA",
@@ -9496,14 +9499,14 @@ class SalesManProvider extends ChangeNotifier {
             "IMAGE_URL": '',
             "NAME": pd['NAME'] ?? '',
             "PLAN": "Sale",
-            "PRICE": (pd['PRICE'] as num?)?.toDouble() ?? 0.0,
+            "PRICE": itemPrice,
             "PRODUCT_ID": pd['PRODUCT_ID'] ?? '',
-            "PRODUCT_VAT_AMOUNT_TOTAL":
-                (pd['PRICE'] as num?)?.toDouble() ?? 0.0,
+            "PRODUCT_VAT_AMOUNT_TOTAL": itemPrice,
             "QUANTITY": pd['QUANTITY'] ?? 1,
             "RETURN_PRODUCT_ID": pd['RETURN_PRODUCT_ID'] ?? '',
             "PRODUCT_STATUS": "COUPON_PRODUCT",
             "COUPON_ID": coupon.couponId,
+            "COUPON_PRICE": coupon.couponPrice.toDouble(),
           };
           cpIndex++;
         });
@@ -16098,25 +16101,52 @@ class SalesManProvider extends ChangeNotifier {
           .get();
 
       Map<String, int> couponIndexMap = {};
-      try {
-        final masterCouponsSnap = await db.collection("COUPONS").get();
-        for (var cDoc in masterCouponsSnap.docs) {
-          final cData = cDoc.data();
-          final cId = (cData["COUPON_ID"] ?? cDoc.id).toString();
-          final rawIdx =
-              cData["INDEX"] ?? cData["INDEX_NUMBER"] ?? cData["SORT_INDEX"];
-          if (cId.isNotEmpty && rawIdx != null) {
-            final int idxVal = rawIdx is num
-                ? rawIdx.toInt()
-                : (rawIdx is String ? int.tryParse(rawIdx) ?? 999 : 999);
-            couponIndexMap[cId] = idxVal;
-          }
-        }
-      } catch (err) {
-        print("Error fetching master coupons for index mapping: $err");
-      }
 
       if (stockQuery.docs.isNotEmpty) {
+        final Set<String> stockCouponIds = {};
+        for (var stockDoc in stockQuery.docs) {
+          Map<dynamic, dynamic> map = stockDoc.data();
+          final String cId = (map["COUPON_ID"] ?? "").toString();
+          if (cId.isNotEmpty) {
+            stockCouponIds.add(cId);
+          }
+        }
+
+        if (stockCouponIds.isNotEmpty) {
+          try {
+            final idsList = stockCouponIds.toList();
+            for (var i = 0; i < idsList.length; i += 30) {
+              final batch = idsList.sublist(
+                  i, i + 30 > idsList.length ? idsList.length : i + 30);
+              var masterCouponsSnap = await db
+                  .collection("COUPONS")
+                  .where("COUPON_ID", whereIn: batch)
+                  .get();
+              if (masterCouponsSnap.docs.isEmpty) {
+                masterCouponsSnap = await db
+                    .collection("COUPONS")
+                    .where(FieldPath.documentId, whereIn: batch)
+                    .get();
+              }
+              for (var cDoc in masterCouponsSnap.docs) {
+                final cData = cDoc.data();
+                final cId = (cData["COUPON_ID"] ?? cDoc.id).toString();
+                final rawIdx = cData["INDEX"] ??
+                    cData["INDEX_NUMBER"] ??
+                    cData["SORT_INDEX"];
+                if (cId.isNotEmpty && rawIdx != null) {
+                  final int idxVal = rawIdx is num
+                      ? rawIdx.toInt()
+                      : (rawIdx is String ? int.tryParse(rawIdx) ?? 999 : 999);
+                  couponIndexMap[cId] = idxVal;
+                  couponIndexMap[cDoc.id] = idxVal;
+                }
+              }
+            }
+          } catch (err) {
+            print("Error fetching master coupons for index mapping: $err");
+          }
+        }
         print("hiiii");
         print("hiiii11111111111111111111111");
         print("couponcalled11111111111");
@@ -22450,33 +22480,61 @@ class SalesManProvider extends ChangeNotifier {
       couponsByRegionList.clear();
       notifyListeners();
 
-      Map<String, int> couponIndexMap = {};
-      try {
-        final masterCouponsSnap = await db.collection("COUPONS").get();
-        for (var cDoc in masterCouponsSnap.docs) {
-          final cData = cDoc.data();
-          final cId = (cData["COUPON_ID"] ?? cDoc.id).toString();
-          final rawIdx =
-              cData["INDEX"] ?? cData["INDEX_NUMBER"] ?? cData["SORT_INDEX"];
-          if (cId.isNotEmpty && rawIdx != null) {
-            final int idxVal = rawIdx is num
-                ? rawIdx.toInt()
-                : (rawIdx is String ? int.tryParse(rawIdx) ?? 999 : 999);
-            couponIndexMap[cId] = idxVal;
-          }
-        }
-      } catch (err) {
-        print(
-            "Error fetching master coupons for index mapping in fetchCouponsByRegion: $err");
-      }
-
       final snapshot = await FirebaseFirestore.instance
           .collection("STOCKS")
           .doc(salesmanId)
           .collection("PRODUCTS")
           .get();
       session.trackRead('STOCKS', 'query', snapshot.docs.length);
+
+      Map<String, int> couponIndexMap = {};
+
       if (snapshot.docs.isNotEmpty) {
+        final Set<String> stockCouponIds = {};
+        for (var doc in snapshot.docs) {
+          Map<dynamic, dynamic> map = doc.data();
+          final String cId = (map["COUPON_ID"] ?? "").toString();
+          if (cId.isNotEmpty) {
+            stockCouponIds.add(cId);
+          }
+        }
+
+        if (stockCouponIds.isNotEmpty) {
+          try {
+            final idsList = stockCouponIds.toList();
+            for (var i = 0; i < idsList.length; i += 30) {
+              final batch = idsList.sublist(
+                  i, i + 30 > idsList.length ? idsList.length : i + 30);
+              var masterCouponsSnap = await db
+                  .collection("COUPONS")
+                  .where("COUPON_ID", whereIn: batch)
+                  .get();
+              if (masterCouponsSnap.docs.isEmpty) {
+                masterCouponsSnap = await db
+                    .collection("COUPONS")
+                    .where(FieldPath.documentId, whereIn: batch)
+                    .get();
+              }
+              for (var cDoc in masterCouponsSnap.docs) {
+                final cData = cDoc.data();
+                final cId = (cData["COUPON_ID"] ?? cDoc.id).toString();
+                final rawIdx = cData["INDEX"] ??
+                    cData["INDEX_NUMBER"] ??
+                    cData["SORT_INDEX"];
+                if (cId.isNotEmpty && rawIdx != null) {
+                  final int idxVal = rawIdx is num
+                      ? rawIdx.toInt()
+                      : (rawIdx is String ? int.tryParse(rawIdx) ?? 999 : 999);
+                  couponIndexMap[cId] = idxVal;
+                  couponIndexMap[cDoc.id] = idxVal;
+                }
+              }
+            }
+          } catch (err) {
+            print(
+                "Error fetching master coupons for index mapping in fetchCouponsByRegion: $err");
+          }
+        }
         couponsByRegionList.clear();
         for (var doc in snapshot.docs) {
           Map<dynamic, dynamic> map = doc.data();

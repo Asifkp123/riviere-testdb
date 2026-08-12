@@ -118,6 +118,26 @@ class RouteSelector extends StatelessWidget {
                     await routeValue.getLocationByRoutesCC(context, selection);
                 print(
                     "Selected route: $selection, Available Locations: $routesLocation");
+                await routeValue.getBuldingNameByLocationCCForNew(
+                  selectedRegion,
+                  selection,
+                  "",
+                  filterByRoute: true,
+                );
+                if (routeValue.buildingsList.isNotEmpty) {
+                  final b = routeValue.buildingsList.firstWhere(
+                    (element) => element.section.isNotEmpty,
+                    orElse: () => routeValue.buildingsList.first,
+                  );
+                  if (b.section.isNotEmpty) {
+                    routeValue.setSectionNo(b.section);
+                    await routeValue.fetchStaffByRouteAndSection(
+                      selection,
+                      b.section,
+                      region: selectedRegion,
+                    );
+                  }
+                }
                 try {
                   final salesExPro = Provider.of<SalesExecutiveProvider>(
                       context,

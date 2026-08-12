@@ -1221,10 +1221,9 @@ class _ShiftCustomer_showDialogueState
                                               if (selected.section != null &&
                                                   selected.section!.isNotEmpty) {
                                                 provider.setSectionNo(selected.section!);
-                                                provider.fetchStaffNameForSection(
-                                                    selected.section!,
-                                                    region: selectedRegion,
-                                                    routeNumber: selectedRoute);
+                                                provider.fetchStaffByRouteAndSection(
+                                                    selectedRoute,
+                                                    selected.section!);
                                               }
                                             },
                                             fieldViewBuilder: (context,
@@ -1536,6 +1535,14 @@ class _ShiftCustomer_showDialogueState
                                                     provider.buildingNameShiftCustomerController
                                                             .text =
                                                         selected.buildingName;
+                                                    if (selected.section != null &&
+                                                        selected.section!.isNotEmpty) {
+                                                      provider.setSectionNo(selected.section!);
+                                                      provider.fetchStaffByRouteAndSection(
+                                                          selectedRoute,
+                                                          selected.section!,
+                                                          region: selectedRegion);
+                                                    }
                                                   },
                                                   fieldViewBuilder: (context,
                                                       textController,
