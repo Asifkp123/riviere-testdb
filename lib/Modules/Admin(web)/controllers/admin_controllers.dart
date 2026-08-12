@@ -13597,7 +13597,7 @@ List<String> locationNamesTo=[];
 
   bool isAddingRoute = false;
 
-  Future<void> addRoute(String addedBy, BuildContext context) async {
+  Future<bool> addRoute(String addedBy, BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addRoute',
     );
@@ -13614,9 +13614,17 @@ List<String> locationNamesTo=[];
         orElse: () => RegionModel('', '', false),
       );
 
-      if (selectedRegion!.regionId.isEmpty) {
+      if (selectedRegion.regionId.isEmpty) {
         print("⚠️ No matching region found for $_selectedRegionForAddRoute");
-        return;
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Selected region is invalid'),
+            duration: Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: Colors.red,
+          ));
+        }
+        return false;
       }
 
       // ✅ Prepare route data
@@ -13635,7 +13643,15 @@ List<String> locationNamesTo=[];
       session.trackRead('PRODUCTS', 'query', productsSnapshot.docs.length);
       if (productsSnapshot.docs.isEmpty) {
         print("⚠️ No products found, cannot create stock entries.");
-        return;
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('No products found, cannot create route stock entries'),
+            duration: Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: Colors.red,
+          ));
+        }
+        return false;
       }
 
       String filledBottleId = "";
@@ -13705,21 +13721,35 @@ List<String> locationNamesTo=[];
           .set(routeData, SetOptions(merge: true));
           session.trackWrite('PRODUCTS', 'doc', 1);
 
-      // ✅ Now safely refresh UI
+      // ✅ Now safely refresh UI and route list
+      clearRoutePagination();
+      await fetchAdminRoutes();
       await getRouteDetails();
 
       clearRouteControllers();
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Route added successfully!'),
-        duration: Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: Colors.green,
-      ));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Route added successfully!'),
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.green,
+        ));
+      }
       notifyListeners();
 
       print("✅ Route added successfully: $routeNumber");
+      return true;
     } catch (e) {
       print("❌ Error adding route: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('Error adding route: $e'),
+          duration: const Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.red,
+        ));
+      }
+      return false;
     } finally {
       isAddingRoute = false;
       notifyListeners();

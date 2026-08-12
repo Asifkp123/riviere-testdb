@@ -222,12 +222,12 @@ class AddRoutesScreen extends StatelessWidget {
                           height: 24,
                             width:24,
                             child: CircularProgressIndicator(color: blueDBF3FF,)))
-                            : PrimaryButton_Widget(text: from =="edit"?"Save":'Add', onPressed:  provider.isAddingRoute?null:() {
-                          if(categoryProvider.addNewRouteController.text.isEmpty){
+                            : PrimaryButton_Widget(text: from =="edit"?"Save":'Add', onPressed: provider.isAddingRoute?null:() async {
+                          if(categoryProvider.addNewRouteController.text.trim().isEmpty){
                             ScaffoldMessenger.of(
                                 context)
                                 .showSnackBar(
-                                SnackBar(
+                                const SnackBar(
                                   content: Text(
                                       'Please enter route name'),
                                   duration: Duration(
@@ -242,7 +242,7 @@ class AddRoutesScreen extends StatelessWidget {
                             ScaffoldMessenger.of(
                                 context)
                                 .showSnackBar(
-                                SnackBar(
+                                const SnackBar(
                                   content: Text(
                                       'Please select a region'),
                                   duration: Duration(
@@ -255,28 +255,32 @@ class AddRoutesScreen extends StatelessWidget {
                                 ));
                           }else{
                             if(from=="edit"){
-                              provider.updateRouteDetails(context,routeId);
-                              ScaffoldMessenger.of(
-                                  context)
-                                  .showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                        'Route edited successfully!'),
-                                    duration: Duration(
-                                        seconds: 2),
-                                    behavior:
-                                    SnackBarBehavior
-                                        .floating,
-                                    backgroundColor:
-                                    Colors.green,
-                                  ));
+                              await provider.updateRouteDetails(context,routeId);
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(
+                                    context)
+                                    .showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                          'Route edited successfully!'),
+                                      duration: Duration(
+                                          seconds: 2),
+                                      behavior:
+                                      SnackBarBehavior
+                                          .floating,
+                                      backgroundColor:
+                                      Colors.green,
+                                    ));
+                              }
                             }
                              else
                               {
-                                provider.addRoute(addedBy,context);
-                                sidebarProvider.setShowAddRoute(false);
+                                bool success = await provider.addRoute(addedBy, context);
+                                if (success) {
+                                  sidebarProvider.setShowAddRoute(false);
+                                }
                               }
-                
+
                           }}))
                   ],
                 );
