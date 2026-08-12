@@ -898,9 +898,16 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
             backgroundColor: Colors.transparent, // to avoid double shadow
             child: Consumer<CustomerCareWebMainProvider>(
               builder: (context1, provider, child) {
-                // Filter the salesExecutiveList based on searchQuery
-                final filteredExecutives = provider.salesExecutiveList.where((agent) {
-                  return agent.agentName.toLowerCase().contains(searchQuery.toLowerCase());
+                final isSearching = searchQuery.trim().isNotEmpty;
+                final fullSearchList = provider.allSalesExecutiveList.isNotEmpty
+                    ? provider.allSalesExecutiveList
+                    : provider.salesExecutiveList;
+                final sourceList = isSearching ? fullSearchList : provider.recommendedExecutiveList;
+
+                final query = searchQuery.trim().toLowerCase();
+                final filteredExecutives = sourceList.where((agent) {
+                  return agent.agentName.toLowerCase().contains(query) ||
+                      agent.agentPhone.toLowerCase().contains(query);
                 }).toList();
 
                 return Container(
@@ -970,54 +977,81 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
                         padding: const EdgeInsets.all(8.0),
                         child: SizedBox(
                           height: 250,
-                          child: filteredExecutives.isEmpty
-                              ? const Center(child: Text('No Sales Executives found'))
-                              : ListView.builder(
-                            shrinkWrap: true,
-                            physics: const ScrollPhysics(),
-                            itemCount: filteredExecutives.length + (searchQuery.isEmpty ? 1 : 0), // +1 for "All" only when not searching
-                            itemBuilder: (context, index) {
-                              if (searchQuery.isEmpty && index == 0) {
-                                // All Option
-                                final isSelected = provider.selectSalesExecutiveAll;
-                                return GestureDetector(
-                                  onTap: () {
-                                    provider.selectAllExecutive();
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                    decoration: BoxDecoration(
-                                      color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: const Text(
-                                      "All Sales Executives",
-                                      style: TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (!isSearching && provider.recommendedExecutiveList.isNotEmpty)
+                                const Padding(
+                                  padding: EdgeInsets.only(bottom: 6, left: 4),
+                                  child: Text(
+                                    "Recommended Executives",
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xff3F9DFF),
                                     ),
                                   ),
-                                );
-                              } else {
-                                final agent = filteredExecutives[index - (searchQuery.isEmpty ? 1 : 0)];
-                                final isSelected = provider.isSalesExecutiveSelectedFun(agent);
+                                ),
+                              Expanded(
+                                child: filteredExecutives.isEmpty
+                                    ? Center(
+                                        child: Text(
+                                          isSearching
+                                              ? 'No Sales Executives found'
+                                              : 'No recommended Sales Executives for this route.\nSearch above to find any Sales Executive.',
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                        ),
+                                      )
+                                    : ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: const ScrollPhysics(),
+                                  itemCount: filteredExecutives.length + (searchQuery.isEmpty ? 1 : 0), // +1 for "All" only when not searching
+                                  itemBuilder: (context, index) {
+                                    if (searchQuery.isEmpty && index == 0) {
+                                      // All Option
+                                      final isSelected = provider.selectSalesExecutiveAll;
+                                      return GestureDetector(
+                                        onTap: () {
+                                          provider.selectAllExecutive();
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+                                          decoration: BoxDecoration(
+                                            color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          child: const Text(
+                                            "All Sales Executives",
+                                            style: TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                                          ),
+                                        ),
+                                      );
+                                    } else {
+                                      final agent = filteredExecutives[index - (searchQuery.isEmpty ? 1 : 0)];
+                                      final isSelected = provider.isSalesExecutiveSelectedFun(agent);
 
-                                return GestureDetector(
-                                  onTap: () {
-                                    provider.toggleSalesExecutiveSelection(agent);
+                                      return GestureDetector(
+                                        onTap: () {
+                                          provider.toggleSalesExecutiveSelection(agent);
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+                                          decoration: BoxDecoration(
+                                            color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          child: Text(
+                                            agent.agentName,
+                                            style: const TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                                          ),
+                                        ),
+                                      );
+                                    }
                                   },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                    decoration: BoxDecoration(
-                                      color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Text(
-                                      agent.agentName,
-                                      style: const TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
-                                    ),
-                                  ),
-                                );
-                              }
-                            },
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -1094,9 +1128,16 @@ void selectStaffListRaiseTicketSalesExecutive(BuildContext context, String custo
             backgroundColor: Colors.transparent, // to avoid double shadow
             child: Consumer<CustomerCareWebMainProvider>(
               builder: (context1, provider, child) {
-                // Filter the salesExecutiveList based on searchQuery
-                final filteredExecutives = provider.salesExecutiveList.where((agent) {
-                  return agent.agentName.toLowerCase().contains(searchQuery.toLowerCase());
+                final isSearching = searchQuery.trim().isNotEmpty;
+                final fullSearchList = provider.allSalesExecutiveList.isNotEmpty
+                    ? provider.allSalesExecutiveList
+                    : provider.salesExecutiveList;
+                final sourceList = isSearching ? fullSearchList : provider.recommendedExecutiveList;
+
+                final query = searchQuery.trim().toLowerCase();
+                final filteredExecutives = sourceList.where((agent) {
+                  return agent.agentName.toLowerCase().contains(query) ||
+                      agent.agentPhone.toLowerCase().contains(query);
                 }).toList();
 
                 return Container(
@@ -1166,54 +1207,81 @@ void selectStaffListRaiseTicketSalesExecutive(BuildContext context, String custo
                         padding: const EdgeInsets.all(8.0),
                         child: SizedBox(
                           height: 250,
-                          child: filteredExecutives.isEmpty
-                              ? const Center(child: Text('No Sales Executives found'))
-                              : ListView.builder(
-                            shrinkWrap: true,
-                            physics: const ScrollPhysics(),
-                            itemCount: filteredExecutives.length + (searchQuery.isEmpty ? 1 : 0), // +1 for "All" only when not searching
-                            itemBuilder: (context, index) {
-                              if (searchQuery.isEmpty && index == 0) {
-                                // All Option
-                                final isSelected = provider.selectSalesExecutiveAll;
-                                return GestureDetector(
-                                  onTap: () {
-                                    provider.selectAllExecutive();
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                    decoration: BoxDecoration(
-                                      color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: const Text(
-                                      "All Sales Executives",
-                                      style: TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (!isSearching && provider.recommendedExecutiveList.isNotEmpty)
+                                const Padding(
+                                  padding: EdgeInsets.only(bottom: 6, left: 4),
+                                  child: Text(
+                                    "Recommended Executives",
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xff3F9DFF),
                                     ),
                                   ),
-                                );
-                              } else {
-                                final agent = filteredExecutives[index - (searchQuery.isEmpty ? 1 : 0)];
-                                final isSelected = provider.isSalesExecutiveSelectedFun(agent);
+                                ),
+                              Expanded(
+                                child: filteredExecutives.isEmpty
+                                    ? Center(
+                                        child: Text(
+                                          isSearching
+                                              ? 'No Sales Executives found'
+                                              : 'No recommended Sales Executives for this route.\nSearch above to find any Sales Executive.',
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                        ),
+                                      )
+                                    : ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: const ScrollPhysics(),
+                                  itemCount: filteredExecutives.length + (searchQuery.isEmpty ? 1 : 0), // +1 for "All" only when not searching
+                                  itemBuilder: (context, index) {
+                                    if (searchQuery.isEmpty && index == 0) {
+                                      // All Option
+                                      final isSelected = provider.selectSalesExecutiveAll;
+                                      return GestureDetector(
+                                        onTap: () {
+                                          provider.selectAllExecutive();
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+                                          decoration: BoxDecoration(
+                                            color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          child: const Text(
+                                            "All Sales Executives",
+                                            style: TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                                          ),
+                                        ),
+                                      );
+                                    } else {
+                                      final agent = filteredExecutives[index - (searchQuery.isEmpty ? 1 : 0)];
+                                      final isSelected = provider.isSalesExecutiveSelectedFun(agent);
 
-                                return GestureDetector(
-                                  onTap: () {
-                                    provider.toggleSalesExecutiveSelection(agent);
+                                      return GestureDetector(
+                                        onTap: () {
+                                          provider.toggleSalesExecutiveSelection(agent);
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+                                          decoration: BoxDecoration(
+                                            color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          child: Text(
+                                            agent.agentName,
+                                            style: const TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                                          ),
+                                        ),
+                                      );
+                                    }
                                   },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                    decoration: BoxDecoration(
-                                      color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Text(
-                                      agent.agentName,
-                                      style: const TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
-                                    ),
-                                  ),
-                                );
-                              }
-                            },
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -1290,9 +1358,16 @@ void selectStaffListPhoneOrderSalesExecutive(BuildContext context, String custom
             backgroundColor: Colors.transparent, // to avoid double shadow
             child: Consumer<CustomerCareWebMainProvider>(
               builder: (context1, provider, child) {
-                // Filter the salesExecutiveList based on searchQuery
-                final filteredExecutives = provider.salesExecutiveList.where((agent) {
-                  return agent.agentName.toLowerCase().contains(searchQuery.toLowerCase());
+                final isSearching = searchQuery.trim().isNotEmpty;
+                final fullSearchList = provider.allSalesExecutiveList.isNotEmpty
+                    ? provider.allSalesExecutiveList
+                    : provider.salesExecutiveList;
+                final sourceList = isSearching ? fullSearchList : provider.recommendedExecutiveList;
+
+                final query = searchQuery.trim().toLowerCase();
+                final filteredExecutives = sourceList.where((agent) {
+                  return agent.agentName.toLowerCase().contains(query) ||
+                      agent.agentPhone.toLowerCase().contains(query);
                 }).toList();
 
                 return Container(
@@ -1360,54 +1435,81 @@ void selectStaffListPhoneOrderSalesExecutive(BuildContext context, String custom
                         padding: const EdgeInsets.all(8.0),
                         child: SizedBox(
                           height: 250,
-                          child: filteredExecutives.isEmpty
-                              ? const Center(child: Text('No Sales Executives found'))
-                              : ListView.builder(
-                            shrinkWrap: true,
-                            physics: const ScrollPhysics(),
-                            itemCount: filteredExecutives.length + (searchQuery.isEmpty ? 1 : 0), // +1 for "All" only when not searching
-                            itemBuilder: (context, index) {
-                              if (searchQuery.isEmpty && index == 0) {
-                                // All Option
-                                final isSelected = provider.selectSalesExecutiveAll;
-                                return GestureDetector(
-                                  onTap: () {
-                                    provider.selectAllExecutive();
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                    decoration: BoxDecoration(
-                                      color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: const Text(
-                                      "All Sales Executives",
-                                      style: TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (!isSearching && provider.recommendedExecutiveList.isNotEmpty)
+                                const Padding(
+                                  padding: EdgeInsets.only(bottom: 6, left: 4),
+                                  child: Text(
+                                    "Recommended Executives",
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xff3F9DFF),
                                     ),
                                   ),
-                                );
-                              } else {
-                                final agent = filteredExecutives[index - (searchQuery.isEmpty ? 1 : 0)];
-                                final isSelected = provider.isSalesExecutiveSelectedFun(agent);
+                                ),
+                              Expanded(
+                                child: filteredExecutives.isEmpty
+                                    ? Center(
+                                        child: Text(
+                                          isSearching
+                                              ? 'No Sales Executives found'
+                                              : 'No recommended Sales Executives for this route.\nSearch above to find any Sales Executive.',
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                        ),
+                                      )
+                                    : ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: const ScrollPhysics(),
+                                  itemCount: filteredExecutives.length + (searchQuery.isEmpty ? 1 : 0), // +1 for "All" only when not searching
+                                  itemBuilder: (context, index) {
+                                    if (searchQuery.isEmpty && index == 0) {
+                                      // All Option
+                                      final isSelected = provider.selectSalesExecutiveAll;
+                                      return GestureDetector(
+                                        onTap: () {
+                                          provider.selectAllExecutive();
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+                                          decoration: BoxDecoration(
+                                            color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          child: const Text(
+                                            "All Sales Executives",
+                                            style: TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                                          ),
+                                        ),
+                                      );
+                                    } else {
+                                      final agent = filteredExecutives[index - (searchQuery.isEmpty ? 1 : 0)];
+                                      final isSelected = provider.isSalesExecutiveSelectedFun(agent);
 
-                                return GestureDetector(
-                                  onTap: () {
-                                    provider.toggleSalesExecutiveSelection(agent);
+                                      return GestureDetector(
+                                        onTap: () {
+                                          provider.toggleSalesExecutiveSelection(agent);
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+                                          decoration: BoxDecoration(
+                                            color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          child: Text(
+                                            agent.agentName,
+                                            style: const TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                                          ),
+                                        ),
+                                      );
+                                    }
                                   },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                    decoration: BoxDecoration(
-                                      color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Text(
-                                      agent.agentName,
-                                      style: const TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
-                                    ),
-                                  ),
-                                );
-                              }
-                            },
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),

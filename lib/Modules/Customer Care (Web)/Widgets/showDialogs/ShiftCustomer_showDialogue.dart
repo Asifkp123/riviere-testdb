@@ -3332,6 +3332,9 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
                     "provider.fetchShiftLocationJobRolesList[index].jobRollName");
 
                 if (newValue == true &&
+                    provider.fetchShiftLocationJobRolesList[index]
+                            .jobRollName !=
+                        'Sales Executive' &&
                     provider.routeController.text.trim().isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
@@ -3363,8 +3366,9 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
                           .fetchShiftLocationJobRolesList[index].jobRollName ==
                       'Sales Manager') {
                     final selectedRegionStr = provider.regionName;
+                    final selectedRouteId = provider.routeID ?? '';
                     await provider.fetchSalesMangerData(
-                        '', context, value.selectedCustomerRouteId,
+                        '', context, selectedRouteId,
                         region: selectedRegionStr);
                     hideLoader(context);
                     selectStaffListShiftLocation(context, '');
@@ -3372,8 +3376,11 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
                           .fetchShiftLocationJobRolesList[index].jobRollName ==
                       'Sales Executive') {
                     final selectedRegionStr = provider.regionName;
+                    final selectedRouteId = provider.routeID ?? '';
+                    final selectedRouteNo = provider.routeNo ??
+                        provider.routeController.text.trim();
                     await provider.fetchSalesExecitiveData(
-                        '', context, value.selectedCustomerRouteId, '',
+                        '', context, selectedRouteId, selectedRouteNo,
                         region: selectedRegionStr);
                     hideLoader(context);
                     selectStaffListShiftLocationSalesExecutive(context, '');
