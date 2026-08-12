@@ -565,33 +565,49 @@ class _SidebarForBMState extends State<SidebarForBM> {
                 Consumer<AuthProviderForBM>(builder: (context55, value, child) {
               return InkWell(
                 onTap: () {
-                  value.logOutAlert(context);
+                  sidebarProvider.setSelectedIndex(30);
                 },
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 20,
-                      backgroundColor: Colors.white,
-                      backgroundImage: AssetImage('assets/person.png'),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text_Widget(
-                          text: '${value.bmDetails?.name}',
-                          fontSize: font14,
-                          color: blue3F9D,
-                          fontweight: wt600,
-                        ),
-                        Text_Widget(
-                          text: 'Branch Manager',
-                          fontSize: font14,
-                          color: grey5454,
-                          fontweight: wt600,
-                        ),
-                      ],
-                    ),
-                  ],
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: sidebarProvider.selectedIndex == 30
+                        ? blueF3FF
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                    border: sidebarProvider.selectedIndex == 30
+                        ? Border.all(color: blue3F9D.withOpacity(0.4))
+                        : null,
+                  ),
+                  child: Row(
+                    children: [
+                      const CircleAvatar(
+                        radius: 20,
+                        backgroundColor: Colors.white,
+                        backgroundImage: AssetImage('assets/person.png'),
+                      ),
+                      const SizedBox(width: 8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(
+                            text: '${value.bmDetails?.name}',
+                            fontSize: font14,
+                            color: blue3F9D,
+                            fontweight: wt600,
+                          ),
+                          Text_Widget(
+                            text: 'Branch Manager',
+                            fontSize: font14,
+                            color: grey5454,
+                            fontweight: wt600,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               );
             }),
