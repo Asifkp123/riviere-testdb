@@ -941,7 +941,7 @@ class _HomeScreenForStoreManagerWebState
       case 12:
         print(
             '🟡 [_getSectionByIndex] Building ProfileScreenForStoreManager | time: ${DateTime.now()}');
-        result = const ProfileScreenForStoreManager();
+        result = const ProfileScreen();
         break;
       default:
         print(

@@ -24,13 +24,7 @@ class CashierProfileModel {
   }
 
   factory CashierProfileModel.fromMap(Map<String, dynamic> map) {
-    final image = (map['STAFF_IMAGE']?.toString().isNotEmpty == true)
-        ? map['STAFF_IMAGE'].toString()
-        : ((map['STAFF_IMAGE_BASE64']?.toString().isNotEmpty == true)
-            ? map['STAFF_IMAGE_BASE64'].toString()
-            : ((map['STAFF_PHOTO']?.toString().isNotEmpty == true)
-                ? map['STAFF_PHOTO'].toString()
-                : map['IMAGE']?.toString()));
+    final image = map['STAFF_IMAGE']?.toString();
 
     final name = map['STAFF_NAME']?.toString().isNotEmpty == true
         ? map['STAFF_NAME'].toString()

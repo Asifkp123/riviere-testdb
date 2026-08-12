@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -82,11 +83,47 @@ class _CashierProfileScreenState extends State<CashierProfileScreen> {
     );
   }
 
-  ImageProvider _getProfileImage(String? imageStr) {
-    if (imageStr != null && imageStr.trim().isNotEmpty) {
-      return NetworkImage(imageStr.trim());
+  Widget _buildProfileImage(String imageStr) {
+    String finalUrl = imageStr;
+    if (imageStr.isNotEmpty) {
+      if (kIsWeb && finalUrl.startsWith('http') && !finalUrl.contains('cors-anywhere')) {
+        finalUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$finalUrl';
+      }
+      return Image.network(
+        finalUrl,
+        fit: BoxFit.cover,
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return const Center(
+            child: SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          );
+        },
+        errorBuilder: (context, error, stackTrace) {
+          return Image.asset(
+            'assets/person.png',
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => const Icon(
+              Icons.person,
+              size: 45,
+              color: Color(0xFF1E3A5F),
+            ),
+          );
+        },
+      );
     }
-    return const AssetImage('assets/person.png');
+    return Image.asset(
+      'assets/person.png',
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) => const Icon(
+        Icons.person,
+        size: 45,
+        color: Color(0xFF1E3A5F),
+      ),
+    );
   }
 
   Widget _buildProfileUI(
@@ -104,30 +141,30 @@ class _CashierProfileScreenState extends State<CashierProfileScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: const Text(
-          'Profile Details',
+          'Cashier Profile Details',
           style: TextStyle(
             color: Colors.black,
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
         ),
-         actions: [
-                  ElevatedButton.icon(
-                    onPressed: () => provider.logout(context),
-                    icon: const Icon(Icons.logout, size: 18),
-                    label: const Text('Logout'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: Colors.red,
-                      elevation: 0,
-                      side: const BorderSide(color: Colors.red),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                    ),
-                  ),
-                   SizedBox(width: 20),
-                ],
+        actions: [
+          ElevatedButton.icon(
+            onPressed: () => provider.logout(context),
+            icon: const Icon(Icons.logout, size: 18),
+            label: const Text('Logout'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: Colors.red,
+              elevation: 0,
+              side: const BorderSide(color: Colors.red),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+            ),
+          ),
+          const SizedBox(width: 20),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -162,10 +199,10 @@ class _CashierProfileScreenState extends State<CashierProfileScreen> {
                         width: 90,
                         height: 90,
                         padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFD6E9FF),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFD6E9FF),
                           shape: BoxShape.circle,
-                          boxShadow: const [
+                          boxShadow: [
                             BoxShadow(
                               color: Colors.black12,
                               blurRadius: 8,
@@ -173,8 +210,8 @@ class _CashierProfileScreenState extends State<CashierProfileScreen> {
                             ),
                           ],
                         ),
-                        child: CircleAvatar(
-                          backgroundImage: _getProfileImage(profile.imageStr),
+                        child: ClipOval(
+                          child: _buildProfileImage(profile.imageStr ?? ''),
                         ),
                       ),
                       const SizedBox(height: 12),

@@ -24,13 +24,7 @@ class AdminProfileModel {
   }
 
   factory AdminProfileModel.fromMap(Map<String, dynamic> map) {
-    final image = (map['STAFF_IMAGE']?.toString().isNotEmpty == true)
-        ? map['STAFF_IMAGE'].toString()
-        : ((map['STAFF_IMAGE_BASE64']?.toString().isNotEmpty == true)
-            ? map['STAFF_IMAGE_BASE64'].toString()
-            : ((map['STAFF_PHOTO']?.toString().isNotEmpty == true)
-                ? map['STAFF_PHOTO'].toString()
-                : map['IMAGE']?.toString()));
+    final image = map['STAFF_IMAGE']?.toString();
 
     return AdminProfileModel(
       fullName: map['STAFF_NAME']?.toString() ?? '',

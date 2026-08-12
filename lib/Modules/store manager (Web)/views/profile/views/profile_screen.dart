@@ -1,20 +1,18 @@
-import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../controller/profile_provider.dart';
 import '../model/profile_model.dart';
 
-class ProfileScreenForStoreManager extends StatefulWidget {
-  const ProfileScreenForStoreManager({super.key});
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({super.key});
 
   @override
-  State<ProfileScreenForStoreManager> createState() =>
-      _ProfileScreenForStoreManagerState();
+  State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
-class _ProfileScreenForStoreManagerState
-    extends State<ProfileScreenForStoreManager> {
+class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<StoreManagerProfileProvider>(
@@ -61,6 +59,49 @@ class _ProfileScreenForStoreManagerState
 
           return _buildProfileUI(context, provider, profile);
         },
+      ),
+    );
+  }
+
+  Widget _buildProfileImage(String imageStr) {
+    String finalUrl = imageStr;
+    if (imageStr.isNotEmpty) {
+      if (kIsWeb && finalUrl.startsWith('http') && !finalUrl.contains('cors-anywhere')) {
+        finalUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$finalUrl';
+      }
+      return Image.network(
+        finalUrl,
+        fit: BoxFit.cover,
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return const Center(
+            child: SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          );
+        },
+        errorBuilder: (context, error, stackTrace) {
+          return Image.asset(
+            'assets/person.png',
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => const Icon(
+              Icons.person,
+              size: 45,
+              color: Color(0xFF1E3A5F),
+            ),
+          );
+        },
+      );
+    }
+    return Image.asset(
+      'assets/person.png',
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) => const Icon(
+        Icons.person,
+        size: 45,
+        color: Color(0xFF1E3A5F),
       ),
     );
   }
@@ -148,10 +189,10 @@ class _ProfileScreenForStoreManagerState
                         width: 90,
                         height: 90,
                         padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFD6E9FF),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFD6E9FF),
                           shape: BoxShape.circle,
-                          boxShadow: const [
+                          boxShadow: [
                             BoxShadow(
                               color: Colors.black12,
                               blurRadius: 8,
@@ -159,27 +200,8 @@ class _ProfileScreenForStoreManagerState
                             ),
                           ],
                         ),
-                        child: CircleAvatar(
-                          backgroundColor: const Color(0xFFD6E9FF),
-                          backgroundImage: profile.imageStr != null &&
-                                  profile.imageStr!.isNotEmpty
-                              ? NetworkImage(profile.imageStr!)
-                              : null,
-                          child: profile.imageStr == null ||
-                                  profile.imageStr!.isEmpty
-                              ? ClipOval(
-                                  child: Image.asset(
-                                    'assets/images/profile.png',
-                                    fit: BoxFit.cover,
-                                    width: 90,
-                                    height: 90,
-                                  ),
-                                )
-                              : null,
-                          onBackgroundImageError: (exception, stackTrace) {
-                            debugPrint(
-                                'Error loading profile image: $exception');
-                          },
+                        child: ClipOval(
+                          child: _buildProfileImage(profile.imageStr ?? ''),
                         ),
                       ),
                       const SizedBox(height: 12),

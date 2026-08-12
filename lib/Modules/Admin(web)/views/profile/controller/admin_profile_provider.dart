@@ -36,6 +36,7 @@ class AdminProfileProvider with ChangeNotifier {
         final query = await FirebaseFirestore.instance
             .collection('STAFF_DETAILS')
             .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
+            .where('STAFF_JOB_ROLE', isEqualTo: 'Admin')
             .limit(1)
             .get();
 
@@ -53,26 +54,7 @@ class AdminProfileProvider with ChangeNotifier {
             imageStr: prefs.getString('adminImage'),
           );
         }
-      } else {
-        // Query STAFF_DETAILS for Admin role if phone is missing
-        final query = await FirebaseFirestore.instance
-            .collection('STAFF_DETAILS')
-            .where('STAFF_JOB_ROLE', isEqualTo: 'Admin')
-            .limit(1)
-            .get();
-
-        if (query.docs.isNotEmpty) {
-          _profileModel = AdminProfileModel.fromMap(query.docs.first.data());
-        } else {
-          _profileModel = AdminProfileModel(
-            fullName: adminName?.isNotEmpty == true ? adminName! : 'Admin',
-            empId: 'N/A',
-            loginNumber: 'N/A',
-            designation: 'Admin',
-            region: 'All Regions',
-          );
-        }
-      }
+      } 
     } catch (e) {
       print('Error in AdminProfileProvider.fetchProfile: $e');
       _errorMessage = 'Failed to load profile details.';
