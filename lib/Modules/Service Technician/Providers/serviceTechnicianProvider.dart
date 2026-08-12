@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Service%20Technician/controllers/authProviderForServiceTechnician.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Admin(web)/models/adminModels.dart';
@@ -29,12 +30,18 @@ class ServiceTechnicianProvider with ChangeNotifier {
     return [];
   }
   Future<void> getAllServiceTechnicianDetails() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getAllServiceTechnicianDetails',
+    );
     try {
       final operatorsSnapshot = await FirebaseFirestore.instance
           .collection("STAFF_DETAILS")
           .where('STAFF_JOB_ROLE', isEqualTo: 'Service Technician')
           .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
           .get();
+
+      session.trackRead("STAFF_DETAILS",
+          "STAFF_JOB_ROLE=Service Technician,ACTIVE_CUSTOMER=YES", operatorsSnapshot.docs.length);
 
       loginServiceTechnicianList = [];
       Set<String> regions = {};
@@ -101,6 +108,9 @@ class ServiceTechnicianProvider with ChangeNotifier {
             .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
             .get();
 
+        session.trackRead("STAFF_DETAILS",
+            "STAFF_JOB_ROLE=Service Technician,STAFF_REGION=$region,ACTIVE_CUSTOMER=YES", salesExecSnapshot.docs.length);
+
         print(
             "Found ${salesExecSnapshot.docs.length} executives for region $region");
 
@@ -161,6 +171,8 @@ class ServiceTechnicianProvider with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("Error fetching staff details: $e");
+    } finally {
+      session.end();
     }
   }
   Future<bool> checkServiceTechnicianLogin(
