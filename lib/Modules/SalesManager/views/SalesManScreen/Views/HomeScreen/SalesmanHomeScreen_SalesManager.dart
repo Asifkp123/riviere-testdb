@@ -5,16 +5,21 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
+import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/ActiveSalesman.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/vacationedSalesMan.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/widgets/driversTabbar.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
+import 'package:riviere/Widgets/searchBar_Widget.dart';
 
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
+import '../../../Customers/widgets/searchWidgetWithAutoComplete.dart';
 import '../../../Customers/widgets/searchWidgetWithAutoComplete.dart';
 
 class SalesmanHomeScreen_SalesManager extends StatefulWidget {
@@ -49,6 +54,7 @@ class _SalesmanHomeScreen_SalesManagerState
       final admin =
           Provider.of<SalesManagerMainProvider>(context, listen: false);
       admin.fetchAllSalesmenForSearch(widget.addedRegion);
+      admin.getActiveAndVacationCount(widget.addedRegion, "Salesman");
     });
   }
 

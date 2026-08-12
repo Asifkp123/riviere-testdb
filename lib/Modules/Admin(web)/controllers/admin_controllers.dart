@@ -67,6 +67,14 @@ class AdminProvider with ChangeNotifier {
   bool _isLoggedOut = false;
   bool get isLoggedOut => _isLoggedOut;
 
+  String generateShortOrderNumber([String prefix = '']) {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    final random = math.Random();
+    final suffix =
+        List.generate(5, (index) => chars[random.nextInt(chars.length)]).join();
+    return "$prefix$suffix";
+  }
+
   AdminProvider() {
     log("AdminProvider initialized");
     _isLoggedOut = false;
@@ -15027,9 +15035,10 @@ List<String> locationNamesTo=[];
     try {
       print("addCustomerComplaint");
       print("hrer1111111");
-      String complaintId =
+      String complaintId = 
           'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
       String complaintIdSale = DateTime.now().millisecondsSinceEpoch.toString();
+      String orderNumber = generateShortOrderNumber('TK');
       print("complaintIdSale created: $complaintIdSale");
       final prefs = await SharedPreferences.getInstance();
 
@@ -15046,6 +15055,7 @@ List<String> locationNamesTo=[];
 
       // Create the complaint data map
       Map<String, dynamic> complaintData = {
+        "ORDER_NUMBER": orderNumber,
         "COMPLAINT_ID": complaintId,
         "COMPLAINT_TYPES": selectedComplaints,
         "BOTTLE_TYPE": selectedComplaintsStr == 'Replacement'
@@ -15079,6 +15089,7 @@ List<String> locationNamesTo=[];
         complaintData.addAll(additionalData);
       }
       Map<String, dynamic> complaintDataSalesMan = {
+        "ORDER_NUMBER": orderNumber,
         "COMPLAINT_ID": complaintIdSale,
         "DOC_ID": complaintIdSale,
         "CALLED_STATUS": "Pending",
@@ -15167,7 +15178,7 @@ List<String> locationNamesTo=[];
         complaintData['COOLER_PROBLEMS'] =
             additionalData?['coolerProblems'] ?? [];
       } else if (bottleType == 'Bottle Dispenser Issues') {
-        complaintData['BOTTLE_DISPENSER_ISSUES'] =
+        complaintData['BOTTLE_DISPENSER_ISSUES'] = 
             additionalData?['bottleDispenserIssue'] ?? [];
       }
 
@@ -15185,7 +15196,7 @@ List<String> locationNamesTo=[];
           'CUSTOMER_NAME': customerDataSalesMan.customerName ?? '',
           'CUSTOMER_PHONE': customerDataSalesMan.customerPhone ?? '',
           'CUSTOMER_CODE': customerDataSalesMan.customerCode ?? '',
-          'CUSTOMER_PHONE_NUMBERS':
+          'CUSTOMER_PHONE_NUMBERS': 
               customerDataSalesMan.customerPhoneNumbers ?? [],
           'REGION': customerDataSalesMan.region ?? '',
           'REGION_ID': customerDataSalesMan.regionId ?? '',
@@ -15500,6 +15511,7 @@ List<String> locationNamesTo=[];
       String? type = prefs.getString('job_role');
 
       final ticketData = {
+        'ORDER_NUMBER': orderNumber,
         'CUSTOMER_ID': userId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',

@@ -19859,6 +19859,7 @@ class SalesManProvider extends ChangeNotifier {
     String complaintId =
         'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
     String complaintIdSale = DateTime.now().millisecondsSinceEpoch.toString();
+    String orderNumber = generateShortOrderNumber('TK');
     final prefs = await SharedPreferences.getInstance();
 
     String? userIdSalesMn = prefs.getString('userId');
@@ -19874,6 +19875,7 @@ class SalesManProvider extends ChangeNotifier {
     }
 
     Map<String, dynamic> complaintData = {
+      "ORDER_NUMBER": orderNumber,
       "COMPLAINT_ID": complaintId,
       "COMPLAINT_TYPES": selectedComplaints,
       "BOTTLE_TYPE": isBottleRelated ? bottleType : '',
@@ -19892,6 +19894,7 @@ class SalesManProvider extends ChangeNotifier {
       "DAMAGE_ITEMS": damageItems ?? [],
     };
     Map<String, dynamic> complaintDataSalesMan = {
+      "ORDER_NUMBER": orderNumber,
       "COMPLAINT_ID": complaintIdSale,
       "DOC_ID": complaintIdSale,
       "CALLED_STATUS": "Pending",
@@ -19995,6 +19998,7 @@ class SalesManProvider extends ChangeNotifier {
     String? type = prefs.getString('job_role');
 
     final ticketData = {
+      'ORDER_NUMBER': orderNumber,
       'CUSTOMER_ID': userId,
       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
@@ -20108,6 +20112,7 @@ class SalesManProvider extends ChangeNotifier {
     String complaintId =
         'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
     String complaintIdSale = DateTime.now().millisecondsSinceEpoch.toString();
+    String orderNumber = generateShortOrderNumber('TK');
     final prefs = await SharedPreferences.getInstance();
 
     String? userIdSalesMn = prefs.getString('customerId');
@@ -20123,6 +20128,7 @@ class SalesManProvider extends ChangeNotifier {
     }
 
     Map<String, dynamic> complaintData = {
+      "ORDER_NUMBER": orderNumber,
       "COMPLAINT_ID": complaintId,
       "COMPLAINT_TYPES": selectedComplaints,
       "BOTTLE_TYPE": isBottleRelated ? bottleType : '',
@@ -20140,6 +20146,7 @@ class SalesManProvider extends ChangeNotifier {
       'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
     };
     Map<String, dynamic> complaintDataSalesMan = {
+      "ORDER_NUMBER": orderNumber,
       "COMPLAINT_ID": complaintIdSale,
       "DOC_ID": complaintIdSale,
       "CALLED_STATUS": "Pending",
@@ -20244,6 +20251,7 @@ class SalesManProvider extends ChangeNotifier {
     // String? type = prefs.getString('job_role');
 
     final ticketData = {
+      'ORDER_NUMBER': orderNumber,
       'CUSTOMER_ID': userId,
       'ADDED_FROM': 'CUSTOMER_APP',
       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',

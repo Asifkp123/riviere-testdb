@@ -1054,7 +1054,6 @@ class SalesManagerMainProvider with ChangeNotifier {
         }
 
         filterSalesExecutiveListActive = salesExecutiveListAcitve;
-        activeCountSalesMen = salesExecutiveListAcitve.length;
       } else {
         _hasMore = false;
       }
@@ -1198,14 +1197,45 @@ class SalesManagerMainProvider with ChangeNotifier {
     activeCountSalesMen = 0;
     vacationCountSalesMan = 0;
 
+    try {
+      int totalCount = 0;
+      int vacCount = 0;
+
+      try {
+        final totalSnap = await db
+            .collection("STAFF_DETAILS")
+            .where("STAFF_JOB_ROLE", isEqualTo: jobRole)
+            .where("STAFF_REGION", isEqualTo: region)
+            .count()
+            .get();
+        totalCount = totalSnap.count ?? 0;
+      } catch (e) {
+        print("Error fetching total staff aggregation count: $e");
+      }
+
+      try {
+        final vacSnap = await db
+            .collection("STAFF_DETAILS")
+            .where("STAFF_JOB_ROLE", isEqualTo: jobRole)
+            .where("STAFF_REGION", isEqualTo: region)
+            .where("VACATION_STATUS", isEqualTo: "On Vacation")
+            .count()
+            .get();
+        vacCount = vacSnap.count ?? 0;
+      } catch (e) {
+        print("Error fetching vacation staff aggregation count: $e");
+      }
+
+      vacationCountSalesMan = vacCount;
+      activeCountSalesMen = (totalCount - vacCount) < 0 ? 0 : (totalCount - vacCount);
+
+      print('Total Count: $totalCount, Active Count: $activeCountSalesMen, Vacation Count: $vacationCountSalesMan');
+    } catch (e) {
+      print("Error in getActiveAndVacationCount aggregation: $e");
+    }
+
     await getAllStaffActive(region, jobRole);
     await getAllStaffVacation(region, jobRole);
-
-    activeCountSalesMen = salesExecutiveListAcitve.length;
-    vacationCountSalesMan = salesExecutiveListVacation.length;
-
-    print('Active Count: $activeCountSalesMen');
-    print('Vacation Count: $vacationCountSalesMan');
 
     _isLoading = false;
     notifyListeners();
