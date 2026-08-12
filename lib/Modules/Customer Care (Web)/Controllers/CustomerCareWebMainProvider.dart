@@ -23795,6 +23795,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (allExecsSnapshot.docs.isNotEmpty) {
           for (var doc in allExecsSnapshot.docs) {
             addDocToList(doc, allSalesExecutiveList);
+
+            // Fallback: If route match is empty or no route selected, recommend executives based on Region
+            if (recommendedExecutiveList.isEmpty && targetRegion.isNotEmpty) {
+              Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+              if (checkRegionMatch(data, targetRegion)) {
+                addDocToList(doc, recommendedExecutiveList);
+              }
+            }
           }
         }
       } catch (e) {
@@ -23808,6 +23816,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             final role = (data['STAFF_JOB_ROLE'] ?? '').toString().toLowerCase();
             if (role.contains('executive') || role.contains('sales')) {
               addDocToList(doc, allSalesExecutiveList);
+
+              if (recommendedExecutiveList.isEmpty && targetRegion.isNotEmpty) {
+                if (checkRegionMatch(data, targetRegion)) {
+                  addDocToList(doc, recommendedExecutiveList);
+                }
+              }
             }
           }
         } catch (err) {
@@ -23815,7 +23829,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
-      // Default list strictly contains route recommendations (or empty if no route match)
+      // Fallback: If recommendedExecutiveList is empty, populate with all Sales Executives
+      if (recommendedExecutiveList.isEmpty) {
+        recommendedExecutiveList = List.from(allSalesExecutiveList);
+      }
+
+      // Default list contains recommendations or all executives if no specific recommendation
       salesExecutiveList = List.from(recommendedExecutiveList);
     } catch (e) {
       print("Error fetching Sales Executives: $e");
@@ -23930,6 +23949,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           if (!recommendedExecutiveList.any((a) => a.agentID == doc.id)) {
             recommendedExecutiveList.add(agentModel);
           }
+        }
+        if (recommendedExecutiveList.isEmpty) {
+          recommendedExecutiveList = List.from(allSalesExecutiveList);
         }
         salesExecutiveList = List.from(recommendedExecutiveList);
       }
@@ -28932,6 +28954,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           if (!recommendedExecutiveList.any((a) => a.agentID == doc.id)) {
             recommendedExecutiveList.add(agentModel);
           }
+        }
+        if (recommendedExecutiveList.isEmpty) {
+          recommendedExecutiveList = List.from(allSalesExecutiveList);
         }
         salesExecutiveList = List.from(recommendedExecutiveList);
       }
