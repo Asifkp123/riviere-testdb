@@ -137,8 +137,12 @@ class SalesExecutiveProvider with ChangeNotifier {
   bool hasFetchedBuildings = false;
 
   // Fetch bill details by billId
-  Future<void> fetchBillDetails(String billId) async {
+  Future<void> fetchBillDetails(String billId, {bool forceRefresh = false}) async {
     if (billId.isEmpty) return;
+
+    if (!forceRefresh && _billData != null && _billData!['BILL_ID'] == billId) {
+      return;
+    }
 
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBillDetails',
@@ -2380,13 +2384,37 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   List<CouponModel> manualCouponList = [];
+  String? _lastCouponRegionKey;
+  List<CouponModel> _cachedManualCouponList = [];
 
-  Future<void> fetchCouponRegionWise(String region) async {
+  Future<void> fetchCouponRegionWise(String region, {bool forceRefresh = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCouponRegionWise',
       customTag: region,
     );
     try {
+      if (!forceRefresh &&
+          _lastCouponRegionKey == region &&
+          _cachedManualCouponList.isNotEmpty) {
+        manualCouponList = _cachedManualCouponList
+            .map((c) => CouponModel(
+                  qty: c.qty,
+                  couponId: c.couponId,
+                  name: c.name,
+                  price: c.price,
+                  symbol: c.symbol,
+                  offerPrice: c.offerPrice,
+                  offer: c.offer,
+                  region: c.region,
+                  offerPercentage: c.offerPercentage,
+                  isSelected: false,
+                  couponVatAmountTotal: c.couponVatAmountTotal,
+                ))
+            .toList();
+        notifyListeners();
+        return;
+      }
+
       manualCouponList.clear();
 
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
@@ -2414,6 +2442,9 @@ class SalesExecutiveProvider with ChangeNotifier {
             couponVatAmountTotal: _toDouble(map["COUPON_VAT_AMOUNT_TOTAL"]),
           );
         }).toList();
+
+        _lastCouponRegionKey = region;
+        _cachedManualCouponList = List.from(manualCouponList);
 
         debugPrint("manualCouponList : ${manualCouponList.length}");
         notifyListeners();
