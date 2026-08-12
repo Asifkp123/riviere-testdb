@@ -1246,120 +1246,116 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                       //     ),
                       //   ],
                       // ),
-                      Consumer<SalesExecutiveProvider>(
-                        builder: (context, value5, child) {
-                          if (value5.availableDepositPrices.isEmpty) {
-                            return const SizedBox.shrink();
-                          }
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(
-                                text: 'Select Deposit Option',
-                                fontSize: font12,
-                                fontweight: wt600,
-                                color: grey5454,
-                              ),
-                              sizedBoxHT6,
-                              SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                physics: const BouncingScrollPhysics(),
-                                child: Row(
-                                  children: value5.availableDepositPrices.map((priceVal) {
-                                    final isSelected = (value5.fiveGallonBottlePrice == priceVal);
-                                    final labelText =
-                                        "${priceVal.toStringAsFixed(priceVal.truncateToDouble() == priceVal ? 0 : 2)} AED";
-                                    return GestureDetector(
-                                      onTap: () {
-                                        value5.selectDepositPrice(priceVal);
-                                      },
-                                      child: AnimatedContainer(
-                                        duration: const Duration(milliseconds: 200),
-                                        margin: const EdgeInsets.only(right: 8),
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 12, vertical: 6),
-                                        decoration: BoxDecoration(
-                                          color: isSelected ? const Color(0xFF2C3F9D) : const Color(0xFFF4F5F7),
-                                          borderRadius: BorderRadius.circular(20),
-                                          border: Border.all(
-                                            color: isSelected
-                                                ? const Color(0xFF2C3F9D)
-                                                : const Color(0xFFE2E8F0),
-                                            width: isSelected ? 1.5 : 1.0,
-                                          ),
-                                          boxShadow: isSelected
-                                              ? [
-                                                  BoxShadow(
-                                                    color: const Color(0xFF2C3F9D).withValues(alpha: 0.25),
-                                                    blurRadius: 6,
-                                                    offset: const Offset(0, 2),
-                                                  )
-                                                ]
-                                              : null,
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(
-                                              isSelected
-                                                  ? Icons.check_circle_rounded
-                                                  : Icons.radio_button_unchecked_rounded,
-                                              size: 14,
-                                              color: isSelected ? Colors.white : Colors.grey.shade500,
-                                            ),
-                                            const SizedBox(width: 5),
-                                            Text(
-                                              labelText,
-                                              style: TextStyle(
-                                                color: isSelected ? Colors.white : const Color(0xFF2D3748),
-                                                fontSize: 12,
-                                                fontWeight: isSelected ? wt600 : wt500,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  }).toList(),
-                                ),
-                              ),
-                              sizedBoxHT12,
-                            ],
-                          );
-                        },
-                      ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          /// 🔹 Required Bottles Field
+                          /// 🔹 Required Bottles Field (Starting of row)
                           Expanded(
                             child: Consumer<SalesExecutiveProvider>(
                               builder: (context, value4, child) {
-                                return TextFormField2_Widget(
-                                  focusNode: requiredBottlesFocusNode,
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.digitsOnly
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    TextFormField2_Widget(
+                                      focusNode: requiredBottlesFocusNode,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.digitsOnly
+                                      ],
+                                      keyboardType: TextInputType.number,
+                                      controller:
+                                          value4.enquiryCustomerRequiredBottleCt,
+                                      showMandatoryIcon: !value4.isPetBottleCustomer && !value4.isOneTimeCustomer && !_isSalesManager,
+                                      title: "Required Bottles",
+                                      onChanged: (String value) {
+                                        value4.fetchBottlePriceCalculation(value);
+                                      },
+                                      validator: (value) {
+                                        if (!value4.isPetBottleCustomer && !value4.isOneTimeCustomer && !_isSalesManager) {
+                                          if (value == null || value.isEmpty) {
+                                            return 'Please enter Bottle Count';
+                                          }
+                                          int? bottleCount = int.tryParse(value);
+                                          if (bottleCount == null || bottleCount <= 0) {
+                                            return 'Please enter a valid number greater than zero';
+                                          }
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                    if (value4.availableDepositPrices.isNotEmpty) ...[
+                                      sizedBoxHT8,
+                                      Text_Widget(
+                                        text: 'Select Deposit Option',
+                                        fontSize: font12,
+                                        fontweight: wt600,
+                                        color: grey5454,
+                                      ),
+                                      sizedBoxHT6,
+                                      SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        physics: const BouncingScrollPhysics(),
+                                        child: Row(
+                                          children: value4.availableDepositPrices.map((priceVal) {
+                                            final isSelected = (value4.fiveGallonBottlePrice == priceVal);
+                                            final labelText =
+                                                "${priceVal.toStringAsFixed(priceVal.truncateToDouble() == priceVal ? 0 : 2)} AED";
+                                            return GestureDetector(
+                                              onTap: () {
+                                                value4.selectDepositPrice(priceVal);
+                                              },
+                                              child: AnimatedContainer(
+                                                duration: const Duration(milliseconds: 200),
+                                                margin: const EdgeInsets.only(right: 8),
+                                                padding: const EdgeInsets.symmetric(
+                                                    horizontal: 12, vertical: 6),
+                                                decoration: BoxDecoration(
+                                                  color: isSelected ? const Color(0xFF2C3F9D) : const Color(0xFFF4F5F7),
+                                                  borderRadius: BorderRadius.circular(20),
+                                                  border: Border.all(
+                                                    color: isSelected
+                                                        ? const Color(0xFF2C3F9D)
+                                                        : const Color(0xFFE2E8F0),
+                                                    width: isSelected ? 1.5 : 1.0,
+                                                  ),
+                                                  boxShadow: isSelected
+                                                      ? [
+                                                          BoxShadow(
+                                                            color: const Color(0xFF2C3F9D).withValues(alpha: 0.25),
+                                                            blurRadius: 6,
+                                                            offset: const Offset(0, 2),
+                                                          )
+                                                        ]
+                                                      : null,
+                                                ),
+                                                child: Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    Icon(
+                                                      isSelected
+                                                          ? Icons.check_circle_rounded
+                                                          : Icons.radio_button_unchecked_rounded,
+                                                      size: 14,
+                                                      color: isSelected ? Colors.white : Colors.grey.shade500,
+                                                    ),
+                                                    const SizedBox(width: 5),
+                                                    Text(
+                                                      labelText,
+                                                      style: TextStyle(
+                                                        color: isSelected ? Colors.white : const Color(0xFF2D3748),
+                                                        fontSize: 12,
+                                                        fontWeight: isSelected ? wt600 : wt500,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            );
+                                          }).toList(),
+                                        ),
+                                      ),
+                                    ],
                                   ],
-                                  keyboardType: TextInputType.number,
-                                  controller:
-                                      value4.enquiryCustomerRequiredBottleCt,
-                                  showMandatoryIcon: !value4.isPetBottleCustomer && !value4.isOneTimeCustomer && !_isSalesManager,
-                                  title: "Required Bottles",
-                                  onChanged: (String value) {
-                                    value4.fetchBottlePriceCalculation(value);
-                                  },
-                                  validator: (value) {
-                                    if (!value4.isPetBottleCustomer && !value4.isOneTimeCustomer && !_isSalesManager) {
-                                      if (value == null || value.isEmpty) {
-                                        return 'Please enter Bottle Count';
-                                      }
-                                      int? bottleCount = int.tryParse(value);
-                                      if (bottleCount == null || bottleCount <= 0) {
-                                        return 'Please enter a valid number greater than zero';
-                                      }
-                                    }
-                                    return null;
-                                  },
                                 );
                               },
                             ),
