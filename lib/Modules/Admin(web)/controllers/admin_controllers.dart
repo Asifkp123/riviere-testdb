@@ -9676,8 +9676,14 @@ List<String> locationNamesTo=[];
     notifyListeners();
   }
 
-  // Admin Permissions state
   Map<String, Map<String, bool>> adminPermissions = {};
+
+  bool hasPermission(String moduleKey, String actionKey) {
+    if (adminPermissions.isEmpty) {
+      return true;
+    }
+    return adminPermissions[moduleKey]?[actionKey] == true;
+  }
 
   void initAdminPermissions({Map<String, dynamic>? existingPermissions}) {
     final modules = [
@@ -9687,24 +9693,24 @@ List<String> locationNamesTo=[];
       {'key': 'service_request', 'actions': ['view']},
       {'key': 'routes', 'actions': ['view', 'add', 'edit', 'delete']},
       {'key': 'staffs', 'actions': ['view', 'add', 'edit', 'delete', 'mark_vacation']},
-      {'key': 'coupons', 'actions': ['add', 'delete']},
-      {'key': 'products', 'actions': ['add', 'edit', 'delete']},
-      {'key': 'manage_notifications', 'actions': ['add']},
-      {'key': 'customers', 'actions': ['edit']},
+      {'key': 'coupons', 'actions': ['view', 'add', 'delete']},
+      {'key': 'products', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'manage_notifications', 'actions': ['view', 'add']},
+      {'key': 'customers', 'actions': ['view', 'edit']},
       {'key': 'reports', 'actions': ['view']},
       {'key': 'complaint_category', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'region', 'actions': ['add', 'edit', 'delete']},
-      {'key': 'location', 'actions': ['add', 'edit', 'delete']},
-      {'key': 'buildings', 'actions': ['add', 'edit', 'delete']},
-      {'key': 'customer_type', 'actions': ['add', 'edit', 'delete']},
-      {'key': 'add_job_role', 'actions': ['add', 'edit', 'delete']},
-      {'key': 'current_supplier', 'actions': ['add', 'edit', 'delete']},
+      {'key': 'region', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'location', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'buildings', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'customer_type', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'add_job_role', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'current_supplier', 'actions': ['view', 'add', 'edit', 'delete']},
       {'key': 'update_agreement', 'actions': ['view']},
       {'key': 'update_permission', 'actions': ['view']},
       {'key': 'dsr_clearance', 'actions': ['view']},
       {'key': 'sales_clearance', 'actions': ['view']},
       {'key': 'bulk_change', 'actions': ['view']},
-      {'key': 'compositions', 'actions': ['add', 'edit', 'delete']},
+      {'key': 'compositions', 'actions': ['view', 'add', 'edit', 'delete']},
       {'key': 'price_request', 'actions': ['view']},
       {'key': 'default_region', 'actions': ['view']},
     ];

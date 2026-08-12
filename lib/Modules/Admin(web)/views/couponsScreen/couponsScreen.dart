@@ -169,16 +169,17 @@ class _CouponsScreenState extends State<CouponsScreen> {
                 //   height: 50,
                 // ),
                 sizedBoxWT15,
-                PrimaryButton_Widget(
-                  text: 'Add Coupon',
-                  fontSize: 19,
-                  fontweight: wt500,
-                  onPressed: () {
-                    adminProvider.clearCoupon();
-                    provider.showAddCouponScreen();
-                  },
-                  height: 50,
-                )
+                if (adminProvider.hasPermission('coupons', 'add'))
+                  PrimaryButton_Widget(
+                    text: 'Add Coupon',
+                    fontSize: 19,
+                    fontweight: wt500,
+                    onPressed: () {
+                      adminProvider.clearCoupon();
+                      provider.showAddCouponScreen();
+                    },
+                    height: 50,
+                  )
               ],
             ),
           ),
@@ -467,43 +468,44 @@ class _CouponsScreenState extends State<CouponsScreen> {
                                                   //   ),
                                                   // ),
                                                   // const SizedBox(height: 4),
-                                                  Container(
-                                                    decoration: BoxDecoration(
-                                                      color: whiteFFFF,
-                                                      borderRadius: BorderRadius.circular(20),
-                                                      boxShadow: [
-                                                        BoxShadow(
-                                                          color: Colors.black.withOpacity(0.08),
-                                                          blurRadius: 4,
-                                                          offset: const Offset(0, 1),
+                                                  if (adminProvider.hasPermission('coupons', 'delete'))
+                                                    Container(
+                                                      decoration: BoxDecoration(
+                                                        color: whiteFFFF,
+                                                        borderRadius: BorderRadius.circular(20),
+                                                        boxShadow: [
+                                                          BoxShadow(
+                                                            color: Colors.black.withOpacity(0.08),
+                                                            blurRadius: 4,
+                                                            offset: const Offset(0, 1),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      child: IconButton(
+                                                        padding: const EdgeInsets.all(8),
+                                                        constraints: const BoxConstraints(
+                                                          minWidth: 36,
+                                                          minHeight: 36,
                                                         ),
-                                                      ],
+                                                        visualDensity: const VisualDensity(
+                                                          horizontal: -2,
+                                                          vertical: -2,
+                                                        ),
+                                                        icon: const Icon(
+                                                          Icons.delete_outline,
+                                                          color: Colors.red,
+                                                        ),
+                                                        iconSize: 16,
+                                                        tooltip: 'Delete',
+                                                        onPressed: () {
+                                                          _showDeleteCouponDialog(
+                                                            context,
+                                                            adminProvider,
+                                                            coupon,
+                                                          );
+                                                        },
+                                                      ),
                                                     ),
-                                                    child: IconButton(
-                                                      padding: const EdgeInsets.all(8),
-                                                      constraints: const BoxConstraints(
-                                                        minWidth: 36,
-                                                        minHeight: 36,
-                                                      ),
-                                                      visualDensity: const VisualDensity(
-                                                        horizontal: -2,
-                                                        vertical: -2,
-                                                      ),
-                                                      icon: const Icon(
-                                                        Icons.delete_outline,
-                                                        color: Colors.red,
-                                                      ),
-                                                      iconSize: 16,
-                                                      tooltip: 'Delete',
-                                                      onPressed: () {
-                                                        _showDeleteCouponDialog(
-                                                          context,
-                                                          adminProvider,
-                                                          coupon,
-                                                        );
-                                                      },
-                                                    ),
-                                                  ),
                                                 ],
                                               ),
                                             ),

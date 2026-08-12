@@ -93,48 +93,50 @@ class addSupplierScreen extends StatelessWidget {
                                           Row(
                                             children: [
                                               sizedBoxWT5,
-                                              Opacity(
-                                                opacity: isSelected?1:0,
-                                                child: Container(
-                                                  height: 35,
-                                                  width: 35,
-                                                  decoration: BoxDecoration(
-                                                    shape: BoxShape.circle,
-                                                    border: Border.all(color: black1111),
-                                                  ),
-                                                  child: IconButton(
-                                                    style: IconButton.styleFrom(
-                                                      backgroundColor: whiteFFFF,
+                                              if (value.hasPermission('current_supplier', 'edit'))
+                                                Opacity(
+                                                  opacity: isSelected?1:0,
+                                                  child: Container(
+                                                    height: 35,
+                                                    width: 35,
+                                                    decoration: BoxDecoration(
+                                                      shape: BoxShape.circle,
+                                                      border: Border.all(color: black1111),
                                                     ),
-                                                    onPressed: () {
-                                                      value.editSupplierForAdmin(context,suppiler.supplierId);
-                                                    },
-                                                    icon: Image.asset("assets/web/icons/editbutton.png", scale: 4),
+                                                    child: IconButton(
+                                                      style: IconButton.styleFrom(
+                                                        backgroundColor: whiteFFFF,
+                                                      ),
+                                                      onPressed: () {
+                                                        value.editSupplierForAdmin(context,suppiler.supplierId);
+                                                      },
+                                                      icon: Image.asset("assets/web/icons/editbutton.png", scale: 4),
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
                                               sizedBoxWT5,
-                                              Opacity(
-                                                opacity: isSelected?1:0,
-                                                child: Container(
-                                                  height: 35,
-                                                  width: 35,
-                                                  decoration: BoxDecoration(
-                                                    shape: BoxShape.circle,
-                                                    border: Border.all(color: black1111),
-                                                  ),
-                                                  child: IconButton(
-                                                    style: IconButton.styleFrom(
-                                                      backgroundColor: whiteFFFF,
+                                              if (value.hasPermission('current_supplier', 'delete'))
+                                                Opacity(
+                                                  opacity: isSelected?1:0,
+                                                  child: Container(
+                                                    height: 35,
+                                                    width: 35,
+                                                    decoration: BoxDecoration(
+                                                      shape: BoxShape.circle,
+                                                      border: Border.all(color: black1111),
                                                     ),
-                                                    onPressed: () {
-                                                      showDeleteConfirmationDialog( context, suppiler.supplierId,"deleteSupplier",'');
-                                                      // value.deleteRegionForAdmin(region.id);
-                                                    },
-                                                    icon: Image.asset("assets/web/icons/deletebutton.png", scale: 4),
+                                                    child: IconButton(
+                                                      style: IconButton.styleFrom(
+                                                        backgroundColor: whiteFFFF,
+                                                      ),
+                                                      onPressed: () {
+                                                        showDeleteConfirmationDialog( context, suppiler.supplierId,"deleteSupplier",'');
+                                                        // value.deleteRegionForAdmin(region.id);
+                                                      },
+                                                      icon: Image.asset("assets/web/icons/deletebutton.png", scale: 4),
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
                                             ],
                                           ),
                                       ],
@@ -161,40 +163,43 @@ class addSupplierScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                          SizedBox(
-                            height: 50,
-                            child: FloatingActionButton(
-                              backgroundColor: whiteFFFF,
-                              onPressed: () {
-                                if (value.supplierNameController.text.trim().isEmpty) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text_Widget(text: "Supplier name cannot be empty!",fontSize: 14,color: whiteFFFF,fontweight: FontWeight.w400,),
-                                      backgroundColor: Colors.red,
-                                    ),
-                                  );
-                                  return;
-                                }
-                                if(value.editingSupplierId?.isNotEmpty??false){
-                                  value.addSuppliersForAdmin(context,"EDIT", value.editingSupplierId??"");
-                                }
-                                else{
-                                  value.addSuppliersForAdmin(context,"NEW","" );
-                                }
-        
-                                value.clearSupplierForAdmin();
-                                value.editingSupplierId="";
-                              },
-                              shape: CircleBorder(side: BorderSide(color: blue3F9D)),
-                              child: (value.editingSupplierId!=null&&value.editingSupplierId!.isNotEmpty)?
-                              Text_Widget(text: "Save",fontSize: 14,fontweight: FontWeight.w500, color: violet3F9D,):
-                              Icon(
-                                Icons.add,
-                                color: blue3F9D,
-                                size: 30,
+                          if ((value.editingSupplierId != null && value.editingSupplierId!.isNotEmpty)
+                              ? value.hasPermission('current_supplier', 'edit')
+                              : value.hasPermission('current_supplier', 'add'))
+                            SizedBox(
+                              height: 50,
+                              child: FloatingActionButton(
+                                backgroundColor: whiteFFFF,
+                                onPressed: () {
+                                  if (value.supplierNameController.text.trim().isEmpty) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text_Widget(text: "Supplier name cannot be empty!",fontSize: 14,color: whiteFFFF,fontweight: FontWeight.w400,),
+                                        backgroundColor: Colors.red,
+                                      ),
+                                    );
+                                    return;
+                                  }
+                                  if(value.editingSupplierId?.isNotEmpty??false){
+                                    value.addSuppliersForAdmin(context,"EDIT", value.editingSupplierId??"");
+                                  }
+                                  else{
+                                    value.addSuppliersForAdmin(context,"NEW","" );
+                                  }
+          
+                                  value.clearSupplierForAdmin();
+                                  value.editingSupplierId="";
+                                },
+                                shape: CircleBorder(side: BorderSide(color: blue3F9D)),
+                                child: (value.editingSupplierId!=null&&value.editingSupplierId!.isNotEmpty)?
+                                Text_Widget(text: "Save",fontSize: 14,fontweight: FontWeight.w500, color: violet3F9D,):
+                                Icon(
+                                  Icons.add,
+                                  color: blue3F9D,
+                                  size: 30,
+                                ),
                               ),
-                            ),
-                          )
+                            )
                         ],
                       ),
                     ],
