@@ -16912,32 +16912,7 @@ class CashierProvider with ChangeNotifier {
 
       print("Total docs fetched: ${snapshot.docs.length}");
 
-      for (var doc in snapshot.docs) {
-        final data = doc.data();
-        print("Processing docId: ${doc.id}, data: $data");
 
-        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
-        String routeNumbers =
-            (data["ROUTE_NUMBER"] as List<dynamic>?)?.join(', ') ?? '';
-
-        print(
-            "Route numbers: $routeNumbers, otherProducts count: ${otherProducts.length}");
-
-        for (var product in otherProducts) {
-          int quantity = product["quantity"] ?? 0;
-          double price = (product["PRICE"] ?? 0.0).toDouble();
-
-          print(
-              "  ➝ Product: ${product["productName"]}, Qty: $quantity, Price: $price");
-
-          customersByPaymentTypeList.add({
-            'route': routeNumbers,
-            'product_name': product["productName"] ?? "",
-            'quantity': quantity,
-            'price': price,
-          });
-        }
-      }
     } catch (e, st) {
       print("Error fetching $type data: $e");
       print("Stacktrace: $st");
