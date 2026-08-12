@@ -1614,11 +1614,12 @@ class _LoopScreenState extends State<LoopScreen> {
                     // loopToChangeDeliveryDay();
                     // testPro.updateProductImagesInFirestore();
                     // deleteExcelCustomers();
-                    resetAllStockValues();
+                    // resetAllStockValues();
+                    syncStaffFirstNameToStocks();
                     // deleteProduct("1752750850111");
                     // updateStocksWithBottleIds();
                   },
-                  child: const Text('Import customer Data',style: TextStyle(
+                  child: const Text('Import cASDASDustomer Data',style: TextStyle(
                       color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                   ),),
                 ),
@@ -4677,4 +4678,171 @@ Future<void> storeClearance() async {
   print('\n🎉 Store Clearance Finished Successfully!');
   print('   Inventory Documents Deleted : $inventoryDeleted');
   print('   Warehouse Stocks Reset      : $warehouseStocksReset');
+}
+
+Future<void> syncStaffFirstNameToStocks() async {
+  final db = FirebaseFirestore.instance;
+
+  print("========== SYNC START ==========");
+
+  try {
+    // STEP 1: Fetch all Sales Executive staff from STAFF_DETAILS
+    print("Step 1: Fetching STAFF_DETAILS where STAFF_JOB_ROLE = 'Sales Executive'...");
+
+    QuerySnapshot staffSnapshot = await db
+        .collection("STAFF_DETAILS")
+        .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+        .get();
+
+    print("Staff docs found: ${staffSnapshot.docs.length}");
+
+    if (staffSnapshot.docs.isEmpty) {
+      print("No staff found with role 'Sales Executive'. Aborting sync.");
+      print("========== SYNC END ==========");
+      return;
+    }
+
+    // STEP 2: Build a map of STAFF_ID -> FIRST_NAME
+    Map<String, String> staffIdToFirstName = {};
+
+    for (var staffDoc in staffSnapshot.docs) {
+      try {
+        Map<String, dynamic> staffData = staffDoc.data() as Map<String, dynamic>;
+
+        String staffId = staffData['STAFF_ID']?.toString() ?? '';
+        String firstName = staffData['FIRST_NAME']?.toString() ?? '';
+
+        if (staffId.isEmpty || firstName.isEmpty) {
+          print("Skipping staff doc ${staffDoc.id} -> missing STAFF_ID or FIRST_NAME");
+          continue;
+        }
+
+        staffIdToFirstName[staffId] = firstName;
+        print("Mapped -> STAFF_ID: $staffId | FIRST_NAME: $firstName");
+      } catch (e) {
+        print("Error reading staff doc ${staffDoc.id}: $e");
+        continue;
+      }
+    }
+
+    print("Total valid staff mapped: ${staffIdToFirstName.length}");
+
+    if (staffIdToFirstName.isEmpty) {
+      print("No valid staff mappings built. Aborting sync.");
+      print("========== SYNC END ==========");
+      return;
+    }
+
+    // STEP 3: Fetch all STOCKS docs where TYPE = 'Sales Executive'
+    print("Step 2: Fetching STOCKS where TYPE = 'Sales Executive'...");
+
+    QuerySnapshot stocksSnapshot = await db
+        .collection("STOCKS")
+        .where('TYPE', isEqualTo: 'Sales Executive')
+        .get();
+
+    print("Stock docs found: ${stocksSnapshot.docs.length}");
+
+    if (stocksSnapshot.docs.isEmpty) {
+      print("No STOCKS docs found for 'Sales Executive'. Nothing to update.");
+      print("========== SYNC END ==========");
+      return;
+    }
+
+    // STEP 4: Match TYPE_ID with STAFF_ID and prepare batch update
+    int matchedCount = 0;
+    int skippedCount = 0;
+    int alreadyCorrectCount = 0;
+
+    // Firestore batch limit is 500 writes, so we chunk if needed
+    List<WriteBatch> batches = [];
+    WriteBatch currentBatch = db.batch();
+    int opsInCurrentBatch = 0;
+
+    for (var stockDoc in stocksSnapshot.docs) {
+      try {
+        Map<String, dynamic> stockData = stockDoc.data() as Map<String, dynamic>;
+
+        String typeId = stockData['TYPE_ID']?.toString() ?? '';
+        String currentTypeName = stockData['TYPE_NAME']?.toString() ?? '';
+
+        if (typeId.isEmpty) {
+          print("Skipping STOCKS doc ${stockDoc.id} -> TYPE_ID missing");
+          skippedCount++;
+          continue;
+        }
+
+        if (!staffIdToFirstName.containsKey(typeId)) {
+          print("Skipping STOCKS doc ${stockDoc.id} -> No matching staff for TYPE_ID: $typeId");
+          skippedCount++;
+          continue;
+        }
+
+        String correctFirstName = staffIdToFirstName[typeId]!;
+
+        if (currentTypeName == correctFirstName) {
+          print("Already correct -> STOCKS doc ${stockDoc.id} | TYPE_ID: $typeId | TYPE_NAME: $currentTypeName (no update needed)");
+          alreadyCorrectCount++;
+          continue;
+        }
+
+        print("MATCH -> STOCKS doc ${stockDoc.id}");
+        print("   TYPE_ID: $typeId");
+        print("   OLD TYPE_NAME: $currentTypeName");
+        print("   NEW TYPE_NAME: $correctFirstName");
+
+        // Only update TYPE_NAME field, nothing else, merge true = no other fields touched
+        currentBatch.set(
+          stockDoc.reference,
+          {'TYPE_NAME': correctFirstName},
+          SetOptions(merge: true),
+        );
+
+        opsInCurrentBatch++;
+        matchedCount++;
+
+        // Firestore batch max = 500 operations
+        if (opsInCurrentBatch >= 450) {
+          batches.add(currentBatch);
+          currentBatch = db.batch();
+          opsInCurrentBatch = 0;
+        }
+      } catch (e) {
+        print("Error processing STOCKS doc ${stockDoc.id}: $e");
+        skippedCount++;
+        continue;
+      }
+    }
+
+    // Add the last batch if it has pending operations
+    if (opsInCurrentBatch > 0) {
+      batches.add(currentBatch);
+    }
+
+    print("---------------------------------");
+    print("Matched & queued for update: $matchedCount");
+    print("Already correct (skipped): $alreadyCorrectCount");
+    print("Skipped (no match/error): $skippedCount");
+    print("Total batches to commit: ${batches.length}");
+    print("---------------------------------");
+
+    if (batches.isEmpty) {
+      print("No updates needed. Nothing was changed.");
+      print("========== SYNC END ==========");
+      return;
+    }
+
+    // STEP 5: Commit all batches
+    for (int i = 0; i < batches.length; i++) {
+      print("Committing batch ${i + 1} of ${batches.length}...");
+      await batches[i].commit();
+      print("Batch ${i + 1} committed successfully.");
+    }
+
+    print("========== SYNC COMPLETE ==========");
+    print("Total STOCKS docs updated: $matchedCount");
+  } catch (e, stackTrace) {
+    print("SYNC ERROR: $e");
+    print("StackTrace: $stackTrace");
+  }
 }

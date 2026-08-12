@@ -16106,7 +16106,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .collection("STOCKS")
           .where('TYPE', isEqualTo: staffType)
           .where('TYPE_ID', isEqualTo: typeId)
-          .where('TYPE_NAME', isEqualTo: typeName)
+          // .where('TYPE_NAME', isEqualTo: typeName)
           .get();
 
       if (stockSnapshot.docs.isEmpty) {
