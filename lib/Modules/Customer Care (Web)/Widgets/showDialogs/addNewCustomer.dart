@@ -196,6 +196,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
                     return InkWell(
                       onTap: () async {
+                        rValue.setSectionNo("");
                         rValue.toggleRegion(region.regionName, region.regionId);
                         
                         // Start fetching routes immediately
