@@ -57,7 +57,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                   children: [
                     InkWell(
                       onTap: () {
-                        callNext(ProfileScreenForSalesManager(userId: addedById,userName: addedByName,userPhone: addedByPhone,), context);
+                        callNext(ProfileScreenForSalesManager(userId: addedById,userName: addedByName,userPhone: addedByPhone, userRegion: salesmanRegion,), context);
                       },
                       child: CircleAvatar(
                         radius: 15,

@@ -405,7 +405,6 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20App/Models/myOrdersModel.dart';
 
 import '../../../Constants/my_functions.dart';
-
 import '../../Customer Care (Web)/modalClass/Ticket.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
 import '../../Sales Executive/controller/serviceAgreementControllerForSE.dart';
@@ -456,7 +455,7 @@ class InvoicePdfNewExport {
             pw.SizedBox(height: 16),
             pw.Container(
               padding: const pw.EdgeInsets.all(1),
-              decoration:  pw.BoxDecoration(
+              decoration: pw.BoxDecoration(
                 borderRadius: pw.BorderRadius.all(pw.Radius.circular(5)),
                 border: pw.Border.all(color: PdfColors.grey300),
               ),
@@ -474,7 +473,8 @@ class InvoicePdfNewExport {
 
       debugPrint("PDF_GEN: Exporting/saving on device...");
       if (kIsWeb) {
-        await Printing.layoutPdf(onLayout: (format) => pdfBytes, name: 'Invoice_$billId');
+        await Printing.layoutPdf(
+            onLayout: (format) => pdfBytes, name: 'Invoice_$billId');
       } else {
         await _saveOnMobile(pdfBytes, billId);
       }
@@ -537,7 +537,7 @@ class InvoicePdfNewExport {
                 ],
               ),
             ),
-            
+
             // Right Box: Totals & Amount in words
             pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.end,
@@ -548,9 +548,11 @@ class InvoicePdfNewExport {
                     children: [
                       // Subtotal (bordered)
                       pw.Container(
-                        padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                        padding: const pw.EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 5),
                         decoration: pw.BoxDecoration(
-                          border: pw.Border.all(color: PdfColors.black, width: 0.8),
+                          border:
+                              pw.Border.all(color: PdfColors.black, width: 0.8),
                         ),
                         child: pw.Row(
                           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
@@ -577,7 +579,8 @@ class InvoicePdfNewExport {
                       pw.SizedBox(height: 4),
                       // Rounding
                       pw.Padding(
-                        padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const pw.EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3),
                         child: pw.Row(
                           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                           children: [
@@ -602,7 +605,8 @@ class InvoicePdfNewExport {
                       pw.SizedBox(height: 2),
                       // Total Before Tax
                       pw.Padding(
-                        padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const pw.EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3),
                         child: pw.Row(
                           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                           children: [
@@ -627,7 +631,8 @@ class InvoicePdfNewExport {
                       pw.SizedBox(height: 2),
                       // Total Tax Amount
                       pw.Padding(
-                        padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const pw.EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3),
                         child: pw.Row(
                           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                           children: [
@@ -652,9 +657,11 @@ class InvoicePdfNewExport {
                       pw.SizedBox(height: 4),
                       // Total Amount (bordered)
                       pw.Container(
-                        padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                        padding: const pw.EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 5),
                         decoration: pw.BoxDecoration(
-                          border: pw.Border.all(color: PdfColors.black, width: 0.8),
+                          border:
+                              pw.Border.all(color: PdfColors.black, width: 0.8),
                         ),
                         child: pw.Row(
                           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
@@ -685,7 +692,8 @@ class InvoicePdfNewExport {
                 // Converted Amount in Words box
                 pw.Container(
                   width: 250,
-                  padding: const pw.EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                  padding: const pw.EdgeInsets.symmetric(
+                      vertical: 8, horizontal: 10),
                   decoration: pw.BoxDecoration(
                     border: pw.Border.all(color: PdfColors.black, width: 0.8),
                     borderRadius: pw.BorderRadius.circular(8),
@@ -706,7 +714,7 @@ class InvoicePdfNewExport {
             ),
           ],
         ),
-        
+
         pw.SizedBox(height: 35),
 
         // Signatures Row
@@ -800,7 +808,8 @@ class InvoicePdfNewExport {
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
               if (logoImage != null)
-                pw.Image(logoImage, width: 100, height: 40, fit: pw.BoxFit.contain),
+                pw.Image(logoImage,
+                    width: 100, height: 40, fit: pw.BoxFit.contain),
               pw.SizedBox(width: 8),
               pw.Expanded(
                 child: pw.Column(
@@ -825,15 +834,18 @@ class InvoicePdfNewExport {
                     pw.SizedBox(height: 2),
                     pw.Text(
                       "Plot No 504, ICAD 1, Mussaffah, 9745, Abu Dhabi",
-                      style: const pw.TextStyle(fontSize: 7, color: PdfColors.black),
+                      style: const pw.TextStyle(
+                          fontSize: 7, color: PdfColors.black),
                     ),
                     pw.Text(
                       "Tel: +9712500280",
-                      style: const pw.TextStyle(fontSize: 7, color: PdfColors.black),
+                      style: const pw.TextStyle(
+                          fontSize: 7, color: PdfColors.black),
                     ),
                     pw.Text(
                       "email: accounts.riviere@agthia.com",
-                      style: const pw.TextStyle(fontSize: 7, color: PdfColors.black),
+                      style: const pw.TextStyle(
+                          fontSize: 7, color: PdfColors.black),
                     ),
                     pw.Text(
                       "TRN: 100264623800003",
@@ -872,14 +884,18 @@ class InvoicePdfNewExport {
             children: [
               pw.Container(
                 width: double.infinity,
-                padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding:
+                    const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: pw.BoxDecoration(
                   border: pw.Border.all(color: PdfColors.grey400, width: 0.5),
                   borderRadius: pw.BorderRadius.circular(6),
                 ),
                 child: pw.Text(
                   "Bill to",
-                  style: pw.TextStyle(font: boldFont, fontSize: 11, fontWeight: pw.FontWeight.bold),
+                  style: pw.TextStyle(
+                      font: boldFont,
+                      fontSize: 11,
+                      fontWeight: pw.FontWeight.bold),
                 ),
               ),
               pw.SizedBox(height: 6),
@@ -895,7 +911,10 @@ class InvoicePdfNewExport {
                   children: [
                     pw.Text(
                       customerData.customerName,
-                      style: pw.TextStyle(font: boldFont, fontSize: 11, fontWeight: pw.FontWeight.bold),
+                      style: pw.TextStyle(
+                          font: boldFont,
+                          fontSize: 11,
+                          fontWeight: pw.FontWeight.bold),
                     ),
                     pw.SizedBox(height: 3),
                     pw.Text(
@@ -1381,8 +1400,8 @@ class _PdfTableRow {
       vatPercent,
       vatAmt,
       net;
-  _PdfTableRow(this.slNo, this.date, this.doNo, this.description, this.qty, this.unitPrice,
-      this.gross, this.vatPercent, this.vatAmt, this.net);
+  _PdfTableRow(this.slNo, this.date, this.doNo, this.description, this.qty,
+      this.unitPrice, this.gross, this.vatPercent, this.vatAmt, this.net);
 }
 
 class InvoicePdfExport {
@@ -9502,23 +9521,110 @@ class ServiceAgreementsPdfExportInDb {
 
         continue; // Skip Pet Bottles
       }
-    }
-    for (var item in agreementData.products.values) {
+
+      double displayPrice = item.price;
+      bool isCouponProduct = item.productStatus == "COUPON_PRODUCT" ||
+          (item.plans != null && item.plans!.toUpperCase() == "COUPON") ||
+          (item.agreementType.isNotEmpty && item.agreementType.toUpperCase() == "COUPON");
+
+      if (isCouponProduct) {
+        double couponPrice = 0.0;
+        if (item.couponPrice != null && item.couponPrice! > 0) {
+          couponPrice = item.couponPrice!;
+        }
+        if (couponPrice == 0.0 && agreementData.couponData.isNotEmpty) {
+          for (var c in agreementData.couponData) {
+            if (c.productId == item.productId && c.price > 0) {
+              couponPrice = c.price.toDouble();
+              break;
+            }
+          }
+          if (couponPrice == 0.0) {
+            for (var c in agreementData.couponData) {
+              if (c.price > 0) {
+                couponPrice = c.price.toDouble();
+                break;
+              }
+            }
+          }
+          if (couponPrice == 0.0) {
+            for (var c in agreementData.couponData) {
+              if (c.offerPrice > 0) {
+                couponPrice = c.offerPrice.toDouble();
+                break;
+              }
+            }
+          }
+        }
+
+        if (couponPrice == 0.0 &&
+            item.originalPrice != null &&
+            item.originalPrice! > 0 &&
+            item.price > 0 &&
+            item.price < item.originalPrice!) {
+          couponPrice = item.price;
+        }
+
+        if (couponPrice == 0.0) {
+          double totalBill = agreementData.totalPrice > 0 ? agreementData.totalPrice : agreementData.totalBillAmount;
+          if (totalBill > 0) {
+            double depositAmt = (agreementData.fiveGallonBottle.deposit != 0 && agreementType != "Lost")
+                ? (agreementData.fiveGallonBottle.deposit * (agreementData.fiveGallonBottle.depositPrice > 0 ? agreementData.fiveGallonBottle.depositPrice : 20.0))
+                : 0.0;
+            double facilityAmt = (agreementData.fiveGallonBottle.facility != 0 && agreementType != "Lost")
+                ? (agreementData.fiveGallonBottle.facility * (agreementData.fiveGallonBottle.facilityPrice > 0 ? agreementData.fiveGallonBottle.facilityPrice : 7.0))
+                : 0.0;
+
+            double otherSalesAmt = 0.0;
+            agreementData.products.forEach((key, p) {
+              if (p != item) {
+                bool pIsCoupon = p.productStatus == "COUPON_PRODUCT" ||
+                    (p.plans != null && p.plans!.toUpperCase() == "COUPON") ||
+                    (p.agreementType.isNotEmpty && p.agreementType.toUpperCase() == "COUPON");
+                if (!pIsCoupon && (p.plans == "Sale" || p.price > 0)) {
+                  otherSalesAmt += (p.quantity - p.lostQuantity) * p.price;
+                }
+              }
+            });
+
+            double petBottleAmt = 0.0;
+            if (agreementData.petBottleProducts != null && agreementData.petBottleProducts!.isNotEmpty) {
+              agreementData.petBottleProducts!.forEach((key, val) {
+                if (val is Map) {
+                  double pPrice = (val['PRICE'] ?? val['price'] ?? 0).toDouble();
+                  int pQty = (val['QUANTITY'] ?? val['quantity'] ?? 0) as int;
+                  petBottleAmt += pPrice * pQty;
+                }
+              });
+            }
+
+            double netCoupon = totalBill - (depositAmt + facilityAmt + otherSalesAmt + petBottleAmt);
+            if (netCoupon > 0) {
+              couponPrice = netCoupon;
+            }
+          }
+        }
+
+        displayPrice = couponPrice;
+      }
+
       if (agreementType == 'New' || agreementType == 'Extra') {
-        if (item.productCategory == "Accessories") {
+        if (item.productCategory == "Accessories" || isCouponProduct) {
+          bool isFreeFacility =
+              item.plans == "Facility" && !isCouponProduct && displayPrice == 0;
           tableData.add([
             item.productName,
             item.plans ?? "",
-            item.plans == "Facility" ? '0' : item.price.toStringAsFixed(2),
+            isFreeFacility ? '0' : displayPrice.toStringAsFixed(2),
             item.quantity.toString(),
-            item.plans == "Facility"
+            isFreeFacility
                 ? '0.0'
-                : (item.price * item.quantity).toStringAsFixed(2),
+                : (displayPrice * item.quantity).toStringAsFixed(2),
           ]);
         }
       } else {
-        if (item.productCategory == "Accessories" &&
-            item.plans == "Facility" &&
+        if ((item.productCategory == "Accessories" || isCouponProduct) &&
+            (item.plans == "Facility" || isCouponProduct) &&
             item.productName != "Service Cooler") {
           double accessoryAmount = 0.0;
 
@@ -9527,16 +9633,20 @@ class ServiceAgreementsPdfExportInDb {
               accessoryAmount = 0.0;
             } else {
               int remainingQty = item.quantity - item.lostQuantity;
-              accessoryAmount = remainingQty * item.price;
+              accessoryAmount = remainingQty * displayPrice;
             }
+          } else if (isCouponProduct) {
+            accessoryAmount = displayPrice * item.quantity;
           }
 
           tableData.add([
             item.productName,
             item.plans ?? "",
-            agreementType == "Lost" ? item.price.toStringAsFixed(2) : '0',
+            agreementType == "Lost" || isCouponProduct
+                ? displayPrice.toStringAsFixed(2)
+                : '0',
             item.quantity.toString(),
-            agreementType == "Lost"
+            agreementType == "Lost" || isCouponProduct
                 ? accessoryAmount.toStringAsFixed(2)
                 : '0.0',
           ]);

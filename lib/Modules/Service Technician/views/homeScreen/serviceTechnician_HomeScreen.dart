@@ -74,6 +74,8 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                         userId: userId,
                         userName: userName,
                         userPhone: userPhone,
+                        userRegion: userRegion,
+                        userDesignation: userDesignation,
                       ),
                       context);
                 },

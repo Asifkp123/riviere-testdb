@@ -108,6 +108,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     final mobPro = context.read<MobileNumberProvider>();
     final salesPro = context.read<SalesExecutiveProvider>();
 
+    carePro.fetchStaffForSections();
+
     print('📍 [Step 1] Fetching regions...');
     await carePro.getRegionsForAddNewCustomer();
 
@@ -1525,6 +1527,38 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                         .getLocationByRoutesCC(
                                                             context,
                                                             selection.routeNo);
+                                                    await routeValue
+                                                        .getBuldingNameByLocationCCForNew(
+                                                      routeValue.regionName,
+                                                      selection.routeNo,
+                                                      "",
+                                                      filterByRoute: true,
+                                                    );
+                                                    if (routeValue
+                                                        .buildingsList
+                                                        .isNotEmpty) {
+                                                      final b = routeValue
+                                                          .buildingsList
+                                                          .firstWhere(
+                                                        (element) => element
+                                                            .section
+                                                            .isNotEmpty,
+                                                        orElse: () =>
+                                                            routeValue
+                                                                .buildingsList
+                                                                .first,
+                                                      );
+                                                      if (b.section.isNotEmpty) {
+                                                        routeValue.setSectionNo(
+                                                            b.section);
+                                                        await routeValue
+                                                            .fetchStaffByRouteAndSection(
+                                                          selection.routeNo,
+                                                          b.section,
+                                                          region: routeValue.regionName,
+                                                        );
+                                                      }
+                                                    }
                                                   },
                                                 );
                                         },
@@ -1668,6 +1702,13 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   selection.buildingName);
                                               nValue.setSectionNo(
                                                   selection.section);
+                                              await nValue
+                                                  .fetchStaffByRouteAndSection(
+                                                selection.buildingRoute.isNotEmpty
+                                                    ? selection.buildingRoute
+                                                    : nValue.routeNo,
+                                                selection.section,
+                                              );
 
                                               String buildingId = selection
                                                       .buildingId.isNotEmpty
@@ -1722,6 +1763,13 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   selection.buildingNumber);
                                               nValue.setSectionNo(
                                                   selection.section);
+                                              await nValue
+                                                  .fetchStaffByRouteAndSection(
+                                                selection.buildingRoute.isNotEmpty
+                                                    ? selection.buildingRoute
+                                                    : nValue.routeNo,
+                                                selection.section,
+                                              );
 
                                               String buildingId = selection
                                                       .buildingId.isNotEmpty
@@ -1777,6 +1825,51 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   ),
                                 ),
                               ],
+                            ),
+
+                            Consumer<CustomerCareWebMainProvider>(
+                              builder: (context, p, _) {
+                                final sec = p.sectionNo ?? '';
+                                final staff = p.sectionStaffMap[sec] ??
+                                    p.sectionStaffMap[sec.toLowerCase()] ??
+                                    '';
+                                if (sec.isEmpty && staff.isEmpty) {
+                                  return const SizedBox.shrink();
+                                }
+                                return Container(
+                                  margin: const EdgeInsets.only(top: 10),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF8ED0FF)
+                                        .withOpacity(0.15),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                        color: const Color(0xFF3F9DFF)
+                                            .withOpacity(0.3)),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.person,
+                                          size: 16, color: Color(0xFF3F9DFF)),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        [
+                                          if (sec.isNotEmpty) "Section: $sec",
+                                          if (staff.isNotEmpty)
+                                            "Staff Name: $staff",
+                                        ].join("  |  "),
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
                             ),
 
                             const SizedBox(height: 16),

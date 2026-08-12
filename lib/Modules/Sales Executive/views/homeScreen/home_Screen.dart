@@ -917,7 +917,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                         provider.fetchBuildings(region, provider.homeSelectedRoute, '', fromLoc: true);
 
                         print(provider.homeSelectedRoute);
-                        print("dddddddddd");
+                        print("ddddddddddexecccccccccc");
                         callNext(
                             EnquiryButtonTabScreen(
                               userId: userId,

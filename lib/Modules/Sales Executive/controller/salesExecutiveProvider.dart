@@ -3031,7 +3031,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     String logId,
     bool isFromTask,
     bool isFromCustReq,
-  ) async {
+  )
+  async {
     isEnquiryLoaderOn();
     try {
       log("Document Id : $docId");
@@ -9763,6 +9764,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool isLoadingSalesmanStaff = false;
   List<Map<String, String>> salesmanStaffList = [];
 
   Future<void> fetchSalesmanStaff() async {
@@ -9771,6 +9773,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       customTag: 'route-$selectedRoute',
     );
     try {
+      isLoadingSalesmanStaff = true;
+      notifyListeners();
+
       salesmanStaffList.clear();
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -9790,12 +9795,12 @@ class SalesExecutiveProvider with ChangeNotifier {
           'section': doc['SECTION'] ?? '',
         });
       }
-
-      notifyListeners();
     } catch (e) {
       session.trackError(e.toString());
       rethrow;
     } finally {
+      isLoadingSalesmanStaff = false;
+      notifyListeners();
       session.end();
     }
   }
@@ -14043,7 +14048,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   // }
   Future<void> stockTransferApprove(
       String actualDocId, String executiveId, String receiverRouteId,
-      {String? senderExecutiveId}) async {
+      {String? senderExecutiveId})
+  async {
     print(
         "Starting stockTransferApprove for docId: $actualDocId, executiveId: $executiveId, receiverRouteId: $receiverRouteId");
     // isApprovingDriverToExecutive = true;
@@ -14183,7 +14189,13 @@ class SalesExecutiveProvider with ChangeNotifier {
       rethrow;
     }
   }
-
+  void applyApprovedLocalStateExecutive(StockTransferModel item) {
+    item.transferStatus = "Approved";
+    filterStockTransferList.removeWhere(
+          (e) => e.docId == item.docId || e.transferId == item.transferId,
+    );
+    notifyListeners();
+  }
   Future<void> revertTransferToPending(String actualDocId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'revertTransferToPending',
@@ -18385,11 +18397,21 @@ class SalesExecutiveProvider with ChangeNotifier {
     String? routeNumber,
     String? from,
     String? transferDocId,
-  }) async {
+    String? approveDocId,
+    String? approveExecutiveId,
+    String? approveReceiverRouteId,
+    String? approveSenderExecutiveId,
+    String? approvedByUserId,
+    String? approvedByUserName,
+    String? approvedByPhone,
+    String? approvedByJobRole,
+  })
+  async {
     final prefs = await SharedPreferences.getInstance();
     final String? userId = prefs.getString('userId');
 
-    final url = Uri.parse("$backendUrl/api/increment-in-stock-executive");
+    // final url = Uri.parse("$backendUrl/api/increment-in-stock-executive");
+    final url = Uri.parse("$backendUrl/api/increment-in-stock-executive-test");
 
     log("🔵 incrementInStockExecutive: calling $url");
     log("🔵 params -> transferToExecutiveId:$transferToExecutiveId, executiveId:$executiveId, "
@@ -18411,9 +18433,17 @@ class SalesExecutiveProvider with ChangeNotifier {
               "from": from,
               "transferDocId": transferDocId,
               "userId": userId,
+              "approveDocId": approveDocId,
+              "approveExecutiveId": approveExecutiveId,
+              "approveReceiverRouteId": approveReceiverRouteId,
+              "approveSenderExecutiveId": approveSenderExecutiveId,
+              "approvedByUserId": approvedByUserId,
+              "approvedByUserName": approvedByUserName,
+              "approvedByPhone": approvedByPhone,
+              "approvedByJobRole": approvedByJobRole,
             }),
           )
-          .timeout(const Duration(seconds: 30));
+          .timeout(const Duration(minutes: 5));
 
       log("🔵 incrementInStockExecutive: response ${response.statusCode} -> ${response.body}");
 
@@ -21796,6 +21826,45 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
   }
 
+  bool sameCustomerFiveFieldMatch = false;
+  Future<void> checkFiveFieldSameCustomer() async {
+    final location = enquiryCustomerLocationCt.text.trim();
+    final building = enquiryCustomerBuildingNameCt.text.trim();
+    final buildingNumber = enquiryCustomerBuildingNumberCt.text.trim();
+    final floor = enquiryCustomerFloorCt.text.trim();
+    final room = enquiryCustomerRoomNumberCt.text.trim();
+
+    if (location.isEmpty || building.isEmpty || buildingNumber.isEmpty || floor.isEmpty || room.isEmpty) {
+      sameCustomerFiveFieldMatch = false;
+      notifyListeners();
+      return;
+    }
+
+    final q = await FirebaseFirestore.instance
+        .collection('ENQUIRIES')
+        .where('LOCATION', isEqualTo: location)
+        .where('BUILDING_NAME', isEqualTo: building)
+        .where('BUILDING_NUMBER', isEqualTo: buildingNumber)
+        .where('FLOOR', isEqualTo: floor)
+        .where('ROOM_NUMBER', isEqualTo: room)
+        .get();
+
+    bool matchFound = false;
+    if (q.docs.isNotEmpty) {
+      if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
+        matchFound = q.docs.any((doc) {
+          final data = doc.data() as Map<String, dynamic>?;
+          final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
+          return docEnquiryId != currentEnquiryId;
+        });
+      } else {
+        matchFound = true;
+      }
+    }
+
+    sameCustomerFiveFieldMatch = matchFound;
+    notifyListeners();
+  }
   List<String> getAllEnteredPhoneNumbers() {
     final Set<String> phones = {};
 

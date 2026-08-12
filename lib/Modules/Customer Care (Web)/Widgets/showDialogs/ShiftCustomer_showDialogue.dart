@@ -74,6 +74,12 @@ class _ShiftCustomer_showDialogueState
     buildingNameFocusNode = FocusNode();
     buildingNumberFocusNode = FocusNode();
 
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider =
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      provider.fetchStaffForSections();
+    });
+
     locationFocusNode.onKey = (FocusNode node, RawKeyEvent event) {
       if (event is RawKeyDownEvent &&
           event.logicalKey == LogicalKeyboardKey.tab) {
@@ -1058,11 +1064,19 @@ class _ShiftCustomer_showDialogueState
                                                 (TextEditingValue value) {
                                               if (value.text.isEmpty)
                                                 return provider.buildingList;
+                                              final query = value.text.toLowerCase();
                                               return provider.buildingList
-                                                  .where((b) => b.buildingName
-                                                      .toLowerCase()
-                                                      .contains(value.text
-                                                          .toLowerCase()));
+                                                  .where((b) =>
+                                                      b.buildingName
+                                                          .toLowerCase()
+                                                          .contains(query) ||
+                                                      b.buildingNumber
+                                                          .toLowerCase()
+                                                          .contains(query) ||
+                                                      (b.section != null &&
+                                                          b.section!
+                                                              .toLowerCase()
+                                                              .contains(query)));
                                             },
                                             optionsViewBuilder:
                                                 (context, onSelected, options) {
@@ -1101,6 +1115,17 @@ class _ShiftCustomer_showDialogueState
                                                             final isHighlighted =
                                                                 highlightedIndex ==
                                                                     index;
+                                                            final sec = option.section ?? '';
+                                                            final staffName =
+                                                                provider.sectionStaffMap[sec] ??
+                                                                provider.sectionStaffMap[sec.toLowerCase()] ??
+                                                                '';
+                                                            final subtitleText = [
+                                                              if (sec.isNotEmpty)
+                                                                '$sec',
+                                                              if (staffName.isNotEmpty)
+                                                                'Staff: $staffName',
+                                                            ].join(' | ');
                                                             return ListTile(
                                                               tileColor: isHighlighted
                                                                   ? blue8ED0
@@ -1109,6 +1134,14 @@ class _ShiftCustomer_showDialogueState
                                                                   : null,
                                                               title: Text(option
                                                                   .buildingName),
+                                                              subtitle: subtitleText.isNotEmpty
+                                                                  ? Text(
+                                                                      subtitleText,
+                                                                      style: const TextStyle(
+                                                                          fontSize: 11,
+                                                                          color: Colors.grey),
+                                                                    )
+                                                                  : null,
                                                               onTap: () =>
                                                                   onSelected(
                                                                       option),
@@ -1185,6 +1218,13 @@ class _ShiftCustomer_showDialogueState
                                               provider
                                                   .buildingNumberShiftCustomerController
                                                   .text = selected.buildingNumber;
+                                              if (selected.section != null &&
+                                                  selected.section!.isNotEmpty) {
+                                                provider.setSectionNo(selected.section!);
+                                                provider.fetchStaffByRouteAndSection(
+                                                    selectedRoute,
+                                                    selected.section!);
+                                              }
                                             },
                                             fieldViewBuilder: (context,
                                                 textController,
@@ -1319,7 +1359,7 @@ class _ShiftCustomer_showDialogueState
                                                   initialValue:
                                                       TextEditingValue(
                                                     text: provider
-                                                        .buildingNameShiftCustomerController
+                                                        .buildingNumberShiftCustomerController
                                                         .text,
                                                   ),
                                                   displayStringForOption:
@@ -1331,12 +1371,19 @@ class _ShiftCustomer_showDialogueState
                                                       return provider
                                                           .buildingList;
 
+                                                    final query = value.text.toLowerCase();
                                                     return provider.buildingList
-                                                        .where((b) => b
-                                                            .buildingNumber
-                                                            .toLowerCase()
-                                                            .contains(value.text
-                                                                .toLowerCase()));
+                                                        .where((b) =>
+                                                            b.buildingNumber
+                                                                .toLowerCase()
+                                                                .contains(query) ||
+                                                            b.buildingName
+                                                                .toLowerCase()
+                                                                .contains(query) ||
+                                                            (b.section != null &&
+                                                                b.section!
+                                                                    .toLowerCase()
+                                                                    .contains(query)));
                                                   },
                                                   optionsViewBuilder: (context,
                                                       onSelected, options) {
@@ -1382,6 +1429,19 @@ class _ShiftCustomer_showDialogueState
                                                                   final isHighlighted =
                                                                       highlightedIndex ==
                                                                           index;
+                                                                  final sec = option.section ?? '';
+                                                                  final staffName =
+                                                                      provider.sectionStaffMap[sec] ??
+                                                                      provider.sectionStaffMap[sec.toLowerCase()] ??
+                                                                      '';
+                                                                  final subtitleText = [
+                                                                    if (option.buildingName.isNotEmpty)
+                                                                      option.buildingName,
+                                                                    if (sec.isNotEmpty)
+                                                                      sec,
+                                                                    if (staffName.isNotEmpty)
+                                                                      'Staff: $staffName',
+                                                                  ].join(' | ');
                                                                   return ListTile(
                                                                     tileColor: isHighlighted
                                                                         ? blue8ED0
@@ -1389,10 +1449,17 @@ class _ShiftCustomer_showDialogueState
                                                                         : null,
                                                                     title: Text(
                                                                         option
-                                                                            .buildingNumber),
-                                                                    subtitle: Text(
-                                                                        option
-                                                                            .buildingName),
+                                                                            .buildingNumber.isNotEmpty
+                                                                            ? option.buildingNumber
+                                                                            : option.buildingName),
+                                                                    subtitle: subtitleText.isNotEmpty
+                                                                        ? Text(
+                                                                            subtitleText,
+                                                                            style: const TextStyle(
+                                                                                fontSize: 11,
+                                                                                color: Colors.grey),
+                                                                          )
+                                                                        : null,
                                                                     onTap: () =>
                                                                         onSelected(
                                                                             option),
@@ -1468,6 +1535,14 @@ class _ShiftCustomer_showDialogueState
                                                     provider.buildingNameShiftCustomerController
                                                             .text =
                                                         selected.buildingName;
+                                                    if (selected.section != null &&
+                                                        selected.section!.isNotEmpty) {
+                                                      provider.setSectionNo(selected.section!);
+                                                      provider.fetchStaffByRouteAndSection(
+                                                          selectedRoute,
+                                                          selected.section!,
+                                                          region: selectedRegion);
+                                                    }
                                                   },
                                                   fieldViewBuilder: (context,
                                                       textController,
@@ -2448,6 +2523,40 @@ class _ShiftCustomer_showDialogueState
                                                   : const Text("No Products"),
 
                                               sizedBoxHT10,
+                                         Consumer<CustomerCareWebMainProvider>(
+                                           builder: (context, p, _) {
+                                             final sec = p.sectionNo ?? p.selectedBuilding?.section ?? '';
+                                             final staff = p.sectionStaffMap[sec] ?? (p.salesmanName != '-' ? p.salesmanName : '');
+                                             if (sec.isEmpty && staff.isEmpty) return const SizedBox.shrink();
+                                             return Container(
+                                               margin: const EdgeInsets.only(bottom: 10),
+                                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                               decoration: BoxDecoration(
+                                                 color: blue8ED0.withOpacity(0.1),
+                                                 borderRadius: BorderRadius.circular(8),
+                                                 border: Border.all(color: blue8ED0.withOpacity(0.3)),
+                                               ),
+                                               child: Row(
+                                                 mainAxisSize: MainAxisSize.min,
+                                                 children: [
+                                                   const Icon(Icons.person, size: 16, color: blue3F9D),
+                                                   const SizedBox(width: 8),
+                                                   Text(
+                                                     [
+                                                       if (sec.isNotEmpty) "$sec",
+                                                       if (staff.isNotEmpty) "Staff Name: $staff",
+                                                     ].join("  |  "),
+                                                     style: const TextStyle(
+                                                       fontSize: 12,
+                                                       fontWeight: FontWeight.w600,
+                                                       color: black1111,
+                                                     ),
+                                                   ),
+                                                 ],
+                                               ),
+                                             );
+                                           },
+                                         ),
                                               AddOtherProductDropDown(
                                                 region: value
                                                             .regionForProductPriceChange ==

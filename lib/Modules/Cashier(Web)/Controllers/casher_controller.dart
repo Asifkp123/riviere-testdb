@@ -11721,7 +11721,7 @@ class CashierProvider with ChangeNotifier {
         }
 
         // CANCEL CASE
-        if (agreementType == "CANCEL" && fromWhere != "LOST") {
+        if (agreementType == "CANCEL" && fromWhere != "LOST" && fromWhere != "ONLINE") {
           print("wsdffffffffffffff");
           if (depositCount > 0) {
             productsList.add({
@@ -11808,7 +11808,7 @@ class CashierProvider with ChangeNotifier {
         }
       });
 
-      if (agreementType == "CANCEL" && fromWhere != "LOST") {
+      if (agreementType == "CANCEL" && fromWhere != "LOST" && fromWhere != "ONLINE") {
         print("eeeeeeeeeeeeeee");
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
@@ -12414,7 +12414,7 @@ class CashierProvider with ChangeNotifier {
         }
 
         // CANCEL CASE
-        if (agreementType == "CANCEL" && fromWhere != "LOST") {
+        if (agreementType == "CANCEL" && fromWhere != "LOST" && fromWhere != "ONLINE") {
           print("wsdffffffffffffff");
           if (depositCount > 0) {
             productsList.add({
@@ -12501,7 +12501,7 @@ class CashierProvider with ChangeNotifier {
         }
       });
 
-      if (agreementType == "CANCEL" && fromWhere != "LOST") {
+      if (agreementType == "CANCEL" && fromWhere != "LOST" && fromWhere != "ONLINE") {
         print("eeeeeeeeeeeeeee");
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
@@ -19814,26 +19814,57 @@ class CashierProvider with ChangeNotifier {
           .get();
 
       Map<String, int> couponIndexMap = {};
-      try {
-        final masterCouponsSnap = await db.collection("COUPONS").get();
-        for (var cDoc in masterCouponsSnap.docs) {
-          final cData = cDoc.data();
-          final cId = (cData["COUPON_ID"] ?? cDoc.id).toString();
-          final cName = (cData["NAME"] ?? cData["PRODUCT_NAME"] ?? "").toString().trim().toLowerCase();
-          final rawIdx = cData["INDEX"] ?? cData["INDEX_NUMBER"] ?? cData["SORT_INDEX"];
-          if (rawIdx != null) {
-            final int idxVal = rawIdx is num
-                ? rawIdx.toInt()
-                : (rawIdx is String ? int.tryParse(rawIdx) ?? 999 : 999);
-            couponIndexMap[cId] = idxVal;
-            couponIndexMap[cDoc.id] = idxVal;
-            if (cName.isNotEmpty) {
-              couponIndexMap[cName] = idxVal;
-            }
+      if (productsSnapshot.docs.isNotEmpty) {
+        final Set<String> stockCouponIds = {};
+        for (var doc in productsSnapshot.docs) {
+          Map<dynamic, dynamic> map = doc.data();
+          final String cId = (map["COUPON_ID"] ?? "").toString();
+          if (cId.isNotEmpty) {
+            stockCouponIds.add(cId);
           }
         }
-      } catch (err) {
-        print("Error fetching master coupons for index mapping: $err");
+        if (stockCouponIds.isNotEmpty) {
+          try {
+            final idsList = stockCouponIds.toList();
+            for (var i = 0; i < idsList.length; i += 30) {
+              final batch = idsList.sublist(
+                  i, i + 30 > idsList.length ? idsList.length : i + 30);
+              var masterCouponsSnap = await db
+                  .collection("COUPONS")
+                  .where("COUPON_ID", whereIn: batch)
+                  .get();
+              if (masterCouponsSnap.docs.isEmpty) {
+                masterCouponsSnap = await db
+                    .collection("COUPONS")
+                    .where(FieldPath.documentId, whereIn: batch)
+                    .get();
+              }
+              for (var cDoc in masterCouponsSnap.docs) {
+                final cData = cDoc.data();
+                final cId = (cData["COUPON_ID"] ?? cDoc.id).toString();
+                final cName = (cData["NAME"] ?? cData["PRODUCT_NAME"] ?? "")
+                    .toString()
+                    .trim()
+                    .toLowerCase();
+                final rawIdx = cData["INDEX"] ??
+                    cData["INDEX_NUMBER"] ??
+                    cData["SORT_INDEX"];
+                if (rawIdx != null) {
+                  final int idxVal = rawIdx is num
+                      ? rawIdx.toInt()
+                      : (rawIdx is String ? int.tryParse(rawIdx) ?? 999 : 999);
+                  couponIndexMap[cId] = idxVal;
+                  couponIndexMap[cDoc.id] = idxVal;
+                  if (cName.isNotEmpty) {
+                    couponIndexMap[cName] = idxVal;
+                  }
+                }
+              }
+            }
+          } catch (err) {
+            print("Error fetching master coupons for index mapping: $err");
+          }
+        }
       }
 
       cashierCouponsData.clear();
@@ -20059,37 +20090,15 @@ class CashierProvider with ChangeNotifier {
           .collection("PRODUCTS")
           .get();
 
-      Map<String, int> couponIndexMap = {};
-      try {
-        final masterCouponsSnap = await db.collection("COUPONS").get();
-        for (var cDoc in masterCouponsSnap.docs) {
-          final cData = cDoc.data();
-          final cId = (cData["COUPON_ID"] ?? cDoc.id).toString();
-          final rawIdx = cData["INDEX"] ?? cData["INDEX_NUMBER"] ?? cData["SORT_INDEX"];
-          if (rawIdx != null) {
-            final int idxVal = rawIdx is num
-                ? rawIdx.toInt()
-                : (rawIdx is String ? int.tryParse(rawIdx) ?? 999 : 999);
-            couponIndexMap[cId] = idxVal;
-            couponIndexMap[cDoc.id] = idxVal;
-          }
-        }
-      } catch (err) {
-        print("Error fetching master coupons for index mapping: $err");
-      }
-
       couponList.clear();
       for (var productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productData = productDoc.data();
         String couponId = productData['COUPON_ID'] ?? '';
         if (couponId.isNotEmpty) {
-          int indexVal = couponIndexMap[couponId] ?? couponIndexMap[productDoc.id] ?? 999;
-          if (indexVal == 999) {
-            final rawIndex = productData['INDEX'] ?? productData['INDEX_NUMBER'] ?? productData['SORT_INDEX'];
-            indexVal = rawIndex is num
-                ? rawIndex.toInt()
-                : (rawIndex is String ? int.tryParse(rawIndex) ?? 999 : 999);
-          }
+          final rawIndex = productData['INDEX'] ?? productData['INDEX_NUMBER'] ?? productData['SORT_INDEX'];
+          int indexVal = rawIndex is num
+              ? rawIndex.toInt()
+              : (rawIndex is String ? int.tryParse(rawIndex) ?? 999 : 999);
 
           Map<String, dynamic> mergedData = Map.from(productData);
           mergedData['INDEX'] = indexVal;

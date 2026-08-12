@@ -1,3 +1,4 @@
+import 'package:riviere/Services/firestore_logger.dart';
 // import 'package:flutter/cupertino.dart';
 // import 'package:flutter/material.dart';
 //
@@ -186,6 +187,9 @@ class ServiceTechProvider with ChangeNotifier {
     DateTime updatedDateTime,
     Servicerequestcontrollers servReqPro, // pass provider
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateServicePendingDate',
+    );
     try {
       // --- Step 1: Update local list first ---
       int index = servReqPro.allServiceRequests
@@ -212,10 +216,15 @@ class ServiceTechProvider with ChangeNotifier {
         'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
 
+      session.trackUpdate("SERVICE_REQUEST", requestId, 1);
+
       final querySnapShot = await FirebaseFirestore.instance
           .collection("SERIAL_NUMBER")
           .where("SERIAL_NUMBER", isEqualTo: serialNumber)
           .get();
+
+      session.trackRead("SERIAL_NUMBER",
+          "SERIAL_NUMBER=$serialNumber", querySnapShot.docs.length);
 
       if (querySnapShot.docs.isNotEmpty) {
         await FirebaseFirestore.instance
@@ -225,10 +234,14 @@ class ServiceTechProvider with ChangeNotifier {
           "STATUS": "IN_PROGRESS",
           'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp()
         }, SetOptions(merge: true));
+
+        session.trackUpdate("SERIAL_NUMBER", querySnapShot.docs.first.id, 1);
       }
     } catch (e) {
       debugPrint('Error updating service request: $e');
       // Optionally, revert local change if needed
+    } finally {
+      session.end();
     }
   }
 
@@ -443,6 +456,9 @@ class ServiceTechProvider with ChangeNotifier {
   }
 
   Future<void> fetchSpareParts(BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSpareParts',
+    );
     isLoadingSpares = true;
     sparePartsError = null;
     notifyListeners();
@@ -457,6 +473,9 @@ class ServiceTechProvider with ChangeNotifier {
           .where('REGION_ID', isEqualTo: technicianRegionId)
           .limit(1)
           .get();
+
+      session.trackRead("STOCKS",
+          "TYPE=WAREHOUSE,REGION_ID=$technicianRegionId", stockSnapshot.docs.length);
 
       if (stockSnapshot.docs.isEmpty) {
         sparePartsError = 'No warehouse found for your region.';
@@ -474,12 +493,16 @@ class ServiceTechProvider with ChangeNotifier {
           .where('PRODUCT_CATEGORY_NAME', isEqualTo: 'Spare Parts')
           .get();
 
+      session.trackRead("STOCKS/$stockDocId/PRODUCTS",
+          "PRODUCT_CATEGORY_NAME=Spare Parts", productsSnapshot.docs.length);
+
       sparePartsList = productsSnapshot.docs
           .map((doc) => techProductModel.fromMap(doc.data()))
           .toList();
     } catch (e) {
       sparePartsError = 'Failed to load spare parts: $e';
     } finally {
+      session.end();
       isLoadingSpares = false;
       notifyListeners();
     }
@@ -517,6 +540,9 @@ class ServiceTechProvider with ChangeNotifier {
   DateTime? fetchedSaleDate;
 
   Future<void> fetchSaleDate(String serialNumber) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSaleDate',
+    );
     fetchedSaleDate = null;
     notifyListeners();
 
@@ -530,6 +556,9 @@ class ServiceTechProvider with ChangeNotifier {
           .where('SERIAL_NUMBER', isEqualTo: serialNumber)
           .limit(1)
           .get();
+
+      session.trackRead("SERIAL_NUMBER",
+          "SERIAL_NUMBER=$serialNumber", snap.docs.length);
 
       print('   Docs found         : ${snap.docs.length}');
 
@@ -568,10 +597,15 @@ class ServiceTechProvider with ChangeNotifier {
       print('════════════════════════════════');
       fetchedSaleDate = null;
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
   Future<DateTime?> fetchSaleDateAndReturn(String serialNumber) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSaleDateAndReturn',
+    );
     try {
       if (serialNumber.isEmpty) return null;
 
@@ -580,6 +614,9 @@ class ServiceTechProvider with ChangeNotifier {
           .where('SERIAL_NUMBER', isEqualTo: serialNumber)
           .limit(1)
           .get();
+
+      session.trackRead("SERIAL_NUMBER",
+          "SERIAL_NUMBER=$serialNumber", snap.docs.length);
 
       if (snap.docs.isEmpty) return null;
 
@@ -593,6 +630,8 @@ class ServiceTechProvider with ChangeNotifier {
     } catch (e) {
       print('Error fetching sale date: $e');
       return null;
+    } finally {
+      session.end();
     }
   }
 
@@ -631,6 +670,9 @@ class ServiceTechProvider with ChangeNotifier {
 
   // Map<String, int> _selectedSparePartsQty = {};
   Future<void> loadSavedSpareParts(String serviceRequestId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'loadSavedSpareParts',
+    );
     try {
       print("🔄 loadSavedSpareParts CALLED for: $serviceRequestId");
 
@@ -644,6 +686,8 @@ class ServiceTechProvider with ChangeNotifier {
           .collection('SERVICE_REQUEST')
           .doc(serviceRequestId)
           .get();
+
+      session.trackRead("SERVICE_REQUEST", serviceRequestId, doc.exists ? 1 : 0);
 
       final sparePartsList = List<Map<String, dynamic>>.from(
         doc.data()?['SPARE_PARTS_LIST'] ?? [],
@@ -678,6 +722,8 @@ class ServiceTechProvider with ChangeNotifier {
       print("✅ loadSavedSpareParts done — loaded: $loadedQty");
     } catch (e) {
       print("❌ loadSavedSpareParts error: $e");
+    } finally {
+      session.end();
     }
   }
 

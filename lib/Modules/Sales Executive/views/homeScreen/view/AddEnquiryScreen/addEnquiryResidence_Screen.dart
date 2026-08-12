@@ -686,6 +686,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                         provider.selectedRoute,
                         region,
                         formKeyBottomSheet);
+                    provider.checkFiveFieldSameCustomer();
                   },
                   readOnly: true,
                   controller: provider.enquiryCustomerLocationCt,
@@ -763,6 +764,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                     region,
                     provider.enquiryCustomerBuildingNameCt.text,
                     formKeyBottomSheet);
+                provider.checkFiveFieldSameCustomer();
               },
               readOnly: true,
               controller: provider.enquiryCustomerBuildingNameCt,
@@ -800,6 +802,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                               provider.enquiryCustomerBuildingNumberCt.text,
                               formKeyBottomSheet,
                             );
+                            provider.checkFiveFieldSameCustomer();
                           },
                           readOnly: true,
                           controller: provider.enquiryCustomerBuildingNumberCt,
@@ -898,6 +901,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                     ],
                     onChanged: (value) async {
                       value3.enquiryCustomerRoomNumberCt.clear();
+                      value3.checkFiveFieldSameCustomer();
                     },
                     // validator: (value) {
                     //   if (value == null || value.isEmpty) {
@@ -933,6 +937,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                           ],
                           onChanged: (value) async {
                             value3.validateRoomAndPhones();
+                            value3.checkFiveFieldSameCustomer();
                           },
                           // validator: (value) {
                           //   if (value == null || value.isEmpty) {
@@ -2185,8 +2190,10 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                           }
                                           bool isSameCustomer =
 
-                                                  !value3.roomExists &&
-                                                  !value3.hasAnyPhoneConflict;
+
+                                              !value3.roomExists &&
+                                                  !value3.hasAnyPhoneConflict &&
+                                                  !value3.sameCustomerFiveFieldMatch;
 
                                           if (!isSameCustomer) {
                                             showSuccessSnackbar(context,"Same customer request sent successfully.");
@@ -2556,7 +2563,12 @@ Future<void> processSave(
     customerId = "CT$newCode";
   }
 
-  bool isSameCustomer = !value3.roomExists && !value3.hasAnyPhoneConflict;
+  bool isSameCustomer =
+
+
+      !value3.roomExists &&
+          !value3.hasAnyPhoneConflict &&
+          !value3.sameCustomerFiveFieldMatch;
   if (!isSameCustomer) {
     showSuccessSnackbar(context, "Same customer request sent successfully.");
   }

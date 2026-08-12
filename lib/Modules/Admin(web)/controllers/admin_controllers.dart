@@ -120,7 +120,7 @@ class AdminProvider with ChangeNotifier {
       await getRegionsForAdmin();
       await fetchJobRoles();
       getJobRollForAdmin();
-      await getRouteDetails(); // ✅ Fetch route details on startup
+      // await getRouteDetails(); // ✅ Fetch route details on startup
       await getLocations();
     }
 
@@ -4503,7 +4503,7 @@ List<String> locationNamesTo=[];
     session.end();
   }
 
-  Future<void> getBuildingDetailsRoutes(String routeno) async {
+  Future<void> getBuildingDetailsRoutes(String routeno,String regionName,) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getBuildingDetailsRoutes',
     );
@@ -4512,6 +4512,7 @@ List<String> locationNamesTo=[];
 
     var datas = await db
         .collection("BUILDINGS")
+        .where("REGION", isEqualTo: regionName)
         .where("ROUTE_NUMBER", isEqualTo: routeno)
         .orderBy("ADDED_DATE", descending: true)
         .get();
@@ -5608,6 +5609,10 @@ List<String> locationNamesTo=[];
         staffDetails["SECTION"] = selectedSection;
       }
 
+      if (_selectedJobRole.toLowerCase() == "admin") {
+        staffDetails["PERMISSIONS"] = getFormattedAdminPermissions();
+      }
+
       await db
           .collection("STAFF_DETAILS")
           .doc(staffId)
@@ -5615,7 +5620,7 @@ List<String> locationNamesTo=[];
           session.trackWrite('PRODUCTS', 'doc', 1);
 
       //admin section
-      if (_selectedJobRole == "Admin") {
+      if (_selectedJobRole == "Admin" || _selectedJobRole.toLowerCase() == "admin") {
         final Map<String, dynamic> adminData = {
           "ADMIN_NAME": fullName,
           "ADMIN_PHONE": staffPhoneNumberController.text.trim(),
@@ -5623,6 +5628,7 @@ List<String> locationNamesTo=[];
           "ADDED_BY": addedBy,
           "STATUS": "ACTIVE",
           "ADDED_TIME": timestampNow,
+          "PERMISSIONS": getFormattedAdminPermissions(),
         };
         await db
             .collection("ADMINS")
@@ -6785,6 +6791,16 @@ List<String> locationNamesTo=[];
     selectedStaffRole = staffRole ?? 'All';
     _selectedRouteNoForReport = staffRoute ?? '';
     selectedStatuss = status ?? 'Active';
+
+    if (!isAnyStaffFilterActive()) {
+      filteredStaffList.clear();
+      addStaffDetailsList.clear();
+      staffList.clear();
+      staffDocCount = 0;
+      isStaffLoading = false;
+      notifyListeners();
+      return;
+    }
 
     try {
       // reset pagination
@@ -9300,6 +9316,10 @@ List<String> locationNamesTo=[];
         editStaff["SECTION"] = selectedSection;
       }
 
+      if (_selectedJobRole.toLowerCase() == "admin") {
+        editStaff["PERMISSIONS"] = getFormattedAdminPermissions();
+      }
+
       // Update staff document
       await db
           .collection("STAFF_DETAILS")
@@ -9321,13 +9341,14 @@ List<String> locationNamesTo=[];
           session.trackWrite('STAFF_DETAILS', 'doc');
 
       // Update Admin record if applicable
-      if (_selectedJobRole == "Admin") {
+      if (_selectedJobRole == "Admin" || _selectedJobRole.toLowerCase() == "admin") {
         final Map<String, dynamic> adminData = {
           "ADMIN_NAME": fullName,
           "ADMIN_PHONE": staffPhoneNumberController.text.trim(),
           "ADMIN_ID": staffId,
           "STATUS": "ACTIVE",
           "UPDATED_TIME": timestampNow,
+          "PERMISSIONS": getFormattedAdminPermissions(),
         };
         await db
             .collection("ADMINS")
@@ -9561,6 +9582,12 @@ List<String> locationNamesTo=[];
         staffImageUrl = data["STAFF_IMAGE"] ?? '';
         // Clear any previously selected new image
         _tempDeactivationStatus = data["ACTIVE_CUSTOMER"] == "NO";
+        if (data.containsKey("PERMISSIONS") || data.containsKey("PERMISSIONS")) {
+          Map<String, dynamic> rawPerms = Map<String, dynamic>.from(data["PERMISSIONS"] ?? data["PERMISSIONS"] ?? {});
+          initAdminPermissions(existingPermissions: rawPerms);
+        } else {
+          initAdminPermissions();
+        }
         notifyListeners();
       }
     } catch (e) {
@@ -9649,6 +9676,98 @@ List<String> locationNamesTo=[];
     notifyListeners();
   }
 
+  // Admin Permissions state
+  Map<String, Map<String, bool>> adminPermissions = {};
+
+  void initAdminPermissions({Map<String, dynamic>? existingPermissions}) {
+    final modules = [
+      {'key': 'new_enquiry', 'actions': ['view', 'edit']},
+      {'key': 'phone_order', 'actions': ['view']},
+      {'key': 'same_customer', 'actions': ['view']},
+      {'key': 'service_request', 'actions': ['view']},
+      {'key': 'routes', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'staffs', 'actions': ['view', 'add', 'edit', 'delete', 'mark_vacation']},
+      {'key': 'coupons', 'actions': ['add', 'delete']},
+      {'key': 'products', 'actions': ['add', 'edit', 'delete']},
+      {'key': 'manage_notifications', 'actions': ['add']},
+      {'key': 'customers', 'actions': ['edit']},
+      {'key': 'reports', 'actions': ['view']},
+      {'key': 'complaint_category', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'region', 'actions': ['add', 'edit', 'delete']},
+      {'key': 'location', 'actions': ['add', 'edit', 'delete']},
+      {'key': 'buildings', 'actions': ['add', 'edit', 'delete']},
+      {'key': 'customer_type', 'actions': ['add', 'edit', 'delete']},
+      {'key': 'add_job_role', 'actions': ['add', 'edit', 'delete']},
+      {'key': 'current_supplier', 'actions': ['add', 'edit', 'delete']},
+      {'key': 'update_agreement', 'actions': ['view']},
+      {'key': 'update_permission', 'actions': ['view']},
+      {'key': 'dsr_clearance', 'actions': ['view']},
+      {'key': 'sales_clearance', 'actions': ['view']},
+      {'key': 'bulk_change', 'actions': ['view']},
+      {'key': 'compositions', 'actions': ['add', 'edit', 'delete']},
+      {'key': 'price_request', 'actions': ['view']},
+      {'key': 'default_region', 'actions': ['view']},
+    ];
+
+    Map<String, Map<String, bool>> newPerms = {};
+    for (var mod in modules) {
+      String modKey = mod['key'] as String;
+      List<String> actions = mod['actions'] as List<String>;
+      Map<String, bool> actionMap = {};
+
+      Map<String, dynamic>? existingMod = (existingPermissions != null && existingPermissions[modKey] != null)
+          ? Map<String, dynamic>.from(existingPermissions[modKey])
+          : null;
+
+      for (var act in actions) {
+        if (existingMod != null && existingMod.containsKey(act)) {
+          actionMap[act] = existingMod[act] == true;
+        } else {
+          actionMap[act] = false;
+        }
+      }
+      newPerms[modKey] = actionMap;
+    }
+
+    adminPermissions = newPerms;
+    notifyListeners();
+  }
+
+  void toggleAdminPermission(String moduleKey, String actionKey, bool value) {
+    if (!adminPermissions.containsKey(moduleKey)) {
+      adminPermissions[moduleKey] = {};
+    }
+    adminPermissions[moduleKey]![actionKey] = value;
+    notifyListeners();
+  }
+
+  void toggleAllPermissionsForModule(String moduleKey, bool selectAll) {
+    if (adminPermissions.containsKey(moduleKey)) {
+      adminPermissions[moduleKey]!.updateAll((key, value) => selectAll);
+      notifyListeners();
+    }
+  }
+
+  void toggleSelectAllGlobalPermissions(bool selectAll) {
+    adminPermissions.forEach((modKey, actMap) {
+      actMap.updateAll((key, value) => selectAll);
+    });
+    notifyListeners();
+  }
+
+  void clearAdminPermissions() {
+    adminPermissions.clear();
+    notifyListeners();
+  }
+
+  Map<String, dynamic> getFormattedAdminPermissions() {
+    Map<String, dynamic> result = {};
+    adminPermissions.forEach((modKey, actMap) {
+      result[modKey] = Map<String, dynamic>.from(actMap);
+    });
+    return result;
+  }
+
   // Clear Staff Details........
   void clearStaffField() {
     staffEmployeeIdController.clear();
@@ -9668,6 +9787,7 @@ List<String> locationNamesTo=[];
     selectedStaffImage = null;
     base64CompressedStaffImage = '';
     staffImageUrl = '';
+    clearAdminPermissions();
     notifyListeners();
   }
 
@@ -14433,70 +14553,62 @@ List<String> locationNamesTo=[];
         .toList();
   }
 
-  // Future<void> deleteRoute(String routeId) async {
-  //   try {
-  //     await db.collection("ROUTES").doc(routeId).delete();
-  //
-  //     // ✅ Remove from local list
-  //     routeDetailsList.removeWhere((route) => route.routeId == routeId);
-  //
-  //     notifyListeners(); // ✅ Notify UI to update
-  //
-  //     print("Route deleted successfully.");
-  //   } catch (e) {
-  //     print("Error deleting route: $e");
-  //   }
-  // }
   // Future<void> deleteRoute(String routeId, BuildContext context) async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'deleteRoute',
+  //   );
+  //   final messenger = ScaffoldMessenger.of(context);
+  //   final navigator = Navigator.of(context, rootNavigator: true);
+  //
   //   try {
   //     isAddingRoute = true;
   //     notifyListeners();
-
-  //     print("🗑️ Deleting Route: $routeId");
-
-  //     /// ================= DELETE PRODUCTS SUBCOLLECTION =================
+  //
+  //     showDialog(
+  //       context: context,
+  //       barrierDismissible: false,
+  //       builder: (context) => const Center(
+  //         child: CircularProgressIndicator(),
+  //       ),
+  //     );
+  //
   //     final productsSnapshot = await db
   //         .collection("STOCKS")
   //         .doc(routeId)
   //         .collection("PRODUCTS")
   //         .get();
-
+  //         session.trackRead('STOCKS', 'query', productsSnapshot.docs.length);
+  //
   //     if (productsSnapshot.docs.isNotEmpty) {
   //       WriteBatch batch = db.batch();
-
   //       for (var doc in productsSnapshot.docs) {
   //         batch.delete(doc.reference);
   //       }
-
   //       await batch.commit();
   //     }
-
-  //     /// ================= DELETE STOCK DOCUMENT =================
+  //
   //     await db.collection("STOCKS").doc(routeId).delete();
-
-  //     /// ================= DELETE ROUTE DOCUMENT =================
+  //     session.trackDelete('STOCKS', 'doc', 1);
   //     await db.collection("ROUTES").doc(routeId).delete();
-
-  //     /// ================= ✅ UPDATE BOTH LISTS =================
+  //     session.trackDelete('STOCKS', 'doc', 1);
+  //
   //     routeDetailsList.removeWhere((route) => route.routeId == routeId);
-
   //     filteradminViewRoutesList.removeWhere((route) => route.routID == routeId);
-
+  //
   //     notifyListeners();
-
-  //     /// ================= UI FEEDBACK =================
-  //     ScaffoldMessenger.of(context).showSnackBar(
+  //
+  //     navigator.pop();
+  //
+  //     messenger.showSnackBar(
   //       const SnackBar(
   //         content: Text('Route deleted successfully!'),
-  //         backgroundColor: Colors.red,
+  //         backgroundColor: Colors.green,
   //       ),
   //     );
-
-  //     print("✅ Route deleted successfully");
   //   } catch (e) {
-  //     print("❌ Error deleting route: $e");
-
-  //     ScaffoldMessenger.of(context).showSnackBar(
+  //     navigator.pop();
+  //
+  //     messenger.showSnackBar(
   //       const SnackBar(
   //         content: Text('Error deleting route'),
   //         backgroundColor: Colors.red,
@@ -14505,13 +14617,29 @@ List<String> locationNamesTo=[];
   //   } finally {
   //     isAddingRoute = false;
   //     notifyListeners();
+  //     session.end();
   //   }
   // }
+  Future<void> _commitInChunks(List<DocumentReference> refs) async {
+    const chunkSize = 450; // headroom under Firestore's 500-op batch limit
+    for (var i = 0; i < refs.length; i += chunkSize) {
+      final end = (i + chunkSize > refs.length) ? refs.length : i + chunkSize;
+      final chunk = refs.sublist(i, end);
+      final batch = db.batch();
+      for (final ref in chunk) {
+        batch.delete(ref);
+      }
+      await batch.commit();
+    }
+  }
 
-  Future<void> deleteRoute(String routeId, BuildContext context) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'deleteRoute',
-    );
+  Future<void> deleteRoute(
+      String routeId,
+      String regionId,
+      String routeNumber,
+      BuildContext context,
+      ) async {
+    final session = FirestoreLogger.I.startSession(functionName: 'deleteRoute');
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context, rootNavigator: true);
 
@@ -14527,25 +14655,71 @@ List<String> locationNamesTo=[];
         ),
       );
 
-      final productsSnapshot = await db
-          .collection("STOCKS")
-          .doc(routeId)
-          .collection("PRODUCTS")
-          .get();
-          session.trackRead('STOCKS', 'query', productsSnapshot.docs.length);
+      // Run all the lookup queries concurrently
+      final results = await Future.wait([
+        db.collection("STOCKS").doc(routeId).collection("PRODUCTS").get(),
+        db
+            .collection("STAFF_DETAILS")
+            .where("STAFF_ROUTE_ID", arrayContains: routeId)
+            .where("STAFF_JOB_ROLE", whereIn: ["Driver", "Salesman"])
+            .get(),
+        db
+            .collection("CUSTOMERS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .get(),
+        db
+            .collection("LOCATIONS")
+            .where("LOCATION_ROUTE_ID", isEqualTo: routeId)
+            .get(),
+        db
+            .collection("BUILDINGS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .get(),
+      ]);
+
+      final productsSnapshot = results[0];
+      final staffSnapshot = results[1];
+      final customersSnapshot = results[2];
+      final locationsSnapshot = results[3];
+      final buildingsSnapshot = results[4];
+
+      session.trackRead('STOCKS', 'query', productsSnapshot.docs.length);
+      session.trackRead('STAFF_DETAILS', 'query', staffSnapshot.docs.length);
+      session.trackRead('CUSTOMERS', 'query', customersSnapshot.docs.length);
+      session.trackRead('LOCATIONS', 'query', locationsSnapshot.docs.length);
+      session.trackRead('BUILDINGS', 'query', buildingsSnapshot.docs.length);
 
       if (productsSnapshot.docs.isNotEmpty) {
-        WriteBatch batch = db.batch();
-        for (var doc in productsSnapshot.docs) {
-          batch.delete(doc.reference);
-        }
-        await batch.commit();
+        await _commitInChunks(productsSnapshot.docs.map((d) => d.reference).toList());
+        session.trackDelete('STOCKS', 'query', productsSnapshot.docs.length);
+      }
+
+      if (staffSnapshot.docs.isNotEmpty) {
+        await _commitInChunks(staffSnapshot.docs.map((d) => d.reference).toList());
+        session.trackDelete('STAFF_DETAILS', 'query', staffSnapshot.docs.length);
+      }
+
+      if (customersSnapshot.docs.isNotEmpty) {
+        await _commitInChunks(customersSnapshot.docs.map((d) => d.reference).toList());
+        session.trackDelete('CUSTOMERS', 'query', customersSnapshot.docs.length);
+      }
+
+      if (locationsSnapshot.docs.isNotEmpty) {
+        await _commitInChunks(locationsSnapshot.docs.map((d) => d.reference).toList());
+        session.trackDelete('LOCATIONS', 'query', locationsSnapshot.docs.length);
+      }
+
+      if (buildingsSnapshot.docs.isNotEmpty) {
+        await _commitInChunks(buildingsSnapshot.docs.map((d) => d.reference).toList());
+        session.trackDelete('BUILDINGS', 'query', buildingsSnapshot.docs.length);
       }
 
       await db.collection("STOCKS").doc(routeId).delete();
       session.trackDelete('STOCKS', 'doc', 1);
       await db.collection("ROUTES").doc(routeId).delete();
-      session.trackDelete('STOCKS', 'doc', 1);
+      session.trackDelete('ROUTES', 'doc', 1);
 
       routeDetailsList.removeWhere((route) => route.routeId == routeId);
       filteradminViewRoutesList.removeWhere((route) => route.routID == routeId);
@@ -17648,6 +17822,17 @@ List<String> locationNamesTo=[];
 // ─────────────────────────────────────────────────────────────────────────────
   static const int _routeBatchSize = 3;
 
+  bool get isRouteFilterActive {
+    final bool hasRegionFilter = _selectedRegions != null &&
+        _selectedRegions != 'All' &&
+        _selectedRegions.isNotEmpty;
+    final bool hasRouteFilter = _selectedRouteNoForReport != null &&
+        _selectedRouteNoForReport != 'All' &&
+        _selectedRouteNoForReport != 'Route' &&
+        _selectedRouteNoForReport.isNotEmpty;
+    return hasRegionFilter || hasRouteFilter;
+  }
+
   Future<void> fetchAdminRoutes() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAdminRoutes',
@@ -17664,6 +17849,14 @@ List<String> locationNamesTo=[];
       routeLastDocument = null;
       adminViewRoutesList.clear();
       filteradminViewRoutesList.clear();
+
+      if (!isRouteFilterActive) {
+        print("⚠️ fetchAdminRoutes: No active filters. Skipping Firestore query.");
+        _totalRouteDocCount = 0;
+        routeDocCount = 0;
+        hasMoreRoutes = false;
+        return;
+      }
 
       final t0 = DateTime.now();
       print("⏱️ [1] fetchAdminRoutes started");
@@ -18068,7 +18261,7 @@ List<String> locationNamesTo=[];
     }
   }
 
-  void clearRoutePagination() {
+  Future<void> clearRoutePagination()async {
     _selectedRouteNoForReport = "";
     _selectedRegions = 'All';
     searchRouteController.clear();
@@ -18079,6 +18272,7 @@ List<String> locationNamesTo=[];
     filteradminViewRoutesList.clear();
     _totalRouteDocCount = 0;
     routeDocCount = 0;
+    routeNumberController.clear();
     notifyListeners();
   }
 
@@ -19492,7 +19686,7 @@ List<String> locationNamesTo=[];
 
     if (customer.route.isNotEmpty) {
       await loadLocationsForRoute(customer.route);
-      await getBuildingDetailsRoutes(customer.route);
+      await getBuildingDetailsRoutes(customer.route,customer.region);
     }
 
     notifyListeners();
@@ -20052,6 +20246,22 @@ List<String> locationNamesTo=[];
     ],
   };
 
+  bool isAnyStaffFilterActive({String? queryText}) {
+    final searchVal = (queryText ?? searchStaffController.text).trim();
+    final region = _selectedRegionName.trim();
+    final route = _selectedRouteNoForReport.trim();
+    final designation = selectedStaffRole.trim();
+    final status = selectedStatuss.trim();
+
+    final hasSearch = searchVal.isNotEmpty;
+    final hasRegion = region.isNotEmpty && region != 'All' && region != 'Region';
+    final hasRoute = route.isNotEmpty && route != 'Route';
+    final hasDesignation = designation.isNotEmpty && designation != 'All' && designation != 'Designation';
+    final hasStatus = status == 'Vacation';
+
+    return hasSearch || hasRegion || hasRoute || hasDesignation || hasStatus;
+  }
+
   bool hasStaffActiveFilters({
     String? queryText,
     String? regionQuery,
@@ -20115,6 +20325,17 @@ List<String> locationNamesTo=[];
       selectedStatuss = statusQuery;
       _selectedIndex = (statusQuery == 'Active') ? 0 : 1;
     }
+
+    if (!isAnyStaffFilterActive(queryText: queryText)) {
+      filteredStaffList.clear();
+      addStaffDetailsList.clear();
+      staffList.clear();
+      staffDocCount = 0;
+      isStaffLoading = false;
+      notifyListeners();
+      return;
+    }
+
     try {
       final hasFilters = hasStaffActiveFilters(
         queryText: queryText ?? searchStaffController.text,
@@ -30072,7 +30293,7 @@ String customerFirebaseIndex='';
       buildingDetailsList
           .removeWhere((building) => building.buildingId == buidingId);
       changeRoute = false;
-      getBuildingDetailsRoutes(selectedRouteNo);
+      getBuildingDetailsRoutes(selectedRouteNo,_selectedRegion);
       finish(context); // ✅ Close the alert/dialog
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -31130,39 +31351,147 @@ String customerFirebaseIndex='';
     final session = FirestoreLogger.I.startSession(
       functionName: 'saveCouponOrder',
     );
+
     try {
-      final WriteBatch batch = db.batch();
+      // Helper to queue batch writes and commit automatically when reaching 400 operations
+      // (Respects Firestore's 500 operations per WriteBatch limit)
+      WriteBatch currentBatch = db.batch();
+      int opCount = 0;
+
+      Future<void> queueBatchWrite(
+        DocumentReference ref,
+        Map<String, dynamic> data,
+      ) async {
+        currentBatch.set(ref, data, SetOptions(merge: true));
+        opCount++;
+        if (opCount >= 400) {
+          await currentBatch.commit();
+          currentBatch = db.batch();
+          opCount = 0;
+        }
+      }
+
+      // Step 1: Update master COUPONS collection in Firestore (only write if INDEX changed)
       for (int i = 0; i < rearrangeCouponsList.length; i++) {
         final docId = (rearrangeCouponsList[i]["DOC_ID"] ?? "").toString();
         if (docId.isNotEmpty) {
-          final docRef = db.collection("COUPONS").doc(docId);
-          batch.set(docRef, {"INDEX": i}, SetOptions(merge: true));
-          session.trackWrite('COUPONS', 'doc', 1);
-        }
-      }
-
-      try {
-        final stocksSnap = await db.collection("STOCKS").get();
-        for (var stockDoc in stocksSnap.docs) {
-          for (int i = 0; i < rearrangeCouponsList.length; i++) {
-            final cId = (rearrangeCouponsList[i]["COUPON_ID"] ?? rearrangeCouponsList[i]["DOC_ID"] ?? "").toString();
-            if (cId.isNotEmpty) {
-              final prodRef = stockDoc.reference.collection("PRODUCTS").doc(cId);
-              batch.set(prodRef, {"INDEX": i}, SetOptions(merge: true));
-            }
+          final currentIdx = _parseCouponIndex(rearrangeCouponsList[i]["INDEX"]);
+          if (currentIdx != i) {
+            final docRef = db.collection("COUPONS").doc(docId);
+            await queueBatchWrite(docRef, {"INDEX": i});
+            session.trackWrite('COUPONS', 'doc', 1);
           }
         }
-      } catch (err) {
-        print("Note: STOCKS index update error: $err");
       }
 
-      await batch.commit();
+      // Step 2: Build mapping of target Coupon IDs (COUPON_ID & DOC_ID) -> new INDEX
+      Map<String, int> couponIndexMap = {};
+      Set<String> targetIds = {};
 
-      // Update local memory indices
+      for (int i = 0; i < rearrangeCouponsList.length; i++) {
+        final cId = (rearrangeCouponsList[i]["COUPON_ID"] ?? "").toString();
+        final docId = (rearrangeCouponsList[i]["DOC_ID"] ?? "").toString();
+
+        if (cId.isNotEmpty) {
+          couponIndexMap[cId] = i;
+          targetIds.add(cId);
+        }
+        if (docId.isNotEmpty) {
+          couponIndexMap[docId] = i;
+          targetIds.add(docId);
+        }
+      }
+
+      // Step 3: Targeted update of STOCKS/{stockId}/PRODUCTS subcollections
+      if (targetIds.isNotEmpty) {
+        try {
+          Set<String> processedRefPaths = {};
+          final List<String> idList = targetIds.toList();
+
+          // Firestore 'whereIn' supports a maximum of 30 items per query
+          const int chunkSize = 30;
+          List<List<String>> chunks = [];
+          for (int i = 0; i < idList.length; i += chunkSize) {
+            chunks.add(
+              idList.sublist(
+                i,
+                i + chunkSize > idList.length ? idList.length : i + chunkSize,
+              ),
+            );
+          }
+
+          List<QuerySnapshot<Map<String, dynamic>>> queryResults = [];
+          
+          try {
+            // Primary Strategy: Collection Group Queries across chunks
+            // Requires Collection Group Index: PRODUCTS -> COUPON_ID (Ascending)
+            final futures = chunks.map((chunk) {
+              return db
+                  .collectionGroup("PRODUCTS")
+                  .where("COUPON_ID", whereIn: chunk)
+                  .get();
+            });
+            queryResults = await Future.wait(futures);
+          } catch (cgErr) {
+            print(
+              "CollectionGroup query notice (Collection Group Index missing for PRODUCTS.COUPON_ID): $cgErr\n"
+              "To enable max performance, create a COLLECTION_GROUP index on PRODUCTS with field COUPON_ID in Firebase Console.",
+            );
+            // Targeted Fallback Strategy: Perform targeted queries per stock without full subcollection scans
+            final stocksSnap = await db.collection("STOCKS").get();
+            List<Future<QuerySnapshot<Map<String, dynamic>>>> fallbackFutures = [];
+            for (var sDoc in stocksSnap.docs) {
+              for (var chunk in chunks) {
+                fallbackFutures.add(
+                  sDoc.reference
+                      .collection("PRODUCTS")
+                      .where("COUPON_ID", whereIn: chunk)
+                      .get(),
+                );
+              }
+            }
+            queryResults = await Future.wait(fallbackFutures);
+          }
+
+          // Step 4: Process documents and write ONLY when INDEX actually changed
+          for (var snap in queryResults) {
+            for (var pDoc in snap.docs) {
+              final refPath = pDoc.reference.path;
+              if (processedRefPaths.contains(refPath)) continue; // Avoid duplicate writes
+              processedRefPaths.add(refPath);
+
+              final pData = pDoc.data();
+              final pId = (pData["COUPON_ID"] ?? pDoc.id).toString();
+              final int? newIndex = couponIndexMap[pId] ?? couponIndexMap[pDoc.id];
+
+              if (newIndex != null) {
+                final int currentIdx = _parseCouponIndex(
+                  pData["INDEX"] ?? pData["INDEX_NUMBER"] ?? pData["SORT_INDEX"],
+                );
+                // Requirement 9: Only write when INDEX value has actually changed!
+                if (currentIdx != newIndex) {
+                  await queueBatchWrite(pDoc.reference, {"INDEX": newIndex});
+                }
+              }
+            }
+          }
+        } catch (err) {
+          print("Note: STOCKS index update error: $err");
+        }
+      }
+
+      // Commit any remaining writes in batch
+      if (opCount > 0) {
+        await currentBatch.commit();
+      }
+
+      // Step 5: Update in-memory data structures
       for (int i = 0; i < rearrangeCouponsList.length; i++) {
         final docId = (rearrangeCouponsList[i]["DOC_ID"] ?? "").toString();
         rearrangeCouponsList[i]["INDEX"] = i;
-        final idx = adminCouponsList.indexWhere((c) => (c["DOC_ID"] ?? "").toString() == docId);
+        final idx = adminCouponsList.indexWhere(
+          (c) => (c["DOC_ID"] ?? "").toString() == docId,
+        );
         if (idx != -1) {
           adminCouponsList[idx]["INDEX"] = i;
         }
@@ -40650,6 +40979,10 @@ return [];
     serviceRequestBuildingNumberController.clear();
     serviceRequestProductController.clear();
 
+    serviceRequestBuildingNameList = [];
+    serviceRequestBuildingNumberList = [];
+    serviceRequestProductList = [];
+
     notifyListeners(); // Refresh UI to show loading/empty state
     _triggerInitialReportFetch();
   }
@@ -40664,6 +40997,33 @@ return [];
     serviceRequestBuildingNameController.clear();
     serviceRequestBuildingNumberController.clear();
     serviceRequestProductController.clear();
+
+    serviceRequestBuildingNameList = [];
+    serviceRequestBuildingNumberList = [];
+    serviceRequestProductList = [];
+
+    _triggerInitialReportFetch();
+    fetchServiceRequestBuildingSuggestions();
+
+  }
+  void clearServiceRequestRoute(String value){
+    selectedServiceRequestRoute = value;
+    notifyListeners();
+  }
+  void clearRoutes(String value){
+    selectedServiceRequestRoute = value;
+
+    // Clear building & product selection when route changes
+    selectedServiceRequestBuildingName = null;
+    selectedServiceRequestBuildingNumber = null;
+    selectedServiceRequestProduct = null;
+    serviceRequestBuildingNameController.clear();
+    serviceRequestBuildingNumberController.clear();
+    serviceRequestProductController.clear();
+
+    serviceRequestBuildingNameList = [];
+    serviceRequestBuildingNumberList = [];
+    serviceRequestProductList = [];
 
     _triggerInitialReportFetch();
   }
@@ -40713,7 +41073,7 @@ return [];
       fromDate: fromServiceRequestDate,
       toDate: toServiceRequestDate,
     );
-    fetchServiceRequestBuildingSuggestions();
+    // fetchServiceRequestBuildingSuggestions();
     notifyListeners();
   }
 
@@ -40722,6 +41082,10 @@ return [];
       functionName: 'fetchServiceRequestBuildingSuggestions',
     );
     try {
+      serviceRequestBuildingNameList.clear();
+      serviceRequestBuildingNumberList.clear();
+      notifyListeners();
+
       final isRegionSelected = selectedServiceRequestRegion != null &&
           selectedServiceRequestRegion!.isNotEmpty &&
           selectedServiceRequestRegion != 'Region' &&
@@ -40743,18 +41107,18 @@ return [];
       }
 
       Query query = db.collection('BUILDINGS');
-      if (isRegionSelected) {
+      // if (isRegionSelected) {
         if (regionId != null) {
           query = query.where('REGION_ID', isEqualTo: regionId);
         } else {
           query = query.where('REGION',
               isEqualTo: selectedServiceRequestRegion!.trim());
         }
-      }
-      if (isRouteSelected) {
+      // }
+      // if (isRouteSelected) {
         query = query.where('ROUTE_NUMBER',
             isEqualTo: selectedServiceRequestRoute!.trim());
-      }
+      // }
 
       final querySnapshot = await query.get();
       session.trackRead('BUILDINGS', 'query', querySnapshot.docs.length);
@@ -40774,7 +41138,6 @@ return [];
           numbers.add(number);
         }
       }
-
       serviceRequestBuildingNameList = names.toSet().toList()..sort();
       serviceRequestBuildingNumberList = numbers.toSet().toList()..sort();
       notifyListeners();
@@ -41090,6 +41453,7 @@ return [];
     serviceRequestBuildingNameController.clear();
     serviceRequestBuildingNumberController.clear();
     serviceRequestProductController.clear();
+    routeNumberController.clear();
 
     serviceRequestBuildingNameList = [];
     serviceRequestBuildingNumberList = [];

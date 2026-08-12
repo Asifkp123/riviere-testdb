@@ -112,7 +112,7 @@ Widget normalViewList(BuildContext context, BranchProvider branchValue ,String r
                 await managerProvider.fetchTodayDeliveriesCount(
                     regionId, route.routeNo, firstDate, endDate);
                 await adminProvider.fetchStaffData(regionID, route.routeNo);
-                await adminProvider.getBuildingDetailsRoutes(route.routeNo);
+                await adminProvider.getBuildingDetailsRoutes(route.routeNo,route.regionName);
                 await bmSalesProvider.getDashBoardCount(route.routeNo);
                 await managerProvider.getBuildingsAndFloorsByRoute(
                     route.routeNo, DateFormat('EEEE').format(day));
@@ -212,7 +212,7 @@ Widget normalViewListGM(BuildContext context, BranchProvider branchValue) {
                   );
                   final today = DateFormat('EEEE').format(day);
                   managerProvider.getBuildingsAndFloorsByRouteGM(route.routeNo,today,route.regionId);
-                  adminProvider.getBuildingDetailsRoutes(route.routeNo);
+                  adminProvider.getBuildingDetailsRoutes(route.routeNo,route.regionName);
                   bmSalesProvider.setBranchRoute(route.routeNo);
                   bmSalesProvider.setBranchRegion(route.regionId);
                   bmSalesProvider.getDashBoardCountGMRoute(route.routeNo,route.regionId);

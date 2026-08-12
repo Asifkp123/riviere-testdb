@@ -275,6 +275,7 @@ class AgreementProductModel {
   final String? productCategory;
   final int lostQuantity;
   final String productStatus;
+  final double? couponPrice;
   AgreementProductModel({
     required this.agreementType,
     required this.billId,
@@ -288,6 +289,7 @@ class AgreementProductModel {
     this.productCategory,
     this.lostQuantity = 0,
     this.productStatus = "Stand By",
+    this.couponPrice,
   });
 
   factory AgreementProductModel.fromMap(Map<String, dynamic> map) {
@@ -306,6 +308,7 @@ class AgreementProductModel {
       productCategory: map['CATEGORY']??"",
       lostQuantity: map['LOST_QUANTITY'] ?? 0,
       productStatus: map['PRODUCT_STATUS'] ?? "Stand By",
+      couponPrice: map['COUPON_PRICE'] != null ? (map['COUPON_PRICE'] as num).toDouble() : null,
     );
   }
 
@@ -323,6 +326,7 @@ class AgreementProductModel {
       'CATEGORY': productCategory,
       'LOST_QUANTITY': lostQuantity,
       'PRODUCT_STATUS': productStatus,
+      if (couponPrice != null) 'COUPON_PRICE': couponPrice,
     };
   }
 }

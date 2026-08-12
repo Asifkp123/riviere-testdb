@@ -454,101 +454,45 @@ class Dashboardsection extends StatelessWidget {
                     onPressed: () => Navigator.pop(dialogContext),
                     child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
                   ),
-                  Consumer<FinanaceManagerMainProvider>(
-                      builder: (consumerCtx, value, child) {
-                      return ElevatedButton(
-                        onPressed: () async {
-                          if (isManual) {
-                            try {
-                              List<String> d1 = startController.text.split('/');
-                              List<String> d2 = endController.text.split('/');
-                              DateTime start = DateTime(
-                                  int.parse(d1[2]),
-                                  int.parse(d1[1]),
-                                  int.parse(d1[0]));
-                              DateTime end = DateTime(
-                                  int.parse(d2[2]),
-                                  int.parse(d2[1]),
-                                  int.parse(d2[0]));
-                              Navigator.pop(dialogContext);
+                  ElevatedButton(
+                    onPressed: () {
+                      if (isManual) {
+                        try {
+                          List<String> d1 = startController.text.split('/');
+                          List<String> d2 = endController.text.split('/');
+                          DateTime start = DateTime(
+                              int.parse(d1[2]),
+                              int.parse(d1[1]),
+                              int.parse(d1[0]));
+                          DateTime end = DateTime(
+                              int.parse(d2[2]),
+                              int.parse(d2[1]),
+                              int.parse(d2[0]));
+                          Navigator.pop(dialogContext);
 
-                              dateProvider.startCreditHeadDate = start;
-                              dateProvider.endCreditHeadDate = end;
-                              dateProvider.filterStartDate = start;
-                              dateProvider.filterEndDate = end;
+                          dateProvider.startCreditHeadDate = start;
+                          dateProvider.endCreditHeadDate = end;
+                          dateProvider.filterStartDate = start;
+                          dateProvider.filterEndDate = end;
+                        } catch (e) {
+                          debugPrint("Invalid date format entered");
+                        }
+                      } else {
+                        if (pickedRange != null && pickedRange!.startDate != null) {
+                          final selectedStart = pickedRange!.startDate!;
+                          final selectedEnd = pickedRange!.endDate ?? selectedStart;
 
-                              DateTime endOfDay = end.add(const Duration(days: 1)).subtract(const Duration(seconds: 1));
+                          Navigator.pop(dialogContext);
 
-                              await _showLoadingAndExecute(context, () async {
-                                if (value.selectedRegionId == null ||
-                                    value.selectedRegionId == "All") {
-                                  await value.fetchAllSalesCountAndAmounts(
-                                    start,
-                                    endOfDay,
-                                  );
-                                } else {
-                                  await value.fetchAllSalesCountAndAmountsRegionWise(
-                                    start,
-                                    endOfDay,
-                                    value.selectedRegionId!,
-                                  );
-
-                                  double selectedRegionAmount = await value.getRegionTotalAmount(
-                                    value.selectedRegionName!,
-                                    start,
-                                    endDate: end,
-                                  );
-                                  value.totalSaleAmount = selectedRegionAmount;
-                                  value.notifyListeners();
-                                }
-                              });
-                            } catch (e) {
-                              debugPrint("Invalid date format entered");
-                            }
-                          } else {
-                            if (pickedRange != null && pickedRange!.startDate != null) {
-                              final selectedStart = pickedRange!.startDate!;
-                              final selectedEnd = pickedRange!.endDate ?? selectedStart;
-
-                              Navigator.pop(dialogContext);
-
-                              dateProvider.startCreditHeadDate = selectedStart;
-                              dateProvider.endCreditHeadDate = selectedEnd;
-                              dateProvider.filterStartDate = selectedStart;
-                              dateProvider.filterEndDate = selectedEnd;
-
-                              DateTime endOfDay = selectedEnd.add(const Duration(days: 1)).subtract(const Duration(seconds: 1));
-
-                              await _showLoadingAndExecute(context, () async {
-                                if (value.selectedRegionId == null ||
-                                    value.selectedRegionId == "All") {
-                                  await value.fetchAllSalesCountAndAmounts(
-                                    selectedStart,
-                                    endOfDay,
-                                  );
-                                } else {
-                                  await value.fetchAllSalesCountAndAmountsRegionWise(
-                                    selectedStart,
-                                    endOfDay,
-                                    value.selectedRegionId!,
-                                  );
-
-                                  double selectedRegionAmount = await value.getRegionTotalAmount(
-                                    value.selectedRegionName!,
-                                    selectedStart,
-                                    endDate: selectedEnd,
-                                  );
-                                  value.totalSaleAmount = selectedRegionAmount;
-                                  value.notifyListeners();
-                                }
-                              });
-                            }
-                          }
-                        },
-                        child: const Text("OK"),
-                      );
-                    }
-                  ),
+                          dateProvider.startCreditHeadDate = selectedStart;
+                          dateProvider.endCreditHeadDate = selectedEnd;
+                          dateProvider.filterStartDate = selectedStart;
+                          dateProvider.filterEndDate = selectedEnd;
+                        }
+                      }
+                    },
+                    child: const Text("OK"),
+                  )
                 ],
               );
             },
@@ -612,6 +556,64 @@ class Dashboardsection extends StatelessWidget {
                             Icons.calendar_month,
                             size: 18,
                             color: Colors.black,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                InkWell(
+                  onTap: () async {
+                    final start = dateProvider.startCreditHeadDate ?? DateTime.now();
+                    final end = dateProvider.endCreditHeadDate ?? start;
+                    final startOfDay = DateTime(start.year, start.month, start.day);
+                    final endOfDay = DateTime(end.year, end.month, end.day, 23, 59, 59);
+
+                    await _showLoadingAndExecute(context, () async {
+                      if (value.selectedRegionId == null ||
+                          value.selectedRegionId == "All") {
+                        await value.fetchAllSalesCountAndAmounts(
+                          startOfDay,
+                          endOfDay,
+                        );
+                      } else {
+                        await value.fetchAllSalesCountAndAmountsRegionWise(
+                          startOfDay,
+                          endOfDay,
+                          value.selectedRegionId!,
+                        );
+
+                        double selectedRegionAmount = await value.getRegionTotalAmount(
+                          value.selectedRegionName!,
+                          startOfDay,
+                          endDate: end,
+                        );
+                        value.totalSaleAmount = selectedRegionAmount;
+                        value.notifyListeners();
+                      }
+                    });
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(color: Colors.grey, width: 1),
+                      color: Colors.indigo,
+                    ),
+                    child: Center(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: const [
+                          Icon(
+                            Icons.search,
+                            size: 18,
+                            color: Colors.white,
+                          ),
+                          SizedBox(width: 4),
+                          Text(
+                            "Search",
+                            style: TextStyle(fontSize: 16,color: Colors.white),
                           ),
                         ],
                       ),
@@ -883,6 +885,7 @@ class Dashboardsection extends StatelessWidget {
                   selectedDate: dateProvider.startCreditHeadDate ?? DateTime.now(),
                   endDate: dateProvider.endCreditHeadDate,
                   selectedRegionId: fmProvider.selectedRegionId ?? "All",
+                  selectedRegionName: fmProvider.selectedRegionName??'All',
                 );
               },
             ),
@@ -1048,6 +1051,7 @@ class DashboardsectionGM extends StatelessWidget {
                             ? ['All']
                             : ['All', ...value1.regionsListForFM.map((region) => region.regionName).toList()],
                         onTabChanged: (String selectedRegion) async {
+                          print("DEBUG >>> Tab tapped: $selectedRegion");
                           String regionId = "All";
 
                           if (selectedRegion != "All") {
@@ -1056,9 +1060,11 @@ class DashboardsectionGM extends StatelessWidget {
                               orElse: () => RegionModelForFc("", "", false),
                             );
                             regionId = selectedRegionModel.regionId;
+                            print("DEBUG >>> Matched regionId: $regionId");
                           }
 
                           value.setSelectedRegion(regionId, selectedRegion);
+                          print("DEBUG >>> value1.selectedRegionId after set: ${value1.selectedRegionId}");   // 3
                           DateTime day = dateProvider.selectedDate;
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
@@ -1228,6 +1234,7 @@ class DashboardsectionGM extends StatelessWidget {
                   fromWhere: 'GM',
                   selectedDate: dateProvider.selectedDate,
                   selectedRegionId: fmProvider.selectedRegionId ?? "All",
+                  selectedRegionName: fmProvider.selectedRegionName??'All',
                 );
               },
             ),

@@ -1,3 +1,4 @@
+import 'package:riviere/Services/firestore_logger.dart';
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
@@ -70,6 +71,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   ///   - Pet bottle   → pbFromDateTime / pbToDateTime
   /// Falls back to today when no date filter is set.
   Future<void> fetchDiscountPriceOverView() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchDiscountPriceOverView',
+    );
     try {
       discountPriceOverViewList.clear();
       final prefs = await SharedPreferences.getInstance();
@@ -103,6 +107,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
             .get();
+        session.trackRead("PETBOTTLE_PRICE_DISCOUNT_APPROVALS",
+            "REGION_ID=$regionId,startDate=$startDate,endDate=$endDate",snapshot.size);
         print("📊 Total documents fetched: ${snapshot.docs.length}");
         for (var doc in snapshot.docs) {
           final data = doc.data();
@@ -135,6 +141,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
             .get();
+        session.trackRead("WATER_PRICE_DISCOUNT_APPROVALS",
+            "REGION_ID=$regionId,startDate=$startDate,endDate=$endDate",snapshot.size);
 
         for (var doc in snapshot.docs) {
           print(
@@ -150,6 +158,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       debugPrint('Error fetching discount price overview: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -492,6 +502,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     print("Searching for staffId: $staffId");
     print("Searching for regionId: $regionId");
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCustomerTask',
+    );
     try {
       QuerySnapshot snapshot1 = await db
           .collection("CUSTOMER_CARE_LOGS")
@@ -518,6 +531,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           ])
           .get();
 
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CALL_TYPE=$staffId,CALL_TYPE_STATUS=$staffId,REGION_ID=$regionId",snapshot1.size);
+
       QuerySnapshot snapshot2 = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
@@ -537,6 +553,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
           .get();
 
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CALL_TYPE=$staffId,ADDED_BY=$staffId,REGION_ID=$regionId,CALL_TYPE_STATUS=$staffId",snapshot2.size);
+
       QuerySnapshot snapshot3 = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE',
@@ -546,6 +565,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
           .get();
+
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CALL_TYPE=$staffId,ADDED_BY=$staffId,REGION_ID=$regionId,CALL_TYPE_STATUS=$staffId",snapshot3.size);
 
       QuerySnapshot snapshot4 = await db
           .collection("CUSTOMER_CARE_LOGS")
@@ -566,11 +588,17 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
           .get();
 
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CALL_TYPE=$staffId,ADDED_BY=$staffId,REGION_ID=$regionId,CALL_TYPE_STATUS=$staffId",snapshot4.size);
+
       QuerySnapshot snapshot5 = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('ASSIGNED_REGION_ID', isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
           .get();
+
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CALL_TYPE=$staffId,ASSIGNED_REGION_ID=$staffId,CALL_TYPE_STATUS=$staffId",snapshot5.size);
 
       QuerySnapshot snapshot6 = await db
           .collection("CUSTOMER_CARE_LOGS")
@@ -591,6 +619,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
           .get();
 
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CALL_TYPE=$staffId,ADDED_BY=$staffId,REGION_ID=$regionId,CALL_TYPE_STATUS=$staffId",snapshot6.size);
+
       QuerySnapshot snapshot7 = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
@@ -603,6 +634,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "Pending",
           ])
           .get();
+
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CALL_TYPE=$staffId,ADDED_BY=$staffId,SHIFTED_REGION_ID=$staffId,CALL_TYPE_STATUS=$staffId",snapshot7.size);
 
       // QuerySnapshot snapshot8 = await db
       //     .collection("CUSTOMER_CARE_LOGS")
@@ -768,6 +802,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       print("Total fetched: ${filteredPendingCustomerCareList.length}");
     } catch (e) {
       print("Error fetching tasks: $e");
+    } finally {
+      session.end();
     }
 
     pendingPhoneOrdersLoading = false;
@@ -783,6 +819,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     print("Searching for staffId: $staffId");
     print("Searching for regionId: $regionId");
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCustomerTaskAssigned',
+    );
     try {
       QuerySnapshot snapshot1a = await db
           .collection("CUSTOMER_CARE_LOGS")
@@ -802,6 +841,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("CALL_TYPE_STATUS", isEqualTo: "REQUESTED")
           .get();
 
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CALL_TYPE=$staffId,ASSIGNED_STAFF_ID=$staffId,CALL_TYPE_STATUS=$staffId",snapshot1a.size);
+
       QuerySnapshot snapshot1b = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
@@ -819,6 +861,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("REQUESTED_TYPE_ID", isEqualTo: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "REQUESTED")
           .get();
+      
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CALL_TYPE=$staffId,REQUESTED_TYPE_ID=$staffId,CALL_TYPE_STATUS=$staffId",snapshot1b.size);
 
       final Map<String, QueryDocumentSnapshot> uniqueDocsMap = {};
       for (var doc in snapshot1a.docs) {
@@ -838,6 +883,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("APPROVED_STATUS", isEqualTo: "APPROVED")
           .get();
 
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CALL_TYPE=$staffId,ADDED_BY=$staffId,REGION_ID=$regionId,APPROVED_STATUS=$staffId",snapshot2.size);
+
       QuerySnapshot snapshot3 = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', isEqualTo: 'Replacement')
@@ -845,6 +893,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "APPROVED")
           .get();
+
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CALL_TYPE=$staffId,ADDED_BY=$staffId,REGION_ID=$regionId,CALL_TYPE_STATUS=$staffId",snapshot3.size);
 
       assignedCustomerCareList.clear();
       filteredAssignedCustomerCareList.clear();
@@ -923,6 +974,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     } catch (e) {
       print("Error fetching assigned tasks: $e");
     } finally {
+      session.end();
       pendingPhoneOrdersLoading = false;
       notifyListeners();
     }
@@ -936,6 +988,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     print("Searching for staffId: $staffId");
     print("Searching for regionId: $regionId");
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCustomerTaskCompleted',
+    );
     try {
       DateTime day = selectedFilterDate ?? DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -966,6 +1021,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where('CREATED_AT', isLessThanOrEqualTo: endDate)
           .get();
 
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CALL_TYPE=$staffId,ASSIGNED_STAFF_ID=$staffId,CALL_TYPE_STATUS=$staffId,CREATED_AT=$queryStartDate",snapshot1a.size);
+
       QuerySnapshot snapshot1b = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
@@ -985,6 +1043,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where('CREATED_AT', isGreaterThanOrEqualTo: queryStartDate)
           .where('CREATED_AT', isLessThanOrEqualTo: endDate)
           .get();
+
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CALL_TYPE=$staffId,REQUESTED_TYPE_ID=$staffId,CALL_TYPE_STATUS=$staffId,CREATED_AT=$queryStartDate",snapshot1b.size);
 
       final Map<String, QueryDocumentSnapshot> uniqueDocsMap = {};
       for (var doc in snapshot1a.docs) {
@@ -1012,6 +1073,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .orderBy("CREATED_AT", descending: true)
           .get();
 
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CALL_TYPE=$staffId,ADDED_BY=$staffId,REGION_ID=$regionId,CALL_TYPE_STATUS=$staffId,CREATED_AT=$queryStartDate",snapshot2.size);
+
       QuerySnapshot snapshot3 = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
@@ -1030,6 +1094,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .orderBy("CREATED_AT", descending: true)
           .get();
 
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CALL_TYPE=$staffId,ADDED_BY=$staffId,REGION_ID=$regionId,CALL_TYPE_STATUS=$staffId,CREATED_AT=$queryStartDate",snapshot3.size);
+
       QuerySnapshot snapshot4 = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
@@ -1047,6 +1114,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where('CREATED_AT', isLessThanOrEqualTo: endDate)
           .orderBy("CREATED_AT", descending: true)
           .get();
+
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CALL_TYPE=$staffId,ADDED_BY=$staffId,REGION_ID=$regionId,CALL_TYPE_STATUS=$staffId,CREATED_AT=$queryStartDate",snapshot4.size);
 
       completedCustomerCareList.clear();
       filteredCompletedCustomerCareList.clear();
@@ -1079,6 +1149,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       print("Total fetched: ${filteredCompletedCustomerCareList.length}");
     } catch (e) {
       print("Error fetching tasks: $e");
+    } finally {
+      session.end();
     }
 
     pendingPhoneOrdersLoading = false;
@@ -1095,6 +1167,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     required String regionId,
     required String customerRoute,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateTaskOnAssign',
+    );
     try {
       print("adhbjhbfhjf");
       clearTaskControllers();
@@ -1310,6 +1385,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         ),
       );
     } finally {
+      session.end();
       updatingTaskIds.remove(docId);
       notifyListeners();
     }
@@ -1364,6 +1440,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     String? userId = prefs.getString('userId');
     String? userName = prefs.getString('userName');
     String? regionId = prefs.getString('regionId');
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'assignRouteToTask',
+    );
     try {
       isAssigningRoute = true;
       notifyListeners();
@@ -1590,12 +1669,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
                   : (callType == "TICKET"
                       ? "New Ticket Assigned"
                       : "New Task Assigned")),
-          "notificationType": (callType == "TICKET" ||
-                  callType == "SHIFT_LOCATION" ||
-                  callType == "SERVICE_REQUEST" ||
-                  callType == "SERVICE REQUEST")
-              ? "TICKET"
-              : "PHONE_ORDER",
+          "notificationType":
+              (callType == "PHONE_ORDER" || callType == "PHONE ORDER")
+                  ? "PHONE_ORDER"
+                  : "TICKET",
         };
 
         print("🚀 [assignRouteToTask] Posting to backend: $backendUrl");
@@ -1634,6 +1711,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         ),
       );
     } finally {
+      session.end();
       isAssigningRoute = false;
       notifyListeners();
     }
@@ -1701,6 +1779,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     assignedPendingLoading = true;
     notifyListeners();
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAssignedPhoneOrders',
+    );
     try {
       QuerySnapshot snapshot = await db
           .collection('CUSTOMER_CARE_LOGS')
@@ -1708,6 +1789,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("ASSIGNED_STAFF_ID", arrayContains: loginid)
           .orderBy("CREATED_AT", descending: true)
           .get();
+      
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CUSTOMER_STATUS=ASSIGNED,ASSIGNED_STAFF_ID=$loginid",snapshot.size);
+      
       assignedCustomerCaretList.clear();
 
       for (var doc in snapshot.docs) {
@@ -1744,6 +1829,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     } catch (e) {
       debugPrint("Error fetching assigned shift location requests: $e");
     } finally {
+      session.end();
       assignedPendingLoading = false;
       notifyListeners();
     }
@@ -1751,6 +1837,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   Future<void> assignPendingRequest(BuildContext context, String requestId,
       String addedById, String addedByName, String addedByPhone) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'assignPendingRequest',
+    );
     try {
       showDialog(
         context: context,
@@ -1769,16 +1858,26 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       await db.collection('CUSTOMER_CARE_LOGS').doc(requestId).set({
         'CUSTOMER_STATUS': 'ASSIGNED',
       }, SetOptions(merge: true));
+
+      session.trackUpdate("CUSTOMER_CARE_LOGS", requestId, 1);
+
       await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(requestId).set({
         'CUSTOMER_STATUS': 'ASSIGNED',
       }, SetOptions(merge: true));
 
+      session.trackUpdate("CUSTOMER_CARE_PENDING_TASKS", requestId, 1);
+
       await db.collection('PHONE_ORDERS').doc("CCE_$requestId").set({
         'CUSTOMER_STATUS': 'ASSIGNED',
       }, SetOptions(merge: true));
+
+      session.trackUpdate("PHONE_ORDERS", "CCE_$requestId", 1);
+
       await db.collection('PHONE_ORDER_CUSTOMER').doc(requestId).set({
         'CUSTOMER_STATUS': 'ASSIGNED',
       }, SetOptions(merge: true));
+
+      session.trackUpdate("PHONE_ORDER_CUSTOMER", requestId, 1);
 
       print("knblk");
       // pendingCustomerCareList.removeWhere((element) => element.docId==requestId,);
@@ -1809,6 +1908,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         ),
       );
       print('Error assigning shift location request: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -1910,12 +2011,18 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     FirebaseFirestore db = FirebaseFirestore.instance;
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchTodayDeliveriesCountProgress',
+    );
     try {
       // Fetch routes for the region
       QuerySnapshot routesSnapshot = await db
           .collection('ROUTES')
           .where('REGION_ID', isEqualTo: regionId)
           .get();
+
+      session.trackRead("ROUTES",
+          "REGION_ID=$regionId",routesSnapshot.size);
 
       // Fetch all necessary data concurrently
       final results = await Future.wait([
@@ -2002,6 +2109,23 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       final cancelBillCancelledBottleQuery =
           results[6] as AggregateQuerySnapshot;
       final phoneOrdersSnapshot = results[7] as QuerySnapshot;
+
+      session.trackRead("CUSTOMERS",
+          "REGION_ID=$regionId,DELIVERY_DAY=$today,CUSTOMER_STATUS=ACTIVE", 1);
+      session.trackRead("CUSTOMERS",
+          "REGION_ID=$regionId,DELIVERY_DAY=$today,CUSTOMER_STATUS=ACTIVE", 1);
+      session.trackRead("CUSTOMERS",
+          "REGION_ID=$regionId,CUSTOMER_STATUS=ACTIVE,DELIVERY_DAY=$today",querySnapshot.size);
+      session.trackRead("BILLS",
+          "ADDED_BY_DATE=$startDateStr..$endDateStr,STATUS=COMPLETED,REGION_ID=$regionId",billQuerySnapshot.size);
+      session.trackRead("BILLS",
+          "ADDED_BY_DATE=$startDateStr..$endDateStr,STATUS=COMPLETED,REGION_ID=$regionId", 1);
+      session.trackRead("BILLS",
+          "ADDED_BY_DATE=$startDateStr..$endDateStr,STATUS=CANCELLED,REGION_ID=$regionId",cancelBillQuerySnapshot.size);
+      session.trackRead("BILLS",
+          "ADDED_BY_DATE=$startDateStr..$endDateStr,STATUS=CANCELLED,REGION_ID=$regionId", 1);
+      session.trackRead("PHONE_ORDERS",
+          "ADDED_DATE=$startDate..$endDate,REGION_ID=$regionId",phoneOrdersSnapshot.size);
 
       // Filter phone orders to exclude Sales Executive
       final filteredPhoneDocs = phoneOrdersSnapshot.docs.where((doc) {
@@ -2258,6 +2382,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       setRouteProgressLoading(false);
       print('Error fetching route progress: $e');
       // Optionally handle error (e.g., show a snackbar)
+    } finally {
+      session.end();
     }
   }
 
@@ -2324,9 +2450,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     notifyListeners();
 
     // Query Firestore for un-fetched matching routes if user searched
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'searchGmRoutes',
+    );
     try {
       FirebaseFirestore db = FirebaseFirestore.instance;
       QuerySnapshot searchSnap = await db.collection('ROUTES').get();
+      session.trackRead('ROUTES', 'query', searchSnap.docs.length);
 
       List<QueryDocumentSnapshot> matchingDocs = searchSnap.docs.where((doc) {
         final data = doc.data() as Map<String, dynamic>;
@@ -2390,6 +2520,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
     } catch (e) {
       print('Error querying Firestore for search: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -2417,9 +2549,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     FirebaseFirestore db = FirebaseFirestore.instance;
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchGMDeliveriesCountProgress',
+    );
     try {
       // 1. Fetch only initial batch of 50 routes
       final routesSnapshot = await db.collection('ROUTES').limit(50).get();
+      session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
 
       if (routesSnapshot.docs.length < 50) {
         hasMoreGmRoutes = false;
@@ -2443,6 +2579,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     } catch (e) {
       setGmRouteProgressLoading(false);
       print('Error fetching GM route progress: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -2468,6 +2606,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       return;
     }
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAndProcessGmRoutesData',
+    );
     try {
       // Fetch active customers for these specific routes in chunks of 30
       List<QueryDocumentSnapshot> custDocs = [];
@@ -2480,6 +2621,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .where("DELIVERY_DAY", arrayContains: today)
             .where("ROUTE_NUMBER", whereIn: chunk)
             .get();
+
+        session.trackRead("CUSTOMERS",
+            "CUSTOMER_STATUS=ACTIVE,DELIVERY_DAY=$today,ROUTE_NUMBER IN [${chunk.join(',')}]",snap.size);
         for (final doc in snap.docs) {
           final data = doc.data() as Map<String, dynamic>;
           final addedAdminType =
@@ -2549,6 +2693,15 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
               .where("STATUS", isEqualTo: "CANCELLED")
               .get(),
         ]);
+
+        session.trackRead("BILLS",
+            "ADDED_BY_DATE=$startDateStr..$endDateStr,STATUS=COMPLETED,ROUTE_NUMBER IN [${chunk.join(',')}]", 1);
+        session.trackRead("BILLS",
+            "ADDED_BY_DATE=$startDateStr..$endDateStr,STATUS=COMPLETED,ROUTE_NUMBER IN [${chunk.join(',')}]", 1);
+        session.trackRead("BILLS",
+            "ADDED_BY_DATE=$startDateStr..$endDateStr,STATUS=CANCELLED,ROUTE_NUMBER IN [${chunk.join(',')}]", 1);
+        session.trackRead("BILLS",
+            "ADDED_BY_DATE=$startDateStr..$endDateStr,STATUS=CANCELLED,ROUTE_NUMBER IN [${chunk.join(',')}]", 1);
 
         bool _isSEorPhoneBill(Map<String, dynamic> data) {
           final addedAdminType =
@@ -2633,6 +2786,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
     } catch (e) {
       print('Error processing route batch data: $e');
+    } finally {
+      session.end();
     }
 
     _processGmRoutesBatch(routeDocs);
@@ -2655,6 +2810,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     final endDateStr =
         "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchMoreGMRoutes',
+    );
     try {
       FirebaseFirestore db = FirebaseFirestore.instance;
       QuerySnapshot nextRoutesSnapshot = await db
@@ -2662,6 +2820,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .startAfterDocument(_lastGmRouteDoc!)
           .limit(50)
           .get();
+
+      session.trackRead("ROUTES",
+          "LAST_DOC_ID=${_lastGmRouteDoc!.id}",nextRoutesSnapshot.size);
 
       if (nextRoutesSnapshot.docs.length < 50) {
         hasMoreGmRoutes = false;
@@ -2682,6 +2843,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     } catch (e) {
       print('Error fetching more GM routes: $e');
     } finally {
+      session.end();
       isGmRouteLoadingMore = false;
       notifyListeners();
     }
@@ -2780,6 +2942,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     DateTime startDate,
     DateTime endDate,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchTodayDeliveriesCount',
+    );
     try {
       log("fetching today deliveries count SM from backend...");
 
@@ -2900,6 +3065,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       print("Sales Manager dashboard loaded successfully from backend");
     } catch (e) {
       print("Sales Manager Dashboard API Error: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -3007,6 +3174,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     DateTime startDate,
     DateTime endDate,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchTodayDeliveriesCountBM',
+    );
     try {
       log("fetching today deliveries count BM from backend...");
 
@@ -3129,6 +3299,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       print("Dashboard loaded successfully from backend");
     } catch (e) {
       print("Dashboard API Error: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -3182,6 +3354,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     deliveredProgressItems = [];
     pendingProgressItems = [];
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchTodayDeliveriesCountGM',
+    );
     try {
       final url = Uri.parse(
         "$backendUrl/api/today-delivery-overview-gm"
@@ -3282,6 +3457,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     } catch (e) {
       print("Error in fetchTodayDeliveriesCountGM: $e");
     } finally {
+      session.end();
       setGMLoading(false);
     }
   }
@@ -3317,6 +3493,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   fetchTodayOverView(
       String regionId, DateTime startDate, DateTime endDate) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchTodayOverView',
+    );
+    try {
     buildingOverView = [];
     totalProgressItems = [];
     deliveredProgressItems = [];
@@ -3385,6 +3565,17 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     final completedStrQuery = results[2];
     final cancelledTSQuery = results[3];
     final cancelledStrQuery = results[4];
+
+    session.trackRead("CUSTOMERS",
+        "REGION_ID=$regionId,DELIVERY_DAY=$today,CUSTOMER_STATUS=ACTIVE",customersQuery.size);
+    session.trackRead("BILLS",
+        "ADDED_BY_DATE=$startDate..$endDate,STATUS=COMPLETED,REGION_ID=$regionId",completedTSQuery.size);
+    session.trackRead("BILLS",
+        "ADDED_BY_DATE=$startOfDay..$endOfDay,STATUS=COMPLETED,REGION_ID=$regionId",completedStrQuery.size);
+    session.trackRead("BILLS",
+        "ADDED_BY_DATE=$startDate..$endDate,STATUS=CANCELLED,REGION_ID=$regionId",cancelledTSQuery.size);
+    session.trackRead("BILLS",
+        "ADDED_BY_DATE=$startOfDay..$endOfDay,STATUS=CANCELLED,REGION_ID=$regionId",cancelledStrQuery.size);
 
     // Merge unique completed bills for total bottle sum
     final Map<String, QueryDocumentSnapshot> allCompletedMap = {};
@@ -3632,6 +3823,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     ];
 
     notifyListeners();
+    } finally {
+      session.end();
+    }
   }
 
   /// FOR GM...........
@@ -3800,6 +3994,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   int totalPetBottles = 0;
   fetchPetBottlesOverview(String regionId, DateTime startDate) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchPetBottlesOverview',
+    );
+    try {
     totalPetBottles = 0;
     final String today = DateFormat('EEEE').format(startDate);
     final querySnap = await db
@@ -3808,6 +4006,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         .where('DELIVERY_DAY', arrayContains: today)
         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
         .get();
+
+    session.trackRead("CUSTOMERS",
+        "REGION_ID=$regionId,DELIVERY_DAY=$today,CUSTOMER_STATUS=ACTIVE",querySnap.size);
     if (querySnap.docs.isEmpty) return 0;
     for (final doc in querySnap.docs) {
       final productsRaw = doc.data()['PRODUCTS'];
@@ -3822,6 +4023,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
 
     notifyListeners();
+    } finally {
+      session.end();
+    }
   }
 
   fetchPetBottlesOverviewGM(List<QueryDocumentSnapshot> customerDocs) async {
@@ -4324,6 +4528,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       return uniqueDocs.values.toList();
     }
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllTabsCount',
+    );
     try {
       // ── 1) CUSTOMER_CARE_LOGS ─────────────────────────────────────────────
       final baseQ1 = db
@@ -4393,6 +4600,17 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         baseQ4.get(),
         baseQ5.get(),
       ]);
+
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CALL_TYPE IN [OTHERCALL,TICKET,SERVICE_REQUEST,NEW_CONNECTION,SHIFT_LOCATION,PHONEORDER,ENQUIRY,NEW CUSTOMER,EXISTING CUSTOMER,EXISTING_CUSTOMER],ASSIGNED_STAFF_ID=$loginid,CALL_TYPE_STATUS=PENDING",results[0].docs.length);
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CALL_TYPE IN [Replacement, Service Issue, Quality, Equipment Issue, Support Agent, Other],ADDED_BY IN [Salesman, Customer Care],REGION_ID=$regionId,CALL_TYPE_STATUS=PENDING",results[1].docs.length);
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CALL_TYPE IN [LostAdjustment, CancelAgreement, LostAgreement],ADDED_BY IN [Salesman, Sales Executive, Driver],REGION_ID=$regionId,CALL_TYPE_STATUS=PENDING",results[2].docs.length);
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "ASSIGNED_REGION_ID=$regionId,CALL_TYPE_STATUS=PENDING",results[3].docs.length);
+      session.trackRead("CUSTOMER_CARE_LOGS",
+          "CALL_TYPE IN [Replacement, Service Issue, Quality, Equipment Issue, Support Agent, Other, LostAdjustment],ADDED_BY=CUSTOMER,REGION_ID=$regionId,CALL_TYPE_STATUS=PENDING",results[4].docs.length);
 
       final List<QueryDocumentSnapshot<Map<String, dynamic>>> allDocs = [
         ...results[0].docs,
@@ -4581,6 +4799,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       notifyListeners();
     } catch (e, st) {
       print('Error fetching tab counts: $e\n$st');
+    } finally {
+      session.end();
     }
   }
 
@@ -4881,6 +5101,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
     Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'CheckServiceAgreementsForSalesMan',
+    );
     try {
       // Build Firestore query
       Query query = db
@@ -4893,6 +5116,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       // Execute query
       QuerySnapshot billQuerySnapshot = await query.get();
 
+      session.trackRead("SERVICE_AGREEMENTS",
+          "ADDED_BY_DATE=$startOfDay..$endOfDay,ROUTE_NUMBER=$effectiveRoute",billQuerySnapshot.size);
+
       // Count the number of service agreements
       int agreementCount = billQuerySnapshot.docs.length;
 
@@ -4904,6 +5130,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       // serviceAgreementsBySalesMan.addAll(billQuerySnapshot.docs);
     } catch (e) {
       print("Error fetching service agreements: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -5128,6 +5356,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   fetchDsrClearanceRequests(DateTime startDate, DateTime endDate, String status,
       String regionId, String routeNumber) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchDsrClearanceRequests',
+    );
+    try {
     print("testtttt");
     print(status + "status");
 
@@ -5152,6 +5384,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .orderBy('ADDED_DATE', descending: true)
             .get();
+
+    session.trackRead("DSR_CLEARANCE_REQUESTS",
+        "STATUS=$status,REGION_ID=$regionId,ROUTE_NUMBER=$routeNumber,ADDED_DATE=$startDate..$endDate",querySnapshot.size);
 
     // Process and store fetched data
     if (querySnapshot.docs.isNotEmpty) {
@@ -5192,11 +5427,18 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
 
     print(dsrClearanceRequestsList.length.toString() + " length");
+    } finally {
+      session.end();
+    }
   }
 
   TextEditingController dsrClearanceRemarkForSMCt = TextEditingController();
 
   addDSRClearanceRemarkForSm(String docId, name) {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addDSRClearanceRemarkForSm',
+    );
+    try {
     dsrClearanceRequestsList[
             dsrClearanceRequestsList.indexWhere((e) => e.docId == docId)]
         .managerRemarkStatus = "YES";
@@ -5205,11 +5447,19 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       "MANAGER_REMARK_ADDED_STATUS": "YES",
       "SALES_MANAGER_NAME": name,
     }, SetOptions(merge: true));
+    session.trackWrite("DSR_CLEARANCE_REQUESTS", docId, 1);
     notifyListeners();
+    } finally {
+      session.end();
+    }
   }
 
   sendDsrClearanceRequestFromSM(BuildContext context, String docId,
       String addedbyname, String addedbyid) {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'sendDsrClearanceRequestFromSM',
+    );
+    try {
     dsrClearanceRequestsList[
             dsrClearanceRequestsList.indexWhere((e) => e.docId == docId)]
         .status = "REQUESTED";
@@ -5219,6 +5469,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       "REQUEST_APPROVED_BY_NAME": addedbyname,
       "REQUEST_ADDED_DATE": DateTime.now()
     }, SetOptions(merge: true));
+    session.trackWrite("DSR_CLEARANCE_REQUESTS", docId, 1);
     dsrClearanceRequestsList.removeWhere(
       (element) => element.docId == docId,
     );
@@ -5228,15 +5479,23 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       content: Text("Request sended"),
       duration: Duration(milliseconds: 3000),
     ));
+    } finally {
+      session.end();
+    }
   }
 
   Future<void> updateStockProductsWithImages() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateStockProductsWithImages',
+    );
+    try {
     print("🔄 Starting update of stock product images...");
 
     final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
     // Step 1: Fetch master PRODUCTS collection
     final productsSnapshot = await firestore.collection('PRODUCTS').get();
+    session.trackRead('PRODUCTS', 'query', productsSnapshot.docs.length);
 
     // Step 2: Map PRODUCT_ID -> Image data
     Map<String, Map<String, String>> productImageMap = {
@@ -5249,6 +5508,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     // Step 3: Fetch STOCKS
     final stocksSnapshot = await firestore.collection('STOCKS').get();
+    session.trackRead('STOCKS', 'query', stocksSnapshot.docs.length);
 
     int stockIndex = 0;
 
@@ -5294,6 +5554,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
 
     print("🎉 All product images and base64 updates completed.");
+    } finally {
+      session.end();
+    }
   }
 
   /// fetch graph salesMen....
@@ -5304,6 +5567,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     DateTime startDate,
     DateTime endDate,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchTodayDeliveriesCountSalesMan',
+    );
     // ---------- reset ----------
     print("fetching today deliveries count...salesMen");
     print("routeNumber: $routeNumber");
@@ -5327,6 +5593,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         .where('DELIVERY_DAY', arrayContains: today)
         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
         .get();
+    session.trackRead('CUSTOMERS', 'query', custSnap.docs.length);
 
     // ---------- 2nd network round ----------
     final billSnap = await db
@@ -5336,6 +5603,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         .where('REGION_ID', isEqualTo: regionId)
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
         .get();
+    session.trackRead('BILLS', 'query', billSnap.docs.length);
 
     // ---------- 3rd network round ----------
     final phoneSnap = await db
@@ -5345,6 +5613,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         .where('REGION_ID', isEqualTo: regionId)
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
         .get();
+    session.trackRead('PHONE_ORDERS', 'query', phoneSnap.docs.length);
 
     // ---------- build helper maps ----------
     final custById = {
@@ -5374,6 +5643,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     int sum(List<QueryDocumentSnapshot> docs, String field) {
       return docs.fold<int>(0, (p, e) {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchTodayDeliveriesCountSalesMan',
+    );
         try {
           final data = e.data() as Map<String, dynamic>?;
           if (data == null) return p;
@@ -5468,10 +5740,15 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     await fetchTodayOverViewSalesMan(regionId, routeNumber, startDate, endDate);
     await fetchPetBottlesOverviewSalesMan(regionId, routeNumber, startDate);
     notifyListeners();
+    session.end();
   }
 
   fetchTodayOverViewSalesMan(String regionId, String routeNumber,
       DateTime startDate, DateTime endDate) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchTodayOverViewSalesMan',
+    );
+    try {
     buildingOverView = [];
     totalProgressItems = [];
     deliveredProgressItems = [];
@@ -5546,6 +5823,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     final completedStrQuery = results[2];
     final cancelledTSQuery = results[3];
     final cancelledStrQuery = results[4];
+
+    session.trackRead('CUSTOMERS', 'query', customersQuery.docs.length);
+    session.trackRead('BILLS', 'query', completedTSQuery.docs.length);
+    session.trackRead('BILLS', 'query', completedStrQuery.docs.length);
+    session.trackRead('BILLS', 'query', cancelledTSQuery.docs.length);
+    session.trackRead('BILLS', 'query', cancelledStrQuery.docs.length);
 
     // Merge completed bills
     final Map<String, QueryDocumentSnapshot> completedMap = {};
@@ -5757,10 +6040,17 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     ];
 
     notifyListeners();
+    } finally {
+      session.end();
+    }
   }
 
   fetchPetBottlesOverviewSalesMan(
       String regionId, String routeNumber, DateTime startDate) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchPetBottlesOverviewSalesMan',
+    );
+    try {
     totalPetBottles = 0;
     final String today = DateFormat('EEEE').format(startDate);
     final querySnap = await db
@@ -5770,6 +6060,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         .where('DELIVERY_DAY', arrayContains: today)
         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
         .get();
+    session.trackRead('CUSTOMERS', 'query', querySnap.docs.length);
     if (querySnap.docs.isEmpty) return 0;
     for (final doc in querySnap.docs) {
       final productsRaw = doc.data()['PRODUCTS'];
@@ -5784,6 +6075,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
 
     notifyListeners();
+    } finally {
+      session.end();
+    }
   }
 
   /// fetch routes for task ....
@@ -5801,6 +6095,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   }
 
   Future<void> fetchRoutes(String regionId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRoutes',
+    );
     try {
       routesLoading = true;
       notifyListeners();
@@ -5821,6 +6118,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     } catch (e) {
       print("Error fetching routes: $e");
     } finally {
+      session.end();
       routesLoading = false;
       notifyListeners();
     }
@@ -5853,6 +6151,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   }
 
   Future<void> fetchExecutive(String regionId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchExecutive',
+    );
     try {
       isLoadingExecutiveList(true);
       salesExecutivesList.clear();
@@ -5862,6 +6163,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where('STAFF_REGION_ID', isEqualTo: regionId)
           .where('STAFF_JOB_ROLE', isEqualTo: "Sales Executive")
           .get();
+      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
       if (snapshot.docs.isNotEmpty) {
         salesExecutivesList.clear();
         for (var doc in snapshot.docs) {
@@ -5880,6 +6182,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     } catch (e) {
       print("Error fetching routes: $e");
     } finally {
+      session.end();
       isLoadingExecutiveList(false);
       notifyListeners();
     }
@@ -5971,6 +6274,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   Future<void> fetchDiscountPrice(
       String status, DateTime startDate, DateTime endDate) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchDiscountPrice',
+    );
     try {
       print(
           "fetchDiscountPrice called with status: $status, startDate: $startDate, endDate: $endDate");
@@ -6012,6 +6318,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where(dateField, isLessThanOrEqualTo: endDate)
           .where("REGION_ID", isEqualTo: regionId)
           .get();
+      session.trackRead('WATER_PRICE_DISCOUNT_APPROVALS', 'query', discountQuery.docs.length);
       print("Total docs fetched BEFORE filter: ${discountQuery.docs.length}");
       for (var doc in discountQuery.docs) {
         print(
@@ -6044,6 +6351,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       });
     } catch (e) {
       print("❌ Error fetching discount price data: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -6058,6 +6367,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     String customerId,
     String requestType,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'approveDiscountPrice',
+    );
+    try {
     // discountPriceDataList.removeWhere((e) => e.enquiryId == itemId);
     discountPriceDataList
         .removeWhere((e) => e.enquiryId == itemId || e.docId == itemId);
@@ -6092,6 +6405,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       );
     }
     notifyListeners();
+    } finally {
+      session.end();
+    }
   }
 
   rejectDiscountPrice(
@@ -6109,6 +6425,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     String? userPhone = prefs.getString('phoneNumber');
 
     double regionWaterPrice = 0.0;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'rejectDiscountPrice',
+    );
     try {
       String? regionName = prefs.getString('region');
 
@@ -6123,6 +6442,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
     } catch (e) {
       print("Error fetching region price: $e");
+    } finally {
+      session.end();
     }
 
     double rejectedPrice = double.tryParse(discountPrice) ?? 0.0;
@@ -6179,6 +6500,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   Future<double> weeklyAverageConsumption(String customerId) async {
     print('Fetching weekly average consumption for: $customerId');
     customerAverageConsumption = 0.0;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'weeklyAverageConsumption',
+    );
     try {
       final totalAggSnap = await db
           .collection('BILLS')
@@ -6214,6 +6538,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     } catch (e, st) {
       print("Error in weeklyAverageConsumption: $e");
       print(st);
+    } finally {
+      session.end();
     }
 
     notifyListeners();
@@ -6242,6 +6568,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   }
 
   Future<void> updateBottleCount(String docId, int newBottleCount) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateBottleCount',
+    );
     try {
       print('Updating bottle count for docId: $docId to $newBottleCount');
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -6273,6 +6602,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
     } catch (e) {
       print('Error updating bottle count: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -6302,6 +6633,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   // }
   Future<void> addRejectRemark(
       String docId, String remark, BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addRejectRemark',
+    );
     try {
       String complaintId = "Complaint$docId";
       await db.collection('CUSTOMER_COMPLAINTS').doc(complaintId).delete();
@@ -6324,6 +6658,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       print('Document deleted successfully on reject');
     } catch (e) {
       print('Error deleting rejected document: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -6332,6 +6668,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   Future<void> updateLostAdjustment(
     String docId,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateLostAdjustment',
+    );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('userId');
@@ -6359,10 +6698,15 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
     } catch (e) {
       print('Error updating bottle count: $e');
+    } finally {
+      session.end();
     }
   }
 
   Future<void> updateLostAdjustmentForArray(String docId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateLostAdjustmentForArray',
+    );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('userId');
@@ -6394,14 +6738,22 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .set(updateData, SetOptions(merge: true));
       }
 
+      session.trackWrite('CUSTOMER_COMPLAINTS', complaintId, docIdsToUpdate.length);
+      session.trackWrite('CUSTOMER_CARE_LOGS', complaintId, docIdsToUpdate.length);
+
       print(" Completed! Updated ${docIdsToUpdate.length} documents");
     } catch (e) {
       print('Error: $e');
+    } finally {
+      session.end();
     }
   }
 
   Future<void> addCompletedRemark(
       String docId, String remark, BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addCompletedRemark',
+    );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('userId');
@@ -6416,6 +6768,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         'CALL_TYPE_STATUS': "COMPLETED",
         'STATUS': "COMPLETED",
       }, SetOptions(merge: true));
+      session.trackWrite('CUSTOMER_COMPLAINTS', complaintId, 1);
 
       await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
         'COMPLETED_REMARK': remark,
@@ -6424,6 +6777,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         'COMPLETED_BY_DATE': completedTime,
         'CALL_TYPE_STATUS': "COMPLETED",
       }, SetOptions(merge: true));
+      session.trackWrite('CUSTOMER_CARE_LOGS', complaintId, 1);
 
       await db.collection('CUSTOMER_LOGS').doc(docId).set({
         'COMPLETED_REMARK': remark,
@@ -6432,6 +6786,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         'COMPLETED_BY_DATE': completedTime,
         'CALL_TYPE_STATUS': "COMPLETED",
       }, SetOptions(merge: true));
+      session.trackWrite('CUSTOMER_LOGS', complaintId, 1);
 
       filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
       notifyListeners();
@@ -6444,6 +6799,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       );
     } catch (e) {
       print('Error adding reject remark: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -6489,6 +6846,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     DateTime fromDate,
     DateTime toDate,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchPetBottleDiscountApprovals',
+    );
     try {
       isFetchingPetBottleDiscounts = true;
       petBottleDiscountApprovalList.clear();
@@ -6547,6 +6907,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     } catch (e) {
       debugPrint("Error fetching pet bottle discounts: $e");
     } finally {
+      session.end();
       isFetchingPetBottleDiscounts = false;
       notifyListeners();
     }
@@ -6613,6 +6974,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     String status,
     String remarks,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updatePetBottleDiscountApprovalStatus',
+    );
     try {
       final prefs = await SharedPreferences.getInstance();
       String? loginUserId = prefs.getString('userId');
@@ -6675,6 +7039,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .set({
         "PRODUCTS": productsMap,
       }, SetOptions(merge: true));
+      session.trackWrite('PETBOTTLE_PRICE_DISCOUNT_APPROVALS', customerData.docId, 1);
 
       await db.collection("ENQUIRIES").doc(customerData.docId).set({
         "PRODUCTS": enquiryProductsMap,
@@ -6695,6 +7060,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       debugPrint("Error updating status: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -6708,6 +7075,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   }
 
   Future<void> fetchDsrRemarks(String customerId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchDsrRemarks',
+    );
     try {
       setLoading(true);
       dsrRemarksList.clear();
@@ -6725,6 +7095,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     } catch (e) {
       debugPrint("Error fetching dsr remarks: $e");
     } finally {
+      session.end();
       setLoading(false);
     }
   }
