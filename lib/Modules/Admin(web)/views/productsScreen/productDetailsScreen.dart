@@ -112,7 +112,7 @@ class ProductDetailsScreen extends StatelessWidget {
           }
         }
 
-        // Water price
+        // Water price & Deposit prices
         if (productCategoryName == "Five Gallon Bottle" &&
             productName == "Filled Five Gallon Bottle") {
           for (var region in functionProvider.regionsList) {
@@ -125,13 +125,17 @@ class ProductDetailsScreen extends StatelessWidget {
                 final data = doc.data() as Map<String, dynamic>?;
                 functionProvider.getWaterPriceController(region.regionId).text =
                     (data?["WATER_PRICE"] ?? 0.0).toString();
+                List<dynamic> depositPrices = data?["DEPOSIT_PRICES"] ?? [];
+                functionProvider.setDepositPriceOptions(region.regionId, depositPrices);
               } else {
                 functionProvider.getWaterPriceController(region.regionId).text =
                     "0.0";
+                functionProvider.setDepositPriceOptions(region.regionId, []);
               }
             } catch (e) {
               functionProvider.getWaterPriceController(region.regionId).text =
                   "0.0";
+              functionProvider.setDepositPriceOptions(region.regionId, []);
             }
           }
         }
