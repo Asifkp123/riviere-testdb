@@ -104,84 +104,86 @@ class AddJobRollScreen extends StatelessWidget {
                                         ? Row(
                                       children: [
                                         sizedBoxWT5,
-                                        Opacity(
-                                          opacity: isSelected ? 1 : 0,
-                                          child: Container(
-                                            height: 35,
-                                            width: 35,
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              border: Border.all(color: black1111),
-                                            ),
-                                            child: IconButton(
-                                              style: IconButton.styleFrom(
-                                                backgroundColor: whiteFFFF,
+                                        if (value.hasPermission('add_job_role', 'edit'))
+                                          Opacity(
+                                            opacity: isSelected ? 1 : 0,
+                                            child: Container(
+                                              height: 35,
+                                              width: 35,
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                border: Border.all(color: black1111),
                                               ),
-                                              onPressed: () {
-                                                value.editJobRollForAdmin(context, jobRoll.jobRollId);
-                                              },
-                                              icon: Image.asset(
-                                                "assets/web/icons/editbutton.png",
-                                                scale: 4,
+                                              child: IconButton(
+                                                style: IconButton.styleFrom(
+                                                  backgroundColor: whiteFFFF,
+                                                ),
+                                                onPressed: () {
+                                                  value.editJobRollForAdmin(context, jobRoll.jobRollId);
+                                                },
+                                                icon: Image.asset(
+                                                  "assets/web/icons/editbutton.png",
+                                                  scale: 4,
+                                                ),
                                               ),
                                             ),
                                           ),
-                                        ),
                                         sizedBoxWT5,
-                                        Opacity(
-                                          opacity: isSelected ? 1 : 0,
-                                          child: Container(
-                                            height: 35,
-                                            width: 35,
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              border: Border.all(color: black1111),
-                                            ),
-                                            child: IconButton(
-                                              style: IconButton.styleFrom(
-                                                backgroundColor: whiteFFFF,
+                                        if (value.hasPermission('add_job_role', 'delete'))
+                                          Opacity(
+                                            opacity: isSelected ? 1 : 0,
+                                            child: Container(
+                                              height: 35,
+                                              width: 35,
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                border: Border.all(color: black1111),
                                               ),
-                                              onPressed: () {
-                                                showDialog(
-                                                  context: context,
-                                                  builder: (BuildContext context) {
-                                                    return AlertDialog(
-                                                      title: const Text("Confirm Delete"),
-                                                      content: const Text(
-                                                          "Are you sure you want to delete this jobRole?"),
-                                                      actions: [
-                                                        TextButton(
-                                                          onPressed: () {
-                                                            Navigator.of(context).pop();
-                                                          },
-                                                          child: const Text("Cancel"),
-                                                        ),
-                                                        TextButton(
-                                                          onPressed: () {
-                                                            value.deleteJobRoll(jobRoll.jobRollId);
-                                                            back(context);
-                                                            ScaffoldMessenger.of(context).showSnackBar(
-                                                              const SnackBar(
-                                                                content: Text("Successfully deleted!"),
-                                                                backgroundColor: Colors.red,
-                                                                duration: Duration(seconds: 2),
-                                                              ),
-                                                            );
-                                                          },
-                                                          child: const Text("OK"),
-                                                        ),
-                                                      ],
-                                                    );
-                                                  },
-                                                );
-                                              },
-                                              icon: Image.asset(
-                                                "assets/web/icons/deletebutton.png",
-                                                scale: 4,
+                                              child: IconButton(
+                                                style: IconButton.styleFrom(
+                                                  backgroundColor: whiteFFFF,
+                                                ),
+                                                onPressed: () {
+                                                  showDialog(
+                                                    context: context,
+                                                    builder: (BuildContext context) {
+                                                      return AlertDialog(
+                                                        title: const Text("Confirm Delete"),
+                                                        content: const Text(
+                                                            "Are you sure you want to delete this jobRole?"),
+                                                        actions: [
+                                                          TextButton(
+                                                            onPressed: () {
+                                                              Navigator.of(context).pop();
+                                                            },
+                                                            child: const Text("Cancel"),
+                                                          ),
+                                                          TextButton(
+                                                            onPressed: () {
+                                                              value.deleteJobRoll(jobRoll.jobRollId);
+                                                              back(context);
+                                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                                const SnackBar(
+                                                                  content: Text("Successfully deleted!"),
+                                                                  backgroundColor: Colors.red,
+                                                                  duration: Duration(seconds: 2),
+                                                                ),
+                                                              );
+                                                            },
+                                                            child: const Text("OK"),
+                                                          ),
+                                                        ],
+                                                      );
+                                                    },
+                                                  );
+                                                },
+                                                icon: Image.asset(
+                                                  "assets/web/icons/deletebutton.png",
+                                                  scale: 4,
+                                                ),
                                               ),
                                             ),
                                           ),
-                                        ),
                                       ],
                                     )
                                         : const SizedBox(width: 0, height: 0),
@@ -211,44 +213,47 @@ class AddJobRollScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    SizedBox(
-                      height: 50,
-                      child: FloatingActionButton(
-                        backgroundColor: whiteFFFF,
-                        onPressed: () {
-                          if (value.jobRollNameController.text.trim().isEmpty) {
+                    if ((value.editingJobRollId != null && value.editingJobRollId!.isNotEmpty)
+                        ? value.hasPermission('add_job_role', 'edit')
+                        : value.hasPermission('add_job_role', 'add'))
+                      SizedBox(
+                        height: 50,
+                        child: FloatingActionButton(
+                          backgroundColor: whiteFFFF,
+                          onPressed: () {
+                            if (value.jobRollNameController.text.trim().isEmpty) {
 
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(backgroundColor:Colors.red,content: Text('Please enter a job role')),
-                            );
-                            return ;
-                          }
-                          if (value.editingJobRollId?.isNotEmpty ?? false) {
-                            value.addJobRollsForAdmin(
-                                context, "EDIT", value.editingJobRollId ?? "");
-                          } else {
-                            value.addJobRollsForAdmin(context, "NEW", "");
-                          }
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(backgroundColor:Colors.red,content: Text('Please enter a job role')),
+                              );
+                              return ;
+                            }
+                            if (value.editingJobRollId?.isNotEmpty ?? false) {
+                              value.addJobRollsForAdmin(
+                                  context, "EDIT", value.editingJobRollId ?? "");
+                            } else {
+                              value.addJobRollsForAdmin(context, "NEW", "");
+                            }
 
-                          value.clearJobRollForAdmin();
-                          value.editingJobRollId = "";
-                        },
-                        shape: const CircleBorder(side: BorderSide(color: blue3F9D)),
-                        child: (value.editingJobRollId != null &&
-                                value.editingJobRollId!.isNotEmpty)
-                            ? const Text_Widget(
-                                text: "Save",
-                                fontSize: 14,
-                                fontweight: FontWeight.w500,
-                                color: violet3F9D,
-                              )
-                            : const Icon(
-                                Icons.add,
-                                color: blue3F9D,
-                                size: 30,
-                              ),
+                            value.clearJobRollForAdmin();
+                            value.editingJobRollId = "";
+                          },
+                          shape: const CircleBorder(side: BorderSide(color: blue3F9D)),
+                          child: (value.editingJobRollId != null &&
+                                  value.editingJobRollId!.isNotEmpty)
+                              ? const Text_Widget(
+                                  text: "Save",
+                                  fontSize: 14,
+                                  fontweight: FontWeight.w500,
+                                  color: violet3F9D,
+                                )
+                              : const Icon(
+                                  Icons.add,
+                                  color: blue3F9D,
+                                  size: 30,
+                                ),
+                        ),
                       ),
-                    )
                   ],
                 ),
               ],

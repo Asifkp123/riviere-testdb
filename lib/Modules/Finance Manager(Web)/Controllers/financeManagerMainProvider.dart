@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:excel/excel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:http/http.dart' as http show get;
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
@@ -31,7 +32,8 @@ import 'dashboardScreenController.dart';
 // import 'package:universal_html/html.dart' as html;
 
 import 'package:flutter/services.dart';
-
+import 'dart:async';
+import 'dart:io';
 /// Auto-inserts slashes for DD/MM/YYYY date input format.
 class SettlementDateInputFormatter extends TextInputFormatter {
   @override
@@ -2193,6 +2195,117 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
   }
 
+  // Future<void> fetchCashierSettlementReportFirestore({
+  //   String? regionId,
+  //   String? routeNo,
+  //   String? staffJobRole,
+  //   String? staffId,
+  //   String? cashierId,
+  //   DateTime? singleDate,
+  //   DateTime? selectedMonth,
+  // })
+  // async {
+  //   try {
+  //     hasInitialDataFetch = true;
+  //     notifyListeners();
+  //
+  //     debugPrint("Fetching settlement via Firestore...");
+  //     debugPrint(cashierId);
+  //
+  //     Query<Map<String, dynamic>> baseQuery =
+  //         FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
+  //
+  //     final filterableFields = {
+  //       'REGION_ID': (regionId == null || regionId == "All") ? null : regionId,
+  //       'ROUTE_NUMBER': (routeNo == null || routeNo == "") ? null : routeNo,
+  //       'STAFF_JOB_ROLE':
+  //           (staffJobRole == null || staffJobRole == "") ? null : staffJobRole,
+  //       'STAFF_ID': (staffId == null || staffId == "") ? null : staffId,
+  //       'CASHIER_ID': (cashierId == null || cashierId == "") ? null : cashierId,
+  //     };
+  //
+  //     filterableFields.forEach((key, value) {
+  //       if (value != null && value.toString().trim().isNotEmpty) {
+  //         baseQuery = baseQuery.where(key, isEqualTo: value);
+  //       }
+  //     });
+  //
+  //     // Date range on ADDED_DATE (explicit range, else default last 6 months)
+  //     DateTime start;
+  //     DateTime end;
+  //
+  //     if (startSettlementDate != null && endSettlementDate != null) {
+  //       start = DateTime(
+  //         startSettlementDate!.year,
+  //         startSettlementDate!.month,
+  //         startSettlementDate!.day,
+  //         0,
+  //         0,
+  //         0,
+  //       );
+  //       end = DateTime(
+  //         endSettlementDate!.year,
+  //         endSettlementDate!.month,
+  //         endSettlementDate!.day,
+  //         23,
+  //         59,
+  //         59,
+  //       );
+  //     } else {
+  //       final now = DateTime.now();
+  //       start = DateTime(now.year, now.month - 6, now.day, 0, 0, 0);
+  //       end = DateTime(now.year, now.month, now.day, 23, 59, 59);
+  //     }
+  //
+  //     // --- Timestamp (numeric) variant ---
+  //     final Query<Map<String, dynamic>> timestampQuery = baseQuery
+  //         .where('ADDED_DATE',
+  //             isGreaterThanOrEqualTo: start.millisecondsSinceEpoch)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: end.millisecondsSinceEpoch)
+  //         .limit(100);
+  //
+  //     // --- String date variant ---
+  //     // Adjust format to match however ADDED_DATE strings are actually stored.
+  //     // ISO 8601 (yyyy-MM-dd or full timestamp) sorts correctly lexicographically.
+  //     final String startStr = _toIsoDateString(start);
+  //     final String endStr = _toIsoDateString(end);
+  //
+  //     final Query<Map<String, dynamic>> stringQuery = baseQuery
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startStr)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endStr)
+  //         .limit(100);
+  //
+  //     final results = await Future.wait([
+  //       timestampQuery.get(),
+  //       stringQuery.get(),
+  //     ]);
+  //
+  //     final Map<String, Map<String, dynamic>> mergedDocs = {};
+  //     for (final snapshot in results) {
+  //       for (final doc in snapshot.docs) {
+  //         mergedDocs[doc.id] = doc.data();
+  //       }
+  //     }
+  //
+  //     debugPrint("Firestore settlements found: ${mergedDocs.length}");
+  //
+  //     settlementReportList = mergedDocs.values
+  //         .map((map) => SettlementReportClass.fromJson(map))
+  //         .toList();
+  //
+  //     filteredSettlementReport = settlementReportList;
+  //
+  //     clearCreditSettlementSearch();
+  //     hasInitialDataFetch = false;
+  //     notifyListeners();
+  //   } catch (e, st) {
+  //     debugPrint("Error in fetchCashierSettlementReportFirestore: $e\n$st");
+  //     settlementReportList = [];
+  //     hasInitialDataFetch = false;
+  //     notifyListeners();
+  //   }
+  // }
+
   Future<void> fetchCashierSettlementReportFirestore({
     String? regionId,
     String? routeNo,
@@ -2201,106 +2314,121 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     String? cashierId,
     DateTime? singleDate,
     DateTime? selectedMonth,
-  }) async {
+    BuildContext? context,
+  })
+  async {
     try {
       hasInitialDataFetch = true;
       notifyListeners();
 
-      debugPrint("Fetching settlement via Firestore...");
-      debugPrint(cashierId);
+      debugPrint("==================================================");
+      debugPrint("[fetchCashierSettlementReportApi] START");
+      debugPrint("[fetchCashierSettlementReportApi] regionId: $regionId");
+      debugPrint("[fetchCashierSettlementReportApi] routeNo: $routeNo");
+      debugPrint("[fetchCashierSettlementReportApi] staffJobRole: $staffJobRole");
+      debugPrint("[fetchCashierSettlementReportApi] staffId: $staffId");
+      debugPrint("[fetchCashierSettlementReportApi] cashierId: $cashierId");
 
-      Query<Map<String, dynamic>> baseQuery =
-          FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
+      final url = Uri.parse("$backendUrl/api/fetch-cashier-settlement-report");
 
-      final filterableFields = {
-        'REGION_ID': (regionId == null || regionId == "All") ? null : regionId,
-        'ROUTE_NUMBER': (routeNo == null || routeNo == "") ? null : routeNo,
-        'STAFF_JOB_ROLE':
-            (staffJobRole == null || staffJobRole == "") ? null : staffJobRole,
-        'STAFF_ID': (staffId == null || staffId == "") ? null : staffId,
-        'CASHIER_ID': (cashierId == null || cashierId == "") ? null : cashierId,
+      final Map<String, dynamic> body = {
+        "regionId": regionId,
+        "routeNo": routeNo,
+        "staffJobRole": staffJobRole,
+        "staffId": staffId,
+        "cashierId": cashierId,
+        "startSettlementDate": startSettlementDate != null
+            ? _toIsoDateString(startSettlementDate!)
+            : null,
+        "endSettlementDate": endSettlementDate != null
+            ? _toIsoDateString(endSettlementDate!)
+            : null,
       };
 
-      filterableFields.forEach((key, value) {
-        if (value != null && value.toString().trim().isNotEmpty) {
-          baseQuery = baseQuery.where(key, isEqualTo: value);
+      debugPrint("[fetchCashierSettlementReportApi] Request URL: $url");
+      debugPrint("[fetchCashierSettlementReportApi] Request Body: ${jsonEncode(body)}");
+
+      final response = await http
+          .post(
+        url,
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode(body),
+      )
+          .timeout(const Duration(minutes: 5));
+
+      debugPrint("[fetchCashierSettlementReportApi] Status Code: ${response.statusCode}");
+      debugPrint("[fetchCashierSettlementReportApi] Response Body: ${response.body}");
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+
+        if (decoded["success"] == true) {
+          final List<dynamic> dataList = decoded["data"] ?? [];
+
+          settlementReportList = dataList
+              .map((map) =>
+              SettlementReportClass.fromJson(map as Map<String, dynamic>))
+              .toList();
+
+          filteredSettlementReport = settlementReportList;
+
+          debugPrint(
+              "[fetchCashierSettlementReportApi] Settlements fetched: ${settlementReportList.length}");
+
+          clearCreditSettlementSearch();
+        } else {
+          final msg = decoded["message"] ?? "Failed to fetch settlement report";
+          debugPrint("[fetchCashierSettlementReportApi] API returned success=false: $msg");
+          showErrorSnackBar(context, msg.toString());
         }
-      });
-
-      // Date range on ADDED_DATE (explicit range, else default last 6 months)
-      DateTime start;
-      DateTime end;
-
-      if (startSettlementDate != null && endSettlementDate != null) {
-        start = DateTime(
-          startSettlementDate!.year,
-          startSettlementDate!.month,
-          startSettlementDate!.day,
-          0,
-          0,
-          0,
-        );
-        end = DateTime(
-          endSettlementDate!.year,
-          endSettlementDate!.month,
-          endSettlementDate!.day,
-          23,
-          59,
-          59,
-        );
       } else {
-        final now = DateTime.now();
-        start = DateTime(now.year, now.month - 6, now.day, 0, 0, 0);
-        end = DateTime(now.year, now.month, now.day, 23, 59, 59);
-      }
-
-      // --- Timestamp (numeric) variant ---
-      final Query<Map<String, dynamic>> timestampQuery = baseQuery
-          .where('ADDED_DATE',
-              isGreaterThanOrEqualTo: start.millisecondsSinceEpoch)
-          .where('ADDED_DATE', isLessThanOrEqualTo: end.millisecondsSinceEpoch)
-          .limit(10000);
-
-      // --- String date variant ---
-      // Adjust format to match however ADDED_DATE strings are actually stored.
-      // ISO 8601 (yyyy-MM-dd or full timestamp) sorts correctly lexicographically.
-      final String startStr = _toIsoDateString(start);
-      final String endStr = _toIsoDateString(end);
-
-      final Query<Map<String, dynamic>> stringQuery = baseQuery
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startStr)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endStr)
-          .limit(10000);
-
-      final results = await Future.wait([
-        timestampQuery.get(),
-        stringQuery.get(),
-      ]);
-
-      final Map<String, Map<String, dynamic>> mergedDocs = {};
-      for (final snapshot in results) {
-        for (final doc in snapshot.docs) {
-          mergedDocs[doc.id] = doc.data();
+        String errorMsg = "Server error (${response.statusCode})";
+        try {
+          final decoded = jsonDecode(response.body);
+          if (decoded is Map && decoded["message"] != null) {
+            errorMsg = decoded["message"].toString();
+          }
+        } catch (_) {
+          // response wasn't JSON, keep default errorMsg
         }
+        debugPrint("[fetchCashierSettlementReportApi] HTTP error: $errorMsg");
+        showErrorSnackBar(context, errorMsg);
+        settlementReportList = [];
+        filteredSettlementReport = [];
       }
-
-      debugPrint("Firestore settlements found: ${mergedDocs.length}");
-
-      settlementReportList = mergedDocs.values
-          .map((map) => SettlementReportClass.fromJson(map))
-          .toList();
-
-      filteredSettlementReport = settlementReportList;
-
-      clearCreditSettlementSearch();
-      hasInitialDataFetch = false;
-      notifyListeners();
-    } catch (e, st) {
-      debugPrint("Error in fetchCashierSettlementReportFirestore: $e\n$st");
+    } on SocketException catch (e, st) {
+      debugPrint("[fetchCashierSettlementReportApi] No Internet / SocketException: $e\n$st");
       settlementReportList = [];
+      showErrorSnackBar(context, "No internet connection. Please check your network.");
+    } on TimeoutException catch (e, st) {
+      debugPrint("[fetchCashierSettlementReportApi] Timeout: $e\n$st");
+      settlementReportList = [];
+      showErrorSnackBar(context, "Request timed out. Please try again.");
+    } on FormatException catch (e, st) {
+      debugPrint("[fetchCashierSettlementReportApi] JSON Format error: $e\n$st");
+      settlementReportList = [];
+      showErrorSnackBar(context, "Invalid response from server.");
+    } catch (e, st) {
+      debugPrint("[fetchCashierSettlementReportApi] Unexpected error: $e\n$st");
+      settlementReportList = [];
+      showErrorSnackBar(context, "Something went wrong: $e");
+    } finally {
       hasInitialDataFetch = false;
       notifyListeners();
+      debugPrint("[fetchCashierSettlementReportApi] END");
+      debugPrint("==================================================");
     }
+  }
+  void showErrorSnackBar(BuildContext? context, String message) {
+    if (context == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 3),
+      ),
+    );
   }
 
 // Helper: format DateTime to a lexicographically-sortable ISO string.
@@ -2462,6 +2590,109 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     endSettlementDate = DateTime(today.year, today.month, today.day);
   }
 
+  // Future<void> fetchCreditSettlementReportFirestore({
+  //   String? regionId,
+  //   String? routeNo,
+  //   String? staffJobRole,
+  //   String? staffId,
+  //   String? cashierId,
+  //   DateTime? singleDate,
+  //   DateTime? selectedMonth,
+  // })
+  // async {
+  //   try {
+  //     hasInitialDataFetchCredit = true;
+  //     notifyListeners();
+  //
+  //     debugPrint("Fetching CREDIT settlement via Firestore...");
+  //
+  //     Query<Map<String, dynamic>> query = FirebaseFirestore.instance
+  //         .collection('CREDIT_SETTLEMENT')
+  //         .where('TYPE', isEqualTo: 'SETTLED');
+  //
+  //     final filterableFields = {
+  //       'REGION_ID': (regionId == null || regionId == "All") ? null : regionId,
+  //       'STAFF_ROUTE': (routeNo == null || routeNo == "") ? null : routeNo,
+  //       'STAFF_JOB_ROLE':
+  //           (staffJobRole == null || staffJobRole == "") ? null : staffJobRole,
+  //       'STAFF_ID': (staffId == null || staffId == "") ? null : staffId,
+  //       'CASHIER_ID': (cashierId == null || cashierId == "") ? null : cashierId,
+  //     };
+  //
+  //     filterableFields.forEach((key, value) {
+  //       if (value != null && value.toString().trim().isNotEmpty) {
+  //         query = query.where(key, isEqualTo: value);
+  //       }
+  //     });
+  //
+  //     // Date range filter — Firestore only allows one range field per query,
+  //     // so SETTLEMENT_DATE and ADDED_DATE are mutually exclusive here.
+  //     if (startSettlementDate != null && endSettlementDate != null) {
+  //       final start = DateTime(
+  //         startSettlementDate!.year,
+  //         startSettlementDate!.month,
+  //         startSettlementDate!.day,
+  //         0,
+  //         0,
+  //         0,
+  //       );
+  //       final end = DateTime(
+  //         endSettlementDate!.year,
+  //         endSettlementDate!.month,
+  //         endSettlementDate!.day,
+  //         23,
+  //         59,
+  //         59,
+  //       );
+  //
+  //       query = query
+  //           .where('SETTLEMENT_DATE',
+  //               isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+  //           .where('SETTLEMENT_DATE',
+  //               isLessThanOrEqualTo: Timestamp.fromDate(end));
+  //     } else {
+  //       // ✅ Default: today only
+  //       final now = DateTime.now();
+  //       final todayStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
+  //       final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+  //
+  //       query = query
+  //           .where('ADDED_DATE',
+  //               isGreaterThanOrEqualTo: Timestamp.fromDate(todayStart))
+  //           .where('ADDED_DATE',
+  //               isLessThanOrEqualTo: Timestamp.fromDate(todayEnd));
+  //     }
+  //
+  //     final snapshot = await query.limit(100).get();
+  //
+  //     debugPrint("Firestore CREDIT settlements found: ${snapshot.docs.length}");
+  //
+  //     creditSettlementReportList = snapshot.docs.map((doc) {
+  //       final map = doc.data();
+  //       return SettlementReportClass.fromJson(map);
+  //     }).toList();
+  //
+  //     filteredCreditReport = creditSettlementReportList;
+  //     baseFilteredList = creditSettlementReportList;
+  //
+  //     clearCreditSettlementSearch();
+  //     getCreditSettlementCardTotals(
+  //       fromDate: startSettlementDate,
+  //       toDate: endSettlementDate,
+  //       regionId: regionId,
+  //     );
+  //
+  //     hasInitialDataFetchCredit = false;
+  //     notifyListeners();
+  //   } catch (e, st) {
+  //     debugPrint("Error in fetchCreditSettlementReportFirestore: $e\n$st");
+  //     creditSettlementReportList = [];
+  //     filteredCreditReport = [];
+  //     baseFilteredList = [];
+  //     hasInitialDataFetchCredit = false;
+  //     notifyListeners();
+  //   }
+  // }
   Future<void> fetchCreditSettlementReportFirestore({
     String? regionId,
     String? routeNo,
@@ -2470,101 +2701,124 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     String? cashierId,
     DateTime? singleDate,
     DateTime? selectedMonth,
+    BuildContext? context,
   }) async {
     try {
       hasInitialDataFetchCredit = true;
       notifyListeners();
 
-      debugPrint("Fetching CREDIT settlement via Firestore...");
+      debugPrint("==================================================");
+      debugPrint("[fetchCreditSettlementReportApi] START");
+      debugPrint("[fetchCreditSettlementReportApi] regionId: $regionId");
+      debugPrint("[fetchCreditSettlementReportApi] routeNo: $routeNo");
+      debugPrint("[fetchCreditSettlementReportApi] staffJobRole: $staffJobRole");
+      debugPrint("[fetchCreditSettlementReportApi] staffId: $staffId");
+      debugPrint("[fetchCreditSettlementReportApi] cashierId: $cashierId");
 
-      Query<Map<String, dynamic>> query = FirebaseFirestore.instance
-          .collection('CREDIT_SETTLEMENT')
-          .where('TYPE', isEqualTo: 'SETTLED');
+      final url = Uri.parse("$backendUrl/api/fetch-credit-settlement-report");
 
-      final filterableFields = {
-        'REGION_ID': (regionId == null || regionId == "All") ? null : regionId,
-        'STAFF_ROUTE': (routeNo == null || routeNo == "") ? null : routeNo,
-        'STAFF_JOB_ROLE':
-            (staffJobRole == null || staffJobRole == "") ? null : staffJobRole,
-        'STAFF_ID': (staffId == null || staffId == "") ? null : staffId,
-        'CASHIER_ID': (cashierId == null || cashierId == "") ? null : cashierId,
+      final Map<String, dynamic> body = {
+        "regionId": regionId,
+        "routeNo": routeNo,
+        "staffJobRole": staffJobRole,
+        "staffId": staffId,
+        "cashierId": cashierId,
+        "startSettlementDate": startSettlementDate != null
+            ? _toIsoDateString(startSettlementDate!)
+            : null,
+        "endSettlementDate": endSettlementDate != null
+            ? _toIsoDateString(endSettlementDate!)
+            : null,
       };
 
-      filterableFields.forEach((key, value) {
-        if (value != null && value.toString().trim().isNotEmpty) {
-          query = query.where(key, isEqualTo: value);
+      debugPrint("[fetchCreditSettlementReportApi] Request URL: $url");
+      debugPrint("[fetchCreditSettlementReportApi] Request Body: ${jsonEncode(body)}");
+
+      final response = await http
+          .post(
+        url,
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode(body),
+      )
+          .timeout(const Duration(minutes: 5));
+
+      debugPrint("[fetchCreditSettlementReportApi] Status Code: ${response.statusCode}");
+      debugPrint("[fetchCreditSettlementReportApi] Response Body: ${response.body}");
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+
+        if (decoded["success"] == true) {
+          final List<dynamic> dataList = decoded["data"] ?? [];
+
+          creditSettlementReportList = dataList
+              .map((map) => SettlementReportClass.fromJson(map as Map<String, dynamic>))
+              .toList();
+
+          filteredCreditReport = creditSettlementReportList;
+          baseFilteredList = creditSettlementReportList;
+
+          debugPrint(
+              "[fetchCreditSettlementReportApi] Credit settlements fetched: ${creditSettlementReportList.length}");
+
+          clearCreditSettlementSearch();
+
+          getCreditSettlementCardTotals(
+            fromDate: startSettlementDate,
+            toDate: endSettlementDate,
+            regionId: regionId,
+          );
+        } else {
+          final msg = decoded["message"] ?? "Failed to fetch credit settlement report";
+          debugPrint("[fetchCreditSettlementReportApi] API returned success=false: $msg");
+          showErrorSnackBar(context, msg.toString());
         }
-      });
-
-      // Date range filter — Firestore only allows one range field per query,
-      // so SETTLEMENT_DATE and ADDED_DATE are mutually exclusive here.
-      if (startSettlementDate != null && endSettlementDate != null) {
-        final start = DateTime(
-          startSettlementDate!.year,
-          startSettlementDate!.month,
-          startSettlementDate!.day,
-          0,
-          0,
-          0,
-        );
-        final end = DateTime(
-          endSettlementDate!.year,
-          endSettlementDate!.month,
-          endSettlementDate!.day,
-          23,
-          59,
-          59,
-        );
-
-        query = query
-            .where('SETTLEMENT_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-            .where('SETTLEMENT_DATE',
-                isLessThanOrEqualTo: Timestamp.fromDate(end));
       } else {
-        // ✅ Default: today only
-        final now = DateTime.now();
-        final todayStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
-        final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+        String errorMsg = "Server error (${response.statusCode})";
+        try {
+          final decoded = jsonDecode(response.body);
+          if (decoded is Map && decoded["message"] != null) {
+            errorMsg = decoded["message"].toString();
+          }
+        } catch (_) {}
+        debugPrint("[fetchCreditSettlementReportApi] HTTP error: $errorMsg");
+        showErrorSnackBar(context, errorMsg);
 
-        query = query
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(todayStart))
-            .where('ADDED_DATE',
-                isLessThanOrEqualTo: Timestamp.fromDate(todayEnd));
+        creditSettlementReportList = [];
+        filteredCreditReport = [];
+        baseFilteredList = [];
       }
-
-      final snapshot = await query.limit(10000).get();
-
-      debugPrint("Firestore CREDIT settlements found: ${snapshot.docs.length}");
-
-      creditSettlementReportList = snapshot.docs.map((doc) {
-        final map = doc.data();
-        return SettlementReportClass.fromJson(map);
-      }).toList();
-
-      filteredCreditReport = creditSettlementReportList;
-      baseFilteredList = creditSettlementReportList;
-
-      clearCreditSettlementSearch();
-      getCreditSettlementCardTotals(
-        fromDate: startSettlementDate,
-        toDate: endSettlementDate,
-        regionId: regionId,
-      );
-
-      hasInitialDataFetchCredit = false;
-      notifyListeners();
-    } catch (e, st) {
-      debugPrint("Error in fetchCreditSettlementReportFirestore: $e\n$st");
+    } on SocketException catch (e, st) {
+      debugPrint("[fetchCreditSettlementReportApi] No Internet / SocketException: $e\n$st");
       creditSettlementReportList = [];
       filteredCreditReport = [];
       baseFilteredList = [];
+      showErrorSnackBar(context, "No internet connection. Please check your network.");
+    } on TimeoutException catch (e, st) {
+      debugPrint("[fetchCreditSettlementReportApi] Timeout: $e\n$st");
+      creditSettlementReportList = [];
+      filteredCreditReport = [];
+      baseFilteredList = [];
+      showErrorSnackBar(context, "Request timed out. Please try again.");
+    } on FormatException catch (e, st) {
+      debugPrint("[fetchCreditSettlementReportApi] JSON Format error: $e\n$st");
+      creditSettlementReportList = [];
+      filteredCreditReport = [];
+      baseFilteredList = [];
+      showErrorSnackBar(context, "Invalid response from server.");
+    } catch (e, st) {
+      debugPrint("[fetchCreditSettlementReportApi] Unexpected error: $e\n$st");
+      creditSettlementReportList = [];
+      filteredCreditReport = [];
+      baseFilteredList = [];
+      showErrorSnackBar(context, "Something went wrong: $e");
+    } finally {
       hasInitialDataFetchCredit = false;
       notifyListeners();
+      debugPrint("[fetchCreditSettlementReportApi] END");
+      debugPrint("==================================================");
     }
   }
-
   Future<void> fetchCreditSettlementReportAlgolia({
     String? regionId,
     String? routeNo,

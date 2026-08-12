@@ -25026,10 +25026,11 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   /// fetch bottle price ,,,,,,,
   double regionWaterPrice = 0.0;
+  List<double> availableDepositPrices = [];
+
   Future<void> fetchWaterPriceByRegion({String? regionName}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchWaterPriceByRegion',
-      customTag: regionName,
     );
     try {
       print("Fetching water price for region...");
@@ -25056,6 +25057,19 @@ class SalesExecutiveProvider with ChangeNotifier {
         double bottlePrice = (data?["BOTTLE_PRICE"] ?? 0).toDouble();
         fiveGallonBottlePrice = bottlePrice;
 
+        List<dynamic> rawDepositPrices = data?["DEPOSIT_PRICES"] ?? [];
+        availableDepositPrices = rawDepositPrices
+            .map((p) => (p as num).toDouble())
+            .where((p) => p > 0)
+            .toList();
+
+        if (availableDepositPrices.isNotEmpty) {
+          if (fiveGallonBottlePrice <= 0 ||
+              !availableDepositPrices.contains(fiveGallonBottlePrice)) {
+            fiveGallonBottlePrice = availableDepositPrices.first;
+          }
+        }
+
         enquiryCustomerWaterPriceCt.text = waterPriceVal.toString();
         notifyListeners();
       } else {
@@ -25078,6 +25092,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     } finally {
       session.end();
     }
+  }
+
+  void selectDepositPrice(double price) {
+    fiveGallonBottlePrice = price;
+    notifyListeners();
   }
 
   bool isPriceValid() {

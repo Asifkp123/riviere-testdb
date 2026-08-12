@@ -9676,8 +9676,14 @@ List<String> locationNamesTo=[];
     notifyListeners();
   }
 
-  // Admin Permissions state
   Map<String, Map<String, bool>> adminPermissions = {};
+
+  bool hasPermission(String moduleKey, String actionKey) {
+    if (adminPermissions.isEmpty) {
+      return true;
+    }
+    return adminPermissions[moduleKey]?[actionKey] == true;
+  }
 
   void initAdminPermissions({Map<String, dynamic>? existingPermissions}) {
     final modules = [
@@ -9687,24 +9693,24 @@ List<String> locationNamesTo=[];
       {'key': 'service_request', 'actions': ['view']},
       {'key': 'routes', 'actions': ['view', 'add', 'edit', 'delete']},
       {'key': 'staffs', 'actions': ['view', 'add', 'edit', 'delete', 'mark_vacation']},
-      {'key': 'coupons', 'actions': ['add', 'delete']},
-      {'key': 'products', 'actions': ['add', 'edit', 'delete']},
-      {'key': 'manage_notifications', 'actions': ['add']},
-      {'key': 'customers', 'actions': ['edit']},
+      {'key': 'coupons', 'actions': ['view', 'add', 'delete']},
+      {'key': 'products', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'manage_notifications', 'actions': ['view', 'add']},
+      {'key': 'customers', 'actions': ['view', 'edit']},
       {'key': 'reports', 'actions': ['view']},
       {'key': 'complaint_category', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'region', 'actions': ['add', 'edit', 'delete']},
-      {'key': 'location', 'actions': ['add', 'edit', 'delete']},
-      {'key': 'buildings', 'actions': ['add', 'edit', 'delete']},
-      {'key': 'customer_type', 'actions': ['add', 'edit', 'delete']},
-      {'key': 'add_job_role', 'actions': ['add', 'edit', 'delete']},
-      {'key': 'current_supplier', 'actions': ['add', 'edit', 'delete']},
+      {'key': 'region', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'location', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'buildings', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'customer_type', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'add_job_role', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'current_supplier', 'actions': ['view', 'add', 'edit', 'delete']},
       {'key': 'update_agreement', 'actions': ['view']},
       {'key': 'update_permission', 'actions': ['view']},
       {'key': 'dsr_clearance', 'actions': ['view']},
       {'key': 'sales_clearance', 'actions': ['view']},
       {'key': 'bulk_change', 'actions': ['view']},
-      {'key': 'compositions', 'actions': ['add', 'edit', 'delete']},
+      {'key': 'compositions', 'actions': ['view', 'add', 'edit', 'delete']},
       {'key': 'price_request', 'actions': ['view']},
       {'key': 'default_region', 'actions': ['view']},
     ];
@@ -11267,6 +11273,41 @@ List<String> locationNamesTo=[];
     return _regionalControllers[regionId]!['waterPrice']!;
   }
 
+  Map<String, List<TextEditingController>> _depositPriceControllers = {};
+
+  List<TextEditingController> getDepositPriceControllers(String regionId) {
+    return _depositPriceControllers.putIfAbsent(regionId, () => []);
+  }
+
+  void addDepositPriceOption(String regionId, [String initialValue = '']) {
+    final controllers = getDepositPriceControllers(regionId);
+    controllers.add(TextEditingController(text: initialValue));
+    notifyListeners();
+  }
+
+  void removeDepositPriceOption(String regionId, int index) {
+    final controllers = getDepositPriceControllers(regionId);
+    if (index >= 0 && index < controllers.length) {
+      controllers[index].dispose();
+      controllers.removeAt(index);
+      notifyListeners();
+    }
+  }
+
+  void setDepositPriceOptions(String regionId, List<dynamic> prices) {
+    final controllers = getDepositPriceControllers(regionId);
+    for (var c in controllers) {
+      c.dispose();
+    }
+    controllers.clear();
+    for (var p in prices) {
+      if (p != null) {
+        controllers.add(TextEditingController(text: p.toString()));
+      }
+    }
+    notifyListeners();
+  }
+
   // Calculate offer price based on price and discount
   void calculateOfferPrice(String regionId) {
     final priceText = getPriceController(regionId).text.trim();
@@ -11361,11 +11402,16 @@ List<String> locationNamesTo=[];
             double.tryParse(getPriceController(regionId).text) ?? 0.0;
         double offerPrice =
             double.tryParse(getOfferPriceController(regionId).text) ?? 0.0;
+        List<double> depositPrices = getDepositPriceControllers(regionId)
+            .map((c) => double.tryParse(c.text.trim()) ?? 0.0)
+            .where((p) => p > 0)
+            .toList();
 
         productPrices[regionName] = {
           "OFF_PRICE": offPrice,
           "PRICE": price,
           "OFFER_PRICE": offerPrice,
+          "DEPOSIT_PRICES": depositPrices,
         };
       }
 
@@ -11445,19 +11491,20 @@ List<String> locationNamesTo=[];
             }
 
             double waterPrice = double.tryParse(waterPriceText) ?? 0.0;
+            List<double> depositPrices = getDepositPriceControllers(region.regionId)
+                .map((c) => double.tryParse(c.text.trim()) ?? 0.0)
+                .where((p) => p > 0)
+                .toList();
 
-            if (waterPrice > 0) {
-              // Update or create WATER_PRICE in FIVE_GALLON_BOTTLE collection
-              // Using set() with merge: true to create document if it doesn't exist
-              print(regionName);
-              print(waterPrice);
-              print("waterPrice124");
+            if (waterPrice > 0 || depositPrices.isNotEmpty) {
+              // Update or create WATER_PRICE & DEPOSIT_PRICES in FIVE_GALLON_BOTTLE collection
               final regionDocRef =
                   db.collection("FIVE_GALLON_BOTTLE").doc(regionName);
               waterPriceBatch.set(
                   regionDocRef,
                   {
                     "WATER_PRICE": waterPrice,
+                    "DEPOSIT_PRICES": depositPrices,
                     "REGION": regionName,
                   },
                   SetOptions(merge: true));
@@ -11465,7 +11512,7 @@ List<String> locationNamesTo=[];
 
               hasUpdates = true;
               print(
-                  "✅ Queued update for ${regionName}: WATER_PRICE = $waterPrice");
+                  "✅ Queued update for ${regionName}: WATER_PRICE = $waterPrice, DEPOSIT_PRICES = $depositPrices");
             } else {
               print("⚠️ Skipping ${regionName}: Water price is 0 or invalid");
             }
