@@ -210,11 +210,7 @@ class _AdminProfileScreenState extends State<AdminProfileScreen> {
                         value: profile.designation,
                       ),
                       const SizedBox(height: 16),
-                      _infoTile(
-                        icon: Icons.location_city_outlined,
-                        label: 'Region Details',
-                        value: profile.region,
-                      ),
+                      
                     ],
                   ),
                 ),
