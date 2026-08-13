@@ -107,6 +107,7 @@ import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
 import 'Modules/General Manager(Web)/Views/LoginScreen/splashScreenForGM.dart';
 import 'Modules/Head Cashier/Controllers/HeadCashierMainProvider.dart';
+import 'Modules/Head Cashier/Controllers/hc_profile_provider.dart';
 import 'Modules/Head Cashier/views/splashScreenForHeadCasher/splashScreenForHeadCasher.dart';
 import 'Modules/Riviere/Controllers/authProviderForRiviere.dart';
 import 'Modules/Riviere/Views/splashScreenForRiviere.dart';
@@ -487,6 +488,9 @@ void main() async {
       create: (context) => AuthProviderForHC(),
     ),
     ChangeNotifierProvider(
+      create: (context) => HCProfileProvider(),
+    ),
+    ChangeNotifierProvider(
       create: (context) => AuthProviderForStoreManager(),
     ),
     ChangeNotifierProvider(
@@ -649,10 +653,10 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreen(),/// CUSTOMER CARE
             // home: const SplashScreenForSalesMan(),
             // home: SplashScreenForServiceTechnician(),
-            home:SplashScreenForCashier(),
+            // home:SplashScreenForCashier(),
             // home:SplashScreenForSalesMan(),
             // home: SplashScreenForCashier(),
-            // home: SplashScreenForHeadCashier(),
+            home: SplashScreenForHeadCashier(),
             // home: SplashScreenForFinanceManager(),
             // home: SplashScreenForGM(),
             //  home: SplashScreenForBranchManager(),
