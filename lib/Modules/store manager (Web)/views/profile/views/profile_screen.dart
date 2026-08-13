@@ -206,7 +206,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        profile.displayName,
+                        // profile.firstName.isNotEmpty
+                        //     ? profile.firstName
+                        //     : profile.fullName,
+                        profile.firstName ,
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w600,
