@@ -10847,8 +10847,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         Map<String, dynamic> productData =
             productDoc.data() as Map<String, dynamic>;
 
-        String productId = productData['PRODUCT_ID'] ?? '';
-        String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
+        String productId = (productData['PRODUCT_ID'] ?? '').toString();
+        String productName =
+            (productData['NAME'] ?? productData['PRODUCT_NAME'] ?? '').toString();
         String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
         String productImage = productData['PRODUCT_IMAGE'] ?? '';
         String couponImage = productData['COUPON_IMAGE'] ?? '';
@@ -12962,7 +12963,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
           String productName =
-              productData['NAME'] ?? productData['PRODUCT_NAME'];
+              (productData['NAME'] ?? productData['PRODUCT_NAME'] ?? '').toString();
           int stock = productData['STOCK'] ?? 0;
 
           // print("Product: $productName | Category: $categoryName | Stock: $stock");
@@ -13077,7 +13078,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
           String productName =
-              productData['NAME'] ?? productData['PRODUCT_NAME'];
+              (productData['NAME'] ?? productData['PRODUCT_NAME'] ?? '').toString();
           int stock = productData['STOCK'] ?? 0;
 
           print(
@@ -16168,7 +16169,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           String subCategoryName =
               productData['PRODUCT_SUB_CATEGORY_NAME'] ?? '';
           String productName =
-              productData['NAME'] ?? productData['PRODUCT_NAME'];
+              (productData['NAME'] ?? productData['PRODUCT_NAME'] ?? '').toString();
           int stock = productData['STOCK'] ?? 0;
 
           totalProductsProcessed++;

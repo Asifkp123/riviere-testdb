@@ -23,57 +23,27 @@ class BMProfileProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      final authProvider =
-          Provider.of<AuthProviderForBM>(context, listen: false);
       final prefs = await SharedPreferences.getInstance();
 
-      final phone = authProvider.mobileNumber.isNotEmpty
-          ? authProvider.mobileNumber
-          : (prefs.getString('phoneNumber') ??
-              prefs.getString('staffPhoneNumber') ??
-              '');
+      final userid = prefs.getString('userId');
 
-      if (phone.isNotEmpty) {
-        final query = await FirebaseFirestore.instance
-            .collection('STAFF_DETAILS')
-            .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
-            .limit(1)
-            .get();
+      if (userid == null || userid.isEmpty) {
+        _errorMessage = 'User ID not found.';
+        return;
+      }
 
-        if (query.docs.isNotEmpty) {
-          _profileModel = BMProfileModel.fromMap(query.docs.first.data());
-        } else {
-          _profileModel = BMProfileModel(
-            fullName: authProvider.bmDetails?.name ??
-                (prefs.getString('userName') ?? 'Branch Manager'),
-            empId: prefs.getString('employeeId') ?? 'N/A',
-            loginNumber: phone,
-            designation: prefs.getString('job_role') ?? 'Branch Manager',
-            region: authProvider.bmDetails?.staffRegion ??
-                (prefs.getString('region') ?? 'N/A'),
-            imageStr: prefs.getString('staffImage') ??
-                prefs.getString('userImage'),
-          );
-        }
+      final query = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_ID', isEqualTo: userid)
+          .limit(1)
+          .get();
+
+      if (query.docs.isNotEmpty) {
+        _profileModel = BMProfileModel.fromMap(
+          query.docs.first.data(),
+        );
       } else {
-        // Query STAFF_DETAILS for Branch Manager role if phone is missing
-        final query = await FirebaseFirestore.instance
-            .collection('STAFF_DETAILS')
-            .where('STAFF_JOB_ROLE', isEqualTo: 'Branch Manager')
-            .limit(1)
-            .get();
-
-        if (query.docs.isNotEmpty) {
-          _profileModel = BMProfileModel.fromMap(query.docs.first.data());
-        } else {
-          _profileModel = BMProfileModel(
-            fullName: prefs.getString('userName') ?? 'Branch Manager',
-            empId: prefs.getString('employeeId') ?? 'N/A',
-            loginNumber: prefs.getString('phoneNumber') ?? 'N/A',
-            designation: 'Branch Manager',
-            region: prefs.getString('region') ?? 'N/A',
-          );
-        }
+        _errorMessage = 'Branch Manager profile not found.';
       }
     } catch (e) {
       print('Error in BMProfileProvider.fetchProfile: $e');
@@ -89,11 +59,18 @@ class BMProfileProvider with ChangeNotifier {
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (context) => const Center(child: CircularProgressIndicator()),
+        builder: (context) =>
+            const Center(
+              child: CircularProgressIndicator(),
+            ),
       );
 
       final authProvider =
-          Provider.of<AuthProviderForBM>(context, listen: false);
+          Provider.of<AuthProviderForBM>(
+        context,
+        listen: false,
+      );
+
       authProvider.notifyOtpSendValue(false);
 
       final prefs = await SharedPreferences.getInstance();
@@ -103,13 +80,22 @@ class BMProfileProvider with ChangeNotifier {
 
       if (context.mounted) {
         Navigator.of(context).pop();
-        pushAndRemoveUntil(LoginScreenForBM(), context);
+
+        pushAndRemoveUntil(
+          LoginScreenForBM(),
+          context,
+        );
       }
     } catch (e) {
       if (context.mounted) {
         Navigator.of(context).pop();
+
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error logging out: ${e.toString()}')),
+          SnackBar(
+            content: Text(
+              'Error logging out: ${e.toString()}',
+            ),
+          ),
         );
       }
     }
