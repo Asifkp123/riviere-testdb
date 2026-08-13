@@ -244,17 +244,18 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
           },
         ),
         const SizedBox(width: 15),
-        PrimaryButton_Widget(
-          width: 220,
-          text: 'Create Notification',
-          fontSize: 16,
-          fontweight: wt400,
-          height: 50,
-          onPressed: () {
-            admin.clearNotificationFields();
-            callNext(CreateNotificationScreen(), context);
-          },
-        )
+        if (admin.hasPermission('manage_notifications', 'add'))
+          PrimaryButton_Widget(
+            width: 220,
+            text: 'Create Notification',
+            fontSize: 16,
+            fontweight: wt400,
+            height: 50,
+            onPressed: () {
+              admin.clearNotificationFields();
+              callNext(CreateNotificationScreen(), context);
+            },
+          )
       ],
     );
   }

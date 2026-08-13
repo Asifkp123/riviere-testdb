@@ -28,6 +28,7 @@ import 'LoginScreen/loginScreenForCashier.dart';
 import 'cashier_homescreen.dart';
 import 'cashier_settlementreport.dart';
 import 'credit_settlement_screen.dart';
+import 'profile/cashier_profile_screen.dart';
 import 'notifications.dart';
 
 const String localCashierVersion = "9";
@@ -158,11 +159,13 @@ class CashierMainHomeScreen extends StatelessWidget {
                 sizedBoxWT20,
                 InkWell(
                   onTap: () {
-                    print("asdasdasd");
-                    showProfileDialog2(
+                    callNext(
+                      CashierProfileScreen(
+                        userName: userName,
+                        userPhone: userPhone,
+                        userId: userId,
+                      ),
                       context,
-                      userName,
-                      "", // Pass phone number here, or a valid phone string
                     );
                   },
                   child: Row(

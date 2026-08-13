@@ -36,7 +36,7 @@ class CustomtabbarSalesexecutive extends StatelessWidget {
                   Expanded(
                     child: _buildTab(
                       title: "Active",
-                      secondtext: admin.salesExecutiveListAcitve.length.toString(),
+                      secondtext: admin.activeCountSalesMen.toString(),
                       isSelected: selectedCategory == "Active",
                       onTap: () {
                         onCategorySelected("Active");
@@ -49,7 +49,7 @@ class CustomtabbarSalesexecutive extends StatelessWidget {
                   Expanded(
                     child: _buildTab(
                       title: "Vacation",
-                      secondtext: admin.salesExecutiveListVacation.length.toString(),
+                      secondtext: admin.vacationCountSalesMan.toString(),
                       isSelected: selectedCategory == "Vacation",
                       onTap: () {
                         onCategorySelected("Vacation");

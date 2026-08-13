@@ -567,6 +567,103 @@ class _SalesDetailsScreen_AddEnquirySEState
                           ),
                         ],
                       ),
+                      Consumer<SalesExecutiveProvider>(
+                        builder: (context, provider, child) {
+                          if (provider.availableDepositPrices.isEmpty) {
+                            return const SizedBox.shrink();
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              sizedBoxHT12,
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                    text: 'Select Deposit Option',
+                                    fontSize: font13,
+                                    fontweight: wt600,
+                                    color: grey5454,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    '*',
+                                    style: GoogleFonts.poppins(
+                                      color: red04700,
+                                      fontSize: font13,
+                                      fontWeight: wt600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              sizedBoxHT8,
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                physics: const BouncingScrollPhysics(),
+                                child: Row(
+                                  children: provider.availableDepositPrices.map((priceVal) {
+                                    final isSelected = (provider.fiveGallonBottlePrice == priceVal);
+                                    final labelText =
+                                        "${priceVal.toStringAsFixed(priceVal.truncateToDouble() == priceVal ? 0 : 2)} AED";
+                                    return GestureDetector(
+                                      onTap: () {
+                                        provider.selectDepositPrice(priceVal);
+                                        provider.calculateOrderTotal(context);
+                                      },
+                                      child: AnimatedContainer(
+                                        duration: const Duration(milliseconds: 200),
+                                        margin: const EdgeInsets.only(right: 8),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 14, vertical: 8),
+                                        decoration: BoxDecoration(
+                                          color: isSelected ? const Color(0xFF2C3F9D) : const Color(0xFFF4F5F7),
+                                          borderRadius: BorderRadius.circular(20),
+                                          border: Border.all(
+                                            color: isSelected
+                                                ? const Color(0xFF2C3F9D)
+                                                : const Color(0xFFE2E8F0),
+                                            width: isSelected ? 1.5 : 1.0,
+                                          ),
+                                          boxShadow: isSelected
+                                              ? [
+                                                  BoxShadow(
+                                                    color: const Color(0xFF2C3F9D).withValues(alpha: 0.25),
+                                                    blurRadius: 6,
+                                                    offset: const Offset(0, 2),
+                                                  )
+                                                ]
+                                              : null,
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              isSelected
+                                                  ? Icons.check_circle_rounded
+                                                  : Icons.radio_button_unchecked_rounded,
+                                              size: 15,
+                                              color: isSelected ? Colors.white : Colors.grey.shade500,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              labelText,
+                                              style: TextStyle(
+                                                color: isSelected ? Colors.white : const Color(0xFF2D3748),
+                                                fontSize: 13,
+                                                fontWeight: isSelected ? wt600 : wt500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
 
                       sizedBoxHT20,
                       Row(

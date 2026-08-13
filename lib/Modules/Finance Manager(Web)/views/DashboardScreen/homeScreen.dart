@@ -41,6 +41,7 @@ import '../finance_credit_sheet.dart';
 import '../finance_routes.dart';
 import '../finance_settlement_report.dart';
 import '../head_cashiers/widgets/couponBookDetailScreenHC.dart';
+import '../profile/fm_profile_screen.dart';
 import '../loginScreen/loginScreenForFM.dart';
 
 const String financeManagerVersion = "1";
@@ -82,41 +83,52 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                 children: [
                   Column(
                     children: [
-                      Row(
-                        children: [
-                          InkWell(
-                            onTap: () {
-                              print("asdasdasd");
-                              showProfileDialog2(
-                                context,
-                                staffName ?? 'no Name',
-                                "",
-                              );
-                            },
-                            child: const CircleAvatar(
-                              radius: 20,
-                              backgroundColor: Colors.white,
-                              backgroundImage: AssetImage('assets/person.png'),
-                            ),
+                      InkWell(
+                        onTap: () {
+                          sidebarProvider.setSelectedIndex(30, context);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 6,
                           ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          decoration: BoxDecoration(
+                            color: sidebarProvider.selectedIndex == 30
+                                ? blueF3FF
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(12),
+                            border: sidebarProvider.selectedIndex == 30
+                                ? Border.all(color: blue3F9D.withOpacity(0.4))
+                                : null,
+                          ),
+                          child: Row(
                             children: [
-                              Text_Widget(
-                                text: staffName ?? 'no Name',
-                                fontSize: font14,
-                                color: blue3F9D,
-                                fontweight: wt600,
+                              const CircleAvatar(
+                                radius: 20,
+                                backgroundColor: Colors.white,
+                                backgroundImage: AssetImage('assets/person.png'),
                               ),
-                              Text_Widget(
-                                text: 'Finance Manager',
-                                fontSize: font14,
-                                color: grey5454,
-                                fontweight: wt600,
+                              const SizedBox(width: 8),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                    text: staffName ?? 'no Name',
+                                    fontSize: font14,
+                                    color: blue3F9D,
+                                    fontweight: wt600,
+                                  ),
+                                  Text_Widget(
+                                    text: 'Finance Manager',
+                                    fontSize: font14,
+                                    color: grey5454,
+                                    fontweight: wt600,
+                                  ),
+                                ],
                               ),
                             ],
                           ),
-                        ],
+                        ),
                       ),
                       sizedBoxHT10,
                       FutureBuilder<DataSnapshot>(
@@ -1191,7 +1203,14 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                                                                                                                       ? HeadCashiersDetailsScreen(
                                                                                                                                           staff: sidebarProvider.selectedStaff!,
                                                                                                                                         )
-                                                                                                                                      : sections[sidebarProvider.selectedIndex],
+                                                                                                                                      : sidebarProvider.selectedIndex == 30
+                                                                                                                                          ? FMProfileScreen(
+                                                                                                                                              staffName: staffName,
+                                                                                                                                              staffId: staffId,
+                                                                                                                                            )
+                                                                                                                                          : (sidebarProvider.selectedIndex < sections.length
+                                                                                                                                              ? sections[sidebarProvider.selectedIndex]
+                                                                                                                                              : sections[0]),
                     ),
                   ],
                 ),

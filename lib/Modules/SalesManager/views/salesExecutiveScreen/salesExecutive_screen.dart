@@ -50,6 +50,7 @@ class _SalesManagerSalesExecutiveScreenState
       final admin =
           Provider.of<SalesManagerMainProvider>(context, listen: false);
       admin.fetchAllStaffForSearch(widget.addedregion, "Sales Executive");
+      admin.getActiveAndVacationCount(widget.addedregion, "Sales Executive");
     });
   }
 
