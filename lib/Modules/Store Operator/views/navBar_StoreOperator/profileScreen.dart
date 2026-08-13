@@ -64,7 +64,7 @@ class ProfileScreenForStoreOperator extends StatelessWidget {
                 String firstNameToShow = authPro.operatorFirstName.isNotEmpty
                     ? authPro.operatorFirstName
                     : (fullNameToShow.trim().isNotEmpty
-                        ? fullNameToShow.trim().split(' ').first
+                        ? fullNameToShow.trim()
                         : 'Store Operator');
 
                 // Emp ID resolution

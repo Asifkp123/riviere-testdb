@@ -5,6 +5,7 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/homeScreen/home_screen.dart';
 
 import '../../Branch Manager (web)/views/Accounts/DashboardScreen/widgets/sideBar.dart';
@@ -320,6 +321,19 @@ class AuthProviderForStoreManager with ChangeNotifier {
                 await storeManagerProvider.checkStoreManger(context);
 
             if (loginSuccess) {
+              final staffDetails = storeManagerProvider.currentStaffDetails;
+              final String staffFirstName = staffDetails?.staffName ?? '';
+              final String mobileNumber = staffDetails?.staffPhoneNumber ?? _mobileNumber;
+              final String staffImage = staffDetails?.staffImage ?? '';
+              final String staffJobRole = staffDetails?.staffJobRole ?? '';
+
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setString('STAFF_FIRST_NAME', staffFirstName);
+              await prefs.setString('STAFF_NAME', staffFirstName);
+              await prefs.setString('STAFF_PHONE_NUMBER', mobileNumber);
+              await prefs.setString('STAFF_IMAGE', staffImage);
+              await prefs.setString('STAFF_JOB_ROLE', staffJobRole);
+
               setRouteListLoader(true);
               await storeManagerProvider.loadSavedStaffDetails();
               setRouteListLoader(false);
@@ -383,6 +397,19 @@ class AuthProviderForStoreManager with ChangeNotifier {
                 await storeManagerProvider.checkStoreManger(context);
 
             if (loginSuccess) {
+              final staffDetails = storeManagerProvider.currentStaffDetails;
+              final String staffFirstName = staffDetails?.staffName ?? '';
+              final String mobileNumber = staffDetails?.staffPhoneNumber ?? _mobileNumber;
+              final String staffImage = staffDetails?.staffImage ?? '';
+              final String staffJobRole = staffDetails?.staffJobRole ?? '';
+
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setString('STAFF_FIRST_NAME', staffFirstName);
+              await prefs.setString('STAFF_NAME', staffFirstName);
+              await prefs.setString('STAFF_PHONE_NUMBER', mobileNumber);
+              await prefs.setString('STAFF_IMAGE', staffImage);
+              await prefs.setString('STAFF_JOB_ROLE', staffJobRole);
+
               setRouteListLoader(true);
               await storeManagerProvider.loadSavedStaffDetails();
               setRouteListLoader(false);
