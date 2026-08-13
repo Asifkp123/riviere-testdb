@@ -2596,6 +2596,7 @@ Future<void> processSave(
     if (value3.selectedCustomerCategory.isNotEmpty) {
       value3.isEnquiryLoaderOn();
       if (value3.isEnquiryLoading) {
+        print("safsafsdfsdfsfsdfsd");
        await value3.addEnquiryForExistingCustomer(
             context,
             value3.selectedRoute,
@@ -2620,6 +2621,7 @@ Future<void> processSave(
         mainPro.updateTabHome('Enquiries');
         value3.isEnquiryLoaderOn();
         if (value3.isEnquiryLoading) {
+          print("sdfasdfasdfasdfasdfsadf");
           await value3.addEnquiryForExistingCustomer(
               context,
               value3.selectedRoute,

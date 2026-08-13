@@ -4648,12 +4648,14 @@ class SalesExecutiveProvider with ChangeNotifier {
       String addedType,
       String fromWhere,
       bool isFromTask,
-      {String logId = ""}) async {
+      {String logId = ""})
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addEnquiryForExistingCustomer',
       customTag: 'doc-$docId',
     );
     try {
+      print("fsdfsadfasdfasdfsadfdssad");
       HashMap<String, Object> customerMap = HashMap();
 
       DateTime now = DateTime.now();
@@ -4700,8 +4702,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       // if(!containsCurrentSuppliers){
       //   addNewCurrentSupplierName(route,region,regionId,userId,userName,userPhone);
       // }
-
+      bool isPriceDiscounted = checkWaterPriceChange();
+      double enteredPrice = double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
+      double previousPrice = regionWaterPrice > 0 ? regionWaterPrice : enteredPrice;
       if (addedType == "Continue" || addedType == "Save") {
+
         print("entered to from continue/save .. ");
         recentlyAdded = "YES";
         customerMap["ENQUIRY_ID"] = enquiryId;
@@ -4785,7 +4790,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["DELIVERY_DAY"] = selectedDeliveryDays;
         customerMap["DELIVERY_DAY"] = selectedDeliveryDays;
         customerMap["LOCATION"] = enquiryCustomerLocationCt.text;
-        customerMap["CUSTOMER_PRICE"] = waterPrice;
+        // customerMap["CUSTOMER_PRICE"] = waterPrice;
+        customerMap["CUSTOMER_PRICE"] = isPriceDiscounted ? previousPrice : enteredPrice;
+        debugPrint("🔵 PRICE DEBUG => isPriceDiscounted: $isPriceDiscounted | "
+            "enteredPrice: $enteredPrice | previousPrice: $previousPrice | "
+            "FINAL CUSTOMER_PRICE saved: ${customerMap["CUSTOMER_PRICE"]}");
         customerMap["CURRENT_WEEKLY_CONSUMPTION"] =
             enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty
                 ? double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text)
@@ -4806,8 +4815,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             enquiryFollowUpDate.millisecondsSinceEpoch;
         customerMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
         customerMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
-        customerMap["CUSTOMER_PRICE"] =
-            double.parse(enquiryCustomerWaterPriceCt.text);
+
         customerMap["RECENTLY_ADDED"] = "NO";
 
         List<String> productNamesList = [];
@@ -4910,11 +4918,12 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
       }
       print("Existing Customer Flow: Finalizing enquiry save...");
-      bool changed = checkWaterPriceChange();
+      // bool changed = checkWaterPriceChange();
 
-      print("Changed Status : $changed");
+      print("Changed Status : $isPriceDiscounted");
 
-      if (changed) {
+
+      if (isPriceDiscounted) {
         print("Creating discount approval request");
 
         double discountPrice =

@@ -2,6 +2,7 @@ import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 
 class GMProfileModel {
   final String fullName;
+  final String firstName;
   final String empId;
   final String loginNumber;
   final String designation;
@@ -10,6 +11,7 @@ class GMProfileModel {
 
   GMProfileModel({
     required this.fullName,
+    this.firstName = '',
     required this.empId,
     required this.loginNumber,
     required this.designation,
@@ -18,16 +20,22 @@ class GMProfileModel {
   });
 
   String get displayName {
+    if (firstName.trim().isNotEmpty) return firstName.trim();
     final cleanName = fullName.trim();
     if (cleanName.isEmpty) return 'General Manager';
-    return cleanName.split(' ').first;
+    return cleanName;
   }
 
   factory GMProfileModel.fromMap(Map<String, dynamic> map) {
     final image = map['STAFF_IMAGE']?.toString();
+    final fName = map['FIRST_NAME']?.toString().trim() ?? '';
+    final staffName = map['STAFF_NAME']?.toString().trim() ?? '';
+    final name = staffName.isNotEmpty ? staffName : fName;
+    final resolvedFirstName = fName.isNotEmpty ? fName : staffName;
 
     return GMProfileModel(
-      fullName: map['STAFF_NAME']?.toString() ?? '',
+      fullName: name,
+      firstName: resolvedFirstName,
       empId: map['STAFF_EMPLOYEE_ID']?.toString().isNotEmpty == true
           ? map['STAFF_EMPLOYEE_ID'].toString()
           : 'N/A',
@@ -47,6 +55,7 @@ class GMProfileModel {
   factory GMProfileModel.fromStaffDetailsClass(StaffDetailsClass staff) {
     return GMProfileModel(
       fullName: staff.staffName,
+      firstName: staff.staffName.trim(),
       empId: staff.staffEmployeeId.isNotEmpty ? staff.staffEmployeeId : 'N/A',
       loginNumber:
           staff.staffPhoneNumber.isNotEmpty ? staff.staffPhoneNumber : 'N/A',

@@ -328,24 +328,23 @@ class ProductScreen extends StatelessWidget {
                       },
                     ),
                     sizedBoxWT15,
-                    if (proValue.hasPermission('products', 'add'))
-                      PrimaryButton_Widget(
-                        text: 'Add Product',
-                        fontSize: 19,
-                        fontweight: wt500,
-                        onPressed: () {
-                          proValue.showAddProductScreen();
-                          proValue.clearProductForm();
-                          callNext(
-                              AddProductScreen(
-                                addedById: addedByid,
-                                addedBy: addedBy,
-                                addedbyNum: addedBynum,
-                              ),
-                              context);
-                        },
-                        height: 50,
-                      )
+                    PrimaryButton_Widget(
+                      text: 'Add Product',
+                      fontSize: 19,
+                      fontweight: wt500,
+                      onPressed: () {
+                        proValue.showAddProductScreen();
+                        proValue.clearProductForm();
+                        callNext(
+                            AddProductScreen(
+                              addedById: addedByid,
+                              addedBy: addedBy,
+                              addedbyNum: addedBynum,
+                            ),
+                            context);
+                      },
+                      height: 50,
+                    )
                   ],
                 ),
               ),

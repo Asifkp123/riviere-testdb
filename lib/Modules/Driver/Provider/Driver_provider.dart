@@ -41,7 +41,7 @@ class DriverProvider with ChangeNotifier {
     reloadStockTransferDataLists();
     // getExcessShortageData();
     getSpecialOrders();
-    getDamageDataHome();
+    // getDamageDataHome();
     startNotificationListener();
     // checkTodayDamageData();
     checkTodayClosingData();
@@ -10467,7 +10467,7 @@ class DriverProvider with ChangeNotifier {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getDamageDataHome',
     );
-    print("cndvdufvbdubu $istockLoading");
+    print("cndvdufvzcxczxczxczxbdubu $istockLoading");
     if (istockLoading) {
       print("Already loading... prevent double call");
       return;
@@ -10537,7 +10537,7 @@ class DriverProvider with ChangeNotifier {
 
   Future<void> getDamageDataHomeReplace(
       String routeNumber, String regionId) async {
-    print("cndvdufvbdubu $istockLoading");
+    print("cndvdufvbdasdsdsdubu $istockLoading");
     if (istockLoading) {
       print("Already loading... prevent double call");
       return;
@@ -10595,6 +10595,7 @@ class DriverProvider with ChangeNotifier {
   }
 
   Future<void> getStockTransferDamageSum() async {
+    print("asdfadfawgsdgasdgsdf");
     final session = FirestoreLogger.I.startSession(
       functionName: 'getStockTransferDamageSum',
     );
@@ -10666,11 +10667,13 @@ class DriverProvider with ChangeNotifier {
   }
 
   Future<void> getStockTransferDamageSumReplace(
+
       String routeNumber, String regionId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getStockTransferDamageSumReplace',
     );
     try {
+      print("Affsfasdfasfsdfsfsdfsdf");
       _finalDamagedCount = 0;
       _stockTransferDamageSum = 0;
 

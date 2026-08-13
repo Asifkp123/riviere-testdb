@@ -91,24 +91,23 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                     ),
                     Row(
                       children: [
-                        if (adminProvider.hasPermission('routes', 'add'))
-                          PrimaryButton_Widget(
-                            text: '+ Add Route',
-                            width: 150,
-                            height: 44,
-                            fontSize: 14,
-                            fontweight: wt500,
-                            onPressed: () {
-                              adminProvider.getRegionsForAddRoute();
-                              adminProvider.clearRouteControllers();
-                              final dashboardProvider =
-                                  Provider.of<DashboardScreenProviderForAdmin>(
-                                context,
-                                listen: false,
-                              );
-                              dashboardProvider.setShowAddRoute(true);
-                            },
-                          ),
+                        PrimaryButton_Widget(
+                          text: '+ Add Route',
+                          width: 150,
+                          height: 44,
+                          fontSize: 14,
+                          fontweight: wt500,
+                          onPressed: () {
+                            adminProvider.getRegionsForAddRoute();
+                            adminProvider.clearRouteControllers();
+                            final dashboardProvider =
+                                Provider.of<DashboardScreenProviderForAdmin>(
+                              context,
+                              listen: false,
+                            );
+                            dashboardProvider.setShowAddRoute(true);
+                          },
+                        ),
                         sizedBoxWT10,
                         Container(
                           width: width / 8.53,
@@ -467,44 +466,44 @@ Widget abuDhabiContent(BuildContext context, String addedBy,
                               const Spacer(),
                               Row(
                                 children: [
-                                  if (value.hasPermission('routes', 'delete'))
-                                    IconButton(
-                                      icon: const Icon(Icons.delete),
-                                      onPressed: () {
-                                        showDialog(
-                                          context: context,
-                                          builder: (context) => AlertDialog(
-                                            title: const Text('Delete Route'),
-                                            content: const Text(
-                                              'Are you sure you want to delete this route?\n\n'
-                                                  'This will also remove associated data from Staffs, Customers, Locations, and Buildings.',
-                                            ),
-                                            actions: [
-                                              // TextButton(
-                                              //   onPressed: () {
-                                              //     value.deleteRoute(
-                                              //         routeData.routID, context);
-                                              //     back(context);
-                                              //   },
-                                              //   child: const Text('Delete'),
-                                              // ),
-                                              TextButton(
-                                                onPressed: () => back(context),
-                                                child: const Text('Cancel'),
-                                              ),
-                                              TextButton(
-                                                onPressed: () async {
-                                                  back(context);
-                                                  await value.deleteRoute(
-                                                      routeData.routID,routeData.regionID,routeData.routeNo, context);
-                                                },
-                                                child: const Text('Delete'),
-                                              ),
-                                            ],
+                                  IconButton(
+                                    icon: const Icon(Icons.delete),
+                                    onPressed: () {
+                                      showDialog(
+                                        context: context,
+                                        builder: (context) => AlertDialog(
+                                          title: const Text('Delete Route'),
+                                          content: const Text(
+                                            'Are you sure you want to delete this route?\n\n'
+                                                'This will also remove associated data from Staffs, Customers, Locations, and Buildings.',
                                           ),
-                                        );
-                                      },
-                                    ),
+                                          actions: [
+                                            // TextButton(
+                                            //   onPressed: () {
+                                            //     value.deleteRoute(
+                                            //         routeData.routID, context);
+                                            //     back(context);
+                                            //   },
+                                            //   child: const Text('Delete'),
+                                            // ),
+                                            TextButton(
+                                              onPressed: () => back(context),
+                                              child: const Text('Cancel'),
+                                            ),
+
+                                            TextButton(
+                                              onPressed: () async {
+                                                back(context);
+                                                await value.deleteRoute(
+                                                    routeData.routID,routeData.regionID,routeData.routeNo, context);
+                                              },
+                                              child: const Text('Delete'),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                  ),
                                   // InkWell(
                                   //   onTap: () {
                                   //     value.routeDetailsForEditing(

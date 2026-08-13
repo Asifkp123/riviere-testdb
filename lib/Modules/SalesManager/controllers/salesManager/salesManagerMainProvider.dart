@@ -5930,29 +5930,7 @@ class SalesManagerMainProvider with ChangeNotifier {
                       accessoriesMap.containsKey(productId)) {
                     int finalQuantity = quantity;
 
-                    const String targetProductId = "1747819277742";
-                    if (productId == targetProductId) {
-                      final couponDataFromBill = billData["COUPON_DATA"];
-                      if (couponDataFromBill is Map<String, dynamic>) {
-                        couponDataFromBill.forEach((key, couponInfo) {
-                          if (couponInfo is Map) {
-                            final String couponName =
-                                couponInfo['NAME']?.toString() ?? '';
-                            final String couponId =
-                                couponInfo['COUPON_ID']?.toString() ?? '';
-                            if (SalesManProvider.coolerCouponIds
-                                    .contains(couponId) ||
-                                couponName.toLowerCase().contains('cooler')) {
-                              final int couponQuantity =
-                                  _safeIntConversion(couponInfo['QUANTITY']);
-                              finalQuantity += couponQuantity;
-                              print(
-                                  "Coupon applied: +$couponQuantity for cooler (Product ID: $productId)");
-                            }
-                          }
-                        });
-                      }
-                    }
+
 
                     final existing = accessoriesMap[productId]!;
                     accessoriesMap[productId] = existing.copyWith(

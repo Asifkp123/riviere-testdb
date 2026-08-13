@@ -48,24 +48,23 @@ class AddRegionScreen extends StatelessWidget {
                         color: black1111,
                       ),
                       Spacer(),
-                      if (provider.hasPermission('region', 'add'))
-                        PrimaryButton_Widget(
-                          text: 'Add Region',
-                          fontSize: 19,
-                          fontweight: wt500,
-                          onPressed: () {
-                            provider.clearRegionForAdmin();
-                            callNext(
-                              CreateRegionScreen(
-                                from: 'NEW',
-                                oldId: '',
-                                addedBy: addedBy,
-                              ),
-                              context,
-                            );
-                          },
-                          height: 50,
-                        )
+                      PrimaryButton_Widget(
+                        text: 'Add Region',
+                        fontSize: 19,
+                        fontweight: wt500,
+                        onPressed: () {
+                          provider.clearRegionForAdmin();
+                          callNext(
+                            CreateRegionScreen(
+                              from: 'NEW',
+                              oldId: '',
+                              addedBy: addedBy,
+                            ),
+                            context,
+                          );
+                        },
+                        height: 50,
+                      )
                     ],
                   ),
                 ),
@@ -150,64 +149,62 @@ class AddRegionScreen extends StatelessWidget {
                                       ],
                                     ),
                                   ),
-                                  if (provider.hasPermission('region', 'edit'))
-                                    InkWell(
-                                      onTap: () {
-                                        provider.isAddingRegion = false;
+                                  InkWell(
+                                    onTap: () {
+                                      provider.isAddingRegion = false;
 
-                                        provider.editRegionForAdmin(context,loc.regionId);
-                                        callNext(
-                                          CreateRegionScreen(
-                                            from: "EDIT",
-                                            oldId: loc.regionId,
-                                            addedBy: addedBy,
+                                      provider.editRegionForAdmin(context,loc.regionId);
+                                      callNext(
+                                        CreateRegionScreen(
+                                          from: "EDIT",
+                                          oldId: loc.regionId,
+                                          addedBy: addedBy,
+                                        ),
+                                        context,
+                                      );
+                                    },
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(30),
+                                        border: Border.all(color: Color(0xFF2C3F9D)),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Image.asset(
+                                            "assets/editIcons.png",
+                                            scale: 5,
                                           ),
-                                          context,
-                                        );
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(30),
-                                          border: Border.all(color: Color(0xFF2C3F9D)),
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            Image.asset(
-                                              "assets/editIcons.png",
-                                              scale: 5,
-                                            ),
-                                          ],
-                                        ),
+                                        ],
                                       ),
                                     ),
+                                  ),
                                   SizedBox(width: 10),
-                                  if (provider.hasPermission('region', 'delete'))
-                                    InkWell(
-                                      onTap: () {
-                                        provider.isDeletingRegion=false;
-                                        showDeleteConfirmationDialog(
-                                          context,
-                                          loc.regionId,
-                                          "deleteRegion",
-                                          addedBy,
-                                        );
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(20),
-                                          border: Border.all(color: red04700),
-                                        ),
-                                        child: Icon(
-                                          Icons.delete_outline_outlined,
-                                          color: Colors.red,
-                                          size: 20,
-                                        ),
+                                  InkWell(
+                                    onTap: () {
+                                      provider.isDeletingRegion=false;
+                                      showDeleteConfirmationDialog(
+                                        context,
+                                        loc.regionId,
+                                        "deleteRegion",
+                                        addedBy,
+                                      );
+                                    },
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(color: red04700),
+                                      ),
+                                      child: Icon(
+                                        Icons.delete_outline_outlined,
+                                        color: Colors.red,
+                                        size: 20,
                                       ),
                                     ),
+                                  ),
                                 ],
                               ),
                               sizedBoxHT10,
