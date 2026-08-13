@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class SalesmanProfileModel {
   final String fullName;
+  final String firstName;
   final String empId;
   final String loginNumber;
   final String designation;
@@ -13,10 +14,16 @@ class SalesmanProfileModel {
   final String? regionId;
   final String? status;
 
-  String get displayName => fullName;
+  String get displayName {
+    if (firstName.trim().isNotEmpty) return firstName.trim();
+    final cleanName = fullName.trim();
+    if (cleanName.isEmpty) return 'Salesman';
+    return cleanName;
+  }
 
   SalesmanProfileModel({
     required this.fullName,
+    this.firstName = '',
     required this.empId,
     required this.loginNumber,
     required this.designation,
@@ -30,15 +37,22 @@ class SalesmanProfileModel {
   });
 
   factory SalesmanProfileModel.fromMap(Map<String, dynamic> map) {
+    final image = map['STAFF_IMAGE']?.toString();
+    final fName = map['FIRST_NAME']?.toString().trim() ?? '';
+    final staffName = map['STAFF_NAME']?.toString().trim() ?? '';
+    final name = staffName.isNotEmpty ? staffName : fName;
+    final resolvedFirstName = fName.isNotEmpty ? fName : staffName;
+
     return SalesmanProfileModel(
-      fullName: map['STAFF_NAME'] ?? 'Salesman',
+      fullName: name.isNotEmpty ? name : 'Salesman',
+      firstName: resolvedFirstName,
       empId: map['STAFF_EMPLOYEE_ID'] ?? 'N/A',
       loginNumber: map['STAFF_PHONE_NUMBER'] ?? 'N/A',
       designation: map['STAFF_JOB_ROLE'] ?? 'Salesman',
       region: map['STAFF_REGION'] ?? 'N/A',
       section: map['SECTION'] ?? 'N/A',
       routes: List<String>.from(map['STAFF_ROUTE'] ?? []),
-      imageStr: map['STAFF_IMAGE'],
+      imageStr: image,
       staffId: map['STAFF_ID'],
       regionId: map['STAFF_REGION_ID'],
       status: map['STATUS'],

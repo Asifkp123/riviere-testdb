@@ -67,12 +67,13 @@ class _ProfileScreenForSalesManState extends State<ProfileScreenForSalesMan> {
           // Fallback model if provider data is null (shouldn't happen after error check)
           final SalesmanProfileModel profile = provider.profileModel ??
               SalesmanProfileModel(
-                fullName: widget.userName ?? 'Salesman',
-                empId: widget.userId ?? 'N/A',
-                loginNumber: widget.userPhone ?? 'N/A',
-                designation: 'Salesman',
-                region: 'N/A',
-                section: 'N/A',
+                fullName: widget.userName ?? '',
+                firstName: widget.userName ?? '',
+                empId: widget.userId ?? '',
+                loginNumber: widget.userPhone ?? '',
+                designation: '',
+                region: '',
+                section: '',
                 routes: const [],
               );
 
