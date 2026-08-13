@@ -22,7 +22,7 @@ class GMProfileModel {
   String get displayName {
     if (firstName.trim().isNotEmpty) return firstName.trim();
     final cleanName = fullName.trim();
-    if (cleanName.isEmpty) return 'General Manager';
+    if (cleanName.isEmpty) return '';
     return cleanName;
   }
 

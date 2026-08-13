@@ -99,6 +99,8 @@ import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dar
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/Finance Manager(Web)/views/splashScreenForFinanceManager.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
+import 'Modules/General Manager(Web)/Views/profile/controller/gm_profile_provider.dart';
+import 'Modules/Branch Manager (web)/views/profile/controller/bm_profile_provider.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
 import 'Modules/General Manager(Web)/Views/LoginScreen/splashScreenForGM.dart';
@@ -471,6 +473,12 @@ void main() async {
       create: (context) => AuthProviderForGM(),
     ),
     ChangeNotifierProvider(
+      create: (context) => BMProfileProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => GMProfileProvider(),
+    ),
+    ChangeNotifierProvider(
       create: (context) => AuthProviderForHC(),
     ),
     ChangeNotifierProvider(
@@ -639,7 +647,7 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForHeadCashier(),
             // home: SplashScreenForFinanceManager(),
             // home: SplashScreenForGM(),
-            //  home: SplashScreenForBranchManager(),
+             home: SplashScreenForBranchManager(),
             // home: LoginScreen(),
             // home: SplashScreenForRiviere(),
             // home: LoopScreen(),
