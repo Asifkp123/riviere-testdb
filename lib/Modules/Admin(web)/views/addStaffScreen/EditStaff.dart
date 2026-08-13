@@ -1404,7 +1404,6 @@ class StaffEditPage extends StatelessWidget {
                                               staffValue.isStaffLoading = true;
                                               staffValue.notifyListeners();
 
-                                              await staffValue.updateStaffImage(staffId);
                                               await staffValue.editStaffDetails(context, staffId);
 
                                               if (context.mounted) {
@@ -1444,8 +1443,6 @@ class StaffEditPage extends StatelessWidget {
                                       staffValue.isStaffLoading = true;
                                       staffValue.notifyListeners();
 
-                                      // Update image if needed and edit staff details
-                                      await staffValue.updateStaffImage(staffId);
                                       await staffValue.editStaffDetails(context, staffId);
 
                                       if (context.mounted) {
