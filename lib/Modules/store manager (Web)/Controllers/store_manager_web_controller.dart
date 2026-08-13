@@ -6751,6 +6751,10 @@ class StoreManagerWebProvider with ChangeNotifier {
         return value.toString();
       }
 
+      final String staffId = (staffData['STAFF_ID'] != null && staffData['STAFF_ID'].toString().isNotEmpty)
+          ? staffData['STAFF_ID'].toString()
+          : doc.id;
+
       final StaffDetailsClass staffDetails = StaffDetailsClass(
         staffData['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
         staffData['SECTION'] ?? '',
@@ -6783,6 +6787,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
 
       await Future.wait([
+        prefs.setString('userId', staffId),
+        prefs.setString('staffId', staffId),
         prefs.setString('staffPhoneNumber', mobileNumber),
         prefs.setString('staffRegionId', staffDetails.staffRegionId),
       ]);
@@ -6960,6 +6966,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       await prefs.setString('staffName', staffDetails.staffName ?? '');
       await prefs.setString('staffImage', staffDetails.staffImage ?? '');
       await prefs.setString('staffId', staffDetails.staffId);
+      await prefs.setString('userId', staffDetails.staffId);
       await prefs.setStringList('staffRoute', staffDetails.staffRoute);
       await prefs.setStringList('staffRouteId', staffDetails.staffRouteId);
 
