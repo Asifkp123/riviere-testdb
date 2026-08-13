@@ -2,6 +2,7 @@ import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 
 class StoreManagerProfileModel {
   final String fullName;
+  final String firstName;
   final String empId;
   final String loginNumber;
   final String designation;
@@ -10,6 +11,7 @@ class StoreManagerProfileModel {
 
   StoreManagerProfileModel({
     required this.fullName,
+    this.firstName = '',
     required this.empId,
     required this.loginNumber,
     required this.designation,
@@ -17,30 +19,19 @@ class StoreManagerProfileModel {
     this.imageStr,
   });
 
-  String get displayName {
-    final cleanName = fullName.trim();
-    if (cleanName.isEmpty) return 'User';
-    return cleanName.split(' ').first;
-  }
+
 
   factory StoreManagerProfileModel.fromMap(Map<String, dynamic> map) {
-    final image = map['STAFF_IMAGE']?.toString();
+    
 
     return StoreManagerProfileModel(
-      fullName: map['STAFF_NAME']?.toString() ?? '',
-      empId: map['STAFF_EMPLOYEE_ID']?.toString().isNotEmpty == true
-          ? map['STAFF_EMPLOYEE_ID'].toString()
-          : 'N/A',
-      loginNumber: map['STAFF_PHONE_NUMBER']?.toString().isNotEmpty == true
-          ? map['STAFF_PHONE_NUMBER'].toString()
-          : 'N/A',
-      designation: map['STAFF_JOB_ROLE']?.toString().isNotEmpty == true
-          ? map['STAFF_JOB_ROLE'].toString()
-          : 'Store Manager',
-      region: map['STAFF_REGION']?.toString().isNotEmpty == true
-          ? map['STAFF_REGION'].toString()
-          : 'N/A',
-      imageStr: image,
+      fullName: map['STAFF_NAME'] ?? "",
+      firstName: map['FIRST_NAME'] ?? "",
+      empId: map['STAFF_EMPLOYEE_ID'] ?? "",
+      loginNumber: map['STAFF_PHONE_NUMBER'] ?? "",
+      designation: map['STAFF_JOB_ROLE'] ?? "",
+      region: map['STAFF_REGION'] ?? "",
+      imageStr: map['STAFF_IMAGE']?.toString(),
     );
   }
 
@@ -48,6 +39,7 @@ class StoreManagerProfileModel {
       StaffDetailsClass staff) {
     return StoreManagerProfileModel(
       fullName: staff.staffName,
+      firstName: staff.staffName.trim(),
       empId: staff.staffEmployeeId.isNotEmpty ? staff.staffEmployeeId : 'N/A',
       loginNumber:
           staff.staffPhoneNumber.isNotEmpty ? staff.staffPhoneNumber : 'N/A',

@@ -46,8 +46,14 @@ class StoreManagerProfileProvider with ChangeNotifier {
             _profileModel =
                 StoreManagerProfileModel.fromMap(query.docs.first.data());
           } else {
+            final firstName = prefs.getString('STAFF_FIRST_NAME')?.trim();
+            final staffName = prefs.getString('STAFF_NAME')?.trim() ?? prefs.getString('staffName')?.trim();
+            final fullNameToUse = (firstName != null && firstName.isNotEmpty)
+                ? firstName
+                : (staffName ?? 'Store Manager');
+
             _profileModel = StoreManagerProfileModel(
-              fullName: prefs.getString('staffName') ?? 'Store Manager',
+              fullName: fullNameToUse,
               empId: 'N/A',
               loginNumber: savedPhone,
               designation: 'Store Manager',

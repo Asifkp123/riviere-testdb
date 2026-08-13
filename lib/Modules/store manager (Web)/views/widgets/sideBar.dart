@@ -1,4 +1,5 @@
 import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -101,7 +102,8 @@ class Sidebar extends StatelessWidget {
                 ),
                 sizedBoxHT25,
                 SidebarItem(
-                    unselectedicon: "assets/web/storeManager/unselectedrout.png",
+                    unselectedicon:
+                        "assets/web/storeManager/unselectedrout.png",
                     selectedicon: "assets/web/storeManager/selectedrout.png",
                     label: 'Route',
                     selected: sidebarProvider.selectedIndex == 0,
@@ -125,15 +127,15 @@ class Sidebar extends StatelessWidget {
                         print("👤 Loading pending executives...");
                         await value.getStoreManagerApprovalPendingExecutive(
                             regionId: regionId);
-                        await value.fetchDailyClosingCounts(
-                           );
+                        await value.fetchDailyClosingCounts();
                         print("✅ Route tab data loading completed");
                       });
                     }),
                 SidebarItem(
                   unselectedicon:
                       "assets/web/storeManager/unselectedstocktransfer.png",
-                  selectedicon: "assets/web/storeManager/selectedstocktransfer.png",
+                  selectedicon:
+                      "assets/web/storeManager/selectedstocktransfer.png",
                   label: 'Stock Transfer',
                   selected: sidebarProvider.selectedIndex == 1,
                   onTap: () {
@@ -235,7 +237,8 @@ class Sidebar extends StatelessWidget {
                     }),
                 SidebarItem(
                     showTrailsIcon: true,
-                    unselectedicon: "assets/web/storeManager/notification-02.png",
+                    unselectedicon:
+                        "assets/web/storeManager/notification-02.png",
                     iconSize: 40,
                     selectedicon: "assets/web/storeManager/notification-01.png",
                     label: 'Notifications',
@@ -314,48 +317,104 @@ class Sidebar extends StatelessWidget {
                     sidebarProvider.setSelectedIndex(12);
                     sidebarProvider.routeVisible = false;
                   },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                    decoration: BoxDecoration(
-                      color: sidebarProvider.selectedIndex == 12
-                          ? blueF3FF
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      children: [
-                        const CircleAvatar(
-                          radius: 20,
-                          backgroundColor: Colors.white,
-                          backgroundImage: AssetImage('assets/person.png'),
+                  child: FutureBuilder<SharedPreferences>(
+                    future: SharedPreferences.getInstance(),
+                    builder: (context, snapshot) {
+                      final prefs = snapshot.data;
+
+                      final phone =
+                          prefs?.getString('STAFF_PHONE_NUMBER') ?? '';
+                      final image = prefs?.getString('STAFF_IMAGE') ?? '';
+                      final jobRole = prefs?.getString('STAFF_JOB_ROLE') ?? '';
+                      final fistname = prefs?.getString('STAFF_FIRST_NAME') ?? '';
+                      final staffname = prefs?.getString('STAFF_NAME') ?? '';
+                      
+
+                      (phone.isNotEmpty ? phone : '+0000000000');
+
+                      final String imageUrl = (image.isNotEmpty &&
+                              image.startsWith('http'))
+                          ? (kIsWeb && !image.contains('cors-anywhere')
+                              ? 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$image'
+                              : image)
+                          : '';
+
+                      return Container(
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 8, horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: sidebarProvider.selectedIndex == 12
+                              ? blueF3FF
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8),
                         ),
-                        sizedBoxWT10,
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
                           children: [
-                            FutureBuilder<SharedPreferences>(
-                              future: SharedPreferences.getInstance(),
-                              builder: (context, snapshot) {
-                                return Text_Widget(
-                                  text: snapshot.data
-                                          ?.getString('staffPhoneNumber') ??
-                                      '+0000000000',
+                            CircleAvatar(
+                              radius: 20,
+                              backgroundColor: Colors.white,
+                              child: ClipOval(
+                                child: imageUrl.isNotEmpty
+                                    ? Image.network(
+                                        imageUrl,
+                                        width: 40,
+                                        height: 40,
+                                        fit: BoxFit.cover,
+                                        errorBuilder:
+                                            (context, error, stackTrace) =>
+                                                Image.asset(
+                                          'assets/person.png',
+                                          width: 40,
+                                          height: 40,
+                                          fit: BoxFit.cover,
+                                          errorBuilder:
+                                              (context, error, stackTrace) =>
+                                                  const Icon(
+                                            Icons.person,
+                                            size: 24,
+                                            color: Color(0xFF1E3A5F),
+                                          ),
+                                        ),
+                                      )
+                                    : Image.asset(
+                                        'assets/person.png',
+                                        width: 40,
+                                        height: 40,
+                                        fit: BoxFit.cover,
+                                        errorBuilder:
+                                            (context, error, stackTrace) =>
+                                                const Icon(
+                                          Icons.person,
+                                          size: 24,
+                                          color: Color(0xFF1E3A5F),
+                                        ),
+                                      ),
+                              ),
+                            ),
+                            sizedBoxWT10,
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(
+                                  text: fistname == null
+                                      ? staffname
+                                      : fistname,
                                   fontSize: font14,
                                   color: blue3F9D,
                                   fontweight: wt600,
-                                );
-                              },
-                            ),
-                            Text_Widget(
-                              text: 'Store Manager',
-                              fontSize: font14,
-                              color: grey5454,
-                              fontweight: wt600,
+                                ),
+                                Text_Widget(
+                                  text: jobRole.isNotEmpty ? jobRole : '',
+                                  fontSize: font14,
+                                  color: grey5454,
+                                  fontweight: wt600,
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                      ],
-                    ),
+                      );
+                    },
                   ),
                 ),
               ],
