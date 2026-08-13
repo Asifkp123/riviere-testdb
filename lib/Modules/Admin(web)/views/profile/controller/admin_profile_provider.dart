@@ -1,12 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/views/LoginScreen/loginScreen.dart';
-import '../model/admin_profile_model.dart';
+import 'package:riviere/Modules/Admin(web)/views/profile/model/admin_profile_model.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AdminProfileProvider with ChangeNotifier {
   AdminProfileModel? _profileModel;
@@ -17,44 +18,42 @@ class AdminProfileProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
-  Future<void> fetchProfile({
-    required BuildContext context,
-    String? adminPhone,
-    String? adminName,
-  }) async {
+  Future<void> fetchProfile() async {
     _isLoading = true;
     _errorMessage = null;
-    notifyListeners();
+    if (WidgetsBinding.instance.schedulerPhase == SchedulerPhase.idle) {
+      notifyListeners();
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        notifyListeners();
+      });
+    }
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      final phone = (adminPhone != null && adminPhone.isNotEmpty)
-          ? adminPhone
-          : (prefs.getString('adminPhone') ?? prefs.getString('phone') ?? '');
 
-      if (phone.isNotEmpty) {
-        final query = await FirebaseFirestore.instance
-            .collection('STAFF_DETAILS')
-            .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
-            .where('STAFF_JOB_ROLE', isEqualTo: 'Admin')
-            .limit(1)
-            .get();
+      // Get only userId
+      final userId = prefs.getString('userId') ?? prefs.getString('adminId') ?? '';
 
-        if (query.docs.isNotEmpty) {
-          _profileModel = AdminProfileModel.fromMap(query.docs.first.data());
-        } else {
-          _profileModel = AdminProfileModel(
-            fullName: adminName?.isNotEmpty == true
-                ? adminName!
-                : (prefs.getString('adminName') ?? 'Admin'),
-            empId: 'N/A',
-            loginNumber: phone,
-            designation: 'Admin',
-            region: prefs.getString('adminRegion') ?? 'All Regions',
-            imageStr: prefs.getString('adminImage'),
-          );
-        }
-      } 
+      if (userId.isEmpty) {
+        _errorMessage = 'User ID not found.';
+        return;
+      }
+
+      // Fetch profile using only STAFF_ID
+      final query = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_ID', isEqualTo: userId)
+          .limit(1)
+          .get();
+
+      if (query.docs.isNotEmpty) {
+        _profileModel = AdminProfileModel.fromMap(
+          query.docs.first.data(),
+        );
+      } else {
+        _errorMessage = 'Profile not found.';
+      }
     } catch (e) {
       print('Error in AdminProfileProvider.fetchProfile: $e');
       _errorMessage = 'Failed to load profile details.';
@@ -69,15 +68,22 @@ class AdminProfileProvider with ChangeNotifier {
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (context) => const Center(child: CircularProgressIndicator()),
+        builder: (context) =>
+            const Center(child: CircularProgressIndicator()),
       );
 
       final authProvider =
-          Provider.of<AuthProviderForAdmin>(context, listen: false);
+          Provider.of<AuthProviderForAdmin>(
+        context,
+        listen: false,
+      );
+
       authProvider.notifyOtpSendValue(false);
 
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('adminPhone');
+
+      await prefs.remove('STAFF_ID');
+      await prefs.remove('userId');
       await prefs.remove('adminName');
       await prefs.remove('adminRegion');
       await prefs.remove('adminImage');
@@ -87,13 +93,21 @@ class AdminProfileProvider with ChangeNotifier {
 
       if (context.mounted) {
         Navigator.of(context).pop();
-        pushAndRemoveUntil(LoginScreenAdmin(), context);
+        pushAndRemoveUntil(
+          LoginScreenAdmin(),
+          context,
+        );
       }
     } catch (e) {
       if (context.mounted) {
         Navigator.of(context).pop();
+
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error logging out: ${e.toString()}')),
+          SnackBar(
+            content: Text(
+              'Error logging out: ${e.toString()}',
+            ),
+          ),
         );
       }
     }

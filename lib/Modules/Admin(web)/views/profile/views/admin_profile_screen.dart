@@ -20,17 +20,10 @@ class AdminProfileScreen extends StatefulWidget {
 }
 
 class _AdminProfileScreenState extends State<AdminProfileScreen> {
-
-
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<AdminProfileProvider>(
-      create: (context) => AdminProfileProvider()
-        ..fetchProfile(
-          context: context,
-          adminPhone: widget.adminPhone,
-          adminName: widget.adminName,
-        ),
+      create: (context) => AdminProfileProvider()..fetchProfile(),
       child: Consumer<AdminProfileProvider>(
         builder: (context, provider, child) {
           if (provider.isLoading) {
@@ -53,11 +46,7 @@ class _AdminProfileScreenState extends State<AdminProfileScreen> {
                     ),
                     const SizedBox(height: 12),
                     ElevatedButton(
-                      onPressed: () => provider.fetchProfile(
-                        context: context,
-                        adminPhone: widget.adminPhone,
-                        adminName: widget.adminName,
-                      ),
+                      onPressed: () => provider.fetchProfile(),
                       child: const Text('Retry'),
                     ),
                   ],
@@ -68,11 +57,11 @@ class _AdminProfileScreenState extends State<AdminProfileScreen> {
 
           final AdminProfileModel profile = provider.profileModel ??
               AdminProfileModel(
-                fullName: widget.adminName ?? 'Admin',
-                empId: 'N/A',
-                loginNumber: widget.adminPhone ?? 'N/A',
-                designation: 'Admin',
-                region: 'All Regions',
+                fullName: widget.adminName ?? '',
+                empId: '',
+                loginNumber: widget.adminPhone ?? '',
+                designation: '',
+                region: '',
               );
 
           return _buildProfileUI(context, provider, profile);
