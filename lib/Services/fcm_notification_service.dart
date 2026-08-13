@@ -271,6 +271,12 @@ class FcmNotificationService {
           callTypeVal.contains('RETURN') ||
           callTypeVal.contains('SERVICE') ||
           callTypeVal.contains('COMPLAINT') ||
+          callTypeVal.contains('CUSTOMER') ||
+          callTypeVal.contains('EXISTING') ||
+          titleVal.contains('CUSTOMER') ||
+          titleVal.contains('EXISTING') ||
+          titleVal.contains('NEW CUSTOMER') ||
+          titleVal.contains('EXISTING CUSTOMER') ||
           titleVal.contains('CONNECTION') ||
           titleVal.contains('OTHER') ||
           titleVal.contains('SHIFT') ||

@@ -1202,7 +1202,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print(
           "🔔 Calling backend notification endpoint for customer: $customerId, route: $routeNo, selectedStaffIds: $selectedStaffIds");
       String backendUrl =
-          "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
+          "http://192.168.0.166:8080/api/notifications/send-phone-order";
 
       final response = await http.post(
         Uri.parse(backendUrl),
@@ -5572,7 +5572,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // 🔔 Send push notification for New Connection / New Customer
       try {
         String backendUrl =
-            "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
+            "http://192.168.0.166:8080/api/notifications/send-phone-order";
 
         List<String> targetStaffIds = [];
         if (selectedJobRoll.jobRollName == 'Sales Manager') {
@@ -5581,16 +5581,39 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
         }
 
-        final targetRouteNo = selectedPhoneOrderRouteId != null &&
-                selectedPhoneOrderRouteId!.isNotEmpty
+        final String resolvedRouteNo = (selectedPhoneOrderRouteId != null &&
+                selectedPhoneOrderRouteId!.isNotEmpty)
             ? selectedPhoneOrderRouteId!
-            : (_selectedRoutes ?? (map["ROUTE_NUMBER"]?.toString() ?? ''));
+            : (_selectedRoutes ??
+                (map["ROUTE_NUMBER"]?.toString() ??
+                    map["ROUTE"]?.toString() ??
+                    ''));
+
+        final String resolvedRouteId = (map["ROUTE_ID"]?.toString() ??
+            map["ROUTE_NUMBER"]?.toString() ??
+            resolvedRouteNo);
+
+        final bool isExistingCust = fromWhere == "Existing Customer" ||
+            fromWhere == "Existing Connection" ||
+            selectedIndex == 1;
+
+        final String notifTitle = isExistingCust
+            ? "Existing Customer Request"
+            : "New Customer Request";
+
+        final String callTypeVal = isExistingCust
+            ? "EXISTING_CUSTOMER"
+            : "NEW_CUSTOMER";
+
+        final String mainIssueVal = isExistingCust
+            ? "Existing Customer"
+            : "New Customer";
 
         final payload = {
           "customerId": id,
           "customerName": map["CUSTOMER_NAME"] ?? '',
-          "routeNo": targetRouteNo,
-          "routeId": routeID ?? '',
+          "routeNo": resolvedRouteNo,
+          "routeId": resolvedRouteId,
           "targetRole": selectedJobRoll.jobRollName == 'Sales Executive'
               ? 'Sales Executive'
               : (selectedJobRoll.jobRollName == 'Sales Manager'
@@ -5598,10 +5621,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                   : 'Driver/Salesman'),
           "selectedStaffIds": targetStaffIds,
           "assignedByName": userName ?? "Customer Care",
-          "notificationTitle": "New Connection Request",
+          "notificationTitle": notifTitle,
           "notificationType": "TICKET",
-          "callType": map["CALL_TYPE"] ?? "NEW_CONNECTION",
-          "mainIssue": map["CALL_TYPE"] ?? "New Connection",
+          "callType": callTypeVal,
+          "mainIssue": mainIssueVal,
         };
 
         debugPrint(
@@ -16680,7 +16703,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // 🔔 Send push notification asynchronously (non-blocking)
       try {
         String backendUrl =
-            "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
+            "http://192.168.0.166:8080/api/notifications/send-phone-order";
 
         List<String> targetStaffIds = [];
         if (selectedRole == 'Sales Manager') {
@@ -17006,7 +17029,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // 🔔 Send push notification for Other Call
       try {
         String backendUrl =
-            "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
+            "http://192.168.0.166:8080/api/notifications/send-phone-order";
 
         List<String> targetStaffIds = [];
         if (selectedRole == 'Sales Manager') {
@@ -17340,7 +17363,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // 🔔 Send push notification for Service Request
       try {
         String backendUrl =
-            "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
+            "http://192.168.0.166:8080/api/notifications/send-phone-order";
 
         List<String> targetStaffIds = [];
         if (selectedRole == 'Sales Manager') {
@@ -21129,7 +21152,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // 🔔 Send push notification for Location Shift
     try {
       String backendUrl =
-          "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
+          "http://192.168.0.166:8080/api/notifications/send-phone-order";
 
       List<String> targetStaffIds = [];
       if (selectedRole == 'Sales Manager') {
@@ -28682,7 +28705,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // 🔔 Send push notification for Product Return Request
       try {
         String backendUrl =
-            "https://riviere-clound-functions-286707382981.us-central1.run.app/api/notifications/send-phone-order";
+            "http://192.168.0.166:8080/api/notifications/send-phone-order";
 
         final String selectedRole = selectedJobRoll.jobRollName;
         List<String> targetStaffIds = [];
