@@ -244,6 +244,7 @@ class AdminPermissionsDialog extends StatelessWidget {
 
   Widget _buildModuleCard(BuildContext context, AdminProvider adminPro, PermissionModule module) {
     final modulePerms = adminPro.adminPermissions[module.key] ?? {};
+    final isModuleSelected = module.actions.every((act) => modulePerms[act] == true);
 
     return Container(
       decoration: BoxDecoration(
@@ -264,13 +265,57 @@ class AdminPermissionsDialog extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           // Module Header
-          Text(
-            module.title,
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              fontWeight: wt600,
-              color: blue3F9D,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  module.title,
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    fontWeight: wt600,
+                    color: blue3F9D,
+                  ),
+                ),
+              ),
+              InkWell(
+                onTap: () {
+                  adminPro.toggleAllPermissionsForModule(module.key, !isModuleSelected);
+                },
+                borderRadius: BorderRadius.circular(6),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 4.0),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: Checkbox(
+                          value: isModuleSelected,
+                          activeColor: blue3F9D,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                          onChanged: (bool? val) {
+                            if (val != null) {
+                              adminPro.toggleAllPermissionsForModule(module.key, val);
+                            }
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Select All',
+                        style: GoogleFonts.poppins(
+                          fontSize: 11,
+                          fontWeight: wt600,
+                          color: isModuleSelected ? blue3F9D : grey5454,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 6),
           const Divider(height: 1, color: greyF4F4),

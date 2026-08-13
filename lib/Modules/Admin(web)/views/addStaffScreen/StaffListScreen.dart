@@ -250,19 +250,18 @@ class StaffListPage extends StatelessWidget {
                   // ),
 
                   sizedBoxWT15,
-                  if (staffValue.hasPermission('staffs', 'add'))
-                    PrimaryButton_Widget(
-                      width: 240,
-                      text: 'Add Staff',
-                      fontSize: 19,
-                      fontweight: wt500,
-                      onPressed: () {
-                        staffValue.isStaffLoading = false;
-                        callNext(AddStaffPage(), context);
-                        staffValue.handleAddNewStaff(context);
-                      },
-                      height: 50,
-                    )
+                  PrimaryButton_Widget(
+                    width: 240,
+                    text: 'Add Staff',
+                    fontSize: 19,
+                    fontweight: wt500,
+                    onPressed: () {
+                      staffValue.isStaffLoading = false;
+                      callNext(AddStaffPage(), context);
+                      staffValue.handleAddNewStaff(context);
+                    },
+                    height: 50,
+                  )
                 ],
               ),
             ),

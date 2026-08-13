@@ -44,7 +44,6 @@ import '../new enquiry/new_enquires_for_admin.dart';
 import '../priceRequestsScreen/priceRequestsListScreen.dart';
 import '../routes/routeDetailScreen_for_admin.dart';
 import '../same_customers/same_customers_screen.dart';
-import '../profile/views/admin_profile_screen.dart';
 import '../service_request/service_request_screen.dart';
 
 const int _adminCouponTabIndex = 6;
@@ -129,48 +128,6 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       CompositionPage(),
       PriceRequestListScreen(),
     ];
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final adminProvider = Provider.of<AdminProvider>(context, listen: false);
-      final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
-      
-      final mapping = {
-        0: 'new_enquiry',
-        1: 'phone_order',
-        2: 'same_customer',
-        3: 'service_request',
-        4: 'routes',
-        5: 'staffs',
-        6: 'coupons',
-        7: 'products',
-        8: 'manage_notifications',
-        9: 'customers',
-        10: 'reports',
-        11: 'complaint_category',
-        13: 'region',
-        14: 'location',
-        15: 'buildings',
-        16: 'customer_type',
-        17: 'add_job_role',
-        18: 'current_supplier',
-        19: 'update_agreement',
-        20: 'dsr_clearance',
-        22: 'sales_clearance',
-        21: 'bulk_change',
-        23: 'compositions',
-        24: 'price_request',
-      };
-      
-      if (!adminProvider.hasPermission('new_enquiry', 'view')) {
-        for (var idx in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]) {
-          final permissionKey = mapping[idx];
-          if (permissionKey != null && adminProvider.hasPermission(permissionKey, 'view')) {
-            sidebarProvider.setSelectedIndex(idx);
-            break;
-          }
-        }
-      }
-    });
   }
 
   Widget getMainContent(
@@ -180,47 +137,6 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
   ) {
     if (sidebarProvider.selectedIndex != 4 || sidebarProvider.routeSubIndex != 1) {
       _previousRouteId = null;
-    }
-
-    final mapping = {
-      0: 'new_enquiry',
-      1: 'phone_order',
-      2: 'same_customer',
-      3: 'service_request',
-      4: 'routes',
-      5: 'staffs',
-      6: 'coupons',
-      7: 'products',
-      8: 'manage_notifications',
-      9: 'customers',
-      10: 'reports',
-      11: 'complaint_category',
-      13: 'region',
-      14: 'location',
-      15: 'buildings',
-      16: 'customer_type',
-      17: 'add_job_role',
-      18: 'current_supplier',
-      19: 'update_agreement',
-      20: 'dsr_clearance',
-      22: 'sales_clearance',
-      21: 'bulk_change',
-      23: 'compositions',
-      24: 'price_request',
-    };
-
-    final permissionKey = mapping[sidebarProvider.selectedIndex];
-    if (permissionKey != null && !adminProvider.hasPermission(permissionKey, 'view')) {
-      return const Center(
-        child: Text(
-          "You do not have permission to view this page",
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.red,
-          ),
-        ),
-      );
     }
 
     switch (sidebarProvider.selectedIndex) {
@@ -362,12 +278,6 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
 
       case 21:
         return sections[21];
-
-      case 30:
-        return AdminProfileScreen(
-          adminName: widget.addedByName,
-          adminPhone: widget.addedByPhone,
-        );
 
       default:
         if (sidebarProvider.selectedIndex < 0 ||

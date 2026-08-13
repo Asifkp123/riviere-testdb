@@ -87,23 +87,21 @@ class ComplaintCategoryScreen extends StatelessWidget {
                                     Row(
                                       children: [
                                         const SizedBox(width: 5),
-                                        if (value.hasPermission('complaint_category', 'edit'))
-                                          _buildActionButton(
-                                            icon: "assets/web/icons/editbutton.png",
-                                            onPressed: () =>
-                                                value.editComplaintCategory(complaint),
-                                          ),
+                                        _buildActionButton(
+                                          icon: "assets/web/icons/editbutton.png",
+                                          onPressed: () =>
+                                              value.editComplaintCategory(complaint),
+                                        ),
                                         const SizedBox(width: 5),
-                                        if (value.hasPermission('complaint_category', 'delete'))
-                                          _buildActionButton(
-                                            icon: "assets/web/icons/deletebutton.png",
-                                            onPressed: () =>
-                                                showDeleteConfirmationDialog(
-                                                    context,
-                                                    complaint.complaintId,
-                                                    "deleteComplaint",
-                                                    addedBy),
-                                          ),
+                                        _buildActionButton(
+                                          icon: "assets/web/icons/deletebutton.png",
+                                          onPressed: () =>
+                                              showDeleteConfirmationDialog(
+                                                  context,
+                                                  complaint.complaintId,
+                                                  "deleteComplaint",
+                                                  addedBy),
+                                        ),
                                       ],
                                     ),
                                 ],
