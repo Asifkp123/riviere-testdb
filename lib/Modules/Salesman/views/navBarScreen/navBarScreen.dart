@@ -24,7 +24,7 @@ import '../../controllers/ServiceRequestControllers.dart';
 import '../../controllers/saleReportScreenController.dart';
 import '../../controllers/salesManProvider.dart';
 import '../../controllers/serviceAgreementController.dart';
-import '../loginScreen/profileScreenForSalesman.dart';
+import '../profile/views/profileScreenForSalesman.dart';
 import '../serviceAgreementScreen/serviceAgreementScreen.dart';
 import '../serviceRequestScreen/serviceRequestListScreen.dart';
 
