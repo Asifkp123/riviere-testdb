@@ -1,4 +1,5 @@
 import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -10,10 +11,59 @@ import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScre
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../Controllers/authProviderForGM.dart';
+import '../../profile/controller/gm_profile_provider.dart';
 
 const String generalManagerVersion = "1";
 
-class SidebarForGM extends StatelessWidget {
+class SidebarForGM extends StatefulWidget {
+  const SidebarForGM({super.key});
+
+  @override
+  State<SidebarForGM> createState() => _SidebarForGMState();
+}
+
+class _SidebarForGMState extends State<SidebarForGM> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final profileProvider =
+          Provider.of<GMProfileProvider>(context, listen: false);
+      if (profileProvider.profileModel == null && !profileProvider.isLoading) {
+        profileProvider.fetchProfile(context);
+      }
+    });
+  }
+
+  Widget _buildSidebarImage(String imageStr) {
+    if (imageStr.isNotEmpty) {
+      String finalUrl = imageStr;
+      if (kIsWeb && finalUrl.startsWith('http') && !finalUrl.contains('cors-anywhere')) {
+        finalUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$finalUrl';
+      }
+      return SizedBox(
+        width: 40,
+        height: 40,
+        child: ClipOval(
+          child: Image.network(
+            finalUrl,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => const CircleAvatar(
+              radius: 20,
+              backgroundColor: Colors.white,
+              backgroundImage: AssetImage('assets/person.png'),
+            ),
+          ),
+        ),
+      );
+    }
+    return const CircleAvatar(
+      radius: 20,
+      backgroundColor: Colors.white,
+      backgroundImage: AssetImage('assets/person.png'),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final sidebarProvider = Provider.of<DashboardScreenProviderForGM>(context);
@@ -469,8 +519,20 @@ class SidebarForGM extends StatelessWidget {
           // ),
           Padding(
             padding: const EdgeInsets.only(left: 15.0),
-            child:
-                Consumer<AuthProviderForGM>(builder: (context55, value, child) {
+            child: Consumer<GMProfileProvider>(
+                builder: (context55, profileProvider, child) {
+              final profile = profileProvider.profileModel;
+              final name = (profile != null && profile.displayName.isNotEmpty)
+                  ? profile.displayName
+                  : (profile?.fullName.isNotEmpty == true
+                      ? profile!.fullName
+                      : '');
+              final designation =
+                  (profile != null && profile.designation.isNotEmpty)
+                      ? profile.designation
+                      : '';
+              final imageStr = profile?.imageStr ?? '';
+
               return InkWell(
                 onTap: () {
                   sidebarProvider.setSelectedIndex(30);
@@ -491,28 +553,32 @@ class SidebarForGM extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      const CircleAvatar(
-                        radius: 20,
-                        backgroundColor: Colors.white,
-                        backgroundImage: AssetImage('assets/person.png'),
-                      ),
+                      _buildSidebarImage(imageStr),
                       const SizedBox(width: 8),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text_Widget(
-                            text: '${value.gmDetails?.name}',
-                            fontSize: font14,
-                            color: blue3F9D,
-                            fontweight: wt600,
-                          ),
-                          Text_Widget(
-                            text: 'General Manager',
-                            fontSize: font14,
-                            color: grey5454,
-                            fontweight: wt600,
-                          ),
-                        ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                              text: name.isEmpty ? '' : name,
+                              maxLine: 2,
+                              textOverflow: TextOverflow.ellipsis,
+                              fontSize: font14,
+                              color: blue3F9D,
+                              fontweight: wt600,
+                            ),
+                            Text_Widget(
+                              text: designation.isEmpty
+                                  ? ''
+                                  : designation,
+                              maxLine: 1,
+                              textOverflow: TextOverflow.ellipsis,
+                              fontSize: font14,
+                              color: grey5454,
+                              fontweight: wt600,
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
