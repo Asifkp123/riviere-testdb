@@ -18,6 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../updateScreen.dart';
+import '../../../../../Admin(web)/controllers/admin_controllers.dart';
 import '../../../../../Admin(web)/controllers/admin_web_controller.dart';
 import '../../../../../Admin(web)/views/LoginScreen/loginScreen.dart';
 import '../../../../../Admin(web)/views/homeScreen/home_screen.dart';
@@ -1902,6 +1903,14 @@ print("########################################${querySnapshot.docs.length}#####
           await pref.setString("adminPhone", phone);
           await pref.setString('adminName', adminName);
           await pref.setString('adminId', adminId);
+
+          final adminPro = Provider.of<AdminProvider>(context, listen: false);
+          if (userDatas.containsKey("PERMISSIONS")) {
+            Map<String, dynamic> rawPerms = Map<String, dynamic>.from(userDatas["PERMISSIONS"] ?? {});
+            adminPro.initAdminPermissions(existingPermissions: rawPerms);
+          } else {
+            adminPro.initAdminPermissions();
+          }
 
           final now = DateTime.now();
           adWebPro.fromEnquiryDate = DateTime(now.year, now.month, now.day);

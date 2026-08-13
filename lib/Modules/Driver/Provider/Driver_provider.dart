@@ -2316,7 +2316,7 @@ class DriverProvider with ChangeNotifier {
         url,
         headers: {"Content-Type": "application/json"},
         body: jsonEncode(requestBody),
-      ).timeout(const Duration(seconds: 30));
+      ).timeout(const Duration(minutes: 5));
 
       log("🔵 incrementReceiverStockDriver: response ${response.statusCode} -> ${response.body}");
 

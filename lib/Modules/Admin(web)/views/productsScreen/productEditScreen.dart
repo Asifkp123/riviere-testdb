@@ -62,7 +62,7 @@ class ProductEditPage extends StatelessWidget {
         });
       }
       
-      // Fetch WATER_PRICE from FIVE_GALLON_BOTTLE collection if it's "Five Gallon Bottle" category and "Filled Five Gallon Bottle" product
+      // Fetch WATER_PRICE and DEPOSIT_PRICES from FIVE_GALLON_BOTTLE collection
       if (productCategoryName == "Five Gallon Bottle" && productName == "Filled Five Gallon Bottle") {
         for (var region in functionProvider.regionsList) {
           try {
@@ -75,12 +75,16 @@ class ProductEditPage extends StatelessWidget {
               final data = regionDoc.data() as Map<String, dynamic>?;
               final waterPrice = (data?["WATER_PRICE"] ?? 0.0).toDouble();
               functionProvider.getWaterPriceController(region.regionId).text = waterPrice.toString();
+              List<dynamic> depositPrices = data?["DEPOSIT_PRICES"] ?? [];
+              functionProvider.setDepositPriceOptions(region.regionId, depositPrices);
             } else {
               functionProvider.getWaterPriceController(region.regionId).text = "0.0";
+              functionProvider.setDepositPriceOptions(region.regionId, []);
             }
           } catch (e) {
             print('Error fetching water price for ${region.regionName}: $e');
             functionProvider.getWaterPriceController(region.regionId).text = "0.0";
+            functionProvider.setDepositPriceOptions(region.regionId, []);
           }
         }
         functionProvider.notifyListeners();
@@ -286,149 +290,307 @@ class ProductEditPage extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                functionProvider.selectedCategoryForProducts=="Five Gallon Bottle"&&value.productNameController.text=="Filled Five Gallon Bottle"?  Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(14),
-                                    color: Color(0xffF4F4F4),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(horizontal: 12.0, ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text('Water Price ', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
-                                      TextFormField(
-                                          controller: functionProvider.getWaterPriceController(region.regionId),
-                                        keyboardType: TextInputType.number,
-                                        decoration: const InputDecoration(
-                                          contentPadding: EdgeInsets.only(left: 0),
-                                          hintText: " ",hintStyle: TextStyle(color: Colors.grey),
-                                          border: OutlineInputBorder(borderSide: BorderSide.none),
-                                        ),
-                                        style: TextStyle(fontSize: 16),
-                                        onChanged: (value) {
-                                          final priceText = functionProvider.getPriceController(region.regionId).text.trim();
-                                          final discountText = value.trim();
+                                functionProvider.selectedCategoryForProducts ==
+                                            "Five Gallon Bottle" &&
+                                        value.productNameController.text ==
+                                            "Filled Five Gallon Bottle"
+                                    ? Column(
+                                         crossAxisAlignment:
+                                             CrossAxisAlignment.start,
+                                         children: [
+                                           Container(
+                                             decoration: BoxDecoration(
+                                               borderRadius:
+                                                   BorderRadius.circular(14),
+                                               color: const Color(0xffF4F4F4),
+                                             ),
+                                             padding: const EdgeInsets.symmetric(
+                                               horizontal: 12.0,
+                                             ),
+                                             child: Column(
+                                               crossAxisAlignment:
+                                                   CrossAxisAlignment.start,
+                                               children: [
+                                                 const Text(
+                                                   'Water Price ',
+                                                   style: TextStyle(
+                                                       fontSize: 13,
+                                                       color: Color(0xff545454)),
+                                                 ),
+                                                 TextFormField(
+                                                   controller: functionProvider
+                                                       .getWaterPriceController(
+                                                           region.regionId),
+                                                   keyboardType:
+                                                       TextInputType.number,
+                                                   decoration:
+                                                       const InputDecoration(
+                                                     contentPadding:
+                                                         EdgeInsets.only(
+                                                             left: 0),
+                                                     hintText: " ",
+                                                     hintStyle: TextStyle(
+                                                         color: Colors.grey),
+                                                     border: OutlineInputBorder(
+                                                         borderSide:
+                                                             BorderSide.none),
+                                                   ),
+                                                   style: const TextStyle(
+                                                       fontSize: 16),
+                                                   validator: (val) {
+                                                     if (val == null ||
+                                                         val.trim().isEmpty) {
+                                                       return 'Please enter Water Price';
+                                                     }
+                                                     return null;
+                                                   },
+                                                 ),
+                                               ],
+                                             ),
+                                           ),
+                                           sizedBoxHT15,
+                                           Row(
+                                             mainAxisAlignment:
+                                                 MainAxisAlignment.spaceBetween,
+                                             children: [
+                                               const Text(
+                                                 'Deposit Prices',
+                                                 style: TextStyle(
+                                                     fontSize: 13,
+                                                     fontWeight:
+                                                         FontWeight.w600,
+                                                     color: Color(0xff545454)),
+                                               ),
+                                               InkWell(
+                                                 onTap: () {
+                                                   functionProvider
+                                                       .addDepositPriceOption(
+                                                           region.regionId, '');
+                                                 },
+                                                 child: Row(
+                                                   children: const [
+                                                     Icon(
+                                                         Icons.add_circle_outline,
+                                                         size: 16,
+                                                         color:
+                                                             Color(0xFF2C3F9D)),
+                                                     SizedBox(width: 4),
+                                                     Text(
+                                                       'Add Option',
+                                                       style: TextStyle(
+                                                           fontSize: 12,
+                                                           fontWeight:
+                                                               FontWeight.w600,
+                                                           color:
+                                                               Color(0xFF2C3F9D)),
+                                                     ),
+                                                   ],
+                                                 ),
+                                               ),
+                                             ],
+                                           ),
+                                           sizedBoxHT10,
+                                           ...functionProvider
+                                               .getDepositPriceControllers(
+                                                   region.regionId)
+                                               .asMap()
+                                               .entries
+                                               .map((entry) {
+                                             final idx = entry.key;
+                                             final controller = entry.value;
+                                             return Container(
+                                               margin: const EdgeInsets.only(
+                                                   bottom: 8),
+                                               decoration: BoxDecoration(
+                                                 borderRadius:
+                                                     BorderRadius.circular(14),
+                                                 color: const Color(0xffF4F4F4),
+                                               ),
+                                               padding: const EdgeInsets
+                                                   .symmetric(
+                                                   horizontal: 12.0,
+                                                   vertical: 4),
+                                               child: Row(
+                                                 children: [
+                                                   Expanded(
+                                                     child: TextFormField(
+                                                       controller: controller,
+                                                       keyboardType:
+                                                           TextInputType.number,
+                                                       decoration:
+                                                           const InputDecoration(
+                                                         contentPadding:
+                                                             EdgeInsets.only(
+                                                                 left: 0),
+                                                         hintText: "15 AED",
+                                                         hintStyle: TextStyle(
+                                                             color:
+                                                                 Colors.grey),
+                                                         border:
+                                                             OutlineInputBorder(
+                                                                 borderSide:
+                                                                     BorderSide
+                                                                         .none),
+                                                       ),
+                                                       style: const TextStyle(
+                                                           fontSize: 16),
+                                                       validator: (val) {
+                                                         if (val == null ||
+                                                             val
+                                                                 .trim()
+                                                                 .isEmpty) {
+                                                           return 'Enter deposit price';
+                                                         }
+                                                         return null;
+                                                       },
+                                                     ),
+                                                   ),
+                                                   IconButton(
+                                                     icon: const Icon(
+                                                         Icons.delete_outline,
+                                                         color: Colors.red,
+                                                         size: 20),
+                                                     onPressed: () {
+                                                       functionProvider
+                                                           .removeDepositPriceOption(
+                                                               region.regionId,
+                                                               idx);
+                                                     },
+                                                   ),
+                                                 ],
+                                               ),
+                                             );
+                                           }).toList(),
+                                         ],
+                                       )
+                                     : Column(
+                                         crossAxisAlignment:
+                                             CrossAxisAlignment.start,
+                                         children: [Container(
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(14),
+                                              color: Color(0xffF4F4F4),
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 12.0,
+                                            ),
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  'Off %',
+                                                  style: TextStyle(
+                                                      fontSize: 13, color: Color(0xff545454)),
+                                                ),
+                                                TextFormField(
+                                                  controller: functionProvider
+                                                      .getDiscountController(region.regionId),
+                                                  keyboardType: TextInputType.number,
+                                                  decoration: InputDecoration(
+                                                    contentPadding: EdgeInsets.only(left: 0),
+                                                    hintText: "5 ",
+                                                    hintStyle: TextStyle(color: Colors.grey),
+                                                    border: OutlineInputBorder(
+                                                        borderSide: BorderSide.none),
+                                                  ),
+                                                  style: TextStyle(fontSize: 16),
+                                                  validator: (val) {
+                                                    if (val == null || val.trim().isEmpty) {
+                                                      return 'Please enter offPrice';
+                                                    }
+                                                    return null;
+                                                  },
+                                                ),
+                                              ],
+                                            ),
+                                          ),
 
-                                          // if (priceText.isNotEmpty && discountText.isNotEmpty) {
-                                          //   functionProvider.calculateOfferPrice(region.regionId);
-                                          // }
-                                        },
-                                        validator: (value) {
-                                          if (value == null || value.trim().isEmpty) {
-                                            return 'Please enter a offPrice';
-                                          }
-                                          return null;
-                                        },
+                                          sizedBoxHT15,
+
+                                          // Price field
+                                          Container(
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(14),
+                                              color: Color(0xffF4F4F4),
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 12.0,
+                                            ),
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  'Offer Price',
+                                                  style: TextStyle(
+                                                      fontSize: 13, color: Color(0xff545454)),
+                                                ),
+                                                TextFormField(
+                                                  controller: functionProvider
+                                                      .getPriceController(region.regionId),
+                                                  keyboardType: TextInputType.number,
+                                                  decoration: InputDecoration(
+                                                    contentPadding: EdgeInsets.only(left: 0),
+                                                    hintText: "10 AED",
+                                                    hintStyle: TextStyle(color: Colors.grey),
+                                                    border: OutlineInputBorder(
+                                                        borderSide: BorderSide.none),
+                                                  ),
+                                                  style: TextStyle(fontSize: 16),
+                                                  validator: (val) {
+                                                    if (val == null || val.trim().isEmpty) {
+                                                      return 'Please enter a price';
+                                                    }
+                                                    return null;
+                                                  },
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+
+                                          sizedBoxHT15,
+
+                                          Container(
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(14),
+                                              color: Color(0xffF4F4F4),
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 12.0,
+                                            ),
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  'Price',
+                                                  style: TextStyle(
+                                                      fontSize: 13, color: Color(0xff545454)),
+                                                ),
+                                                TextFormField(
+                                                  controller: functionProvider
+                                                      .getOfferPriceController(
+                                                          region.regionId),
+                                                  keyboardType: TextInputType.number,
+                                                  decoration: InputDecoration(
+                                                    contentPadding: EdgeInsets.only(left: 0),
+                                                    hintText: "9 AED",
+                                                    border: OutlineInputBorder(
+                                                        borderSide: BorderSide.none),
+                                                  ),
+                                                  style: TextStyle(
+                                                      fontSize: 16, color: Colors.black),
+                                                  enabled: true,
+                                                  validator: (val) {
+                                                    if (val == null || val.trim().isEmpty) {
+                                                      return 'Please enter an offerPrice';
+                                                    }
+                                                    return null;
+                                                  },
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
-                                  ),
-                                ):SizedBox(),
-                                sizedBoxHT15,
-                                // Off % field
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(14),
-                                    color: Color(0xffF4F4F4),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(horizontal: 12.0, ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text('Off %', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
-                                      TextFormField(
-                                        controller: functionProvider.getDiscountController(region.regionId),
-                                        keyboardType: TextInputType.number,
-                                        decoration: InputDecoration(
-                                          contentPadding: EdgeInsets.only(left: 0),
-                                          hintText: "5 ",hintStyle: TextStyle(color: Colors.grey),
-                                          border: OutlineInputBorder(borderSide: BorderSide.none),
-                                        ),
-                                        style: TextStyle(fontSize: 16),
-                                        onChanged: (value) {
-                                          // functionProvider.calculateOfferPrice(region.regionId);
-                                        },
-                                        validator: (value) {
-                                          if (value == null || value.trim().isEmpty) {
-                                            return 'Please enter a offPrice';
-                                          }
-                                          return null;
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ),
-
-                                sizedBoxHT15,
-
-                                // Price field
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(14),
-                                    color: Color(0xffF4F4F4),
-                                  ),
-
-                                  padding: const EdgeInsets.symmetric(horizontal: 12.0, ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text('Offer Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
-                                      TextFormField(
-                                        controller: functionProvider.getPriceController(region.regionId),
-                                        keyboardType: TextInputType.number,
-                                        decoration: InputDecoration(
-                                          contentPadding: EdgeInsets.only(left: 0),
-                                          hintText: "10 AED",hintStyle: TextStyle(color: Colors.grey),
-                                          border: OutlineInputBorder(borderSide: BorderSide.none),
-                                        ),
-                                        style: TextStyle(fontSize: 16),
-                                        onChanged: (value) {
-                                          // functionProvider.calculateOfferPrice(region.regionId);
-                                        },
-                                        validator: (value) {
-                                          if (value == null || value.trim().isEmpty) {
-                                            return 'Please enter a price';
-                                          }
-                                          return null;
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                // this my detail page map.............
-
-                                sizedBoxHT15,
-
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(14),
-                                    color: Color(0xffF4F4F4),
-                                  ),
-
-                                  padding: const EdgeInsets.symmetric(horizontal: 12.0, ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text('Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
-                                      TextFormField(
-                                        controller: functionProvider.getOfferPriceController(region.regionId),
-                                        keyboardType: TextInputType.number,
-                                        decoration: InputDecoration(
-                                          contentPadding: EdgeInsets.only(left: 0),
-                                          hintText: "9 AED",
-                                          border: OutlineInputBorder(borderSide: BorderSide.none),
-                                        ),
-                                        style: TextStyle(fontSize: 16,color: Colors.black),
-                                        enabled: true,
-                                        validator: (value) {
-                                          if (value == null || value.trim().isEmpty) {
-                                            return 'Please enter a offerPrice';
-                                          }
-                                          return null;
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ),
                               ],
                             ),
                           );

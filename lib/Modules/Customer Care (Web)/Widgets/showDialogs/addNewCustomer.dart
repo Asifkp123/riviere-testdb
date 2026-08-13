@@ -196,6 +196,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
                     return InkWell(
                       onTap: () async {
+                        rValue.setSectionNo("");
                         rValue.toggleRegion(region.regionName, region.regionId);
                         
                         // Start fetching routes immediately
@@ -1527,6 +1528,38 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                         .getLocationByRoutesCC(
                                                             context,
                                                             selection.routeNo);
+                                                    await routeValue
+                                                        .getBuldingNameByLocationCCForNew(
+                                                      routeValue.regionName,
+                                                      selection.routeNo,
+                                                      "",
+                                                      filterByRoute: true,
+                                                    );
+                                                    if (routeValue
+                                                        .buildingsList
+                                                        .isNotEmpty) {
+                                                      final b = routeValue
+                                                          .buildingsList
+                                                          .firstWhere(
+                                                        (element) => element
+                                                            .section
+                                                            .isNotEmpty,
+                                                        orElse: () =>
+                                                            routeValue
+                                                                .buildingsList
+                                                                .first,
+                                                      );
+                                                      if (b.section.isNotEmpty) {
+                                                        routeValue.setSectionNo(
+                                                            b.section);
+                                                        await routeValue
+                                                            .fetchStaffByRouteAndSection(
+                                                          selection.routeNo,
+                                                          b.section,
+                                                          region: routeValue.regionName,
+                                                        );
+                                                      }
+                                                    }
                                                   },
                                                 );
                                         },
@@ -1670,8 +1703,13 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   selection.buildingName);
                                               nValue.setSectionNo(
                                                   selection.section);
-                                              nValue.fetchStaffNameForSection(
-                                                  selection.section);
+                                              await nValue
+                                                  .fetchStaffByRouteAndSection(
+                                                selection.buildingRoute.isNotEmpty
+                                                    ? selection.buildingRoute
+                                                    : nValue.routeNo,
+                                                selection.section,
+                                              );
 
                                               String buildingId = selection
                                                       .buildingId.isNotEmpty
@@ -1726,8 +1764,13 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   selection.buildingNumber);
                                               nValue.setSectionNo(
                                                   selection.section);
-                                              nValue.fetchStaffNameForSection(
-                                                  selection.section);
+                                              await nValue
+                                                  .fetchStaffByRouteAndSection(
+                                                selection.buildingRoute.isNotEmpty
+                                                    ? selection.buildingRoute
+                                                    : nValue.routeNo,
+                                                selection.section,
+                                              );
 
                                               String buildingId = selection
                                                       .buildingId.isNotEmpty

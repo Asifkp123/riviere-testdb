@@ -843,6 +843,7 @@ import '../Inventory Transfer/inventory_warehouse_transferPreview.dart';
 import '../NotificationsScreen/NotificationsScreen.dart';
 import '../Stock Transfer/dailyClosingPageForStoreManager.dart';
 import '../Vendors/vendorList_Screen.dart';
+import '../profile/views/profile_screen.dart';
 
 class HomeScreenForStoreManagerWeb extends StatefulWidget {
   final String? regionId;
@@ -936,6 +937,11 @@ class _HomeScreenForStoreManagerWebState
         print(
             '🟡 [_getSectionByIndex] Building DamageReportScreen | time: ${DateTime.now()}');
         result = const DamageReportScreen();
+        break;
+      case 12:
+        print(
+            '🟡 [_getSectionByIndex] Building ProfileScreenForStoreManager | time: ${DateTime.now()}');
+        result = const ProfileScreen();
         break;
       default:
         print(

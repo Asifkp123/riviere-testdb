@@ -686,6 +686,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                         provider.selectedRoute,
                         region,
                         formKeyBottomSheet);
+                    provider.checkFiveFieldSameCustomer();
                   },
                   readOnly: true,
                   controller: provider.enquiryCustomerLocationCt,
@@ -763,6 +764,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                     region,
                     provider.enquiryCustomerBuildingNameCt.text,
                     formKeyBottomSheet);
+                provider.checkFiveFieldSameCustomer();
               },
               readOnly: true,
               controller: provider.enquiryCustomerBuildingNameCt,
@@ -800,6 +802,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                               provider.enquiryCustomerBuildingNumberCt.text,
                               formKeyBottomSheet,
                             );
+                            provider.checkFiveFieldSameCustomer();
                           },
                           readOnly: true,
                           controller: provider.enquiryCustomerBuildingNumberCt,
@@ -898,6 +901,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                     ],
                     onChanged: (value) async {
                       value3.enquiryCustomerRoomNumberCt.clear();
+                      value3.checkFiveFieldSameCustomer();
                     },
                     // validator: (value) {
                     //   if (value == null || value.isEmpty) {
@@ -933,6 +937,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                           ],
                           onChanged: (value) async {
                             value3.validateRoomAndPhones();
+                            value3.checkFiveFieldSameCustomer();
                           },
                           // validator: (value) {
                           //   if (value == null || value.isEmpty) {
@@ -1243,49 +1248,114 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                       // ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          /// 🔹 Required Bottles Field
+                          /// 🔹 Required Bottles Field (Starting of row)
                           Expanded(
                             child: Consumer<SalesExecutiveProvider>(
                               builder: (context, value4, child) {
-                                return TextFormField2_Widget(
-                                  focusNode: requiredBottlesFocusNode,
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.digitsOnly
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    TextFormField2_Widget(
+                                      focusNode: requiredBottlesFocusNode,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.digitsOnly
+                                      ],
+                                      keyboardType: TextInputType.number,
+                                      controller:
+                                          value4.enquiryCustomerRequiredBottleCt,
+                                      showMandatoryIcon: !value4.isPetBottleCustomer && !value4.isOneTimeCustomer && !_isSalesManager,
+                                      title: "Required Bottles",
+                                      onChanged: (String value) {
+                                        value4.fetchBottlePriceCalculation(value);
+                                      },
+                                      validator: (value) {
+                                        if (!value4.isPetBottleCustomer && !value4.isOneTimeCustomer && !_isSalesManager) {
+                                          if (value == null || value.isEmpty) {
+                                            return 'Please enter Bottle Count';
+                                          }
+                                          int? bottleCount = int.tryParse(value);
+                                          if (bottleCount == null || bottleCount <= 0) {
+                                            return 'Please enter a valid number greater than zero';
+                                          }
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                    if (value4.availableDepositPrices.isNotEmpty) ...[
+                                      sizedBoxHT8,
+                                      Text_Widget(
+                                        text: 'Select Deposit Option',
+                                        fontSize: font12,
+                                        fontweight: wt600,
+                                        color: grey5454,
+                                      ),
+                                      sizedBoxHT6,
+                                      SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        physics: const BouncingScrollPhysics(),
+                                        child: Row(
+                                          children: value4.availableDepositPrices.map((priceVal) {
+                                            final isSelected = (value4.fiveGallonBottlePrice == priceVal);
+                                            final labelText =
+                                                "${priceVal.toStringAsFixed(priceVal.truncateToDouble() == priceVal ? 0 : 2)} AED";
+                                            return GestureDetector(
+                                              onTap: () {
+                                                value4.selectDepositPrice(priceVal);
+                                              },
+                                              child: AnimatedContainer(
+                                                duration: const Duration(milliseconds: 200),
+                                                margin: const EdgeInsets.only(right: 8),
+                                                padding: const EdgeInsets.symmetric(
+                                                    horizontal: 12, vertical: 6),
+                                                decoration: BoxDecoration(
+                                                  color: isSelected ? const Color(0xFF2C3F9D) : const Color(0xFFF4F5F7),
+                                                  borderRadius: BorderRadius.circular(20),
+                                                  border: Border.all(
+                                                    color: isSelected
+                                                        ? const Color(0xFF2C3F9D)
+                                                        : const Color(0xFFE2E8F0),
+                                                    width: isSelected ? 1.5 : 1.0,
+                                                  ),
+                                                  boxShadow: isSelected
+                                                      ? [
+                                                          BoxShadow(
+                                                            color: const Color(0xFF2C3F9D).withValues(alpha: 0.25),
+                                                            blurRadius: 6,
+                                                            offset: const Offset(0, 2),
+                                                          )
+                                                        ]
+                                                      : null,
+                                                ),
+                                                child: Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    Icon(
+                                                      isSelected
+                                                          ? Icons.check_circle_rounded
+                                                          : Icons.radio_button_unchecked_rounded,
+                                                      size: 14,
+                                                      color: isSelected ? Colors.white : Colors.grey.shade500,
+                                                    ),
+                                                    const SizedBox(width: 5),
+                                                    Text(
+                                                      labelText,
+                                                      style: TextStyle(
+                                                        color: isSelected ? Colors.white : const Color(0xFF2D3748),
+                                                        fontSize: 12,
+                                                        fontWeight: isSelected ? wt600 : wt500,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            );
+                                          }).toList(),
+                                        ),
+                                      ),
+                                    ],
                                   ],
-                                  keyboardType: TextInputType.number,
-                                  controller:
-                                      value4.enquiryCustomerRequiredBottleCt,
-                                  showMandatoryIcon: !value4.isPetBottleCustomer && !value4.isOneTimeCustomer && !_isSalesManager,
-                                  title: "Required Bottles",
-                                  onChanged: (String value) {
-                                    value4.fetchBottlePriceCalculation(value);
-                                  },
-                                  // validator: (value) {
-                                  //   if (!value4.isPetBottleCustomer) {
-                                  //     if (value == null || value.isEmpty) {
-                                  //       return 'Please enter Bottle Count';
-                                  //     }
-                                  //     int? bottleCount = int.tryParse(value);
-                                  //     if (bottleCount == null ||
-                                  //         bottleCount <= 0) {
-                                  //       return 'Please enter a valid number greater than zero';
-                                  //     }
-                                  //   }
-                                  //   return null;
-                                  // },
-                                  validator: (value) {
-                                    if (!value4.isPetBottleCustomer && !value4.isOneTimeCustomer && !_isSalesManager) {
-                                      if (value == null || value.isEmpty) {
-                                        return 'Please enter Bottle Count';
-                                      }
-                                      int? bottleCount = int.tryParse(value);
-                                      if (bottleCount == null || bottleCount <= 0) {
-                                        return 'Please enter a valid number greater than zero';
-                                      }
-                                    }
-                                    return null;
-                                  },
                                 );
                               },
                             ),
@@ -1293,42 +1363,6 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
 
                           const SizedBox(width: 20),
 
-                          // Expanded(
-                          //   child: Consumer<SalesExecutiveProvider>(
-                          //     builder: (context, value5, child) {
-                          //       return TextFormField2_Widget(
-                          //         inputFormatters: [
-                          //           FilteringTextInputFormatter.allow(
-                          //               RegExp(r'^\d*\.?\d*$'))
-                          //         ],
-                          //         keyboardType:
-                          //             const TextInputType.numberWithOptions(
-                          //                 decimal: true),
-                          //         controller: value5.enquiryCustomerWaterPriceCt,
-                          //         showMandatoryIcon: !provider.isOneTimeCustomer,
-                          //         title: "Bottle Price (AED)",
-                          //         onChanged: (value) {
-                          //           value5.notifyListeners();
-                          //         },
-                          //         validator: (value) {
-                          //           if (value == null || value.isEmpty) {
-                          //             return 'Please enter Bottle Price';
-                          //           }
-                          //           double? bottlePrice =
-                          //               double.tryParse(value);
-                          //           if (bottlePrice == null ||
-                          //               bottlePrice <= 0) {
-                          //             return 'Please enter a valid price greater than zero';
-                          //           }
-                          //           if (value5.regionWaterPrice > 0 && bottlePrice < value5.regionWaterPrice) {
-                          //             return 'Price cannot be less than ${value5.regionWaterPrice} AED';
-                          //           }
-                          //           return null;
-                          //         },
-                          //       );
-                          //     },
-                          //   ),
-                          // ),
                           Expanded(
                             child: Consumer<SalesExecutiveProvider>(
                               builder: (context, value5, child) {
@@ -1345,13 +1379,6 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                       value5.enquiryCustomerWaterPriceCt,
                                   showMandatoryIcon: !value5.isOneTimeCustomer,
                                   title: "Bottle Price (AED)",
-                                  // onChanged: (value) {
-                                  //   Future.delayed(Duration(milliseconds: 50),
-                                  //       () {
-                                  //     value5.checkAndResetPrice(context, value);
-                                  //   });
-                                  //   value5.notifyListeners();
-                                  // },
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
                                       return 'Please enter Bottle Price';
@@ -1362,9 +1389,6 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                         bottlePrice <= 0) {
                                       return 'Please enter a valid price greater than zero';
                                     }
-                                    // if (value5.regionWaterPrice > 0 && bottlePrice < value5.regionWaterPrice) {
-                                    //   return 'Price cannot be less than ${value5.regionWaterPrice} AED';
-                                    // }
                                     return null;
                                   },
                                 );
@@ -2185,8 +2209,10 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                           }
                                           bool isSameCustomer =
 
-                                                  !value3.roomExists &&
-                                                  !value3.hasAnyPhoneConflict;
+
+                                              !value3.roomExists &&
+                                                  !value3.hasAnyPhoneConflict &&
+                                                  !value3.sameCustomerFiveFieldMatch;
 
                                           if (!isSameCustomer) {
                                             showSuccessSnackbar(context,"Same customer request sent successfully.");
@@ -2556,7 +2582,12 @@ Future<void> processSave(
     customerId = "CT$newCode";
   }
 
-  bool isSameCustomer = !value3.roomExists && !value3.hasAnyPhoneConflict;
+  bool isSameCustomer =
+
+
+      !value3.roomExists &&
+          !value3.hasAnyPhoneConflict &&
+          !value3.sameCustomerFiveFieldMatch;
   if (!isSameCustomer) {
     showSuccessSnackbar(context, "Same customer request sent successfully.");
   }

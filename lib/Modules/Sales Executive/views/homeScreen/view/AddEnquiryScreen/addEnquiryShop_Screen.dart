@@ -641,6 +641,29 @@ print("sdfsdfsdfsdfsdfsdfds");
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context12, provider, child) {
+            return TextFormField_Widget(
+              controller: provider.enquiryTrnNumberController,
+              showMandatoryIcon: provider.isCreditCustomer ? true : false,
+              title: "TR Number",
+              keyboardType: TextInputType.phone,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+              ],
+              validator: (value) {
+                if (provider.isCreditCustomer &&
+                    (value == null || value!.isEmpty)) {
+                  return 'Please enter TR number';
+                }
+                return null;
+              },
+            );
+          }),
+
+          const SizedBox(
+            height: 5,
+          ),
+          Consumer<SalesExecutiveProvider>(
+              builder: (context12, provider, child) {
             final isNewLocation = provider.isNewLocation();
             
             return Column(
@@ -654,6 +677,7 @@ print("sdfsdfsdfsdfsdfsdfds");
                         provider.selectedRoute,
                         region,
                         formKeyBottomSheet);
+                    provider.checkFiveFieldSameCustomer();
                   },
                   readOnly: true,
                   controller: provider.enquiryCustomerLocationCt,
@@ -733,6 +757,7 @@ print("sdfsdfsdfsdfsdfsdfds");
                     region,
                     provider.enquiryCustomerBuildingNameCt.text,
                     formKeyBottomSheet);
+                provider.checkFiveFieldSameCustomer();
               },
               readOnly: true,
               controller: provider.enquiryCustomerBuildingNameCt,
@@ -767,6 +792,7 @@ print("sdfsdfsdfsdfsdfsdfds");
                               provider.enquiryCustomerBuildingNumberCt.text,
                               formKeyBottomSheet,
                             );
+                            provider.checkFiveFieldSameCustomer();
                           },
                           readOnly: true,
                           controller: provider.enquiryCustomerBuildingNumberCt,
@@ -868,6 +894,7 @@ print("sdfsdfsdfsdfsdfsdfds");
                     title: "Floor",
                     onChanged: (value) async {
                       value3.enquiryCustomerRoomNumberCt.clear();
+                      value3.checkFiveFieldSameCustomer();
                     },
                     // validator: (value) {
                     //   if (value == null || value.isEmpty) {
@@ -903,6 +930,7 @@ print("sdfsdfsdfsdfsdfsdfds");
                           ],
                           onChanged: (value) async {
                             value3.validateRoomAndPhones();
+                            value3.checkFiveFieldSameCustomer();
                           },
                           validator: (value) {
                             // if (value == null || value.isEmpty) {
@@ -2145,7 +2173,8 @@ print("sdfsdfsdfsdfsdfsdfds");
                                                 bool isSameCustomer =
 
                                                     !value3.roomExists &&
-                                                        !value3.hasAnyPhoneConflict;
+                                                        !value3.hasAnyPhoneConflict &&
+                                                        !value3.sameCustomerFiveFieldMatch;
 
                                                 if (!isSameCustomer) {
                                                   showSuccessSnackbar(context,"Same customer request sent successfully.");
@@ -2486,7 +2515,9 @@ Future<void> processSave(
     customerId = "CT$newCode";
   }
 
-  bool isSameCustomer = !value3.roomExists && !value3.hasAnyPhoneConflict;
+  bool isSameCustomer = !value3.roomExists &&
+      !value3.hasAnyPhoneConflict &&
+      !value3.sameCustomerFiveFieldMatch;
   if (!isSameCustomer) {
     showSuccessSnackbar(context, "Same customer request sent successfully.");
   }

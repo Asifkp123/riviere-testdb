@@ -137,8 +137,12 @@ class SalesExecutiveProvider with ChangeNotifier {
   bool hasFetchedBuildings = false;
 
   // Fetch bill details by billId
-  Future<void> fetchBillDetails(String billId) async {
+  Future<void> fetchBillDetails(String billId, {bool forceRefresh = false}) async {
     if (billId.isEmpty) return;
+
+    if (!forceRefresh && _billData != null && _billData!['BILL_ID'] == billId) {
+      return;
+    }
 
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBillDetails',
@@ -2380,13 +2384,37 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   List<CouponModel> manualCouponList = [];
+  String? _lastCouponRegionKey;
+  List<CouponModel> _cachedManualCouponList = [];
 
-  Future<void> fetchCouponRegionWise(String region) async {
+  Future<void> fetchCouponRegionWise(String region, {bool forceRefresh = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCouponRegionWise',
       customTag: region,
     );
     try {
+      if (!forceRefresh &&
+          _lastCouponRegionKey == region &&
+          _cachedManualCouponList.isNotEmpty) {
+        manualCouponList = _cachedManualCouponList
+            .map((c) => CouponModel(
+                  qty: c.qty,
+                  couponId: c.couponId,
+                  name: c.name,
+                  price: c.price,
+                  symbol: c.symbol,
+                  offerPrice: c.offerPrice,
+                  offer: c.offer,
+                  region: c.region,
+                  offerPercentage: c.offerPercentage,
+                  isSelected: false,
+                  couponVatAmountTotal: c.couponVatAmountTotal,
+                ))
+            .toList();
+        notifyListeners();
+        return;
+      }
+
       manualCouponList.clear();
 
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
@@ -2414,6 +2442,9 @@ class SalesExecutiveProvider with ChangeNotifier {
             couponVatAmountTotal: _toDouble(map["COUPON_VAT_AMOUNT_TOTAL"]),
           );
         }).toList();
+
+        _lastCouponRegionKey = region;
+        _cachedManualCouponList = List.from(manualCouponList);
 
         debugPrint("manualCouponList : ${manualCouponList.length}");
         notifyListeners();
@@ -3031,7 +3062,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     String logId,
     bool isFromTask,
     bool isFromCustReq,
-  ) async {
+  )
+  async {
     isEnquiryLoaderOn();
     try {
       log("Document Id : $docId");
@@ -18442,7 +18474,7 @@ class SalesExecutiveProvider with ChangeNotifier {
               "approvedByJobRole": approvedByJobRole,
             }),
           )
-          .timeout(const Duration(seconds: 30));
+          .timeout(const Duration(minutes: 5));
 
       log("🔵 incrementInStockExecutive: response ${response.statusCode} -> ${response.body}");
 
@@ -21825,6 +21857,45 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
   }
 
+  bool sameCustomerFiveFieldMatch = false;
+  Future<void> checkFiveFieldSameCustomer() async {
+    final location = enquiryCustomerLocationCt.text.trim();
+    final building = enquiryCustomerBuildingNameCt.text.trim();
+    final buildingNumber = enquiryCustomerBuildingNumberCt.text.trim();
+    final floor = enquiryCustomerFloorCt.text.trim();
+    final room = enquiryCustomerRoomNumberCt.text.trim();
+
+    if (location.isEmpty || building.isEmpty || buildingNumber.isEmpty || floor.isEmpty || room.isEmpty) {
+      sameCustomerFiveFieldMatch = false;
+      notifyListeners();
+      return;
+    }
+
+    final q = await FirebaseFirestore.instance
+        .collection('ENQUIRIES')
+        .where('LOCATION', isEqualTo: location)
+        .where('BUILDING_NAME', isEqualTo: building)
+        .where('BUILDING_NUMBER', isEqualTo: buildingNumber)
+        .where('FLOOR', isEqualTo: floor)
+        .where('ROOM_NUMBER', isEqualTo: room)
+        .get();
+
+    bool matchFound = false;
+    if (q.docs.isNotEmpty) {
+      if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
+        matchFound = q.docs.any((doc) {
+          final data = doc.data() as Map<String, dynamic>?;
+          final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
+          return docEnquiryId != currentEnquiryId;
+        });
+      } else {
+        matchFound = true;
+      }
+    }
+
+    sameCustomerFiveFieldMatch = matchFound;
+    notifyListeners();
+  }
   List<String> getAllEnteredPhoneNumbers() {
     final Set<String> phones = {};
 
@@ -24986,10 +25057,11 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   /// fetch bottle price ,,,,,,,
   double regionWaterPrice = 0.0;
+  List<double> availableDepositPrices = [];
+
   Future<void> fetchWaterPriceByRegion({String? regionName}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchWaterPriceByRegion',
-      customTag: regionName,
     );
     try {
       print("Fetching water price for region...");
@@ -25016,6 +25088,19 @@ class SalesExecutiveProvider with ChangeNotifier {
         double bottlePrice = (data?["BOTTLE_PRICE"] ?? 0).toDouble();
         fiveGallonBottlePrice = bottlePrice;
 
+        List<dynamic> rawDepositPrices = data?["DEPOSIT_PRICES"] ?? [];
+        availableDepositPrices = rawDepositPrices
+            .map((p) => (p as num).toDouble())
+            .where((p) => p > 0)
+            .toList();
+
+        if (availableDepositPrices.isNotEmpty) {
+          if (fiveGallonBottlePrice <= 0 ||
+              !availableDepositPrices.contains(fiveGallonBottlePrice)) {
+            fiveGallonBottlePrice = availableDepositPrices.first;
+          }
+        }
+
         enquiryCustomerWaterPriceCt.text = waterPriceVal.toString();
         notifyListeners();
       } else {
@@ -25038,6 +25123,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     } finally {
       session.end();
     }
+  }
+
+  void selectDepositPrice(double price) {
+    fiveGallonBottlePrice = price;
+    notifyListeners();
   }
 
   bool isPriceValid() {

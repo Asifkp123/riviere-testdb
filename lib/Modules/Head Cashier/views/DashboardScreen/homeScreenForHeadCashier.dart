@@ -58,6 +58,7 @@ import '../../Controllers/authProviderForHC.dart';
 import '../Cashiers/cashier_edit_screen.dart';
 import '../Cashiers/widgets/salesByCouponScreen.dart'
     show SalesByCouponDetailScreenForHeadCashier;
+import '../profile/hc_profile_screen.dart';
 import '../LoginScreen/loginScreenForHC.dart';
 
 const String localHeadCashierVersion = "3";
@@ -152,40 +153,61 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                 children: [
                   InkWell(
                     onTap: () {
-                      print("Head Cashier Profile Clicked");
-                      showHeadCashierProfileDialog(
-                        context,
-                        adminName,
-                      );
+                      sidebarProvider.setSelectedIndex(30);
                     },
-                    child: const CircleAvatar(
-                      radius: 20,
-                      backgroundColor: Colors.white,
-                      backgroundImage: AssetImage('assets/person.png'),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: sidebarProvider.selectedIndex == 30
+                            ? blueF3FF
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(12),
+                        border: sidebarProvider.selectedIndex == 30
+                            ? Border.all(color: blue3F9D.withOpacity(0.4))
+                            : null,
+                      ),
+                      child: Row(
+                        children: [
+                          const CircleAvatar(
+                            radius: 20,
+                            backgroundColor: Colors.white,
+                            backgroundImage: AssetImage('assets/person.png'),
+                          ),
+                          const SizedBox(width: 8),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text_Widget(
+                                text: adminName,
+                                fontSize: font14,
+                                color: blue3F9D,
+                                fontweight: wt600,
+                              ),
+                              Text_Widget(
+                                text: 'Head Cashier',
+                                fontSize: font14,
+                                color: grey5454,
+                                fontweight: wt600,
+                              ),
+                              Text_Widget(
+                                text: adminRegion,
+                                fontSize: font14,
+                                color: grey5454,
+                                fontweight: wt600,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   sizedBoxWT10,
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text_Widget(
-                        text: adminName,
-                        fontSize: font14,
-                        color: blue3F9D,
-                        fontweight: wt600,
-                      ),
-                      Text_Widget(
-                        text: 'Head Cashier',
-                        fontSize: font14,
-                        color: grey5454,
-                        fontweight: wt600,
-                      ),
-                      Text_Widget(
-                        text: adminRegion,
-                        fontSize: font14,
-                        color: grey5454,
-                        fontweight: wt600,
-                      ),
                       FutureBuilder<DataSnapshot>(
                         future: FirebaseDatabase.instance
                             .ref()
@@ -1279,7 +1301,14 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                                                                                                                                     ? CashiersDetailsScreen(staff: sidebarProvider.selectedStaff!)
                                                                                                                                                     : sidebarProvider.showHeadCashierEditPage == true && sidebarProvider.selectedIndex == 1
                                                                                                                                                         ? CashierEditScreen(staff: sidebarProvider.edit!)
-                                                                                                                                                        : sections[sidebarProvider.selectedIndex]),
+                                                                                                                                                        : sidebarProvider.selectedIndex == 30
+                                                                                                                                                            ? HCProfileScreen(
+                                                                                                                                                                adminName: adminName,
+                                                                                                                                                                adminRegion: adminRegion,
+                                                                                                                                                              )
+                                                                                                                                                            : (sidebarProvider.selectedIndex < sections.length
+                                                                                                                                                                ? sections[sidebarProvider.selectedIndex]
+                                                                                                                                                                : sections[0])),
                   ],
                 ),
               ),

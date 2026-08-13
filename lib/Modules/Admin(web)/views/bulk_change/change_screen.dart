@@ -1403,6 +1403,7 @@ Widget _buildDataTable(List<List<String>> rows) {
                   adminPro.selectedCustomerCategoryFrom,
                   customerType: adminPro.selectedCustomerTypeFrom,
                   customerVatCategory: adminPro.selectedVatCategoryFrom,
+                  section: adminPro.selectedSectionFrom
                 );
               },
               child: Container(

@@ -1,12 +1,14 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
 import 'package:multi_select_flutter/util/multi_select_item.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/TextField.dart';
+import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/admin_permissions_dialog.dart';
 
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
@@ -41,6 +43,7 @@ class StaffDetailsPage extends StatelessWidget {
       staffProvider.fetchDeactivationStatus(staffId);
       staffProvider.initializeJobRole(staffJobRole);
       staffProvider.updateSection(staffSection);
+      staffProvider.loadStaffForEditing(staffId);
     });
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -531,81 +534,83 @@ class StaffDetailsPage extends StatelessWidget {
                               children: [
                                 Column(
                                   children: [
-                                    InkWell(
-                                      onTap: () {
-                                        final adminProvider =
-                                            Provider.of<AdminProvider>(context,
-                                                listen: false);
-                                        final currentRoutes = adminProvider
-                                            .selectedRoutes
-                                            .join(",");
-                                       adminProvider. loadStaffForEditing(staffId);
-                                        callNext(StaffEditPage(
-                                              staffImage: staffImage,
-                                              staffRoute: currentRoutes,
-                                              staffRegion: staffRegion,
-                                              staffJobRole: staffJobRole,
-                                              staffId: staffId,), context);
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(
-                                            horizontal: 10, vertical: 10),
-                                        decoration: BoxDecoration(
-                                          color:
-                                              Colors.white, // Fill color white
-                                          borderRadius:
-                                              BorderRadius.circular(30),
-                                          border: Border.all(
-                                              color: Color(0xFF2C3F9D)),
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            Image.asset(
-                                              "assets/editIcons.png",
-                                              scale: 5,
-                                            ),
-                                          ],
+                                    if (staffValue.hasPermission('staffs', 'edit'))
+                                      InkWell(
+                                        onTap: () {
+                                          final adminProvider =
+                                              Provider.of<AdminProvider>(context,
+                                                  listen: false);
+                                          final currentRoutes = adminProvider
+                                              .selectedRoutes
+                                              .join(",");
+                                         // adminProvider. loadStaffForEditing(staffId);
+                                          callNext(StaffEditPage(
+                                                staffImage: staffImage,
+                                                staffRoute: currentRoutes,
+                                                staffRegion: staffRegion,
+                                                staffJobRole: staffJobRole,
+                                                staffId: staffId,), context);
+                                        },
+                                        child: Container(
+                                          padding: EdgeInsets.symmetric(
+                                              horizontal: 10, vertical: 10),
+                                          decoration: BoxDecoration(
+                                            color:
+                                                Colors.white, // Fill color white
+                                            borderRadius:
+                                                BorderRadius.circular(30),
+                                            border: Border.all(
+                                                color: Color(0xFF2C3F9D)),
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Image.asset(
+                                                "assets/editIcons.png",
+                                                scale: 5,
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
-                                    ),
                                   ],
                                 ),
                                 sizedBoxWT10,
-                                InkWell(
-                                  onTap: () {
-                                    showDeleteConfirmationDialoggg(
-                                      context,
-                                      sub:
-                                          "Are you sure you want to delete the staff?",
-                                      cancelText: "Cancel",
-                                      okText: "Delete",
-                                      onOkPressed: () {
-                                        staffValue.deletedStaffs(
-                                            staffId, context);
-                                        callNextReplacement(
-                                            HomeScreenForAdmin(addedById: '',addedByPhone: '',addedByName: '',), context);
-                                      },
-                                    );
-                                  },
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 10),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: red04700),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          Icons.delete_outline_outlined,
-                                          color: Colors.red,
-                                          size: 20,
-                                        ),
-                                      ],
+                                if (staffValue.hasPermission('staffs', 'delete'))
+                                  InkWell(
+                                    onTap: () {
+                                      showDeleteConfirmationDialoggg(
+                                        context,
+                                        sub:
+                                            "Are you sure you want to delete the staff?",
+                                        cancelText: "Cancel",
+                                        okText: "Delete",
+                                        onOkPressed: () {
+                                          staffValue.deletedStaffs(
+                                              staffId, context);
+                                          callNextReplacement(
+                                              HomeScreenForAdmin(addedById: '',addedByPhone: '',addedByName: '',), context);
+                                        },
+                                      );
+                                    },
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 10),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(color: red04700),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            Icons.delete_outline_outlined,
+                                            color: Colors.red,
+                                            size: 20,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
-                                ),
                               ],
                             ),
                           ],
@@ -659,6 +664,123 @@ class StaffDetailsPage extends StatelessWidget {
                             Expanded(child: SizedBox()),
                           ],
                         ),
+                        if (staffJobRole.toLowerCase() == "admin" || staffValue.selectedJobRole.toLowerCase() == "admin") ...[
+                          const SizedBox(height: 20),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: greyEAED),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Icon(Icons.admin_panel_settings, color: blue3F9D, size: 22),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      "Admin Permissions",
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 16,
+                                        fontWeight: wt600,
+                                        color: blue3F9D,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                const Divider(height: 1, color: greyEAED),
+                                const SizedBox(height: 12),
+                                Builder(
+                                  builder: (context) {
+                                    final perms = staffValue.adminPermissions;
+                                    if (perms.isEmpty) {
+                                      return Text(
+                                        "No permissions specified",
+                                        style: GoogleFonts.poppins(fontSize: 13, color: grey7070),
+                                      );
+                                    }
+
+                                    final modulesWithPerms = <Widget>[];
+                                    perms.forEach((modKey, actionsMap) {
+                                      final activeActions = actionsMap.entries
+                                          .where((e) => e.value == true)
+                                          .map((e) => getActionLabel(e.key))
+                                          .toList();
+
+                                      if (activeActions.isNotEmpty) {
+                                        final modTitle = adminPermissionModules.firstWhere(
+                                          (m) => m.key == modKey,
+                                          orElse: () => PermissionModule(key: modKey, title: modKey, actions: []),
+                                        ).title;
+
+                                        modulesWithPerms.add(
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(vertical: 6.0),
+                                            child: Row(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                SizedBox(
+                                                  width: 180,
+                                                  child: Text(
+                                                    modTitle,
+                                                    style: GoogleFonts.poppins(
+                                                      fontSize: 13,
+                                                      fontWeight: wt600,
+                                                      color: black0000,
+                                                    ),
+                                                  ),
+                                                ),
+                                                Expanded(
+                                                  child: Wrap(
+                                                    spacing: 6,
+                                                    runSpacing: 4,
+                                                    children: activeActions.map((actName) {
+                                                      return Container(
+                                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                        decoration: BoxDecoration(
+                                                          color: blue3F9D.withOpacity(0.08),
+                                                          borderRadius: BorderRadius.circular(6),
+                                                          border: Border.all(color: blue3F9D.withOpacity(0.2)),
+                                                        ),
+                                                        child: Text(
+                                                          actName,
+                                                          style: GoogleFonts.poppins(
+                                                            fontSize: 11,
+                                                            fontWeight: wt500,
+                                                            color: blue3F9D,
+                                                          ),
+                                                        ),
+                                                      );
+                                                    }).toList(),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                    });
+
+                                    if (modulesWithPerms.isEmpty) {
+                                      return Text(
+                                        "No active permissions granted",
+                                        style: GoogleFonts.poppins(fontSize: 13, color: grey7070),
+                                      );
+                                    }
+
+                                    return Column(
+                                      children: modulesWithPerms,
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                         SizedBox(height: 24),
                         // Row(
                         //   children: [

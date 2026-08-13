@@ -9525,48 +9525,87 @@ class ServiceAgreementsPdfExportInDb {
       double displayPrice = item.price;
       bool isCouponProduct = item.productStatus == "COUPON_PRODUCT" ||
           (item.plans != null && item.plans!.toUpperCase() == "COUPON") ||
-          (item.agreementType.isNotEmpty && item.agreementType.toUpperCase() == "COUPON") ||
-          agreementData.couponData.isNotEmpty;
+          (item.agreementType.isNotEmpty && item.agreementType.toUpperCase() == "COUPON");
 
-      double couponPrice = 0.0;
-      if (agreementData.couponData.isNotEmpty) {
-        for (var c in agreementData.couponData) {
-          if (c.productId == item.productId && c.price > 0) {
-            couponPrice = c.price.toDouble();
-            break;
-          }
+      if (isCouponProduct) {
+        double couponPrice = 0.0;
+        if (item.couponPrice != null && item.couponPrice! > 0) {
+          couponPrice = item.couponPrice!;
         }
-        if (couponPrice == 0.0) {
+        if (couponPrice == 0.0 && agreementData.couponData.isNotEmpty) {
           for (var c in agreementData.couponData) {
-            if (c.price > 0) {
+            if (c.productId == item.productId && c.price > 0) {
               couponPrice = c.price.toDouble();
               break;
             }
           }
+          if (couponPrice == 0.0) {
+            for (var c in agreementData.couponData) {
+              if (c.price > 0) {
+                couponPrice = c.price.toDouble();
+                break;
+              }
+            }
+          }
+          if (couponPrice == 0.0) {
+            for (var c in agreementData.couponData) {
+              if (c.offerPrice > 0) {
+                couponPrice = c.offerPrice.toDouble();
+                break;
+              }
+            }
+          }
         }
-      }
 
-      if (couponPrice == 0.0 &&
-          item.originalPrice != null &&
-          item.originalPrice! > 0 &&
-          item.price > 0 &&
-          item.price < item.originalPrice!) {
-        couponPrice = item.price;
-      }
-      if (couponPrice == 0.0 &&
-          agreementData.totalPrice > 0 &&
-          (agreementData.totalPrice < displayPrice || displayPrice == 0)) {
-        couponPrice = agreementData.totalPrice;
-      }
-      if (couponPrice == 0.0 &&
-          agreementData.totalBillAmount > 0 &&
-          (agreementData.totalBillAmount < displayPrice || displayPrice == 0)) {
-        couponPrice = agreementData.totalBillAmount;
-      }
+        if (couponPrice == 0.0 &&
+            item.originalPrice != null &&
+            item.originalPrice! > 0 &&
+            item.price > 0 &&
+            item.price < item.originalPrice!) {
+          couponPrice = item.price;
+        }
 
-      if (couponPrice > 0) {
+        if (couponPrice == 0.0) {
+          double totalBill = agreementData.totalPrice > 0 ? agreementData.totalPrice : agreementData.totalBillAmount;
+          if (totalBill > 0) {
+            double depositAmt = (agreementData.fiveGallonBottle.deposit != 0 && agreementType != "Lost")
+                ? (agreementData.fiveGallonBottle.deposit * (agreementData.fiveGallonBottle.depositPrice > 0 ? agreementData.fiveGallonBottle.depositPrice : 20.0))
+                : 0.0;
+            double facilityAmt = (agreementData.fiveGallonBottle.facility != 0 && agreementType != "Lost")
+                ? (agreementData.fiveGallonBottle.facility * (agreementData.fiveGallonBottle.facilityPrice > 0 ? agreementData.fiveGallonBottle.facilityPrice : 7.0))
+                : 0.0;
+
+            double otherSalesAmt = 0.0;
+            agreementData.products.forEach((key, p) {
+              if (p != item) {
+                bool pIsCoupon = p.productStatus == "COUPON_PRODUCT" ||
+                    (p.plans != null && p.plans!.toUpperCase() == "COUPON") ||
+                    (p.agreementType.isNotEmpty && p.agreementType.toUpperCase() == "COUPON");
+                if (!pIsCoupon && (p.plans == "Sale" || p.price > 0)) {
+                  otherSalesAmt += (p.quantity - p.lostQuantity) * p.price;
+                }
+              }
+            });
+
+            double petBottleAmt = 0.0;
+            if (agreementData.petBottleProducts != null && agreementData.petBottleProducts!.isNotEmpty) {
+              agreementData.petBottleProducts!.forEach((key, val) {
+                if (val is Map) {
+                  double pPrice = (val['PRICE'] ?? val['price'] ?? 0).toDouble();
+                  int pQty = (val['QUANTITY'] ?? val['quantity'] ?? 0) as int;
+                  petBottleAmt += pPrice * pQty;
+                }
+              });
+            }
+
+            double netCoupon = totalBill - (depositAmt + facilityAmt + otherSalesAmt + petBottleAmt);
+            if (netCoupon > 0) {
+              couponPrice = netCoupon;
+            }
+          }
+        }
+
         displayPrice = couponPrice;
-        isCouponProduct = true;
       }
 
       if (agreementType == 'New' || agreementType == 'Extra') {

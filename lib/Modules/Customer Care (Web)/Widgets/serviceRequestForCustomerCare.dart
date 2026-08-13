@@ -490,7 +490,7 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                             : Expanded(
                           child: PrimaryButton_Widget(
                             onPressed: () async {
-print("clickedddddd");
+
                               // Only check for products in ADD mode, not in EDIT mode
                               if (requestId == null || requestId!.isEmpty) {
                                 // ADD mode - require products
@@ -505,14 +505,14 @@ print("clickedddddd");
                                   return;
                                 }
                               }
-print("clickedddddd111111111");
+
 
                               final jobRoleError = value34.validateJobAssignment(
                                   rolesList: value34.jobRollsList,
                                   selectedAgents: value34.selectedAgents,
                                   selectedExecutive: value34.selectedExecutive,
                                   selectedRouteId: value34.selectedPhoneOrderRouteId);
-print("clickedddddd222222");
+
 
                               if (jobRoleError != null) {
                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -546,7 +546,7 @@ print("clickedddddd222222");
                               } else {
 
                                 // Add flow
-                                result = await value34.submitServiceRequest(context, requestId);
+                                result = await value34.submitServiceRequest(context, cusID);
                               }
 
                               ScaffoldMessenger.of(context).showSnackBar(

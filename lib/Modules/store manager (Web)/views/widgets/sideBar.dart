@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_Custome
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/LoginScreen/loginScreenForStoreManager.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/views/profile/views/profile_screen.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/widgets/sideBarItem.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -125,7 +126,7 @@ class Sidebar extends StatelessWidget {
                         await value.getStoreManagerApprovalPendingExecutive(
                             regionId: regionId);
                         await value.fetchDailyClosingCounts(
-                            regionId: regionId ?? '');
+                           );
                         print("✅ Route tab data loading completed");
                       });
                     }),
@@ -310,40 +311,51 @@ class Sidebar extends StatelessWidget {
                 sizedBoxHT20,
                 InkWell(
                   onTap: () {
-                    showProfileLogoutDialog(context);
+                    sidebarProvider.setSelectedIndex(12);
+                    sidebarProvider.routeVisible = false;
                   },
-                  child: Row(
-                    children: [
-                      const CircleAvatar(
-                        radius: 20,
-                        backgroundColor: Colors.white,
-                        backgroundImage: AssetImage('assets/person.png'),
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          FutureBuilder<SharedPreferences>(
-                            future: SharedPreferences.getInstance(),
-                            builder: (context, snapshot) {
-                              return Text_Widget(
-                                text: snapshot.data
-                                        ?.getString('staffPhoneNumber') ??
-                                    '+0000000000',
-                                fontSize: font14,
-                                color: blue3F9D,
-                                fontweight: wt600,
-                              );
-                            },
-                          ),
-                          Text_Widget(
-                            text: 'Store Manager',
-                            fontSize: font14,
-                            color: grey5454,
-                            fontweight: wt600,
-                          ),
-                        ],
-                      ),
-                    ],
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: sidebarProvider.selectedIndex == 12
+                          ? blueF3FF
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      children: [
+                        const CircleAvatar(
+                          radius: 20,
+                          backgroundColor: Colors.white,
+                          backgroundImage: AssetImage('assets/person.png'),
+                        ),
+                        sizedBoxWT10,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            FutureBuilder<SharedPreferences>(
+                              future: SharedPreferences.getInstance(),
+                              builder: (context, snapshot) {
+                                return Text_Widget(
+                                  text: snapshot.data
+                                          ?.getString('staffPhoneNumber') ??
+                                      '+0000000000',
+                                  fontSize: font14,
+                                  color: blue3F9D,
+                                  fontweight: wt600,
+                                );
+                              },
+                            ),
+                            Text_Widget(
+                              text: 'Store Manager',
+                              fontSize: font14,
+                              color: grey5454,
+                              fontweight: wt600,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],

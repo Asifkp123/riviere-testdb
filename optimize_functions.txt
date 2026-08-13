@@ -1,0 +1,2 @@
+fetchServiceRequestBuildingSuggestions - admin - not done due to web based module run issue my device
+fetchSaleBuildings - salesman - optimized - in memory caching and only fetching required buildings doc

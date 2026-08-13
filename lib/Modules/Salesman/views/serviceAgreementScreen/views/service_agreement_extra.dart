@@ -303,14 +303,16 @@ import '../../../controllers/salesManProvider.dart';
                                   var accessoriesItem= item.products.values.where((e)=>e.productCategory == "Accessories").toList()[index];
 
                                   double itemPrice = accessoriesItem.price;
-                                  bool isCoupon = accessoriesItem.productStatus == "COUPON_PRODUCT" ||
+                                  bool isCouponProduct = accessoriesItem.productStatus == "COUPON_PRODUCT" ||
                                       (accessoriesItem.plans != null && accessoriesItem.plans!.toUpperCase() == "COUPON") ||
-                                      (accessoriesItem.agreementType.isNotEmpty && accessoriesItem.agreementType.toUpperCase() == "COUPON") ||
-                                      item.couponData.isNotEmpty;
+                                      (accessoriesItem.agreementType.isNotEmpty && accessoriesItem.agreementType.toUpperCase() == "COUPON");
 
-                                  if (isCoupon) {
+                                  if (isCouponProduct) {
                                     double couponPrice = 0.0;
-                                    if (item.couponData.isNotEmpty) {
+                                    if (accessoriesItem.couponPrice != null && accessoriesItem.couponPrice! > 0) {
+                                      couponPrice = accessoriesItem.couponPrice!;
+                                    }
+                                    if (couponPrice == 0.0 && item.couponData.isNotEmpty) {
                                       for (var c in item.couponData) {
                                         if (c.productId == accessoriesItem.productId && c.price > 0) {
                                           couponPrice = c.price.toDouble();
@@ -325,19 +327,60 @@ import '../../../controllers/salesManProvider.dart';
                                           }
                                         }
                                       }
+                                      if (couponPrice == 0.0) {
+                                        for (var c in item.couponData) {
+                                          if (c.offerPrice > 0) {
+                                            couponPrice = c.offerPrice.toDouble();
+                                            break;
+                                          }
+                                        }
+                                      }
                                     }
                                     if (couponPrice == 0.0 && accessoriesItem.originalPrice != null && accessoriesItem.originalPrice! > 0 && accessoriesItem.price > 0 && accessoriesItem.price < accessoriesItem.originalPrice!) {
                                       couponPrice = accessoriesItem.price;
                                     }
-                                    if (couponPrice == 0.0 && item.totalPrice > 0 && (item.totalPrice < itemPrice || itemPrice == 0)) {
-                                      couponPrice = item.totalPrice;
+
+                                    if (couponPrice == 0.0) {
+                                      double totalBill = item.totalPrice > 0 ? item.totalPrice : item.totalBillAmount;
+                                      if (totalBill > 0) {
+                                        double depositAmt = (item.fiveGallonBottle.deposit != 0 && item.agreementType != "LOST")
+                                            ? (item.fiveGallonBottle.deposit * (item.fiveGallonBottle.depositPrice > 0 ? item.fiveGallonBottle.depositPrice : 20.0))
+                                            : 0.0;
+                                        double facilityAmt = (item.fiveGallonBottle.facility != 0 && item.agreementType != "LOST")
+                                            ? (item.fiveGallonBottle.facility * (item.fiveGallonBottle.facilityPrice > 0 ? item.fiveGallonBottle.facilityPrice : 7.0))
+                                            : 0.0;
+
+                                        double otherSalesAmt = 0.0;
+                                        item.products.forEach((key, p) {
+                                          if (p != accessoriesItem) {
+                                            bool pIsCoupon = p.productStatus == "COUPON_PRODUCT" ||
+                                                (p.plans != null && p.plans!.toUpperCase() == "COUPON") ||
+                                                (p.agreementType.isNotEmpty && p.agreementType.toUpperCase() == "COUPON");
+                                            if (!pIsCoupon && (p.plans == "Sale" || p.price > 0)) {
+                                              otherSalesAmt += (p.quantity - p.lostQuantity) * p.price;
+                                            }
+                                          }
+                                        });
+
+                                        double petBottleAmt = 0.0;
+                                        if (item.petBottleProducts != null && item.petBottleProducts!.isNotEmpty) {
+                                          item.petBottleProducts!.forEach((key, val) {
+                                            if (val is Map) {
+                                              double pPrice = (val['PRICE'] ?? val['price'] ?? 0).toDouble();
+                                              int pQty = (val['QUANTITY'] ?? val['quantity'] ?? 0) as int;
+                                              petBottleAmt += pPrice * pQty;
+                                            }
+                                          });
+                                        }
+
+                                        double netCoupon = totalBill - (depositAmt + facilityAmt + otherSalesAmt + petBottleAmt);
+                                        if (netCoupon > 0) {
+                                          couponPrice = netCoupon;
+                                        }
+                                      }
                                     }
-                                    if (couponPrice == 0.0 && item.totalBillAmount > 0 && (item.totalBillAmount < itemPrice || itemPrice == 0)) {
-                                      couponPrice = item.totalBillAmount;
-                                    }
-                                    if (couponPrice > 0) {
-                                      itemPrice = couponPrice;
-                                    }
+
+                                    itemPrice = couponPrice;
                                   }
 
                                   double displayAmount = 0.0;
@@ -345,9 +388,10 @@ import '../../../controllers/salesManProvider.dart';
                                     displayAmount = 0.0;
                                   } else if (accessoriesItem.plans == "Sale" ||
                                       accessoriesItem.plans == "Coupon" ||
+                                      accessoriesItem.plans == "COUPON" ||
                                       accessoriesItem.productStatus == "COUPON_PRODUCT" ||
                                       accessoriesItem.agreementType == "LOST" ||
-                                      isCoupon) {
+                                      isCouponProduct) {
                                     displayAmount = (accessoriesItem.quantity - accessoriesItem.lostQuantity) * itemPrice;
                                   } else {
                                     displayAmount = 0.0;
@@ -827,56 +871,100 @@ class ServiceAgreementForDriver extends StatelessWidget {
                                   itemBuilder: (BuildContext context5,int index){
                                      var accessoriesItem= item.products.values.where((e)=>e.productCategory == "Accessories").toList()[index];
 
-                                     double itemPrice = accessoriesItem.price;
-                                     bool isCoupon = accessoriesItem.productStatus == "COUPON_PRODUCT" ||
-                                         (accessoriesItem.plans != null && accessoriesItem.plans!.toUpperCase() == "COUPON") ||
-                                         (accessoriesItem.agreementType.isNotEmpty && accessoriesItem.agreementType.toUpperCase() == "COUPON") ||
-                                         item.couponData.isNotEmpty;
+                                      double itemPrice = accessoriesItem.price;
+                                      bool isCouponProduct = accessoriesItem.productStatus == "COUPON_PRODUCT" ||
+                                          (accessoriesItem.plans != null && accessoriesItem.plans!.toUpperCase() == "COUPON") ||
+                                          (accessoriesItem.agreementType.isNotEmpty && accessoriesItem.agreementType.toUpperCase() == "COUPON");
 
-                                     if (isCoupon) {
-                                       double couponPrice = 0.0;
-                                       if (item.couponData.isNotEmpty) {
-                                         for (var c in item.couponData) {
-                                           if (c.productId == accessoriesItem.productId && c.price > 0) {
-                                             couponPrice = c.price.toDouble();
-                                             break;
-                                           }
-                                         }
-                                         if (couponPrice == 0.0) {
-                                           for (var c in item.couponData) {
-                                             if (c.price > 0) {
-                                               couponPrice = c.price.toDouble();
-                                               break;
-                                             }
-                                           }
-                                         }
-                                       }
-                                       if (couponPrice == 0.0 && accessoriesItem.originalPrice != null && accessoriesItem.originalPrice! > 0 && accessoriesItem.price > 0 && accessoriesItem.price < accessoriesItem.originalPrice!) {
-                                         couponPrice = accessoriesItem.price;
-                                       }
-                                       if (couponPrice == 0.0 && item.totalPrice > 0 && (item.totalPrice < itemPrice || itemPrice == 0)) {
-                                         couponPrice = item.totalPrice;
-                                       }
-                                       if (couponPrice == 0.0 && item.totalBillAmount > 0 && (item.totalBillAmount < itemPrice || itemPrice == 0)) {
-                                         couponPrice = item.totalBillAmount;
-                                       }
-                                       if (couponPrice > 0) {
-                                         itemPrice = couponPrice;
-                                       }
-                                     }
+                                      if (isCouponProduct) {
+                                        double couponPrice = 0.0;
+                                        if (accessoriesItem.couponPrice != null && accessoriesItem.couponPrice! > 0) {
+                                          couponPrice = accessoriesItem.couponPrice!;
+                                        }
+                                        if (couponPrice == 0.0 && item.couponData.isNotEmpty) {
+                                          for (var c in item.couponData) {
+                                            if (c.productId == accessoriesItem.productId && c.price > 0) {
+                                              couponPrice = c.price.toDouble();
+                                              break;
+                                            }
+                                          }
+                                          if (couponPrice == 0.0) {
+                                            for (var c in item.couponData) {
+                                              if (c.price > 0) {
+                                                couponPrice = c.price.toDouble();
+                                                break;
+                                              }
+                                            }
+                                          }
+                                          if (couponPrice == 0.0) {
+                                            for (var c in item.couponData) {
+                                              if (c.offerPrice > 0) {
+                                                couponPrice = c.offerPrice.toDouble();
+                                                break;
+                                              }
+                                            }
+                                          }
+                                        }
+                                        if (couponPrice == 0.0 && accessoriesItem.originalPrice != null && accessoriesItem.originalPrice! > 0 && accessoriesItem.price > 0 && accessoriesItem.price < accessoriesItem.originalPrice!) {
+                                          couponPrice = accessoriesItem.price;
+                                        }
 
-                                     double displayAmount = 0.0;
-                                     if (accessoriesItem.agreementType == "LOST" && accessoriesItem.lostQuantity == accessoriesItem.quantity) {
-                                       displayAmount = 0.0;
-                                     } else if (accessoriesItem.plans == "Sale" ||
-                                         accessoriesItem.plans == "Coupon" ||
-                                         accessoriesItem.productStatus == "COUPON_PRODUCT" ||
-                                         accessoriesItem.agreementType == "LOST" ||
-                                         isCoupon) {
-                                       displayAmount = (accessoriesItem.quantity - accessoriesItem.lostQuantity) * itemPrice;
-                                     } else {
-                                       displayAmount = 0.0;
-                                     }
+                                        if (couponPrice == 0.0) {
+                                          double totalBill = item.totalPrice > 0 ? item.totalPrice : item.totalBillAmount;
+                                          if (totalBill > 0) {
+                                            double depositAmt = (item.fiveGallonBottle.deposit != 0 && item.agreementType != "LOST")
+                                                ? (item.fiveGallonBottle.deposit * (item.fiveGallonBottle.depositPrice > 0 ? item.fiveGallonBottle.depositPrice : 20.0))
+                                                : 0.0;
+                                            double facilityAmt = (item.fiveGallonBottle.facility != 0 && item.agreementType != "LOST")
+                                                ? (item.fiveGallonBottle.facility * (item.fiveGallonBottle.facilityPrice > 0 ? item.fiveGallonBottle.facilityPrice : 7.0))
+                                                : 0.0;
+
+                                            double otherSalesAmt = 0.0;
+                                            item.products.forEach((key, p) {
+                                              if (p != accessoriesItem) {
+                                                bool pIsCoupon = p.productStatus == "COUPON_PRODUCT" ||
+                                                    (p.plans != null && p.plans!.toUpperCase() == "COUPON") ||
+                                                    (p.agreementType.isNotEmpty && p.agreementType.toUpperCase() == "COUPON");
+                                                if (!pIsCoupon && (p.plans == "Sale" || p.price > 0)) {
+                                                  otherSalesAmt += (p.quantity - p.lostQuantity) * p.price;
+                                                }
+                                              }
+                                            });
+
+                                            double petBottleAmt = 0.0;
+                                            if (item.petBottleProducts != null && item.petBottleProducts!.isNotEmpty) {
+                                              item.petBottleProducts!.forEach((key, val) {
+                                                if (val is Map) {
+                                                  double pPrice = (val['PRICE'] ?? val['price'] ?? 0).toDouble();
+                                                  int pQty = (val['QUANTITY'] ?? val['quantity'] ?? 0) as int;
+                                                  petBottleAmt += pPrice * pQty;
+                                                }
+                                              });
+                                            }
+
+                                            double netCoupon = totalBill - (depositAmt + facilityAmt + otherSalesAmt + petBottleAmt);
+                                            if (netCoupon > 0) {
+                                              couponPrice = netCoupon;
+                                            }
+                                          }
+                                        }
+
+                                        itemPrice = couponPrice;
+                                      }
+
+                                      double displayAmount = 0.0;
+                                      if (accessoriesItem.agreementType == "LOST" && accessoriesItem.lostQuantity == accessoriesItem.quantity) {
+                                        displayAmount = 0.0;
+                                      } else if (accessoriesItem.plans == "Sale" ||
+                                          accessoriesItem.plans == "Coupon" ||
+                                          accessoriesItem.plans == "COUPON" ||
+                                          accessoriesItem.productStatus == "COUPON_PRODUCT" ||
+                                          accessoriesItem.agreementType == "LOST" ||
+                                          isCouponProduct) {
+                                        displayAmount = (accessoriesItem.quantity - accessoriesItem.lostQuantity) * itemPrice;
+                                      } else {
+                                        displayAmount = 0.0;
+                                      }
 
                                      return  accessoriesItem.quantity!=0?
                                      Padding(

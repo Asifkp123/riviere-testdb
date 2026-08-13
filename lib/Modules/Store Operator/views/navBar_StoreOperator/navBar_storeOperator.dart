@@ -89,6 +89,7 @@ class NavBar_storeOparator extends StatelessWidget {
                       userName: addedByName,
                       userPhone: addedByPhone,
                       userImage: value.currentStaffDetails!.staffImage,
+                      userRegion: regionName,
                     ),
                     context);
               },

@@ -221,7 +221,7 @@ class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
 
 
                 // Add this inside your Column widget, perhaps after the customer details section
-
+// all same ,,,,,,,,,,,,,,,,,,,,
                 Consumer<SalesExecutiveProvider>(
                   builder: (context89, value, child) {
                     return value.currentIndexName == "Residence Customer"

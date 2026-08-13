@@ -6,6 +6,7 @@ import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
 import 'package:multi_select_flutter/util/multi_select_item.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/TextField.dart';
+import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/admin_permissions_dialog.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
@@ -1462,14 +1463,51 @@ class AddStaffPage extends StatelessWidget {
                                       }
 
                                       // ✅ Allow adding even if image is not selected
-                                      await staffValue.addStaffDetails(
-                                          context, "Admin");
+                                      if (staffValue.selectedJobRole.toLowerCase() == "admin") {
+                                        staffValue.isStaffLoading = false;
+                                        staffValue.notifyListeners();
+                                        if (staffValue.adminPermissions.isEmpty) {
+                                          staffValue.initAdminPermissions();
+                                        }
+                                        if (!context.mounted) return;
+                                        showDialog(
+                                          context: context,
+                                          barrierDismissible: false,
+                                          builder: (dialogCtx) => AdminPermissionsDialog(
+                                            onSave: () async {
+                                              try {
+                                                staffValue.isStaffLoading = true;
+                                                staffValue.notifyListeners();
+                                                await staffValue.addStaffDetails(context, "Admin");
+                                                staffValue.clearStaffField();
+                                                staffValue.selectedStaffImage = null;
+                                                staffValue.notifyListeners();
+                                              } catch (e) {
+                                                if (context.mounted) {
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                    SnackBar(
+                                                      content: Text('Error: $e'),
+                                                      backgroundColor: Colors.red,
+                                                    ),
+                                                  );
+                                                }
+                                              } finally {
+                                                staffValue.isStaffLoading = false;
+                                                staffValue.notifyListeners();
+                                              }
+                                            },
+                                          ),
+                                        );
+                                      } else {
+                                        await staffValue.addStaffDetails(
+                                            context, "Admin");
 
-                                      // ✅ Clear all fields (photo optional)
-                                      staffValue.clearStaffField();
-                                      staffValue.selectedStaffImage =
-                                      null;
-                                      staffValue.notifyListeners();
+                                        // ✅ Clear all fields (photo optional)
+                                        staffValue.clearStaffField();
+                                        staffValue.selectedStaffImage =
+                                        null;
+                                        staffValue.notifyListeners();
+                                      }
                                     } catch (e) {
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(

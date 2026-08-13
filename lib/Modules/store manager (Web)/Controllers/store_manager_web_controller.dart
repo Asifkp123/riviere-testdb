@@ -1551,10 +1551,16 @@ class StoreManagerWebProvider with ChangeNotifier {
   Map<String, int> get executivePendingCount => _executivePendingCount;
   Map<String, int> get executiveClosedCount => _executiveClosedCount;
   StreamSubscription? _dailyClosingSubscription;
-  Future<void> fetchDailyClosingCounts({
-    required String regionId,
-  }) async {
+  Future<void> fetchDailyClosingCounts() async {
     _dailyClosingSubscription?.cancel();
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('staffRegionId');
+    if (regionId == null || regionId.isEmpty) {
+      print("⚠️ regionId missing — skip fetch daily closing counts");
+      showToast('Region ID missing — daily closing data not loaded');
+      return;
+    }
+
     print("🚀 Fetching daily closing counts for region: $regionId");
     final now = DateTime.now();
     final startTimestamp =
@@ -6994,7 +7000,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           fetchSalesExecutives(),
           getStoreManagerApprovalPendingRoute(regionId: staffRegionId),
           getStoreManagerApprovalPendingExecutive(regionId: staffRegionId),
-          fetchDailyClosingCounts(regionId: staffRegionId ?? ''),
+          fetchDailyClosingCounts(),
           getWarehousePending(),
           fetchVendors(),
         ]);
@@ -16100,7 +16106,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .collection("STOCKS")
           .where('TYPE', isEqualTo: staffType)
           .where('TYPE_ID', isEqualTo: typeId)
-          .where('TYPE_NAME', isEqualTo: typeName)
+          // .where('TYPE_NAME', isEqualTo: typeName)
           .get();
 
       if (stockSnapshot.docs.isEmpty) {

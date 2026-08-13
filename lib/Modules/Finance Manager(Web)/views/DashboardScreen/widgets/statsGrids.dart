@@ -596,7 +596,7 @@ class _StatsGridState extends State<StatsGrid> {
                               TotalSalesAmountForCashier(fromWhere: 'GM'),
                               context);
                         } else {
-                          print("adfjvnjwrhb ");
+                          print("fmm ");
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider
@@ -612,7 +612,7 @@ class _StatsGridState extends State<StatsGrid> {
                         }
                       },
                       child: TotalAmountCardForHeadCashier(
-                          title: "Total Sales Amount",
+                          title: " Total Sales Amount",
                           amount: amountFormat(provider.totalSalesAmount),
                           amountColor: blue3F9D),
                     ),
@@ -684,7 +684,8 @@ class _StatsGridState extends State<StatsGrid> {
                           });
                           callNext(
                               SalesByCashForCashier(fromWhere: 'BM'), context);
-                        } else if (widget.fromWhere == "GM") {
+                        }
+                        else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider.fetchCustomersByPaymentType(
@@ -955,7 +956,8 @@ class _StatsGridState extends State<StatsGrid> {
                               shortageExcess(
                                   fromWhere: 'BM', dataType: 'Shortage'),
                               context);
-                        } else if (widget.fromWhere == "GM") {
+                        }
+                        else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider.fetchShortageOrExcess(
@@ -970,7 +972,8 @@ class _StatsGridState extends State<StatsGrid> {
                               shortageExcess(
                                   fromWhere: 'GM', dataType: 'Shortage'),
                               context);
-                        } else {
+                        }
+                        else {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider.fetchShortageOrExcess(

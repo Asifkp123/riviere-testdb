@@ -62,7 +62,7 @@ class _RouteStorewebState extends State<RouteStoreweb> {
 
       print("🚀 RouteStoreweb - Fetching daily closing counts...");
       await webProvider.fetchDailyClosingCounts(
-          regionId: widget.regionId ?? '');
+          );
     } catch (e) {
       print("❌ Error loading route data in RouteStoreweb: $e");
     } finally {
