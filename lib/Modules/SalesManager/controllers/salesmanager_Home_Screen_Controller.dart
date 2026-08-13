@@ -6366,7 +6366,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     String itemId,
     String customerId,
     String requestType,
-  ) async {
+  )
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'approveDiscountPrice',
     );
