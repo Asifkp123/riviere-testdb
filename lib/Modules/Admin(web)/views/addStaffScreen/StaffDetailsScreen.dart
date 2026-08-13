@@ -534,83 +534,81 @@ class StaffDetailsPage extends StatelessWidget {
                               children: [
                                 Column(
                                   children: [
-                                    if (staffValue.hasPermission('staffs', 'edit'))
-                                      InkWell(
-                                        onTap: () {
-                                          final adminProvider =
-                                              Provider.of<AdminProvider>(context,
-                                                  listen: false);
-                                          final currentRoutes = adminProvider
-                                              .selectedRoutes
-                                              .join(",");
-                                         // adminProvider. loadStaffForEditing(staffId);
-                                          callNext(StaffEditPage(
-                                                staffImage: staffImage,
-                                                staffRoute: currentRoutes,
-                                                staffRegion: staffRegion,
-                                                staffJobRole: staffJobRole,
-                                                staffId: staffId,), context);
-                                        },
-                                        child: Container(
-                                          padding: EdgeInsets.symmetric(
-                                              horizontal: 10, vertical: 10),
-                                          decoration: BoxDecoration(
-                                            color:
-                                                Colors.white, // Fill color white
-                                            borderRadius:
-                                                BorderRadius.circular(30),
-                                            border: Border.all(
-                                                color: Color(0xFF2C3F9D)),
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Image.asset(
-                                                "assets/editIcons.png",
-                                                scale: 5,
-                                              ),
-                                            ],
-                                          ),
+                                    InkWell(
+                                      onTap: () {
+                                        final adminProvider =
+                                            Provider.of<AdminProvider>(context,
+                                                listen: false);
+                                        final currentRoutes = adminProvider
+                                            .selectedRoutes
+                                            .join(",");
+                                       // adminProvider. loadStaffForEditing(staffId);
+                                        callNext(StaffEditPage(
+                                              staffImage: staffImage,
+                                              staffRoute: currentRoutes,
+                                              staffRegion: staffRegion,
+                                              staffJobRole: staffJobRole,
+                                              staffId: staffId,), context);
+                                      },
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 10),
+                                        decoration: BoxDecoration(
+                                          color:
+                                              Colors.white, // Fill color white
+                                          borderRadius:
+                                              BorderRadius.circular(30),
+                                          border: Border.all(
+                                              color: Color(0xFF2C3F9D)),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Image.asset(
+                                              "assets/editIcons.png",
+                                              scale: 5,
+                                            ),
+                                          ],
                                         ),
                                       ),
+                                    ),
                                   ],
                                 ),
                                 sizedBoxWT10,
-                                if (staffValue.hasPermission('staffs', 'delete'))
-                                  InkWell(
-                                    onTap: () {
-                                      showDeleteConfirmationDialoggg(
-                                        context,
-                                        sub:
-                                            "Are you sure you want to delete the staff?",
-                                        cancelText: "Cancel",
-                                        okText: "Delete",
-                                        onOkPressed: () {
-                                          staffValue.deletedStaffs(
-                                              staffId, context);
-                                          callNextReplacement(
-                                              HomeScreenForAdmin(addedById: '',addedByPhone: '',addedByName: '',), context);
-                                        },
-                                      );
-                                    },
-                                    child: Container(
-                                      padding: EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 10),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(color: red04700),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Icon(
-                                            Icons.delete_outline_outlined,
-                                            color: Colors.red,
-                                            size: 20,
-                                          ),
-                                        ],
-                                      ),
+                                InkWell(
+                                  onTap: () {
+                                    showDeleteConfirmationDialoggg(
+                                      context,
+                                      sub:
+                                          "Are you sure you want to delete the staff?",
+                                      cancelText: "Cancel",
+                                      okText: "Delete",
+                                      onOkPressed: () {
+                                        staffValue.deletedStaffs(
+                                            staffId, context);
+                                        callNextReplacement(
+                                            HomeScreenForAdmin(addedById: '',addedByPhone: '',addedByName: '',), context);
+                                      },
+                                    );
+                                  },
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 10),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(color: red04700),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.delete_outline_outlined,
+                                          color: Colors.red,
+                                          size: 20,
+                                        ),
+                                      ],
                                     ),
                                   ),
+                                ),
                               ],
                             ),
                           ],

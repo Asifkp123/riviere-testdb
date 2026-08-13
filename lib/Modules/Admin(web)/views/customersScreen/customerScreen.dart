@@ -297,9 +297,6 @@ class CustomerScreen extends StatelessWidget {
                       Column(
                         children: [
                           Consumer<AdminProvider>(builder: (context, value10, child) {
-                            if (!value10.hasPermission('customers', 'edit')) {
-                              return const SizedBox.shrink();
-                            }
                             return InkWell(
                                 onTap: () async {
                                   showDialog(

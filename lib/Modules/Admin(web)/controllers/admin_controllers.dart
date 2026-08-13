@@ -71,7 +71,7 @@ class AdminProvider with ChangeNotifier {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     final random = math.Random();
     final suffix =
-        List.generate(5, (index) => chars[random.nextInt(chars.length)]).join();
+    List.generate(5, (index) => chars[random.nextInt(chars.length)]).join();
     return "$prefix$suffix";
   }
 
@@ -9674,14 +9674,8 @@ List<String> locationNamesTo=[];
     notifyListeners();
   }
 
+  // Admin Permissions state
   Map<String, Map<String, bool>> adminPermissions = {};
-
-  bool hasPermission(String moduleKey, String actionKey) {
-    if (adminPermissions.isEmpty) {
-      return true;
-    }
-    return adminPermissions[moduleKey]?[actionKey] == true;
-  }
 
   void initAdminPermissions({Map<String, dynamic>? existingPermissions}) {
     final modules = [
@@ -11270,7 +11264,6 @@ List<String> locationNamesTo=[];
 
     return _regionalControllers[regionId]!['waterPrice']!;
   }
-
   Map<String, List<TextEditingController>> _depositPriceControllers = {};
 
   List<TextEditingController> getDepositPriceControllers(String regionId) {
@@ -11355,9 +11348,9 @@ List<String> locationNamesTo=[];
   // edit products........
   Future<void> editProductDetails(
       String productId, String docId, BuildContext context) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'editProductDetails',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'editProductDetails',
+    );
     if (_isUpdating) return; // Prevent multiple calls
     _isUpdating = true;
     notifyListeners();
@@ -11375,17 +11368,17 @@ List<String> locationNamesTo=[];
 
       // Step 2: Get existing image if new one isn't selected
       DocumentSnapshot productSnapshot =
-          await db.collection("PRODUCTS").doc(docId).get();
-          session.trackRead('PRODUCTS', 'query', 1);
+      await db.collection("PRODUCTS").doc(docId).get();
+      session.trackRead('PRODUCTS', 'query', 1);
       String existingImageUrl = '';
       if (productSnapshot.exists) {
         existingImageUrl = productSnapshot.get("PRODUCT_IMAGE") ?? '';
       }
 
       String updatedImageUrl =
-          (productImageUrl != null && productImageUrl!.isNotEmpty)
-              ? productImageUrl!
-              : existingImageUrl;
+      (productImageUrl != null && productImageUrl!.isNotEmpty)
+          ? productImageUrl!
+          : existingImageUrl;
 
       // Step 3: Regional price map
       Map<String, dynamic> productPrices = {};
@@ -11480,7 +11473,7 @@ List<String> locationNamesTo=[];
           for (var region in _regionsList) {
             final regionName = region.regionName;
             final waterPriceText =
-                getWaterPriceController(region.regionId).text.trim();
+            getWaterPriceController(region.regionId).text.trim();
 
             // Skip if water price is empty
             if (waterPriceText.isEmpty) {
@@ -11497,7 +11490,7 @@ List<String> locationNamesTo=[];
             if (waterPrice > 0 || depositPrices.isNotEmpty) {
               // Update or create WATER_PRICE & DEPOSIT_PRICES in FIVE_GALLON_BOTTLE collection
               final regionDocRef =
-                  db.collection("FIVE_GALLON_BOTTLE").doc(regionName);
+              db.collection("FIVE_GALLON_BOTTLE").doc(regionName);
               waterPriceBatch.set(
                   regionDocRef,
                   {
@@ -13600,7 +13593,7 @@ List<String> locationNamesTo=[];
 
       // ✅ Get selected region safely before anything else
       final RegionModel selectedRegion = regionModelList.firstWhere(
-        (region) => region.regionName == _selectedRegionForAddRoute,
+            (region) => region.regionName == _selectedRegionForAddRoute,
         orElse: () => RegionModel('', '', false),
       );
 
@@ -13674,7 +13667,7 @@ List<String> locationNamesTo=[];
           .collection("STOCKS")
           .doc(routeId)
           .set(stockData, SetOptions(merge: true));
-          session.trackWrite('PRODUCTS', 'doc', 1);
+      session.trackWrite('PRODUCTS', 'doc', 1);
 
       // ✅ Batch all product subcollections together, then commit once
       final WriteBatch batch = db.batch();
@@ -13709,7 +13702,7 @@ List<String> locationNamesTo=[];
           .collection("ROUTES")
           .doc(routeId)
           .set(routeData, SetOptions(merge: true));
-          session.trackWrite('PRODUCTS', 'doc', 1);
+      session.trackWrite('PRODUCTS', 'doc', 1);
 
       // ✅ Now safely refresh UI and route list
       clearRoutePagination();
@@ -13746,7 +13739,6 @@ List<String> locationNamesTo=[];
       session.end();
     }
   }
-
   void clearRouteControllers() {
     addNewRouteDescriptionController.clear();
     addNewRouteController.clear();
@@ -15102,7 +15094,7 @@ List<String> locationNamesTo=[];
     try {
       print("addCustomerComplaint");
       print("hrer1111111");
-      String complaintId = 
+      String complaintId =
           'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
       String complaintIdSale = DateTime.now().millisecondsSinceEpoch.toString();
       String orderNumber = generateShortOrderNumber('TK');
@@ -15245,7 +15237,7 @@ List<String> locationNamesTo=[];
         complaintData['COOLER_PROBLEMS'] =
             additionalData?['coolerProblems'] ?? [];
       } else if (bottleType == 'Bottle Dispenser Issues') {
-        complaintData['BOTTLE_DISPENSER_ISSUES'] = 
+        complaintData['BOTTLE_DISPENSER_ISSUES'] =
             additionalData?['bottleDispenserIssue'] ?? [];
       }
 
@@ -15263,7 +15255,7 @@ List<String> locationNamesTo=[];
           'CUSTOMER_NAME': customerDataSalesMan.customerName ?? '',
           'CUSTOMER_PHONE': customerDataSalesMan.customerPhone ?? '',
           'CUSTOMER_CODE': customerDataSalesMan.customerCode ?? '',
-          'CUSTOMER_PHONE_NUMBERS': 
+          'CUSTOMER_PHONE_NUMBERS':
               customerDataSalesMan.customerPhoneNumbers ?? [],
           'REGION': customerDataSalesMan.region ?? '',
           'REGION_ID': customerDataSalesMan.regionId ?? '',
