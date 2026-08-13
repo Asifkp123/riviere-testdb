@@ -94,6 +94,7 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storecurrents
 import 'package:riviere/Modules/General%20Manager(Web)/Views/addBuildingScreen/addBuildingScreen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/addRoutesScreen/addRoutesScreen.dart';
 
+import 'package:riviere/Modules/General%20Manager(Web)/Views/profile/views/gm_profile_screen.dart';
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
@@ -565,6 +566,9 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           if (sidebarProvider.showRouteWiseStorageStatus == true)
             return RoutescreenviewGen();
           return sections[26];
+
+        case 30:
+          return const GMProfileScreen();
 
         default:
           return sections[sidebarProvider.selectedIndex];

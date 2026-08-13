@@ -67,6 +67,14 @@ class AdminProvider with ChangeNotifier {
   bool _isLoggedOut = false;
   bool get isLoggedOut => _isLoggedOut;
 
+  String generateShortOrderNumber([String prefix = '']) {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    final random = math.Random();
+    final suffix =
+        List.generate(5, (index) => chars[random.nextInt(chars.length)]).join();
+    return "$prefix$suffix";
+  }
+
   AdminProvider() {
     log("AdminProvider initialized");
     _isLoggedOut = false;
@@ -11273,6 +11281,41 @@ List<String> locationNamesTo=[];
     return _regionalControllers[regionId]!['waterPrice']!;
   }
 
+  Map<String, List<TextEditingController>> _depositPriceControllers = {};
+
+  List<TextEditingController> getDepositPriceControllers(String regionId) {
+    return _depositPriceControllers.putIfAbsent(regionId, () => []);
+  }
+
+  void addDepositPriceOption(String regionId, [String initialValue = '']) {
+    final controllers = getDepositPriceControllers(regionId);
+    controllers.add(TextEditingController(text: initialValue));
+    notifyListeners();
+  }
+
+  void removeDepositPriceOption(String regionId, int index) {
+    final controllers = getDepositPriceControllers(regionId);
+    if (index >= 0 && index < controllers.length) {
+      controllers[index].dispose();
+      controllers.removeAt(index);
+      notifyListeners();
+    }
+  }
+
+  void setDepositPriceOptions(String regionId, List<dynamic> prices) {
+    final controllers = getDepositPriceControllers(regionId);
+    for (var c in controllers) {
+      c.dispose();
+    }
+    controllers.clear();
+    for (var p in prices) {
+      if (p != null) {
+        controllers.add(TextEditingController(text: p.toString()));
+      }
+    }
+    notifyListeners();
+  }
+
   // Calculate offer price based on price and discount
   void calculateOfferPrice(String regionId) {
     final priceText = getPriceController(regionId).text.trim();
@@ -11367,11 +11410,16 @@ List<String> locationNamesTo=[];
             double.tryParse(getPriceController(regionId).text) ?? 0.0;
         double offerPrice =
             double.tryParse(getOfferPriceController(regionId).text) ?? 0.0;
+        List<double> depositPrices = getDepositPriceControllers(regionId)
+            .map((c) => double.tryParse(c.text.trim()) ?? 0.0)
+            .where((p) => p > 0)
+            .toList();
 
         productPrices[regionName] = {
           "OFF_PRICE": offPrice,
           "PRICE": price,
           "OFFER_PRICE": offerPrice,
+          "DEPOSIT_PRICES": depositPrices,
         };
       }
 
@@ -11451,19 +11499,20 @@ List<String> locationNamesTo=[];
             }
 
             double waterPrice = double.tryParse(waterPriceText) ?? 0.0;
+            List<double> depositPrices = getDepositPriceControllers(region.regionId)
+                .map((c) => double.tryParse(c.text.trim()) ?? 0.0)
+                .where((p) => p > 0)
+                .toList();
 
-            if (waterPrice > 0) {
-              // Update or create WATER_PRICE in FIVE_GALLON_BOTTLE collection
-              // Using set() with merge: true to create document if it doesn't exist
-              print(regionName);
-              print(waterPrice);
-              print("waterPrice124");
+            if (waterPrice > 0 || depositPrices.isNotEmpty) {
+              // Update or create WATER_PRICE & DEPOSIT_PRICES in FIVE_GALLON_BOTTLE collection
               final regionDocRef =
                   db.collection("FIVE_GALLON_BOTTLE").doc(regionName);
               waterPriceBatch.set(
                   regionDocRef,
                   {
                     "WATER_PRICE": waterPrice,
+                    "DEPOSIT_PRICES": depositPrices,
                     "REGION": regionName,
                   },
                   SetOptions(merge: true));
@@ -11471,7 +11520,7 @@ List<String> locationNamesTo=[];
 
               hasUpdates = true;
               print(
-                  "✅ Queued update for ${regionName}: WATER_PRICE = $waterPrice");
+                  "✅ Queued update for ${regionName}: WATER_PRICE = $waterPrice, DEPOSIT_PRICES = $depositPrices");
             } else {
               print("⚠️ Skipping ${regionName}: Water price is 0 or invalid");
             }
@@ -13548,7 +13597,7 @@ List<String> locationNamesTo=[];
 
   bool isAddingRoute = false;
 
-  Future<void> addRoute(String addedBy, BuildContext context) async {
+  Future<bool> addRoute(String addedBy, BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addRoute',
     );
@@ -13565,9 +13614,17 @@ List<String> locationNamesTo=[];
         orElse: () => RegionModel('', '', false),
       );
 
-      if (selectedRegion!.regionId.isEmpty) {
+      if (selectedRegion.regionId.isEmpty) {
         print("⚠️ No matching region found for $_selectedRegionForAddRoute");
-        return;
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Selected region is invalid'),
+            duration: Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: Colors.red,
+          ));
+        }
+        return false;
       }
 
       // ✅ Prepare route data
@@ -13586,7 +13643,15 @@ List<String> locationNamesTo=[];
       session.trackRead('PRODUCTS', 'query', productsSnapshot.docs.length);
       if (productsSnapshot.docs.isEmpty) {
         print("⚠️ No products found, cannot create stock entries.");
-        return;
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('No products found, cannot create route stock entries'),
+            duration: Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: Colors.red,
+          ));
+        }
+        return false;
       }
 
       String filledBottleId = "";
@@ -13656,21 +13721,35 @@ List<String> locationNamesTo=[];
           .set(routeData, SetOptions(merge: true));
           session.trackWrite('PRODUCTS', 'doc', 1);
 
-      // ✅ Now safely refresh UI
+      // ✅ Now safely refresh UI and route list
+      clearRoutePagination();
+      await fetchAdminRoutes();
       await getRouteDetails();
 
       clearRouteControllers();
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Route added successfully!'),
-        duration: Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: Colors.green,
-      ));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Route added successfully!'),
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.green,
+        ));
+      }
       notifyListeners();
 
       print("✅ Route added successfully: $routeNumber");
+      return true;
     } catch (e) {
       print("❌ Error adding route: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('Error adding route: $e'),
+          duration: const Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.red,
+        ));
+      }
+      return false;
     } finally {
       isAddingRoute = false;
       notifyListeners();
@@ -15033,9 +15112,10 @@ List<String> locationNamesTo=[];
     try {
       print("addCustomerComplaint");
       print("hrer1111111");
-      String complaintId =
+      String complaintId = 
           'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
       String complaintIdSale = DateTime.now().millisecondsSinceEpoch.toString();
+      String orderNumber = generateShortOrderNumber('TK');
       print("complaintIdSale created: $complaintIdSale");
       final prefs = await SharedPreferences.getInstance();
 
@@ -15052,6 +15132,7 @@ List<String> locationNamesTo=[];
 
       // Create the complaint data map
       Map<String, dynamic> complaintData = {
+        "ORDER_NUMBER": orderNumber,
         "COMPLAINT_ID": complaintId,
         "COMPLAINT_TYPES": selectedComplaints,
         "BOTTLE_TYPE": selectedComplaintsStr == 'Replacement'
@@ -15085,6 +15166,7 @@ List<String> locationNamesTo=[];
         complaintData.addAll(additionalData);
       }
       Map<String, dynamic> complaintDataSalesMan = {
+        "ORDER_NUMBER": orderNumber,
         "COMPLAINT_ID": complaintIdSale,
         "DOC_ID": complaintIdSale,
         "CALLED_STATUS": "Pending",
@@ -15173,7 +15255,7 @@ List<String> locationNamesTo=[];
         complaintData['COOLER_PROBLEMS'] =
             additionalData?['coolerProblems'] ?? [];
       } else if (bottleType == 'Bottle Dispenser Issues') {
-        complaintData['BOTTLE_DISPENSER_ISSUES'] =
+        complaintData['BOTTLE_DISPENSER_ISSUES'] = 
             additionalData?['bottleDispenserIssue'] ?? [];
       }
 
@@ -15191,7 +15273,7 @@ List<String> locationNamesTo=[];
           'CUSTOMER_NAME': customerDataSalesMan.customerName ?? '',
           'CUSTOMER_PHONE': customerDataSalesMan.customerPhone ?? '',
           'CUSTOMER_CODE': customerDataSalesMan.customerCode ?? '',
-          'CUSTOMER_PHONE_NUMBERS':
+          'CUSTOMER_PHONE_NUMBERS': 
               customerDataSalesMan.customerPhoneNumbers ?? [],
           'REGION': customerDataSalesMan.region ?? '',
           'REGION_ID': customerDataSalesMan.regionId ?? '',
@@ -15506,6 +15588,7 @@ List<String> locationNamesTo=[];
       String? type = prefs.getString('job_role');
 
       final ticketData = {
+        'ORDER_NUMBER': orderNumber,
         'CUSTOMER_ID': userId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',

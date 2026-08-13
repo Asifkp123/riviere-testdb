@@ -28,6 +28,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/view/serviceR
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/Phone_Orders.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/Service_Status/Service_Status_Tabbar.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/Total_Raised_Tickets.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/profile/views/bm_profile_screen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/agentScreen/agentScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/dashboardScreen/dashboardScreenForCMR.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/widgets/sideBarForBM.dart';
@@ -573,6 +574,9 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
               from: "route",
             );
           return sections[24];
+
+        case 30:
+          return const BMProfileScreen();
         // if (sidebarProvider.showSalesExecutiveCurrentStatus == true)
         //   return CurrentStatusScreenBm(from: "route",);
         default:
