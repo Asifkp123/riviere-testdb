@@ -63,7 +63,7 @@ class ProfileScreenForSalesExecutive extends StatelessWidget {
                     : (savedPrefs['firstName']?.toString().isNotEmpty == true
                         ? savedPrefs['firstName'].toString()
                         : (fullNameToShow.trim().isNotEmpty
-                            ? fullNameToShow.trim().split(' ').first
+                            ? fullNameToShow.trim()
                             : 'Sales Executive'));
 
                 // Emp ID resolution

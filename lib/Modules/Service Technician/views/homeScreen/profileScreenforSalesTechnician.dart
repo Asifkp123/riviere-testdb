@@ -66,7 +66,7 @@ class ProfileScreenForServiceTechnician extends StatelessWidget {
                     : (savedPrefs['serviceTechnicianFirstName']?.toString().isNotEmpty == true
                         ? savedPrefs['serviceTechnicianFirstName'].toString()
                         : (fullNameToShow.trim().isNotEmpty
-                            ? fullNameToShow.trim().split(' ').first
+                            ? fullNameToShow.trim()
                             : 'Service Technician'));
 
                 // Emp ID resolution
