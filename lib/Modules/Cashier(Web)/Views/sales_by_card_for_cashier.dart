@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -891,7 +892,36 @@ class SalesByOnlineForCashier extends StatefulWidget {
 
 class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
   String selectedType = 'All';
-  final List<String> filterOptions = ['All', 'Payment Link', 'Insta Shop', 'Bank Transfer'];
+  List<String> filterOptions = ['All', 'Payment Link', 'Insta Shop', 'Bank Transfer'];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchOnlineTypes();
+  }
+
+  Future<void> _fetchOnlineTypes() async {
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('PAYMENT_TYPES')
+          .doc('PAYMENT_TYPES')
+          .get();
+      if (doc.exists && doc.data() != null) {
+        final data = doc.data()!;
+        if (data['ONLINE'] != null && data['ONLINE'] is List) {
+          final List<String> onlineList = List<String>.from(data['ONLINE']);
+          if (mounted && onlineList.isNotEmpty) {
+            setState(() {
+              filterOptions = ['All', ...onlineList];
+            });
+          }
+        }
+      }
+    } catch (e) {
+      print("Error fetching online payment types: $e");
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(

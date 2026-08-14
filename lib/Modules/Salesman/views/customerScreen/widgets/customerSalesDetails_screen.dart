@@ -4527,7 +4527,10 @@ Future<void> showBankTransferDialogExecutive(
     BuildContext context,
     SalesExecutiveProvider provider,
     ) {
-  final List<String> bankTypes = ['Payment Link', 'Insta Shop', 'Bank Transfer'];
+  provider.fetchPaymentTypesFromFirestore();
+  final List<String> bankTypes = provider.firestoreOnlineTypes.isNotEmpty
+      ? provider.firestoreOnlineTypes
+      : ['Payment Link', 'Insta Shop', 'Bank Transfer'];
   String? selectedType = provider.bankTransferTypeNew;
 
   final Map<String, IconData> bankTypeIcons = {
@@ -4609,21 +4612,6 @@ Future<void> showBankTransferDialogExecutive(
                           ),
                           child: Row(
                             children: [
-                              Container(
-                                padding: const EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? Colors.white.withOpacity(0.25)
-                                      : Colors.white.withOpacity(0.12),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  bankTypeIcons[t],
-                                  size: 18,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
                               Expanded(
                                 child: Text(
                                   t,
@@ -4693,7 +4681,10 @@ Future<void> showCardPaymentDialogExecutive(
   BuildContext context,
   SalesExecutiveProvider provider,
 ) {
-  final List<String> cardTypes = ['NETWORK PAYMENT', 'ADCB MERCHANT'];
+  provider.fetchPaymentTypesFromFirestore();
+  final List<String> cardTypes = provider.firestoreCardTypes.isNotEmpty
+      ? provider.firestoreCardTypes
+      : ['NETWORK PAYMENT', 'ADCB MERCHANT'];
   String? selectedType = provider.cardTypeNew;
 
   final Map<String, IconData> cardTypeIcons = {
@@ -4839,22 +4830,6 @@ Future<void> showCardPaymentDialogExecutive(
                             ),
                             child: Row(
                               children: [
-                                Container(
-                                  height: 40,
-                                  width: 40,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: isSelected
-                                        ? Colors.white.withOpacity(.18)
-                                        : Colors.blue.shade50,
-                                  ),
-                                  child: Icon(
-                                    cardTypeIcons[t],
-                                    color: isSelected ? Colors.white : blue0DED,
-                                    size: 20,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(
                                     t,

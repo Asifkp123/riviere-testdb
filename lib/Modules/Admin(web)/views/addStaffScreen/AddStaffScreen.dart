@@ -218,10 +218,6 @@ class AddStaffPage extends StatelessWidget {
                                                         color: Colors.black)),
                                                 items: value.jobRollModelList
                                                     .map((region) {
-                                                  print(
-                                                      "🔴 jobRoles length...............: ${value.jobRollModelList.length}");
-                                                  print(
-                                                      "🔴 jobRole item...........: ${region.jobRollTitle}");
                                                   return DropdownMenuItem<
                                                       String>(
                                                     value: region.jobRollTitle,

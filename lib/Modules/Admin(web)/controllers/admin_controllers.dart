@@ -5454,6 +5454,72 @@ List<String> locationNamesTo=[];
   //     notifyListeners();
   //   }
   // }
+  /// Helper to process product and coupon write batches into STOCKS/{staffId}/PRODUCTS subcollection
+  Future<void> _writeStockProductBatches(
+    DocumentReference stockDocRef,
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> productDocs,
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> couponDocs,
+    Timestamp timestampNow,
+    dynamic session,
+  ) async {
+    WriteBatch currentBatch = db.batch();
+    int currentOps = 0;
+    const int batchLimit = 450;
+    List<WriteBatch> batches = [currentBatch];
+
+    for (var doc in productDocs) {
+      final p = doc.data();
+      final productId = p['PRODUCT_ID']?.toString() ?? '';
+      if (productId.isEmpty) continue;
+
+      if (currentOps >= batchLimit) {
+        currentBatch = db.batch();
+        batches.add(currentBatch);
+        currentOps = 0;
+      }
+
+      final productDocRef = stockDocRef.collection('PRODUCTS').doc(productId);
+      currentBatch.set(
+        productDocRef,
+        {
+          ...p,
+          "STOCK": 0,
+          "MINIMUM_STOCK": 0,
+          "TOTAL_STOCK": 0,
+          "LAST_UPDATE": timestampNow,
+        },
+        SetOptions(merge: true),
+      );
+      session.trackWrite('PRODUCTS', 'doc', 1);
+      currentOps++;
+    }
+
+    for (var doc in couponDocs) {
+      if (currentOps >= batchLimit) {
+        currentBatch = db.batch();
+        batches.add(currentBatch);
+        currentOps = 0;
+      }
+
+      final couponId = doc.id;
+      final couponMap = doc.data();
+      final couponDocRef = stockDocRef.collection('PRODUCTS').doc(couponId);
+      currentBatch.set(
+        couponDocRef,
+        {
+          ...couponMap,
+          "STOCK": 0,
+          "LAST_UPDATE": timestampNow,
+        },
+        SetOptions(merge: true),
+      );
+      session.trackWrite('PRODUCTS', 'doc', 1);
+      currentOps++;
+    }
+
+    await Future.wait(batches.map((b) => b.commit()));
+  }
+
   Future<void> addStaffDetails(BuildContext context, String addedBy) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addStaffDetails',
@@ -5493,7 +5559,6 @@ List<String> locationNamesTo=[];
         "Admin"
       };
 
-      //
       final regionByName = {
         for (var r in regionModelList) r.regionName: r.regionId
       };
@@ -5511,45 +5576,55 @@ List<String> locationNamesTo=[];
           .toList();
       final joroleId = jobRoleByTitle[_selectedJobRole] ?? '';
 
-      // Parallel upload + fetch PRODUCTS + fetch COUPONS
-      final results = await Future.wait([
-        uploadStaffImageToFirebase(),
-        db.collection('PRODUCTS').get(),
-        db.collection('COUPONS').where('REGION_ID', isEqualTo: regionId).get(),
-      ]);
-        session.trackRead('PRODUCTS', 'query', (results[1] as QuerySnapshot<Map<String, dynamic>>).docs.length);
-        session.trackRead('PRODUCTS', 'query', (results[2] as QuerySnapshot<Map<String, dynamic>>).docs.length);
+      final isStockRole = stockRoles.contains(_selectedJobRole);
 
+      // Perform required network operations in parallel
       String staffImageUrl = "";
-      if (selectedStaffImage != null) {
-        staffImageUrl = results[0] as String;
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> productDocs = [];
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> couponDocs = [];
+
+      final totalSw = Stopwatch()..start();
+      final stageSw = Stopwatch()..start();
+
+      if (isStockRole) {
+        final results = await Future.wait([
+          uploadStaffImageToFirebase(),
+          db.collection('PRODUCTS').get(),
+          db.collection('COUPONS').where('REGION_ID', isEqualTo: regionId).get(),
+        ]);
+
+        if (selectedStaffImage != null) {
+          staffImageUrl = results[0] as String;
+        }
+
+        final productsSnapshot = results[1] as QuerySnapshot<Map<String, dynamic>>;
+        final couponsSnapshot = results[2] as QuerySnapshot<Map<String, dynamic>>;
+
+        session.trackRead('PRODUCTS', 'query', productsSnapshot.docs.length);
+        session.trackRead('PRODUCTS', 'query', couponsSnapshot.docs.length);
+
+        productDocs = productsSnapshot.docs;
+        couponDocs = couponsSnapshot.docs;
+      } else {
+        if (selectedStaffImage != null) {
+          staffImageUrl = await uploadStaffImageToFirebase();
+        }
       }
+      print("⏱️ [AddStaff] Stage 1 (Image Upload & Queries): ${stageSw.elapsedMilliseconds}ms");
+      stageSw.reset();
 
-      final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
-          results[1] as QuerySnapshot<Map<String, dynamic>>;
-
-      final QuerySnapshot<Map<String, dynamic>> couponsSnapshot =
-          results[2] as QuerySnapshot<Map<String, dynamic>>;
-      print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-      print("🔍 CP1 | ROLE = '$_selectedJobRole'");
-      print("🔍 CP1 | stockRoles = $stockRoles");
-      print("🔍 CP1 | contains = ${stockRoles.contains(_selectedJobRole)}");
-      print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-
-// 🔍 CHECKPOINT 2 — snapshot check
-      print("🔍 CP2 | PRODUCTS count = ${productsSnapshot.docs.length}");
-      print("🔍 CP2 | COUPONS count  = ${couponsSnapshot.docs.length}");
-      print("🔍 CP2 | regionId = '$regionId'");
       // Bottle product IDs
       String filledBottleId = '';
       String emptyBottleId = '';
-      for (var doc in productsSnapshot.docs) {
+      for (var doc in productDocs) {
         final p = doc.data();
         final name = p['PRODUCT_NAME']?.toString() ?? '';
-        if (name == 'Filled Five Gallon Bottle')
+        if (name == 'Filled Five Gallon Bottle') {
           filledBottleId = p['PRODUCT_ID'] ?? '';
-        if (name == 'Empty Five Gallon Bottle')
+        }
+        if (name == 'Empty Five Gallon Bottle') {
           emptyBottleId = p['PRODUCT_ID'] ?? '';
+        }
       }
 
       String firstName = staffFirstNameController.text.trim();
@@ -5621,13 +5696,13 @@ List<String> locationNamesTo=[];
         staffDetails["PERMISSIONS"] = getFormattedAdminPermissions();
       }
 
-      await db
-          .collection("STAFF_DETAILS")
-          .doc(staffId)
-          .set(staffDetails, SetOptions(merge: true));
-          session.trackWrite('PRODUCTS', 'doc', 1);
+      // Group main document writes into a single WriteBatch
+      final mainBatch = db.batch();
 
-      //admin section
+      final staffDocRef = db.collection("STAFF_DETAILS").doc(staffId);
+      mainBatch.set(staffDocRef, staffDetails, SetOptions(merge: true));
+      session.trackWrite('STAFF_DETAILS', 'doc', 1);
+
       if (_selectedJobRole == "Admin" || _selectedJobRole.toLowerCase() == "admin") {
         final Map<String, dynamic> adminData = {
           "ADMIN_NAME": fullName,
@@ -5638,23 +5713,13 @@ List<String> locationNamesTo=[];
           "ADDED_TIME": timestampNow,
           "PERMISSIONS": getFormattedAdminPermissions(),
         };
-        await db
-            .collection("ADMINS")
-            .doc(staffId)
-            .set(adminData, SetOptions(merge: true));
-            session.trackWrite('PRODUCTS', 'doc', 1);
+        final adminDocRef = db.collection("ADMINS").doc(staffId);
+        mainBatch.set(adminDocRef, adminData, SetOptions(merge: true));
+        session.trackWrite('ADMINS', 'doc', 1);
       }
-      print("👉 SELECTED ROLE: $_selectedJobRole");
 
-      // create STOCKS for stockRoles
-      if (stockRoles.contains(_selectedJobRole)) {
-        print("✅ STOCK BLOCK ENTERED");
-        print("🔍 CP3 | staffId = '$staffId'");
-        print("🔍 CP3 | filledBottleId = '$filledBottleId'");
-        print("🔍 CP3 | emptyBottleId  = '$emptyBottleId'");
-
-        print("📦 PRODUCTS COUNT: ${productsSnapshot.docs.length}");
-        print("🎟️ COUPONS COUNT: ${couponsSnapshot.docs.length}");
+      DocumentReference? stockDocRef;
+      if (isStockRole) {
         final Map<String, dynamic> stockData = {
           "TYPE": _selectedJobRole,
           "TYPE_NAME": fullName,
@@ -5676,78 +5741,28 @@ List<String> locationNamesTo=[];
           });
         }
 
-        final stockDocRef = db.collection("STOCKS").doc(staffId);
-        print("📁 STOCK DOC ID: $staffId");
-        final batch = db.batch();
-        batch.set(stockDocRef, stockData, SetOptions(merge: true));
-        session.trackWrite('PRODUCTS', 'doc', 1);
-
-        int currentOps = 1;
-        const int batchLimit = 450;
-        WriteBatch currentBatch = batch;
-        List<WriteBatch> batches = [batch];
-
-        // ADD PRODUCTS TO SUBCOLLECTION
-        for (var doc in productsSnapshot.docs) {
-          final p = doc.data();
-          final productId = p['PRODUCT_ID']?.toString() ?? '';
-          if (productId.isEmpty) continue;
-          print("➡️ ADDING PRODUCT: $productId");
-
-          if (currentOps >= batchLimit) {
-            currentBatch = db.batch();
-            batches.add(currentBatch);
-            currentOps = 0;
-          }
-
-          final productDocRef =
-              stockDocRef.collection('PRODUCTS').doc(productId);
-          currentBatch.set(
-              productDocRef,
-              {
-                ...p, // Spread all existing product data
-                "STOCK": 0,
-                "MINIMUM_STOCK": 0,
-                "TOTAL_STOCK": 0,
-                "LAST_UPDATE": timestampNow,
-              },
-              SetOptions(merge: true));
-          session.trackWrite('PRODUCTS', 'doc', 1);
-
-          currentOps++;
-        }
-
-        // ADD COUPONS TO PRODUCTS SUBCOLLECTION
-        for (var doc in couponsSnapshot.docs) {
-          if (currentOps >= batchLimit) {
-            currentBatch = db.batch();
-            batches.add(currentBatch);
-            currentOps = 0;
-          }
-
-          final couponId = doc.id;
-          final couponMap = doc.data();
-          print("🎟️ ADDING COUPON: $couponId");
-          final couponDocRef = stockDocRef.collection('PRODUCTS').doc(couponId);
-          currentBatch.set(
-              couponDocRef,
-              {
-                ...couponMap, // Spread whole coupon doc
-                "STOCK": 0, // Add stock field as int
-                "LAST_UPDATE": timestampNow,
-              },
-              SetOptions(merge: true));
-          session.trackWrite('PRODUCTS', 'doc', 1);
-
-          currentOps++;
-        }
-
-        for (var b in batches) {
-          print("🚀 COMMITTING BATCH...");
-          await b.commit();
-        }
-        print("✅ STOCKS CREATED SUCCESSFULLY");
+        stockDocRef = db.collection("STOCKS").doc(staffId);
+        mainBatch.set(stockDocRef, stockData, SetOptions(merge: true));
+        session.trackWrite('STOCKS', 'doc', 1);
       }
+
+      // Commit main documents atomically
+      await mainBatch.commit();
+      print("⏱️ [AddStaff] Stage 2 (Main Batch Write): ${stageSw.elapsedMilliseconds}ms");
+      stageSw.reset();
+
+      // Write subcollection product/coupon docs if stock role
+      if (isStockRole && stockDocRef != null) {
+        await _writeStockProductBatches(
+          stockDocRef,
+          productDocs,
+          couponDocs,
+          timestampNow,
+          session,
+        );
+      }
+      print("⏱️ [AddStaff] Stage 3 (Subcollection Product Writes): ${stageSw.elapsedMilliseconds}ms");
+      print("⏱️ [AddStaff] TOTAL TIME: ${totalSw.elapsedMilliseconds}ms");
 
       filteredStaffList.insert(0, StaffDetailsClass.fromMap(staffDetails));
       finish(context);
@@ -9182,6 +9197,30 @@ List<String> locationNamesTo=[];
   //   notifyListeners();
   // }
   ///
+  /// Unified Image resolution helper for editing staff
+  Future<Map<String, String?>> _resolveStaffImageOnEdit(String staffId) async {
+    String? finalImageUrl;
+    String? oldImageToDelete;
+
+    if (selectedStaffImage != null) {
+      if (staffImageUrl != null && staffImageUrl!.isNotEmpty) {
+        oldImageToDelete = staffImageUrl;
+      }
+      final uploadedUrl = await uploadStaffImageToFirebase();
+      if (uploadedUrl.isEmpty) {
+        throw Exception("Failed to upload image. Please try again.");
+      }
+      finalImageUrl = uploadedUrl;
+    } else {
+      finalImageUrl = staffImageUrl ?? "";
+    }
+
+    return {
+      "imageUrl": finalImageUrl,
+      "oldImageToDelete": oldImageToDelete,
+    };
+  }
+
   Future<void> editStaffDetails(BuildContext context, String staffId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'editStaffDetails',
@@ -9222,43 +9261,17 @@ List<String> locationNamesTo=[];
           .toList();
       final joroleId = jobRoleByTitle[_selectedJobRole] ?? '';
 
-      // Upload new image if changed, else keep old
-      String? finalImageUrl;
-      if (selectedStaffImage != null) {
-        finalImageUrl = await uploadStaffImageToFirebase();
-      } else {
-        final staffDoc =
-            await db.collection("STAFF_DETAILS").doc(staffId).get();
-            session.trackRead('STAFF_DETAILS', 'query', 1);
-        if (staffDoc.exists) {
-          finalImageUrl = staffDoc["STAFF_IMAGE"];
-        }
-      }
-      if (selectedStaffImage != null) {
-        finalImageUrl = await uploadStaffImageToFirebase();
-      } else {
-        final staffDoc =
-            await db.collection("STAFF_DETAILS").doc(staffId).get();
-            session.trackRead('STAFF_DETAILS', 'query', 1);
-        if (staffDoc.exists) {
-          finalImageUrl = staffDoc["STAFF_IMAGE"];
-        }
-      }
-      // Fetch product data for stock roles
-      final productsSnapshot = await db.collection('PRODUCTS').get();
-      session.trackRead('STAFF_DETAILS', 'query', 1);
+      final totalSw = Stopwatch()..start();
+      final stageSw = Stopwatch()..start();
 
-      String filledBottleId = '';
-      String emptyBottleId = '';
-      for (var doc in productsSnapshot.docs) {
-        final p = doc.data();
-        final name = p['PRODUCT_NAME']?.toString() ?? '';
-        if (name == 'Filled Five Gallon Bottle') {
-          filledBottleId = p['PRODUCT_ID'] ?? '';
-        } else if (name == 'Empty Five Gallon Bottle') {
-          emptyBottleId = p['PRODUCT_ID'] ?? '';
-        }
-      }
+      // Resolve image cleanly without redundant reads or duplicate uploads
+      final imageResolution = await _resolveStaffImageOnEdit(staffId);
+      final String finalImageUrl = imageResolution["imageUrl"] ?? "";
+      final String? oldImageToDelete = imageResolution["oldImageToDelete"];
+      print("⏱️ [EditStaff] Stage 1 (Image Resolution): ${stageSw.elapsedMilliseconds}ms");
+      stageSw.reset();
+
+      final isStockRole = stockRoles.contains(_selectedJobRole);
 
       String firstName = staffFirstNameController.text.trim();
       String lastName = staffLastNameController.text.trim();
@@ -9328,27 +9341,24 @@ List<String> locationNamesTo=[];
         editStaff["PERMISSIONS"] = getFormattedAdminPermissions();
       }
 
-      // Update staff document
-      await db
-          .collection("STAFF_DETAILS")
-          .doc(staffId)
-          .set(editStaff, SetOptions(merge: true));
-          session.trackWrite('STAFF_DETAILS', 'doc');
+      // Combine all main document edits into ONE single WriteBatch
+      final mainBatch = db.batch();
 
-      // Log the edit
+      // Main STAFF_DETAILS doc
+      final staffDocRef = db.collection("STAFF_DETAILS").doc(staffId);
+      mainBatch.set(staffDocRef, editStaff, SetOptions(merge: true));
+      session.trackWrite('STAFF_DETAILS', 'doc', 1);
+
+      // Audit LOGS subcollection
       final logId = DateTime.now().millisecondsSinceEpoch.toString();
-      await db
-          .collection("STAFF_DETAILS")
-          .doc(staffId)
-          .collection("LOGS")
-          .doc(logId)
-          .set({
+      final logDocRef = staffDocRef.collection("LOGS").doc(logId);
+      mainBatch.set(logDocRef, {
         "EDITED_BY": '',
         "EDITED_TIME": timestampNow,
       });
-          session.trackWrite('STAFF_DETAILS', 'doc');
+      session.trackWrite('STAFF_DETAILS', 'doc', 1);
 
-      // Update Admin record if applicable
+      // ADMINS document update if applicable
       if (_selectedJobRole == "Admin" || _selectedJobRole.toLowerCase() == "admin") {
         final Map<String, dynamic> adminData = {
           "ADMIN_NAME": fullName,
@@ -9358,21 +9368,17 @@ List<String> locationNamesTo=[];
           "UPDATED_TIME": timestampNow,
           "PERMISSIONS": getFormattedAdminPermissions(),
         };
-        await db
-            .collection("ADMINS")
-            .doc(staffId)
-            .set(adminData, SetOptions(merge: true));
-            session.trackWrite('STAFF_DETAILS', 'doc');
+        final adminDocRef = db.collection("ADMINS").doc(staffId);
+        mainBatch.set(adminDocRef, adminData, SetOptions(merge: true));
+        session.trackWrite('ADMINS', 'doc', 1);
       }
 
-      // Update stock data for stock roles
-      if (stockRoles.contains(_selectedJobRole)) {
+      // STOCKS main document update if applicable
+      if (isStockRole) {
         final Map<String, dynamic> stockData = {
           "TYPE": _selectedJobRole,
           "TYPE_NAME": fullName,
           "TYPE_ID": staffId,
-          "FILLED_FIVE_GALLON_BOTTLE_ID": filledBottleId,
-          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyBottleId,
           "UPDATED_TIME": timestampNow,
         };
 
@@ -9386,57 +9392,39 @@ List<String> locationNamesTo=[];
         }
 
         final stockDocRef = db.collection("STOCKS").doc(staffId);
-        final batch = db.batch();
-        batch.set(stockDocRef, stockData, SetOptions(merge: true));
-        session.trackWrite('STAFF_DETAILS', 'doc');
+        mainBatch.set(stockDocRef, stockData, SetOptions(merge: true));
+        session.trackWrite('STOCKS', 'doc', 1);
+      }
 
-        int currentOps = 1;
-        const int batchLimit = 450;
-        WriteBatch currentBatch = batch;
-        List<WriteBatch> batches = [batch];
+      // Commit main batch write atomically
+      await mainBatch.commit();
+      print("⏱️ [EditStaff] Stage 2 (Main Batch Write): ${stageSw.elapsedMilliseconds}ms");
+      stageSw.reset();
 
-        for (var doc in productsSnapshot.docs) {
-          final p = doc.data();
-          final productId = p['PRODUCT_ID']?.toString() ?? '';
-          if (productId.isEmpty) continue;
-
-          if (currentOps >= batchLimit) {
-            currentBatch = db.batch();
-            batches.add(currentBatch);
-            currentOps = 0;
-          }
-
-          final productDocRef =
-              stockDocRef.collection('PRODUCTS').doc(productId);
-          currentBatch.set(
-              productDocRef,
-              {
-                "PRODUCT_ID": productId,
-                "LAST_UPDATE": timestampNow,
-                "NAME": p['PRODUCT_NAME'] ?? '',
-                "PRODUCT_CATEGORY_ID": p['PRODUCT_CATEGORY_ID'] ?? '',
-                "PRODUCT_CATEGORY_NAME": p['PRODUCT_CATEGORY_NAME'] ?? '',
-                "PRODUCT_IMAGE": p['PRODUCT_IMAGE'] ?? '',
-                "PRODUCT_IMAGE_BASE64": p['PRODUCT_IMAGE_BASE64'] ?? '',
-                // "STOCK": 0,
-                // "MINIMUM_STOCK": 0,
-                // "TOTAL_STOCK": 0,
-              },
-              SetOptions(merge: true));
-          session.trackWrite('STAFF_DETAILS', 'doc');
-          currentOps++;
-        }
-
-        for (var b in batches) {
-          await b.commit();
+      // Delete old image asynchronously if replaced
+      if (oldImageToDelete != null && oldImageToDelete.isNotEmpty) {
+        try {
+          await FirebaseStorage.instance.refFromURL(oldImageToDelete).delete();
+          session.trackDelete('STAFF_DETAILS', 'doc', 1);
+          print("Old image deleted successfully");
+        } catch (e) {
+          print("Error deleting old image: $e");
         }
       }
 
-      // Update local image + clear
+      // Update local state in memory immediately
       staffImageUrl = finalImageUrl;
       selectedStaffImage = null;
 
-      await fetchStaffDetails();
+      // Update local staff list elements if present
+      for (var list in [filteredStaffList, addStaffDetailsList]) {
+        int idx = list.indexWhere((s) => s.staffId == staffId);
+        if (idx != -1) {
+          final mapForLocal = Map<String, dynamic>.from(editStaff);
+          mapForLocal["STAFF_ID"] = staffId;
+          list[idx] = StaffDetailsClass.fromMap(mapForLocal);
+        }
+      }
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -9446,6 +9434,8 @@ List<String> locationNamesTo=[];
       );
 
       print("✅ Staff edited successfully: $staffId ($_selectedJobRole)");
+      print("⏱️ [EditStaff] Stage 3 (Local State Update): ${stageSw.elapsedMilliseconds}ms");
+      print("⏱️ [EditStaff] TOTAL TIME: ${totalSw.elapsedMilliseconds}ms");
     } catch (e, st) {
       print("❌ Error editing staff details: $e\n$st");
     } finally {

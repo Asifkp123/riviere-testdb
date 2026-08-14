@@ -621,6 +621,10 @@ print(1111111111111);
           .collection("PRODUCTS")
           .where("PRODUCT_CATEGORY_NAME", whereIn: ['Pet Bottles','Accessories','Others'])
           .get();
+      // DEBUG: check duplicates
+      final ids = productCategories.docs.map((d) => d['PRODUCT_ID']).toList();
+      final dupes = ids.where((id) => ids.where((x) => x == id).length > 1).toSet();
+      print("🚨 Duplicate PRODUCT_IDs in catalog: $dupes");
       print("📦 Products fetched: ${productCategories.docs.length}");
       Map<String, List<Map<String, dynamic>>> productsByCategory = {
         'Pet Bottles': [],
@@ -742,21 +746,6 @@ print(1111111111111);
                 }
               }
 
-              const String targetProductId = "1747819277742";
-              if (productId == targetProductId) {
-                if(couponData!=null){
-                  couponData.forEach((key, couponInfo) {
-                    final String couponId = couponInfo['COUPON_ID'] ?? '';
-                    final String couponName = couponInfo['NAME'] ?? '';
-                    if (SalesManProvider.coolerCouponIds.contains(couponId) ||
-                        couponName.toLowerCase().contains('cooler')) {
-                      final int couponQuantity = (couponInfo['QUANTITY'] ?? 0).toInt();
-                      totalProductCount += couponQuantity;
-                      print("Coupon applied: +$couponQuantity for $productId");
-                    }
-                  });
-                }
-              }
 
               if (totalProductCount > 0) {
                 final existing = accessoriesMap[productId]!;
@@ -1028,21 +1017,7 @@ print(1111111111111);
                 }
               }
 
-              // 🔥 Add coupon data once per bill for this product
-              const String targetCouponId = "1759827285509";
-              const String targetProductId = "1747819277742";
 
-              if (productId == targetProductId) {
-                if(couponData!=null){
-                  couponData.forEach((key, couponInfo) {
-                    if (couponInfo['COUPON_ID'] == targetCouponId) {
-                      final int couponQuantity = (couponInfo['QUANTITY'] ?? 0).toInt();
-                      totalProductCount += couponQuantity;
-                      print("Coupon applied: +$couponQuantity for $productId");
-                    }
-                  });
-                }
-              }
 
               if (totalProductCount > 0) {
                 final existing = accessoriesMap[productId]!;
