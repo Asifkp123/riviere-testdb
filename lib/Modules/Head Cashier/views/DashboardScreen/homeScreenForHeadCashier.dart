@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:riviere/Modules/Head Cashier/views/bank transfer/head_cashier_bank_transfer_screen.dart';
 import 'package:riviere/Modules/Head Cashier/views/bank transfer/head_cashier_bank_transfer_details_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/hc_profile_provider.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/corporateCustomerRequestsListScreen.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:intl/intl.dart';
@@ -76,8 +78,47 @@ class HomeScreenForHeadCashier extends StatelessWidget {
       required this.adminRegionId});
   DateTime? _lastFetchedDate;
   int? _lastFetchedIndex;
+  Widget _buildProfileAvatar(String? imageStr) {
+    if (imageStr != null && imageStr.isNotEmpty) {
+      String finalUrl = imageStr;
+      if (kIsWeb && finalUrl.startsWith('http') && !finalUrl.contains('cors-anywhere')) {
+        finalUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$finalUrl';
+      }
+      return SizedBox(
+        width: 40,
+        height: 40,
+        child: ClipOval(
+          child: Image.network(
+            finalUrl,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => const CircleAvatar(
+              radius: 20,
+              backgroundColor: Colors.white,
+              backgroundImage: AssetImage('assets/person.png'),
+            ),
+          ),
+        ),
+      );
+    }
+    return const CircleAvatar(
+      radius: 20,
+      backgroundColor: Colors.white,
+      backgroundImage: AssetImage('assets/person.png'),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final hcProfile = Provider.of<HCProfileProvider>(context, listen: false);
+      if (hcProfile.profileModel == null && !hcProfile.isLoading) {
+        hcProfile.fetchProfile(
+          adminName: adminName,
+          adminRegion: adminRegion,
+        );
+      }
+    });
+
     final List<Widget> sections = [
       DashboardScreenForHeadCashier(
         adminRegionId: adminRegionId,
@@ -151,58 +192,72 @@ class HomeScreenForHeadCashier extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  InkWell(
-                    onTap: () {
-                      sidebarProvider.setSelectedIndex(30);
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: sidebarProvider.selectedIndex == 30
-                            ? blueF3FF
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(12),
-                        border: sidebarProvider.selectedIndex == 30
-                            ? Border.all(color: blue3F9D.withOpacity(0.4))
-                            : null,
-                      ),
-                      child: Row(
-                        children: [
-                          const CircleAvatar(
-                            radius: 20,
-                            backgroundColor: Colors.white,
-                            backgroundImage: AssetImage('assets/person.png'),
+                  Consumer<HCProfileProvider>(
+                    builder: (context, hcProfileProvider, child) {
+                      final profile = hcProfileProvider.profileModel;
+                      final displayName = (profile != null && profile.displayName.isNotEmpty)
+                          ? profile.displayName
+                          : (profile?.fullName.isNotEmpty == true
+                              ? profile!.fullName
+                              : adminName);
+                      final designation = (profile != null && profile.designation.isNotEmpty)
+                          ? profile.designation
+                          : '';
+                      final region = (profile != null && profile.region.isNotEmpty)
+                          ? profile.region
+                          : adminRegion;
+                      final imageStr = profile?.imageStr;
+
+                      return InkWell(
+                        onTap: () {
+                          sidebarProvider.setSelectedIndex(30);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 6,
                           ),
-                          const SizedBox(width: 8),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          decoration: BoxDecoration(
+                            color: sidebarProvider.selectedIndex == 30
+                                ? blueF3FF
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(12),
+                            border: sidebarProvider.selectedIndex == 30
+                                ? Border.all(color: blue3F9D.withOpacity(0.4))
+                                : null,
+                          ),
+                          child: Row(
                             children: [
-                              Text_Widget(
-                                text: adminName,
-                                fontSize: font14,
-                                color: blue3F9D,
-                                fontweight: wt600,
-                              ),
-                              Text_Widget(
-                                text: 'Head Cashier',
-                                fontSize: font14,
-                                color: grey5454,
-                                fontweight: wt600,
-                              ),
-                              Text_Widget(
-                                text: adminRegion,
-                                fontSize: font14,
-                                color: grey5454,
-                                fontweight: wt600,
+                              _buildProfileAvatar(imageStr),
+                              const SizedBox(width: 8),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                    text: displayName,
+                                    fontSize: font14,
+                                    color: blue3F9D,
+                                    fontweight: wt600,
+                                  ),
+                                  Text_Widget(
+                                    text: designation,
+                                    fontSize: font14,
+                                    color: grey5454,
+                                    fontweight: wt600,
+                                  ),
+                                  // Text_Widget(
+                                  //   text: region,
+                                  //   fontSize: font14,
+                                  //   color: grey5454,
+                                  //   fontweight: wt600,
+                                  // ),
+                                ],
                               ),
                             ],
                           ),
-                        ],
-                      ),
-                    ),
+                        ),
+                      );
+                    },
                   ),
                   sizedBoxWT10,
                   Column(

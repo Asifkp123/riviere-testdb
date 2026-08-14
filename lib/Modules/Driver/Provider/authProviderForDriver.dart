@@ -614,7 +614,7 @@ class AuthProviderForDriver with ChangeNotifier {
 
 
       print("jcnjnusuvbsuhvbshub ");
-      // driverProvider.getDamageDataHome();
+      driverProvider.getDamageDataHome();
       driverProvider.loadSalesExecutives(driverRegionId);
       driverProvider.getStaffCouponsHome(driverId);
       driverProvider.fetchBottleProductIds();

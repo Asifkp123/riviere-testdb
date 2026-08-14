@@ -8069,6 +8069,33 @@ class SalesManProvider extends ChangeNotifier {
   double bankTransferAmountNew = 0.0;
   String? bankTransferTypeNew;
   String? cardTypeNew;
+
+  List<String> firestoreCardTypes = ['NETWORK PAYMENT', 'ADCB MERCHANT'];
+  List<String> firestoreOnlineTypes = ['PAYMENT LINK', 'INSTA SHOP', 'BANK TRANSFER'];
+  bool _hasFetchedPaymentTypes = false;
+
+  Future<void> fetchPaymentTypesFromFirestore({bool forceRefresh = false}) async {
+    if (_hasFetchedPaymentTypes && !forceRefresh) return;
+    _hasFetchedPaymentTypes = true;
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('PAYMENT_TYPES')
+          .doc('PAYMENT_TYPES')
+          .get();
+      if (doc.exists && doc.data() != null) {
+        final data = doc.data()!;
+        if (data['CARD'] != null && data['CARD'] is List) {
+          firestoreCardTypes = List<String>.from(data['CARD']);
+        }
+        if (data['ONLINE'] != null && data['ONLINE'] is List) {
+          firestoreOnlineTypes = List<String>.from(data['ONLINE']);
+        }
+        notifyListeners();
+      }
+    } catch (e) {
+      print("Error fetching PAYMENT_TYPES in SalesManProvider: $e");
+    }
+  }
   Future<void> addDailySales(
     BuildContext context,
     CustomerDetailsModel customerData,
@@ -12049,8 +12076,10 @@ class SalesManProvider extends ChangeNotifier {
   void calculateFiveGallonTotalPrice(CustomerDetailsModel customerData) {
     print(customerData.customerId);
     print("customerData.customerId");
-    extraFiveGallonTotalPrice =
-        extraFiveGallonDepositQty * customerData.fiveGallonBottle.depositPrice;
+    double depositRate = (salesExecutiveProvider.fiveGallonBottlePrice > 0)
+        ? salesExecutiveProvider.fiveGallonBottlePrice
+        : customerData.fiveGallonBottle.depositPrice;
+    extraFiveGallonTotalPrice = extraFiveGallonDepositQty * depositRate;
     extraGrandTotal(); // ✅ Recalculate extraAgreementGrandTotal when price changes
     notifyListeners();
   }

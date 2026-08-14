@@ -8351,7 +8351,10 @@ Future<void> showBankTransferDialog(
     CustomerDetailsModel customerData,
     String fromWhere,
     ) {
-  final List<String> bankTypes = ['Payment Link', 'Insta Shop', 'Bank Transfer'];
+  provider.fetchPaymentTypesFromFirestore();
+  final List<String> bankTypes = provider.firestoreOnlineTypes.isNotEmpty
+      ? provider.firestoreOnlineTypes
+      : ['Payment Link', 'Insta Shop', 'Bank Transfer'];
   String? selectedType = provider.bankTransferTypeNew;
   final TextEditingController amountCtrl = TextEditingController(
     text: provider.bankTransferAmountNew > 0 ? provider.bankTransferAmountNew.toString() : '',
@@ -8507,22 +8510,6 @@ Future<void> showBankTransferDialog(
                             ),
                             child: Row(
                               children: [
-                                Container(
-                                  height: 40, // reduced
-                                  width: 40,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: isSelected
-                                        ? Colors.white.withOpacity(.18)
-                                        : Colors.blue.shade50,
-                                  ),
-                                  child: Icon(
-                                    bankTypeIcons[t],
-                                    color: isSelected ? Colors.white : blue0DED,
-                                    size: 20,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(
                                     t,
@@ -8657,7 +8644,10 @@ Future<void> showCardPaymentDialog(
   CustomerDetailsModel customerData,
   String fromWhere,
 ) {
-  final List<String> cardTypes = ['NETWORK PAYMENT', 'ADCB MERCHANT'];
+  provider.fetchPaymentTypesFromFirestore();
+  final List<String> cardTypes = provider.firestoreCardTypes.isNotEmpty
+      ? provider.firestoreCardTypes
+      : ['NETWORK PAYMENT', 'ADCB MERCHANT'];
   String? selectedType = provider.cardTypeNew;
 
   final Map<String, IconData> cardTypeIcons = {
@@ -8803,22 +8793,6 @@ Future<void> showCardPaymentDialog(
                             ),
                             child: Row(
                               children: [
-                                Container(
-                                  height: 40,
-                                  width: 40,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: isSelected
-                                        ? Colors.white.withOpacity(.18)
-                                        : Colors.blue.shade50,
-                                  ),
-                                  child: Icon(
-                                    cardTypeIcons[t],
-                                    color: isSelected ? Colors.white : blue0DED,
-                                    size: 20,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(
                                     t,

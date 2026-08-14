@@ -86,9 +86,6 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
         Spacer(),
         Consumer<AdminProvider>(
           builder: (context,adPro,_) {
-            if (!adPro.hasPermission('new_enquiry', 'edit')) {
-              return const SizedBox.shrink();
-            }
             return InkWell(
               onTap: (){
                 final databaseProvider = Provider.of<AdminWebProvider>(context, listen: false);

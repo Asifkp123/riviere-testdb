@@ -2,6 +2,7 @@ import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 
 class CashierProfileModel {
   final String fullName;
+  final String firstName;
   final String empId;
   final String loginNumber;
   final String designation;
@@ -10,6 +11,7 @@ class CashierProfileModel {
 
   CashierProfileModel({
     required this.fullName,
+    this.firstName = '',
     required this.empId,
     required this.loginNumber,
     required this.designation,
@@ -18,39 +20,28 @@ class CashierProfileModel {
   });
 
   String get displayName {
+    if (firstName.trim().isNotEmpty) return firstName.trim();
     final cleanName = fullName.trim();
     if (cleanName.isEmpty) return 'Cashier';
-    return cleanName.split(' ').first;
+    return cleanName;
   }
 
   factory CashierProfileModel.fromMap(Map<String, dynamic> map) {
-    final image = map['STAFF_IMAGE']?.toString();
-
-    final name = map['STAFF_NAME']?.toString().isNotEmpty == true
-        ? map['STAFF_NAME'].toString()
-        : (map['FIRST_NAME']?.toString() ?? '');
-
     return CashierProfileModel(
-      fullName: name,
-      empId: map['STAFF_EMPLOYEE_ID']?.toString().isNotEmpty == true
-          ? map['STAFF_EMPLOYEE_ID'].toString()
-          : 'N/A',
-      loginNumber: map['STAFF_PHONE_NUMBER']?.toString().isNotEmpty == true
-          ? map['STAFF_PHONE_NUMBER'].toString()
-          : 'N/A',
-      designation: map['STAFF_JOB_ROLE']?.toString().isNotEmpty == true
-          ? map['STAFF_JOB_ROLE'].toString()
-          : 'Cashier',
-      region: map['STAFF_REGION']?.toString().isNotEmpty == true
-          ? map['STAFF_REGION'].toString()
-          : 'N/A',
-      imageStr: image,
+      fullName: (map['STAFF_NAME'] ?? "").toString(),
+      firstName: (map['FIRST_NAME'] ?? "").toString(),
+      empId: (map['STAFF_EMPLOYEE_ID'] ?? "").toString(),
+      loginNumber: (map['STAFF_PHONE_NUMBER'] ?? "").toString(),
+      designation: (map['STAFF_JOB_ROLE'] ?? "").toString(),
+      region: (map['STAFF_REGION'] ?? "").toString(),
+      imageStr: map['STAFF_IMAGE']?.toString(),
     );
   }
 
   factory CashierProfileModel.fromStaffDetailsClass(StaffDetailsClass staff) {
     return CashierProfileModel(
       fullName: staff.staffName,
+      firstName: staff.staffName.trim(),
       empId: staff.staffEmployeeId.isNotEmpty ? staff.staffEmployeeId : 'N/A',
       loginNumber:
           staff.staffPhoneNumber.isNotEmpty ? staff.staffPhoneNumber : 'N/A',

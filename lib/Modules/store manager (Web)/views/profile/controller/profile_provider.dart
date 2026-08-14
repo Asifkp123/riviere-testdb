@@ -18,53 +18,38 @@ class StoreManagerProfileProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
-  Future<void> fetchProfile(BuildContext context) async {
+  Future<void> fetchProfile() async {
     _isLoading = true;
     _errorMessage = null;
+    _profileModel = null;
     notifyListeners();
 
     try {
-      final storeManagerWebProvider =
-          Provider.of<StoreManagerWebProvider>(context, listen: false);
+      final prefs = await SharedPreferences.getInstance();
+      final userId = prefs.getString('userId');
 
-      if (storeManagerWebProvider.currentStaffDetails != null) {
-        _profileModel = StoreManagerProfileModel.fromStaffDetailsClass(
-            storeManagerWebProvider.currentStaffDetails!);
+      if (userId == null || userId.isEmpty) {
+        _errorMessage = 'User ID not found in preferences.';
+        return;
+      }
+
+      final query = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_ID', isEqualTo: userId)
+          .get();
+
+      if (query.docs.isNotEmpty) {
+        final doc = query.docs.first;
+        _profileModel = StoreManagerProfileModel.fromMap(doc.data());
       } else {
-        final prefs = await SharedPreferences.getInstance();
-        final savedPhone = prefs.getString('staffPhoneNumber') ?? '';
-
-        if (savedPhone.isNotEmpty) {
-          final query = await FirebaseFirestore.instance
-              .collection('STAFF_DETAILS')
-              .where('STAFF_PHONE_NUMBER', isEqualTo: savedPhone)
-              .where('STAFF_JOB_ROLE', isEqualTo: 'Store Manager')
-
-              .get();
-
-          if (query.docs.isNotEmpty) {
-            _profileModel =
-                StoreManagerProfileModel.fromMap(query.docs.first.data());
-          } else {
-            _profileModel = StoreManagerProfileModel(
-              fullName: prefs.getString('staffName') ?? 'Store Manager',
-              empId: 'N/A',
-              loginNumber: savedPhone,
-              designation: 'Store Manager',
-              region: prefs.getString('staffRegionName') ?? 'N/A',
-              imageStr: prefs.getString('staffImage') ??
-                  prefs.getString('staffImageBase64') ??
-                  prefs.getString('userImage'),
-            );
-          }
+        final doc = await FirebaseFirestore.instance
+            .collection('STAFF_DETAILS')
+            .doc(userId)
+            .get();
+        if (doc.exists && doc.data() != null) {
+          _profileModel = StoreManagerProfileModel.fromMap(doc.data()!);
         } else {
-          _profileModel = StoreManagerProfileModel(
-            fullName: 'Store Manager',
-            empId: 'N/A',
-            loginNumber: 'N/A',
-            designation: 'Store Manager',
-            region: 'N/A',
-          );
+          _errorMessage = 'No profile found for this user.';
         }
       }
     } catch (e) {
@@ -92,7 +77,6 @@ class StoreManagerProfileProvider with ChangeNotifier {
       storeManagerProvider.currentStaffDetails = null;
       authProvider.resetState();
 
-
       _profileModel = null;
 
       if (context.mounted) {
@@ -109,3 +93,4 @@ class StoreManagerProfileProvider with ChangeNotifier {
     }
   }
 }
+

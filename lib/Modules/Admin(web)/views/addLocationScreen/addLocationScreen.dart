@@ -52,9 +52,6 @@ class AddLocationScreen extends StatelessWidget {
                   ),
                   const Spacer(),
                   Consumer<AdminProvider>(builder: (context1, value1, child) {
-                    if (!value1.hasPermission('location', 'add')) {
-                      return const SizedBox.shrink();
-                    }
                     return PrimaryButton_Widget(
                       text: 'Add Location',
                       fontSize: 19,
@@ -459,69 +456,67 @@ class AddLocationScreen extends StatelessWidget {
                                           color: black1111,
                                         ),
                                         const Spacer(),
-                                        if (value1.hasPermission('location', 'edit'))
-                                          InkWell(
-                                            onTap: () {
-                                              value1.isLoadingAddLocation = false;
-                                              value1.editLocationForAdmin(loc
-                                                  .locationId
-                                                  .replaceFirst("L", ""));
-                                              print("${loc.locationId}ertyui");
-                                              callNext(
-                                                CreateLocationScreen(
-                                                  from: "EDIT",
-                                                  oldId: loc.locationId,
-                                                  addedBy: addedBy,
-                                                ),
-                                                context,
-                                              );
-                                            },
-                                            child: Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 5, vertical: 5),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                borderRadius:
-                                                    BorderRadius.circular(30),
-                                                border: Border.all(
-                                                    color:
-                                                        const Color(0xFF2C3F9D)),
+                                        InkWell(
+                                          onTap: () {
+                                            value1.isLoadingAddLocation = false;
+                                            value1.editLocationForAdmin(loc
+                                                .locationId
+                                                .replaceFirst("L", ""));
+                                            print("${loc.locationId}ertyui");
+                                            callNext(
+                                              CreateLocationScreen(
+                                                from: "EDIT",
+                                                oldId: loc.locationId,
+                                                addedBy: addedBy,
                                               ),
-                                              child: Image.asset(
-                                                "assets/editIcons.png",
-                                                scale: 5,
-                                              ),
+                                              context,
+                                            );
+                                          },
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 5, vertical: 5),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius:
+                                                  BorderRadius.circular(30),
+                                              border: Border.all(
+                                                  color:
+                                                      const Color(0xFF2C3F9D)),
+                                            ),
+                                            child: Image.asset(
+                                              "assets/editIcons.png",
+                                              scale: 5,
                                             ),
                                           ),
+                                        ),
                                         const SizedBox(width: 10),
-                                        if (value1.hasPermission('location', 'delete'))
-                                          InkWell(
-                                            onTap: () {
-                                              showDeleteConfirmationDialog(
-                                                context,
-                                                loc.locationId
-                                                    .replaceFirst("L", ""),
-                                                "deleteLocation",
-                                                addedBy,
-                                              );
-                                            },
-                                            child: Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 5, vertical: 5),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                borderRadius:
-                                                    BorderRadius.circular(20),
-                                                border:
-                                                    Border.all(color: red04700),
-                                              ),
-                                              child: const Icon(
-                                                Icons.delete_outline_outlined,
-                                                color: Colors.red,
-                                                size: 20,
-                                              ),
+                                        InkWell(
+                                          onTap: () {
+                                            showDeleteConfirmationDialog(
+                                              context,
+                                              loc.locationId
+                                                  .replaceFirst("L", ""),
+                                              "deleteLocation",
+                                              addedBy,
+                                            );
+                                          },
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 5, vertical: 5),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius:
+                                                  BorderRadius.circular(20),
+                                              border:
+                                                  Border.all(color: red04700),
+                                            ),
+                                            child: const Icon(
+                                              Icons.delete_outline_outlined,
+                                              color: Colors.red,
+                                              size: 20,
                                             ),
                                           ),
+                                        ),
                                       ],
                                     ),
                                   ),

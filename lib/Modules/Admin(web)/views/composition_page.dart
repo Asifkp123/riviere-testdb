@@ -47,9 +47,6 @@ class CompositionPage extends StatelessWidget {
                 ),
                 const Spacer(),
                 Consumer<AdminProvider>(builder: (context1, value1, child) {
-                  if (!value1.hasPermission('compositions', 'add')) {
-                    return const SizedBox.shrink();
-                  }
                   return PrimaryButton_Widget(
                     text: 'Add Composition',
                     fontSize: 19,
@@ -207,79 +204,69 @@ class CompositionPage extends StatelessWidget {
                                   ),
                                 ),
                                 DataCell(
-                                  adminPro.hasPermission('compositions', 'edit')
-                                      ? InkWell(
-                                          onTap: () async {
-                                            adminPro.setEditCompositionCtrls(
-                                                arabicComposition:
-                                                    compositions[index].ar,
-                                                englishComposition:
-                                                    compositions[index].en,
-                                                valueComposition:
-                                                    compositions[index].value);
-                                            callNext(
-                                                AddComposition(
-                                                  docId: compositions[index].id,
-                                                  from: 'Edit',
-                                                ),
-                                                context);
-                                          },
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 5, vertical: 5),
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              // Fill color white
-                                              borderRadius:
-                                                  BorderRadius.circular(30),
-                                              border: Border.all(
-                                                  color:
-                                                      const Color(0xFF2C3F9D)),
-                                            ),
-                                            child: Image.asset(
-                                              "assets/editIcons.png",
-                                              scale: 5,
-                                            ),
+                                  InkWell(
+                                    onTap: () async {
+                                      adminPro.setEditCompositionCtrls(
+                                          arabicComposition:
+                                              compositions[index].ar,
+                                          englishComposition:
+                                              compositions[index].en,
+                                          valueComposition:
+                                              compositions[index].value);
+                                      callNext(
+                                          AddComposition(
+                                            docId: compositions[index].id,
+                                            from: 'Edit',
                                           ),
-                                        )
-                                      : const SizedBox.shrink(),
+                                          context);
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 5, vertical: 5),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        // Fill color white
+                                        borderRadius: BorderRadius.circular(30),
+                                        border: Border.all(
+                                            color: const Color(0xFF2C3F9D)),
+                                      ),
+                                      child: Image.asset(
+                                        "assets/editIcons.png",
+                                        scale: 5,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                                 DataCell(
-                                  adminPro.hasPermission(
-                                          'compositions', 'delete')
-                                      ? InkWell(
-                                          onTap: () {
-                                            showDeleteConfirmationDialogForBuilding(
-                                              context,
-                                              sub:
-                                                  "Are you sure you want to delete the composition?",
-                                              cancelText: "Cancel",
-                                              okText: "Delete",
-                                              onOkPressed: () {
-                                                adminPro.deleteComposition(
-                                                    compositions[index].id,
-                                                    context);
-                                              },
-                                            );
-                                          },
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 5, vertical: 5),
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius:
-                                                  BorderRadius.circular(20),
-                                              border:
-                                                  Border.all(color: red04700),
-                                            ),
-                                            child: const Icon(
-                                              Icons.delete_outline_outlined,
-                                              color: Colors.red,
-                                              size: 20,
-                                            ),
-                                          ),
-                                        )
-                                      : const SizedBox.shrink(),
+                                  InkWell(
+                                    onTap: () {
+                                      showDeleteConfirmationDialogForBuilding(
+                                        context,
+                                        sub:
+                                            "Are you sure you want to delete the composition?",
+                                        cancelText: "Cancel",
+                                        okText: "Delete",
+                                        onOkPressed: () {
+                                          adminPro.deleteComposition(
+                                              compositions[index].id, context);
+                                        },
+                                      );
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 5, vertical: 5),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(color: red04700),
+                                      ),
+                                      child: const Icon(
+                                        Icons.delete_outline_outlined,
+                                        color: Colors.red,
+                                        size: 20,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ],
                             );

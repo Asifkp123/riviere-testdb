@@ -354,6 +354,7 @@ class AuthProviderForGM with ChangeNotifier {
       String firstRoute = staffRoutes.isNotEmpty ? staffRoutes.first.toString() : "";
       prefs.setString('userName', staffName);
       prefs.setString('userId', staffId);
+      prefs.setString('STAFF_ID', staffId);
       prefs.setString('employeeId', map["STAFF_EMPLOYEE_ID"]??"");
       prefs.setString('phoneNumber', staffPhone);
       prefs.setString('region', staffRegion);

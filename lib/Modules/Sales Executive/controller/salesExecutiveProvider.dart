@@ -56,6 +56,33 @@ class SalesExecutiveProvider with ChangeNotifier {
   double bankTransferAmountNew = 0.0;
   String? bankTransferTypeNew;
   String? cardTypeNew;
+
+  List<String> firestoreCardTypes = ['NETWORK PAYMENT', 'ADCB MERCHANT'];
+  List<String> firestoreOnlineTypes = ['PAYMENT LINK', 'INSTA SHOP', 'BANK TRANSFER'];
+  bool _hasFetchedPaymentTypes = false;
+
+  Future<void> fetchPaymentTypesFromFirestore({bool forceRefresh = false}) async {
+    if (_hasFetchedPaymentTypes && !forceRefresh) return;
+    _hasFetchedPaymentTypes = true;
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('PAYMENT_TYPES')
+          .doc('PAYMENT_TYPES')
+          .get();
+      if (doc.exists && doc.data() != null) {
+        final data = doc.data()!;
+        if (data['CARD'] != null && data['CARD'] is List) {
+          firestoreCardTypes = List<String>.from(data['CARD']);
+        }
+        if (data['ONLINE'] != null && data['ONLINE'] is List) {
+          firestoreOnlineTypes = List<String>.from(data['ONLINE']);
+        }
+        notifyListeners();
+      }
+    } catch (e) {
+      print("Error fetching PAYMENT_TYPES in SalesExecutiveProvider: $e");
+    }
+  }
   TextEditingController searchCountryCode = TextEditingController();
   List<String> locallyAddedLocations = [];
   List<Map<String, String>> locallyAddedBuildings = [];
@@ -4740,12 +4767,14 @@ class SalesExecutiveProvider with ChangeNotifier {
       String addedType,
       String fromWhere,
       bool isFromTask,
-      {String logId = ""}) async {
+      {String logId = ""})
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addEnquiryForExistingCustomer',
       customTag: 'doc-$docId',
     );
     try {
+      print("fsdfsadfasdfasdfsadfdssad");
       HashMap<String, Object> customerMap = HashMap();
 
       DateTime now = DateTime.now();
@@ -4792,8 +4821,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       // if(!containsCurrentSuppliers){
       //   addNewCurrentSupplierName(route,region,regionId,userId,userName,userPhone);
       // }
-
+      bool isPriceDiscounted = checkWaterPriceChange();
+      double enteredPrice = double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
+      double previousPrice = regionWaterPrice > 0 ? regionWaterPrice : enteredPrice;
       if (addedType == "Continue" || addedType == "Save") {
+
         print("entered to from continue/save .. ");
         recentlyAdded = "YES";
         customerMap["ENQUIRY_ID"] = enquiryId;
@@ -4877,7 +4909,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["DELIVERY_DAY"] = selectedDeliveryDays;
         customerMap["DELIVERY_DAY"] = selectedDeliveryDays;
         customerMap["LOCATION"] = enquiryCustomerLocationCt.text;
-        customerMap["CUSTOMER_PRICE"] = waterPrice;
+        // customerMap["CUSTOMER_PRICE"] = waterPrice;
+        customerMap["CUSTOMER_PRICE"] = isPriceDiscounted ? previousPrice : enteredPrice;
+        debugPrint("🔵 PRICE DEBUG => isPriceDiscounted: $isPriceDiscounted | "
+            "enteredPrice: $enteredPrice | previousPrice: $previousPrice | "
+            "FINAL CUSTOMER_PRICE saved: ${customerMap["CUSTOMER_PRICE"]}");
         customerMap["CURRENT_WEEKLY_CONSUMPTION"] =
             enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty
                 ? double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text)
@@ -4898,8 +4934,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             enquiryFollowUpDate.millisecondsSinceEpoch;
         customerMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
         customerMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
-        customerMap["CUSTOMER_PRICE"] =
-            double.parse(enquiryCustomerWaterPriceCt.text);
+
         customerMap["RECENTLY_ADDED"] = "NO";
 
         List<String> productNamesList = [];
@@ -5002,11 +5037,12 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
       }
       print("Existing Customer Flow: Finalizing enquiry save...");
-      bool changed = checkWaterPriceChange();
+      // bool changed = checkWaterPriceChange();
 
-      print("Changed Status : $changed");
+      print("Changed Status : $isPriceDiscounted");
 
-      if (changed) {
+
+      if (isPriceDiscounted) {
         print("Creating discount approval request");
 
         double discountPrice =

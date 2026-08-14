@@ -6,7 +6,12 @@ import '../controller/profile_provider.dart';
 import '../model/profile_model.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  final StoreManagerProfileModel? profile;
+
+  const ProfileScreen({
+    super.key,
+    this.profile,
+  });
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -15,8 +20,12 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
+    if (widget.profile != null) {
+      return _buildProfileUI(context, null, widget.profile!);
+    }
+
     return ChangeNotifierProvider<StoreManagerProfileProvider>(
-      create: (context) => StoreManagerProfileProvider()..fetchProfile(context),
+      create: (context) => StoreManagerProfileProvider()..fetchProfile(),
       child: Consumer<StoreManagerProfileProvider>(
         builder: (context, provider, child) {
           if (provider.isLoading) {
@@ -39,7 +48,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(height: 12),
                     ElevatedButton(
-                      onPressed: () => provider.fetchProfile(context),
+                      onPressed: () => provider.fetchProfile(),
                       child: const Text('Retry'),
                     ),
                   ],
@@ -65,20 +74,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildProfileImage(String imageStr) {
     String finalUrl = imageStr;
+
     if (imageStr.isNotEmpty) {
-      if (kIsWeb && finalUrl.startsWith('http') && !finalUrl.contains('cors-anywhere')) {
-        finalUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$finalUrl';
+      if (kIsWeb &&
+          finalUrl.startsWith('http') &&
+          !finalUrl.contains('cors-anywhere')) {
+        finalUrl =
+            'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$finalUrl';
       }
+
       return Image.network(
         finalUrl,
         fit: BoxFit.cover,
         loadingBuilder: (context, child, loadingProgress) {
           if (loadingProgress == null) return child;
+
           return const Center(
             child: SizedBox(
               width: 24,
               height: 24,
-              child: CircularProgressIndicator(strokeWidth: 2),
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+              ),
             ),
           );
         },
@@ -86,29 +103,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
           return Image.asset(
             'assets/person.png',
             fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => const Icon(
-              Icons.person,
-              size: 45,
-              color: Color(0xFF1E3A5F),
-            ),
+            errorBuilder: (context, error, stackTrace) {
+              return const Icon(
+                Icons.person,
+                size: 45,
+                color: Color(0xFF1E3A5F),
+              );
+            },
           );
         },
       );
     }
+
     return Image.asset(
       'assets/person.png',
       fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) => const Icon(
-        Icons.person,
-        size: 45,
-        color: Color(0xFF1E3A5F),
-      ),
+      errorBuilder: (context, error, stackTrace) {
+        return const Icon(
+          Icons.person,
+          size: 45,
+          color: Color(0xFF1E3A5F),
+        );
+      },
     );
   }
 
   Widget _buildProfileUI(
     BuildContext context,
-    StoreManagerProfileProvider provider,
+    StoreManagerProfileProvider? provider,
     StoreManagerProfileModel profile,
   ) {
     return Scaffold(
@@ -123,7 +145,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               decoration: BoxDecoration(
                 color: Colors.grey.shade100,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: Colors.grey.shade300),
+                border: Border.all(
+                  color: Colors.grey.shade300,
+                ),
               ),
               child: Row(
                 children: [
@@ -134,6 +158,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(width: 8),
                   ],
+
                   const Text(
                     'Profile Details',
                     style: TextStyle(
@@ -141,16 +166,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+
                   const Spacer(),
-                  ElevatedButton.icon(
-                    onPressed: () => provider.logout(context),
-                    icon: const Icon(Icons.logout, size: 18),
+
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      if (provider != null) {
+                        provider.logout(context);
+                      }
+                    },
+                    icon: const Icon(
+                      Icons.logout,
+                      size: 18,
+                    ),
                     label: const Text('Logout'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
+                    style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.red,
-                      elevation: 0,
-                      side: const BorderSide(color: Colors.red),
+                      side: const BorderSide(
+                        color: Colors.red,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(24),
                       ),
@@ -159,17 +193,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
             ),
+
             const SizedBox(height: 24),
+
             // Profile Card
             Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 650),
+                constraints: const BoxConstraints(
+                  maxWidth: 650,
+                ),
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Colors.white, Color(0xFFEAF4FF)],
+                      colors: [
+                        Colors.white,
+                        Color(0xFFEAF4FF),
+                      ],
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                     ),
@@ -184,7 +225,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   child: Column(
                     children: [
-                      // Avatar
+                      // Profile Image
                       Container(
                         width: 90,
                         height: 90,
@@ -201,43 +242,66 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ],
                         ),
                         child: ClipOval(
-                          child: _buildProfileImage(profile.imageStr ?? ''),
+                          child: _buildProfileImage(
+                            profile.imageStr ?? '',
+                          ),
                         ),
                       ),
+
                       const SizedBox(height: 12),
+
+                      // First Name
                       Text(
-                        profile.displayName,
+                        profile.firstName.isNotEmpty
+                            ? profile.firstName
+                            : profile.fullName,
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
+
                       const SizedBox(height: 6),
+
                       const Divider(height: 32),
+
+                      // Full Name
                       _infoTile(
                         icon: Icons.person_outline,
                         label: 'Full Name',
                         value: profile.fullName,
                       ),
+
                       const SizedBox(height: 16),
+
+                      // Employee ID
                       _infoTile(
                         icon: Icons.badge_outlined,
                         label: 'Emp ID',
                         value: profile.empId,
                       ),
+
                       const SizedBox(height: 16),
+
+                      // Login Number
                       _infoTile(
                         icon: Icons.phone_android_outlined,
                         label: 'Login Number',
                         value: profile.loginNumber,
                       ),
+
                       const SizedBox(height: 16),
+
+                      // Designation
                       _infoTile(
                         icon: Icons.work_outline,
                         label: 'Designation',
                         value: profile.designation,
                       ),
+
                       const SizedBox(height: 16),
+
+                      // Region
                       _infoTile(
                         icon: Icons.location_city_outlined,
                         label: 'Region Details',
@@ -267,9 +331,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
             color: const Color(0xFFD6E9FF),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, color: const Color(0xFF1E3A5F), size: 20),
+          child: Icon(
+            icon,
+            color: const Color(0xFF1E3A5F),
+            size: 20,
+          ),
         ),
+
         const SizedBox(width: 14),
+
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -281,7 +351,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   color: Colors.grey.shade600,
                 ),
               ),
+
               const SizedBox(height: 2),
+
               Text(
                 value,
                 maxLines: 2,
