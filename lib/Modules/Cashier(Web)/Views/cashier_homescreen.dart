@@ -4089,8 +4089,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                   (context25, cashierPro,
                                                       child) {
                                                 return InkWell(
-
-                                                    // onTap: cashierPro.isLoadingDailySettlement ? null : () {
+                                                  // onTap: cashierPro.isLoadingDailySettlement ? null : () {
                                                     //   if (cashierPro.totalSalesByCashAmount == 0) {
                                                     //     showSnackbar(context, "Your receivable amount is empty");
                                                     //   } else if (cashierPro.receiveAmountCt.text.isNotEmpty) {

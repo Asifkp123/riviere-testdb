@@ -14855,7 +14855,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //     debugPrint("Error fetching deposit returns: $e");
   //   }
   // }
-  /// backend fucntion
+  /// backend function
   Future<void> fetchDepositReturns(
       String fromWhere, DateTime firstDate, DateTime endDate) async {
     try {

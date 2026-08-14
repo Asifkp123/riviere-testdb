@@ -1098,7 +1098,8 @@ class _StatsGridState extends State<StatsGrid> {
                               SalesByCreditCutomersForCashier(
                                   fromWhere: 'FINANCE'),
                               context);
-                        } else if (widget.fromWhere == "GM") {
+                        }
+                        else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider.fetchCustomersCredit(
@@ -1154,7 +1155,8 @@ class _StatsGridState extends State<StatsGrid> {
                                 firstDate, endDate, selectedRegionId);
                           });
                           callNext(DepositReturn(fromWhere: 'BM'), context);
-                        } else if (widget.fromWhere == "GM") {
+                        }
+                        else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider.fetchDepositReturns(
@@ -1165,9 +1167,11 @@ class _StatsGridState extends State<StatsGrid> {
                             }
                           });
                           callNext(DepositReturn(fromWhere: 'GM'), context);
-                        } else {
+                        }
+                        else {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
+                              print("wljghbkjwrhtn ");
                               await provider.fetchDepositReturns(
                                   '', firstDate, endDate);
                             } else {
