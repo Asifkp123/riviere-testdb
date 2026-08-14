@@ -97,6 +97,7 @@ class ActivityModel {
   int customerDsrBottles;
   String attentingBy;
   String cancelledOrderStatus;
+  String bankTransferStatus = "";
   String assignedRoute;
   String returnStatus;
   final Map<String, dynamic>?
@@ -1039,6 +1040,7 @@ class ActivityModel {
         : (map["ASSIGNED_EXECUTIVE_STAFF_NAME"] != null ? [map["ASSIGNED_EXECUTIVE_STAFF_NAME"].toString()] : []);
     activity.customerCode =
         (map["CUSTOMER_CODE"] ?? map["CUSTOMER_CODE"])?.toString() ?? "";
+    activity.bankTransferStatus = map["BANK_TRANSFER_STATUS"]?.toString() ?? "";
     return activity;
   }
 
