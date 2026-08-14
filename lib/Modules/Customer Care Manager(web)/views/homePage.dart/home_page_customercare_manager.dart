@@ -1,4 +1,5 @@
 import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -6,9 +7,11 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/cc_manager_profile_provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/customerCareManagerDashboardProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/views/agent_overview_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/views/ticketOverview.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/profile/cc_manager_profile_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/buttonContainer.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customTabBar.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/information_Transperent_Container_CCManager.dart';
@@ -45,6 +48,9 @@ class _HomePageForCustomerCareManagerState
           Provider.of<CustomerCareManagerDashboardProvider>(context,
               listen: false);
       dashboardProvider.fetchAllDashboardCounts();
+      final profileProvider =
+          Provider.of<CCManagerProfileProvider>(context, listen: false);
+      profileProvider.fetchProfile();
     });
   }
 
@@ -131,31 +137,97 @@ class _HomePageForCustomerCareManagerState
                             },
                           ),
                           sizedBoxWT10,
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text_Widget(
-                                text: _userName.length > 20
-                                    ? "${_userName.substring(0, 20)}..."
-                                    : _userName,
-                                fontSize: font14,
-                                color: const Color(0xFF122CB1),
-                                fontweight: wt600,
-                              ),
-                              Text_Widget(
-                                text: _userPhone,
-                                fontSize: font14,
-                                color: grey5454,
-                                fontweight: wt600,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(
-                            width: 8,
-                          ),
-                          const CircleAvatar(
-                            radius: 18,
-                            backgroundImage: AssetImage('assets/person.png'),
+                          InkWell(
+                            onTap: () {
+                              showDialog(
+                                context: context,
+                                builder: (context) => Dialog(
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: const SizedBox(
+                                    width: 700,
+                                    height: 650,
+                                    child: CustomerCareManagerProfileScreen(),
+                                  ),
+                                ),
+                              );
+                            },
+                            child: Consumer<CCManagerProfileProvider>(
+                              builder: (context, ccManagerPro, child) {
+                                final profile = ccManagerPro.profileModel;
+                                final displayName = (profile != null &&
+                                        profile.displayName.trim().isNotEmpty)
+                                    ? profile.displayName
+                                    : _userName;
+                                final designation= (profile != null &&
+                                        profile.designation.trim().isNotEmpty)
+                                    ? profile.designation
+                                    : '';
+                                final rawImage = profile?.imageStr ?? "";
+
+                                String avatarUrl = rawImage;
+                                if (kIsWeb &&
+                                    avatarUrl.isNotEmpty &&
+                                    avatarUrl.startsWith('http') &&
+                                    !avatarUrl.contains('cors-anywhere')) {
+                                  avatarUrl =
+                                      'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$avatarUrl';
+                                }
+
+                                return Row(
+                                  children: [
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        Text_Widget(
+                                          text: displayName.length > 20
+                                              ? "${displayName.substring(0, 20)}..."
+                                              : displayName,
+                                          fontSize: font14,
+                                          color: const Color(0xFF122CB1),
+                                          fontweight: wt600,
+                                        ),
+                                        Text_Widget(
+                                          text: designation,
+                                          fontSize: font14,
+                                          color: grey5454,
+                                          fontweight: wt600,
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(
+                                      width: 8,
+                                    ),
+                                    CircleAvatar(
+                                      radius: 18,
+                                      backgroundColor: whiteFFFF,
+                                      child: ClipOval(
+                                        child: avatarUrl.isNotEmpty
+                                            ? Image.network(
+                                                avatarUrl,
+                                                width: 36,
+                                                height: 36,
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (context, error,
+                                                        stackTrace) =>
+                                                    Image.asset(
+                                                  'assets/person.png',
+                                                  fit: BoxFit.cover,
+                                                ),
+                                              )
+                                            : Image.asset(
+                                                'assets/person.png',
+                                                fit: BoxFit.cover,
+                                              ),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
                           ),
                         ],
                       )

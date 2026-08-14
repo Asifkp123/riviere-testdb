@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/home_page_customercare_manager.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/cc_manager_profile_provider.dart';
 import 'package:riviere/Services/fcm_notification_service.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
@@ -517,6 +519,9 @@ void main() async {
       create: (context) => CustomerCareManagerDashboardProvider(),
     ),
     ChangeNotifierProvider(
+      create: (context) => CCManagerProfileProvider(),
+    ),
+    ChangeNotifierProvider(
       create: (context) => CustomerCareWebMainProvider(),
     ),
     //copy of customer care web main provider
@@ -648,7 +653,7 @@ class _MyAppState extends State<MyApp> {
             // home: StockClearPortal(),
             // home: StockClearPortal(),
             // home: const SplashScreenForSE(),
-            home: const SplashScreen(),
+            // home: const SplashScreen(),
             // home:DashboardScreenForBM(),
             // home:SplashScreenForSalesManager(),
             // home: const SplashScreenForDriver(),
