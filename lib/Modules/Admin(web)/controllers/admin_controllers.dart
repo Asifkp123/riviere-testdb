@@ -4663,7 +4663,7 @@ List<String> locationNamesTo=[];
     final session = FirestoreLogger.I.startSession(
       functionName: 'searchBuilding',
     );
-    // Don't fetch if no filter is active
+
     if (_selectedRegions == 'All' &&
         selectedBuildRoute.isEmpty &&
         selectedBuildLocation.isEmpty) {
@@ -4700,7 +4700,7 @@ List<String> locationNamesTo=[];
         query = query.where("LOCATION", isEqualTo: selectedBuildLocation);
       }
 
-      // PUTHIYATH:
+
       final nameQuery = searchBuildingNameController.text.trim();
       final numberQuery = searchBuildingNumberController.text.trim();
       if (nameQuery.isNotEmpty || numberQuery.isNotEmpty) {
@@ -4709,7 +4709,7 @@ List<String> locationNamesTo=[];
             .startAt([nameQuery])
             .endAt(['$nameQuery\uf8ff']);
 
-        var datas = await query.get(); // ⚠️ LIMIT ILLA - search result full
+        var datas = await query.get();
         session.trackRead('BUILDINGS', 'query', datas.docs.length);
 
         fetchedBuildingsList = datas.docs.map((element) {
@@ -4729,8 +4729,8 @@ List<String> locationNamesTo=[];
           );
         }).toList();
 
-        hasMoreBuildings = false; // search result-inu load-more venda
-        filterBuildingsLocal(); // building number filter (local, kurach data mathram)
+        hasMoreBuildings = false;
+        filterBuildingsLocal();
 
         listBuildingDetailsLoader = false;
         isFetchingMoreBuildings = false;
@@ -4739,7 +4739,7 @@ List<String> locationNamesTo=[];
         return;
       }
 
-      // ✅ PAZHAYATH: search illa, normal paginated fetch
+
       query = query.orderBy("ADDED_DATE", descending: true);
 
       if (isLoadMore && buildingLastDocument != null) {

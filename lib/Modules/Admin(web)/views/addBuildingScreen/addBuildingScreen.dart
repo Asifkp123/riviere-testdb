@@ -519,7 +519,7 @@ class AddBuildingScreen extends StatelessWidget {
                       itemCount: value1.filteredBuildingDetailsList.length +
                           (value1.isFetchingMoreBuildings ? 1 : 0),
                       itemBuilder: (context, index) {
-                        // ✅ PUTHIYATH: bottom loader
+
                         if (index >= value1.filteredBuildingDetailsList.length) {
                           return const Padding(
                             padding: EdgeInsets.symmetric(vertical: 16),
