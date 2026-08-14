@@ -51,6 +51,7 @@ class AddBuildingScreen extends StatelessWidget {
                   ),
                   const Spacer(),
                   Consumer<AdminProvider>(builder: (context1, value1, child) {
+                    if (!value1.canAdd('buildings')) return const SizedBox.shrink();
                     return PrimaryButton_Widget(
                       text: 'Add Building',
                       fontSize: 19,
@@ -583,89 +584,90 @@ class AddBuildingScreen extends StatelessWidget {
                                                       fontweight: wt500,
                                                     ),
                                                     const Spacer(),
-                                                    InkWell(
-                                                      onTap: () async {
-                                                        final building = value1
-                                                                .filteredBuildingDetailsList[
-                                                            index];
+                                                    if (value1.canEdit('buildings'))
+                                                      InkWell(
+                                                        onTap: () async {
+                                                          final building = value1
+                                                                  .filteredBuildingDetailsList[
+                                                              index];
 
-                                                        value1.updateBuildingRegion(
-                                                            building
-                                                                .buldingRegion);
+                                                          value1.updateBuildingRegion(
+                                                              building
+                                                                  .buldingRegion);
 
-                                                        value1
-                                                            .updateBuildingRoute(
-                                                                building.route);
+                                                          value1
+                                                              .updateBuildingRoute(
+                                                                  building.route);
 
-                                                        await value1
-                                                            .loadLocationsForRoute(
-                                                                building.route);
+                                                          await value1
+                                                              .loadLocationsForRoute(
+                                                                  building.route);
 
-                                                        value1
-                                                            .updateBuildingLocation(
-                                                                building
-                                                                    .location);
-
-                                                        value1.buildingNameController
-                                                                .text =
-                                                            building
-                                                                .buildingName;
-                                                        value1.buildingNumberController
-                                                                .text =
-                                                            building
-                                                                .buildingNumber;
-                                                        value1.buildingLatitudeController
-                                                                .text =
-                                                            building
-                                                                .buildingLatitude
-                                                                .toString();
-                                                        value1.buildingLongitudeController
-                                                                .text =
-                                                            building
-                                                                .buildingLongitude
-                                                                .toString();
-                                                        value1.buildingStreetNameController
-                                                                .text =
-                                                            building
-                                                                .buildingStreetName;
-
-                                                        callNext(
-                                                            UpdateBuildings(
-                                                              buildingId: building
-                                                                  .buildingId,
-                                                              buildingRegion:
+                                                          value1
+                                                              .updateBuildingLocation(
                                                                   building
-                                                                      .buldingRegion,
-                                                            ),
-                                                            context);
-                                                      },
-                                                      child: Container(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal: 5,
-                                                                vertical: 5),
-                                                        decoration:
-                                                            BoxDecoration(
-                                                          color: Colors.white,
-                                                          // Fill color white
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(30),
-                                                          border: Border.all(
-                                                              color: const Color(
-                                                                  0xFF2C3F9D)),
-                                                        ),
-                                                        child: Row(
-                                                          children: [
-                                                            Image.asset(
-                                                              "assets/editIcons.png",
-                                                              scale: 5,
-                                                            ),
-                                                          ],
+                                                                      .location);
+
+                                                          value1.buildingNameController
+                                                                  .text =
+                                                              building
+                                                                  .buildingName;
+                                                          value1.buildingNumberController
+                                                                  .text =
+                                                              building
+                                                                  .buildingNumber;
+                                                          value1.buildingLatitudeController
+                                                                  .text =
+                                                              building
+                                                                  .buildingLatitude
+                                                                  .toString();
+                                                          value1.buildingLongitudeController
+                                                                  .text =
+                                                              building
+                                                                  .buildingLongitude
+                                                                  .toString();
+                                                          value1.buildingStreetNameController
+                                                                  .text =
+                                                              building
+                                                                  .buildingStreetName;
+
+                                                          callNext(
+                                                              UpdateBuildings(
+                                                                buildingId: building
+                                                                    .buildingId,
+                                                                buildingRegion:
+                                                                    building
+                                                                        .buldingRegion,
+                                                              ),
+                                                              context);
+                                                        },
+                                                        child: Container(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                                  horizontal: 5,
+                                                                  vertical: 5),
+                                                          decoration:
+                                                              BoxDecoration(
+                                                            color: Colors.white,
+                                                            // Fill color white
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(30),
+                                                            border: Border.all(
+                                                                color: const Color(
+                                                                    0xFF2C3F9D)),
+                                                          ),
+                                                          child: Row(
+                                                            children: [
+                                                              Image.asset(
+                                                                "assets/editIcons.png",
+                                                                scale: 5,
+                                                              ),
+                                                            ],
+                                                          ),
                                                         ),
                                                       ),
-                                                    ),
                                                   ],
                                                 ),
                                               ),
@@ -740,56 +742,57 @@ class AddBuildingScreen extends StatelessWidget {
                                                       fontweight: wt500,
                                                     ),
                                                     const Spacer(),
-                                                    InkWell(
-                                                      onTap: () {
-                                                        showDeleteConfirmationDialogForBuilding(
-                                                          context,
-                                                          sub:
-                                                              "Are you sure you want to delete the building?",
-                                                          cancelText: "Cancel",
-                                                          okText: "Delete",
-                                                          onOkPressed: () {
-                                                            if (value1
-                                                                .deleteBuildingsLoader) {
-                                                              return;
-                                                            }
-                                                            final building =
-                                                                value1.filteredBuildingDetailsList[
-                                                                    index];
-                                                            value1.deletedBuildings(
-                                                                building
-                                                                    .buildingId,
-                                                                context);
-                                                          },
-                                                        );
-                                                      },
-                                                      child: Container(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal: 5,
-                                                                vertical: 5),
-                                                        decoration:
-                                                            BoxDecoration(
-                                                          color: Colors.white,
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(20),
-                                                          border: Border.all(
-                                                              color: red04700),
-                                                        ),
-                                                        child: const Row(
-                                                          children: [
-                                                            Icon(
-                                                              Icons
-                                                                  .delete_outline_outlined,
-                                                              color: Colors.red,
-                                                              size: 20,
-                                                            ),
-                                                          ],
+                                                    if (value1.canDelete('buildings'))
+                                                      InkWell(
+                                                        onTap: () {
+                                                          showDeleteConfirmationDialogForBuilding(
+                                                            context,
+                                                            sub:
+                                                                "Are you sure you want to delete the building?",
+                                                            cancelText: "Cancel",
+                                                            okText: "Delete",
+                                                            onOkPressed: () {
+                                                              if (value1
+                                                                  .deleteBuildingsLoader) {
+                                                                return;
+                                                              }
+                                                              final building =
+                                                                  value1.filteredBuildingDetailsList[
+                                                                      index];
+                                                              value1.deletedBuildings(
+                                                                  building
+                                                                      .buildingId,
+                                                                  context);
+                                                            },
+                                                          );
+                                                        },
+                                                        child: Container(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                                  horizontal: 5,
+                                                                  vertical: 5),
+                                                          decoration:
+                                                              BoxDecoration(
+                                                            color: Colors.white,
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(20),
+                                                            border: Border.all(
+                                                                color: red04700),
+                                                          ),
+                                                          child: const Row(
+                                                            children: [
+                                                              Icon(
+                                                                Icons
+                                                                    .delete_outline_outlined,
+                                                                color: Colors.red,
+                                                                size: 20,
+                                                              ),
+                                                            ],
+                                                          ),
                                                         ),
                                                       ),
-                                                    ),
                                                   ],
                                                 ),
                                               ),

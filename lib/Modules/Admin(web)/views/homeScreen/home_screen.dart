@@ -128,6 +128,41 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       CompositionPage(),
       PriceRequestListScreen(),
     ];
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<AdminProvider>(context, listen: false)
+          .fetchAuthenticatedAdminPermissions(widget.addedByPhone);
+    });
+  }
+
+  String? _getModuleKeyForIndex(int index) {
+    switch (index) {
+      case 0: return 'new_enquiry';
+      case 1: return 'phone_order';
+      case 2: return 'same_customer';
+      case 3: return 'service_request';
+      case 4: return 'routes';
+      case 5: return 'staffs';
+      case 6: return 'coupons';
+      case 7: return 'products';
+      case 8: return 'manage_notifications';
+      case 9: return 'customers';
+      case 10: return 'reports';
+      case 11: return 'complaint_category';
+      case 13: return 'region';
+      case 14: return 'location';
+      case 15: return 'buildings';
+      case 16: return 'customer_type';
+      case 17: return 'add_job_role';
+      case 18: return 'current_supplier';
+      case 19: return 'update_agreement';
+      case 20: return 'dsr_clearance';
+      case 21: return 'bulk_change';
+      case 22: return 'sales_clearance';
+      case 23: return 'compositions';
+      case 24: return 'price_request';
+      default: return null;
+    }
   }
 
   Widget getMainContent(
@@ -135,6 +170,20 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
     AdminProvider adminProvider,
     AdminWebProvider adminWebProvider,
   ) {
+    final modKey = _getModuleKeyForIndex(sidebarProvider.selectedIndex);
+    if (modKey != null && !adminProvider.canView(modKey)) {
+      return const Center(
+        child: Text(
+          'Access Denied: You do not have permission to view this page.',
+          style: TextStyle(
+            fontSize: 16,
+            color: Colors.red,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      );
+    }
+
     if (sidebarProvider.selectedIndex != 4 || sidebarProvider.routeSubIndex != 1) {
       _previousRouteId = null;
     }

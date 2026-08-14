@@ -18,6 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../updateScreen.dart';
+import '../../../../../Admin(web)/controllers/admin_controllers.dart';
 import '../../../../../Admin(web)/controllers/admin_web_controller.dart';
 import '../../../../../Admin(web)/views/LoginScreen/loginScreen.dart';
 import '../../../../../Admin(web)/views/homeScreen/home_screen.dart';
@@ -1913,6 +1914,12 @@ print("########################################${querySnapshot.docs.length}#####
               toDate: adWebPro.toEnquiryDate,
               statusQuery: 'SAVED');
           if (kIsWeb && context.mounted) {
+            try {
+              await Provider.of<AdminProvider>(context, listen: false)
+                  .fetchAuthenticatedAdminPermissions(adminPhone);
+            } catch (e) {
+              debugPrint("Error pre-fetching admin permissions in adminAuthorized: $e");
+            }
             try {
               // callNextReplacement(
               callNextReplacement(

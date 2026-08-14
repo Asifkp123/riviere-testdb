@@ -250,18 +250,19 @@ class StaffListPage extends StatelessWidget {
                   // ),
 
                   sizedBoxWT15,
-                  PrimaryButton_Widget(
-                    width: 240,
-                    text: 'Add Staff',
-                    fontSize: 19,
-                    fontweight: wt500,
-                    onPressed: () {
-                      staffValue.isStaffLoading = false;
-                      callNext(AddStaffPage(), context);
-                      staffValue.handleAddNewStaff(context);
-                    },
-                    height: 50,
-                  )
+                  if (staffValue.canAdd('staffs'))
+                    PrimaryButton_Widget(
+                      width: 240,
+                      text: 'Add Staff',
+                      fontSize: 19,
+                      fontweight: wt500,
+                      onPressed: () {
+                        staffValue.isStaffLoading = false;
+                        callNext(AddStaffPage(), context);
+                        staffValue.handleAddNewStaff(context);
+                      },
+                      height: 50,
+                    )
                 ],
               ),
             ),
@@ -894,59 +895,60 @@ class StaffListPage extends StatelessWidget {
                                                           ),
                                                         ),
                                                         sizedBoxHT20,
-                                                        InkWell(
-                                                          onTap: () async {
-                                                            final provider =
-                                                                Provider.of<
-                                                                        AdminProvider>(
-                                                                    context,
-                                                                    listen:
-                                                                        false);
-                                                            await provider
-                                                                .fetchStaffVacationDetails(
-                                                                    staff
-                                                                        .staffId);
+                                                        if (staffValue.hasAdminPermission('staffs', 'mark_vacation'))
+                                                          InkWell(
+                                                            onTap: () async {
+                                                              final provider =
+                                                                  Provider.of<
+                                                                          AdminProvider>(
+                                                                      context,
+                                                                      listen:
+                                                                          false);
+                                                              await provider
+                                                                  .fetchStaffVacationDetails(
+                                                                      staff
+                                                                          .staffId);
 
-                                                            final isOnVacation =
-                                                                provider.vacationStatus ==
-                                                                    'On Vacation';
-                                                            showVacationDialog(
-                                                                context,
-                                                                staff.staffId,
-                                                                isOnVacation);
-                                                          },
-                                                          child: Container(
-                                                            height: 36,
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .symmetric(
-                                                                    horizontal:
-                                                                        16),
-                                                            decoration:
-                                                                BoxDecoration(
-                                                              borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                          26),
-                                                              color: blue8ED0,
-                                                            ),
-                                                            child: Center(
-                                                              child:
-                                                                  Text_Widget(
-                                                                text: staff.vacationCustomer ==
-                                                                        "On Vacation"
-                                                                    ? "On vacation"
-                                                                    : "Mark Vacation",
-                                                                fontSize: 12,
-                                                                fontweight:
-                                                                    FontWeight
-                                                                        .w500,
-                                                                color: Colors
-                                                                    .white,
+                                                              final isOnVacation =
+                                                                  provider.vacationStatus ==
+                                                                      'On Vacation';
+                                                              showVacationDialog(
+                                                                  context,
+                                                                  staff.staffId,
+                                                                  isOnVacation);
+                                                            },
+                                                            child: Container(
+                                                              height: 36,
+                                                              padding:
+                                                                  const EdgeInsets
+                                                                      .symmetric(
+                                                                      horizontal:
+                                                                          16),
+                                                              decoration:
+                                                                  BoxDecoration(
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            26),
+                                                                color: blue8ED0,
+                                                              ),
+                                                              child: Center(
+                                                                child:
+                                                                    Text_Widget(
+                                                                  text: staff.vacationCustomer ==
+                                                                          "On Vacation"
+                                                                      ? "On vacation"
+                                                                      : "Mark Vacation",
+                                                                  fontSize: 12,
+                                                                  fontweight:
+                                                                      FontWeight
+                                                                          .w500,
+                                                                  color: Colors
+                                                                      .white,
+                                                                ),
                                                               ),
                                                             ),
                                                           ),
-                                                        ),
                                                       ],
                                                     ),
                                                   ],
