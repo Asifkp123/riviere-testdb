@@ -245,12 +245,12 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                     color: grey5454,
                                     fontweight: wt600,
                                   ),
-                                  Text_Widget(
-                                    text: region,
-                                    fontSize: font14,
-                                    color: grey5454,
-                                    fontweight: wt600,
-                                  ),
+                                  // Text_Widget(
+                                  //   text: region,
+                                  //   fontSize: font14,
+                                  //   color: grey5454,
+                                  //   fontweight: wt600,
+                                  // ),
                                 ],
                               ),
                             ],
