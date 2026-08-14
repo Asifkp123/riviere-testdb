@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -22,6 +23,7 @@ import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart
 import '../Controllers/authProviderForCashier.dart';
 import '../Controllers/casher_controller.dart';
 import '../Controllers/cashierSettlementProvider.dart';
+import '../Controllers/cashier_profile_provider.dart';
 import '../models/searchRoute_Model.dart';
 import 'CashierCouponStockPage.dart';
 import 'LoginScreen/loginScreenForCashier.dart';
@@ -45,6 +47,33 @@ class CashierMainHomeScreen extends StatelessWidget {
     required this.routeNumber,
   });
 
+  Widget _buildSidebarImage(String imageStr) {
+    if (imageStr.isNotEmpty) {
+      String finalUrl = imageStr;
+      if (kIsWeb && finalUrl.startsWith('http') && !finalUrl.contains('cors-anywhere')) {
+        finalUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$finalUrl';
+      }
+      return SizedBox(
+        width: 35,
+        height: 35,
+        child: ClipOval(
+          child: Image.network(
+            finalUrl,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => Image.asset(
+              "assets/web/icons/prof.png",
+              scale: 5,
+            ),
+          ),
+        ),
+      );
+    }
+    return Image.asset(
+      "assets/web/icons/prof.png",
+      scale: 5,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
 
@@ -56,7 +85,15 @@ class CashierMainHomeScreen extends StatelessWidget {
         Provider.of<HeadCashierMainProvider>(context);
     ServiceAgreementProviderGM dateProvider =
         Provider.of<ServiceAgreementProviderGM>(context, listen: false);
-    return Container(
+    return ChangeNotifierProvider<CashierProfileProvider>(
+      create: (context) => CashierProfileProvider()
+        ..fetchProfile(
+          context: context,
+          userPhone: userPhone,
+          userId: userId,
+          userName: userName,
+        ),
+      child: Container(
       decoration: const BoxDecoration(
           image: DecorationImage(
               image: AssetImage("assets/web/images/webbg.png"), fit: BoxFit.cover)),
@@ -157,53 +194,68 @@ class CashierMainHomeScreen extends StatelessWidget {
                   );
                 }),
                 sizedBoxWT20,
-                InkWell(
-                  onTap: () {
-                    callNext(
-                      CashierProfileScreen(
-                        userName: userName,
-                        userPhone: userPhone,
-                        userId: userId,
+                Consumer<CashierProfileProvider>(
+                  builder: (context, profileProvider, child) {
+                    final profile = profileProvider.profileModel;
+                    final displayName = (profile != null && profile.displayName.isNotEmpty)
+                        ? profile.displayName
+                        : (profile?.fullName.isNotEmpty == true
+                            ? profile!.fullName
+                            : userName);
+                   
+                    final designation = (profile != null && profile.designation.isNotEmpty)
+                        ? profile.designation
+                        : '';
+                    final imageStr = profile?.imageStr ?? '';
+
+                    return InkWell(
+                      onTap: () {
+                        callNext(
+                          CashierProfileScreen(
+                            userName: userName,
+                            userPhone: userPhone,
+                            userId: userId,
+                          ),
+                          context,
+                        );
+                      },
+                      child: Container(
+                        child: Row(
+                          children: [
+                            Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  displayName,
+                                  style: GoogleFonts.poppins(
+                                    color: blue2C3F,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                Text(
+                                  designation,
+                                  style: GoogleFonts.poppins(
+                                    color: grey5454,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(right: 5),
+                              child: _buildSidebarImage(imageStr),
+                            )
+                          ],
+                        ),
                       ),
-                      context,
                     );
                   },
-                  child: Row(
-                    children: [
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            userName,
-                            style: GoogleFonts.poppins(
-                              color: blue2C3F,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
-                          ),
-                          Text(
-                            userPhone,
-                            style: GoogleFonts.poppins(
-                              color: grey5454,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(
-                        width: 5,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(right: 5),
-                        child: Image.asset(
-                          "assets/web/icons/prof.png",
-                          scale: 5,
-                        ),
-                      )
-                    ],
-                  ),
                 ),
               ],
             )
@@ -1022,7 +1074,8 @@ class CashierMainHomeScreen extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 }
 

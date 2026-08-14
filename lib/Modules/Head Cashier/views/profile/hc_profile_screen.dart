@@ -21,61 +21,68 @@ class HCProfileScreen extends StatefulWidget {
 
 class _HCProfileScreenState extends State<HCProfileScreen> {
   @override
-  Widget build(BuildContext context) {
-    return ChangeNotifierProvider<HCProfileProvider>(
-      create: (context) => HCProfileProvider()
-        ..fetchProfile(
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<HCProfileProvider>(context, listen: false);
+      if (provider.profileModel == null && !provider.isLoading) {
+        provider.fetchProfile(
           context: context,
           adminName: widget.adminName,
           adminRegion: widget.adminRegion,
-        ),
-      child: Consumer<HCProfileProvider>(
-        builder: (context, provider, child) {
-          if (provider.isLoading) {
-            return const Scaffold(
-              backgroundColor: Colors.white,
-              body: Center(child: CircularProgressIndicator()),
-            );
-          }
+        );
+      }
+    });
+  }
 
-          if (provider.errorMessage != null && provider.profileModel == null) {
-            return Scaffold(
-              backgroundColor: Colors.white,
-              body: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      provider.errorMessage!,
-                      style: const TextStyle(color: Colors.red, fontSize: 16),
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<HCProfileProvider>(
+      builder: (context, provider, child) {
+        if (provider.isLoading) {
+          return const Scaffold(
+            backgroundColor: Colors.white,
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (provider.errorMessage != null && provider.profileModel == null) {
+          return Scaffold(
+            backgroundColor: Colors.white,
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    provider.errorMessage!,
+                    style: const TextStyle(color: Colors.red, fontSize: 16),
+                  ),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: () => provider.fetchProfile(
+                      context: context,
+                      adminName: widget.adminName,
+                      adminRegion: widget.adminRegion,
                     ),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
-                      onPressed: () => provider.fetchProfile(
-                        context: context,
-                        adminName: widget.adminName,
-                        adminRegion: widget.adminRegion,
-                      ),
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
+                    child: const Text('Retry'),
+                  ),
+                ],
               ),
+            ),
+          );
+        }
+
+        final HCProfileModel profile = provider.profileModel ??
+            HCProfileModel(
+              fullName: widget.adminName ?? 'Head Cashier',
+              empId: 'N/A',
+              loginNumber: 'N/A',
+              designation: 'Head Cashier',
+              region: widget.adminRegion ?? 'N/A',
             );
-          }
 
-          final HCProfileModel profile = provider.profileModel ??
-              HCProfileModel(
-                fullName: widget.adminName ?? 'Head Cashier',
-                empId: 'N/A',
-                loginNumber: 'N/A',
-                designation: 'Head Cashier',
-                region: widget.adminRegion ?? 'N/A',
-              );
-
-          return _buildProfileUI(context, provider, profile);
-        },
-      ),
+        return _buildProfileUI(context, provider, profile);
+      },
     );
   }
 

@@ -97,12 +97,18 @@ import 'Modules/Customer Care Manager(web)/views/SplashScreen/splashScreenForCus
 import 'Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
+import 'Modules/Finance Manager(Web)/Controllers/fm_profile_provider.dart';
+import 'Modules/Cashier(Web)/Controllers/cashier_profile_provider.dart';
 import 'Modules/Finance Manager(Web)/views/splashScreenForFinanceManager.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
+import 'Modules/General Manager(Web)/Views/profile/controller/gm_profile_provider.dart';
+import 'Modules/Branch Manager (web)/views/profile/controller/bm_profile_provider.dart';
+import 'Modules/Admin(web)/views/profile/controller/admin_profile_provider.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
 import 'Modules/General Manager(Web)/Views/LoginScreen/splashScreenForGM.dart';
 import 'Modules/Head Cashier/Controllers/HeadCashierMainProvider.dart';
+import 'Modules/Head Cashier/Controllers/hc_profile_provider.dart';
 import 'Modules/Head Cashier/views/splashScreenForHeadCasher/splashScreenForHeadCasher.dart';
 import 'Modules/Riviere/Controllers/authProviderForRiviere.dart';
 import 'Modules/Riviere/Views/splashScreenForRiviere.dart';
@@ -468,16 +474,34 @@ void main() async {
       create: (context) => AuthProviderForFM(),
     ),
     ChangeNotifierProvider(
+      create: (context) => FMProfileProvider(),
+    ),
+    ChangeNotifierProvider(
       create: (context) => AuthProviderForGM(),
     ),
     ChangeNotifierProvider(
+      create: (context) => BMProfileProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => GMProfileProvider(),
+    ),
+    ChangeNotifierProvider(
       create: (context) => AuthProviderForHC(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => HCProfileProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => AuthProviderForStoreManager(),
     ),
     ChangeNotifierProvider(
       create: (context) => AuthProviderForCashier(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => CashierProfileProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AdminProfileProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => AuthProviderForCustomerCare(),
@@ -641,12 +665,12 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForGM(),
             //  home: SplashScreenForBranchManager(),
             // home: LoginScreen(),
-            home: SplashScreenForRiviere(),
+            // home: SplashScreenForRiviere(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const StockClearPortal(),
-            //  home: SplashScreenForAdmin(),
+             home: SplashScreenForAdmin(),
             // home:  const LoopScreen()   ,
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),
@@ -659,7 +683,7 @@ class _MyAppState extends State<MyApp> {
             // home: AdvancedSearch(),
             // home: HomeScreen_CustomerCare(),
             // home: LoginScreenForStoreManager(),
-            home:SplashScreenForFinanceManager(),
+            // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
             // home: SplashScreenForCustomerApp(),
             // home: const SplashScreenForCustomerCareManager(),

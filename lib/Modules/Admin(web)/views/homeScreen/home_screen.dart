@@ -25,6 +25,8 @@ import 'package:riviere/Modules/Admin(web)/views/routes/route_home_screen_for_ad
 import 'package:riviere/Modules/Admin(web)/views/routes/views_serviceAgreements/ServiceAgreementScreen_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/updateAgreement/update_agreement_screen.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
+import 'package:riviere/Modules/Admin(web)/views/profile/controller/admin_profile_provider.dart';
+import 'package:riviere/Modules/Admin(web)/views/profile/views/admin_profile_screen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Route/routeDetailScreenForBM.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 
@@ -279,6 +281,12 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       case 21:
         return sections[21];
 
+      case 30:
+        return AdminProfileScreen(
+          adminName: widget.addedByName,
+          adminPhone: widget.addedByPhone,
+        );
+
       default:
         if (sidebarProvider.selectedIndex < 0 ||
             sidebarProvider.selectedIndex >= sections.length) {
@@ -286,37 +294,35 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         }
         return sections[sidebarProvider.selectedIndex];
     }
-    if (sidebarProvider.selectedIndex >= 0 &&
-        sidebarProvider.selectedIndex < sections.length) {
-      return sections[sidebarProvider.selectedIndex];
-    }
-    return sections[0];
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: whiteF7F7,
-      body: Consumer3<DashboardScreenProviderForAdmin, AdminProvider,
-              AdminWebProvider>(
-          builder:
-              (context47, sidebarProvider, adminProvider, adminWeb, child) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 15),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              sidebarProvider.selectedIndex == 9
-                  ? IconSidebarForAdmin()
-                  : SidebarForAdmin(adminName: widget.addedByName),
-              sizedBoxWT10,
-              Expanded(
-                child: getMainContent(sidebarProvider, adminProvider, adminWeb),
-              ),
-            ],
-          ),
-        );
-      }),
+    return ChangeNotifierProvider<AdminProfileProvider>(
+      create: (context) => AdminProfileProvider()..fetchProfile(),
+      child: Scaffold(
+        backgroundColor: whiteF7F7,
+        body: Consumer3<DashboardScreenProviderForAdmin, AdminProvider,
+                AdminWebProvider>(
+            builder:
+                (context47, sidebarProvider, adminProvider, adminWeb, child) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 15),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                sidebarProvider.selectedIndex == 9
+                    ? IconSidebarForAdmin()
+                    : SidebarForAdmin(adminName: widget.addedByName),
+                sizedBoxWT10,
+                Expanded(
+                  child: getMainContent(sidebarProvider, adminProvider, adminWeb),
+                ),
+              ],
+            ),
+          );
+        }),
+      ),
     );
   }
 }

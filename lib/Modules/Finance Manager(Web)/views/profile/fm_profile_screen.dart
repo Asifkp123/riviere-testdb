@@ -22,60 +22,62 @@ class FMProfileScreen extends StatefulWidget {
 class _FMProfileScreenState extends State<FMProfileScreen> {
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<FMProfileProvider>(
-      create: (context) => FMProfileProvider()
-        ..fetchProfile(
-          context: context,
-          staffName: widget.staffName,
-          staffId: widget.staffId,
-        ),
-      child: Consumer<FMProfileProvider>(
-        builder: (context, provider, child) {
-          if (provider.isLoading) {
-            return const Scaffold(
-              backgroundColor: Colors.white,
-              body: Center(child: CircularProgressIndicator()),
-            );
-          }
+    return Consumer<FMProfileProvider>(
+      builder: (context, provider, child) {
+        if (provider.profileModel == null &&
+            !provider.isLoading &&
+            provider.errorMessage == null) {
+          provider.fetchProfile(
+            context: context,
+            staffName: widget.staffName,
+            staffId: widget.staffId,
+          );
+        }
 
-          if (provider.errorMessage != null && provider.profileModel == null) {
-            return Scaffold(
-              backgroundColor: Colors.white,
-              body: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      provider.errorMessage!,
-                      style: const TextStyle(color: Colors.red, fontSize: 16),
+        if (provider.isLoading) {
+          return const Scaffold(
+            backgroundColor: Colors.white,
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (provider.errorMessage != null && provider.profileModel == null) {
+          return Scaffold(
+            backgroundColor: Colors.white,
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    provider.errorMessage!,
+                    style: const TextStyle(color: Colors.red, fontSize: 16),
+                  ),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: () => provider.fetchProfile(
+                      context: context,
+                      staffName: widget.staffName,
+                      staffId: widget.staffId,
                     ),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
-                      onPressed: () => provider.fetchProfile(
-                        context: context,
-                        staffName: widget.staffName,
-                        staffId: widget.staffId,
-                      ),
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
+                    child: const Text('Retry'),
+                  ),
+                ],
               ),
-            );
-          }
+            ),
+          );
+        }
 
           final FMProfileModel profile = provider.profileModel ??
               FMProfileModel(
-                fullName: widget.staffName ?? 'Finance Manager',
-                empId: 'N/A',
-                loginNumber: 'N/A',
-                designation: 'Finance Manager',
-                region: 'N/A',
+                fullName: widget.staffName ?? '',
+                empId: '',
+                loginNumber: '',
+                designation: '',
+                region: '',
               );
 
           return _buildProfileUI(context, provider, profile);
-        },
-      ),
+      },
     );
   }
 
