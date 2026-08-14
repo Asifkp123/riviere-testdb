@@ -244,17 +244,18 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
           },
         ),
         const SizedBox(width: 15),
-        PrimaryButton_Widget(
-          width: 220,
-          text: 'Create Notification',
-          fontSize: 16,
-          fontweight: wt400,
-          height: 50,
-          onPressed: () {
-            admin.clearNotificationFields();
-            callNext(CreateNotificationScreen(), context);
-          },
-        )
+        if (admin.canAdd('manage_notifications'))
+          PrimaryButton_Widget(
+            width: 220,
+            text: 'Create Notification',
+            fontSize: 16,
+            fontweight: wt400,
+            height: 50,
+            onPressed: () {
+              admin.clearNotificationFields();
+              callNext(CreateNotificationScreen(), context);
+            },
+          )
       ],
     );
   }
@@ -496,35 +497,36 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
                           ),
                         ),
                         const SizedBox(width: 10),
-                        InkWell(
-                          onTap: () {
-                            print(' FIOJRIOFRFRRJIFERI ');
-                            showDeleteConfirmationDialoggg(
-                              context,
-                              sub:
-                                  "Are you sure you want to delete the notification?",
-                              cancelText: "Cancel",
-                              okText: "Delete",
-                              onOkPressed: () {
-                                admin.deletedNotifications(
-                                    data.notificationId, context);
-                              },
-                            );
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: red04700),
-                            ),
-                            child: const Icon(
-                              Icons.delete_outline_outlined,
-                              color: Colors.red,
-                              size: 15,
+                        if (admin.canDelete('manage_notifications'))
+                          InkWell(
+                            onTap: () {
+                              print(' FIOJRIOFRFRRJIFERI ');
+                              showDeleteConfirmationDialoggg(
+                                context,
+                                sub:
+                                    "Are you sure you want to delete the notification?",
+                                cancelText: "Cancel",
+                                okText: "Delete",
+                                onOkPressed: () {
+                                  admin.deletedNotifications(
+                                      data.notificationId, context);
+                                },
+                              );
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: red04700),
+                              ),
+                              child: const Icon(
+                                Icons.delete_outline_outlined,
+                                color: Colors.red,
+                                size: 15,
+                              ),
                             ),
                           ),
-                        ),
                       ],
                     ),
                   ],

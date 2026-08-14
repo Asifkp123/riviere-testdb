@@ -473,7 +473,8 @@ class _PhoneOrderPageCustomerCareWebState
                               region: widget.region, from: 'phoneorder'),
                           sizedBoxHT10,
                           const PaymentType_Widget(),
-                          value.radioVal == "Bank Transfer"
+                          value.radioVal == "Bank Transfer" ||
+                                  value.radioVal == "Payment Link"
                               ? Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -568,91 +569,96 @@ class _PhoneOrderPageCustomerCareWebState
                                                 ),
                                               ),
                                             ),
-                                    ),
-                                    SizedBox(height: 15),
-                                    Container(
-                                      width: width / 3.3, // 3 items per row
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 4),
-                                      decoration: BoxDecoration(
-                                        border: Border.all(
-                                            width: 1, color: Colors.black12),
-                                        color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: Padding(
+                                          ),
+                                    if (value.radioVal == "Bank Transfer") ...[
+                                      const SizedBox(height: 15),
+                                      Container(
+                                        width: width / 3.3, // 3 items per row
                                         padding: const EdgeInsets.symmetric(
-                                            horizontal: 10, vertical: 12),
-                                        child: Column(
-                                          children: [
+                                            vertical: 4),
+                                        decoration: BoxDecoration(
+                                          border: Border.all(
+                                              width: 1, color: Colors.black12),
+                                          color: whiteFFFF,
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10, vertical: 12),
+                                          child: Column(
+                                            children: [
                                             // Top Row (Product Name and Price)
 
-                                            Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                Row(
-                                                  children: [
-                                                    const Icon(
-                                                        Icons.sell_outlined,
-                                                        size: 17),
-                                                    sizedBoxWT10,
-                                                    Text_Widget(
-                                                      text: "Amount",
-                                                      fontSize: font12,
-                                                      fontweight: wt600,
-                                                      color: black1111,
-                                                    ),
-                                                  ],
-                                                ),
-                                                Container(
-                                                  width: width / 6,
-                                                  height: 46,
-                                                  decoration: BoxDecoration(
-                                                    border: Border.all(
-                                                        width: 1,
-                                                        color: Colors.black12),
-                                                    color:
-                                                        const Color(0xffF4F4F4),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            12),
-                                                  ),
-                                                  child: TextFormField(
-                                                      // controller: value.selectedProducts[index].proQuantity,
-                                                      controller: value
-                                                          .phoneOrderAmountController,
-                                                      keyboardType:
-                                                          TextInputType.number,
-                                                      textAlign:
-                                                          TextAlign.center,
-                                                      style: TextStyle(
-                                                        fontSize: font14,
-                                                        fontWeight:
-                                                            FontWeight.w500,
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  Row(
+                                                    children: [
+                                                      const Icon(
+                                                          Icons.sell_outlined,
+                                                          size: 17),
+                                                      sizedBoxWT10,
+                                                      Text_Widget(
+                                                        text: "Amount",
+                                                        fontSize: font12,
+                                                        fontweight: wt600,
                                                         color: black1111,
                                                       ),
-                                                      decoration:
-                                                          const InputDecoration(
-                                                        border:
-                                                            InputBorder.none,
-                                                        contentPadding:
-                                                            EdgeInsets.zero,
-                                                      ),
-                                                      inputFormatters: [
-                                                        FilteringTextInputFormatter
-                                                            .digitsOnly,
+                                                    ],
+                                                  ),
+                                                  Container(
+                                                    width: width / 6,
+                                                    height: 46,
+                                                    decoration: BoxDecoration(
+                                                      border: Border.all(
+                                                          width: 1,
+                                                          color:
+                                                              Colors.black12),
+                                                      color: const Color(
+                                                          0xffF4F4F4),
+                                                      borderRadius:
+                                                          BorderRadius
+                                                              .circular(12),
+                                                    ),
+                                                    child: TextFormField(
+                                                      // controller: value.selectedProducts[index].proQuantity,
+                                                        controller: value
+                                                            .phoneOrderAmountController,
+                                                        keyboardType:
+                                                            TextInputType.number,
+                                                        textAlign:
+                                                            TextAlign.center,
+                                                        style: TextStyle(
+                                                          fontSize: font14,
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                          color: black1111,
+                                                        ),
+                                                        decoration:
+                                                            const InputDecoration(
+                                                          border:
+                                                              InputBorder.none,
+                                                          contentPadding:
+                                                              EdgeInsets.zero,
+                                                        ),
+                                                        inputFormatters: [
+                                                          FilteringTextInputFormatter
+                                                              .digitsOnly,
                                                         // LengthLimitingTextInputFormatter(4), // Allow up to 9999
-                                                      ],
-                                                      onChanged: (newValue) {}),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
+                                                        ],
+                                                        onChanged:
+                                                            (newValue) {}),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
-                                    )
+                                    ],
                                   ],
                                 )
                               : const SizedBox(),
@@ -911,15 +917,16 @@ class _PhoneOrderPageCustomerCareWebState
                                             backgroundColor: Colors.red,
                                           ),
                                         );
-                                      } else if (value.radioVal ==
-                                              "Bank Transfer" &&
+                                      } else if ((value.radioVal ==
+                                              "Bank Transfer" ||
+                                          value.radioVal == "Payment Link") &&
                                           value.selectedPhoneOrderImage ==
                                               null) {
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
-                                          const SnackBar(
+                                          SnackBar(
                                             content: Text(
-                                                "Please upload bank transfer document"),
+                                                "Please upload ${value.radioVal == 'Bank Transfer' ? 'bank transfer' : 'payment link'} document"),
                                             backgroundColor: Colors.red,
                                           ),
                                         );

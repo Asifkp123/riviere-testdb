@@ -216,7 +216,8 @@ class AddRoutesScreen extends StatelessWidget {
                               provider.clearRouteControllers();
                             })),
                     sizedBoxWT15,
-                    Expanded(
+                    if (from == "edit" ? provider.canEdit('routes') : provider.canAdd('routes'))
+                      Expanded(
                         child: provider.isAddingRoute
                             ? const Center(child: SizedBox(
                           height: 24,
@@ -281,7 +282,8 @@ class AddRoutesScreen extends StatelessWidget {
                                 }
                               }
 
-                          }}))
+                          }}),
+                      )
                   ],
                 );
               }

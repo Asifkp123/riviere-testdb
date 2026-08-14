@@ -299,7 +299,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void setRadioSelection(int value, String label) {
     _radioSelected = value;
     _radioVal = label;
-    if (label != 'Bank Transfer') {
+    if (label != 'Bank Transfer' && label != 'Payment Link') {
       phoneOrderAmountController.clear();
       selectedPhoneOrderImage = null;
       compressedImage = null;
@@ -22172,6 +22172,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         case 'Bank Transfer':
           _radioSelected = 4;
           break;
+        case 'Payment Link':
+          _radioSelected = 5;
+          break;
         default:
           _radioSelected = 1;
       }
@@ -23153,6 +23156,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         case 'Bank Transfer':
           _radioSelected = 4;
           break;
+        case 'Payment Link':
+          _radioSelected = 5;
+          break;
         default:
           _radioSelected = 1; // Default to Cash
       }
@@ -23249,6 +23255,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           break;
         case 'Bank Transfer':
           _radioSelected = 4;
+          break;
+        case 'Payment Link':
+          _radioSelected = 5;
           break;
         default:
           _radioSelected = 1; // Default to Cash

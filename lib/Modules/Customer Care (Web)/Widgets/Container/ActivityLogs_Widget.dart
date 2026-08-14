@@ -625,9 +625,10 @@ class ActivityLogs_Widget extends StatelessWidget {
                 ),
               ],
             ),
-            // Transaction Document (if payment is Bank Transfer)
+            // Transaction Document (if payment is Bank Transfer or Payment Link)
             if (log.phoneOrderDeliveryStatus != "CANCELLED" &&
-                log.paymentType == "Bank Transfer") ...[
+                (log.paymentType == "Bank Transfer" ||
+                    log.paymentType == "Payment Link")) ...[
               sizedBoxHT10,
               InkWell(
                 onTap: () {

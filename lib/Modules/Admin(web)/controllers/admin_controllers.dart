@@ -115,17 +115,17 @@ class AdminProvider with ChangeNotifier {
   Future<void> _loadEssentialData() async {
     log("🚀 Starting essential data loading...");
 
-    // Priority 1: Regions (needed for most screens)
-    await Future.delayed(Duration(milliseconds: 500));
-    if (!shouldAbortFetch()) {
-      await fetchRegionsFromFirestore();
-    }
+    // // Priority 1: Regions (needed for most screens)
+    // await Future.delayed(Duration(milliseconds: 500));
+    // if (!shouldAbortFetch()) {
+    //   await fetchRegionsFromFirestore();
+    // }
 
     // Priority 2: Routes & Locations (needed for navigation)
     await Future.delayed(Duration(milliseconds: 300));
     if (!shouldAbortFetch()) {
       await fetchRegions();
-      await getRegionsForAdmin();
+      // await getRegionsForAdmin();
       await fetchJobRoles();
       getJobRollForAdmin();
       // await getRouteDetails(); // ✅ Fetch route details on startup
@@ -147,60 +147,6 @@ class AdminProvider with ChangeNotifier {
     // _loadBackgroundData();
   }
 
-  /// Load non-essential data in background
-  Future<void> _loadBackgroundData() async {
-    log("🔄 Starting background data loading...");
-
-    // ✅ REORDERED: Light tasks first, heavy tasks last
-    // Note: Void fun are wrapped in Future() to make them awaitable
-    final backgroundTasks = [
-      // Light tasks (fast)
-      () => fetchStaffTypes(),
-      // () => getRegionsForAdmin(),
-      () => fetchFiltersFromBills(),
-      () => Future.sync(() => getRegionsForAddRoute()), // Wrap void function
-      () => getSuppliers(),
-      () => getCustomerTypes(),
-      () => fetchJobRoles(),
-
-      // Medium tasks
-      () => fetchAllRegions(),
-      () => Future.sync(() => _filterCustomers()), // Wrap void function
-      () => getRegion(),
-      () => fetchAllPendingFOCForAdmin(),
-      () => fetchAllApprovedFOCForAdmin(),
-      () => fetchAndAddSalesExecutiveNames(),
-      () => fetchAndAddSalesExecutiveAndSalesmanNames(),
-      () => fetchAndAddSalesManNames(),
-      () => getAllregions(),
-
-      // Heavy tasks (last - getBuildings fetches 29k+ records!)
-      () => Future.sync(() =>
-          getBuildingNamesForSelectedLocationRouteAndRegion()), // Wrap sync function
-      () => getBuildings(), // ⚠️ HEAVY: 29,316 buildings
-    ];
-
-    // Execute tasks sequentially with delays
-    for (int i = 0; i < backgroundTasks.length; i++) {
-      await Future.delayed(Duration(milliseconds: 300));
-      if (shouldAbortFetch()) {
-        log("⚠️ Background loading aborted (user logged out)");
-        return;
-      }
-
-      try {
-        final startTime = DateTime.now().millisecond;
-        log("📦 Background task ${i + 1}/${backgroundTasks.length} started");
-        await backgroundTasks[i](); // ✅ MUST HAVE AWAIT
-        final endTime = DateTime.now().millisecond;
-        log("✅ Background task ${i + 1}/${backgroundTasks.length} completed (${endTime - startTime}ms)");
-      } catch (e) {
-        log("❌ Background task ${i + 1} failed: $e");
-      }
-    }
-
-    log("✅ All background data loading completed");
-  }
 
   /// Call this method before any fetch operation to check if user is logged out
   bool shouldAbortFetch() {
@@ -2390,7 +2336,7 @@ class AdminProvider with ChangeNotifier {
         );
       });
       if (from != "NEW") {
-        getRegionsForAdmin();
+        // getRegionsForAdmin();
         HashMap<String, Object> logmap = HashMap();
         logmap["EDITED_BY"] = "";
         logmap["EDITED_TIME"] = DateTime.now();
@@ -2713,7 +2659,7 @@ class AdminProvider with ChangeNotifier {
       }
       regionModelList.removeWhere((region) => region.regionId == regionId);
 
-      await getRegionsForAdmin();
+      // await getRegionsForAdmin();
 
       // if (context.mounted) {
 
@@ -3523,21 +3469,46 @@ List<String> locationNamesTo=[];
   }
 
 // Update getLocationsForAdmin to return Future
-  Future<void> getLocationsForAdmin() async {
+  bool isFetchingMoreLocations = false;
+  bool hasMoreLocations = true;
+  DocumentSnapshot? _lastLocationDoc;
+  static const int _locationsPageSize = 100;
+  Future<void> getLocationsForAdmin({bool loadMore = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getLocationsForAdmin',
     );
+
+    if (loadMore && (isFetchingMoreLocations || !hasMoreLocations)) {
+      session.end();
+      return;
+    }
+
     try {
-      var value = await db
+      if (loadMore) {
+        isFetchingMoreLocations = true;
+      } else {
+        // Fresh load - reset pagination state
+        _lastLocationDoc = null;
+        hasMoreLocations = true;
+        locationsModelList.clear();
+      }
+      notifyListeners();
+
+      Query query = db
           .collection("LOCATIONS")
           .orderBy("ADDED_DATE", descending: true)
-          .get();
-    session.trackRead('LOCATIONS', 'query', value.docs.length);
+          .limit(_locationsPageSize);
+
+      if (loadMore && _lastLocationDoc != null) {
+        query = query.startAfterDocument(_lastLocationDoc!);
+      }
+
+      var value = await query.get();
+      session.trackRead('LOCATIONS', 'query', value.docs.length);
 
       if (value.docs.isNotEmpty) {
-        locationsModelList.clear();
         for (var element in value.docs) {
-          Map<String, dynamic> loc = element.data();
+          Map<String, dynamic> loc = element.data() as Map<String, dynamic>;
           DateTime? createdDate;
 
           if (loc["ADDED_DATE"] is Timestamp) {
@@ -3555,13 +3526,19 @@ List<String> locationNamesTo=[];
               createdDate));
         }
 
-        // Update filtered list after refreshing main list
+        _lastLocationDoc = value.docs.last;
+        hasMoreLocations = value.docs.length == _locationsPageSize;
+
         searchLocations();
+      } else {
+        hasMoreLocations = false;
       }
+
       notifyListeners();
     } catch (e) {
       print("Error fetching locations: $e");
     } finally {
+      isFetchingMoreLocations = false;
       session.end();
     }
   }
@@ -3633,11 +3610,26 @@ List<String> locationNamesTo=[];
     notifyListeners();
   }
 
-  Future<void> fetchInitialLocations({String? region, String? route}) async {
+  Future<void> fetchInitialLocations({
+    String? region,
+    String? route,
+    bool isLoadMore = false,
+  })
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchInitialLocations',
     );
-    isLoadingLocations = true;
+
+    if (isLoadMore && (isFetchingMoreLocations || !hasMoreLocations)) {
+      session.end();
+      return;
+    }
+
+    if (isLoadMore) {
+      isFetchingMoreLocations = true;
+    } else {
+      isLoadingLocations = true;
+    }
     notifyListeners();
 
     try {
@@ -3646,7 +3638,6 @@ List<String> locationNamesTo=[];
 
       dynamic countQuery = db.collection("LOCATIONS");
       dynamic query = db.collection("LOCATIONS");
-      // .limit(locationPageSize);
 
       // ✅ REGION FILTER
       if (regionName.isNotEmpty && regionName != "All") {
@@ -3662,33 +3653,49 @@ List<String> locationNamesTo=[];
             countQuery.where("LOCATION_ROUTE", isEqualTo: routeNo.trim());
       }
 
+      if (isLoadMore && locationLastDocument != null) {
+        query = query.startAfterDocument(locationLastDocument!);
+      }
+
       print("🔍 Fetching LOCATIONS for region=$regionName, route=$routeNo");
 
-      final countSnapshot = await countQuery.count().get();
-      session.trackRead('LOCATIONS', 'query', 1);
-      locationDocCount = countSnapshot.count ?? 0;
+      if (!isLoadMore) {
+        final countSnapshot = await countQuery.count().get();
+        session.trackRead('LOCATIONS', 'query', 1);
+        locationDocCount = countSnapshot.count ?? 0;
 
-      final queryCountSnapshot = await query.count().get();
-      session.trackRead('LOCATIONS', 'query', 1);
-      locationAllDocCount = queryCountSnapshot.count ?? 0;
+        final queryCountSnapshot = await query.count().get();
+        session.trackRead('LOCATIONS', 'query', 1);
+        locationAllDocCount = queryCountSnapshot.count ?? 0;
+      }
 
-      final querySnapshot = await query.get();
+      final querySnapshot = await query.limit(100).get();
       session.trackRead('LOCATIONS', 'query', 1);
 
       if (querySnapshot.docs.isNotEmpty) {
-        locationPages = [querySnapshot.docs];
+        if (isLoadMore) {
+          locationPages.add(querySnapshot.docs);
+        } else {
+          locationPages = [querySnapshot.docs];
+        }
         locationLastDocument = querySnapshot.docs.last;
         locationCurrentPageIndex = 0;
-        _processFetchedLocationData(querySnapshot.docs);
+        hasMoreLocations = querySnapshot.docs.length == 100;
+
+        _processFetchedLocationData(querySnapshot.docs, isLoadMore: isLoadMore);
       } else {
-        locationsList.clear();
-        filterLocationsList.clear();
-        locationDocCount = 0;
+        hasMoreLocations = false;
+        if (!isLoadMore) {
+          locationsList.clear();
+          filterLocationsList.clear();
+          locationDocCount = 0;
+        }
       }
     } catch (e) {
       print("❌ Error fetching initial locations: $e");
     } finally {
       isLoadingLocations = false;
+      isFetchingMoreLocations = false;
       notifyListeners();
       session.end();
     }
@@ -3765,11 +3772,13 @@ List<String> locationNamesTo=[];
     }
   }
 
-  void _processFetchedLocationData(List<DocumentSnapshot> docs) {
-    locationsList.clear();
-    filterLocationsList.clear();
+  void _processFetchedLocationData(List<DocumentSnapshot> docs, {bool isLoadMore = false}) {
+    if (!isLoadMore) {
+      locationsList.clear();
+      filterLocationsList.clear();
+    }
 
-    int startSerial = locationCurrentPageIndex * locationPageSize + 1;
+    int startSerial = locationsList.length + 1;
     for (int i = 0; i < docs.length; i++) {
       final data = docs[i].data() as Map<String, dynamic>?;
       if (data == null) continue;
@@ -3907,7 +3916,8 @@ List<String> locationNamesTo=[];
 
   List<String> availableLoc = [];
   Future<List<String>> getLocationByRegionAdmin(
-      BuildContext context, String region) async {
+      BuildContext context, String region)
+  async {
     if (region.isEmpty) {
       print("No region selected, no Location to display");
       availableLoc = [];
@@ -4649,12 +4659,11 @@ List<String> locationNamesTo=[];
     filterBuildingsLocal();
     notifyListeners();
   }
-
-  Future<void> searchBuilding() async {
+  Future<void> searchBuildingNew({bool isLoadMore = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'searchBuilding',
     );
-    // Don't fetch if no filter is active
+
     if (_selectedRegions == 'All' &&
         selectedBuildRoute.isEmpty &&
         selectedBuildLocation.isEmpty) {
@@ -4664,7 +4673,18 @@ List<String> locationNamesTo=[];
       return;
     }
 
-    listBuildingDetailsLoader = true;
+    if (isLoadMore && (isFetchingMoreBuildings || !hasMoreBuildings)) {
+      session.end();
+      return;
+    }
+
+    if (isLoadMore) {
+      isFetchingMoreBuildings = true;
+    } else {
+      listBuildingDetailsLoader = true;
+      buildingLastDocument = null;
+      hasMoreBuildings = true;
+    }
     notifyListeners();
 
     try {
@@ -4680,10 +4700,56 @@ List<String> locationNamesTo=[];
         query = query.where("LOCATION", isEqualTo: selectedBuildLocation);
       }
 
-      var datas = await query.orderBy("ADDED_DATE", descending: true).get();
+
+      final nameQuery = searchBuildingNameController.text.trim();
+      final numberQuery = searchBuildingNumberController.text.trim();
+      if (nameQuery.isNotEmpty || numberQuery.isNotEmpty) {
+        query = query
+            .orderBy("BUILDING_NAME")
+            .startAt([nameQuery])
+            .endAt(['$nameQuery\uf8ff']);
+
+        var datas = await query.get();
+        session.trackRead('BUILDINGS', 'query', datas.docs.length);
+
+        fetchedBuildingsList = datas.docs.map((element) {
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          return BuildingsDetails(
+            map["BUILDING_ID"] ?? '',
+            map["REGION"] ?? '',
+            map["REGION_ID"] ?? '',
+            map["BUILDING_NAME"] ?? '',
+            map["BUILDING_NUMBER"] ?? '',
+            double.tryParse(map["LATITUDE"].toString()) ?? 0.0,
+            double.tryParse(map["LONGITUDE"].toString()) ?? 0.0,
+            map["STREET_NAME"] ?? '',
+            map["ROUTE_NUMBER"] ?? '',
+            map["LOCATION"] ?? '',
+            map["SECTION"] ?? '',
+          );
+        }).toList();
+
+        hasMoreBuildings = false;
+        filterBuildingsLocal();
+
+        listBuildingDetailsLoader = false;
+        isFetchingMoreBuildings = false;
+        notifyListeners();
+        session.end();
+        return;
+      }
+
+
+      query = query.orderBy("ADDED_DATE", descending: true);
+
+      if (isLoadMore && buildingLastDocument != null) {
+        query = query.startAfterDocument(buildingLastDocument!);
+      }
+
+      var datas = await query.limit(100).get();
       session.trackRead('BUILDINGS', 'query', datas.docs.length);
 
-      fetchedBuildingsList = datas.docs.map((element) {
+      List<BuildingsDetails> newBuildings = datas.docs.map((element) {
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
         return BuildingsDetails(
           map["BUILDING_ID"] ?? '',
@@ -4700,19 +4766,193 @@ List<String> locationNamesTo=[];
         );
       }).toList();
 
+      if (isLoadMore) {
+        fetchedBuildingsList = [...fetchedBuildingsList, ...newBuildings];
+      } else {
+        fetchedBuildingsList = newBuildings;
+      }
+
+      if (datas.docs.isNotEmpty) {
+        buildingLastDocument = datas.docs.last;
+      }
+      hasMoreBuildings = datas.docs.length == 100;
+
       filterBuildingsLocal();
     } catch (e) {
       print('error in listing buildings :$e');
-      fetchedBuildingsList = [];
-      filteredBuildingDetailsList = [];
+      if (!isLoadMore) {
+        fetchedBuildingsList = [];
+        filteredBuildingDetailsList = [];
+      }
     } finally {
       session.end();
     }
 
     listBuildingDetailsLoader = false;
+    isFetchingMoreBuildings = false;
     notifyListeners();
   }
 
+  bool isFetchingMoreBuildings = false;
+  bool hasMoreBuildings = true;
+  DocumentSnapshot? buildingLastDocument;
+  // Future<void> searchBuilding() async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'searchBuilding',
+  //   );
+  //   // Don't fetch if no filter is active
+  //   if (_selectedRegions == 'All' &&
+  //       selectedBuildRoute.isEmpty &&
+  //       selectedBuildLocation.isEmpty) {
+  //     fetchedBuildingsList = [];
+  //     filteredBuildingDetailsList = [];
+  //     notifyListeners();
+  //     return;
+  //   }
+  //
+  //   listBuildingDetailsLoader = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     Query query = db.collection("BUILDINGS");
+  //
+  //     if (_selectedRegions != 'All') {
+  //       query = query.where("REGION", isEqualTo: _selectedRegions);
+  //     }
+  //     if (selectedBuildRoute.isNotEmpty) {
+  //       query = query.where("ROUTE_NUMBER", isEqualTo: selectedBuildRoute);
+  //     }
+  //     if (selectedBuildLocation.isNotEmpty) {
+  //       query = query.where("LOCATION", isEqualTo: selectedBuildLocation);
+  //     }
+  //
+  //     var datas = await query.orderBy("ADDED_DATE", descending: true).get();
+  //     session.trackRead('BUILDINGS', 'query', datas.docs.length);
+  //
+  //     fetchedBuildingsList = datas.docs.map((element) {
+  //       Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+  //       return BuildingsDetails(
+  //         map["BUILDING_ID"] ?? '',
+  //         map["REGION"] ?? '',
+  //         map["REGION_ID"] ?? '',
+  //         map["BUILDING_NAME"] ?? '',
+  //         map["BUILDING_NUMBER"] ?? '',
+  //         double.tryParse(map["LATITUDE"].toString()) ?? 0.0,
+  //         double.tryParse(map["LONGITUDE"].toString()) ?? 0.0,
+  //         map["STREET_NAME"] ?? '',
+  //         map["ROUTE_NUMBER"] ?? '',
+  //         map["LOCATION"] ?? '',
+  //         map["SECTION"] ?? '',
+  //       );
+  //     }).toList();
+  //
+  //     filterBuildingsLocal();
+  //   } catch (e) {
+  //     print('error in listing buildings :$e');
+  //     fetchedBuildingsList = [];
+  //     filteredBuildingDetailsList = [];
+  //   } finally {
+  //     session.end();
+  //   }
+  //
+  //   listBuildingDetailsLoader = false;
+  //   notifyListeners();
+  // }
+  Future<void> searchBuilding({bool isLoadMore = false}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'searchBuilding',
+    );
+    // Don't fetch if no filter is active
+    if (_selectedRegions == 'All' &&
+        selectedBuildRoute.isEmpty &&
+        selectedBuildLocation.isEmpty) {
+      fetchedBuildingsList = [];
+      filteredBuildingDetailsList = [];
+      notifyListeners();
+      return;
+    }
+
+    // ✅ PUTHIYATH: load more aanenkil duplicate call block
+    if (isLoadMore && (isFetchingMoreBuildings || !hasMoreBuildings)) {
+      session.end();
+      return;
+    }
+
+    if (isLoadMore) {
+      isFetchingMoreBuildings = true;
+    } else {
+      listBuildingDetailsLoader = true;
+      buildingLastDocument = null;
+      hasMoreBuildings = true;
+    }
+    notifyListeners();
+
+    try {
+      Query query = db.collection("BUILDINGS");
+
+      if (_selectedRegions != 'All') {
+        query = query.where("REGION", isEqualTo: _selectedRegions);
+      }
+      if (selectedBuildRoute.isNotEmpty) {
+        query = query.where("ROUTE_NUMBER", isEqualTo: selectedBuildRoute);
+      }
+      if (selectedBuildLocation.isNotEmpty) {
+        query = query.where("LOCATION", isEqualTo: selectedBuildLocation);
+      }
+
+      query = query.orderBy("ADDED_DATE", descending: true);
+
+
+      if (isLoadMore && buildingLastDocument != null) {
+        query = query.startAfterDocument(buildingLastDocument!);
+      }
+
+      var datas = await query.limit(100).get();
+      session.trackRead('BUILDINGS', 'query', datas.docs.length);
+
+      List<BuildingsDetails> newBuildings = datas.docs.map((element) {
+        Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+        return BuildingsDetails(
+          map["BUILDING_ID"] ?? '',
+          map["REGION"] ?? '',
+          map["REGION_ID"] ?? '',
+          map["BUILDING_NAME"] ?? '',
+          map["BUILDING_NUMBER"] ?? '',
+          double.tryParse(map["LATITUDE"].toString()) ?? 0.0,
+          double.tryParse(map["LONGITUDE"].toString()) ?? 0.0,
+          map["STREET_NAME"] ?? '',
+          map["ROUTE_NUMBER"] ?? '',
+          map["LOCATION"] ?? '',
+          map["SECTION"] ?? '',
+        );
+      }).toList();
+
+      if (isLoadMore) {
+        fetchedBuildingsList = [...fetchedBuildingsList, ...newBuildings];
+      } else {
+        fetchedBuildingsList = newBuildings;
+      }
+
+      if (datas.docs.isNotEmpty) {
+        buildingLastDocument = datas.docs.last;
+      }
+      hasMoreBuildings = datas.docs.length == 100;
+
+      filterBuildingsLocal();
+    } catch (e) {
+      print('error in listing buildings :$e');
+      if (!isLoadMore) {
+        fetchedBuildingsList = [];
+        filteredBuildingDetailsList = [];
+      }
+    } finally {
+      session.end();
+    }
+
+    listBuildingDetailsLoader = false;
+    isFetchingMoreBuildings = false;
+    notifyListeners();
+  }
   void clearBuildingScreen() {
     _selectedRegions = 'All';
     selectedBuildRoute = '';
@@ -4743,6 +4983,9 @@ List<String> locationNamesTo=[];
     searchBuildingNameController.clear();
     searchBuildingNumberController.clear();
     filteredBuildingDetailsList = [];
+    buildingLastDocument = null;
+    hasMoreBuildings = true;
+    isFetchingMoreBuildings = false;
     // searchBuilding();
     // getBuildingDetails();
     notifyListeners();
@@ -7037,20 +7280,7 @@ List<String> locationNamesTo=[];
     return DateTime.now().difference(_lastCountFetch!) > _countCacheDuration;
   }
 
-  Future<void> _fetchAllFilterCountsOptimized() async {
-    try {
-      // Run all count queries in parallel using Future.wait
-      await Future.wait([
-        _getRegionCounts(),
-        _getStaffRoleCounts(),
-        _getTotalCount(),
-      ]);
 
-      _lastCountFetch = DateTime.now();
-    } catch (e) {
-      debugPrint('Error fetching filter counts: $e');
-    }
-  }
 
   Future<void> _getTotalCount() async {
     final session = FirestoreLogger.I.startSession(
@@ -7063,65 +7293,6 @@ List<String> locationNamesTo=[];
     staffDocCount = count.count ?? 0;
   }
 
-  Future<void> _getRegionCounts() async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: '_getRegionCounts',
-    );
-    try {
-      final snapshot = await db.collection("STAFF_DETAILS").get();
-      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
-      regionCounts.clear();
-
-      for (var doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>? ?? {};
-        final regionId = data['STAFF_REGION']?.toString() ?? '';
-        final role = data['STAFF_JOB_ROLE']?.toString() ?? '';
-        final status = data['STATUS']?.toString() ?? '';
-
-        // Only count if document matches currently selected job role and status
-        if ((selectedStaffRole == 'All' || role == selectedStaffRole) &&
-            (selectedStatuss == 'All' || status == selectedStatuss)) {
-          if (regionId.isNotEmpty) {
-            regionCounts[regionId] = (regionCounts[regionId] ?? 0) + 1;
-          }
-        }
-      }
-    } catch (e) {
-      debugPrint('Error in _getRegionCounts: $e');
-    } finally {
-      session.end();
-    }
-  }
-
-  Future<void> _getStaffRoleCounts() async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: '_getStaffRoleCounts',
-    );
-    try {
-      final snapshot = await db.collection("STAFF_DETAILS").get();
-      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
-      staffRoleCounts.clear();
-
-      for (var doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>? ?? {};
-        final role = data['STAFF_JOB_ROLE']?.toString() ?? '';
-        final region = data['STAFF_REGION']?.toString() ?? '';
-        final status = data['STATUS']?.toString() ?? '';
-
-        // Only count if document matches currently selected region and status
-        if ((selectedRegionId == 'All' || region == selectedRegionId) &&
-            (selectedStatuss == 'All' || status == selectedStatuss)) {
-          if (role.isNotEmpty) {
-            staffRoleCounts[role] = (staffRoleCounts[role] ?? 0) + 1;
-          }
-        }
-      }
-    } catch (e) {
-      debugPrint('Error in _getStaffRoleCounts: $e');
-    } finally {
-      session.end();
-    }
-  }
 
   /// Process documents efficiently
   Future<void> _processStaffDocs(List<DocumentSnapshot> docs) async {
@@ -9765,6 +9936,119 @@ List<String> locationNamesTo=[];
     });
     return result;
   }
+
+  // Authenticated Admin Permissions state
+  Map<String, Map<String, bool>> authenticatedAdminPermissions = {};
+  bool hasFetchedPermissions = false;
+
+  Future<void> fetchAuthenticatedAdminPermissions(String phone) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAuthenticatedAdminPermissions',
+    );
+    try {
+      if (phone.trim().isNotEmpty) {
+        var query = await db
+            .collection('STAFF_DETAILS')
+            .where('STAFF_PHONE_NUMBER', isEqualTo: phone.trim())
+            .limit(1)
+            .get();
+        session.trackRead('STAFF_DETAILS', 'query', query.docs.length);
+
+        if (query.docs.isNotEmpty) {
+          var data = query.docs.first.data();
+          if (data.containsKey("PERMISSIONS") && data["PERMISSIONS"] != null) {
+            Map<String, dynamic> rawPerms =
+                Map<String, dynamic>.from(data["PERMISSIONS"]);
+            _parseAuthenticatedAdminPermissions(rawPerms);
+            hasFetchedPermissions = true;
+            notifyListeners();
+            return;
+          }
+        }
+      }
+      _setDefaultFullPermissions();
+      hasFetchedPermissions = true;
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching authenticated admin permissions: $e");
+      _setDefaultFullPermissions();
+      hasFetchedPermissions = true;
+      notifyListeners();
+    } finally {
+      session.end();
+    }
+  }
+
+  void _parseAuthenticatedAdminPermissions(Map<String, dynamic> rawPerms) {
+    Map<String, Map<String, bool>> parsed = {};
+    rawPerms.forEach((modKey, actVal) {
+      if (actVal is Map) {
+        Map<String, bool> actMap = {};
+        actVal.forEach((actKey, val) {
+          actMap[actKey.toString()] = val == true;
+        });
+        parsed[modKey.toString()] = actMap;
+      }
+    });
+    authenticatedAdminPermissions = parsed;
+  }
+
+  void _setDefaultFullPermissions() {
+    final modules = [
+      {'key': 'new_enquiry', 'actions': ['view', 'edit']},
+      {'key': 'phone_order', 'actions': ['view']},
+      {'key': 'same_customer', 'actions': ['view']},
+      {'key': 'service_request', 'actions': ['view']},
+      {'key': 'routes', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'staffs', 'actions': ['view', 'add', 'edit', 'delete', 'mark_vacation']},
+      {'key': 'coupons', 'actions': ['view', 'add', 'delete']},
+      {'key': 'products', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'manage_notifications', 'actions': ['view', 'add']},
+      {'key': 'customers', 'actions': ['view', 'edit']},
+      {'key': 'reports', 'actions': ['view']},
+      {'key': 'complaint_category', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'region', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'location', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'buildings', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'customer_type', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'add_job_role', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'current_supplier', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'update_agreement', 'actions': ['view']},
+      {'key': 'update_permission', 'actions': ['view']},
+      {'key': 'dsr_clearance', 'actions': ['view']},
+      {'key': 'sales_clearance', 'actions': ['view']},
+      {'key': 'bulk_change', 'actions': ['view']},
+      {'key': 'compositions', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'price_request', 'actions': ['view']},
+      {'key': 'default_region', 'actions': ['view']},
+    ];
+    Map<String, Map<String, bool>> full = {};
+    for (var m in modules) {
+      String modKey = m['key'] as String;
+      List<String> actions = m['actions'] as List<String>;
+      Map<String, bool> actMap = {};
+      for (var act in actions) {
+        actMap[act] = true;
+      }
+      full[modKey] = actMap;
+    }
+    authenticatedAdminPermissions = full;
+  }
+
+  bool hasAdminPermission(String moduleKey, String actionKey) {
+    if (!hasFetchedPermissions) {
+      return true;
+    }
+    if (!authenticatedAdminPermissions.containsKey(moduleKey)) {
+      return true;
+    }
+    return authenticatedAdminPermissions[moduleKey]?[actionKey] ?? true;
+  }
+
+  bool canView(String moduleKey) => hasAdminPermission(moduleKey, 'view');
+  bool canAdd(String moduleKey) => hasAdminPermission(moduleKey, 'add');
+  bool canEdit(String moduleKey) => hasAdminPermission(moduleKey, 'edit');
+  bool canDelete(String moduleKey) => hasAdminPermission(moduleKey, 'delete');
 
   // Clear Staff Details........
   void clearStaffField() {
@@ -13549,31 +13833,78 @@ List<String> locationNamesTo=[];
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRegions',
     );
+
+    if (shouldAbortFetch()) return;
+    print('entering adminfetc,,,,,,,,,,,,,,.............');
+    print("dsfhdghdvhf");
+
     try {
+      isLoadingRegions = true;
+
       allRegionsList.clear();
+      _regionsList.clear();
+
       final QuerySnapshot snapshot = await db
           .collection("REGIONS")
           .orderBy("ADDED_DATE", descending: true)
           .get();
-          session.trackRead('REGIONS', 'query', snapshot.docs.length);
+
+      session.trackRead('REGIONS', 'query', snapshot.docs.length);
+
+      if (shouldAbortFetch()) return;
+
+      print("TOTAL DOCS : ${snapshot.docs.length}");
+
+      regionListForRepost = ['Region'];
+
 
       if (snapshot.docs.isNotEmpty) {
-        _regionsList.clear();
-        for (var doc in snapshot.docs) {
-          final data = doc.data() as Map<String, dynamic>;
-          _regionsList.add(RegionModel(
-            doc.id,
-            data['REGION_NAME'] ?? '',
-            false,
-          ));
-        }
-        notifyListeners();
+        regionModelList.clear();
       }
+
+      for (var doc in snapshot.docs) {
+        print('docdataregions: ${doc.data()}');
+        final data = doc.data() as Map<String, dynamic>;
+
+
+        _regionsList.add(RegionModel(
+          doc.id,
+          data['REGION_NAME'] ?? '',
+          false,
+        ));
+
+
+        regionModelList.add(
+          RegionModel(
+            doc.id,
+            data["REGION_NAME"]?.toString() ?? "",
+            false,
+          ),
+        );
+
+
+        final name = data['REGION_NAME'] as String?;
+        if (name != null && name.isNotEmpty) {
+          regionListForRepost.add(name);
+        }
+      }
+
+      print("FINAL LIST: $regionListForRepost");
+
+
+      if (selectedRegion != null &&
+          regionModelList.any((region) => region.regionId == selectedRegion)) {
+        selectedRegionId = selectedRegion;
+      }
+
+      notifyListeners();
     } catch (e) {
       print('Error fetching regions: $e');
+      print("⚠️ Error fetching regions: $e");
       _regionsList = [];
       notifyListeners();
     } finally {
+      isLoadingRegions = false;
       session.end();
     }
   }
@@ -13706,8 +14037,8 @@ List<String> locationNamesTo=[];
 
       // ✅ Now safely refresh UI and route list
       clearRoutePagination();
-      await fetchAdminRoutes();
-      await getRouteDetails();
+      // await fetchAdminRoutes();
+      // await getRouteDetails();
 
       clearRouteControllers();
       if (context.mounted) {
@@ -14099,7 +14430,7 @@ List<String> locationNamesTo=[];
     try {
       final QuerySnapshot snapshot = await db.collection("LOCATIONS").get();
       session.trackRead('LOCATIONS', 'query', snapshot.docs.length);
-
+      print("📍 LOCATIONS fetched count: ${snapshot.docs.length}");
       if (snapshot.docs.isNotEmpty) {
         _locationsList.clear(); // Clear existing list first
 
@@ -31010,7 +31341,7 @@ String customerFirebaseIndex='';
       };
       await db.collection("ROUTES").doc(routeId).update(updatedData);
       session.trackUpdate('ROUTES', 'doc', 1);
-      fetchAdminRoutes();
+      // fetchAdminRoutes();
       finish(context);
       notifyListeners();
 
@@ -40734,7 +41065,7 @@ return [];
     notifyListeners();
 
     // Ensure coupon names are loaded
-    fetchCouponNamesForReport();
+    // fetchCouponNamesForReport();
 
     try {
       couponIssueReportCurrentPageIndex = 0;
@@ -42119,7 +42450,7 @@ return [];
     couponIssueReportTotalPages = 0;
     couponIssueReportDocCount = 0;
     isLoadingCouponIssueReport = false;
-    fetchCouponNamesForReport();
+    // fetchCouponNamesForReport();
     notifyListeners();
   }
 
