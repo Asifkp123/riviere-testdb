@@ -177,12 +177,18 @@ class SalesManProvider extends ChangeNotifier {
   Map<String, bool> get billDataLoadingMap => _billDataLoadingMap;
 
   // Fetch bill details by billId
-  Future<void> fetchBillDetails(String billId) async {
+  Future<void> fetchBillDetails(String billId, {bool forceRefresh = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBillDetails',
     );
     if (billId.isEmpty) {
       print('Bill ID is empty, cannot fetch bill details');
+      return;
+    }
+
+    // Skip Firestore fetch if already cached in memory and not forcing refresh
+    if (!forceRefresh && _billDataMap.containsKey(billId) && _billDataMap[billId] != null) {
+      print('Bill details already cached for billId: $billId');
       return;
     }
 
@@ -225,13 +231,19 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchBillDetailsForEx(String billIdd, String route) async {
+  Future<void> fetchBillDetailsForEx(String billIdd, String route, {bool forceRefresh = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBillDetailsForEx',
     );
     String billId = "${route}_$billIdd";
     if (billId.isEmpty) {
       print('Bill ID is empty, cannot fetch bill details');
+      return;
+    }
+
+    // Skip Firestore fetch if already cached in memory and not forcing refresh
+    if (!forceRefresh && _billDataMap.containsKey(billId) && _billDataMap[billId] != null) {
+      print('Bill details already cached for billId: $billId');
       return;
     }
 
@@ -5541,71 +5553,71 @@ class SalesManProvider extends ChangeNotifier {
         case "PENDING":
           if (jobRole == "Sales Executive" || jobRole == "SALES_EXECUTIVE") {
             print("here reacheddd");
-            // If you actually need BOTH Pending + Rescheduled
-            final pendingQuery = await db
-                .collection("PHONE_ORDERS")
-                .where("REGION_ID", isEqualTo: regionId)
-                .where("FROM_WHERE", whereIn: [
-                  'SALES_EXECUTIVE',
-                  'Sales Executive',
-                  'CUSTOMER_CARE'
-                ])
-                // .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
-                .where("ASSIGNED_STAFF_ID", arrayContains: userId)
-                .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
-                .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-                .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-                .orderBy("ADDED_DATE", descending: true)
-                .get();
-
-            final rescheduledQuery = await db
-                .collection("PHONE_ORDERS")
-                .where("REGION_ID", isEqualTo: regionId)
-                // .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
-                .where("ASSIGNED_STAFF_ID", arrayContains: userId)
-                .where("PHONE_ORDER_STATUS", isEqualTo: "Rescheduled")
-                .where('PHONE_ORDER_DELIVERY_DATE',
-                    isGreaterThanOrEqualTo: firstDate)
-                .where('PHONE_ORDER_DELIVERY_DATE',
-                    isLessThanOrEqualTo: endDate)
-                .orderBy("PHONE_ORDER_DELIVERY_DATE", descending: true)
-                .get();
+            // Run Pending and Rescheduled queries concurrently
+            final results = await Future.wait([
+              db
+                  .collection("PHONE_ORDERS")
+                  .where("REGION_ID", isEqualTo: regionId)
+                  .where("FROM_WHERE", whereIn: [
+                    'SALES_EXECUTIVE',
+                    'Sales Executive',
+                    'CUSTOMER_CARE'
+                  ])
+                  .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+                  .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
+                  .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+                  .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+                  .orderBy("ADDED_DATE", descending: true)
+                  .get(),
+              db
+                  .collection("PHONE_ORDERS")
+                  .where("REGION_ID", isEqualTo: regionId)
+                  .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+                  .where("PHONE_ORDER_STATUS", isEqualTo: "Rescheduled")
+                  .where('PHONE_ORDER_DELIVERY_DATE',
+                      isGreaterThanOrEqualTo: firstDate)
+                  .where('PHONE_ORDER_DELIVERY_DATE',
+                      isLessThanOrEqualTo: endDate)
+                  .orderBy("PHONE_ORDER_DELIVERY_DATE", descending: true)
+                  .get(),
+            ]);
 
             queryDocs = [
-              ...pendingQuery.docs,
-              ...rescheduledQuery.docs,
+              ...results[0].docs,
+              ...results[1].docs,
             ];
           } else {
             print(
                 "Fetching PENDING and Rescheduled orders for non-Sales Executive");
-            final snapshot = await db
-                .collection("PHONE_ORDERS")
-                .where("FROM_WHERE",
-                    whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
-                .where("REGION_ID", isEqualTo: regionId)
-                .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
-                // .where("ORDER_BY_ID", isEqualTo: userId)
-                .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
-                .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-                .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-                .orderBy("ADDED_DATE", descending: true)
-                .get();
-            final rescheduleSnapshot = await db
-                .collection("PHONE_ORDERS")
-                .where("FROM_WHERE",
-                    whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
-                .where("REGION_ID", isEqualTo: regionId)
-                .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
-                // .where("ORDER_BY_ID", isEqualTo: userId)
-                .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
-                .where('PHONE_ORDER_RESCHEDULED_DATE_TIME',
-                    isGreaterThanOrEqualTo: firstDate)
-                .where('PHONE_ORDER_RESCHEDULED_DATE_TIME',
-                    isLessThanOrEqualTo: endDate)
-                .orderBy("PHONE_ORDER_RESCHEDULED_DATE_TIME", descending: true)
-                .get();
+            // Run PENDING and Rescheduled queries concurrently
+            final results = await Future.wait([
+              db
+                  .collection("PHONE_ORDERS")
+                  .where("FROM_WHERE",
+                      whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+                  .where("REGION_ID", isEqualTo: regionId)
+                  .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                  .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+                  .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+                  .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+                  .orderBy("ADDED_DATE", descending: true)
+                  .get(),
+              db
+                  .collection("PHONE_ORDERS")
+                  .where("FROM_WHERE",
+                      whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+                  .where("REGION_ID", isEqualTo: regionId)
+                  .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                  .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
+                  .where('PHONE_ORDER_RESCHEDULED_DATE_TIME',
+                      isGreaterThanOrEqualTo: firstDate)
+                  .where('PHONE_ORDER_RESCHEDULED_DATE_TIME',
+                      isLessThanOrEqualTo: endDate)
+                  .orderBy("PHONE_ORDER_RESCHEDULED_DATE_TIME", descending: true)
+                  .get(),
+            ]);
 
-            queryDocs = [...rescheduleSnapshot.docs, ...snapshot.docs];
+            queryDocs = [...results[1].docs, ...results[0].docs];
           }
           break;
         case "COMPLETED":
@@ -6288,9 +6300,47 @@ class SalesManProvider extends ChangeNotifier {
     try {
       final selectedId = await PrefsHelper.getSelectedId();
 
+      // Collect all required product IDs from cart and current selections
+      final Set<String> requiredProductIds = {};
+
+      final int dsrTotalSaleCount =
+          (int.tryParse(focSelectedCountCT.text) ?? 0) +
+              (int.tryParse(mFocSelectedCountCT.text) ?? 0) +
+              dsrSaleCount;
+      if (dsrTotalSaleCount > 0 &&
+          fiveGallonProductId != null &&
+          fiveGallonProductId!.isNotEmpty) {
+        requiredProductIds.add(fiveGallonProductId!);
+      }
+
+      final selectedProducts = getSelectedProductsItems();
+      for (var item in selectedProducts) {
+        if ((item.salesCount + item.focCount) > 0 && item.productId.isNotEmpty) {
+          requiredProductIds.add(item.productId);
+        }
+      }
+
+      final extraAgreementItems = getSelectedExtraAgreementItems();
+      for (var item in extraAgreementItems) {
+        if (item.salesCount > 0 && item.productId.isNotEmpty) {
+          requiredProductIds.add(item.productId);
+        }
+      }
+
+      // If nothing is selected to sell, stock availability check is trivially satisfied
+      if (requiredProductIds.isEmpty) {
+        return true;
+      }
+
+      if (selectedId == null || selectedId.isEmpty) {
+        log("No selectedId found");
+        return true;
+      }
+
       final stocksQuery = await FirebaseFirestore.instance
           .collection('STOCKS')
           .where('TYPE_ID', isEqualTo: selectedId)
+          .limit(1)
           .get();
       session.trackRead('STOCKS', 'query', stocksQuery.docs.length);
 
@@ -6300,23 +6350,20 @@ class SalesManProvider extends ChangeNotifier {
       }
 
       final stockDoc = stocksQuery.docs.first;
+      final productsCollectionRef = stockDoc.reference.collection('PRODUCTS');
 
-      // Step 2: Get all PRODUCTS sub-collection docs
-      final productsSnapshot =
-          await stockDoc.reference.collection('PRODUCTS').get();
-      session.trackRead('PRODUCTS', 'query', productsSnapshot.docs.length);
+      // Step 2: Fetch only the required product documents in parallel
+      final productDocSnapshots = await Future.wait(
+        requiredProductIds.map((pId) => productsCollectionRef.doc(pId).get()),
+      );
+      session.trackRead('PRODUCTS', 'query', productDocSnapshots.length);
 
-      if (productsSnapshot.docs.isEmpty) {
-        log("No products found in STOCKS sub-collection");
-        return true;
-      }
-
-      // Build a map of PRODUCT_ID -> {STOCK, productName} for quick lookup
+      // Build stockMap for the checked products
       final Map<String, Map<String, dynamic>> stockMap = {};
-      for (var doc in productsSnapshot.docs) {
-        final data = doc.data();
-        final productId = data['PRODUCT_ID']?.toString();
-        if (productId != null) {
+      for (var doc in productDocSnapshots) {
+        if (doc.exists && doc.data() != null) {
+          final data = doc.data()!;
+          final productId = data['PRODUCT_ID']?.toString() ?? doc.id;
           stockMap[productId] = {
             'STOCK': (data['STOCK'] ?? 0) is int
                 ? (data['STOCK'] ?? 0)
@@ -6330,15 +6377,10 @@ class SalesManProvider extends ChangeNotifier {
       final List<Map<String, dynamic>> insufficientProducts = [];
 
       // ── Check 1: dsrSaleCount vs fiveGallonProductId ──────────────────────
-      // final int dsrSaleCount = int.tryParse(
-      //     focSelectedCountCT.text) ?? 0; // adjust to your actual field
-      final int dsrTotalSaleCount =
-          (int.tryParse(focSelectedCountCT.text) ?? 0) +
-              (int.tryParse(mFocSelectedCountCT.text) ?? 0) +
-              dsrSaleCount;
-
-      if (dsrTotalSaleCount > 0) {
-        final fiveGallonStock = stockMap[fiveGallonProductId];
+      if (dsrTotalSaleCount > 0 &&
+          fiveGallonProductId != null &&
+          fiveGallonProductId!.isNotEmpty) {
+        final fiveGallonStock = stockMap[fiveGallonProductId!];
         if (fiveGallonStock != null) {
           final int availableStock = fiveGallonStock['STOCK'];
           if (dsrTotalSaleCount > availableStock) {
@@ -6353,7 +6395,6 @@ class SalesManProvider extends ChangeNotifier {
       }
 
       // ── Check 2: getSelectedProductsItems → item.salesCount vs STOCK ──────
-      final selectedProducts = getSelectedProductsItems();
       for (var item in selectedProducts) {
         final int selectedProductCount = item.salesCount + item.focCount;
         if (selectedProductCount > 0) {
@@ -6373,7 +6414,6 @@ class SalesManProvider extends ChangeNotifier {
       }
 
       // ── Check 3: extraAgreementAccessoriesList → item.salesCount vs STOCK ─
-      final extraAgreementItems = getSelectedExtraAgreementItems();
       for (var item in extraAgreementItems) {
         if (item.salesCount > 0) {
           final productStock = stockMap[item.productId];
@@ -13066,40 +13106,31 @@ class SalesManProvider extends ChangeNotifier {
       });
       session.trackUpdate('CUSTOMERS', 'doc');
 
-      DocumentSnapshot customerDoc =
-          await db.collection("CUSTOMERS").doc(customer.customerId).get();
-      session.trackRead('CUSTOMERS', 'query', 1);
-      if (!customerDoc.exists) {
-        return false;
-      }
-      Map<String, dynamic> customerData =
-          customerDoc.data() as Map<String, dynamic>;
-
-      // Ticket data
+      // Ticket data built directly from in-memory customer model (0 extra reads)
       final vacationData = {
         'CUSTOMER_ID': customer.customerId,
-        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
-        'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
+        'BUILDING_NAME': customer.buildingName,
+        'BUILDING_NUMBER': customer.buildingNumber,
 
-        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
-        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
-        'FLOOR': customerData['FLOOR'] ?? '',
-        'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
-        'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
-        'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
-        'REGION': customerData['REGION'] ?? '',
-        'REGION_ID': customerData['REGION_ID'] ?? '',
-        'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
-        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+        'CUSTOMER_CATEGORY': customer.classification,
+        'DELIVERY_DAY': customer.serviceDay,
+        'FLOOR': customer.floor,
+        'CUSTOMER_NAME': customer.customerName,
+        'CUSTOMER_PHONE': customer.customerPhone,
+        'CUSTOMER_PHONE_NUMBERS': customer.customerPhoneNumbers,
+        'REGION': customer.region,
+        'REGION_ID': customer.regionId,
+        'ROUTE_NUMBER': customer.route,
+        'ROUTE': customer.route,
 
-        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'ROOM_NUMBER': customer.roomNumber,
         "ADDED_BY_ID": userData["userId"] ?? "",
         "ADDED_BY_NAME": userData["userName"] ?? "",
         "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
         "ADDED_BY_DESIGNATION": (userData["job_role"] ?? "").toUpperCase(),
         'SEARCHABLE_FIELD': [
-          customerData['CUSTOMER_NAME']?.toLowerCase(),
-          customerData['CUSTOMER_PHONE'],
+          customer.customerName.toLowerCase(),
+          customer.customerPhone,
           customer.customerId.toLowerCase()
         ],
 
@@ -13125,7 +13156,7 @@ class SalesManProvider extends ChangeNotifier {
           .collection("CUSTOMER_LOGS")
           .doc(key)
           .set(vacationData, SetOptions(merge: true));
-      session.trackWrite('CUSTOMERS', 'doc');
+      session.trackWrite('CUSTOMER_LOGS', 'doc');
       clearVacationData();
       debugPrint('Vacation marked successfully');
       return true;
@@ -17838,395 +17869,305 @@ class SalesManProvider extends ChangeNotifier {
       final List<QueryDocumentSnapshot<Map<String, dynamic>>> fetchedDocs = [];
 
       if (fromWhere == "SM") {
-        final q1 = await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", whereIn: [
-              "TICKET",
-              "SHIFT_LOCATION",
-              "OTHERCALL",
-              "PRODUCT RETURN",
-              "NEW CUSTOMER",
-              "NEW_CONNECTION",
-              "ENQUIRY",
-              "Other",
-              "Quality",
-              "EXISTING CUSTOMER",
-              "EXISTING_CUSTOMER"
-            ])
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-            .where("CALLED_STATUS", whereIn: ["Completed", "COMPLETED"])
-            .where("COMPLETED_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
-            .get();
-        session.trackRead('CUSTOMER_CARE_LOGS', 'query', q1.docs.length);
+        final queryResults = await Future.wait([
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", whereIn: [
+                "TICKET",
+                "SHIFT_LOCATION",
+                "OTHERCALL",
+                "PRODUCT RETURN",
+                "NEW CUSTOMER",
+                "NEW_CONNECTION",
+                "ENQUIRY",
+                "Other",
+                "Quality",
+                "EXISTING CUSTOMER",
+                "EXISTING_CUSTOMER"
+              ])
+              .where("REGION_ID", isEqualTo: regionId)
+              .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+              .where("CALLED_STATUS", whereIn: ["Completed", "COMPLETED"])
+              .where("COMPLETED_DATE",
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+              .get(),
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", whereIn: [
+                "TICKET",
+                "SHIFT_LOCATION",
+                "OTHERCALL",
+                "PRODUCT RETURN",
+                "NEW CUSTOMER",
+                "NEW_CONNECTION",
+                "ENQUIRY",
+                "Other",
+                "EXISTING CUSTOMER",
+                "EXISTING_CUSTOMER"
+              ])
+              .where("REGION_ID", isEqualTo: regionId)
+              .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+              .where("CALLED_STATUS", isEqualTo: "Completed")
+              .where("TASK_COMPLETED_BY_DATE",
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              .where("TASK_COMPLETED_BY_DATE",
+                  isLessThan: Timestamp.fromDate(endOfDay))
+              .get(),
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", whereIn: [
+                "TICKET",
+                "SHIFT_LOCATION",
+                "OTHERCALL",
+                "PRODUCT RETURN",
+                "NEW CUSTOMER",
+                "NEW_CONNECTION",
+                "ENQUIRY",
+                "Other",
+                "EXISTING CUSTOMER",
+                "EXISTING_CUSTOMER"
+              ])
+              .where("REGION_ID", isEqualTo: regionId)
+              .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+              .where("IS__TASK_COMPLETED", isEqualTo: true)
+              .where("COMPLETED_DATE",
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+              .get(),
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", whereIn: [
+                "TICKET",
+                "SHIFT_LOCATION",
+                "OTHERCALL",
+                "PRODUCT RETURN",
+                "NEW CUSTOMER",
+                "NEW_CONNECTION",
+                "ENQUIRY",
+                "Other",
+                "EXISTING CUSTOMER",
+                "EXISTING_CUSTOMER"
+              ])
+              .where("REGION_ID", isEqualTo: regionId)
+              .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+              .where("IS__TASK_COMPLETED", isEqualTo: true)
+              .where("TASK_COMPLETED_BY_DATE",
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              .where("TASK_COMPLETED_BY_DATE",
+                  isLessThan: Timestamp.fromDate(endOfDay))
+              .get(),
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+              .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+              .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+              .where("CALLED_STATUS", isEqualTo: "Completed")
+              .where("COMPLETED_DATE",
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+              .get(),
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+              .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+              .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+              .where("CALLED_STATUS", isEqualTo: "Completed")
+              .where("TASK_COMPLETED_BY_DATE",
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              .where("TASK_COMPLETED_BY_DATE",
+                  isLessThan: Timestamp.fromDate(endOfDay))
+              .get(),
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+              .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+              .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+              .where("IS__TASK_COMPLETED", isEqualTo: true)
+              .where("COMPLETED_DATE",
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+              .get(),
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+              .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+              .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+              .where("IS__TASK_COMPLETED", isEqualTo: true)
+              .where("TASK_COMPLETED_BY_DATE",
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              .where("TASK_COMPLETED_BY_DATE",
+                  isLessThan: Timestamp.fromDate(endOfDay))
+              .get(),
+        ]);
 
-        final q2 = await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", whereIn: [
-              "TICKET",
-              "SHIFT_LOCATION",
-              "OTHERCALL",
-              "PRODUCT RETURN",
-              "NEW CUSTOMER",
-              "NEW_CONNECTION",
-              "ENQUIRY",
-              "Other",
-              "EXISTING CUSTOMER",
-              "EXISTING_CUSTOMER"
-            ])
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-            .where("CALLED_STATUS", isEqualTo: "Completed")
-            .where("TASK_COMPLETED_BY_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where("TASK_COMPLETED_BY_DATE",
-                isLessThan: Timestamp.fromDate(endOfDay))
-            .get();
-        session.trackRead('CUSTOMER_CARE_LOGS', 'query', q2.docs.length);
-
-        final q1Completed = await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", whereIn: [
-              "TICKET",
-              "SHIFT_LOCATION",
-              "OTHERCALL",
-              "PRODUCT RETURN",
-              "NEW CUSTOMER",
-              "NEW_CONNECTION",
-              "ENQUIRY",
-              "Other",
-              "EXISTING CUSTOMER",
-              "EXISTING_CUSTOMER"
-            ])
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-            .where("IS__TASK_COMPLETED", isEqualTo: true)
-            .where("COMPLETED_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
-            .get();
-        session.trackRead(
-            'CUSTOMER_CARE_LOGS', 'query', q1Completed.docs.length);
-
-        final q2Completed = await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", whereIn: [
-              "TICKET",
-              "SHIFT_LOCATION",
-              "OTHERCALL",
-              "PRODUCT RETURN",
-              "NEW CUSTOMER",
-              "NEW_CONNECTION",
-              "ENQUIRY",
-              "Other",
-              "EXISTING CUSTOMER",
-              "EXISTING_CUSTOMER"
-            ])
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-            .where("IS__TASK_COMPLETED", isEqualTo: true)
-            .where("TASK_COMPLETED_BY_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where("TASK_COMPLETED_BY_DATE",
-                isLessThan: Timestamp.fromDate(endOfDay))
-            .get();
-        session.trackRead(
-            'CUSTOMER_CARE_LOGS', 'query', q2Completed.docs.length);
-
-        final qShift1 = await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-            .where("SHIFTED_REGION_ID", isEqualTo: regionId)
-            .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-            .where("CALLED_STATUS", isEqualTo: "Completed")
-            .where("COMPLETED_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
-            .get();
-        session.trackRead('CUSTOMER_CARE_LOGS', 'query', qShift1.docs.length);
-
-        final qShift2 = await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-            .where("SHIFTED_REGION_ID", isEqualTo: regionId)
-            .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-            .where("CALLED_STATUS", isEqualTo: "Completed")
-            .where("TASK_COMPLETED_BY_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where("TASK_COMPLETED_BY_DATE",
-                isLessThan: Timestamp.fromDate(endOfDay))
-            .get();
-        session.trackRead('CUSTOMER_CARE_LOGS', 'query', qShift2.docs.length);
-
-        final qShift1Completed = await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-            .where("SHIFTED_REGION_ID", isEqualTo: regionId)
-            .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-            .where("IS__TASK_COMPLETED", isEqualTo: true)
-            .where("COMPLETED_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
-            .get();
-        session.trackRead(
-            'CUSTOMER_CARE_LOGS', 'query', qShift1Completed.docs.length);
-
-        final qShift2Completed = await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-            .where("SHIFTED_REGION_ID", isEqualTo: regionId)
-            .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-            .where("IS__TASK_COMPLETED", isEqualTo: true)
-            .where("TASK_COMPLETED_BY_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where("TASK_COMPLETED_BY_DATE",
-                isLessThan: Timestamp.fromDate(endOfDay))
-            .get();
-        session.trackRead(
-            'CUSTOMER_CARE_LOGS', 'query', qShift2Completed.docs.length);
-
-        fetchedDocs.addAll(q1.docs);
-        for (var doc in q2.docs) {
-          if (!fetchedDocs.any((d) => d.id == doc.id)) {
-            fetchedDocs.add(doc);
-          }
-        }
-        for (var doc in q1Completed.docs) {
-          if (!fetchedDocs.any((d) => d.id == doc.id)) {
-            fetchedDocs.add(doc);
-          }
-        }
-        for (var doc in q2Completed.docs) {
-          if (!fetchedDocs.any((d) => d.id == doc.id)) {
-            fetchedDocs.add(doc);
-          }
-        }
-        for (var doc in qShift1.docs) {
-          if (!fetchedDocs.any((d) => d.id == doc.id)) {
-            fetchedDocs.add(doc);
-          }
-        }
-        for (var doc in qShift2.docs) {
-          if (!fetchedDocs.any((d) => d.id == doc.id)) {
-            fetchedDocs.add(doc);
-          }
-        }
-        for (var doc in qShift1Completed.docs) {
-          if (!fetchedDocs.any((d) => d.id == doc.id)) {
-            fetchedDocs.add(doc);
-          }
-        }
-        for (var doc in qShift2Completed.docs) {
-          if (!fetchedDocs.any((d) => d.id == doc.id)) {
-            fetchedDocs.add(doc);
+        for (var snap in queryResults) {
+          session.trackRead('CUSTOMER_CARE_LOGS', 'query', snap.docs.length);
+          for (var doc in snap.docs) {
+            if (!fetchedDocs.any((d) => d.id == doc.id)) {
+              fetchedDocs.add(doc);
+            }
           }
         }
       } else {
-        final q1 = await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", whereIn: [
-              "TICKET",
-              "SHIFT_LOCATION",
-              "OTHERCALL",
-              "PRODUCT RETURN",
-              "Replacement",
-              "LostAdjustment",
-              "CancelAgreement",
-              "LostAgreement",
-              "TICKET",
-              "NEW CUSTOMER",
-              "NEW_CONNECTION",
-              "ENQUIRY",
-              "Other",
-              "Quality",
-              "EXISTING CUSTOMER",
-              "EXISTING_CUSTOMER"
-            ])
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
-            .where("CALLED_STATUS", whereIn: ["Completed", "COMPLETED"])
-            .where("COMPLETED_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
-            .get();
-        session.trackRead('CUSTOMER_CARE_LOGS', 'query', q1.docs.length);
+        final queryResultsSE = await Future.wait([
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", whereIn: [
+                "TICKET",
+                "SHIFT_LOCATION",
+                "OTHERCALL",
+                "PRODUCT RETURN",
+                "Replacement",
+                "LostAdjustment",
+                "CancelAgreement",
+                "LostAgreement",
+                "TICKET",
+                "NEW CUSTOMER",
+                "NEW_CONNECTION",
+                "ENQUIRY",
+                "Other",
+                "Quality",
+                "EXISTING CUSTOMER",
+                "EXISTING_CUSTOMER"
+              ])
+              .where("REGION_ID", isEqualTo: regionId)
+              .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+              .where("CALLED_STATUS", whereIn: ["Completed", "COMPLETED"])
+              .where("COMPLETED_DATE",
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+              .get(),
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", whereIn: [
+                "TICKET",
+                "SHIFT_LOCATION",
+                "OTHERCALL",
+                "PRODUCT RETURN",
+                "Replacement",
+                "LostAdjustment",
+                "CancelAgreement",
+                "LostAgreement",
+                "TICKET",
+                "NEW CUSTOMER",
+                "NEW_CONNECTION",
+                "ENQUIRY",
+                "Other",
+                "EXISTING CUSTOMER",
+                "EXISTING_CUSTOMER"
+              ])
+              .where("REGION_ID", isEqualTo: regionId)
+              .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+              .where("CALLED_STATUS", isEqualTo: "Completed")
+              .where("TASK_COMPLETED_BY_DATE",
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              .where("TASK_COMPLETED_BY_DATE",
+                  isLessThan: Timestamp.fromDate(endOfDay))
+              .get(),
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", whereIn: [
+                "TICKET",
+                "SHIFT_LOCATION",
+                "OTHERCALL",
+                "PRODUCT RETURN",
+                "Replacement",
+                "LostAdjustment",
+                "CancelAgreement",
+                "LostAgreement",
+                "TICKET",
+                "NEW CUSTOMER",
+                "NEW_CONNECTION",
+                "ENQUIRY",
+                "Other",
+                "EXISTING CUSTOMER",
+                "EXISTING_CUSTOMER"
+              ])
+              .where("REGION_ID", isEqualTo: regionId)
+              .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+              .where("IS__TASK_COMPLETED", isEqualTo: true)
+              .where("COMPLETED_DATE",
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+              .get(),
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", whereIn: [
+                "TICKET",
+                "SHIFT_LOCATION",
+                "OTHERCALL",
+                "PRODUCT RETURN",
+                "Replacement",
+                "LostAdjustment",
+                "CancelAgreement",
+                "LostAgreement",
+                "TICKET",
+                "NEW CUSTOMER",
+                "NEW_CONNECTION",
+                "ENQUIRY",
+                "Other",
+                "EXISTING CUSTOMER",
+                "EXISTING_CUSTOMER"
+              ])
+              .where("REGION_ID", isEqualTo: regionId)
+              .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+              .where("IS__TASK_COMPLETED", isEqualTo: true)
+              .where("TASK_COMPLETED_BY_DATE",
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              .where("TASK_COMPLETED_BY_DATE",
+                  isLessThan: Timestamp.fromDate(endOfDay))
+              .get(),
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+              .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+              .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+              .where("CALLED_STATUS", isEqualTo: "Completed")
+              .where("COMPLETED_DATE",
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+              .get(),
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+              .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+              .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+              .where("CALLED_STATUS", isEqualTo: "Completed")
+              .where("TASK_COMPLETED_BY_DATE",
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              .where("TASK_COMPLETED_BY_DATE",
+                  isLessThan: Timestamp.fromDate(endOfDay))
+              .get(),
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+              .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+              .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+              .where("IS__TASK_COMPLETED", isEqualTo: true)
+              .where("COMPLETED_DATE",
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+              .get(),
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+              .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+              .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+              .where("IS__TASK_COMPLETED", isEqualTo: true)
+              .where("TASK_COMPLETED_BY_DATE",
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              .where("TASK_COMPLETED_BY_DATE",
+                  isLessThan: Timestamp.fromDate(endOfDay))
+              .get(),
+        ]);
 
-        final q2 = await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", whereIn: [
-              "TICKET",
-              "SHIFT_LOCATION",
-              "OTHERCALL",
-              "PRODUCT RETURN",
-              "Replacement",
-              "LostAdjustment",
-              "CancelAgreement",
-              "LostAgreement",
-              "TICKET",
-              "NEW CUSTOMER",
-              "NEW_CONNECTION",
-              "ENQUIRY",
-              "Other",
-              "EXISTING CUSTOMER",
-              "EXISTING_CUSTOMER"
-            ])
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
-            .where("CALLED_STATUS", isEqualTo: "Completed")
-            .where("TASK_COMPLETED_BY_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where("TASK_COMPLETED_BY_DATE",
-                isLessThan: Timestamp.fromDate(endOfDay))
-            .get();
-        session.trackRead('CUSTOMER_CARE_LOGS', 'query', q2.docs.length);
-
-        final q1Completed = await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", whereIn: [
-              "TICKET",
-              "SHIFT_LOCATION",
-              "OTHERCALL",
-              "PRODUCT RETURN",
-              "Replacement",
-              "LostAdjustment",
-              "CancelAgreement",
-              "LostAgreement",
-              "TICKET",
-              "NEW CUSTOMER",
-              "NEW_CONNECTION",
-              "ENQUIRY",
-              "Other",
-              "EXISTING CUSTOMER",
-              "EXISTING_CUSTOMER"
-            ])
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
-            .where("IS__TASK_COMPLETED", isEqualTo: true)
-            .where("COMPLETED_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
-            .get();
-        session.trackRead(
-            'CUSTOMER_CARE_LOGS', 'query', q1Completed.docs.length);
-
-        final q2Completed = await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", whereIn: [
-              "TICKET",
-              "SHIFT_LOCATION",
-              "OTHERCALL",
-              "PRODUCT RETURN",
-              "Replacement",
-              "LostAdjustment",
-              "CancelAgreement",
-              "LostAgreement",
-              "TICKET",
-              "NEW CUSTOMER",
-              "NEW_CONNECTION",
-              "ENQUIRY",
-              "Other",
-              "EXISTING CUSTOMER",
-              "EXISTING_CUSTOMER"
-            ])
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
-            .where("IS__TASK_COMPLETED", isEqualTo: true)
-            .where("TASK_COMPLETED_BY_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where("TASK_COMPLETED_BY_DATE",
-                isLessThan: Timestamp.fromDate(endOfDay))
-            .get();
-        session.trackRead(
-            'CUSTOMER_CARE_LOGS', 'query', q2Completed.docs.length);
-
-        final qShift1SE = await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-            .where("SHIFTED_REGION_ID", isEqualTo: regionId)
-            .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
-            .where("CALLED_STATUS", isEqualTo: "Completed")
-            .where("COMPLETED_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
-            .get();
-        session.trackRead('CUSTOMER_CARE_LOGS', 'query', qShift1SE.docs.length);
-
-        final qShift2SE = await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-            .where("SHIFTED_REGION_ID", isEqualTo: regionId)
-            .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
-            .where("CALLED_STATUS", isEqualTo: "Completed")
-            .where("TASK_COMPLETED_BY_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where("TASK_COMPLETED_BY_DATE",
-                isLessThan: Timestamp.fromDate(endOfDay))
-            .get();
-        session.trackRead('CUSTOMER_CARE_LOGS', 'query', qShift2SE.docs.length);
-
-        final qShift1CompletedSE = await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-            .where("SHIFTED_REGION_ID", isEqualTo: regionId)
-            .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
-            .where("IS__TASK_COMPLETED", isEqualTo: true)
-            .where("COMPLETED_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
-            .get();
-        session.trackRead(
-            'CUSTOMER_CARE_LOGS', 'query', qShift1CompletedSE.docs.length);
-
-        final qShift2CompletedSE = await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-            .where("SHIFTED_REGION_ID", isEqualTo: regionId)
-            .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
-            .where("IS__TASK_COMPLETED", isEqualTo: true)
-            .where("TASK_COMPLETED_BY_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where("TASK_COMPLETED_BY_DATE",
-                isLessThan: Timestamp.fromDate(endOfDay))
-            .get();
-        session.trackRead(
-            'CUSTOMER_CARE_LOGS', 'query', qShift2CompletedSE.docs.length);
-
-        fetchedDocs.addAll(q1.docs);
-        for (var doc in q2.docs) {
-          if (!fetchedDocs.any((d) => d.id == doc.id)) {
-            fetchedDocs.add(doc);
-          }
-        }
-        for (var doc in q1Completed.docs) {
-          if (!fetchedDocs.any((d) => d.id == doc.id)) {
-            fetchedDocs.add(doc);
-          }
-        }
-        for (var doc in q2Completed.docs) {
-          if (!fetchedDocs.any((d) => d.id == doc.id)) {
-            fetchedDocs.add(doc);
-          }
-        }
-        for (var doc in qShift1SE.docs) {
-          if (!fetchedDocs.any((d) => d.id == doc.id)) {
-            fetchedDocs.add(doc);
-          }
-        }
-        for (var doc in qShift2SE.docs) {
-          if (!fetchedDocs.any((d) => d.id == doc.id)) {
-            fetchedDocs.add(doc);
-          }
-        }
-        for (var doc in qShift1CompletedSE.docs) {
-          if (!fetchedDocs.any((d) => d.id == doc.id)) {
-            fetchedDocs.add(doc);
-          }
-        }
-        for (var doc in qShift2CompletedSE.docs) {
-          if (!fetchedDocs.any((d) => d.id == doc.id)) {
-            fetchedDocs.add(doc);
+        for (var snap in queryResultsSE) {
+          session.trackRead('CUSTOMER_CARE_LOGS', 'query', snap.docs.length);
+          for (var doc in snap.docs) {
+            if (!fetchedDocs.any((d) => d.id == doc.id)) {
+              fetchedDocs.add(doc);
+            }
           }
         }
       }
