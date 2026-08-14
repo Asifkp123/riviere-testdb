@@ -566,7 +566,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedIndex(4);
                 adminProvider.fetchAllRegions();
-                // adminProvider.fetchAdminRoutes();
+
               },
             ),
             IconSidebarItemForAdmin(
@@ -629,7 +629,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedIndex(14);
                 adminProvider.getRegionsForAddRoute();
-                adminProvider.getLocationsForAdmin();
+                // adminProvider.getLocationsForAdmin();
               },
             ),
             IconSidebarItemForAdmin(

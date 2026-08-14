@@ -387,167 +387,184 @@ class AddLocationScreen extends StatelessWidget {
                       );
                     }
 
-                    // ✅ Show the list of locations
-                    return ListView.separated(
-                      itemCount: value1.filterLocationsList.length,
-                      shrinkWrap: true,
-                      itemBuilder: (context3, index) {
-                        var loc = value1.filterLocationsList[index];
-                        return Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(15),
-                            color: whiteFFFF,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.1),
-                                spreadRadius: 2,
-                                blurRadius: 2,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            children: [
-                              // ---------- top row ----------
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Row(
-                                      children: [
-                                        Image.asset(
-                                            'assets/adminImages/building.png',
-                                            scale: 4),
-                                        sizedBoxWT10,
-                                        Text_Widget(
-                                          text: ' Location',
-                                          fontSize: 16,
-                                          fontweight: wt400,
-                                          color: black1111,
-                                        ),
-                                        sizedBoxWT10,
-                                        Text_Widget(
-                                          text: loc.locationName,
-                                          fontSize: 16,
-                                          fontweight: wt500,
-                                          color: black1111,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: Row(
-                                      children: [
-                                        Image.asset(
-                                            'assets/web/adminImages/region.png',
-                                            scale: 4),
-                                        sizedBoxWT10,
-                                        const Text_Widget(
-                                          text: 'Region',
-                                          fontSize: 16,
-                                          fontweight: FontWeight.w400,
-                                          color: black1111,
-                                        ),
-                                        sizedBoxWT10,
-                                        Text_Widget(
-                                          text: loc.regionName,
-                                          fontSize: 16,
-                                          fontweight: wt500,
-                                          color: black1111,
-                                        ),
-                                        const Spacer(),
-                                        InkWell(
-                                          onTap: () {
-                                            value1.isLoadingAddLocation = false;
-                                            value1.editLocationForAdmin(loc
-                                                .locationId
-                                                .replaceFirst("L", ""));
-                                            print("${loc.locationId}ertyui");
-                                            callNext(
-                                              CreateLocationScreen(
-                                                from: "EDIT",
-                                                oldId: loc.locationId,
-                                                addedBy: addedBy,
-                                              ),
-                                              context,
-                                            );
-                                          },
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 5, vertical: 5),
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius:
-                                                  BorderRadius.circular(30),
-                                              border: Border.all(
-                                                  color:
-                                                      const Color(0xFF2C3F9D)),
-                                            ),
-                                            child: Image.asset(
-                                              "assets/editIcons.png",
-                                              scale: 5,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 10),
-                                        InkWell(
-                                          onTap: () {
-                                            showDeleteConfirmationDialog(
-                                              context,
-                                              loc.locationId
-                                                  .replaceFirst("L", ""),
-                                              "deleteLocation",
-                                              addedBy,
-                                            );
-                                          },
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 5, vertical: 5),
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius:
-                                                  BorderRadius.circular(20),
-                                              border:
-                                                  Border.all(color: red04700),
-                                            ),
-                                            child: const Icon(
-                                              Icons.delete_outline_outlined,
-                                              color: Colors.red,
-                                              size: 20,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              sizedBoxHT10,
-                              Row(
-                                children: [
-                                  Image.asset('assets/adminImages/building.png',
-                                      scale: 4),
-                                  sizedBoxWT10,
-                                  Text_Widget(
-                                    text: ' Route',
-                                    fontSize: 16,
-                                    fontweight: wt400,
-                                    color: black1111,
-                                  ),
-                                  sizedBoxWT10,
-                                  Text_Widget(
-                                    text: loc.routeNo,
-                                    fontSize: 16,
-                                    fontweight: wt500,
-                                    color: black1111,
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        );
+
+                    return NotificationListener<ScrollNotification>(
+                      onNotification: (scrollInfo) {
+                        if (scrollInfo.metrics.pixels >=
+                            scrollInfo.metrics.maxScrollExtent - 200 &&
+                            !value1.isFetchingMoreLocations &&
+                            value1.hasMoreLocations) {
+                          value1.fetchInitialLocations(
+                            region: value1.selectedRegions,
+                            route: value1.selectedBuildRoute,
+                            isLoadMore: true,
+                          );
+                        }
+                        return false;
                       },
-                      separatorBuilder: (context, index) => sizedBoxHT10,
+                      child: ListView.separated(
+                        itemCount: value1.filterLocationsList.length +
+                            (value1.isFetchingMoreLocations ? 1 : 0),
+                        shrinkWrap: true,
+                        itemBuilder: (context3, index) {
+                          if (index >= value1.filterLocationsList.length) {
+                            return const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 16),
+                              child: Center(
+                                child: SizedBox(
+                                  height: 24,
+                                  width: 24,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                ),
+                              ),
+                            );
+                          }
+
+                          var loc = value1.filterLocationsList[index];
+                          return Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(15),
+                              color: whiteFFFF,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.1),
+                                  spreadRadius: 2,
+                                  blurRadius: 2,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Row(
+                                        children: [
+                                          Image.asset('assets/adminImages/building.png', scale: 4),
+                                          sizedBoxWT10,
+                                          Text_Widget(
+                                            text: ' Location',
+                                            fontSize: 16,
+                                            fontweight: wt400,
+                                            color: black1111,
+                                          ),
+                                          sizedBoxWT10,
+                                          Text_Widget(
+                                            text: loc.locationName,
+                                            fontSize: 16,
+                                            fontweight: wt500,
+                                            color: black1111,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Row(
+                                        children: [
+                                          Image.asset('assets/web/adminImages/region.png', scale: 4),
+                                          sizedBoxWT10,
+                                          const Text_Widget(
+                                            text: 'Region',
+                                            fontSize: 16,
+                                            fontweight: FontWeight.w400,
+                                            color: black1111,
+                                          ),
+                                          sizedBoxWT10,
+                                          Text_Widget(
+                                            text: loc.regionName,
+                                            fontSize: 16,
+                                            fontweight: wt500,
+                                            color: black1111,
+                                          ),
+                                          const Spacer(),
+                                          InkWell(
+                                            onTap: () {
+                                              value1.isLoadingAddLocation = false;
+                                              value1.editLocationForAdmin(
+                                                  loc.locationId.replaceFirst("L", ""));
+                                              print("${loc.locationId}ertyui");
+                                              callNext(
+                                                CreateLocationScreen(
+                                                  from: "EDIT",
+                                                  oldId: loc.locationId,
+                                                  addedBy: addedBy,
+                                                ),
+                                                context,
+                                              );
+                                            },
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                  horizontal: 5, vertical: 5),
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                borderRadius: BorderRadius.circular(30),
+                                                border:
+                                                Border.all(color: const Color(0xFF2C3F9D)),
+                                              ),
+                                              child: Image.asset(
+                                                "assets/editIcons.png",
+                                                scale: 5,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          InkWell(
+                                            onTap: () {
+                                              showDeleteConfirmationDialog(
+                                                context,
+                                                loc.locationId.replaceFirst("L", ""),
+                                                "deleteLocation",
+                                                addedBy,
+                                              );
+                                            },
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                  horizontal: 5, vertical: 5),
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                borderRadius: BorderRadius.circular(20),
+                                                border: Border.all(color: red04700),
+                                              ),
+                                              child: const Icon(
+                                                Icons.delete_outline_outlined,
+                                                color: Colors.red,
+                                                size: 20,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                sizedBoxHT10,
+                                Row(
+                                  children: [
+                                    Image.asset('assets/adminImages/building.png', scale: 4),
+                                    sizedBoxWT10,
+                                    Text_Widget(
+                                      text: ' Route',
+                                      fontSize: 16,
+                                      fontweight: wt400,
+                                      color: black1111,
+                                    ),
+                                    sizedBoxWT10,
+                                    Text_Widget(
+                                      text: loc.routeNo,
+                                      fontSize: 16,
+                                      fontweight: wt500,
+                                      color: black1111,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                        separatorBuilder: (context, index) => sizedBoxHT10,
+                      ),
                     );
                   },
                 ),
