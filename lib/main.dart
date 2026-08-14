@@ -26,6 +26,7 @@ import 'package:riviere/Modules/Cashier(Web)/Controllers/authProviderForCashier.
 import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/splashScreenForCustomer.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/authProviderForCustomerCare.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/cc_profile_provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/backup.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/home_screen_provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
@@ -493,6 +494,9 @@ void main() async {
     ),
     ChangeNotifierProvider(
       create: (context) => AuthProviderForStoreManager(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => CustomerCareProfileProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => AuthProviderForCashier(),

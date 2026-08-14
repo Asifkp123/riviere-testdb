@@ -1,4 +1,5 @@
 import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -20,6 +21,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/ExistingCustomer_D
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/active_customers_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/callLoggs/call_loggs.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/loginScreen_CustomerCare.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/profile/cc_profile_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/service_agremen_screen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
@@ -33,6 +35,7 @@ import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Salesman/controllers/customerDetailScreenController.dart';
 import '../Controllers/authProviderForCustomerCare.dart';
 import '../Controllers/callback_alert_provider.dart';
+import '../Controllers/cc_profile_provider.dart';
 import '../Controllers/home_screen_provider.dart';
 import '../Controllers/pendingTaskProviderNew.dart';
 import '../modalClass/customerSearch.dart';
@@ -73,6 +76,11 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
           Provider.of<HomeScreenProviderForCC>(context, listen: false);
       // final adminProvider = Provider.of<AdminProvider>(context, listen: false);
       alertProvider.callbackAssignedListenAlert(homeProvider.agentId);
+
+      // Fetch customer care profile details
+      final ccProfileProvider =
+          Provider.of<CustomerCareProfileProvider>(context, listen: false);
+      ccProfileProvider.fetchProfile();
     });
   }
   void _autoOpenAdvancedSearch() {
@@ -361,122 +369,185 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                             return Selector<HomeScreenProviderForCC, String>(
                               selector: (_, p) => p.agentPhone,
                               builder: (context, agentPhone, child) {
-                                return Row(
-                                  children: [
-                                    Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.end,
-                                      children: [
-                                        Text_Widget(
-                                          text: agentName.length > 20
-                                              ? "${agentName.substring(0, 20)}..."
-                                              : agentName,
-                                          fontSize: font11,
-                                          fontweight: wt600,
-                                          color: blue3F9D,
-                                        ),
-                                        Text_Widget(
-                                          text: agentPhone,
-                                          fontSize: font11,
-                                          fontweight: wt600,
-                                          color: blue3F9D,
-                                        ),
-                                        FutureBuilder<DataSnapshot>(
-                                          future: FirebaseDatabase.instance
-                                              .ref()
-                                              .child("0")
-                                              .child("CC_VERSION")
-                                              .get(),
-                                          builder: (context, snapshot) {
-                                            if (snapshot.connectionState ==
-                                                    ConnectionState.done &&
-                                                snapshot.hasData &&
-                                                snapshot.data!.value != null) {
-                                              final serverVersion = snapshot
-                                                  .data!.value
-                                                  .toString();
-                                              if (serverVersion !=
-                                                  localCCVersion) {
-                                                return PulsingUpdateBadge(
-                                                  currentVersion:
-                                                      localCCVersion,
-                                                  latestVersion: serverVersion,
-                                                );
-                                              } else {
-                                                return Container(
-                                                  margin: const EdgeInsets.only(
-                                                      top: 4),
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                      horizontal: 8,
-                                                      vertical: 3),
-                                                  decoration: BoxDecoration(
-                                                    color: blueF3FF
-                                                        .withOpacity(0.8),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            12),
-                                                    border: Border.all(
-                                                        color: blue3F9D
-                                                            .withOpacity(0.3),
-                                                        width: 1),
-                                                  ),
-                                                  child: Text_Widget(
-                                                    text:
-                                                        "Version: $localCCVersion",
-                                                    fontSize: font9,
-                                                    fontweight: wt700,
-                                                    color: blue3F9D,
-                                                  ),
-                                                );
-                                              }
-                                            }
-                                            // Fallback while loading
-                                            return Container(
-                                              margin:
-                                                  const EdgeInsets.only(top: 4),
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      horizontal: 8,
-                                                      vertical: 3),
-                                              decoration: BoxDecoration(
-                                                color:
-                                                    blueF3FF.withOpacity(0.8),
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                                border: Border.all(
-                                                    color: blue3F9D
-                                                        .withOpacity(0.3),
-                                                    width: 1),
-                                              ),
-                                              child: Text_Widget(
-                                                text:
-                                                    "Version: $localCCVersion",
-                                                fontSize: font9,
-                                                fontweight: wt700,
+                                return Consumer<CustomerCareProfileProvider>(
+                                  builder: (context, ccProfilePro, child) {
+                                    final profile = ccProfilePro.profileModel;
+                                    final displayName = (profile != null &&
+                                            profile.displayName.trim().isNotEmpty)
+                                        ? profile.displayName
+                                        : agentName;
+                                    final designationText = (profile != null &&
+                                            profile.designation.trim().isNotEmpty)
+                                        ? profile.designation
+                                        : "";
+                                    final rawImage = profile?.imageStr ?? "";
+
+                                    String avatarUrl = rawImage;
+                                    if (kIsWeb &&
+                                        avatarUrl.isNotEmpty &&
+                                        avatarUrl.startsWith('http') &&
+                                        !avatarUrl.contains('cors-anywhere')) {
+                                      avatarUrl =
+                                          'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$avatarUrl';
+                                    }
+
+                                    return InkWell(
+                                      onTap: () {
+                                        showDialog(
+                                          context: context,
+                                          builder: (context) => Dialog(
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                            ),
+                                            clipBehavior: Clip.antiAlias,
+                                            child: const SizedBox(
+                                              width: 700,
+                                              height: 650,
+                                              child: CustomerCareProfileScreen(),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      child: Row(
+                                        children: [
+                                          Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.end,
+                                            children: [
+                                              Text_Widget(
+                                                text: displayName.length > 20
+                                                    ? "${displayName.substring(0, 20)}..."
+                                                    : displayName,
+                                                fontSize: font11,
+                                                fontweight: wt600,
                                                 color: blue3F9D,
                                               ),
-                                            );
-                                          },
-                                        ),
-                                      ],
-                                    ),
-                                    InkWell(
-                                      onTap: () {
-                                        showProfileDialog(
-                                            context, agentName, agentPhone);
-                                      },
-                                      child: CircleAvatar(
-                                        backgroundColor: whiteFFFF,
-                                        child: Image.asset(
-                                          "assets/person.png",
-                                          scale: 2,
-                                        ),
+                                              Text_Widget(
+                                                text: designationText,
+                                                fontSize: font11,
+                                                fontweight: wt600,
+                                                color: blue3F9D,
+                                              ),
+                                              FutureBuilder<DataSnapshot>(
+                                                future: FirebaseDatabase.instance
+                                                    .ref()
+                                                    .child("0")
+                                                    .child("CC_VERSION")
+                                                    .get(),
+                                                builder: (context, snapshot) {
+                                                  if (snapshot.connectionState ==
+                                                          ConnectionState.done &&
+                                                      snapshot.hasData &&
+                                                      snapshot.data!.value !=
+                                                          null) {
+                                                    final serverVersion =
+                                                        snapshot.data!.value
+                                                            .toString();
+                                                    if (serverVersion !=
+                                                        localCCVersion) {
+                                                      return PulsingUpdateBadge(
+                                                        currentVersion:
+                                                            localCCVersion,
+                                                        latestVersion:
+                                                            serverVersion,
+                                                      );
+                                                    } else {
+                                                      return Container(
+                                                        margin:
+                                                            const EdgeInsets.only(
+                                                                top: 4),
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .symmetric(
+                                                                horizontal: 8,
+                                                                vertical: 3),
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          color: blueF3FF
+                                                              .withOpacity(0.8),
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                  12),
+                                                          border: Border.all(
+                                                              color: blue3F9D
+                                                                  .withOpacity(
+                                                                      0.3),
+                                                              width: 1),
+                                                        ),
+                                                        child: Text_Widget(
+                                                          text:
+                                                              "Version: $localCCVersion",
+                                                          fontSize: font9,
+                                                          fontweight: wt700,
+                                                          color: blue3F9D,
+                                                        ),
+                                                      );
+                                                    }
+                                                  }
+                                                  // Fallback while loading
+                                                  return Container(
+                                                    margin:
+                                                        const EdgeInsets.only(
+                                                            top: 4),
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                            horizontal: 8,
+                                                            vertical: 3),
+                                                    decoration: BoxDecoration(
+                                                      color: blueF3FF
+                                                          .withOpacity(0.8),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              12),
+                                                      border: Border.all(
+                                                          color: blue3F9D
+                                                              .withOpacity(0.3),
+                                                          width: 1),
+                                                    ),
+                                                    child: Text_Widget(
+                                                      text:
+                                                          "Version: $localCCVersion",
+                                                      fontSize: font9,
+                                                      fontweight: wt700,
+                                                      color: blue3F9D,
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ],
+                                          ),
+                                          sizedBoxWT5,
+                                          CircleAvatar(
+                                            radius: 18,
+                                            backgroundColor: whiteFFFF,
+                                            child: ClipOval(
+                                              child: avatarUrl.isNotEmpty
+                                                  ? Image.network(
+                                                      avatarUrl,
+                                                      width: 36,
+                                                      height: 36,
+                                                      fit: BoxFit.cover,
+                                                      errorBuilder: (context,
+                                                              error,
+                                                              stackTrace) =>
+                                                          Image.asset(
+                                                        "assets/person.png",
+                                                        scale: 2,
+                                                      ),
+                                                    )
+                                                  : Image.asset(
+                                                      "assets/person.png",
+                                                      scale: 2,
+                                                    ),
+                                            ),
+                                          )
+                                        ],
                                       ),
-                                    )
-                                  ],
+                                    );
+                                  },
                                 );
                               },
                             );
@@ -1384,77 +1455,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
     );
   }
 
-  void showProfileDialog(BuildContext context, String name, String phone) {
-    showDialog(
-      context: context,
-      builder: (context) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        backgroundColor: Colors.white,
-        child: Stack(
-          children: [
-            Container(
-              width: 300,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  const SizedBox(height: 10),
-                  Text_Widget(
-                    text: name,
-                    fontSize: 20,
-                    fontweight: wt600,
-                    color: black3333,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 10),
-                  Text_Widget(
-                    text: phone,
-                    fontSize: 16,
-                    color: grey6666,
-                    fontweight: FontWeight.w500,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 30),
-                  SecondaryButton_Widget(
-                    text: "Logout",
-                    onPressed: () async {
-                      AuthProviderForCustomerCare log =
-                          Provider.of<AuthProviderForCustomerCare>(context,
-                              listen: false);
-
-                      // Clear SharedPreferences
-                      SharedPreferences prefs =
-                          await SharedPreferences.getInstance();
-                      await prefs.clear();
-
-                      log.usernameController.clear();
-                      log.passwordController.clear();
-
-                      // Navigate back to login screen
-                      pushAndRemoveUntil(
-                          const LoginScreen_CustomerCare(), context);
-                    },
-                    borderColor: whiteFFFF,
-                    textColor: red3B30,
-                  ),
-                ],
-              ),
-            ),
-            Positioned(
-              top: 10,
-              right: 10,
-              child: IconButton(
-                icon: const Icon(Icons.close, color: Colors.black87),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+ 
 }
 
 Future<void> handleSearch(
