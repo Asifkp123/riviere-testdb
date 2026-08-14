@@ -21,52 +21,60 @@ class AdminProfileScreen extends StatefulWidget {
 
 class _AdminProfileScreenState extends State<AdminProfileScreen> {
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<AdminProfileProvider>(context, listen: false);
+      if (provider.profileModel == null) {
+        provider.fetchProfile();
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<AdminProfileProvider>(
-      create: (context) => AdminProfileProvider()..fetchProfile(),
-      child: Consumer<AdminProfileProvider>(
-        builder: (context, provider, child) {
-          if (provider.isLoading) {
-            return const Scaffold(
-              backgroundColor: Colors.white,
-              body: Center(child: CircularProgressIndicator()),
-            );
-          }
+    return Consumer<AdminProfileProvider>(
+      builder: (context, provider, child) {
+        if (provider.isLoading) {
+          return const Scaffold(
+            backgroundColor: Colors.white,
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
 
-          if (provider.errorMessage != null && provider.profileModel == null) {
-            return Scaffold(
-              backgroundColor: Colors.white,
-              body: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      provider.errorMessage!,
-                      style: const TextStyle(color: Colors.red, fontSize: 16),
-                    ),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
-                      onPressed: () => provider.fetchProfile(),
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
+        if (provider.errorMessage != null && provider.profileModel == null) {
+          return Scaffold(
+            backgroundColor: Colors.white,
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    provider.errorMessage!,
+                    style: const TextStyle(color: Colors.red, fontSize: 16),
+                  ),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: () => provider.fetchProfile(),
+                    child: const Text('Retry'),
+                  ),
+                ],
               ),
+            ),
+          );
+        }
+
+        final AdminProfileModel profile = provider.profileModel ??
+            AdminProfileModel(
+              fullName: widget.adminName ?? '',
+              empId: '',
+              loginNumber: widget.adminPhone ?? '',
+              designation: '',
+              region: '',
             );
-          }
 
-          final AdminProfileModel profile = provider.profileModel ??
-              AdminProfileModel(
-                fullName: widget.adminName ?? '',
-                empId: '',
-                loginNumber: widget.adminPhone ?? '',
-                designation: '',
-                region: '',
-              );
-
-          return _buildProfileUI(context, provider, profile);
-        },
-      ),
+        return _buildProfileUI(context, provider, profile);
+      },
     );
   }
 

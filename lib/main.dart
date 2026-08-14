@@ -103,6 +103,7 @@ import 'Modules/Finance Manager(Web)/views/splashScreenForFinanceManager.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Views/profile/controller/gm_profile_provider.dart';
 import 'Modules/Branch Manager (web)/views/profile/controller/bm_profile_provider.dart';
+import 'Modules/Admin(web)/views/profile/controller/admin_profile_provider.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
 import 'Modules/General Manager(Web)/Views/LoginScreen/splashScreenForGM.dart';
@@ -500,6 +501,9 @@ void main() async {
       create: (context) => CashierProfileProvider(),
     ),
     ChangeNotifierProvider(
+      create: (context) => AdminProfileProvider(),
+    ),
+    ChangeNotifierProvider(
       create: (context) => AuthProviderForCustomerCare(),
     ),
     ChangeNotifierProvider(
@@ -656,7 +660,7 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForCashier(),
             // home:SplashScreenForSalesMan(),
             // home: SplashScreenForCashier(),
-            home: SplashScreenForHeadCashier(),
+            // home: SplashScreenForHeadCashier(),
             // home: SplashScreenForFinanceManager(),
             // home: SplashScreenForGM(),
             //  home: SplashScreenForBranchManager(),
@@ -666,7 +670,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const StockClearPortal(),
-            //  home: SplashScreenForAdmin(),
+             home: SplashScreenForAdmin(),
             // home:  const LoopScreen()   ,
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),

@@ -13,12 +13,27 @@ class AdminProfileProvider with ChangeNotifier {
   AdminProfileModel? _profileModel;
   bool _isLoading = false;
   String? _errorMessage;
+  bool _disposed = false;
 
   AdminProfileModel? get profileModel => _profileModel;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) {
+      super.notifyListeners();
+    }
+  }
+
   Future<void> fetchProfile() async {
+    if (_disposed) return;
     _isLoading = true;
     _errorMessage = null;
     if (WidgetsBinding.instance.schedulerPhase == SchedulerPhase.idle) {
@@ -36,7 +51,9 @@ class AdminProfileProvider with ChangeNotifier {
       final userId = prefs.getString('userId') ?? prefs.getString('adminId') ?? '';
 
       if (userId.isEmpty) {
-        _errorMessage = 'User ID not found.';
+        if (!_disposed) {
+          _errorMessage = 'User ID not found.';
+        }
         return;
       }
 
@@ -47,19 +64,25 @@ class AdminProfileProvider with ChangeNotifier {
           .limit(1)
           .get();
 
-      if (query.docs.isNotEmpty) {
-        _profileModel = AdminProfileModel.fromMap(
-          query.docs.first.data(),
-        );
-      } else {
-        _errorMessage = 'Profile not found.';
+      if (!_disposed) {
+        if (query.docs.isNotEmpty) {
+          _profileModel = AdminProfileModel.fromMap(
+            query.docs.first.data(),
+          );
+        } else {
+          _errorMessage = 'Profile not found.';
+        }
       }
     } catch (e) {
       print('Error in AdminProfileProvider.fetchProfile: $e');
-      _errorMessage = 'Failed to load profile details.';
+      if (!_disposed) {
+        _errorMessage = 'Failed to load profile details.';
+      }
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (!_disposed) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 
