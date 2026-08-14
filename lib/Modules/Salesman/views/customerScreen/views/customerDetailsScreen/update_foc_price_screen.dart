@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
-import 'package:riviere/Modules/Sales%20Executive/models/customerDetailsModel.dart';
+import '../../../../../Sales Executive/models/customerDetailsModel.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 

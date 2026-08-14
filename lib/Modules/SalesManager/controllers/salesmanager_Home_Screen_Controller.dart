@@ -1321,8 +1321,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             print(
                 "🔍 [updateTaskOnAssign] Resolved Customer: customerId='$customerId', customerName='$customerName'");
 
-            String backendUrl =
-                "http://192.168.0.166:8080/api/notifications/send-phone-order";
+            String notificationEndpoint =
+                "$backendUrl/api/notifications/send-phone-order";
 
             final payload = {
               "customerId": customerId.isNotEmpty ? customerId : docId,
@@ -1340,11 +1340,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
               "notificationType": "TICKET",
             };
 
-            print("🚀 [updateTaskOnAssign] Posting to backend: $backendUrl");
+            print("🚀 [updateTaskOnAssign] Posting to backend: $notificationEndpoint");
             print("📦 [updateTaskOnAssign] Payload: ${jsonEncode(payload)}");
 
             final response = await http.post(
-              Uri.parse(backendUrl),
+              Uri.parse(notificationEndpoint),
               headers: {"Content-Type": "application/json"},
               body: jsonEncode(payload),
             );
@@ -1647,8 +1647,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           targetExecutiveIds.add(selectedExecutiveId!);
         }
 
-        String backendUrl =
-            "http://192.168.0.166:8080/api/notifications/send-phone-order";
+        String notificationEndpoint =
+            "$backendUrl/api/notifications/send-phone-order";
 
         final payload = {
           "customerId": customerId.isNotEmpty ? customerId : taskId,
@@ -1675,11 +1675,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
                   : "TICKET",
         };
 
-        print("🚀 [assignRouteToTask] Posting to backend: $backendUrl");
+        print("🚀 [assignRouteToTask] Posting to backend: $notificationEndpoint");
         print("📦 [assignRouteToTask] Payload: ${jsonEncode(payload)}");
 
         final response = await http.post(
-          Uri.parse(backendUrl),
+          Uri.parse(notificationEndpoint),
           headers: {"Content-Type": "application/json"},
           body: jsonEncode(payload),
         );

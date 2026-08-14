@@ -6,7 +6,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
-import 'package:riviere/Modules/Sales%20Executive/models/customerDetailsModel.dart';
+import '../../Sales Executive/models/customerDetailsModel.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Modules/Salesman/widgets/TextFiledForRigionDropDown.dart';
 import 'package:riviere/Providers/MainProvider.dart';

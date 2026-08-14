@@ -34,7 +34,7 @@ import '../../../utils/api_urls.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
-import 'package:riviere/Modules/Sales%20Executive/models/customerDetailsModel.dart';
+import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../Store Operator/modals/class.dart';
 import '../models/CouponListModel.dart';
@@ -5192,15 +5192,15 @@ class SalesManProvider extends ChangeNotifier {
 
     // 🔔 Send push notification to target staff on the customer's route
     try {
-      String backendUrl =
-          "http://192.168.0.166:8080/api/notifications/send-phone-order";
+      String notificationEndpoint =
+          "$backendUrl/api/notifications/send-phone-order";
 
       bool isSalesExecutive = (fromWhere == "Sales Executive" ||
           fromWhere == "SALES_EXECUTIVE" ||
           fromWhere == "SALESEXECUTIVE");
 
       await http.post(
-        Uri.parse(backendUrl),
+        Uri.parse(notificationEndpoint),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "customerId": customerData.customerId,
@@ -8078,8 +8078,7 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  })
-  async {
+  }) async {
     try {
       print(ticketData);
       print("DEBUG: context is $context");
@@ -9461,8 +9460,7 @@ class SalesManProvider extends ChangeNotifier {
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId)
-  async {
+      String phoneOrderId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'processExtraAgreement',
     );
@@ -10754,8 +10752,7 @@ class SalesManProvider extends ChangeNotifier {
       double totalPrice,
       {Map<String, dynamic>? extraFields,
       String? callType,
-      TicketModelSm? ticketData})
-  async {
+      TicketModelSm? ticketData}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'createAgreement',
     );
@@ -19982,13 +19979,22 @@ class SalesManProvider extends ChangeNotifier {
           additionalData?['bottleDispenserIssue'] ?? [];
     }
 
-    DocumentSnapshot customerDoc =
-        await db.collection("CUSTOMERS").doc(userId).get();
-
-    if (!customerDoc.exists) {}
-
-    Map<String, dynamic> customerData =
-        customerDoc.data() as Map<String, dynamic>;
+    Map<String, dynamic> customerData = {};
+    try {
+      DocumentSnapshot customerDoc =
+          await db.collection("CUSTOMERS").doc(userId).get();
+      if (customerDoc.exists && customerDoc.data() != null) {
+        customerData = customerDoc.data() as Map<String, dynamic>;
+      } else {
+        DocumentSnapshot detailDoc =
+            await db.collection("CUSTOMER_DETAILS").doc(userId).get();
+        if (detailDoc.exists && detailDoc.data() != null) {
+          customerData = detailDoc.data() as Map<String, dynamic>;
+        }
+      }
+    } catch (e) {
+      print("⚠️ Error fetching customer doc in addCustomerComplaint: $e");
+    }
 
     // Retrieve forwarded user details from SharedPreferences
 
@@ -20050,8 +20056,8 @@ class SalesManProvider extends ChangeNotifier {
 
     // 🔔 Send push notification to Sales Manager for Complaint
     try {
-      String backendUrl =
-          "http://192.168.0.166:8080/api/notifications/send-phone-order";
+      String notificationEndpoint =
+          "$backendUrl/api/notifications/send-phone-order";
 
       final payload = {
         "customerId": userId,
@@ -20060,24 +20066,26 @@ class SalesManProvider extends ChangeNotifier {
             (customerData['ROUTE_NUMBER']?.toString() ?? ''),
         "routeId": customerDataSalesMan?.routeId ??
             (customerData['ROUTE_ID']?.toString() ?? ''),
-        "regionId": regionId ?? '',
+        "regionId": (customerDataSalesMan?.regionId != null &&
+                customerDataSalesMan!.regionId.isNotEmpty)
+            ? customerDataSalesMan.regionId
+            : (regionId ?? ''),
         "targetRole": "Sales Manager",
         "selectedStaffIds": [],
         "assignedByName": forwardedByName,
         "notificationTitle": "New Complaint Registered",
         "notificationType": "TICKET",
-        "callType":
-            selectedComplaints == "Other" ? "OTHERCALL" : selectedComplaints,
+        "callType": "COMPLAINT",
         "mainIssue": bottleType.isNotEmpty ? bottleType : selectedComplaints,
       };
 
       debugPrint(
-          "🚀 [addCustomerComplaint] Posting notification to backend: $backendUrl");
+          "🚀 [addCustomerComplaint] Posting notification to backend: $notificationEndpoint");
       debugPrint("📦 [addCustomerComplaint] Payload: ${jsonEncode(payload)}");
 
       http
           .post(
-        Uri.parse(backendUrl),
+        Uri.parse(notificationEndpoint),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode(payload),
       )
@@ -21789,8 +21797,8 @@ class SalesManProvider extends ChangeNotifier {
 
       // 🔔 Send push notification to Sales Manager for Service Agreement Request
       try {
-        String backendUrl =
-            "http://192.168.0.166:8080/api/notifications/send-phone-order";
+        String notificationEndpoint =
+            "$backendUrl/api/notifications/send-phone-order";
 
         final payload = {
           "customerId": customerData.customerId,
@@ -21809,12 +21817,12 @@ class SalesManProvider extends ChangeNotifier {
         };
 
         debugPrint(
-            "🚀 [lostWithCancelAdd] Posting notification to backend: $backendUrl");
+            "🚀 [lostWithCancelAdd] Posting notification to backend: $notificationEndpoint");
         debugPrint("📦 [lostWithCancelAdd] Payload: ${jsonEncode(payload)}");
 
         http
             .post(
-          Uri.parse(backendUrl),
+          Uri.parse(notificationEndpoint),
           headers: {"Content-Type": "application/json"},
           body: jsonEncode(payload),
         )
@@ -24097,17 +24105,18 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   void _verifyAgreementSaved(
-      String agreementId,
-      BuildContext context, {
-        required String routeNumber,
-        required String customerId,
-        required String customerName,
-        required String billId,
-        required String fromWhere,
-      }) {
+    String agreementId,
+    BuildContext context, {
+    required String routeNumber,
+    required String customerId,
+    required String customerName,
+    required String billId,
+    required String fromWhere,
+  }) {
     Future.delayed(const Duration(seconds: 12), () async {
       try {
-        final doc = await db.collection("SERVICE_AGREEMENTS").doc(agreementId).get();
+        final doc =
+            await db.collection("SERVICE_AGREEMENTS").doc(agreementId).get();
 
         if (!doc.exists) {
           debugPrint("⚠️ Agreement $agreementId NOT on server");
@@ -24153,7 +24162,6 @@ class SalesManProvider extends ChangeNotifier {
       }
     });
   }
-
 
   Future<bool> fetchAlgoliaConfig(String docId) async {
     final session = FirestoreLogger.I.startSession(

@@ -1201,11 +1201,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     try {
       print(
           "🔔 Calling backend notification endpoint for customer: $customerId, route: $routeNo, selectedStaffIds: $selectedStaffIds");
-      String backendUrl =
-          "http://192.168.0.166:8080/api/notifications/send-phone-order";
+      String notificationEndpoint =
+          "$backendUrl/api/notifications/send-phone-order";
 
       final response = await http.post(
-        Uri.parse(backendUrl),
+        Uri.parse(notificationEndpoint),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "customerId": customerId,
@@ -5571,8 +5571,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // 🔔 Send push notification for New Connection / New Customer
       try {
-        String backendUrl =
-            "http://192.168.0.166:8080/api/notifications/send-phone-order";
+        String notificationEndpoint =
+            "$backendUrl/api/notifications/send-phone-order";
 
         List<String> targetStaffIds = [];
         if (selectedJobRoll.jobRollName == 'Sales Manager') {
@@ -5628,12 +5628,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         };
 
         debugPrint(
-            "🚀 [addNewCustomerForCC] Posting notification to backend: $backendUrl");
+            "🚀 [addNewCustomerForCC] Posting notification to backend: $notificationEndpoint");
         debugPrint("📦 [addNewCustomerForCC] Payload: ${jsonEncode(payload)}");
 
         http
             .post(
-          Uri.parse(backendUrl),
+          Uri.parse(notificationEndpoint),
           headers: {"Content-Type": "application/json"},
           body: jsonEncode(payload),
         )
@@ -16702,8 +16702,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // 🔔 Send push notification asynchronously (non-blocking)
       try {
-        String backendUrl =
-            "http://192.168.0.166:8080/api/notifications/send-phone-order";
+        String notificationEndpoint =
+            "$backendUrl/api/notifications/send-phone-order";
 
         List<String> targetStaffIds = [];
         if (selectedRole == 'Sales Manager') {
@@ -16722,7 +16722,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 .toString();
 
         http.post(
-          Uri.parse(backendUrl),
+          Uri.parse(notificationEndpoint),
           headers: {"Content-Type": "application/json"},
           body: jsonEncode({
             "customerId": pro.selectedCustomerID,
@@ -17028,8 +17028,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // 🔔 Send push notification for Other Call
       try {
-        String backendUrl =
-            "http://192.168.0.166:8080/api/notifications/send-phone-order";
+        String notificationEndpoint =
+            "$backendUrl/api/notifications/send-phone-order";
 
         List<String> targetStaffIds = [];
         if (selectedRole == 'Sales Manager') {
@@ -17059,13 +17059,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         };
 
         debugPrint(
-            "🚀 [addOtherCallToFirestore] Posting notification to backend: $backendUrl");
+            "🚀 [addOtherCallToFirestore] Posting notification to backend: $notificationEndpoint");
         debugPrint(
             "📦 [addOtherCallToFirestore] Payload: ${jsonEncode(payload)}");
 
         http
             .post(
-          Uri.parse(backendUrl),
+          Uri.parse(notificationEndpoint),
           headers: {"Content-Type": "application/json"},
           body: jsonEncode(payload),
         )
@@ -17362,8 +17362,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // 🔔 Send push notification for Service Request
       try {
-        String backendUrl =
-            "http://192.168.0.166:8080/api/notifications/send-phone-order";
+        String notificationEndpoint =
+            "$backendUrl/api/notifications/send-phone-order";
 
         List<String> targetStaffIds = [];
         if (selectedRole == 'Sales Manager') {
@@ -17373,7 +17373,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
 
         await http.post(
-          Uri.parse(backendUrl),
+          Uri.parse(notificationEndpoint),
           headers: {"Content-Type": "application/json"},
           body: jsonEncode({
             "customerId": pro.selectedCustomerID,
@@ -21151,8 +21151,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // 🔔 Send push notification for Location Shift
     try {
-      String backendUrl =
-          "http://192.168.0.166:8080/api/notifications/send-phone-order";
+      String notificationEndpoint =
+          "$backendUrl/api/notifications/send-phone-order";
 
       List<String> targetStaffIds = [];
       if (selectedRole == 'Sales Manager') {
@@ -21167,7 +21167,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               : (ticketData['SHIFTED_ROUTE']?.toString() ?? '');
 
       await http.post(
-        Uri.parse(backendUrl),
+        Uri.parse(notificationEndpoint),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "customerId": pro.selectedCustomerID,
@@ -28704,8 +28704,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // 🔔 Send push notification for Product Return Request
       try {
-        String backendUrl =
-            "http://192.168.0.166:8080/api/notifications/send-phone-order";
+        String notificationEndpoint =
+            "$backendUrl/api/notifications/send-phone-order";
 
         final String selectedRole = selectedJobRoll.jobRollName;
         List<String> targetStaffIds = [];
@@ -28741,12 +28741,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         };
 
         debugPrint(
-            "🚀 [submitReturnRequest] Posting notification to backend: $backendUrl");
+            "🚀 [submitReturnRequest] Posting notification to backend: $notificationEndpoint");
         debugPrint("📦 [submitReturnRequest] Payload: ${jsonEncode(payload)}");
 
         http
             .post(
-          Uri.parse(backendUrl),
+          Uri.parse(notificationEndpoint),
           headers: {"Content-Type": "application/json"},
           body: jsonEncode(payload),
         )
