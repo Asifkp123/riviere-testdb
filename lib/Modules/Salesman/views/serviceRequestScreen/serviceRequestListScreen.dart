@@ -2876,7 +2876,9 @@ class TicketCard extends StatelessWidget {
                                             .ellipsis, // Truncate with ellipsis if too long
                                       ),
                                       Text_Widget(
-                                        text: ticket.customerId,
+                                        text: ticket.customerCode.isNotEmpty
+                                            ? ticket.customerCode
+                                            : ticket.customerId,
                                         fontSize: font13,
                                         color: grey5A5A,
                                         textOverflow: TextOverflow

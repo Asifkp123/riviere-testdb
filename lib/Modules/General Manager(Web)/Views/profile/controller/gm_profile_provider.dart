@@ -17,63 +17,67 @@ class GMProfileProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
-  Future<void> fetchProfile(BuildContext context) async {
+  Future<void> fetchProfile([BuildContext? context]) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final authProvider =
-          Provider.of<AuthProviderForGM>(context, listen: false);
       final prefs = await SharedPreferences.getInstance();
+      final userId =
+          prefs.getString('STAFF_ID') ?? prefs.getString('userId') ?? '';
 
-      final phone = authProvider.mobileNumber.isNotEmpty
-          ? authProvider.mobileNumber
-          : (prefs.getString('phoneNumber') ??
-              prefs.getString('staffPhoneNumber') ??
-              '');
-
-      if (phone.isNotEmpty) {
+      if (userId.isNotEmpty) {
         final query = await FirebaseFirestore.instance
             .collection('STAFF_DETAILS')
-            .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
-            .limit(1)
+            .where('STAFF_ID', isEqualTo: userId)
             .get();
 
         if (query.docs.isNotEmpty) {
           _profileModel = GMProfileModel.fromMap(query.docs.first.data());
         } else {
-          _profileModel = GMProfileModel(
-            fullName: authProvider.gmDetails?.name ??
-                (prefs.getString('userName') ?? 'General Manager'),
-            empId: prefs.getString('employeeId') ?? 'N/A',
-            loginNumber: phone,
-            designation: prefs.getString('job_role') ?? 'General Manager',
-            region: authProvider.gmDetails?.staffRegion ??
-                (prefs.getString('region') ?? 'N/A'),
-            imageStr: prefs.getString('staffImage') ??
-                prefs.getString('userImage'),
-          );
+          final phone = prefs.getString('phoneNumber') ??
+              prefs.getString('staffPhoneNumber') ??
+              '';
+          if (phone.isNotEmpty) {
+            final queryByPhone = await FirebaseFirestore.instance
+                .collection('STAFF_DETAILS')
+                .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
+                .limit(1)
+                .get();
+            if (queryByPhone.docs.isNotEmpty) {
+              _profileModel =
+                  GMProfileModel.fromMap(queryByPhone.docs.first.data());
+            }
+          }
         }
       } else {
-        // Query STAFF_DETAILS for General Manager role if phone is not in state
-        final query = await FirebaseFirestore.instance
-            .collection('STAFF_DETAILS')
-            .where('STAFF_JOB_ROLE', isEqualTo: 'General Manager')
-            .limit(1)
-            .get();
-
-        if (query.docs.isNotEmpty) {
-          _profileModel = GMProfileModel.fromMap(query.docs.first.data());
-        } else {
-          _profileModel = GMProfileModel(
-            fullName: prefs.getString('userName') ?? 'General Manager',
-            empId: prefs.getString('employeeId') ?? 'N/A',
-            loginNumber: prefs.getString('phoneNumber') ?? 'N/A',
-            designation: 'General Manager',
-            region: prefs.getString('region') ?? 'N/A',
-          );
+        final phone = prefs.getString('phoneNumber') ??
+            prefs.getString('staffPhoneNumber') ??
+            '';
+        if (phone.isNotEmpty) {
+          final queryByPhone = await FirebaseFirestore.instance
+              .collection('STAFF_DETAILS')
+              .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
+              .limit(1)
+              .get();
+          if (queryByPhone.docs.isNotEmpty) {
+            _profileModel =
+                GMProfileModel.fromMap(queryByPhone.docs.first.data());
+          }
         }
+      }
+
+      if (_profileModel == null) {
+        _profileModel = GMProfileModel(
+          fullName: prefs.getString('userName') ?? 'General Manager',
+          empId: prefs.getString('employeeId') ?? 'N/A',
+          loginNumber: prefs.getString('phoneNumber') ?? 'N/A',
+          designation: prefs.getString('job_role') ?? 'General Manager',
+          region: prefs.getString('region') ?? 'N/A',
+          imageStr: prefs.getString('staffImage') ??
+              prefs.getString('userImage'),
+        );
       }
     } catch (e) {
       print('Error in GMProfileProvider.fetchProfile: $e');

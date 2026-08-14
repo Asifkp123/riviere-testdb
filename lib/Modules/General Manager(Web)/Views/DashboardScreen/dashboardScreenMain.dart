@@ -12,6 +12,7 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/wid
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/finance_routes.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/finance_settlement_report.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/profile/controller/gm_profile_provider.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/Account%20Dashboard%20Screen/views/companyAdjustmentDetailScreen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/Account%20Dashboard%20Screen/views/corporateCustomerDetailScreen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/Account%20Dashboard%20Screen/views/couponBookDetailScreen.dart';
@@ -575,17 +576,20 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
       }
     }
 
-    return Scaffold(
-      backgroundColor: whiteF7F7,
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 15),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SidebarForGM(),
-            sizedBoxWT10,
-            Expanded(child: getMainContent()),
-          ],
+    return ChangeNotifierProvider<GMProfileProvider>(
+      create: (context) => GMProfileProvider()..fetchProfile(context),
+      child: Scaffold(
+        backgroundColor: whiteF7F7,
+        body: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 15),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SidebarForGM(),
+              sizedBoxWT10,
+              Expanded(child: getMainContent()),
+            ],
+          ),
         ),
       ),
     );

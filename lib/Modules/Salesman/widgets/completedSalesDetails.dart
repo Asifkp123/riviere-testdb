@@ -113,17 +113,17 @@ class _CompletedSalesDetailsScreenState
   @override
   void initState() {
     super.initState();
-    // Fetch bill details when screen loads for all summary items
+    // Fetch bill details in parallel when screen loads for all summary items
     if (widget.summaryData.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         SalesManProvider salesmanPro =
             Provider.of<SalesManProvider>(context, listen: false);
-        // Fetch bill details for each unique billId in summaryData
+        // Fetch bill details for each unique billId in summaryData concurrently
         Set<String> uniqueBillIds =
             widget.summaryData.map((summary) => summary.billId).toSet();
-        for (String billId in uniqueBillIds) {
-          await salesmanPro.fetchBillDetails(billId);
-        }
+        await Future.wait(
+          uniqueBillIds.map((billId) => salesmanPro.fetchBillDetails(billId)),
+        );
       });
     }
   }

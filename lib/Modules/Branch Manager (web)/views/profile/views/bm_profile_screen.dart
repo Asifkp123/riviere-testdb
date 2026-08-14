@@ -14,52 +14,60 @@ class BMProfileScreen extends StatefulWidget {
 
 class _BMProfileScreenState extends State<BMProfileScreen> {
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<BMProfileProvider>(context, listen: false);
+      if (provider.profileModel == null && !provider.isLoading) {
+        provider.fetchProfile(context);
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<BMProfileProvider>(
-      create: (context) => BMProfileProvider()..fetchProfile(context),
-      child: Consumer<BMProfileProvider>(
-        builder: (context, provider, child) {
-          if (provider.isLoading) {
-            return const Scaffold(
-              backgroundColor: Colors.white,
-              body: Center(child: CircularProgressIndicator()),
-            );
-          }
+    return Consumer<BMProfileProvider>(
+      builder: (context, provider, child) {
+        if (provider.isLoading) {
+          return const Scaffold(
+            backgroundColor: Colors.white,
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
 
-          if (provider.errorMessage != null && provider.profileModel == null) {
-            return Scaffold(
-              backgroundColor: Colors.white,
-              body: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      provider.errorMessage!,
-                      style: const TextStyle(color: Colors.red, fontSize: 16),
-                    ),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
-                      onPressed: () => provider.fetchProfile(context),
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
+        if (provider.errorMessage != null && provider.profileModel == null) {
+          return Scaffold(
+            backgroundColor: Colors.white,
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    provider.errorMessage!,
+                    style: const TextStyle(color: Colors.red, fontSize: 16),
+                  ),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: () => provider.fetchProfile(context),
+                    child: const Text('Retry'),
+                  ),
+                ],
               ),
+            ),
+          );
+        }
+
+        final BMProfileModel profile = provider.profileModel ??
+            BMProfileModel(
+              fullName: 'Branch Manager',
+              empId: 'N/A',
+              loginNumber: 'N/A',
+              designation: 'Branch Manager',
+              region: 'N/A',
             );
-          }
 
-          final BMProfileModel profile = provider.profileModel ??
-              BMProfileModel(
-                fullName: 'Branch Manager',
-                empId: 'N/A',
-                loginNumber: 'N/A',
-                designation: 'Branch Manager',
-                region: 'N/A',
-              );
-
-          return _buildProfileUI(context, provider, profile);
-        },
-      ),
+        return _buildProfileUI(context, provider, profile);
+      },
     );
   }
 

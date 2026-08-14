@@ -1,4 +1,5 @@
 import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +8,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/Dashboar
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/financeManagerMainProvider.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/fm_profile_provider.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/corporate_customer_detail_screen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/corporate_customers_screen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/payment_history.dart';
@@ -53,6 +55,35 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
   DashboardScreenForFinanceManager(
       {this.staffName, this.jobRole, this.staffId});
 
+  Widget _buildSidebarImage(String imageStr) {
+    if (imageStr.isNotEmpty) {
+      String finalUrl = imageStr;
+      if (kIsWeb && finalUrl.startsWith('http') && !finalUrl.contains('cors-anywhere')) {
+        finalUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$finalUrl';
+      }
+      return SizedBox(
+        width: 40,
+        height: 40,
+        child: ClipOval(
+          child: Image.network(
+            finalUrl,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => const CircleAvatar(
+              radius: 20,
+              backgroundColor: Colors.white,
+              backgroundImage: AssetImage('assets/person.png'),
+            ),
+          ),
+        ),
+      );
+    }
+    return const CircleAvatar(
+      radius: 20,
+      backgroundColor: Colors.white,
+      backgroundImage: AssetImage('assets/person.png'),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final List<Widget> sections = [
@@ -69,7 +100,14 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
     ];
     final sidebarProvider = Provider.of<DashboardScreenProvider>(context);
 
-    return Consumer<FinanaceManagerMainProvider>(
+    return ChangeNotifierProvider<FMProfileProvider>(
+      create: (context) => FMProfileProvider()
+        ..fetchProfile(
+          context: context,
+          staffName: staffName,
+          staffId: staffId,
+        ),
+      child: Consumer<FinanaceManagerMainProvider>(
         builder: (context1, value, child) {
       return Scaffold(
         backgroundColor: whiteFFFF,
@@ -83,52 +121,64 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                 children: [
                   Column(
                     children: [
-                      InkWell(
-                        onTap: () {
-                          sidebarProvider.setSelectedIndex(30, context);
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: sidebarProvider.selectedIndex == 30
-                                ? blueF3FF
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(12),
-                            border: sidebarProvider.selectedIndex == 30
-                                ? Border.all(color: blue3F9D.withOpacity(0.4))
-                                : null,
-                          ),
-                          child: Row(
-                            children: [
-                              const CircleAvatar(
-                                radius: 20,
-                                backgroundColor: Colors.white,
-                                backgroundImage: AssetImage('assets/person.png'),
+                      Consumer<FMProfileProvider>(
+                        builder: (context, profileProvider, child) {
+                          final profile = profileProvider.profileModel;
+                          final name = (profile != null && profile.displayName.isNotEmpty)
+                              ? profile.displayName
+                              : (profile?.fullName.isNotEmpty == true
+                                  ? profile!.fullName
+                                  : (staffName ?? 'Finance Manager'));
+                          final designation =
+                              (profile != null && profile.designation.isNotEmpty)
+                                  ? profile.designation
+                                  : 'Finance Manager';
+                          final imageStr = profile?.imageStr ?? '';
+
+                          return InkWell(
+                            onTap: () {
+                              sidebarProvider.setSelectedIndex(30, context);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 6,
                               ),
-                              const SizedBox(width: 8),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              decoration: BoxDecoration(
+                                color: sidebarProvider.selectedIndex == 30
+                                    ? blueF3FF
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(12),
+                                border: sidebarProvider.selectedIndex == 30
+                                    ? Border.all(color: blue3F9D.withOpacity(0.4))
+                                    : null,
+                              ),
+                              child: Row(
                                 children: [
-                                  Text_Widget(
-                                    text: staffName ?? 'no Name',
-                                    fontSize: font14,
-                                    color: blue3F9D,
-                                    fontweight: wt600,
-                                  ),
-                                  Text_Widget(
-                                    text: 'Finance Manager',
-                                    fontSize: font14,
-                                    color: grey5454,
-                                    fontweight: wt600,
+                                  _buildSidebarImage(imageStr),
+                                  const SizedBox(width: 8),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                        text: name,
+                                        fontSize: font14,
+                                        color: blue3F9D,
+                                        fontweight: wt600,
+                                      ),
+                                      Text_Widget(
+                                        text: designation,
+                                        fontSize: font14,
+                                        color: grey5454,
+                                        fontweight: wt600,
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
-                            ],
-                          ),
-                        ),
+                            ),
+                          );
+                        },
                       ),
                       sizedBoxHT10,
                       FutureBuilder<DataSnapshot>(
@@ -1219,7 +1269,9 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
           ),
         ),
       );
-    });
+    },
+  ),
+);
   }
 }
 

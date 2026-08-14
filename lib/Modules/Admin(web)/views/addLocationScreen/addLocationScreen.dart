@@ -52,6 +52,7 @@ class AddLocationScreen extends StatelessWidget {
                   ),
                   const Spacer(),
                   Consumer<AdminProvider>(builder: (context1, value1, child) {
+                    if (!value1.canAdd('location')) return const SizedBox.shrink();
                     return PrimaryButton_Widget(
                       text: 'Add Location',
                       fontSize: 19,
@@ -479,7 +480,7 @@ class AddLocationScreen extends StatelessWidget {
                                             color: black1111,
                                           ),
                                           const Spacer(),
-                                          InkWell(
+                                          if (value1.canEdit('location'))InkWell(
                                             onTap: () {
                                               value1.isLoadingAddLocation = false;
                                               value1.editLocationForAdmin(
@@ -508,9 +509,10 @@ class AddLocationScreen extends StatelessWidget {
                                                 scale: 5,
                                               ),
                                             ),
-                                          ),
+                                          ),if (value1.canEdit('location') &&
+                                            value1.canDelete('location'))
                                           const SizedBox(width: 10),
-                                          InkWell(
+                                          if (value1.canDelete('location'))InkWell(
                                             onTap: () {
                                               showDeleteConfirmationDialog(
                                                 context,

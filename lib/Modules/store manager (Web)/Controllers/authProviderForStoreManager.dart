@@ -326,12 +326,22 @@ class AuthProviderForStoreManager with ChangeNotifier {
               final String mobileNumber = staffDetails?.staffPhoneNumber ?? _mobileNumber;
               final String staffImage = staffDetails?.staffImage ?? '';
               final String staffJobRole = staffDetails?.staffJobRole ?? '';
+              final String staffId = staffDetails?.staffId ?? '';
 
               final prefs = await SharedPreferences.getInstance();
+              if (staffId.isNotEmpty) {
+                await prefs.setString('userId', staffId);
+                await prefs.setString('staffId', staffId);
+              }
+              await prefs.setString('staffFirstName', staffFirstName);
               await prefs.setString('STAFF_FIRST_NAME', staffFirstName);
+              await prefs.setString('staffName', staffFirstName);
               await prefs.setString('STAFF_NAME', staffFirstName);
+              await prefs.setString('staffPhoneNumber', mobileNumber);
               await prefs.setString('STAFF_PHONE_NUMBER', mobileNumber);
+              await prefs.setString('staffImage', staffImage);
               await prefs.setString('STAFF_IMAGE', staffImage);
+              await prefs.setString('staffJobRole', staffJobRole);
               await prefs.setString('STAFF_JOB_ROLE', staffJobRole);
 
               setRouteListLoader(true);
@@ -402,8 +412,14 @@ class AuthProviderForStoreManager with ChangeNotifier {
               final String mobileNumber = staffDetails?.staffPhoneNumber ?? _mobileNumber;
               final String staffImage = staffDetails?.staffImage ?? '';
               final String staffJobRole = staffDetails?.staffJobRole ?? '';
+              final String staffId = staffDetails?.staffId ?? '';
 
               final prefs = await SharedPreferences.getInstance();
+              if (staffId.isNotEmpty) {
+                await prefs.setString('userId', staffId);
+                await prefs.setString('staffId', staffId);
+              }
+              await prefs.setString('staffFirstName', staffFirstName);
               await prefs.setString('STAFF_FIRST_NAME', staffFirstName);
               await prefs.setString('STAFF_NAME', staffFirstName);
               await prefs.setString('STAFF_PHONE_NUMBER', mobileNumber);

@@ -9937,6 +9937,119 @@ List<String> locationNamesTo=[];
     return result;
   }
 
+  // Authenticated Admin Permissions state
+  Map<String, Map<String, bool>> authenticatedAdminPermissions = {};
+  bool hasFetchedPermissions = false;
+
+  Future<void> fetchAuthenticatedAdminPermissions(String phone) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAuthenticatedAdminPermissions',
+    );
+    try {
+      if (phone.trim().isNotEmpty) {
+        var query = await db
+            .collection('STAFF_DETAILS')
+            .where('STAFF_PHONE_NUMBER', isEqualTo: phone.trim())
+            .limit(1)
+            .get();
+        session.trackRead('STAFF_DETAILS', 'query', query.docs.length);
+
+        if (query.docs.isNotEmpty) {
+          var data = query.docs.first.data();
+          if (data.containsKey("PERMISSIONS") && data["PERMISSIONS"] != null) {
+            Map<String, dynamic> rawPerms =
+                Map<String, dynamic>.from(data["PERMISSIONS"]);
+            _parseAuthenticatedAdminPermissions(rawPerms);
+            hasFetchedPermissions = true;
+            notifyListeners();
+            return;
+          }
+        }
+      }
+      _setDefaultFullPermissions();
+      hasFetchedPermissions = true;
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching authenticated admin permissions: $e");
+      _setDefaultFullPermissions();
+      hasFetchedPermissions = true;
+      notifyListeners();
+    } finally {
+      session.end();
+    }
+  }
+
+  void _parseAuthenticatedAdminPermissions(Map<String, dynamic> rawPerms) {
+    Map<String, Map<String, bool>> parsed = {};
+    rawPerms.forEach((modKey, actVal) {
+      if (actVal is Map) {
+        Map<String, bool> actMap = {};
+        actVal.forEach((actKey, val) {
+          actMap[actKey.toString()] = val == true;
+        });
+        parsed[modKey.toString()] = actMap;
+      }
+    });
+    authenticatedAdminPermissions = parsed;
+  }
+
+  void _setDefaultFullPermissions() {
+    final modules = [
+      {'key': 'new_enquiry', 'actions': ['view', 'edit']},
+      {'key': 'phone_order', 'actions': ['view']},
+      {'key': 'same_customer', 'actions': ['view']},
+      {'key': 'service_request', 'actions': ['view']},
+      {'key': 'routes', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'staffs', 'actions': ['view', 'add', 'edit', 'delete', 'mark_vacation']},
+      {'key': 'coupons', 'actions': ['view', 'add', 'delete']},
+      {'key': 'products', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'manage_notifications', 'actions': ['view', 'add']},
+      {'key': 'customers', 'actions': ['view', 'edit']},
+      {'key': 'reports', 'actions': ['view']},
+      {'key': 'complaint_category', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'region', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'location', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'buildings', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'customer_type', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'add_job_role', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'current_supplier', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'update_agreement', 'actions': ['view']},
+      {'key': 'update_permission', 'actions': ['view']},
+      {'key': 'dsr_clearance', 'actions': ['view']},
+      {'key': 'sales_clearance', 'actions': ['view']},
+      {'key': 'bulk_change', 'actions': ['view']},
+      {'key': 'compositions', 'actions': ['view', 'add', 'edit', 'delete']},
+      {'key': 'price_request', 'actions': ['view']},
+      {'key': 'default_region', 'actions': ['view']},
+    ];
+    Map<String, Map<String, bool>> full = {};
+    for (var m in modules) {
+      String modKey = m['key'] as String;
+      List<String> actions = m['actions'] as List<String>;
+      Map<String, bool> actMap = {};
+      for (var act in actions) {
+        actMap[act] = true;
+      }
+      full[modKey] = actMap;
+    }
+    authenticatedAdminPermissions = full;
+  }
+
+  bool hasAdminPermission(String moduleKey, String actionKey) {
+    if (!hasFetchedPermissions) {
+      return true;
+    }
+    if (!authenticatedAdminPermissions.containsKey(moduleKey)) {
+      return true;
+    }
+    return authenticatedAdminPermissions[moduleKey]?[actionKey] ?? true;
+  }
+
+  bool canView(String moduleKey) => hasAdminPermission(moduleKey, 'view');
+  bool canAdd(String moduleKey) => hasAdminPermission(moduleKey, 'add');
+  bool canEdit(String moduleKey) => hasAdminPermission(moduleKey, 'edit');
+  bool canDelete(String moduleKey) => hasAdminPermission(moduleKey, 'delete');
+
   // Clear Staff Details........
   void clearStaffField() {
     staffEmployeeIdController.clear();
@@ -15849,6 +15962,54 @@ List<String> locationNamesTo=[];
           .doc(complaintIdSale)
           .set(complaintDataSalesMan, SetOptions(merge: true));
       print("All data written successfully");
+
+      // 🔔 Send push notification to Sales Manager for Complaint
+      try {
+        String notificationEndpoint =
+            "$backendUrl/api/notifications/send-phone-order";
+
+        final payload = {
+          "customerId": userId,
+          "customerName": userName,
+          "routeNo": customerDataSalesMan?.route ??
+              (customerData['ROUTE_NUMBER']?.toString() ??
+                  customerData['ROUTE']?.toString() ??
+                  ''),
+          "routeId": customerDataSalesMan?.routeId ??
+              (customerData['ROUTE_ID']?.toString() ?? ''),
+          "regionId": (customerDataSalesMan?.regionId != null &&
+                  customerDataSalesMan!.regionId.isNotEmpty)
+              ? customerDataSalesMan.regionId
+              : (customerData['REGION_ID']?.toString() ?? regionId ?? ''),
+          "targetRole": "Sales Manager",
+          "selectedStaffIds": [],
+          "assignedByName": forwardedByName,
+          "notificationTitle": "New Complaint Registered",
+          "notificationType": "TICKET",
+          "callType": "COMPLAINT",
+          "mainIssue": bottleType.isNotEmpty ? bottleType : selectedComplaintsStr,
+        };
+
+        debugPrint(
+            "🚀 [addCustomerComplaint] Posting notification to backend: $notificationEndpoint");
+        debugPrint("📦 [addCustomerComplaint] Payload: ${jsonEncode(payload)}");
+
+        http
+            .post(
+          Uri.parse(notificationEndpoint),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode(payload),
+        )
+            .then((response) {
+          debugPrint(
+              "✅ [addCustomerComplaint] Backend Response Status: ${response.statusCode}, Body: ${response.body}");
+        }).catchError((e) {
+          debugPrint(
+              "⚠️ [addCustomerComplaint] Error triggering notification: $e");
+        });
+      } catch (e) {
+        debugPrint("⚠️ [addCustomerComplaint] Notification block error: $e");
+      }
 
       // getCustomerComplaints();
       notifyListeners();

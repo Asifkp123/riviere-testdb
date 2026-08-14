@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/home_page_customercare_manager.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/cc_manager_profile_provider.dart';
 import 'package:riviere/Services/fcm_notification_service.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
@@ -26,6 +28,7 @@ import 'package:riviere/Modules/Cashier(Web)/Controllers/authProviderForCashier.
 import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/splashScreenForCustomer.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/authProviderForCustomerCare.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/cc_profile_provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/backup.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/home_screen_provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
@@ -97,12 +100,18 @@ import 'Modules/Customer Care Manager(web)/views/SplashScreen/splashScreenForCus
 import 'Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
+import 'Modules/Finance Manager(Web)/Controllers/fm_profile_provider.dart';
+import 'Modules/Cashier(Web)/Controllers/cashier_profile_provider.dart';
 import 'Modules/Finance Manager(Web)/views/splashScreenForFinanceManager.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
+import 'Modules/General Manager(Web)/Views/profile/controller/gm_profile_provider.dart';
+import 'Modules/Branch Manager (web)/views/profile/controller/bm_profile_provider.dart';
+import 'Modules/Admin(web)/views/profile/controller/admin_profile_provider.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
 import 'Modules/General Manager(Web)/Views/LoginScreen/splashScreenForGM.dart';
 import 'Modules/Head Cashier/Controllers/HeadCashierMainProvider.dart';
+import 'Modules/Head Cashier/Controllers/hc_profile_provider.dart';
 import 'Modules/Head Cashier/views/splashScreenForHeadCasher/splashScreenForHeadCasher.dart';
 import 'Modules/Riviere/Controllers/authProviderForRiviere.dart';
 import 'Modules/Riviere/Views/splashScreenForRiviere.dart';
@@ -468,16 +477,37 @@ void main() async {
       create: (context) => AuthProviderForFM(),
     ),
     ChangeNotifierProvider(
+      create: (context) => FMProfileProvider(),
+    ),
+    ChangeNotifierProvider(
       create: (context) => AuthProviderForGM(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => BMProfileProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => GMProfileProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => AuthProviderForHC(),
     ),
     ChangeNotifierProvider(
+      create: (context) => HCProfileProvider(),
+    ),
+    ChangeNotifierProvider(
       create: (context) => AuthProviderForStoreManager(),
     ),
     ChangeNotifierProvider(
+      create: (context) => CustomerCareProfileProvider(),
+    ),
+    ChangeNotifierProvider(
       create: (context) => AuthProviderForCashier(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => CashierProfileProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AdminProfileProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => AuthProviderForCustomerCare(),
@@ -487,6 +517,9 @@ void main() async {
     ),
     ChangeNotifierProvider(
       create: (context) => CustomerCareManagerDashboardProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => CCManagerProfileProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => CustomerCareWebMainProvider(),

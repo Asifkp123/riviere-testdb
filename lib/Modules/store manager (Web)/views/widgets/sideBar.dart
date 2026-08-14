@@ -11,6 +11,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_Custome
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/LoginScreen/loginScreenForStoreManager.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/views/profile/controller/profile_provider.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/profile/views/profile_screen.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/widgets/sideBarItem.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -317,52 +318,69 @@ class Sidebar extends StatelessWidget {
                     sidebarProvider.setSelectedIndex(12);
                     sidebarProvider.routeVisible = false;
                   },
-                  child: FutureBuilder<SharedPreferences>(
-                    future: SharedPreferences.getInstance(),
-                    builder: (context, snapshot) {
-                      final prefs = snapshot.data;
+                  child: ChangeNotifierProvider<StoreManagerProfileProvider>(
+                    create: (context) => StoreManagerProfileProvider()..fetchProfile(),
+                    child: Consumer<StoreManagerProfileProvider>(
+                      builder: (context, profileProvider, child) {
+                        final profile = profileProvider.profileModel;
 
-                      final phone =
-                          prefs?.getString('STAFF_PHONE_NUMBER') ?? '';
-                      final image = prefs?.getString('STAFF_IMAGE') ?? '';
-                      final jobRole = prefs?.getString('STAFF_JOB_ROLE') ?? '';
-                      final fistname = prefs?.getString('STAFF_FIRST_NAME') ?? '';
-                      final staffname = prefs?.getString('STAFF_NAME') ?? '';
-                      
+                        final String displayName = profile != null
+                            ? (profile.firstName.isNotEmpty
+                                ? profile.firstName
+                                : profile.fullName)
+                            : '';
 
-                      (phone.isNotEmpty ? phone : '+0000000000');
+                        final String jobRole = profile?.designation.isNotEmpty == true
+                            ? profile!.designation
+                            : '';
 
-                      final String imageUrl = (image.isNotEmpty &&
-                              image.startsWith('http'))
-                          ? (kIsWeb && !image.contains('cors-anywhere')
-                              ? 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$image'
-                              : image)
-                          : '';
+                        final String image = profile?.imageStr ?? '';
 
-                      return Container(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 8, horizontal: 8),
-                        decoration: BoxDecoration(
-                          color: sidebarProvider.selectedIndex == 12
-                              ? blueF3FF
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 20,
-                              backgroundColor: Colors.white,
-                              child: ClipOval(
-                                child: imageUrl.isNotEmpty
-                                    ? Image.network(
-                                        imageUrl,
-                                        width: 40,
-                                        height: 40,
-                                        fit: BoxFit.cover,
-                                        errorBuilder:
-                                            (context, error, stackTrace) =>
-                                                Image.asset(
+                        final String imageUrl = (image.isNotEmpty &&
+                                image.startsWith('http'))
+                            ? (kIsWeb && !image.contains('cors-anywhere')
+                                ? 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$image'
+                                : image)
+                            : '';
+
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 8, horizontal: 8),
+                          decoration: BoxDecoration(
+                            color: sidebarProvider.selectedIndex == 12
+                                ? blueF3FF
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 20,
+                                backgroundColor: Colors.white,
+                                child: ClipOval(
+                                  child: imageUrl.isNotEmpty
+                                      ? Image.network(
+                                          imageUrl,
+                                          width: 40,
+                                          height: 40,
+                                          fit: BoxFit.cover,
+                                          errorBuilder:
+                                              (context, error, stackTrace) =>
+                                                  Image.asset(
+                                            'assets/person.png',
+                                            width: 40,
+                                            height: 40,
+                                            fit: BoxFit.cover,
+                                            errorBuilder:
+                                                (context, error, stackTrace) =>
+                                                    const Icon(
+                                              Icons.person,
+                                              size: 24,
+                                              color: Color(0xFF1E3A5F),
+                                            ),
+                                          ),
+                                        )
+                                      : Image.asset(
                                           'assets/person.png',
                                           width: 40,
                                           height: 40,
@@ -375,46 +393,31 @@ class Sidebar extends StatelessWidget {
                                             color: Color(0xFF1E3A5F),
                                           ),
                                         ),
-                                      )
-                                    : Image.asset(
-                                        'assets/person.png',
-                                        width: 40,
-                                        height: 40,
-                                        fit: BoxFit.cover,
-                                        errorBuilder:
-                                            (context, error, stackTrace) =>
-                                                const Icon(
-                                          Icons.person,
-                                          size: 24,
-                                          color: Color(0xFF1E3A5F),
-                                        ),
-                                      ),
+                                ),
                               ),
-                            ),
-                            sizedBoxWT10,
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(
-                                  text: fistname == null
-                                      ? staffname
-                                      : fistname,
-                                  fontSize: font14,
-                                  color: blue3F9D,
-                                  fontweight: wt600,
-                                ),
-                                Text_Widget(
-                                  text: jobRole.isNotEmpty ? jobRole : '',
-                                  fontSize: font14,
-                                  color: grey5454,
-                                  fontweight: wt600,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      );
-                    },
+                              sizedBoxWT10,
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                    text: displayName,
+                                    fontSize: font14,
+                                    color: blue3F9D,
+                                    fontweight: wt600,
+                                  ),
+                                  Text_Widget(
+                                    text: jobRole.isNotEmpty ? jobRole : '',
+                                    fontSize: font14,
+                                    color: grey5454,
+                                    fontweight: wt600,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ],

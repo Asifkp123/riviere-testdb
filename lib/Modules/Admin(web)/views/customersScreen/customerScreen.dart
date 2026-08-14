@@ -297,6 +297,7 @@ class CustomerScreen extends StatelessWidget {
                       Column(
                         children: [
                           Consumer<AdminProvider>(builder: (context, value10, child) {
+                            if (!value10.canEdit('customers')) return const SizedBox.shrink();
                             return InkWell(
                                 onTap: () async {
                                   showDialog(
@@ -332,7 +333,6 @@ class CustomerScreen extends StatelessWidget {
                                     children: [
                                       Image.asset('assets/web/icons/editbutton.png',
                                           width: 16, height: 16, color: clFFFFFF),
-                                      // Icon(Icons.edit, size: 14, color: textColor),
                                       const SizedBox(width: 4),
                                       Text(
                                         'Edit',

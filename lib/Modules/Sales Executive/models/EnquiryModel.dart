@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 
@@ -58,6 +59,8 @@ class EnquiryModel {
   String orderStatus;
   String isPetBottleCustomer;
   String isNewCustomerEnquiry;
+  String customerCode;
+  dynamic transactionImage;
 
   EnquiryModel(
     this.enquiryId,
@@ -107,8 +110,10 @@ class EnquiryModel {
     this.currentSupplier,
     this.orderStatus,
     this.isPetBottleCustomer,
-    this.isNewCustomerEnquiry,
-  );
+    this.isNewCustomerEnquiry, {
+    this.customerCode = "",
+    this.transactionImage,
+  });
 
   // Dummy Data Constructor
   factory EnquiryModel.dummy() {
@@ -225,8 +230,7 @@ class EnquiryModel {
         '',
         '',
         '',
-        // Safely parse longitude
-
+        transactionImage: order.transactionImage,
         );
   }
   factory EnquiryModel.fromSalesManagerCancelledDsr(
@@ -496,11 +500,23 @@ class EnquiryModel {
         '',
         '',
         '',
-      // Default, as CustomerModel doesn't have paymentTerm
         );
   }
   factory EnquiryModel.fromMap(Map<String, dynamic> map) {
     try {
+      dynamic transImg;
+      if (map["TRANSACTION_IMAGE"] != null) {
+        try {
+          if (map["TRANSACTION_IMAGE"] is Blob) {
+            transImg = (map["TRANSACTION_IMAGE"] as Blob).bytes;
+          } else {
+            transImg = map["TRANSACTION_IMAGE"];
+          }
+        } catch (e) {
+          print("Error handling TRANSACTION_IMAGE in EnquiryModel: $e");
+        }
+      }
+
       return EnquiryModel(
         _parseString(map["ENQUIRY_ID"]),
         _parseString(map["CUSTOMER_CATEGORY"]),
@@ -553,6 +569,8 @@ class EnquiryModel {
         _parseString(map["ORDER_STATUS"]),
         _parseString(map["PET_BOTTLE_CUSTOMER"]),
         _parseString(map["IS_NEW_CUSTOMER_ENQUIRY"]),
+        customerCode: _parseString(map["CUSTOMER_CODE"]),
+        transactionImage: transImg,
       );
     } catch (e) {
       print("EnquiryModel.fromMap error: $e");

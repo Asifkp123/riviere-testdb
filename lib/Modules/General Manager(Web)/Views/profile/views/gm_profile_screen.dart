@@ -15,51 +15,54 @@ class GMProfileScreen extends StatefulWidget {
 class _GMProfileScreenState extends State<GMProfileScreen> {
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<GMProfileProvider>(
-      create: (context) => GMProfileProvider()..fetchProfile(context),
-      child: Consumer<GMProfileProvider>(
-        builder: (context, provider, child) {
-          if (provider.isLoading) {
-            return const Scaffold(
-              backgroundColor: Colors.white,
-              body: Center(child: CircularProgressIndicator()),
-            );
-          }
+    return Consumer<GMProfileProvider>(
+      builder: (context, provider, child) {
+        if (provider.profileModel == null &&
+            !provider.isLoading &&
+            provider.errorMessage == null) {
+          provider.fetchProfile(context);
+        }
 
-          if (provider.errorMessage != null && provider.profileModel == null) {
-            return Scaffold(
-              backgroundColor: Colors.white,
-              body: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      provider.errorMessage!,
-                      style: const TextStyle(color: Colors.red, fontSize: 16),
-                    ),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
-                      onPressed: () => provider.fetchProfile(context),
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
+        if (provider.isLoading) {
+          return const Scaffold(
+            backgroundColor: Colors.white,
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (provider.errorMessage != null && provider.profileModel == null) {
+          return Scaffold(
+            backgroundColor: Colors.white,
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    provider.errorMessage!,
+                    style: const TextStyle(color: Colors.red, fontSize: 16),
+                  ),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: () => provider.fetchProfile(context),
+                    child: const Text('Retry'),
+                  ),
+                ],
               ),
+            ),
+          );
+        }
+
+        final GMProfileModel profile = provider.profileModel ??
+            GMProfileModel(
+              fullName: '',
+              empId: '',
+              loginNumber: '',
+              designation: '',
+              region: '',
             );
-          }
 
-          final GMProfileModel profile = provider.profileModel ??
-              GMProfileModel(
-                fullName: 'General Manager',
-                empId: 'N/A',
-                loginNumber: 'N/A',
-                designation: 'General Manager',
-                region: 'N/A',
-              );
-
-          return _buildProfileUI(context, provider, profile);
-        },
-      ),
+        return _buildProfileUI(context, provider, profile);
+      },
     );
   }
 

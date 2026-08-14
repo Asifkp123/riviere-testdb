@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'admin_controllers.dart';
 import 'admin_web_controller.dart';
 
 class AuthProviderForAdmin with ChangeNotifier {
@@ -244,14 +245,13 @@ print("phoneNumberphoneNumber");
       await prefs.setString('adminName', staffName);
       await prefs.setString('mobileNumber', staffPhone);
       await prefs.setString('adminDocId', adminDocId);
-      // adWebPro.fetchInitialEnquiries(
-      //   DateTime.now().subtract(Duration(
-      //     hours: DateTime.now().hour,
-      //     minutes: DateTime.now().minute,
-      //     seconds: DateTime.now().second,
-      //   )),
-      //   DateTime.now(),
-      // );
+
+      try {
+        await Provider.of<AdminProvider>(context, listen: false)
+            .fetchAuthenticatedAdminPermissions(staffPhone);
+      } catch (e) {
+        print("Error pre-fetching admin permissions: $e");
+      }
 
       callNextReplacement(
         HomeScreenForAdmin(
@@ -327,6 +327,14 @@ print("phoneNumberphoneNumber");
         await prefs.setString('adminName', adminName);
         await prefs.setString('adminType', 'Admin');
         otpController.clear();
+
+        try {
+          await Provider.of<AdminProvider>(context, listen: false)
+              .fetchAuthenticatedAdminPermissions(_mobileNumber);
+        } catch (e) {
+          print("Error pre-fetching admin permissions in login: $e");
+        }
+
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text("Login successful!"),

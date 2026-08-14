@@ -51,6 +51,7 @@ class AddBuildingScreen extends StatelessWidget {
                   ),
                   const Spacer(),
                   Consumer<AdminProvider>(builder: (context1, value1, child) {
+                    if (!value1.canAdd('buildings')) return const SizedBox.shrink();
                     return PrimaryButton_Widget(
                       text: 'Add Building',
                       fontSize: 19,
@@ -611,7 +612,7 @@ class AddBuildingScreen extends StatelessWidget {
                                                 fontweight: wt500,
                                               ),
                                               const Spacer(),
-                                              InkWell(
+                                              if (value1.canEdit('buildings'))InkWell(
                                                 onTap: () async {
                                                   final building = value1
                                                       .filteredBuildingDetailsList[index];
@@ -742,7 +743,7 @@ class AddBuildingScreen extends StatelessWidget {
                                                 fontweight: wt500,
                                               ),
                                               const Spacer(),
-                                              InkWell(
+                                              if (value1.canDelete('buildings'))InkWell(
                                                 onTap: () {
                                                   showDeleteConfirmationDialogForBuilding(
                                                     context,
@@ -946,7 +947,6 @@ class AddBuildingScreen extends StatelessWidget {
                       ),
                     ),
                   );
-
                 }),
               ),
             ),
