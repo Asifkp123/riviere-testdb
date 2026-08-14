@@ -40,12 +40,12 @@ class StoreManagerProfileModel {
     return StoreManagerProfileModel(
       fullName: staff.staffName,
       firstName: staff.staffName.trim(),
-      empId: staff.staffEmployeeId.isNotEmpty ? staff.staffEmployeeId : 'N/A',
+      empId: staff.staffEmployeeId.isNotEmpty ? staff.staffEmployeeId : '',
       loginNumber:
-          staff.staffPhoneNumber.isNotEmpty ? staff.staffPhoneNumber : 'N/A',
+          staff.staffPhoneNumber.isNotEmpty ? staff.staffPhoneNumber : '',
       designation:
-          staff.staffJobRole.isNotEmpty ? staff.staffJobRole : 'Store Manager',
-      region: staff.staffRegion.isNotEmpty ? staff.staffRegion : 'N/A',
+          staff.staffJobRole.isNotEmpty ? staff.staffJobRole : '',
+      region: staff.staffRegion.isNotEmpty ? staff.staffRegion : '',
       imageStr: staff.staffImage,
     );
   }

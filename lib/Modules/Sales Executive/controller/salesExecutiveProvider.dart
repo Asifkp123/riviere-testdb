@@ -164,7 +164,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   bool hasFetchedBuildings = false;
 
   // Fetch bill details by billId
-  Future<void> fetchBillDetails(String billId, {bool forceRefresh = false}) async {
+  Future<void> fetchBillDetails(String billId,
+      {bool forceRefresh = false}) async {
     if (billId.isEmpty) return;
 
     if (!forceRefresh && _billData != null && _billData!['BILL_ID'] == billId) {
@@ -2414,7 +2415,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   String? _lastCouponRegionKey;
   List<CouponModel> _cachedManualCouponList = [];
 
-  Future<void> fetchCouponRegionWise(String region, {bool forceRefresh = false}) async {
+  Future<void> fetchCouponRegionWise(String region,
+      {bool forceRefresh = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCouponRegionWise',
       customTag: region,
@@ -3073,6 +3075,45 @@ class SalesExecutiveProvider with ChangeNotifier {
     return false;
   }
 
+  Future<void> sendEnquiryNotificationToSalesManager({
+    required String regionId,
+    required String regionName,
+    required String routeNo,
+    required String customerName,
+    required String customerId,
+    required String callType,
+    required String notificationTitle,
+    required String assignedByName,
+  }) async {
+    try {
+      final payload = {
+        "customerId": customerId,
+        "customerName": customerName,
+        "regionId": regionId,
+        "routeNo": routeNo,
+        "targetRole": "Sales Manager",
+        "selectedStaffIds": [],
+        "assignedByName": assignedByName,
+        "notificationTitle": notificationTitle,
+        "notificationType": "TICKET",
+        "callType": callType,
+        "mainIssue": notificationTitle,
+      };
+
+      final String endpoint =
+          "$backendUrl/api/notifications/send-phone-order";
+      print(
+          "🚀 [sendEnquiryNotificationToSalesManager] Posting to backend: $payload");
+      http.post(
+        Uri.parse(endpoint),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode(payload),
+      );
+    } catch (e) {
+      print("⚠️ Error in sendEnquiryNotificationToSalesManager: $e");
+    }
+  }
+
   addEnquiry(
     BuildContext context,
     String callType,
@@ -3089,8 +3130,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     String logId,
     bool isFromTask,
     bool isFromCustReq,
-  )
-  async {
+  ) async {
     isEnquiryLoaderOn();
     try {
       log("Document Id : $docId");
@@ -3602,7 +3642,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       Map<String, dynamic> productsMap = {};
       if (fromWhere == "NEW") {
-        if (isPetBottleCustomer || petBottleList.any((product) => product.isSelected)) {
+        if (isPetBottleCustomer ||
+            petBottleList.any((product) => product.isSelected)) {
           for (var petBottle in petBottleList
               .where((product) => product.isSelected)
               .toSet()
@@ -3639,7 +3680,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           enquiryMap["PRODUCTS"] = productsMap;
         }
       } else {
-        if (isPetBottleCustomer || petBottleList.any((product) => product.isSelected)) {
+        if (isPetBottleCustomer ||
+            petBottleList.any((product) => product.isSelected)) {
           for (var petBottle in petBottleList
               .where((product) => product.isSelected)
               .toSet()
@@ -4060,6 +4102,56 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
 
       addEnquiryToPendingTasks(enquiryId, enquiryMap);
+
+      // 🔔 Trigger Push Notifications to Sales Manager for Discount Water Price, FOC, and Monthly FOC
+      try {
+        double enteredWaterPrice =
+            double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 6.0;
+        bool isWaterPriceChanged =
+            enteredWaterPrice != 6.0 || checkWaterPriceChange();
+
+        int focBottles = int.tryParse(enquiryCustomerFOCBottleCt.text) ?? 0;
+        int mFocBottles =
+            int.tryParse(enquiryCustomerMarketingFOCBottleCt.text) ?? 0;
+
+        String custNameForNotif = enquiryCustomerNameCt.text.isNotEmpty
+            ? enquiryCustomerNameCt.text
+            : "Customer";
+
+        String resolvedCustId = customerId.isNotEmpty ? customerId : enquiryId;
+
+        // 1. Water Price Change Notification
+        if (isWaterPriceChanged) {
+          sendEnquiryNotificationToSalesManager(
+            regionId: regionId,
+            regionName: region,
+            routeNo: route,
+            customerName: custNameForNotif,
+            customerId: resolvedCustId,
+            callType: "DISCOUNT_WATER_PRICE",
+            notificationTitle: "Water Price Change Requested",
+            assignedByName: loginUserName ?? userName,
+          );
+        }
+
+        // 2. Merged FOC / M-FOC Notification
+        if (focBottles > 0 || mFocBottles > 0) {
+          sendEnquiryNotificationToSalesManager(
+            regionId: regionId,
+            regionName: region,
+            routeNo: route,
+            customerName: custNameForNotif,
+            customerId: resolvedCustId,
+            callType: "FOC_REQUEST",
+            notificationTitle: "New FOC Requested",
+            assignedByName: loginUserName ?? userName,
+          );
+        }
+      } catch (e) {
+        print(
+            "⚠️ Error sending Sales Manager notifications from addEnquiry: $e");
+      }
+
       List<String> deliveryDays =
           selectedDeliveryDays.map((e) => e.toString()).toList();
 
@@ -6304,7 +6396,9 @@ class SalesExecutiveProvider with ChangeNotifier {
           coupon.couponProducts.forEach((productId, productData) {
             final pd = productData as Map<String, dynamic>;
             final String productName = pd['NAME'] ?? "Coupon Product";
-            final double itemPrice = coupon.couponPrice > 0 ? coupon.couponPrice.toDouble() : ((pd['PRICE'] as num?)?.toDouble() ?? 0.0);
+            final double itemPrice = coupon.couponPrice > 0
+                ? coupon.couponPrice.toDouble()
+                : ((pd['PRICE'] as num?)?.toDouble() ?? 0.0);
 
             productsMap[productName] = {
               'PRODUCT_ID': pd['PRODUCT_ID'] ?? '',
@@ -6747,7 +6841,9 @@ class SalesExecutiveProvider with ChangeNotifier {
           final pd = productData as Map<String, dynamic>;
           final String productName = pd['NAME'] ?? "Coupon Product";
           final int itemQty = (pd['QUANTITY'] as num?)?.toInt() ?? 1;
-          final double itemPrice = coupon.couponPrice > 0 ? coupon.couponPrice.toDouble() : ((pd['PRICE'] as num?)?.toDouble() ?? 0.0);
+          final double itemPrice = coupon.couponPrice > 0
+              ? coupon.couponPrice.toDouble()
+              : ((pd['PRICE'] as num?)?.toDouble() ?? 0.0);
 
           productsMap[productName] = {
             'AGREEMENT_TYPE': "NEW",
@@ -12033,8 +12129,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   int _searchCounter = 0;
   bool _disposed = false;
 
-
-
   // Use this single method - it handles both debouncing and race conditions
   void searchCustomers(String fromWhere, String userId, String regionId,
       String route, String query) {
@@ -12059,6 +12153,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       _performSearchApi(fromWhere, userId, regionId, route, query.trim());
     });
   }
+
   Future<void> _performSearchApi(String fromWhere, String userId,
       String regionId, String route, String query) async {
     final currentSearchId = ++_searchCounter;
@@ -12068,16 +12163,16 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       final response = await http
           .post(
-        uri,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'fromWhere': fromWhere,
-          'userId': userId,
-          'regionId': regionId,
-          'route': route,
-          'queryText': query,
-        }),
-      )
+            uri,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'fromWhere': fromWhere,
+              'userId': userId,
+              'regionId': regionId,
+              'route': route,
+              'queryText': query,
+            }),
+          )
           .timeout(const Duration(seconds: 15));
 
       // Bail out if the provider was disposed while the request was in flight
@@ -12089,7 +12184,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
 
       if (response.statusCode != 200) {
-        throw Exception('Server error (${response.statusCode}): ${response.body}');
+        throw Exception(
+            'Server error (${response.statusCode}): ${response.body}');
       }
 
       final Map<String, dynamic> body = jsonDecode(response.body);
@@ -12098,7 +12194,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customersList.clear();
       searchAllCustomersList = List<EnquiryModel>.from(
         rawList.map(
-              (item) => EnquiryModel.fromMap(Map<String, dynamic>.from(item)),
+          (item) => EnquiryModel.fromMap(Map<String, dynamic>.from(item)),
         ),
       );
     } catch (e) {
@@ -12113,6 +12209,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
     }
   }
+
   // Private method to perform the actual search
   Future<void> _performSearch(String fromWhere, String userId, String regionId,
       String route, String query) async {
@@ -12129,10 +12226,10 @@ class SalesExecutiveProvider with ChangeNotifier {
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("ROUTE_NUMBER", isEqualTo: route)
                 .where('NAME_SEARCH',
-                isGreaterThanOrEqualTo: query.toLowerCase())
+                    isGreaterThanOrEqualTo: query.toLowerCase())
                 .where('NAME_SEARCH',
-                isLessThanOrEqualTo: '${query.toLowerCase()}\uf8ff')
-            // .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+                    isLessThanOrEqualTo: '${query.toLowerCase()}\uf8ff')
+                // .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
                 .limit(15)
                 .get(),
             db
@@ -12141,7 +12238,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                 .where("ROUTE_NUMBER", isEqualTo: route)
                 .where('CUSTOMER_PHONE', isGreaterThanOrEqualTo: query)
                 .where('CUSTOMER_PHONE', isLessThanOrEqualTo: '$query\uf8ff')
-            // .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+                // .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
                 .limit(20)
                 .get(),
           ]);
@@ -12156,9 +12253,9 @@ class SalesExecutiveProvider with ChangeNotifier {
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("ROUTE_NUMBER", isEqualTo: route)
                 .where('BUILDING_NAME_SEARCH',
-                isGreaterThanOrEqualTo: query.toLowerCase())
+                    isGreaterThanOrEqualTo: query.toLowerCase())
                 .where('BUILDING_NAME_SEARCH',
-                isLessThanOrEqualTo: '${query.toLowerCase()}\uf8ff')
+                    isLessThanOrEqualTo: '${query.toLowerCase()}\uf8ff')
                 .limit(15)
                 .get(),
             db
@@ -12190,7 +12287,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (combinedResults.isNotEmpty) {
         // Remove duplicates based on document ID
         final uniqueResults =
-        <String, QueryDocumentSnapshot<Map<String, dynamic>>>{};
+            <String, QueryDocumentSnapshot<Map<String, dynamic>>>{};
         for (var doc in combinedResults) {
           uniqueResults[doc.id] = doc;
         }
@@ -14115,8 +14212,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   // }
   Future<void> stockTransferApprove(
       String actualDocId, String executiveId, String receiverRouteId,
-      {String? senderExecutiveId})
-  async {
+      {String? senderExecutiveId}) async {
     print(
         "Starting stockTransferApprove for docId: $actualDocId, executiveId: $executiveId, receiverRouteId: $receiverRouteId");
     // isApprovingDriverToExecutive = true;
@@ -14256,13 +14352,15 @@ class SalesExecutiveProvider with ChangeNotifier {
       rethrow;
     }
   }
+
   void applyApprovedLocalStateExecutive(StockTransferModel item) {
     item.transferStatus = "Approved";
     filterStockTransferList.removeWhere(
-          (e) => e.docId == item.docId || e.transferId == item.transferId,
+      (e) => e.docId == item.docId || e.transferId == item.transferId,
     );
     notifyListeners();
   }
+
   Future<void> revertTransferToPending(String actualDocId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'revertTransferToPending',
@@ -18472,8 +18570,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     String? approvedByUserName,
     String? approvedByPhone,
     String? approvedByJobRole,
-  })
-  async {
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     final String? userId = prefs.getString('userId');
 
@@ -21901,7 +21998,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     final floor = enquiryCustomerFloorCt.text.trim();
     final room = enquiryCustomerRoomNumberCt.text.trim();
 
-    if (location.isEmpty || building.isEmpty || buildingNumber.isEmpty || floor.isEmpty || room.isEmpty) {
+    if (location.isEmpty ||
+        building.isEmpty ||
+        buildingNumber.isEmpty ||
+        floor.isEmpty ||
+        room.isEmpty) {
       sameCustomerFiveFieldMatch = false;
       notifyListeners();
       return;
@@ -21932,6 +22033,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     sameCustomerFiveFieldMatch = matchFound;
     notifyListeners();
   }
+
   List<String> getAllEnteredPhoneNumbers() {
     final Set<String> phones = {};
 
@@ -25176,7 +25278,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     // Check Pet Bottle Prices and FOC if applicable
-    if (isPetBottleCustomer || petBottleList.any((product) => product.isSelected)) {
+    if (isPetBottleCustomer ||
+        petBottleList.any((product) => product.isSelected)) {
       for (var product in petBottleList) {
         if (product.isSelected) {
           // Strict Price check - maintain strict equality

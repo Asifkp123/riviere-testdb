@@ -1,4 +1,5 @@
 import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -8,6 +9,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
+import 'package:riviere/Modules/Admin(web)/views/profile/controller/admin_profile_provider.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBarItem.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
@@ -64,32 +66,80 @@ class SidebarForAdmin extends StatelessWidget {
               children: [
                 Column(
                   children: [
-                    Row(
-                      children: [
-                        const CircleAvatar(
-                          radius: 20,
-                          backgroundColor: Colors.white,
-                          backgroundImage: AssetImage('assets/person.png'),
-                        ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text_Widget(
-                              text: adminName,
-                              fontSize: font14,
-                              color: blue3F9D,
-                              fontweight: wt600,
+                   Consumer<AdminProfileProvider>(
+                        builder: (context, profileProvider, child) {
+                          final profile = profileProvider.profileModel;
+                          final displayName =
+                              (profile != null && profile.displayName.isNotEmpty)
+                                  ? profile.displayName
+                                  : (adminName.isNotEmpty ? adminName : 'Admin');
+                          final designation =
+                              (profile != null && profile.designation.isNotEmpty)
+                                  ? profile.designation
+                                  : 'Admin';
+                          final imageStr = profile?.imageStr ?? '';
+
+                          ImageProvider avatarImage;
+                          String finalUrl = imageStr;
+                          if (finalUrl.isNotEmpty && finalUrl.startsWith('http')) {
+                            if (kIsWeb && !finalUrl.contains('cors-anywhere')) {
+                              finalUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$finalUrl';
+                            }
+                            avatarImage = NetworkImage(finalUrl);
+                          } else {
+                            avatarImage = const AssetImage('assets/person.png');
+                          }
+
+                          return InkWell(
+                            onTap: () {
+                              sidebarProvider.setSelectedIndex(30);
+                            },
+                            child: Container(
+                              width: 250,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: sidebarProvider.selectedIndex == 30
+                                    ? blueF3FF
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(12),
+                                border: sidebarProvider.selectedIndex == 30
+                                    ? Border.all(color: blue3F9D.withOpacity(0.4))
+                                    : null,
+                              ),
+                              child: Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 20,
+                                    backgroundColor: Colors.white,
+                                    backgroundImage: avatarImage,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                        text: displayName,
+                                        fontSize: font14,
+                                        color: blue3F9D,
+                                        fontweight: wt600,
+                                      ),
+                                      Text_Widget(
+                                        text: designation,
+                                        fontSize: font14,
+                                        color: grey5454,
+                                        fontweight: wt600,
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
-                            Text_Widget(
-                              text: 'Admin',
-                              fontSize: font14,
-                              color: grey5454,
-                              fontweight: wt600,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                          );
+                        },
+                      ),
                     FutureBuilder<DataSnapshot>(
                       future: FirebaseDatabase.instance
                           .ref()
@@ -442,25 +492,25 @@ class SidebarForAdmin extends StatelessWidget {
                   sidebarProvider.setSelectedIndex(24);
                 },
               ),
-            SidebarItemForAdmin(
-              unselectedicon:
-                  "assets/web/adminImages/log-out (1).png", // Add a logout icon to your assets
-              label: 'Logout',
-              selected: false, // Adjust index as needed
-              onTap: () {
-                authProvider.otpController.clear();
-                if (!_isTapped) {
-                  _isTapped = true;
-                  print("dsddd");
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext context) {
-                      return LogoutConfirmationDialog(context);
-                    },
-                  ).then((_) => _isTapped = false);
-                }
-              },
-            ),
+            // SidebarItemForAdmin(
+            //   unselectedicon:
+            //       "assets/web/adminImages/log-out (1).png", // Add a logout icon to your assets
+            //   label: 'Logout',
+            //   selected: false, // Adjust index as needed
+            //   onTap: () {
+            //     authProvider.otpController.clear();
+            //     if (!_isTapped) {
+            //       _isTapped = true;
+            //       print("dsddd");
+            //       showDialog(
+            //         context: context,
+            //         builder: (BuildContext context) {
+            //           return LogoutConfirmationDialog(context);
+            //         },
+            //       ).then((_) => _isTapped = false);
+            //     }
+            //   },
+            // ),
           ],
         ),
       ),

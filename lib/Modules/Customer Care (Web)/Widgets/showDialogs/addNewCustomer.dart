@@ -3823,7 +3823,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                           .addNewCustomerForCC(
                                                         context,
                                                         log.selectedCustomerIDForNewStructure,
-                                                        "",
+                                                        "Existing Customer",
                                                         salesPro
                                                             .existingAccessoriesList,
                                                       );
@@ -3832,7 +3832,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                           .addNewCustomerForCC(
                                                         context,
                                                         "",
-                                                        "",
+                                                        "New Customer",
                                                         [],
                                                       );
                                                     }

@@ -22,33 +22,19 @@ class AdminProfileModel {
   String get displayName {
     if (firstName.trim().isNotEmpty) return firstName.trim();
     final cleanName = fullName.trim();
-    if (cleanName.isEmpty) return 'Admin';
+    if (cleanName.isEmpty) return '';
     return cleanName;
   }
 
   factory AdminProfileModel.fromMap(Map<String, dynamic> map) {
-    final image = map['STAFF_IMAGE']?.toString();
-    final fName = map['FIRST_NAME']?.toString().trim() ?? '';
-    final staffName = map['STAFF_NAME']?.toString().trim() ?? '';
-    final name = staffName.isNotEmpty ? staffName : fName;
-    final resolvedFirstName = fName.isNotEmpty ? fName : staffName;
-
     return AdminProfileModel(
-      fullName: name,
-      firstName: resolvedFirstName,
-      empId: map['STAFF_EMPLOYEE_ID']?.toString().isNotEmpty == true
-          ? map['STAFF_EMPLOYEE_ID'].toString()
-          : 'N/A',
-      loginNumber: map['STAFF_PHONE_NUMBER']?.toString().isNotEmpty == true
-          ? map['STAFF_PHONE_NUMBER'].toString()
-          : 'N/A',
-      designation: map['STAFF_JOB_ROLE']?.toString().isNotEmpty == true
-          ? map['STAFF_JOB_ROLE'].toString()
-          : 'Admin',
-      region: map['STAFF_REGION']?.toString().isNotEmpty == true
-          ? map['STAFF_REGION'].toString()
-          : 'N/A',
-      imageStr: image,
+      fullName: map['STAFF_NAME'] ?? "",
+      firstName: map['FIRST_NAME'] ?? "",
+      empId: map['STAFF_EMPLOYEE_ID'] ?? "",
+      loginNumber: map['STAFF_PHONE_NUMBER'] ?? "",
+      designation: map['STAFF_JOB_ROLE'] ?? "",
+      region: map['STAFF_REGION'] ?? "",
+      imageStr: map['STAFF_IMAGE']?.toString(),
     );
   }
 

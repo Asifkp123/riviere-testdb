@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +8,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/authProviderForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/profile/controller/bm_profile_provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -18,6 +20,46 @@ class SidebarForBM extends StatefulWidget {
 }
 
 class _SidebarForBMState extends State<SidebarForBM> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final profileProvider =
+          Provider.of<BMProfileProvider>(context, listen: false);
+      if (profileProvider.profileModel == null && !profileProvider.isLoading) {
+        profileProvider.fetchProfile(context);
+      }
+    });
+  }
+
+  Widget _buildSidebarImage(String imageStr) {
+    if (imageStr.isNotEmpty) {
+      String finalUrl = imageStr;
+      if (kIsWeb && finalUrl.startsWith('http') && !finalUrl.contains('cors-anywhere')) {
+        finalUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$finalUrl';
+      }
+      return SizedBox(
+        width: 40,
+        height: 40,
+        child: ClipOval(
+          child: Image.network(
+            finalUrl,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => const CircleAvatar(
+              radius: 20,
+              backgroundColor: Colors.white,
+              backgroundImage: AssetImage('assets/person.png'),
+            ),
+          ),
+        ),
+      );
+    }
+    return const CircleAvatar(
+      radius: 20,
+      backgroundColor: Colors.white,
+      backgroundImage: AssetImage('assets/person.png'),
+    );
+  }
   @override
   Widget build(BuildContext context) {
     final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context);
@@ -561,8 +603,20 @@ class _SidebarForBMState extends State<SidebarForBM> {
           ),
           Padding(
             padding: const EdgeInsets.only(left: 15.0),
-            child:
-                Consumer<AuthProviderForBM>(builder: (context55, value, child) {
+            child: Consumer<BMProfileProvider>(
+                builder: (context55, profileProvider, child) {
+              final profile = profileProvider.profileModel;
+              final name = (profile != null && profile.displayName.isNotEmpty)
+                  ? profile.displayName
+                  : (profile?.fullName.isNotEmpty == true
+                      ? profile!.fullName
+                      : 'Branch Manager');
+              final designation =
+                  (profile != null && profile.designation.isNotEmpty)
+                      ? profile.designation
+                      : 'Branch Manager';
+              final imageStr = profile?.imageStr ?? '';
+
               return InkWell(
                 onTap: () {
                   sidebarProvider.setSelectedIndex(30);
@@ -583,28 +637,30 @@ class _SidebarForBMState extends State<SidebarForBM> {
                   ),
                   child: Row(
                     children: [
-                      const CircleAvatar(
-                        radius: 20,
-                        backgroundColor: Colors.white,
-                        backgroundImage: AssetImage('assets/person.png'),
-                      ),
+                      _buildSidebarImage(imageStr),
                       const SizedBox(width: 8),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text_Widget(
-                            text: '${value.bmDetails?.name}',
-                            fontSize: font14,
-                            color: blue3F9D,
-                            fontweight: wt600,
-                          ),
-                          Text_Widget(
-                            text: 'Branch Manager',
-                            fontSize: font14,
-                            color: grey5454,
-                            fontweight: wt600,
-                          ),
-                        ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                              text: name.isEmpty ? 'Branch Manager' : name,
+                              maxLine: 2,
+                              textOverflow: TextOverflow.ellipsis,
+                              fontSize: font14,
+                              color: blue3F9D,
+                              fontweight: wt600,
+                            ),
+                            Text_Widget(
+                              text: designation.isEmpty ? 'Branch Manager' : designation,
+                              maxLine: 1,
+                              textOverflow: TextOverflow.ellipsis,
+                              fontSize: font14,
+                              color: grey5454,
+                              fontweight: wt600,
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),

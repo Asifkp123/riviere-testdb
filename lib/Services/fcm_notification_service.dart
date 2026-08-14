@@ -15,6 +15,9 @@ import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
 import 'package:riviere/Modules/Salesman/views/serviceRequestScreen/serviceRequestListScreen.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/focRequestsScreen.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/discountPrice_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -271,6 +274,15 @@ class FcmNotificationService {
           callTypeVal.contains('RETURN') ||
           callTypeVal.contains('SERVICE') ||
           callTypeVal.contains('COMPLAINT') ||
+          callTypeVal.contains('CUSTOMER') ||
+          callTypeVal.contains('EXISTING') ||
+          callTypeVal.contains('DISCOUNT') ||
+          callTypeVal.contains('WATER_PRICE') ||
+          callTypeVal.contains('FOC') ||
+          titleVal.contains('CUSTOMER') ||
+          titleVal.contains('EXISTING') ||
+          titleVal.contains('NEW CUSTOMER') ||
+          titleVal.contains('EXISTING CUSTOMER') ||
           titleVal.contains('CONNECTION') ||
           titleVal.contains('OTHER') ||
           titleVal.contains('SHIFT') ||
@@ -282,6 +294,9 @@ class FcmNotificationService {
           titleVal.contains('AGREEMENT') ||
           titleVal.contains('ASSIGNED') ||
           titleVal.contains('TASK') ||
+          titleVal.contains('DISCOUNT') ||
+          titleVal.contains('PRICE') ||
+          titleVal.contains('FOC') ||
           titleVal.contains('NEW CONNECTION');
 
       final bool isPhoneOrder = !isTicketOrRequest &&
@@ -304,10 +319,121 @@ class FcmNotificationService {
       }
 
       // ==========================================
-      // 1. SALES MANAGER -> AssignedToMeScreen
+      // 1. SALES MANAGER -> DiscountPriceScreen, FocRequestsScreen, or AssignedToMeScreen
       // ==========================================
       if (isSalesManager) {
-        print("📌 [FCM Tap] Handled by Sales Manager logic");
+        print(
+            "📌 [FCM Tap] Handled by Sales Manager logic. callType: '$callTypeVal', title: '$titleVal'");
+
+        // Case 1: Water Price Discount Request
+        if (callTypeVal.contains("DISCOUNT") ||
+            callTypeVal.contains("WATER_PRICE") ||
+            titleVal.contains("WATER PRICE") ||
+            titleVal.contains("DISCOUNT PRICE") ||
+            titleVal.contains("PRICE CHANGE")) {
+          print("🚀 [SM Tap] Navigating to DiscountPriceScreen");
+          if (context != null) {
+            try {
+              final smHPro = Provider.of<SalesManagerHomeScreenProvider>(
+                  context,
+                  listen: false);
+              DateTime day = DateTime.now();
+              DateTime firstDate = DateTime(day.year, day.month, day.day);
+              DateTime endDate = firstDate.add(const Duration(
+                  hours: 23, seconds: 59, minutes: 59));
+              smHPro.fetchDiscountPrice('PENDING', firstDate, endDate);
+              smHPro.updateDiscountPrice('Pending');
+              smHPro.setSelectedDiscountPriceType("WATER_PRICE");
+              smHPro.fetchDiscountPriceOverView();
+            } catch (e) {
+              print(
+                  "⚠️ Error preparing DiscountPriceScreen for Sales Manager: $e");
+            }
+          }
+
+          if (navigatorKey.currentState != null) {
+            print("✅ [SM Tap] Pushing DiscountPriceScreen");
+            navigatorKey.currentState!.push(
+              MaterialPageRoute(
+                builder: (context) => DiscountPriceScreen(
+                  regionId: regionId,
+                ),
+              ),
+            );
+            return;
+          }
+        }
+
+        // Case 2 & 3: FOC Request or Monthly FOC Request
+        if (callTypeVal.contains("FOC") || titleVal.contains("FOC")) {
+          print("🚀 [SM Tap] Navigating to FocRequestsScreen");
+          bool isMonthlyFoc = callTypeVal.contains("MONTHLY") ||
+              callTypeVal.contains("MARKETING") ||
+              callTypeVal.contains("M_FOC") ||
+              titleVal.contains("MONTHLY") ||
+              titleVal.contains("M-FOC");
+
+          if (context != null) {
+            try {
+              MainProvider mainPro =
+                  Provider.of<MainProvider>(context, listen: false);
+              SalesManagerMainProvider salesManagerPro =
+                  Provider.of<SalesManagerMainProvider>(context,
+                      listen: false);
+
+              salesManagerPro.selectedRoute = 'All';
+              salesManagerPro.resetFocDate();
+              mainPro.setFocScreenCategory('Pending');
+
+              if (isMonthlyFoc) {
+                salesManagerPro.setSelectedFocType('MARKETING_FOC');
+              } else {
+                salesManagerPro.setSelectedFocType('FOC');
+              }
+
+              DateTime day = DateTime.now();
+              DateTime firstDate = DateTime(day.year, day.month, day.day);
+              DateTime endDate = firstDate.add(const Duration(
+                  hours: 23, seconds: 59, minutes: 59));
+
+              if (isMonthlyFoc) {
+                salesManagerPro.fetchMarketingFOCStatusWiseData(
+                    regionName, 'PENDING', firstDate, endDate, context);
+              } else {
+                salesManagerPro.fetchFOCStatusWiseData(
+                    regionName, 'PENDING', firstDate, endDate, context);
+              }
+
+              salesManagerPro.resetFocDate();
+              salesManagerPro.getSalesManagerRoutesAndExecutives(regionId);
+              salesManagerPro.selectRouteNumber("All",
+                  displayName: 'All', type: 'route');
+              salesManagerPro.fetchFOCRequestOverView(regionName);
+            } catch (e) {
+              print(
+                  "⚠️ Error preparing FocRequestsScreen for Sales Manager: $e");
+            }
+          }
+
+          if (navigatorKey.currentState != null) {
+            print(
+                "✅ [SM Tap] Pushing FocRequestsScreen (isMonthlyFoc: $isMonthlyFoc)");
+            navigatorKey.currentState!.push(
+              MaterialPageRoute(
+                builder: (context) => FocRequestsScreen(
+                  addedById: staffId,
+                  addedByName: staffName,
+                  addedByPhone: staffPhone,
+                  addedRegion: regionName,
+                  addedRegionId: regionId,
+                ),
+              ),
+            );
+            return;
+          }
+        }
+
+        // Default Sales Manager Task Navigation
         if (context != null) {
           try {
             final mainProvider =

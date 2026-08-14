@@ -10,16 +10,31 @@ class HCProfileProvider with ChangeNotifier {
   HCProfileModel? _profileModel;
   bool _isLoading = false;
   String? _errorMessage;
+  bool _disposed = false;
 
   HCProfileModel? get profileModel => _profileModel;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) {
+      super.notifyListeners();
+    }
+  }
+
   Future<void> fetchProfile({
-    required BuildContext context,
+    BuildContext? context,
     String? adminName,
     String? adminRegion,
   }) async {
+    if (_disposed) return;
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
@@ -77,10 +92,14 @@ class HCProfileProvider with ChangeNotifier {
       }
     } catch (e) {
       print('Error in HCProfileProvider.fetchProfile: $e');
-      _errorMessage = 'Failed to load profile details.';
+      if (!_disposed) {
+        _errorMessage = 'Failed to load profile details.';
+      }
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (!_disposed) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 

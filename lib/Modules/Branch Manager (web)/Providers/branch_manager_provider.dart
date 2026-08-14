@@ -3887,8 +3887,9 @@ class BranchManagerProvider extends ChangeNotifier {
       Map<String, dynamic> productData =
           productDoc.data() as Map<String, dynamic>;
 
-      String productId = productData['PRODUCT_ID'] ?? '';
-      String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
+      String productId = (productData['PRODUCT_ID'] ?? '').toString();
+      String productName =
+          (productData['NAME'] ?? productData['PRODUCT_NAME'] ?? '').toString();
       String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
       String productImage = productData['PRODUCT_IMAGE'] ?? '';
       int stock = productData['STOCK'] ?? 0;
@@ -3963,8 +3964,9 @@ class BranchManagerProvider extends ChangeNotifier {
       for (var productDoc in allProductsSnapshots[i].docs) {
         final productData = productDoc.data() as Map<String, dynamic>;
 
-        String productId = productData['PRODUCT_ID'] ?? '';
-        String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
+        String productId = (productData['PRODUCT_ID'] ?? '').toString();
+        String productName =
+            (productData['NAME'] ?? productData['PRODUCT_NAME'] ?? '').toString();
         String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
         String productImage = productData['PRODUCT_IMAGE'] ?? '';
         int stock = (productData['STOCK'] ?? 0) as int;
@@ -4235,8 +4237,9 @@ class BranchManagerProvider extends ChangeNotifier {
       Map<String, dynamic> productData =
           productDoc.data() as Map<String, dynamic>;
 
-      String productId = productData['PRODUCT_ID'] ?? '';
-      String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
+      String productId = (productData['PRODUCT_ID'] ?? '').toString();
+      String productName =
+          (productData['NAME'] ?? productData['PRODUCT_NAME'] ?? '').toString();
       String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
       String productImage = productData['PRODUCT_IMAGE'] ?? '';
       int stock = productData['STOCK'] ?? 0;
@@ -8702,8 +8705,9 @@ class BranchManagerProvider extends ChangeNotifier {
       Map<String, dynamic> productData =
           productDoc.data() as Map<String, dynamic>;
 
-      String productId = productData['PRODUCT_ID'] ?? '';
-      String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
+      String productId = (productData['PRODUCT_ID'] ?? '').toString();
+      String productName =
+          (productData['NAME'] ?? productData['PRODUCT_NAME'] ?? '').toString();
       String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
       String productImage = productData['PRODUCT_IMAGE'] ?? '';
       int stock = productData['STOCK'] ?? 0;
