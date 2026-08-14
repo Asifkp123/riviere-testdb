@@ -3614,7 +3614,8 @@ List<String> locationNamesTo=[];
     String? region,
     String? route,
     bool isLoadMore = false,
-  }) async {
+  })
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchInitialLocations',
     );
@@ -3636,7 +3637,7 @@ List<String> locationNamesTo=[];
       final routeNo = route ?? '';
 
       dynamic countQuery = db.collection("LOCATIONS");
-      dynamic query = db.collection("LOCATIONS").orderBy("LOCATION_NAME");
+      dynamic query = db.collection("LOCATIONS");
 
       // ✅ REGION FILTER
       if (regionName.isNotEmpty && regionName != "All") {
@@ -3915,7 +3916,8 @@ List<String> locationNamesTo=[];
 
   List<String> availableLoc = [];
   Future<List<String>> getLocationByRegionAdmin(
-      BuildContext context, String region) async {
+      BuildContext context, String region)
+  async {
     if (region.isEmpty) {
       print("No region selected, no Location to display");
       availableLoc = [];
@@ -4657,8 +4659,7 @@ List<String> locationNamesTo=[];
     filterBuildingsLocal();
     notifyListeners();
   }
-
-  Future<void> searchBuilding() async {
+  Future<void> searchBuildingNew({bool isLoadMore = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'searchBuilding',
     );
@@ -4672,7 +4673,18 @@ List<String> locationNamesTo=[];
       return;
     }
 
-    listBuildingDetailsLoader = true;
+    if (isLoadMore && (isFetchingMoreBuildings || !hasMoreBuildings)) {
+      session.end();
+      return;
+    }
+
+    if (isLoadMore) {
+      isFetchingMoreBuildings = true;
+    } else {
+      listBuildingDetailsLoader = true;
+      buildingLastDocument = null;
+      hasMoreBuildings = true;
+    }
     notifyListeners();
 
     try {
@@ -4688,10 +4700,56 @@ List<String> locationNamesTo=[];
         query = query.where("LOCATION", isEqualTo: selectedBuildLocation);
       }
 
-      var datas = await query.orderBy("ADDED_DATE", descending: true).get();
+      // PUTHIYATH:
+      final nameQuery = searchBuildingNameController.text.trim();
+      final numberQuery = searchBuildingNumberController.text.trim();
+      if (nameQuery.isNotEmpty || numberQuery.isNotEmpty) {
+        query = query
+            .orderBy("BUILDING_NAME")
+            .startAt([nameQuery])
+            .endAt(['$nameQuery\uf8ff']);
+
+        var datas = await query.get(); // ⚠️ LIMIT ILLA - search result full
+        session.trackRead('BUILDINGS', 'query', datas.docs.length);
+
+        fetchedBuildingsList = datas.docs.map((element) {
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          return BuildingsDetails(
+            map["BUILDING_ID"] ?? '',
+            map["REGION"] ?? '',
+            map["REGION_ID"] ?? '',
+            map["BUILDING_NAME"] ?? '',
+            map["BUILDING_NUMBER"] ?? '',
+            double.tryParse(map["LATITUDE"].toString()) ?? 0.0,
+            double.tryParse(map["LONGITUDE"].toString()) ?? 0.0,
+            map["STREET_NAME"] ?? '',
+            map["ROUTE_NUMBER"] ?? '',
+            map["LOCATION"] ?? '',
+            map["SECTION"] ?? '',
+          );
+        }).toList();
+
+        hasMoreBuildings = false; // search result-inu load-more venda
+        filterBuildingsLocal(); // building number filter (local, kurach data mathram)
+
+        listBuildingDetailsLoader = false;
+        isFetchingMoreBuildings = false;
+        notifyListeners();
+        session.end();
+        return;
+      }
+
+      // ✅ PAZHAYATH: search illa, normal paginated fetch
+      query = query.orderBy("ADDED_DATE", descending: true);
+
+      if (isLoadMore && buildingLastDocument != null) {
+        query = query.startAfterDocument(buildingLastDocument!);
+      }
+
+      var datas = await query.limit(100).get();
       session.trackRead('BUILDINGS', 'query', datas.docs.length);
 
-      fetchedBuildingsList = datas.docs.map((element) {
+      List<BuildingsDetails> newBuildings = datas.docs.map((element) {
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
         return BuildingsDetails(
           map["BUILDING_ID"] ?? '',
@@ -4708,19 +4766,193 @@ List<String> locationNamesTo=[];
         );
       }).toList();
 
+      if (isLoadMore) {
+        fetchedBuildingsList = [...fetchedBuildingsList, ...newBuildings];
+      } else {
+        fetchedBuildingsList = newBuildings;
+      }
+
+      if (datas.docs.isNotEmpty) {
+        buildingLastDocument = datas.docs.last;
+      }
+      hasMoreBuildings = datas.docs.length == 100;
+
       filterBuildingsLocal();
     } catch (e) {
       print('error in listing buildings :$e');
-      fetchedBuildingsList = [];
-      filteredBuildingDetailsList = [];
+      if (!isLoadMore) {
+        fetchedBuildingsList = [];
+        filteredBuildingDetailsList = [];
+      }
     } finally {
       session.end();
     }
 
     listBuildingDetailsLoader = false;
+    isFetchingMoreBuildings = false;
     notifyListeners();
   }
 
+  bool isFetchingMoreBuildings = false;
+  bool hasMoreBuildings = true;
+  DocumentSnapshot? buildingLastDocument;
+  // Future<void> searchBuilding() async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'searchBuilding',
+  //   );
+  //   // Don't fetch if no filter is active
+  //   if (_selectedRegions == 'All' &&
+  //       selectedBuildRoute.isEmpty &&
+  //       selectedBuildLocation.isEmpty) {
+  //     fetchedBuildingsList = [];
+  //     filteredBuildingDetailsList = [];
+  //     notifyListeners();
+  //     return;
+  //   }
+  //
+  //   listBuildingDetailsLoader = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     Query query = db.collection("BUILDINGS");
+  //
+  //     if (_selectedRegions != 'All') {
+  //       query = query.where("REGION", isEqualTo: _selectedRegions);
+  //     }
+  //     if (selectedBuildRoute.isNotEmpty) {
+  //       query = query.where("ROUTE_NUMBER", isEqualTo: selectedBuildRoute);
+  //     }
+  //     if (selectedBuildLocation.isNotEmpty) {
+  //       query = query.where("LOCATION", isEqualTo: selectedBuildLocation);
+  //     }
+  //
+  //     var datas = await query.orderBy("ADDED_DATE", descending: true).get();
+  //     session.trackRead('BUILDINGS', 'query', datas.docs.length);
+  //
+  //     fetchedBuildingsList = datas.docs.map((element) {
+  //       Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+  //       return BuildingsDetails(
+  //         map["BUILDING_ID"] ?? '',
+  //         map["REGION"] ?? '',
+  //         map["REGION_ID"] ?? '',
+  //         map["BUILDING_NAME"] ?? '',
+  //         map["BUILDING_NUMBER"] ?? '',
+  //         double.tryParse(map["LATITUDE"].toString()) ?? 0.0,
+  //         double.tryParse(map["LONGITUDE"].toString()) ?? 0.0,
+  //         map["STREET_NAME"] ?? '',
+  //         map["ROUTE_NUMBER"] ?? '',
+  //         map["LOCATION"] ?? '',
+  //         map["SECTION"] ?? '',
+  //       );
+  //     }).toList();
+  //
+  //     filterBuildingsLocal();
+  //   } catch (e) {
+  //     print('error in listing buildings :$e');
+  //     fetchedBuildingsList = [];
+  //     filteredBuildingDetailsList = [];
+  //   } finally {
+  //     session.end();
+  //   }
+  //
+  //   listBuildingDetailsLoader = false;
+  //   notifyListeners();
+  // }
+  Future<void> searchBuilding({bool isLoadMore = false}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'searchBuilding',
+    );
+    // Don't fetch if no filter is active
+    if (_selectedRegions == 'All' &&
+        selectedBuildRoute.isEmpty &&
+        selectedBuildLocation.isEmpty) {
+      fetchedBuildingsList = [];
+      filteredBuildingDetailsList = [];
+      notifyListeners();
+      return;
+    }
+
+    // ✅ PUTHIYATH: load more aanenkil duplicate call block
+    if (isLoadMore && (isFetchingMoreBuildings || !hasMoreBuildings)) {
+      session.end();
+      return;
+    }
+
+    if (isLoadMore) {
+      isFetchingMoreBuildings = true;
+    } else {
+      listBuildingDetailsLoader = true;
+      buildingLastDocument = null;
+      hasMoreBuildings = true;
+    }
+    notifyListeners();
+
+    try {
+      Query query = db.collection("BUILDINGS");
+
+      if (_selectedRegions != 'All') {
+        query = query.where("REGION", isEqualTo: _selectedRegions);
+      }
+      if (selectedBuildRoute.isNotEmpty) {
+        query = query.where("ROUTE_NUMBER", isEqualTo: selectedBuildRoute);
+      }
+      if (selectedBuildLocation.isNotEmpty) {
+        query = query.where("LOCATION", isEqualTo: selectedBuildLocation);
+      }
+
+      query = query.orderBy("ADDED_DATE", descending: true);
+
+
+      if (isLoadMore && buildingLastDocument != null) {
+        query = query.startAfterDocument(buildingLastDocument!);
+      }
+
+      var datas = await query.limit(100).get();
+      session.trackRead('BUILDINGS', 'query', datas.docs.length);
+
+      List<BuildingsDetails> newBuildings = datas.docs.map((element) {
+        Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+        return BuildingsDetails(
+          map["BUILDING_ID"] ?? '',
+          map["REGION"] ?? '',
+          map["REGION_ID"] ?? '',
+          map["BUILDING_NAME"] ?? '',
+          map["BUILDING_NUMBER"] ?? '',
+          double.tryParse(map["LATITUDE"].toString()) ?? 0.0,
+          double.tryParse(map["LONGITUDE"].toString()) ?? 0.0,
+          map["STREET_NAME"] ?? '',
+          map["ROUTE_NUMBER"] ?? '',
+          map["LOCATION"] ?? '',
+          map["SECTION"] ?? '',
+        );
+      }).toList();
+
+      if (isLoadMore) {
+        fetchedBuildingsList = [...fetchedBuildingsList, ...newBuildings];
+      } else {
+        fetchedBuildingsList = newBuildings;
+      }
+
+      if (datas.docs.isNotEmpty) {
+        buildingLastDocument = datas.docs.last;
+      }
+      hasMoreBuildings = datas.docs.length == 100;
+
+      filterBuildingsLocal();
+    } catch (e) {
+      print('error in listing buildings :$e');
+      if (!isLoadMore) {
+        fetchedBuildingsList = [];
+        filteredBuildingDetailsList = [];
+      }
+    } finally {
+      session.end();
+    }
+
+    listBuildingDetailsLoader = false;
+    isFetchingMoreBuildings = false;
+    notifyListeners();
+  }
   void clearBuildingScreen() {
     _selectedRegions = 'All';
     selectedBuildRoute = '';
@@ -4751,6 +4983,9 @@ List<String> locationNamesTo=[];
     searchBuildingNameController.clear();
     searchBuildingNumberController.clear();
     filteredBuildingDetailsList = [];
+    buildingLastDocument = null;
+    hasMoreBuildings = true;
+    isFetchingMoreBuildings = false;
     // searchBuilding();
     // getBuildingDetails();
     notifyListeners();

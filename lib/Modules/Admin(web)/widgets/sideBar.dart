@@ -638,7 +638,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedIndex(15);
                 adminProvider.clearBuildingScreen();
-                adminProvider.getBuildingDetails();
+                // adminProvider.getBuildingDetails();
               },
             ),
             IconSidebarItemForAdmin(
