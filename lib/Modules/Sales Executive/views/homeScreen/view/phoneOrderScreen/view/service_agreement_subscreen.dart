@@ -41,8 +41,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print("fromWhereeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee: $fromWhere");
-    print("fromWhereeeeee: $newfrom");
+
     final salesmanPro = Provider.of<SalesManProvider>(context,listen: false);
 
     var height = MediaQuery.of(context).size.height;

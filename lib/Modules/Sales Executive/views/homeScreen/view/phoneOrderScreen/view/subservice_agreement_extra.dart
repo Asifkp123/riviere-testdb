@@ -16,12 +16,27 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../controller/salesExecutiveProvider.dart';
 import '../../../../../models/customerDetailsModel.dart';
 
-class SubserviceAgreementExtra extends StatelessWidget {
+class SubserviceAgreementExtra extends StatefulWidget {
   final CustomerDetailsModel customerData;
-  const SubserviceAgreementExtra({super.key,required this.customerData});
+  const SubserviceAgreementExtra({super.key, required this.customerData});
+
+  @override
+  State<SubserviceAgreementExtra> createState() => _SubserviceAgreementExtraState();
+}
+
+class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+      salesExPro.fetchWaterPriceByRegion(regionName: widget.customerData.region);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    var customerData = widget.customerData;
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return  Consumer2<ServiceAgreementProviderForSE,SalesManProvider>(
@@ -121,7 +136,96 @@ class SubserviceAgreementExtra extends StatelessWidget {
                           )
                         ],
                       ),
-                      sizedBoxHT20,
+                      // sizedBoxHT20,
+                      Consumer2<SalesExecutiveProvider, SalesManProvider>(
+                        builder: (context, salesExPro, salesmanPro, child) {
+                          if (salesExPro.availableDepositPrices.isEmpty) {
+                            return const SizedBox.shrink();
+                          }
+                          return SizedBox(
+                            width: double.infinity,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                sizedBoxHT8,
+                                Text_Widget(
+                                  text: 'Select Deposit Option',
+                                  fontSize: font12,
+                                  fontweight: wt600,
+                                  color: grey5454,
+                                ),
+                                sizedBoxHT6,
+                                SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  physics: const BouncingScrollPhysics(),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: salesExPro.availableDepositPrices.map((priceVal) {
+                                      final isSelected = (salesExPro.fiveGallonBottlePrice == priceVal);
+                                      final labelText =
+                                          "${priceVal.toStringAsFixed(priceVal.truncateToDouble() == priceVal ? 0 : 2)} AED";
+                                      return GestureDetector(
+                                        onTap: () {
+                                          salesExPro.selectDepositPrice(priceVal);
+                                          salesmanPro.extraFiveGallonTotalPrice = salesmanPro.extraFiveGallonDepositQty * priceVal;
+                                          salesmanPro.extraGrandTotal();
+                                        },
+                                        child: AnimatedContainer(
+                                          duration: const Duration(milliseconds: 200),
+                                          margin: const EdgeInsets.only(right: 8),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 12, vertical: 6),
+                                          decoration: BoxDecoration(
+                                            color: isSelected ? const Color(0xFF2C3F9D) : const Color(0xFFF4F5F7),
+                                            borderRadius: BorderRadius.circular(20),
+                                            border: Border.all(
+                                              color: isSelected
+                                                  ? const Color(0xFF2C3F9D)
+                                                  : const Color(0xFFE2E8F0),
+                                              width: isSelected ? 1.5 : 1.0,
+                                            ),
+                                            boxShadow: isSelected
+                                                ? [
+                                              BoxShadow(
+                                                color: const Color(0xFF2C3F9D).withValues(alpha: 0.25),
+                                                blurRadius: 6,
+                                                offset: const Offset(0, 2),
+                                              )
+                                            ]
+                                                : null,
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(
+                                                isSelected
+                                                    ? Icons.check_circle_rounded
+                                                    : Icons.radio_button_unchecked_rounded,
+                                                size: 14,
+                                                color: isSelected ? Colors.white : Colors.grey.shade500,
+                                              ),
+                                              const SizedBox(width: 5),
+                                              Text(
+                                                labelText,
+                                                style: TextStyle(
+                                                  color: isSelected ? Colors.white : const Color(0xFF2D3748),
+                                                  fontSize: 12,
+                                                  fontWeight: isSelected ? wt600 : wt500,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+                                  ),
+                                ),
+                                sizedBoxHT8,
+                              ],
+                            ),
+                          );
+                        },
+                      ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -242,6 +346,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                           ),
                         ],
                       ),
+
                       sizedBoxHT20,
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,

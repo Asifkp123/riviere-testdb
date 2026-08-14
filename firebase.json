@@ -1,6 +1,21 @@
 {
   "hosting": [
     {
+      "site": "teststoremanagerlatest",
+      "public": "public",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ]
+    },
+    {
       "site": "rivierefirestorelogs",
       "public": "public",
       "ignore": [
