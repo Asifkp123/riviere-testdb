@@ -224,7 +224,7 @@ class EnquiryModel {
         '',
         '',
         '',
-        '',
+        order.paymentMode,
         '',
         '',
         '',
