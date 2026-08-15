@@ -5544,7 +5544,7 @@ class SalesManProvider extends ChangeNotifier {
       List<QueryDocumentSnapshot<Map<String, dynamic>>> queryDocs = [];
 
       print("Fetching Phone Orders...");
-      print("Region ID: $regionId");
+      print("Region ID: $regionId $orderStatus");
       print("User ID: $userId");
       print("Job Role: $jobRole");
       print("Date Range: $firstDate to $endDate");
