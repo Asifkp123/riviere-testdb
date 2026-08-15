@@ -52,6 +52,7 @@ import 'package:riviere/Modules/Sales%20Executive/controller/authProviderForSE.d
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementControllerForSE.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/sales_executive_profile_provider.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/authProviderForSalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_profile_provider.dart';
@@ -509,6 +510,9 @@ void main() async {
       create: (context) => DriverProfileProvider(),
     ),
     ChangeNotifierProvider(
+      create: (context) => SalesExecutiveProfileProvider(),
+    ),
+    ChangeNotifierProvider(
       create: (context) => AuthProviderForCashier(),
     ),
     ChangeNotifierProvider(
@@ -682,7 +686,7 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForGM(),
             //  home: SplashScreenForBranchManager(),
             // home: LoginScreen(),
-            home: SplashScreenForRiviere(),
+            // home: SplashScreenForRiviere(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
