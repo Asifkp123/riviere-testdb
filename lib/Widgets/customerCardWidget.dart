@@ -198,11 +198,50 @@ class CustomerCardWidget extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text_Widget(
-                            text: enquiry.customerName,
-                            color: black0000,
-                            fontweight: wt500,
-                            fontSize: font13),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: Text_Widget(
+                                  text: enquiry.customerName,
+                                  color: black0000,
+                                  fontweight: wt500,
+                                  fontSize: font13),
+                            ),
+                            if (enquiry.paymentMode
+                                .toLowerCase()
+                                .contains("payment link"))
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFE8F5E9),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
+                                      color: const Color(0xFF81C784),
+                                      width: 1),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.link,
+                                      size: 12,
+                                      color: Color(0xFF2E7D32),
+                                    ),
+                                    const SizedBox(width: 3),
+                                    Text_Widget(
+                                      text: "Payment Link",
+                                      fontSize: font11,
+                                      fontweight: wt600,
+                                      color: const Color(0xFF2E7D32),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
                         sizedBoxHT5,
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.end,
@@ -462,7 +501,7 @@ class CustomerCardWidget extends StatelessWidget {
                                   DateTime.parse(
                                       enquiry.enquiryDate.toString()),
                                 ),
-                                style: TextStyle(fontSize: 10),
+                                style: const TextStyle(fontSize: 10),
                               ),
                             ],
                           )
