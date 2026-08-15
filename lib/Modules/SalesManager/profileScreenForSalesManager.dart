@@ -1,37 +1,41 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
-import '../Riviere/Controllers/authProviderForRiviere.dart';
-import 'controllers/authProviderForSalesManager.dart';
+import 'controllers/salesmanager_profile_provider.dart';
+import 'modalClass/salesmanager_profile_model.dart';
 
-class ProfileScreenForSalesManager extends StatelessWidget {
-  final String userId;
-  final String userPhone;
-  final String userName;
+class ProfileScreenForSalesManager extends StatefulWidget {
+  final String? userId;
+  final String? userName;
+  final String? userPhone;
   final String? userRegion;
 
   const ProfileScreenForSalesManager({
-    Key? key,
-    required this.userId,
-    required this.userPhone,
-    required this.userName,
+    super.key,
+    this.userId,
+    this.userName,
+    this.userPhone,
     this.userRegion,
-  }) : super(key: key);
+  });
 
-  Future<Map<String, dynamic>> _loadSavedPrefs() async {
-    final prefs = await SharedPreferences.getInstance();
-    return {
-      'userName': prefs.getString('userName') ?? '',
-      'firstName': prefs.getString('firstName') ?? '',
-      'employeeId': prefs.getString('userId') ?? prefs.getString('employeeId') ?? '',
-      'phoneNumber': prefs.getString('phoneNumber') ?? prefs.getString('staff_phone') ?? '',
-      'region': prefs.getString('region') ?? '',
-      'designation': prefs.getString('job_role') ?? prefs.getString('designation') ?? 'Sales Manager',
-    };
+  @override
+  State<ProfileScreenForSalesManager> createState() =>
+      _ProfileScreenForSalesManagerState();
+}
+
+class _ProfileScreenForSalesManagerState
+    extends State<ProfileScreenForSalesManager> {
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<SalesManagerProfileProvider>().fetchProfile();
+    });
   }
 
   @override
@@ -45,247 +49,240 @@ class ProfileScreenForSalesManager extends StatelessWidget {
         },
       ),
       body: SafeArea(
-        child: FutureBuilder<Map<String, dynamic>>(
-          future: _loadSavedPrefs(),
-          builder: (context, prefsSnapshot) {
-            final savedPrefs = prefsSnapshot.data ?? {};
+        child: Consumer<SalesManagerProfileProvider>(
+          builder: (context, provider, child) {
+            // Loading State
+            if (provider.isLoading) {
+              return const Center(
+                child: CircularProgressIndicator(),
+              );
+            }
 
-            return Consumer<AuthProviderForSalesManager>(
-              builder: (context, authPro, child) {
-                // Full name resolution
-                String fullNameToShow = authPro.staffName.isNotEmpty
-                    ? authPro.staffName
-                    : (savedPrefs['userName']?.toString().isNotEmpty == true
-                        ? savedPrefs['userName'].toString()
-                        : (userName.isNotEmpty ? userName : 'Sales Manager'));
+            // Error State
+            if (provider.errorMessage != null &&
+                provider.profileModel == null) {
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      provider.errorMessage!,
+                      style: GoogleFonts.poppins(
+                        color: Colors.red,
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: provider.fetchProfile,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              );
+            }
 
-                // First name resolution
-                String firstNameToShow = authPro.salesManagerFirstName.isNotEmpty
-                    ? authPro.salesManagerFirstName
-                    : (savedPrefs['firstName']?.toString().isNotEmpty == true
-                        ? savedPrefs['firstName'].toString()
-                        : (fullNameToShow.trim().isNotEmpty
-                            ? fullNameToShow.trim()
-                            : 'Sales Manager'));
+            final SalesManagerProfileModel? profile = provider.profileModel;
 
-                // Emp ID resolution
-                String empIdToShow = authPro.staffId.isNotEmpty
-                    ? authPro.staffId
-                    : (savedPrefs['employeeId']?.toString().isNotEmpty == true
-                        ? savedPrefs['employeeId'].toString()
-                        : (userId.isNotEmpty ? userId : 'N/A'));
+            if (profile == null) {
+              return Center(
+                child: Text(
+                  'Profile details not available',
+                  style: GoogleFonts.poppins(fontSize: 15, color: grey5454),
+                ),
+              );
+            }
 
-                // Login Number resolution
-                String phoneToShow = authPro.staffPhone.isNotEmpty
-                    ? authPro.staffPhone
-                    : (authPro.mobileNumber.isNotEmpty
-                        ? authPro.mobileNumber
-                        : (savedPrefs['phoneNumber']?.toString().isNotEmpty == true
-                            ? savedPrefs['phoneNumber'].toString()
-                            : (userPhone.isNotEmpty ? userPhone : 'N/A')));
+            final displayName = profile.firstName.isNotEmpty
+                ? profile.firstName
+                : (profile.fullName.isNotEmpty
+                    ? profile.fullName
+                    : (widget.userName ?? ''));
 
-                // Designation resolution
-                String designationToShow = savedPrefs['designation']?.toString().isNotEmpty == true
-                    ? savedPrefs['designation'].toString()
-                    : 'Sales Manager';
-
-                // Region details resolution
-                String regionToShow = (userRegion != null && userRegion!.isNotEmpty)
-                    ? userRegion!
-                    : (savedPrefs['region']?.toString().isNotEmpty == true
-                        ? savedPrefs['region'].toString()
-                        : 'N/A');
-
-                return LayoutBuilder(
-                  builder: (context, constraints) {
-                    return SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
+            return SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                child: Column(
+                  children: [
+                    // Profile Main Card
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [whiteFFFF, blueDBF3FF],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
                         ),
-                        child: IntrinsicHeight(
-                          child: Padding(
-                            padding: const EdgeInsets.only(
-                                left: 16.0, right: 16.0, top: 16.0),
-                            child: Column(
-                              children: [
-                                // Single Unified Profile Card
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.all(20.0),
-                                  decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
-                                      colors: [whiteFFFF, blueDBF3],
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                    ),
-                                    borderRadius: BorderRadius.circular(20),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.05),
-                                        blurRadius: 12,
-                                        offset: const Offset(0, 4),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      // Profile Avatar
-                                      Container(
-                                        width: 86,
-                                        height: 86,
-                                        padding: const EdgeInsets.all(4),
-                                        decoration: BoxDecoration(
-                                          color: blueDBF3FF.withOpacity(0.5),
-                                          shape: BoxShape.circle,
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color: Colors.black12,
-                                              blurRadius: 8,
-                                              offset: Offset(0, 3),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Container(
-                                          decoration: const BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            color: blueF3FF,
-                                            image: DecorationImage(
-                                              image: AssetImage('assets/person.png'),
-                                              fit: BoxFit.cover,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 12),
-
-                                      // First Name Only under Avatar
-                                      Text(
-                                        firstNameToShow,
-                                        textAlign: TextAlign.center,
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w600,
-                                          color: black1111,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      const Divider(
-                                          height: 32,
-                                          thickness: 1,
-                                          color: whiteF1F1),
-
-                                      // Full Name Tile
-                                      _buildInfoTile(
-                                        icon: Icons.person_outline,
-                                        label: 'Full Name',
-                                        value: fullNameToShow,
-                                      ),
-                                      const SizedBox(height: 14),
-
-                                      // Emp ID Tile
-                                      _buildInfoTile(
-                                        icon: Icons.badge_outlined,
-                                        label: 'Emp ID',
-                                        value: empIdToShow,
-                                      ),
-                                      const SizedBox(height: 14),
-
-                                  // Phone Number Tile
-                                      _buildInfoTile(
-                                        icon: Icons.phone_android_outlined,
-                                    label: 'Phone Number',
-                                        value: phoneToShow,
-                                      ),
-                                      const SizedBox(height: 14),
-
-                                      // Designation Tile
-                                      _buildInfoTile(
-                                        icon: Icons.work_outline,
-                                        label: 'Designation',
-                                        value: designationToShow,
-                                      ),
-                                      const SizedBox(height: 14),
-
-                                      // Region Details Tile
-                                      _buildInfoTile(
-                                        icon: Icons.location_city_outlined,
-                                        label: 'Region Details',
-                                        value: regionToShow,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-
-                                const Spacer(),
-
-                                // Logout Action Button
-                                SizedBox(
-                                  width: 170,
-                                  child: Consumer2<AuthProviderForSalesManager,
-                                      AuthProviderForRiviere>(
-                                    builder: (context15, authProSe, authPro, child) {
-                                      return ElevatedButton.icon(
-                                        onPressed: () {
-                                          authPro.clearLoginControllers();
-                                          authProSe.setLoading(false);
-                                          authProSe.otpController.clear();
-                                          authProSe.logOutAlertSM(context);
-                                        },
-                                        icon: const Icon(Icons.logout_rounded,
-                                            size: 18),
-                                        label: const Text(
-                                          'Logout',
-                                          style: TextStyle(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: Colors.white,
-                                          foregroundColor: Colors.red,
-                                          elevation: 0,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(24),
-                                            side: const BorderSide(
-                                                color: Colors.red, width: 1.5),
-                                          ),
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: 12),
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
-
-                                const SizedBox(height: 16),
-
-                                // App Version Footer
-                                Consumer<AuthProviderForSalesManager>(
-                                  builder: (context12, value2, child) {
-                                    return Text(
-                                      "App version ${value2.currentVersion.isNotEmpty ? value2.currentVersion : '1.0.1'}",
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                        color: grey5454,
-                                      ),
-                                    );
-                                  },
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.05),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        children: [
+                          // Profile Image Avatar
+                          Container(
+                            width: 90,
+                            height: 90,
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: blueDBF3FF.withValues(alpha: 0.6),
+                              shape: BoxShape.circle,
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Colors.black12,
+                                  blurRadius: 8,
+                                  offset: Offset(0, 3),
                                 ),
                               ],
                             ),
+                            child: ClipOval(
+                              child: _buildProfileImage(profile.imageStr ?? ''),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+
+                          // Name
+                          Text(
+                            displayName,
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.poppins(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: black1111,
+                            ),
+                          ),
+                          const Divider(
+                            height: 32,
+                            thickness: 1,
+                            color: whiteF1F1,
+                          ),
+
+                          // Info List
+                          _buildInfoTile(
+                            icon: Icons.person_outline,
+                            label: 'Full Name',
+                            value: profile.fullName,
+                          ),
+                          const SizedBox(height: 14),
+
+                          _buildInfoTile(
+                            icon: Icons.badge_outlined,
+                            label: 'Emp ID',
+                            value: profile.empId,
+                          ),
+                          const SizedBox(height: 14),
+
+                          _buildInfoTile(
+                            icon: Icons.phone_android_outlined,
+                            label: 'Phone Number',
+                            value: profile.loginNumber,
+                          ),
+                          const SizedBox(height: 14),
+
+                          _buildInfoTile(
+                            icon: Icons.work_outline,
+                            label: 'Designation',
+                            value: profile.designation,
+                          ),
+                          const SizedBox(height: 14),
+
+                          _buildInfoTile(
+                            icon: Icons.location_city_outlined,
+                            label: 'Region',
+                            value: profile.region,
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 310),
+
+                    // Logout Button
+                    SizedBox(
+                      width: 170,
+                      child: ElevatedButton.icon(
+                        onPressed: () => provider.logout(context),
+                        icon: const Icon(Icons.logout_rounded, size: 18),
+                        label: const Text(
+                          'Logout',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: Colors.red,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            side: const BorderSide(
+                                color: Colors.red, width: 1.5),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
                       ),
-                    );
-                  },
-                );
-              },
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                ),
+              ),
             );
           },
         ),
+      ),
+    );
+  }
+
+  Widget _buildProfileImage(String imageStr) {
+    String finalUrl = imageStr;
+    if (imageStr.isNotEmpty) {
+      if (kIsWeb &&
+          finalUrl.startsWith('http') &&
+          !finalUrl.contains('cors-anywhere')) {
+        finalUrl =
+            'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$finalUrl';
+      }
+      return Image.network(
+        finalUrl,
+        fit: BoxFit.cover,
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return const Center(
+            child: SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          );
+        },
+        errorBuilder: (context, error, stackTrace) {
+          return Image.asset(
+            'assets/person.png',
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => const Icon(
+              Icons.person,
+              size: 45,
+              color: Color(0xFF1E3A5F),
+            ),
+          );
+        },
+      );
+    }
+    return Image.asset(
+      'assets/person.png',
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) => const Icon(
+        Icons.person,
+        size: 45,
+        color: Color(0xFF1E3A5F),
       ),
     );
   }
@@ -300,7 +297,7 @@ class ProfileScreenForSalesManager extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: blueDBF3FF.withOpacity(0.5),
+            color: blueDBF3FF.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(icon, color: blue2C3F, size: 18),
