@@ -1779,7 +1779,13 @@ class GeneralProvider extends ChangeNotifier {
             isEqualTo: _gmPriceRequestStatus.trim());
       }
 
-      // 5. ORDERING (Crucial for indices)
+      // 5. SEARCH FILTER (SEARCHABLE_FIELD)
+      final searchText = _gmPriceRequestSearchText.trim().toLowerCase();
+      if (searchText.isNotEmpty) {
+        query = query.where('SEARCHABLE_FIELD', arrayContains: searchText);
+      }
+
+      // 6. ORDERING (Crucial for indices)
       query = query.orderBy('ADDED_BY_DATE', descending: true);
 
       // 6. PAGINATION (Null-Safe Check)
@@ -1812,13 +1818,8 @@ class GeneralProvider extends ChangeNotifier {
           final model = WaterPriceRequestModel.fromMap(
               doc.id, doc.data() as Map<String, dynamic>);
 
-          if (_gmPriceRequestSearchText.isEmpty ||
-              model.customerName
-                  .toLowerCase()
-                  .contains(_gmPriceRequestSearchText.toLowerCase())) {
-            if (!gmWaterPriceRequestList.any((e) => e.docId == model.docId)) {
-              gmWaterPriceRequestList.add(model);
-            }
+          if (!gmWaterPriceRequestList.any((e) => e.docId == model.docId)) {
+            gmWaterPriceRequestList.add(model);
           }
         }
       }
@@ -1851,6 +1852,11 @@ class GeneralProvider extends ChangeNotifier {
       if (to != null)
         query = query.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
 
+      final searchLower = _gmPriceRequestSearchText.trim().toLowerCase();
+      if (searchLower.isNotEmpty) {
+        query = query.where('SEARCHABLE_FIELD', arrayContains: searchLower);
+      }
+
       query = query.orderBy('ADDED_BY_DATE', descending: true);
 
       if (isLoadMore && _gmPriceReqLastDoc != null) {
@@ -1869,8 +1875,6 @@ class GeneralProvider extends ChangeNotifier {
         _gmPriceReqLastDoc = snapshot.docs.last;
         if (snapshot.docs.length < _pageSize) _hasMoreGMPriceRequests = false;
 
-        final searchLower = _gmPriceRequestSearchText.trim().toLowerCase();
-
         for (var doc in snapshot.docs) {
           final data = doc.data() as Map<String, dynamic>;
           final productsMap = Map<String, dynamic>.from(data['PRODUCTS'] ?? data['products'] ?? {});
@@ -1884,26 +1888,16 @@ class GeneralProvider extends ChangeNotifier {
               if (_gmPriceRequestStatus != 'ALL' &&
                   model.approvalStatus != _gmPriceRequestStatus) continue;
 
-              if (searchLower.isEmpty ||
-                  model.customerName.toLowerCase().contains(searchLower) ||
-                  model.customerId.toLowerCase().contains(searchLower) ||
-                  model.productName.toLowerCase().contains(searchLower)) {
-                if (!gmPetBottleRequestList.any((e) => e.docId == model.docId && e.productName == model.productName)) {
-                  gmPetBottleRequestList.add(model);
-                }
+              if (!gmPetBottleRequestList.any((e) => e.docId == model.docId && e.productName == model.productName)) {
+                gmPetBottleRequestList.add(model);
               }
             }
           } else {
             final model = PetBottlePriceRequestModel.fromMap(doc.id, data, '');
             if (_gmPriceRequestStatus == 'ALL' ||
                 model.approvalStatus == _gmPriceRequestStatus) {
-              if (searchLower.isEmpty ||
-                  model.customerName.toLowerCase().contains(searchLower) ||
-                  model.customerId.toLowerCase().contains(searchLower) ||
-                  model.productName.toLowerCase().contains(searchLower)) {
-                if (!gmPetBottleRequestList.any((e) => e.docId == model.docId)) {
-                  gmPetBottleRequestList.add(model);
-                }
+              if (!gmPetBottleRequestList.any((e) => e.docId == model.docId)) {
+                gmPetBottleRequestList.add(model);
               }
             }
           }
