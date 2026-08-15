@@ -247,11 +247,15 @@ class ActivityLogs_Widget extends StatelessWidget {
 
     return Consumer<ActivityLogsProvider>(
       builder: (context, value, child) {
-        // Debugging
-
-        // if (value.isLoading) {
-        //   return const Center(child: CircularProgressIndicator());
-        // }
+        if (value.isLastThreeLogsLoading &&
+            value.ThreeitemfilteractivityLogsList.isEmpty) {
+          return const SizedBox(
+            height: 120,
+            child: Center(
+              child: CircularProgressIndicator(color: blue3F9D),
+            ),
+          );
+        }
         if (value.ThreeitemfilteractivityLogsList.isEmpty) {
           return Center(
             child: Text_Widget(
@@ -322,41 +326,73 @@ class ActivityLogs_Widget extends StatelessWidget {
                             value.ThreeitemfilteractivityLogsList[index];
                         print(log.id);
                         print("log.id");
-                        switch (log.callType) {
+                        switch (log.callType.trim().toUpperCase()) {
                           case "PHONEORDER":
+                          case "PHONE_ORDER":
+                          case "PHONE ORDER":
                             return _buildPhoneOrderCard(
                                 context, log, index, height, width);
                           case "TICKET":
+                          case "TICKETS":
+                          case "TICKETS RAISED":
+                          case "TICKET RAISED":
                             return _buildLogCard(context, log, "Ticket Raised",
                                 height, width, index);
                           case "SHIFT_LOCATION":
+                          case "SHIFT LOCATION":
+                          case "LOCATION SHIFTED":
+                          case "LOCATION_SHIFTED":
+                          case "SHIFT - LOCATION":
                             return _buildLogCard(context, log,
                                 "Shift - Location", height, width, index);
                           case "MARK VACATION":
+                          case "MARK_VACATION":
+                          case "VACATION":
                             return _buildVacationCard(context, log,
                                 "Mark Vacation", height, width, index);
                           case "OTHERCALL":
+                          case "OTHER_CALL":
+                          case "OTHER CALL":
+                          case "OTHER":
                             return _buildLogCard(context, log, "Other Call",
                                 height, width, index);
-
                           case "CALL_BACK":
+                          case "CALL_BACK_REQUEST":
+                          case "CALL BACK":
+                          case "CALLBACK":
                             return _buildLogCard(context, log, "Call Back",
                                 height, width, index);
                           case "NEW_CONNECTION":
+                          case "NEW CONNECTION":
                             return _buildLogCard(context, log, "New Connection",
                                 height, width, index);
                           case "SERVICE_REQUEST":
+                          case "SERVICE REQUEST":
                             return _buildLogCard(context, log,
                                 "Service Request", height, width, index);
                           case "PRODUCT RETURN":
+                          case "PRODUCT_RETURN":
+                          case "RETURN PRODUCT":
+                          case "RETURN_PRODUCT":
                             return _buildReturnProductCard(
                                 context, log, index, height, width);
                           case "CANCELLED_ORDER":
+                          case "CANCELLED ORDER":
+                          case "CANCELLED DSR":
+                          case "CANCELLED_DSR":
+                          case "CANCEL_DSR":
                             return _buildLogCard(context, log,
                                 "Cancelled Order", height, width, index);
                           default:
-                            return const SizedBox
-                                .shrink(); // Handle unknown call types
+                            return _buildLogCard(
+                                context,
+                                log,
+                                log.callType.isNotEmpty
+                                    ? log.callType
+                                    : "Activity Log",
+                                height,
+                                width,
+                                index);
                         }
                       },
                     ),
