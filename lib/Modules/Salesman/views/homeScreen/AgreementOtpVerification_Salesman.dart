@@ -5,7 +5,7 @@ import 'package:pinput/pinput.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Sales%20Executive/models/customerDetailsModel.dart';
+import 'package:riviere/Modules/Sales Executive/models/customerDetailsModel.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/cancelAndLostInvoice_Screen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/sales_details_screen.dart';

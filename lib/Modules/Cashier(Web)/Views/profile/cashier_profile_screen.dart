@@ -23,63 +23,74 @@ class CashierProfileScreen extends StatefulWidget {
 
 class _CashierProfileScreenState extends State<CashierProfileScreen> {
   @override
-  Widget build(BuildContext context) {
-    return ChangeNotifierProvider<CashierProfileProvider>(
-      create: (context) => CashierProfileProvider()
-        ..fetchProfile(
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider =
+          Provider.of<CashierProfileProvider>(context, listen: false);
+      if (provider.profileModel == null &&
+          !provider.isLoading &&
+          provider.errorMessage == null) {
+        provider.fetchProfile(
           context: context,
           userPhone: widget.userPhone,
           userId: widget.userId,
           userName: widget.userName,
-        ),
-      child: Consumer<CashierProfileProvider>(
-        builder: (context, provider, child) {
-          if (provider.isLoading) {
-            return const Scaffold(
-              backgroundColor: Colors.white,
-              body: Center(child: CircularProgressIndicator()),
-            );
-          }
+        );
+      }
+    });
+  }
 
-          if (provider.errorMessage != null && provider.profileModel == null) {
-            return Scaffold(
-              backgroundColor: Colors.white,
-              body: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      provider.errorMessage!,
-                      style: const TextStyle(color: Colors.red, fontSize: 16),
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<CashierProfileProvider>(
+      builder: (context, provider, child) {
+
+        if (provider.isLoading) {
+          return const Scaffold(
+            backgroundColor: Colors.white,
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (provider.errorMessage != null && provider.profileModel == null) {
+          return Scaffold(
+            backgroundColor: Colors.white,
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    provider.errorMessage!,
+                    style: const TextStyle(color: Colors.red, fontSize: 16),
+                  ),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: () => provider.fetchProfile(
+                      context: context,
+                      userPhone: widget.userPhone,
+                      userId: widget.userId,
+                      userName: widget.userName,
                     ),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
-                      onPressed: () => provider.fetchProfile(
-                        context: context,
-                        userPhone: widget.userPhone,
-                        userId: widget.userId,
-                        userName: widget.userName,
-                      ),
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
+                    child: const Text('Retry'),
+                  ),
+                ],
               ),
+            ),
+          );
+        }
+
+        final CashierProfileModel profile = provider.profileModel ??
+            CashierProfileModel(
+              fullName: widget.userName ?? 'Cashier',
+              empId: 'N/A',
+              loginNumber: widget.userPhone ?? 'N/A',
+              designation: 'Cashier',
+              region: 'N/A',
             );
-          }
 
-          final CashierProfileModel profile = provider.profileModel ??
-              CashierProfileModel(
-                fullName: widget.userName ?? 'Cashier',
-                empId: 'N/A',
-                loginNumber: widget.userPhone ?? 'N/A',
-                designation: 'Cashier',
-                region: 'N/A',
-              );
-
-          return _buildProfileUI(context, provider, profile);
-        },
-      ),
+        return _buildProfileUI(context, provider, profile);
+      },
     );
   }
 

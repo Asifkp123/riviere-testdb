@@ -46,7 +46,7 @@ class SalesManPhoneOrderModel {
   String isNewCustomerEnquiry;
   String paymentMode;
   String bankTransferStatus;
-
+  dynamic transactionImage;
 
   SalesManPhoneOrderModel(
       this.phoneOrderId,
@@ -91,8 +91,9 @@ class SalesManPhoneOrderModel {
       this.isPetBottleCustomer,
       this.isNewCustomerEnquiry,
       this.paymentMode,
-      this.bankTransferStatus,
-      );
+      this.bankTransferStatus, [
+      this.transactionImage,
+      ]);
 
   factory SalesManPhoneOrderModel.fromMap(
       Map<String, dynamic> map, String orderStatus) {
@@ -127,6 +128,19 @@ class SalesManPhoneOrderModel {
     DateTime dateTime = DateTime.now();
     if (map.containsKey(dateTimeKey) && map[dateTimeKey] is Timestamp) {
       dateTime = (map[dateTimeKey] as Timestamp).toDate();
+    }
+
+    dynamic transImg;
+    if (map["TRANSACTION_IMAGE"] != null) {
+      try {
+        if (map["TRANSACTION_IMAGE"] is Blob) {
+          transImg = (map["TRANSACTION_IMAGE"] as Blob).bytes;
+        } else {
+          transImg = map["TRANSACTION_IMAGE"];
+        }
+      } catch (e) {
+        print("Error handling TRANSACTION_IMAGE in SalesManPhoneOrderModel: $e");
+      }
     }
 
     return SalesManPhoneOrderModel(
@@ -176,6 +190,7 @@ class SalesManPhoneOrderModel {
       map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
       map["PAYMENT_TYPE"] is List ? (map["PAYMENT_TYPE"] as List).join(", ") : (map["PAYMENT_TYPE"]?.toString() ?? map["PAYMENT_MODE"]?.toString() ?? ""),
       map["BANK_TRANSFER_STATUS"] ?? "",
+      transImg,
     );
   }
 }

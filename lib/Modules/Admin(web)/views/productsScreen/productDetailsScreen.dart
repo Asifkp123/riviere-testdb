@@ -285,72 +285,75 @@ class ProductDetailsScreen extends StatelessWidget {
                             SizedBox(
                               width: 200,
                             ),
-                            InkWell(
-                              onTap: () {
-                                value.selectedProductImage = null;
-                                print("productidddddddddddd"+productId);
-                                callNext(
-                                    ProductEditPage(
-                                      productPrice: productPrice,
-                                      productImage: productImage,
-                                      productName: productName,
-                                      productId: productId,
-                                      productCategoryName: productCategoryName,
-                                      docId: docId,
-                                    ),
-                                    context);
-                              },
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: Colors.white, // Fill color white
-                                  borderRadius: BorderRadius.circular(30),
-                                  border: Border.all(color: Color(0xFF2C3F9D)),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Image.asset(
-                                      "assets/editIcons.png",
-                                      scale: 5,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            sizedBoxWT10,
-                            InkWell(
-                              onTap: () {
-                                showDeleteConfirmationDialoggg(
-                                  context,
-                                  sub:
-                                      "Are you sure you want to delete the product?",
-                                  cancelText: "Cancel",
-                                  okText: "Delete",
-                                  onOkPressed: () {
-                                    value.deletedProducts(productId, context);
-                                  },
-                                );
-                              },
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: red04700),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.delete_outline_outlined,
-                                      color: Colors.red,
-                                      size: 20,
-                                    ),
-                                  ],
+                            if (value.canEdit('products'))
+                              InkWell(
+                                onTap: () {
+                                  value.selectedProductImage = null;
+                                  print("productidddddddddddd"+productId);
+                                  callNext(
+                                      ProductEditPage(
+                                        productPrice: productPrice,
+                                        productImage: productImage,
+                                        productName: productName,
+                                        productId: productId,
+                                        productCategoryName: productCategoryName,
+                                        docId: docId,
+                                      ),
+                                      context);
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white, // Fill color white
+                                    borderRadius: BorderRadius.circular(30),
+                                    border: Border.all(color: Color(0xFF2C3F9D)),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Image.asset(
+                                        "assets/editIcons.png",
+                                        scale: 5,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
+                            if (value.canEdit('products') && value.canDelete('products'))
+                              sizedBoxWT10,
+                            if (value.canDelete('products'))
+                              InkWell(
+                                onTap: () {
+                                  showDeleteConfirmationDialoggg(
+                                    context,
+                                    sub:
+                                        "Are you sure you want to delete the product?",
+                                    cancelText: "Cancel",
+                                    okText: "Delete",
+                                    onOkPressed: () {
+                                      value.deletedProducts(productId, context);
+                                    },
+                                  );
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(color: red04700),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.delete_outline_outlined,
+                                        color: Colors.red,
+                                        size: 20,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                           ],
                         )
                       ],

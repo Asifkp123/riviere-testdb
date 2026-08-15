@@ -25,6 +25,8 @@ import 'package:riviere/Modules/Admin(web)/views/routes/route_home_screen_for_ad
 import 'package:riviere/Modules/Admin(web)/views/routes/views_serviceAgreements/ServiceAgreementScreen_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/updateAgreement/update_agreement_screen.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
+import 'package:riviere/Modules/Admin(web)/views/profile/controller/admin_profile_provider.dart';
+import 'package:riviere/Modules/Admin(web)/views/profile/views/admin_profile_screen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Route/routeDetailScreenForBM.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 
@@ -128,6 +130,41 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       CompositionPage(),
       PriceRequestListScreen(),
     ];
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<AdminProvider>(context, listen: false)
+          .fetchAuthenticatedAdminPermissions(widget.addedByPhone);
+    });
+  }
+
+  String? _getModuleKeyForIndex(int index) {
+    switch (index) {
+      case 0: return 'new_enquiry';
+      case 1: return 'phone_order';
+      case 2: return 'same_customer';
+      case 3: return 'service_request';
+      case 4: return 'routes';
+      case 5: return 'staffs';
+      case 6: return 'coupons';
+      case 7: return 'products';
+      case 8: return 'manage_notifications';
+      case 9: return 'customers';
+      case 10: return 'reports';
+      case 11: return 'complaint_category';
+      case 13: return 'region';
+      case 14: return 'location';
+      case 15: return 'buildings';
+      case 16: return 'customer_type';
+      case 17: return 'add_job_role';
+      case 18: return 'current_supplier';
+      case 19: return 'update_agreement';
+      case 20: return 'dsr_clearance';
+      case 21: return 'bulk_change';
+      case 22: return 'sales_clearance';
+      case 23: return 'compositions';
+      case 24: return 'price_request';
+      default: return null;
+    }
   }
 
   Widget getMainContent(
@@ -135,6 +172,20 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
     AdminProvider adminProvider,
     AdminWebProvider adminWebProvider,
   ) {
+    final modKey = _getModuleKeyForIndex(sidebarProvider.selectedIndex);
+    if (modKey != null && !adminProvider.canView(modKey)) {
+      return const Center(
+        child: Text(
+          'Access Denied: You do not have permission to view this page.',
+          style: TextStyle(
+            fontSize: 16,
+            color: Colors.red,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      );
+    }
+
     if (sidebarProvider.selectedIndex != 4 || sidebarProvider.routeSubIndex != 1) {
       _previousRouteId = null;
     }
@@ -279,6 +330,12 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       case 21:
         return sections[21];
 
+      case 30:
+        return AdminProfileScreen(
+          adminName: widget.addedByName,
+          adminPhone: widget.addedByPhone,
+        );
+
       default:
         if (sidebarProvider.selectedIndex < 0 ||
             sidebarProvider.selectedIndex >= sections.length) {
@@ -286,37 +343,35 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         }
         return sections[sidebarProvider.selectedIndex];
     }
-    if (sidebarProvider.selectedIndex >= 0 &&
-        sidebarProvider.selectedIndex < sections.length) {
-      return sections[sidebarProvider.selectedIndex];
-    }
-    return sections[0];
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: whiteF7F7,
-      body: Consumer3<DashboardScreenProviderForAdmin, AdminProvider,
-              AdminWebProvider>(
-          builder:
-              (context47, sidebarProvider, adminProvider, adminWeb, child) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 15),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              sidebarProvider.selectedIndex == 9
-                  ? IconSidebarForAdmin()
-                  : SidebarForAdmin(adminName: widget.addedByName),
-              sizedBoxWT10,
-              Expanded(
-                child: getMainContent(sidebarProvider, adminProvider, adminWeb),
-              ),
-            ],
-          ),
-        );
-      }),
+    return ChangeNotifierProvider<AdminProfileProvider>(
+      create: (context) => AdminProfileProvider()..fetchProfile(),
+      child: Scaffold(
+        backgroundColor: whiteF7F7,
+        body: Consumer3<DashboardScreenProviderForAdmin, AdminProvider,
+                AdminWebProvider>(
+            builder:
+                (context47, sidebarProvider, adminProvider, adminWeb, child) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 15),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                sidebarProvider.selectedIndex == 9
+                    ? IconSidebarForAdmin()
+                    : SidebarForAdmin(adminName: widget.addedByName),
+                sizedBoxWT10,
+                Expanded(
+                  child: getMainContent(sidebarProvider, adminProvider, adminWeb),
+                ),
+              ],
+            ),
+          );
+        }),
+      ),
     );
   }
 }

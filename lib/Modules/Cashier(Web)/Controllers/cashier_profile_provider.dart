@@ -10,17 +10,32 @@ class CashierProfileProvider with ChangeNotifier {
   CashierProfileModel? _profileModel;
   bool _isLoading = false;
   String? _errorMessage;
+  bool _disposed = false;
 
   CashierProfileModel? get profileModel => _profileModel;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) {
+      super.notifyListeners();
+    }
+  }
+
   Future<void> fetchProfile({
-    required BuildContext context,
+    BuildContext? context,
     String? userPhone,
     String? userId,
     String? userName,
   }) async {
+    if (_disposed) return;
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
@@ -74,6 +89,8 @@ class CashierProfileProvider with ChangeNotifier {
         }
       }
 
+      if (_disposed) return;
+
       if (matchedDoc != null) {
         _profileModel = CashierProfileModel.fromMap(matchedDoc.data());
       } else {
@@ -91,10 +108,14 @@ class CashierProfileProvider with ChangeNotifier {
       }
     } catch (e) {
       print('Error in CashierProfileProvider.fetchProfile: $e');
-      _errorMessage = 'Failed to load profile details.';
+      if (!_disposed) {
+        _errorMessage = 'Failed to load profile details.';
+      }
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (!_disposed) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 
