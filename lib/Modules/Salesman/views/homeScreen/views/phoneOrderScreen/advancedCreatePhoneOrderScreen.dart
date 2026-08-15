@@ -255,6 +255,9 @@ class _AdvancedCreatePhoneOrderScreenState
                               pro.clearOnlySelectedProducts();
                               var customerDetailsModel = await pro.getCustomerDetails(
                                   enquiry.customerId);
+                                  
+                              if (!context.mounted) return;
+                              
                               if (customerDetailsModel != null) {
                                 pro.clearPhoneOrderProductSelection();
                                 pro.getAllProductsForPhoneOrder(customerDetailsModel.region);

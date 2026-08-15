@@ -9280,7 +9280,7 @@ class SalesManProvider extends ChangeNotifier {
           const SnackBar(content: Text("Sale failed. Please try again.")),
         );
       }
-      rethrow;
+        // rethrow;
     }
   }
 
@@ -22916,6 +22916,7 @@ class SalesManProvider extends ChangeNotifier {
               'Are you sure you want to approve this coupon transfer?'),
           actions: [
             TextButton(
+
               onPressed: () => Navigator.of(context).pop(false),
               child: const Text('Cancel'),
             ),
