@@ -1254,6 +1254,9 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                           Expanded(
                             child: Consumer<SalesExecutiveProvider>(
                               builder: (context, value4, child) {
+                                print(value4.availableDepositPrices);
+                                print("value4.availableDepositPrices");
+
                                 return Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [

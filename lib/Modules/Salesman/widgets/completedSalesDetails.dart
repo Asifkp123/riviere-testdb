@@ -1032,16 +1032,9 @@ class _CompletedSalesDetailsScreenState
                                               fontSize: font13,
                                             ),
                                             Text_Widget(
-                                              text: summary.agreementType !=
-                                                      "LOST"
-                                                  ? (summary.fiveGallonBottle
-                                                              .deposit *
-                                                          summary
-                                                              .fiveGallonBottle
-                                                              .depositPrice)
-                                                      .toStringAsFixed(2)
+                                              text: summary.agreementType != "LOST"
+                                                  ? '${(summary.fiveGallonBottle.deposit * summary.fiveGallonBottle.depositPrice).toStringAsFixed(2)} AED'
                                                   : "0 AED",
-                                              // '${summary.fiveGallonBottle.deposit * summary.fiveGallonBottle.depositPrice} AED',
                                               fontSize: font13,
                                             )
                                           ],
@@ -1065,12 +1058,7 @@ class _CompletedSalesDetailsScreenState
                                             Text_Widget(
                                               text: summary.agreementType ==
                                                       "LOST"
-                                                  ? (summary.fiveGallonBottle
-                                                              .depositPrice *
-                                                          summary
-                                                              .fiveGallonBottle
-                                                              .facility)
-                                                      .toString()
+                                                  ? '${((summary.fiveGallonBottle.depositPrice > 0 ? summary.fiveGallonBottle.depositPrice : 20.0) * summary.fiveGallonBottle.facility).toStringAsFixed(2)} AED'
                                                   : "0 AED",
                                               fontSize: font13,
                                             )
@@ -1261,9 +1249,9 @@ class _CompletedSalesDetailsScreenState
                                     // Calculate total deposit amount (NO VAT on deposits)
                                     // 1. Five Gallon deposits from agreement
 
-                                    double fiveGallonDepositAmount = summary
-                                            .fiveGallonBottle.deposit *
-                                        summary.fiveGallonBottle.depositPrice;
+                                     double fiveGallonDepositAmount = summary
+                                             .fiveGallonBottle.deposit *
+                                         summary.fiveGallonBottle.depositPrice;
 
                                     final int waterByCoupon =
                                         summary.couponCount;
