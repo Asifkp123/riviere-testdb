@@ -55,6 +55,7 @@ import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementCon
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/authProviderForSalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_profile_provider.dart';
+import 'package:riviere/Modules/Driver/Provider/driver_profile_provider.dart';
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
@@ -503,6 +504,9 @@ void main() async {
     ),
     ChangeNotifierProvider(
       create: (context) => SalesManagerProfileProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => DriverProfileProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => AuthProviderForCashier(),
