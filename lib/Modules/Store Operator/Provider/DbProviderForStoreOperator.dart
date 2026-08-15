@@ -8102,6 +8102,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
     isLoadingStock = false;
     notifyListeners();
 
+    if (!context.mounted) return;
+
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -8827,7 +8829,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
         Map<String, dynamic> productData =
             productDoc.data() as Map<String, dynamic>;
 
-        String productId = productData['PRODUCT_ID'] ?? '';
+        String productId = productData['PRODUCT_ID']?.toString() ?? '';
+
+        if (productId.isEmpty) {
+          continue;
+        }
         String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
         String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
         String productImage = productData['PRODUCT_IMAGE'] ?? '';

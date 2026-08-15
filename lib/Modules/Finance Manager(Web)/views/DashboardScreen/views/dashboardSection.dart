@@ -519,11 +519,15 @@ class Dashboardsection extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.max,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                InkWell(
-                  onTap: () async {
+            Consumer<FinanaceManagerMainProvider>(
+              builder: (context, finProvider, child) {
+                bool showDateFilter = finProvider.selectedRegionId != null && finProvider.selectedRegionId != "All";
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (showDateFilter) ...[
+                      InkWell(
+                        onTap: () async {
                     await _showDatePicker();
                   },
                   child: Container(
@@ -621,6 +625,7 @@ class Dashboardsection extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
+                ],
                 InkWell(
                   onTap: () async {
                     dateProvider.startCreditHeadDate = null;
@@ -664,8 +669,10 @@ class Dashboardsection extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: 16),
+            );
+          },
+        ),
+        const SizedBox(height: 16),
             Consumer<FinanaceManagerMainProvider>(
               builder: (context, value1, child) {
                 if (value1.isRegionsLoading) {

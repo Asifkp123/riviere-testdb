@@ -7690,12 +7690,15 @@ class SalesExecutiveProvider with ChangeNotifier {
             final couponData = entry.value as Map<String, dynamic>;
             String couponId = couponData['COUPON_ID'] ?? '';
             if (couponId == couponPlusCooler) {
-              allBillProducts[freshCoolerProductId] = "NIL";
+              if (freshCoolerProductId.isNotEmpty) {
+                allBillProducts[freshCoolerProductId] = "NIL";
+              }
             }
           }
         }
       }
       for (String productId in allBillProducts.keys) {
+        if (productId.isEmpty) continue;
         int totalLoadedQuantity = productStockMap[productId] ?? 0;
         int totalUnloadedQuantity = unloadedProductStockMap[productId] ?? 0;
         int actualTransferQuantity =
@@ -7750,7 +7753,6 @@ class SalesExecutiveProvider with ChangeNotifier {
           totalSoldQuantity += couponPlusCoolerQuantity;
         }
         int remainingStock = actualTransferQuantity - totalSoldQuantity;
-
         await db
             .collection("STOCKS")
             .doc(docId)
@@ -8330,7 +8332,9 @@ class SalesExecutiveProvider with ChangeNotifier {
             final String couponId = couponData['COUPON_ID'] ?? '';
             if (SalesManProvider.coolerCouponIds.contains(couponId) ||
                 name.toLowerCase().contains('cooler')) {
-              allBillProducts[freshCoolerProductId] = "NIL";
+              if (freshCoolerProductId.isNotEmpty) {
+                allBillProducts[freshCoolerProductId] = "NIL";
+              }
               couponPlusCoolerQuantity += quantity;
             }
           }
@@ -8361,6 +8365,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       session.trackWrite("STOCKS", docId);
 
       for (String productId in allBillProducts.keys) {
+        if (productId.isEmpty) continue;
         final int actualTransferQuantity = (productStockMap[productId] ?? 0) -
             (unloadedProductStockMap[productId] ?? 0) -
             (sentProductStockMap[productId] ?? 0);
@@ -8372,6 +8377,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
       // ← NEW: Update Coupon Stock
       for (String couponId in couponApprovedMap.keys) {
+        if (couponId.isEmpty) continue;
         final int approvedQty = couponApprovedMap[couponId] ?? 0;
         final int soldQty = couponSoldMap[couponId] ?? 0;
         final int finalCouponStock = approvedQty - soldQty;
@@ -16008,53 +16014,83 @@ class SalesExecutiveProvider with ChangeNotifier {
     return false;
   }
 
-  fetchNotificationForSalesExecutive(String regionId, String route) async {
+  Future<void> fetchNotificationForSalesExecutive(
+      String regionId, String route) async {
     loadingNotification(true);
     notificationsList.clear();
 
-    final snapshot = await db
-        .collection("NOTIFICATIONS")
-        .where("NOTIFICATION_REGION_ID", arrayContains: regionId)
-        .orderBy("NOTIFICATION_ADDED_TIME", descending: true)
-        .get();
+    try {
+      final snapshot = await db
+          .collection("NOTIFICATIONS")
+          .where(
+        "NOTIFICATION_REGION_ID",
+        arrayContains: regionId,
+      )
+          .orderBy(
+        "NOTIFICATION_ADDED_TIME",
+        descending: true,
+      )
+          .get();
 
-    if (snapshot.docs.isNotEmpty) {
-      for (var doc in snapshot.docs) {
-        final map = doc.data();
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          final map = doc.data();
 
-        if (!notificationRoutesMatchRaw(map["NOTIFICATION_ROUTES"], route)) {
-          continue;
+          if (!notificationRoutesMatchRaw(
+            map["NOTIFICATION_ROUTES"],
+            route,
+          )) {
+            continue;
+          }
+
+          final List<String> routes =
+          List<String>.from(map["NOTIFICATION_ROUTES"] ?? []);
+
+          final List<String> regions =
+          List<String>.from(map["NOTIFICATION_REGION"] ?? []);
+
+          final List<String> regionIds =
+          List<String>.from(map["NOTIFICATION_REGION_ID"] ?? []);
+
+          final List<String> viewedBy =
+          List<String>.from(map["VIEWED_BY"] ?? []);
+
+          final Timestamp? timestamp =
+          map["NOTIFICATION_ADDED_TIME"];
+
+          final DateTime addedDate =
+              timestamp?.toDate() ?? DateTime.now();
+
+          notificationsList.add(
+            NotificationModelForSe(
+              doc.id,
+              map["NOTIFICATION_TITLE"] ?? "",
+              map["NOTIFICATION_DESCRIPTION"] ?? "",
+              regions,
+              regionIds,
+              routes,
+              viewedBy,
+              map["NOTIFICATION_ADDED_BY"] ?? "",
+              addedDate,
+            ),
+          );
         }
-
-        final List<String> routes =
-            List<String>.from(map["NOTIFICATION_ROUTES"] ?? []);
-        final List<String> regions =
-            List<String>.from(map["NOTIFICATION_REGION"] ?? []);
-        final List<String> regionIds =
-            List<String>.from(map["NOTIFICATION_REGION_ID"] ?? []);
-        final List<String> viewedBy = List<String>.from(map["VIEWED_BY"] ?? []);
-
-        final Timestamp? timestamp = map['NOTIFICATION_ADDED_TIME'];
-        final DateTime addedDate = timestamp?.toDate() ?? DateTime.now();
-
-        notificationsList.add(NotificationModelForSe(
-          doc.id,
-          map["NOTIFICATION_TITLE"] ?? "",
-          map["NOTIFICATION_DESCRIPTION"] ?? "",
-          regions,
-          regionIds,
-          routes,
-          viewedBy,
-          map["NOTIFICATION_ADDED_BY"] ?? "",
-          addedDate,
-        ));
       }
+    } on FirebaseException catch (e) {
+      debugPrint(
+        "Firestore error in fetchNotificationForSalesExecutive: "
+            "${e.code} - ${e.message}",
+      );
+    } catch (e, stackTrace) {
+      debugPrint(
+        "Error in fetchNotificationForSalesExecutive: $e",
+      );
+      debugPrintStack(stackTrace: stackTrace);
+    } finally {
+      loadingNotification(false);
+      notifyListeners();
     }
-
-    loadingNotification(false);
-    notifyListeners();
   }
-
   fetchNotificationForSalesMan(String regionId, String route) async {
     loadingNotification(true);
     notificationsList.clear();
