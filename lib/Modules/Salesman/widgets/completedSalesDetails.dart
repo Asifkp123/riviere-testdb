@@ -24,6 +24,7 @@ import '../models/salesDetailsModel.dart';
 import '../models/serviceAgreement_model.dart';
 import '../pdfGenerate/invoicePdfForSalesMan.dart';
 import 'InvoicePreviewScreen.dart';
+import 'package:riviere/utils/performance_monitor.dart';
 
 class CompletedSalesDetailsScreen extends StatefulWidget {
   String addedById;
@@ -116,14 +117,19 @@ class _CompletedSalesDetailsScreenState
     // Fetch bill details in parallel when screen loads for all summary items
     if (widget.summaryData.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
-        SalesManProvider salesmanPro =
-            Provider.of<SalesManProvider>(context, listen: false);
-        // Fetch bill details for each unique billId in summaryData concurrently
-        Set<String> uniqueBillIds =
-            widget.summaryData.map((summary) => summary.billId).toSet();
-        await Future.wait(
-          uniqueBillIds.map((billId) => salesmanPro.fetchBillDetails(billId)),
-        );
+        await FirebasePerformanceMonitor.startTrace('fetch_completed_sales_bill_details');
+        try {
+          SalesManProvider salesmanPro =
+              Provider.of<SalesManProvider>(context, listen: false);
+          // Fetch bill details for each unique billId in summaryData concurrently
+          Set<String> uniqueBillIds =
+              widget.summaryData.map((summary) => summary.billId).toSet();
+          await Future.wait(
+            uniqueBillIds.map((billId) => salesmanPro.fetchBillDetails(billId)),
+          );
+        } finally {
+          await FirebasePerformanceMonitor.stopTrace('fetch_completed_sales_bill_details');
+        }
       });
     }
   }

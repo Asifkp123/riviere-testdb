@@ -5,9 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/utils/firebase_perf_helpers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
-import 'package:riviere/Modules/Sales%20Executive/models/routessModel.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
@@ -27,7 +26,10 @@ class CustomerDetailsProvider with ChangeNotifier {
     inHandProductIsLoading = true;
     notifyListeners();
     try {
-      final doc = await FirebaseFirestore.instance.collection('CUSTOMERS').doc(customerId).get();
+      final doc = await traceFuture(
+        name: 'fetch_in_hand_product_data',
+        operation: () => FirebaseFirestore.instance.collection('CUSTOMERS').doc(customerId).get(),
+      );
       session.trackRead('CUSTOMERS', 'query', 1);
       if (doc.exists) {
         inHandProductData = doc.data()?['inHandProducts'] ?? {};
