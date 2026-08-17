@@ -6,6 +6,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
+import '../../../Widgets/firestore_pagination_widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../Controllers/financeManagerMainProvider.dart';
 import '../Controllers/finance_manager_controllers.dart';
@@ -25,14 +26,22 @@ class CreditSettlement extends StatelessWidget {
         builder: (context2, value2, child) {
           return Consumer<FinanceManagerProvider>(builder: (context, value, child) {
             String selectedCategory = value.selectedTab;
-            // WidgetsBinding.instance.addPostFrameCallback((_) {
-            //   if (!value2.hasInitialDataFetchCredit &&
-            //       value2.filteredCreditReport.isEmpty &&
-            //       !value2.isLoading) {
-            //     print("Initial load - fetching all Credit settlement data");
-            //     value2.fetchCreditSettlementReport();
-            //   }
-            // });
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!value2.hasInitialDataFetchCredit &&
+                  value2.filteredCreditReport.isEmpty) {
+                value2.fetchCreditSettlementReportFirestore(
+                  regionId: '',
+                  singleDate: DateTime.now(),
+                  routeNo: '',
+                  staffId: '',
+                  staffJobRole: '',
+                  cashierId: '',
+                  selectedMonth: null,
+                );
+                value2.getRoutesByRegion(context, "All");
+                value2.fetchCashiersByJobRole();
+              }
+            });
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -295,14 +304,22 @@ class CreditSettlementGM extends StatelessWidget {
         builder: (context2, value2, child) {
           return Consumer<FinanceManagerProvider>(builder: (context, value, child) {
             String selectedCategory = value.selectedTab;
-            // WidgetsBinding.instance.addPostFrameCallback((_) {
-            //   if (!value2.hasInitialDataFetchCredit &&
-            //       value2.filteredCreditReport.isEmpty &&
-            //       !value2.isLoading) {
-            //     print("Initial load - fetching all Credit settlement data");
-            //     value2.fetchCreditSettlementReport();
-            //   }
-            // });
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!value2.hasInitialDataFetchCredit &&
+                  value2.filteredCreditReport.isEmpty) {
+                value2.fetchCreditSettlementReportFirestore(
+                  regionId: '',
+                  singleDate: DateTime.now(),
+                  routeNo: '',
+                  staffId: '',
+                  staffJobRole: '',
+                  cashierId: '',
+                  selectedMonth: null,
+                );
+                value2.getRoutesByRegion(context, "All");
+                value2.fetchCashiersByJobRole();
+              }
+            });
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -973,15 +990,18 @@ Widget CreditSettlementReport(BuildContext context) {
   return Expanded(
     child: Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 15),
-        child: Column(
-          children: [
-            Flexible(
-              fit: FlexFit.tight,
-              child: Consumer<FinanaceManagerMainProvider>(
-                builder: (context, provider, child) {
-                  // Show loading indicator
-                  if (provider.hasInitialDataFetchCredit) {
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final availableHeight = constraints.maxHeight;
+            final headerHeight = 54.0;
+            final paginationAndMargin = 60.0;
+            final tableHeight = (availableHeight - headerHeight - paginationAndMargin).clamp(100.0, double.infinity);
+
+            return Consumer<FinanaceManagerMainProvider>(
+              builder: (context, provider, child) {
+                // Show loading indicator
+                if (provider.hasInitialDataFetchCredit) {
                     return Container(
                       height: height / 2,
                       width: width,
@@ -1146,7 +1166,7 @@ Widget CreditSettlementReport(BuildContext context) {
                                   ),
                                 ):
                                   Container(
-                                    height: height/1.8,
+                                    height: tableHeight,
                                     child: SingleChildScrollView(
                                       scrollDirection: Axis.vertical,
                                       controller: verticalScrollCT,
@@ -1181,7 +1201,7 @@ Widget CreditSettlementReport(BuildContext context) {
                                                         padding:
                                                         const EdgeInsets.only(left: 2),
                                                         child: Text(
-                                                          (index + 1).toString(),
+                                                          (provider.creditCurrentPageIndex * provider.creditPageSize + index + 1).toString(),
                                                           style: GoogleFonts.poppins(
                                                             color: black1111,
                                                             fontWeight: FontWeight.w500,
@@ -1221,7 +1241,6 @@ Widget CreditSettlementReport(BuildContext context) {
                                                       ),
                                                     ),
                                                   ),
-                                                  // Time
                                                   // Time
                                                   TableCell(
                                                     child: Container(
@@ -1417,18 +1436,39 @@ Widget CreditSettlementReport(BuildContext context) {
                         ),
                         if (provider.hasInitialDataFetchCredit)
                           const Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: EdgeInsets.all(4.0),
                             child: Center(child: CircularProgressIndicator()),
                           ),
+                        const SizedBox(height: 5),
+                        FirestorePaginationWidget(
+                          totalDocCount: provider.creditDocCount,
+                          pageSize: provider.creditPageSize,
+                          currentPageIndex: provider.creditCurrentPageIndex,
+                          isLoading: provider.hasInitialDataFetchCredit,
+                          callType: '',
+                          onPageSelected: (pageIndex, callType) {
+                            provider.fetchCreditSettlementReportAtPage(pageIndex);
+                          },
+                          onPreviousPage: () {
+                            provider.fetchCreditSettlementReportAtPage(
+                              provider.creditCurrentPageIndex - 1,
+                            );
+                          },
+                          onNextPage: (callType) {
+                            provider.fetchCreditSettlementReportAtPage(
+                              provider.creditCurrentPageIndex + 1,
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 5),
                       ],
                     ),
                   );
                 },
-              ),
-            ),
-          ],
+              );
+            },
+          ),
         ),
       ),
-    ),
-  );
+    );
 }

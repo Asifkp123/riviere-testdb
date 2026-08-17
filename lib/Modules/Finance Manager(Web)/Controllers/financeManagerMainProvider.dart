@@ -2538,6 +2538,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     settlementPages.clear();
     settlementLastDocument = null;
     settlementDocCount = 0;
+    creditCurrentPageIndex = 0;
+    creditPages.clear();
+    creditLastDocument = null;
+    creditDocCount = 0;
     notifyListeners();
   }
 
@@ -2547,109 +2551,89 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     endSettlementDate = DateTime(today.year, today.month, today.day);
   }
 
-  // Future<void> fetchCreditSettlementReportFirestore({
-  //   String? regionId,
-  //   String? routeNo,
-  //   String? staffJobRole,
-  //   String? staffId,
-  //   String? cashierId,
-  //   DateTime? singleDate,
-  //   DateTime? selectedMonth,
-  // })
-  // async {
-  //   try {
-  //     hasInitialDataFetchCredit = true;
-  //     notifyListeners();
-  //
-  //     debugPrint("Fetching CREDIT settlement via Firestore...");
-  //
-  //     Query<Map<String, dynamic>> query = FirebaseFirestore.instance
-  //         .collection('CREDIT_SETTLEMENT')
-  //         .where('TYPE', isEqualTo: 'SETTLED');
-  //
-  //     final filterableFields = {
-  //       'REGION_ID': (regionId == null || regionId == "All") ? null : regionId,
-  //       'STAFF_ROUTE': (routeNo == null || routeNo == "") ? null : routeNo,
-  //       'STAFF_JOB_ROLE':
-  //           (staffJobRole == null || staffJobRole == "") ? null : staffJobRole,
-  //       'STAFF_ID': (staffId == null || staffId == "") ? null : staffId,
-  //       'CASHIER_ID': (cashierId == null || cashierId == "") ? null : cashierId,
-  //     };
-  //
-  //     filterableFields.forEach((key, value) {
-  //       if (value != null && value.toString().trim().isNotEmpty) {
-  //         query = query.where(key, isEqualTo: value);
-  //       }
-  //     });
-  //
-  //     // Date range filter — Firestore only allows one range field per query,
-  //     // so SETTLEMENT_DATE and ADDED_DATE are mutually exclusive here.
-  //     if (startSettlementDate != null && endSettlementDate != null) {
-  //       final start = DateTime(
-  //         startSettlementDate!.year,
-  //         startSettlementDate!.month,
-  //         startSettlementDate!.day,
-  //         0,
-  //         0,
-  //         0,
-  //       );
-  //       final end = DateTime(
-  //         endSettlementDate!.year,
-  //         endSettlementDate!.month,
-  //         endSettlementDate!.day,
-  //         23,
-  //         59,
-  //         59,
-  //       );
-  //
-  //       query = query
-  //           .where('SETTLEMENT_DATE',
-  //               isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-  //           .where('SETTLEMENT_DATE',
-  //               isLessThanOrEqualTo: Timestamp.fromDate(end));
-  //     } else {
-  //       // ✅ Default: today only
-  //       final now = DateTime.now();
-  //       final todayStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
-  //       final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
-  //
-  //       query = query
-  //           .where('ADDED_DATE',
-  //               isGreaterThanOrEqualTo: Timestamp.fromDate(todayStart))
-  //           .where('ADDED_DATE',
-  //               isLessThanOrEqualTo: Timestamp.fromDate(todayEnd));
-  //     }
-  //
-  //     final snapshot = await query.limit(100).get();
-  //
-  //     debugPrint("Firestore CREDIT settlements found: ${snapshot.docs.length}");
-  //
-  //     creditSettlementReportList = snapshot.docs.map((doc) {
-  //       final map = doc.data();
-  //       return SettlementReportClass.fromJson(map);
-  //     }).toList();
-  //
-  //     filteredCreditReport = creditSettlementReportList;
-  //     baseFilteredList = creditSettlementReportList;
-  //
-  //     clearCreditSettlementSearch();
-  //     getCreditSettlementCardTotals(
-  //       fromDate: startSettlementDate,
-  //       toDate: endSettlementDate,
-  //       regionId: regionId,
-  //     );
-  //
-  //     hasInitialDataFetchCredit = false;
-  //     notifyListeners();
-  //   } catch (e, st) {
-  //     debugPrint("Error in fetchCreditSettlementReportFirestore: $e\n$st");
-  //     creditSettlementReportList = [];
-  //     filteredCreditReport = [];
-  //     baseFilteredList = [];
-  //     hasInitialDataFetchCredit = false;
-  //     notifyListeners();
-  //   }
-  // }
+  // --- Credit Settlement Pagination State ---
+  int creditPageSize = 100;
+  int creditCurrentPageIndex = 0;
+  List<List<DocumentSnapshot>> creditPages = [];
+  DocumentSnapshot? creditLastDocument;
+  int creditDocCount = 0;
+
+  String? _currentCreditRegionId;
+  String? _currentCreditRouteNo;
+  String? _currentCreditStaffJobRole;
+  String? _currentCreditStaffId;
+  String? _currentCreditCashierId;
+  DateTime? _currentCreditStartDate;
+  DateTime? _currentCreditEndDate;
+
+  Query<Map<String, dynamic>> _buildCreditSettlementBaseQuery() {
+    Query<Map<String, dynamic>> query = FirebaseFirestore.instance
+        .collection('CREDIT_SETTLEMENT')
+        .where('TYPE', isEqualTo: 'SETTLED');
+
+    if (_currentCreditRegionId != null &&
+        _currentCreditRegionId!.isNotEmpty &&
+        _currentCreditRegionId != "All" &&
+        _currentCreditRegionId != "Region") {
+      query = query.where('REGION_ID', isEqualTo: _currentCreditRegionId);
+    }
+
+    if (_currentCreditRouteNo != null &&
+        _currentCreditRouteNo!.isNotEmpty &&
+        _currentCreditRouteNo != "All" &&
+        _currentCreditRouteNo != "Select Routes" &&
+        _currentCreditRouteNo != "Route") {
+      query =
+          query.where('ROUTE_NUMBER', arrayContains: _currentCreditRouteNo);
+    }
+
+    if (_currentCreditStaffJobRole != null &&
+        _currentCreditStaffJobRole!.isNotEmpty &&
+        _currentCreditStaffJobRole != "All" &&
+        _currentCreditStaffJobRole != "Staff Type") {
+      query = query.where('STAFF_JOB_ROLE',
+          isEqualTo: _currentCreditStaffJobRole);
+    }
+
+    if (_currentCreditStaffId != null &&
+        _currentCreditStaffId!.isNotEmpty &&
+        _currentCreditStaffId != "All") {
+      query = query.where('STAFF_ID', isEqualTo: _currentCreditStaffId);
+    }
+
+    if (_currentCreditCashierId != null &&
+        _currentCreditCashierId!.isNotEmpty &&
+        _currentCreditCashierId != "All" &&
+        _currentCreditCashierId != "Select Cashier") {
+      query =
+          query.where('CASHIER_ID', isEqualTo: _currentCreditCashierId);
+    }
+
+    if (_currentCreditStartDate != null && _currentCreditEndDate != null) {
+      final startStr =
+          "${_currentCreditStartDate!.year}-${_currentCreditStartDate!.month.toString().padLeft(2, '0')}-${_currentCreditStartDate!.day.toString().padLeft(2, '0')} 00:00:00";
+      final endStr =
+          "${_currentCreditEndDate!.year}-${_currentCreditEndDate!.month.toString().padLeft(2, '0')}-${_currentCreditEndDate!.day.toString().padLeft(2, '0')} 23:59:59";
+      query = query
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+    }
+
+    query = query.orderBy('ADDED_BY_DATE', descending: true);
+    return query;
+  }
+
+  void _processFetchedCreditDocs(List<DocumentSnapshot> docs) {
+    creditSettlementReportList = docs.map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      data['id'] = doc.id;
+      return SettlementReportClass.fromJson(data);
+    }).toList();
+    filteredCreditReport = List.from(creditSettlementReportList);
+    baseFilteredList = List.from(creditSettlementReportList);
+    clearCreditSettlementSearch();
+  }
+
   Future<void> fetchCreditSettlementReportFirestore({
     String? regionId,
     String? routeNo,
@@ -2664,116 +2648,121 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       hasInitialDataFetchCredit = true;
       notifyListeners();
 
-      debugPrint("==================================================");
-      debugPrint("[fetchCreditSettlementReportApi] START");
-      debugPrint("[fetchCreditSettlementReportApi] regionId: $regionId");
-      debugPrint("[fetchCreditSettlementReportApi] routeNo: $routeNo");
-      debugPrint("[fetchCreditSettlementReportApi] staffJobRole: $staffJobRole");
-      debugPrint("[fetchCreditSettlementReportApi] staffId: $staffId");
-      debugPrint("[fetchCreditSettlementReportApi] cashierId: $cashierId");
+      _currentCreditRegionId = regionId;
+      _currentCreditRouteNo = routeNo;
+      _currentCreditStaffJobRole = staffJobRole;
+      _currentCreditStaffId = staffId;
+      _currentCreditCashierId = cashierId;
 
-      final url = Uri.parse("$backendUrl/api/fetch-credit-settlement-report");
-
-      final Map<String, dynamic> body = {
-        "regionId": regionId,
-        "routeNo": routeNo,
-        "staffJobRole": staffJobRole,
-        "staffId": staffId,
-        "cashierId": cashierId,
-        "startSettlementDate": startSettlementDate != null
-            ? _toIsoDateString(startSettlementDate!)
-            : null,
-        "endSettlementDate": endSettlementDate != null
-            ? _toIsoDateString(endSettlementDate!)
-            : null,
-      };
-
-      debugPrint("[fetchCreditSettlementReportApi] Request URL: $url");
-      debugPrint("[fetchCreditSettlementReportApi] Request Body: ${jsonEncode(body)}");
-
-      final response = await http
-          .post(
-        url,
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode(body),
-      )
-          .timeout(const Duration(minutes: 5));
-
-      debugPrint("[fetchCreditSettlementReportApi] Status Code: ${response.statusCode}");
-      debugPrint("[fetchCreditSettlementReportApi] Response Body: ${response.body}");
-
-      if (response.statusCode == 200) {
-        final decoded = jsonDecode(response.body);
-
-        if (decoded["success"] == true) {
-          final List<dynamic> dataList = decoded["data"] ?? [];
-
-          creditSettlementReportList = dataList
-              .map((map) => SettlementReportClass.fromJson(map as Map<String, dynamic>))
-              .toList();
-
-          filteredCreditReport = creditSettlementReportList;
-          baseFilteredList = creditSettlementReportList;
-
-          debugPrint(
-              "[fetchCreditSettlementReportApi] Credit settlements fetched: ${creditSettlementReportList.length}");
-
-          clearCreditSettlementSearch();
-
-          getCreditSettlementCardTotals(
-            fromDate: startSettlementDate,
-            toDate: endSettlementDate,
-            regionId: regionId,
-          );
-        } else {
-          final msg = decoded["message"] ?? "Failed to fetch credit settlement report";
-          debugPrint("[fetchCreditSettlementReportApi] API returned success=false: $msg");
-          showErrorSnackBar(context, msg.toString());
-        }
+      if (startSettlementDate != null && endSettlementDate != null) {
+        _currentCreditStartDate = startSettlementDate;
+        _currentCreditEndDate = endSettlementDate;
+      } else if (singleDate != null) {
+        _currentCreditStartDate = singleDate;
+        _currentCreditEndDate = singleDate;
+      } else if (selectedMonth != null) {
+        _currentCreditStartDate =
+            DateTime(selectedMonth.year, selectedMonth.month, 1);
+        final lastDay =
+            DateTime(selectedMonth.year, selectedMonth.month + 1, 0).day;
+        _currentCreditEndDate =
+            DateTime(selectedMonth.year, selectedMonth.month, lastDay);
       } else {
-        String errorMsg = "Server error (${response.statusCode})";
-        try {
-          final decoded = jsonDecode(response.body);
-          if (decoded is Map && decoded["message"] != null) {
-            errorMsg = decoded["message"].toString();
-          }
-        } catch (_) {}
-        debugPrint("[fetchCreditSettlementReportApi] HTTP error: $errorMsg");
-        showErrorSnackBar(context, errorMsg);
+        _currentCreditStartDate = null;
+        _currentCreditEndDate = null;
+      }
 
+      // Reset pagination state
+      creditPages.clear();
+      creditCurrentPageIndex = 0;
+      creditLastDocument = null;
+
+      final baseQuery = _buildCreditSettlementBaseQuery();
+
+      // Count total matching documents
+      try {
+        final countSnapshot =
+            await baseQuery.count().get(source: AggregateSource.server);
+        creditDocCount = countSnapshot.count ?? 0;
+      } catch (countError) {
+        debugPrint("Credit Count query error: $countError");
+        creditDocCount = 0;
+      }
+
+      // Fetch Page 1 (limit 100)
+      final snapshot = await baseQuery.limit(creditPageSize).get();
+
+      if (snapshot.docs.isNotEmpty) {
+        creditPages.add(snapshot.docs);
+        creditLastDocument = snapshot.docs.last;
+        _processFetchedCreditDocs(snapshot.docs);
+      } else {
         creditSettlementReportList = [];
         filteredCreditReport = [];
         baseFilteredList = [];
       }
-    } on SocketException catch (e, st) {
-      debugPrint("[fetchCreditSettlementReportApi] No Internet / SocketException: $e\n$st");
-      creditSettlementReportList = [];
-      filteredCreditReport = [];
-      baseFilteredList = [];
-      showErrorSnackBar(context, "No internet connection. Please check your network.");
-    } on TimeoutException catch (e, st) {
-      debugPrint("[fetchCreditSettlementReportApi] Timeout: $e\n$st");
-      creditSettlementReportList = [];
-      filteredCreditReport = [];
-      baseFilteredList = [];
-      showErrorSnackBar(context, "Request timed out. Please try again.");
-    } on FormatException catch (e, st) {
-      debugPrint("[fetchCreditSettlementReportApi] JSON Format error: $e\n$st");
-      creditSettlementReportList = [];
-      filteredCreditReport = [];
-      baseFilteredList = [];
-      showErrorSnackBar(context, "Invalid response from server.");
+
+      getCreditSettlementCardTotals(
+        fromDate: _currentCreditStartDate,
+        toDate: _currentCreditEndDate,
+        regionId: regionId,
+      );
     } catch (e, st) {
-      debugPrint("[fetchCreditSettlementReportApi] Unexpected error: $e\n$st");
+      debugPrint("Error in fetchCreditSettlementReportFirestore: $e\n$st");
       creditSettlementReportList = [];
       filteredCreditReport = [];
       baseFilteredList = [];
-      showErrorSnackBar(context, "Something went wrong: $e");
+      showErrorSnackBar(context, "Error fetching credit settlement reports: $e");
     } finally {
       hasInitialDataFetchCredit = false;
       notifyListeners();
-      debugPrint("[fetchCreditSettlementReportApi] END");
-      debugPrint("==================================================");
+    }
+  }
+
+  Future<void> fetchCreditSettlementReportAtPage(int pageIndex) async {
+    if (pageIndex < 0) return;
+    final int totalPages = (creditDocCount / creditPageSize).ceil();
+    if (totalPages > 0 && pageIndex >= totalPages) return;
+
+    hasInitialDataFetchCredit = true;
+    notifyListeners();
+
+    try {
+      // 1. If page is already in memory cache
+      if (pageIndex < creditPages.length) {
+        creditCurrentPageIndex = pageIndex;
+        _processFetchedCreditDocs(creditPages[pageIndex]);
+        return;
+      }
+
+      // 2. Fetch pages sequentially up to pageIndex
+      for (int i = creditPages.length; i <= pageIndex; i++) {
+        if (creditLastDocument == null && creditPages.isNotEmpty) break;
+
+        Query<Map<String, dynamic>> query =
+            _buildCreditSettlementBaseQuery().limit(creditPageSize);
+        if (creditLastDocument != null) {
+          query = query.startAfterDocument(creditLastDocument!);
+        }
+
+        final snapshot = await query.get();
+        if (snapshot.docs.isNotEmpty) {
+          creditPages.add(snapshot.docs);
+          creditLastDocument = snapshot.docs.last;
+        } else {
+          break;
+        }
+      }
+
+      if (pageIndex < creditPages.length) {
+        creditCurrentPageIndex = pageIndex;
+        _processFetchedCreditDocs(creditPages[pageIndex]);
+      }
+    } catch (e, st) {
+      debugPrint("Error in fetchCreditSettlementReportAtPage: $e\n$st");
+    } finally {
+      hasInitialDataFetchCredit = false;
+      notifyListeners();
     }
   }
   Future<void> fetchCreditSettlementReportAlgolia({
@@ -4266,46 +4255,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   bool hasInitialDataFetchCredit = false;
   List<SettlementReportClass> baseFilteredList = [];
   Future<void> fetchCreditSettlementReport({String? regionId}) async {
-    print("cliked credit");
-    try {
-      hasInitialDataFetchCredit = true;
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
-
-      Query query = db
-          .collection('CREDIT_SETTLEMENT')
-          // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-          // .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-          .where("TYPE", isEqualTo: "SETTLED");
-
-      if (regionId != null && regionId != "All") {
-        query = query.where("REGION_ID", isEqualTo: regionId);
-      }
-
-      final QuerySnapshot snapshot = await query.get();
-
-      List<SettlementReportClass> fetchedSettlements = snapshot.docs.map((doc) {
-        return SettlementReportClass.fromJson(
-            doc.data() as Map<String, dynamic>);
-      }).toList();
-
-      creditSettlementReportList = fetchedSettlements;
-      filteredCreditReport = fetchedSettlements;
-      baseFilteredList = fetchedSettlements;
-      clearCreditSettlementSearch();
-      // calculateTotals();
-      notifyListeners();
-
-      print(
-          'credit Settlemtn fetched successfully: ${creditSettlementReportList.length} items');
-    } catch (e) {
-      print('Error fetching credit settlements: $e');
-      creditSettlementReportList = [];
-      isLoading = false;
-      notifyListeners();
-    }
+    await fetchCreditSettlementReportFirestore(regionId: regionId);
   }
 
   double totalCreditAmount = 0.0;
