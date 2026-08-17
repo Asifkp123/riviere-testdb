@@ -8350,7 +8350,6 @@ class CashierProvider with ChangeNotifier {
         // Query 1: ADDED_BY_DATE stored as String
         Query stringQuery = db
             .collection('CREDIT_SETTLEMENT')
-            .where('REGION_ID', isEqualTo: regionId)
             .where('TYPE', isEqualTo: "SETTLED")
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
@@ -8358,10 +8357,14 @@ class CashierProvider with ChangeNotifier {
         // Query 2: ADDED_BY_DATE stored as Timestamp
         Query timestampQuery = db
             .collection('CREDIT_SETTLEMENT')
-            .where('REGION_ID', isEqualTo: regionId)
             .where('TYPE', isEqualTo: "SETTLED")
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(end));
+
+        if (regionId.isNotEmpty) {
+          stringQuery = stringQuery.where('REGION_ID', isEqualTo: regionId);
+          timestampQuery = timestampQuery.where('REGION_ID', isEqualTo: regionId);
+        }
 
         final results = await Future.wait([
           stringQuery.get(),
@@ -8372,11 +8375,13 @@ class CashierProvider with ChangeNotifier {
         print("String-type docs: ${results[0].docs.length}, Timestamp-type docs: ${results[1].docs.length}");
       } else {
         print("No date filter applied - fetching all");
-        final snapshot = await db
+        Query query = db
             .collection('CREDIT_SETTLEMENT')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('TYPE', isEqualTo: "SETTLED")
-            .get();
+            .where('TYPE', isEqualTo: "SETTLED");
+        if (regionId.isNotEmpty) {
+          query = query.where('REGION_ID', isEqualTo: regionId);
+        }
+        final snapshot = await query.get();
         allDocs = snapshot.docs;
       }
 
@@ -8825,42 +8830,37 @@ class CashierProvider with ChangeNotifier {
       final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
       // Card 1 & Today Credit — CREDIT_SETTLEMENT, CASHIER_ID filter
-      Query creditQuery = db
-          .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId);
+      Query creditQuery = db.collection("CREDIT_SETTLEMENT");
 
       // Card 2 (Amount Paid) — IS_CREDIT_SETTLED = YES, RECEIVED_AMOUNT
       Query settledQuery = db
           .collection("CREDIT_SETTLEMENT")
-           .where('REGION_ID', isEqualTo: regionId)
           .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
 
       // === NEW: Today Credit — one day before selected start date ===
-      Query todayCreditQuery = db
-          .collection("CREDIT_SETTLEMENT")
-           .where('REGION_ID', isEqualTo: regionId);
+      Query todayCreditQuery = db.collection("CREDIT_SETTLEMENT");
 
       // NEW query — CASHIER_SETTLEMENT, same cashierId
-      Query cashierSettlementQuery = db
-          .collection("CASHIER_SETTLEMENT")
-           .where('REGION_ID', isEqualTo: regionId);
-
-
+      Query cashierSettlementQuery = db.collection("CASHIER_SETTLEMENT");
 
       // Card 3 Balance — previous day fetch (same logic as todayCreditQuery)
-      Query balanceCreditQuery = db
-          .collection("CREDIT_SETTLEMENT")
-           .where('REGION_ID', isEqualTo: regionId);
+      Query balanceCreditQuery = db.collection("CREDIT_SETTLEMENT");
 
       Query balanceSettledQuery = db
           .collection("CREDIT_SETTLEMENT")
-           .where('REGION_ID', isEqualTo: regionId)
           .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
 
-      Query balanceCashierQuery = db
-          .collection("CASHIER_SETTLEMENT")
-           .where('REGION_ID', isEqualTo: regionId);
+      Query balanceCashierQuery = db.collection("CASHIER_SETTLEMENT");
 
+      if (regionId != null && regionId.isNotEmpty) {
+        creditQuery = creditQuery.where('REGION_ID', isEqualTo: regionId);
+        settledQuery = settledQuery.where('REGION_ID', isEqualTo: regionId);
+        todayCreditQuery = todayCreditQuery.where('REGION_ID', isEqualTo: regionId);
+        cashierSettlementQuery = cashierSettlementQuery.where('REGION_ID', isEqualTo: regionId);
+        balanceCreditQuery = balanceCreditQuery.where('REGION_ID', isEqualTo: regionId);
+        balanceSettledQuery = balanceSettledQuery.where('REGION_ID', isEqualTo: regionId);
+        balanceCashierQuery = balanceCashierQuery.where('REGION_ID', isEqualTo: regionId);
+      }
 
       if (fromDate != null && toDate != null) {
         DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
@@ -8892,8 +8892,6 @@ class CashierProvider with ChangeNotifier {
 
         todayCreditQuery = todayCreditQuery
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: prevDayEndStr);
-
-
 
         Timestamp getUAETimestamp() {
           final now = DateTime.now().toUtc();
@@ -8928,18 +8926,19 @@ class CashierProvider with ChangeNotifier {
         if (isToday) {
           // today date — balance fetch all, no date filter
           print("Balance: today date, fetch all");
-          balanceCreditQuery = db
-              .collection("CREDIT_SETTLEMENT")
-               .where('REGION_ID', isEqualTo: regionId);
+          balanceCreditQuery = db.collection("CREDIT_SETTLEMENT");
 
           balanceSettledQuery = db
               .collection("CREDIT_SETTLEMENT")
-              .where('REGION_ID', isEqualTo: regionId)
               .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
 
-          balanceCashierQuery = db
-              .collection("CASHIER_SETTLEMENT")
-               .where('REGION_ID', isEqualTo: regionId);
+          balanceCashierQuery = db.collection("CASHIER_SETTLEMENT");
+
+          if (regionId != null && regionId.isNotEmpty) {
+            balanceCreditQuery = balanceCreditQuery.where('REGION_ID', isEqualTo: regionId);
+            balanceSettledQuery = balanceSettledQuery.where('REGION_ID', isEqualTo: regionId);
+            balanceCashierQuery = balanceCashierQuery.where('REGION_ID', isEqualTo: regionId);
+          }
         } else {
           print("Balance: else fetch alll.");
           // other date — balance filter apply

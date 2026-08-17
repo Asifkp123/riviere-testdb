@@ -80,6 +80,7 @@ import '../../../Head Cashier/Controllers/headCashierDashboardScreenController.d
 import '../../../Head Cashier/views/Corporate Customers/views/corporate_customers_screen.dart';
 import '../../../store manager (Web)/Controllers/store_manager_web_controller.dart';
 import '../../Branch Controller/branchProvider.dart';
+import '../../Branch Controller/creditSettlementProviderBM.dart';
 import '../../Providers/branch_manager_provider.dart';
 import '../sales/Provider/branchManager_sales_provider.dart';
 import 'TodaySalesOverView.dart';
@@ -253,15 +254,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         break;
 
       case 22:
-        CashierProvider cashierProvider =
-            Provider.of<CashierProvider>(context, listen: false);
-        cashierProvider.filterStartDate = null;
-        cashierProvider.filterEndDate = null;
-
-        cashierProvider.setToRouteList();
-        cashierProvider.setDefaultTodayDateCredit();
-        cashierProvider.clearFiltersForCredit();
-        cashierProvider.getCreditSettlementReport(widget.regionId,role: "BM");
+      
 
         break;
       case 24:
