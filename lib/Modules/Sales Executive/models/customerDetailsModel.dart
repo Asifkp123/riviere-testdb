@@ -97,6 +97,7 @@ class CustomerDetailsModel {
   final String orderStatus;
   final String oneTimeCustomer;
   final String isNewCustomerEnquiry;
+  final dynamic transactionImage;
 
   CustomerDetailsModel({
     required this.agreementID,
@@ -107,6 +108,7 @@ class CustomerDetailsModel {
     required this.customerName,
     required this.customerPhone,
     required this.customerPhoneNumbers,
+    this.transactionImage,
     this.addedById,
     this.addedByType,
     this.addedByPhone,
@@ -1016,6 +1018,7 @@ class CustomerDetailsModel {
       orderStatus: map['ORDER_STATUS'] ?? '',
       oneTimeCustomer: map['ONE_TIME'] ?? 'NO',
       isNewCustomerEnquiry: map['IS_NEW_CUSTOMER_ENQUIRY'] ?? 'NO',
+      transactionImage: map['TRANSACTION_IMAGE'],
     );
   }
 

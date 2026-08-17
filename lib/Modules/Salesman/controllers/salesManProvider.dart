@@ -4290,12 +4290,14 @@ class SalesManProvider extends ChangeNotifier {
   int orderedFiveGallonBottles = 0;
   String phoneOrderPaymentStatus = '';
   double bankTransferAmount = 0;
+  dynamic phoneOrderTransactionImage;
   Future<void> fetchPhoneOrderProducts(String phoneOrderId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchPhoneOrderProducts',
     );
     try {
       phoneOrderPaymentStatus = '';
+      phoneOrderTransactionImage = null;
       _phoneOrderProductsList.clear();
       orderedFiveGallonBottles = 0;
       bankTransferAmount = 0;
@@ -4314,6 +4316,7 @@ class SalesManProvider extends ChangeNotifier {
         bankTransferAmount = (data["BANK_TRANSFER_AMOUNT"] ?? 0).toDouble();
         phoneOrderPaymentStatus = data["PHONE_ORDER_PAYMENT_STATUS"] ?? "";
         orderedFiveGallonBottles = data["FIVE_GALLON_BOTTLE"] ?? 0;
+        phoneOrderTransactionImage = data["TRANSACTION_IMAGE"];
 
         final productsMap = (data['PRODUCTS'] as Map<String, dynamic>?) ?? {};
 

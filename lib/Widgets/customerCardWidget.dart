@@ -209,37 +209,6 @@ class CustomerCardWidget extends StatelessWidget {
                                   fontweight: wt500,
                                   fontSize: font13),
                             ),
-                            if (enquiry.paymentMode
-                                .toLowerCase()
-                                .contains("payment link"))
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 3),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFE8F5E9),
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(
-                                      color: const Color(0xFF81C784),
-                                      width: 1),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.link,
-                                      size: 12,
-                                      color: Color(0xFF2E7D32),
-                                    ),
-                                    const SizedBox(width: 3),
-                                    Text_Widget(
-                                      text: "Payment Link",
-                                      fontSize: font11,
-                                      fontweight: wt600,
-                                      color: const Color(0xFF2E7D32),
-                                    ),
-                                  ],
-                                ),
-                              ),
                           ],
                         ),
                         sizedBoxHT5,
@@ -260,7 +229,7 @@ class CustomerCardWidget extends StatelessWidget {
                                   ),
                                   // enquiry.enquiryStatus == "SALE"
                                   Text_Widget(
-                                    text: enquiry.customerCode.isNotEmpty
+                                    text: enquiry.customerCode.trim().isNotEmpty
                                         ? enquiry.customerCode
                                         : enquiry.customerId,
                                     fontSize: font13,
@@ -494,8 +463,39 @@ class CustomerCardWidget extends StatelessWidget {
                           ),
                           sizedBoxHT10,
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
+                              if (enquiry.paymentMode
+                                  .toLowerCase()
+                                  .contains("payment link"))
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFE8F5E9),
+                                    borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(
+                                        color: const Color(0xFF81C784),
+                                        width: 1),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.link,
+                                        size: 12,
+                                        color: Color(0xFF2E7D32),
+                                      ),
+                                      const SizedBox(width: 3),
+                                      Text_Widget(
+                                        text: "Payment Link",
+                                        fontSize: font11,
+                                        fontweight: wt600,
+                                        color: const Color(0xFF2E7D32),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               Text(
                                 DateFormat('dd/MM/yyyy hh:mm a').format(
                                   DateTime.parse(
@@ -837,7 +837,10 @@ class CustomerCardWidgetAdmin extends StatelessWidget {
                               if (enquiry.enquiryStatus == "SALE" &&
                                   showCustomerId)
                                 Text(
-                                  enquiry.customerId ?? 'N/A',
+                                  (enquiry.customerCode.isNotEmpty
+                                          ? enquiry.customerCode
+                                          : enquiry.customerId) ??
+                                      'N/A',
                                   style: TextStyle(
                                     fontSize: font13,
                                     color: grey5A5A,
@@ -1140,14 +1143,15 @@ class CustomerCardWidgetSalesManagerSalesExecutiveEnquiry
                                   fontSize: font13,
                                   color: grey5A5A,
                                 ),
-                                // enquiry.enquiryStatus=="SALE"
-                                //     ? Text_Widget(
-                                //   // text: 'dummy',
-                                //   text: 'customer id..',
-                                //   fontSize: font13,
-                                //   color: grey5A5A,
-                                // )
-                                //     : const SizedBox(),
+                                if (showCustomerId)
+                                  Text_Widget(
+                                    text: items.customerCode.isNotEmpty
+                                        ? items.customerCode
+                                        : items.customerId,
+                                    fontSize: font13,
+                                    color: grey5A5A,
+                                    textOverflow: TextOverflow.ellipsis,
+                                  ),
                               ],
                             ),
                             Column(
