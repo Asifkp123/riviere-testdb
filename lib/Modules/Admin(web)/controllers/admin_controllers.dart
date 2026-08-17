@@ -115,17 +115,17 @@ class AdminProvider with ChangeNotifier {
   Future<void> _loadEssentialData() async {
     log("🚀 Starting essential data loading...");
 
-    // Priority 1: Regions (needed for most screens)
-    await Future.delayed(Duration(milliseconds: 500));
-    if (!shouldAbortFetch()) {
-      await fetchRegionsFromFirestore();
-    }
+    // // Priority 1: Regions (needed for most screens)
+    // await Future.delayed(Duration(milliseconds: 500));
+    // if (!shouldAbortFetch()) {
+    //   await fetchRegionsFromFirestore();
+    // }
 
     // Priority 2: Routes & Locations (needed for navigation)
     await Future.delayed(Duration(milliseconds: 300));
     if (!shouldAbortFetch()) {
       await fetchRegions();
-      await getRegionsForAdmin();
+      // await getRegionsForAdmin();
       await fetchJobRoles();
       getJobRollForAdmin();
       // await getRouteDetails(); // ✅ Fetch route details on startup
@@ -147,60 +147,6 @@ class AdminProvider with ChangeNotifier {
     // _loadBackgroundData();
   }
 
-  /// Load non-essential data in background
-  Future<void> _loadBackgroundData() async {
-    log("🔄 Starting background data loading...");
-
-    // ✅ REORDERED: Light tasks first, heavy tasks last
-    // Note: Void fun are wrapped in Future() to make them awaitable
-    final backgroundTasks = [
-      // Light tasks (fast)
-      () => fetchStaffTypes(),
-      // () => getRegionsForAdmin(),
-      () => fetchFiltersFromBills(),
-      () => Future.sync(() => getRegionsForAddRoute()), // Wrap void function
-      () => getSuppliers(),
-      () => getCustomerTypes(),
-      () => fetchJobRoles(),
-
-      // Medium tasks
-      () => fetchAllRegions(),
-      () => Future.sync(() => _filterCustomers()), // Wrap void function
-      () => getRegion(),
-      () => fetchAllPendingFOCForAdmin(),
-      () => fetchAllApprovedFOCForAdmin(),
-      () => fetchAndAddSalesExecutiveNames(),
-      () => fetchAndAddSalesExecutiveAndSalesmanNames(),
-      () => fetchAndAddSalesManNames(),
-      () => getAllregions(),
-
-      // Heavy tasks (last - getBuildings fetches 29k+ records!)
-      () => Future.sync(() =>
-          getBuildingNamesForSelectedLocationRouteAndRegion()), // Wrap sync function
-      () => getBuildings(), // ⚠️ HEAVY: 29,316 buildings
-    ];
-
-    // Execute tasks sequentially with delays
-    for (int i = 0; i < backgroundTasks.length; i++) {
-      await Future.delayed(Duration(milliseconds: 300));
-      if (shouldAbortFetch()) {
-        log("⚠️ Background loading aborted (user logged out)");
-        return;
-      }
-
-      try {
-        final startTime = DateTime.now().millisecond;
-        log("📦 Background task ${i + 1}/${backgroundTasks.length} started");
-        await backgroundTasks[i](); // ✅ MUST HAVE AWAIT
-        final endTime = DateTime.now().millisecond;
-        log("✅ Background task ${i + 1}/${backgroundTasks.length} completed (${endTime - startTime}ms)");
-      } catch (e) {
-        log("❌ Background task ${i + 1} failed: $e");
-      }
-    }
-
-    log("✅ All background data loading completed");
-  }
 
   /// Call this method before any fetch operation to check if user is logged out
   bool shouldAbortFetch() {
@@ -2390,7 +2336,7 @@ class AdminProvider with ChangeNotifier {
         );
       });
       if (from != "NEW") {
-        getRegionsForAdmin();
+        // getRegionsForAdmin();
         HashMap<String, Object> logmap = HashMap();
         logmap["EDITED_BY"] = "";
         logmap["EDITED_TIME"] = DateTime.now();
@@ -2713,7 +2659,7 @@ class AdminProvider with ChangeNotifier {
       }
       regionModelList.removeWhere((region) => region.regionId == regionId);
 
-      await getRegionsForAdmin();
+      // await getRegionsForAdmin();
 
       // if (context.mounted) {
 
@@ -3523,21 +3469,46 @@ List<String> locationNamesTo=[];
   }
 
 // Update getLocationsForAdmin to return Future
-  Future<void> getLocationsForAdmin() async {
+  bool isFetchingMoreLocations = false;
+  bool hasMoreLocations = true;
+  DocumentSnapshot? _lastLocationDoc;
+  static const int _locationsPageSize = 100;
+  Future<void> getLocationsForAdmin({bool loadMore = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getLocationsForAdmin',
     );
+
+    if (loadMore && (isFetchingMoreLocations || !hasMoreLocations)) {
+      session.end();
+      return;
+    }
+
     try {
-      var value = await db
+      if (loadMore) {
+        isFetchingMoreLocations = true;
+      } else {
+        // Fresh load - reset pagination state
+        _lastLocationDoc = null;
+        hasMoreLocations = true;
+        locationsModelList.clear();
+      }
+      notifyListeners();
+
+      Query query = db
           .collection("LOCATIONS")
           .orderBy("ADDED_DATE", descending: true)
-          .get();
-    session.trackRead('LOCATIONS', 'query', value.docs.length);
+          .limit(_locationsPageSize);
+
+      if (loadMore && _lastLocationDoc != null) {
+        query = query.startAfterDocument(_lastLocationDoc!);
+      }
+
+      var value = await query.get();
+      session.trackRead('LOCATIONS', 'query', value.docs.length);
 
       if (value.docs.isNotEmpty) {
-        locationsModelList.clear();
         for (var element in value.docs) {
-          Map<String, dynamic> loc = element.data();
+          Map<String, dynamic> loc = element.data() as Map<String, dynamic>;
           DateTime? createdDate;
 
           if (loc["ADDED_DATE"] is Timestamp) {
@@ -3555,13 +3526,19 @@ List<String> locationNamesTo=[];
               createdDate));
         }
 
-        // Update filtered list after refreshing main list
+        _lastLocationDoc = value.docs.last;
+        hasMoreLocations = value.docs.length == _locationsPageSize;
+
         searchLocations();
+      } else {
+        hasMoreLocations = false;
       }
+
       notifyListeners();
     } catch (e) {
       print("Error fetching locations: $e");
     } finally {
+      isFetchingMoreLocations = false;
       session.end();
     }
   }
@@ -3633,11 +3610,26 @@ List<String> locationNamesTo=[];
     notifyListeners();
   }
 
-  Future<void> fetchInitialLocations({String? region, String? route}) async {
+  Future<void> fetchInitialLocations({
+    String? region,
+    String? route,
+    bool isLoadMore = false,
+  })
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchInitialLocations',
     );
-    isLoadingLocations = true;
+
+    if (isLoadMore && (isFetchingMoreLocations || !hasMoreLocations)) {
+      session.end();
+      return;
+    }
+
+    if (isLoadMore) {
+      isFetchingMoreLocations = true;
+    } else {
+      isLoadingLocations = true;
+    }
     notifyListeners();
 
     try {
@@ -3646,7 +3638,6 @@ List<String> locationNamesTo=[];
 
       dynamic countQuery = db.collection("LOCATIONS");
       dynamic query = db.collection("LOCATIONS");
-      // .limit(locationPageSize);
 
       // ✅ REGION FILTER
       if (regionName.isNotEmpty && regionName != "All") {
@@ -3662,33 +3653,49 @@ List<String> locationNamesTo=[];
             countQuery.where("LOCATION_ROUTE", isEqualTo: routeNo.trim());
       }
 
+      if (isLoadMore && locationLastDocument != null) {
+        query = query.startAfterDocument(locationLastDocument!);
+      }
+
       print("🔍 Fetching LOCATIONS for region=$regionName, route=$routeNo");
 
-      final countSnapshot = await countQuery.count().get();
-      session.trackRead('LOCATIONS', 'query', 1);
-      locationDocCount = countSnapshot.count ?? 0;
+      if (!isLoadMore) {
+        final countSnapshot = await countQuery.count().get();
+        session.trackRead('LOCATIONS', 'query', 1);
+        locationDocCount = countSnapshot.count ?? 0;
 
-      final queryCountSnapshot = await query.count().get();
-      session.trackRead('LOCATIONS', 'query', 1);
-      locationAllDocCount = queryCountSnapshot.count ?? 0;
+        final queryCountSnapshot = await query.count().get();
+        session.trackRead('LOCATIONS', 'query', 1);
+        locationAllDocCount = queryCountSnapshot.count ?? 0;
+      }
 
-      final querySnapshot = await query.get();
+      final querySnapshot = await query.limit(100).get();
       session.trackRead('LOCATIONS', 'query', 1);
 
       if (querySnapshot.docs.isNotEmpty) {
-        locationPages = [querySnapshot.docs];
+        if (isLoadMore) {
+          locationPages.add(querySnapshot.docs);
+        } else {
+          locationPages = [querySnapshot.docs];
+        }
         locationLastDocument = querySnapshot.docs.last;
         locationCurrentPageIndex = 0;
-        _processFetchedLocationData(querySnapshot.docs);
+        hasMoreLocations = querySnapshot.docs.length == 100;
+
+        _processFetchedLocationData(querySnapshot.docs, isLoadMore: isLoadMore);
       } else {
-        locationsList.clear();
-        filterLocationsList.clear();
-        locationDocCount = 0;
+        hasMoreLocations = false;
+        if (!isLoadMore) {
+          locationsList.clear();
+          filterLocationsList.clear();
+          locationDocCount = 0;
+        }
       }
     } catch (e) {
       print("❌ Error fetching initial locations: $e");
     } finally {
       isLoadingLocations = false;
+      isFetchingMoreLocations = false;
       notifyListeners();
       session.end();
     }
@@ -3765,11 +3772,13 @@ List<String> locationNamesTo=[];
     }
   }
 
-  void _processFetchedLocationData(List<DocumentSnapshot> docs) {
-    locationsList.clear();
-    filterLocationsList.clear();
+  void _processFetchedLocationData(List<DocumentSnapshot> docs, {bool isLoadMore = false}) {
+    if (!isLoadMore) {
+      locationsList.clear();
+      filterLocationsList.clear();
+    }
 
-    int startSerial = locationCurrentPageIndex * locationPageSize + 1;
+    int startSerial = locationsList.length + 1;
     for (int i = 0; i < docs.length; i++) {
       final data = docs[i].data() as Map<String, dynamic>?;
       if (data == null) continue;
@@ -3907,7 +3916,8 @@ List<String> locationNamesTo=[];
 
   List<String> availableLoc = [];
   Future<List<String>> getLocationByRegionAdmin(
-      BuildContext context, String region) async {
+      BuildContext context, String region)
+  async {
     if (region.isEmpty) {
       print("No region selected, no Location to display");
       availableLoc = [];
@@ -4649,12 +4659,11 @@ List<String> locationNamesTo=[];
     filterBuildingsLocal();
     notifyListeners();
   }
-
-  Future<void> searchBuilding() async {
+  Future<void> searchBuildingNew({bool isLoadMore = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'searchBuilding',
     );
-    // Don't fetch if no filter is active
+
     if (_selectedRegions == 'All' &&
         selectedBuildRoute.isEmpty &&
         selectedBuildLocation.isEmpty) {
@@ -4664,7 +4673,18 @@ List<String> locationNamesTo=[];
       return;
     }
 
-    listBuildingDetailsLoader = true;
+    if (isLoadMore && (isFetchingMoreBuildings || !hasMoreBuildings)) {
+      session.end();
+      return;
+    }
+
+    if (isLoadMore) {
+      isFetchingMoreBuildings = true;
+    } else {
+      listBuildingDetailsLoader = true;
+      buildingLastDocument = null;
+      hasMoreBuildings = true;
+    }
     notifyListeners();
 
     try {
@@ -4680,10 +4700,56 @@ List<String> locationNamesTo=[];
         query = query.where("LOCATION", isEqualTo: selectedBuildLocation);
       }
 
-      var datas = await query.orderBy("ADDED_DATE", descending: true).get();
+
+      final nameQuery = searchBuildingNameController.text.trim();
+      final numberQuery = searchBuildingNumberController.text.trim();
+      if (nameQuery.isNotEmpty || numberQuery.isNotEmpty) {
+        query = query
+            .orderBy("BUILDING_NAME")
+            .startAt([nameQuery])
+            .endAt(['$nameQuery\uf8ff']);
+
+        var datas = await query.get();
+        session.trackRead('BUILDINGS', 'query', datas.docs.length);
+
+        fetchedBuildingsList = datas.docs.map((element) {
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          return BuildingsDetails(
+            map["BUILDING_ID"] ?? '',
+            map["REGION"] ?? '',
+            map["REGION_ID"] ?? '',
+            map["BUILDING_NAME"] ?? '',
+            map["BUILDING_NUMBER"] ?? '',
+            double.tryParse(map["LATITUDE"].toString()) ?? 0.0,
+            double.tryParse(map["LONGITUDE"].toString()) ?? 0.0,
+            map["STREET_NAME"] ?? '',
+            map["ROUTE_NUMBER"] ?? '',
+            map["LOCATION"] ?? '',
+            map["SECTION"] ?? '',
+          );
+        }).toList();
+
+        hasMoreBuildings = false;
+        filterBuildingsLocal();
+
+        listBuildingDetailsLoader = false;
+        isFetchingMoreBuildings = false;
+        notifyListeners();
+        session.end();
+        return;
+      }
+
+
+      query = query.orderBy("ADDED_DATE", descending: true);
+
+      if (isLoadMore && buildingLastDocument != null) {
+        query = query.startAfterDocument(buildingLastDocument!);
+      }
+
+      var datas = await query.limit(100).get();
       session.trackRead('BUILDINGS', 'query', datas.docs.length);
 
-      fetchedBuildingsList = datas.docs.map((element) {
+      List<BuildingsDetails> newBuildings = datas.docs.map((element) {
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
         return BuildingsDetails(
           map["BUILDING_ID"] ?? '',
@@ -4700,19 +4766,193 @@ List<String> locationNamesTo=[];
         );
       }).toList();
 
+      if (isLoadMore) {
+        fetchedBuildingsList = [...fetchedBuildingsList, ...newBuildings];
+      } else {
+        fetchedBuildingsList = newBuildings;
+      }
+
+      if (datas.docs.isNotEmpty) {
+        buildingLastDocument = datas.docs.last;
+      }
+      hasMoreBuildings = datas.docs.length == 100;
+
       filterBuildingsLocal();
     } catch (e) {
       print('error in listing buildings :$e');
-      fetchedBuildingsList = [];
-      filteredBuildingDetailsList = [];
+      if (!isLoadMore) {
+        fetchedBuildingsList = [];
+        filteredBuildingDetailsList = [];
+      }
     } finally {
       session.end();
     }
 
     listBuildingDetailsLoader = false;
+    isFetchingMoreBuildings = false;
     notifyListeners();
   }
 
+  bool isFetchingMoreBuildings = false;
+  bool hasMoreBuildings = true;
+  DocumentSnapshot? buildingLastDocument;
+  // Future<void> searchBuilding() async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'searchBuilding',
+  //   );
+  //   // Don't fetch if no filter is active
+  //   if (_selectedRegions == 'All' &&
+  //       selectedBuildRoute.isEmpty &&
+  //       selectedBuildLocation.isEmpty) {
+  //     fetchedBuildingsList = [];
+  //     filteredBuildingDetailsList = [];
+  //     notifyListeners();
+  //     return;
+  //   }
+  //
+  //   listBuildingDetailsLoader = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     Query query = db.collection("BUILDINGS");
+  //
+  //     if (_selectedRegions != 'All') {
+  //       query = query.where("REGION", isEqualTo: _selectedRegions);
+  //     }
+  //     if (selectedBuildRoute.isNotEmpty) {
+  //       query = query.where("ROUTE_NUMBER", isEqualTo: selectedBuildRoute);
+  //     }
+  //     if (selectedBuildLocation.isNotEmpty) {
+  //       query = query.where("LOCATION", isEqualTo: selectedBuildLocation);
+  //     }
+  //
+  //     var datas = await query.orderBy("ADDED_DATE", descending: true).get();
+  //     session.trackRead('BUILDINGS', 'query', datas.docs.length);
+  //
+  //     fetchedBuildingsList = datas.docs.map((element) {
+  //       Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+  //       return BuildingsDetails(
+  //         map["BUILDING_ID"] ?? '',
+  //         map["REGION"] ?? '',
+  //         map["REGION_ID"] ?? '',
+  //         map["BUILDING_NAME"] ?? '',
+  //         map["BUILDING_NUMBER"] ?? '',
+  //         double.tryParse(map["LATITUDE"].toString()) ?? 0.0,
+  //         double.tryParse(map["LONGITUDE"].toString()) ?? 0.0,
+  //         map["STREET_NAME"] ?? '',
+  //         map["ROUTE_NUMBER"] ?? '',
+  //         map["LOCATION"] ?? '',
+  //         map["SECTION"] ?? '',
+  //       );
+  //     }).toList();
+  //
+  //     filterBuildingsLocal();
+  //   } catch (e) {
+  //     print('error in listing buildings :$e');
+  //     fetchedBuildingsList = [];
+  //     filteredBuildingDetailsList = [];
+  //   } finally {
+  //     session.end();
+  //   }
+  //
+  //   listBuildingDetailsLoader = false;
+  //   notifyListeners();
+  // }
+  Future<void> searchBuilding({bool isLoadMore = false}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'searchBuilding',
+    );
+    // Don't fetch if no filter is active
+    if (_selectedRegions == 'All' &&
+        selectedBuildRoute.isEmpty &&
+        selectedBuildLocation.isEmpty) {
+      fetchedBuildingsList = [];
+      filteredBuildingDetailsList = [];
+      notifyListeners();
+      return;
+    }
+
+    // ✅ PUTHIYATH: load more aanenkil duplicate call block
+    if (isLoadMore && (isFetchingMoreBuildings || !hasMoreBuildings)) {
+      session.end();
+      return;
+    }
+
+    if (isLoadMore) {
+      isFetchingMoreBuildings = true;
+    } else {
+      listBuildingDetailsLoader = true;
+      buildingLastDocument = null;
+      hasMoreBuildings = true;
+    }
+    notifyListeners();
+
+    try {
+      Query query = db.collection("BUILDINGS");
+
+      if (_selectedRegions != 'All') {
+        query = query.where("REGION", isEqualTo: _selectedRegions);
+      }
+      if (selectedBuildRoute.isNotEmpty) {
+        query = query.where("ROUTE_NUMBER", isEqualTo: selectedBuildRoute);
+      }
+      if (selectedBuildLocation.isNotEmpty) {
+        query = query.where("LOCATION", isEqualTo: selectedBuildLocation);
+      }
+
+      query = query.orderBy("ADDED_DATE", descending: true);
+
+
+      if (isLoadMore && buildingLastDocument != null) {
+        query = query.startAfterDocument(buildingLastDocument!);
+      }
+
+      var datas = await query.limit(100).get();
+      session.trackRead('BUILDINGS', 'query', datas.docs.length);
+
+      List<BuildingsDetails> newBuildings = datas.docs.map((element) {
+        Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+        return BuildingsDetails(
+          map["BUILDING_ID"] ?? '',
+          map["REGION"] ?? '',
+          map["REGION_ID"] ?? '',
+          map["BUILDING_NAME"] ?? '',
+          map["BUILDING_NUMBER"] ?? '',
+          double.tryParse(map["LATITUDE"].toString()) ?? 0.0,
+          double.tryParse(map["LONGITUDE"].toString()) ?? 0.0,
+          map["STREET_NAME"] ?? '',
+          map["ROUTE_NUMBER"] ?? '',
+          map["LOCATION"] ?? '',
+          map["SECTION"] ?? '',
+        );
+      }).toList();
+
+      if (isLoadMore) {
+        fetchedBuildingsList = [...fetchedBuildingsList, ...newBuildings];
+      } else {
+        fetchedBuildingsList = newBuildings;
+      }
+
+      if (datas.docs.isNotEmpty) {
+        buildingLastDocument = datas.docs.last;
+      }
+      hasMoreBuildings = datas.docs.length == 100;
+
+      filterBuildingsLocal();
+    } catch (e) {
+      print('error in listing buildings :$e');
+      if (!isLoadMore) {
+        fetchedBuildingsList = [];
+        filteredBuildingDetailsList = [];
+      }
+    } finally {
+      session.end();
+    }
+
+    listBuildingDetailsLoader = false;
+    isFetchingMoreBuildings = false;
+    notifyListeners();
+  }
   void clearBuildingScreen() {
     _selectedRegions = 'All';
     selectedBuildRoute = '';
@@ -4743,6 +4983,9 @@ List<String> locationNamesTo=[];
     searchBuildingNameController.clear();
     searchBuildingNumberController.clear();
     filteredBuildingDetailsList = [];
+    buildingLastDocument = null;
+    hasMoreBuildings = true;
+    isFetchingMoreBuildings = false;
     // searchBuilding();
     // getBuildingDetails();
     notifyListeners();
@@ -7037,20 +7280,7 @@ List<String> locationNamesTo=[];
     return DateTime.now().difference(_lastCountFetch!) > _countCacheDuration;
   }
 
-  Future<void> _fetchAllFilterCountsOptimized() async {
-    try {
-      // Run all count queries in parallel using Future.wait
-      await Future.wait([
-        _getRegionCounts(),
-        _getStaffRoleCounts(),
-        _getTotalCount(),
-      ]);
 
-      _lastCountFetch = DateTime.now();
-    } catch (e) {
-      debugPrint('Error fetching filter counts: $e');
-    }
-  }
 
   Future<void> _getTotalCount() async {
     final session = FirestoreLogger.I.startSession(
@@ -7063,65 +7293,6 @@ List<String> locationNamesTo=[];
     staffDocCount = count.count ?? 0;
   }
 
-  Future<void> _getRegionCounts() async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: '_getRegionCounts',
-    );
-    try {
-      final snapshot = await db.collection("STAFF_DETAILS").get();
-      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
-      regionCounts.clear();
-
-      for (var doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>? ?? {};
-        final regionId = data['STAFF_REGION']?.toString() ?? '';
-        final role = data['STAFF_JOB_ROLE']?.toString() ?? '';
-        final status = data['STATUS']?.toString() ?? '';
-
-        // Only count if document matches currently selected job role and status
-        if ((selectedStaffRole == 'All' || role == selectedStaffRole) &&
-            (selectedStatuss == 'All' || status == selectedStatuss)) {
-          if (regionId.isNotEmpty) {
-            regionCounts[regionId] = (regionCounts[regionId] ?? 0) + 1;
-          }
-        }
-      }
-    } catch (e) {
-      debugPrint('Error in _getRegionCounts: $e');
-    } finally {
-      session.end();
-    }
-  }
-
-  Future<void> _getStaffRoleCounts() async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: '_getStaffRoleCounts',
-    );
-    try {
-      final snapshot = await db.collection("STAFF_DETAILS").get();
-      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
-      staffRoleCounts.clear();
-
-      for (var doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>? ?? {};
-        final role = data['STAFF_JOB_ROLE']?.toString() ?? '';
-        final region = data['STAFF_REGION']?.toString() ?? '';
-        final status = data['STATUS']?.toString() ?? '';
-
-        // Only count if document matches currently selected region and status
-        if ((selectedRegionId == 'All' || region == selectedRegionId) &&
-            (selectedStatuss == 'All' || status == selectedStatuss)) {
-          if (role.isNotEmpty) {
-            staffRoleCounts[role] = (staffRoleCounts[role] ?? 0) + 1;
-          }
-        }
-      }
-    } catch (e) {
-      debugPrint('Error in _getStaffRoleCounts: $e');
-    } finally {
-      session.end();
-    }
-  }
 
   /// Process documents efficiently
   Future<void> _processStaffDocs(List<DocumentSnapshot> docs) async {
@@ -13662,31 +13833,78 @@ List<String> locationNamesTo=[];
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRegions',
     );
+
+    if (shouldAbortFetch()) return;
+    print('entering adminfetc,,,,,,,,,,,,,,.............');
+    print("dsfhdghdvhf");
+
     try {
+      isLoadingRegions = true;
+
       allRegionsList.clear();
+      _regionsList.clear();
+
       final QuerySnapshot snapshot = await db
           .collection("REGIONS")
           .orderBy("ADDED_DATE", descending: true)
           .get();
-          session.trackRead('REGIONS', 'query', snapshot.docs.length);
+
+      session.trackRead('REGIONS', 'query', snapshot.docs.length);
+
+      if (shouldAbortFetch()) return;
+
+      print("TOTAL DOCS : ${snapshot.docs.length}");
+
+      regionListForRepost = ['Region'];
+
 
       if (snapshot.docs.isNotEmpty) {
-        _regionsList.clear();
-        for (var doc in snapshot.docs) {
-          final data = doc.data() as Map<String, dynamic>;
-          _regionsList.add(RegionModel(
-            doc.id,
-            data['REGION_NAME'] ?? '',
-            false,
-          ));
-        }
-        notifyListeners();
+        regionModelList.clear();
       }
+
+      for (var doc in snapshot.docs) {
+        print('docdataregions: ${doc.data()}');
+        final data = doc.data() as Map<String, dynamic>;
+
+
+        _regionsList.add(RegionModel(
+          doc.id,
+          data['REGION_NAME'] ?? '',
+          false,
+        ));
+
+
+        regionModelList.add(
+          RegionModel(
+            doc.id,
+            data["REGION_NAME"]?.toString() ?? "",
+            false,
+          ),
+        );
+
+
+        final name = data['REGION_NAME'] as String?;
+        if (name != null && name.isNotEmpty) {
+          regionListForRepost.add(name);
+        }
+      }
+
+      print("FINAL LIST: $regionListForRepost");
+
+
+      if (selectedRegion != null &&
+          regionModelList.any((region) => region.regionId == selectedRegion)) {
+        selectedRegionId = selectedRegion;
+      }
+
+      notifyListeners();
     } catch (e) {
       print('Error fetching regions: $e');
+      print("⚠️ Error fetching regions: $e");
       _regionsList = [];
       notifyListeners();
     } finally {
+      isLoadingRegions = false;
       session.end();
     }
   }
@@ -13819,8 +14037,8 @@ List<String> locationNamesTo=[];
 
       // ✅ Now safely refresh UI and route list
       clearRoutePagination();
-      await fetchAdminRoutes();
-      await getRouteDetails();
+      // await fetchAdminRoutes();
+      // await getRouteDetails();
 
       clearRouteControllers();
       if (context.mounted) {
@@ -14079,12 +14297,13 @@ List<String> locationNamesTo=[];
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCustomers',
     );
-    print("fvggvvggvvgvg");
+    print("fvggvvgsasasasasgvvgvg");
     try {
       isLoadingCustomers = true;
       // notifyListeners();
 
-      final QuerySnapshot snapshot = await db.collection("CUSTOMERS").get();
+      final QuerySnapshot snapshot =
+      await db.collection("CUSTOMERS").limit(100).get();
       session.trackRead('CUSTOMERS', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
@@ -14104,18 +14323,17 @@ List<String> locationNamesTo=[];
             streetName: data['STREET_NAME']?.toString() ?? '',
             mainRoad: data['MAIN_ROAD']?.toString() ?? '',
 
-            // Handle list or single number
             mobileNumbers: (data['CUSTOMER_PHONE_NUMBERS'] is List)
                 ? List<String>.from(data['CUSTOMER_PHONE_NUMBERS'])
                 : (data['CUSTOMER_PHONE_NUMBERS'] != null)
-                    ? [data['CUSTOMER_PHONE_NUMBERS'].toString()]
-                    : [],
+                ? [data['CUSTOMER_PHONE_NUMBERS'].toString()]
+                : [],
 
             whatsappNumber: (data['WHATSAPP_NUMBER'] is List)
                 ? List<String>.from(data['WHATSAPP_NUMBER'])
                 : (data['WHATSAPP_NUMBER'] != null)
-                    ? [data['WHATSAPP_NUMBER'].toString()]
-                    : [],
+                ? [data['WHATSAPP_NUMBER'].toString()]
+                : [],
 
             buildingName: data['BUILDING_NAME']?.toString() ?? '',
             buildingNumber: data['BUILDING_NUMBER']?.toString() ?? '',
@@ -14125,26 +14343,26 @@ List<String> locationNamesTo=[];
             currentSupplier: data['CURRENT_SUPPLIER']?.toString() ?? '',
 
             weeklyConsumption:
-                int.tryParse(data['REQUIRED_BOTTLES']?.toString() ?? '0') ?? 0,
+            int.tryParse(data['REQUIRED_BOTTLES']?.toString() ?? '0') ?? 0,
             currentWeeklyConsumption: int.tryParse(
-                    data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? '0') ??
+                data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? '0') ??
                 0,
             bottlePrice:
-                double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
+            double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
             numberOfDispensers:
-                int.tryParse(data['NUMBER_OF_DISPENSER']?.toString() ?? '0') ??
-                    0,
+            int.tryParse(data['NUMBER_OF_DISPENSER']?.toString() ?? '0') ??
+                0,
 
             landMark: data['LAND_MARK']?.toString() ?? '',
             remark: data['REMARKS']?.toString() ?? '',
 
             isBachelor: data['BACHELOR']?.toString().toUpperCase() == 'YES',
             isExistingCustomer:
-                data['EXISTING_CUSTOMER']?.toString().toUpperCase() == 'YES',
+            data['EXISTING_CUSTOMER']?.toString().toUpperCase() == 'YES',
             doNotDisturb: data['DND_STATUS']?.toString().toUpperCase() == 'YES',
 
             addedDate:
-                (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+            (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
 
             buildingLocation: data['BUILDING_LOCATION']?.toString() ?? '',
             customerType: data['CUSTOMER_CATEGORY']?.toString() ?? '',
@@ -14153,8 +14371,8 @@ List<String> locationNamesTo=[];
             serviceDay: data['DELIVERY_DAY'] is List
                 ? List<dynamic>.from(data['DELIVERY_DAY'])
                 : (data['DELIVERY_DAY'] != null
-                    ? [data['DELIVERY_DAY'].toString()]
-                    : []),
+                ? [data['DELIVERY_DAY'].toString()]
+                : []),
             mobilenumber: data['CUSTOMER_PHONE']?.toString() ?? '',
             dsrBottleCount: _toInt(data['DSR_BOTTLES']),
             followUpDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ??
@@ -14212,7 +14430,7 @@ List<String> locationNamesTo=[];
     try {
       final QuerySnapshot snapshot = await db.collection("LOCATIONS").get();
       session.trackRead('LOCATIONS', 'query', snapshot.docs.length);
-
+      print("📍 LOCATIONS fetched count: ${snapshot.docs.length}");
       if (snapshot.docs.isNotEmpty) {
         _locationsList.clear(); // Clear existing list first
 
@@ -15807,102 +16025,7 @@ List<String> locationNamesTo=[];
   List<CustomerComplaintModel> customerComplaints = [];
   bool isLoadingComplaints = false;
 
-  void getCustomerComplaints() async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'getCustomerComplaints',
-    );
-    customerComplaints.clear();
-    isLoadingComplaints = true;
-    notifyListeners();
 
-    try {
-      QuerySnapshot snapshot = await db.collection('CUSTOMER_COMPLAINTS').get();
-      session.trackRead('CUSTOMER_COMPLAINTS', 'query', snapshot.docs.length);
-      for (int i = 0; i < snapshot.docs.length; i++) {
-        var doc = snapshot.docs[i];
-        Map map = doc.data() as Map;
-
-        String complaintId = map["COMPLAINT_ID"] ?? "-";
-        String customerId = map["CUSTOMER_ID"] ?? "-";
-        String customerName = map["CUSTOMER_NAME"] ?? "-";
-        List<String> complaintTypes =
-            List<String>.from(map["COMPLAINT_TYPES"] ?? []);
-        String bottleType = map["BOTTLE_TYPE"] ?? "-";
-        int bottleCount = map["BOTTLE_COUNT"] ?? 0;
-        String complaintDetails = map["COMPLAINT_DETAILS"] ?? "-";
-        String status = map["STATUS"] ?? "PENDING";
-        Timestamp addedDate = map["ADDED_DATE"] ?? Timestamp.now();
-        String addedBy = map["ADDED_BY"] ?? "-";
-
-        // Handle specific complaint type data
-        List<String> waterQualityIssues = [];
-        List<String> bottleQualityIssues = [];
-        List<String> deliveryProblems = [];
-        List<String> salesmanBehavior = [];
-        List<String> subscriptionIssues = [];
-        List<String> coolerProblems = [];
-        List<String> bottleDispenserIssues = [];
-
-        if (bottleType == 'Water Quality' &&
-            map.containsKey('WATER_QUALITY_ISSUES')) {
-          waterQualityIssues =
-              List<String>.from(map["WATER_QUALITY_ISSUES"] ?? []);
-        } else if (bottleType == 'Bottle Quality' &&
-            map.containsKey('BOTTLE_QUALITY_ISSUES')) {
-          bottleQualityIssues =
-              List<String>.from(map["BOTTLE_QUALITY_ISSUES"] ?? []);
-        } else if (bottleType == 'Delivery Problems' &&
-            map.containsKey('DELIVERY_PROBLEMS')) {
-          deliveryProblems = List<String>.from(map["DELIVERY_PROBLEMS"] ?? []);
-        } else if (bottleType == 'Salesman Behavior' &&
-            map.containsKey('SALESMAN_BEHAVIOR_ISSUES')) {
-          salesmanBehavior =
-              List<String>.from(map["SALESMAN_BEHAVIOR_ISSUES"] ?? []);
-        } else if (bottleType == 'Subscription Issues' &&
-            map.containsKey('SUBSCRIPTION_ISSUES')) {
-          subscriptionIssues =
-              List<String>.from(map["SUBSCRIPTION_ISSUES"] ?? []);
-        } else if (bottleType == 'Cooler Problems' &&
-            map.containsKey('COOLER_PROBLEMS')) {
-          coolerProblems = List<String>.from(map["COOLER_PROBLEMS"] ?? []);
-        } else if (bottleType == 'Bottle Dispenser Issues' &&
-            map.containsKey('BOTTLE_DISPENSER_ISSUES')) {
-          bottleDispenserIssues =
-              List<String>.from(map["BOTTLE_DISPENSER_ISSUES"] ?? []);
-        }
-
-        CustomerComplaintModel complaintModel = CustomerComplaintModel(
-          complaintId: complaintId,
-          customerId: customerId,
-          customerCode: map["CUSTOMER_CODE"]?.toString() ?? "",
-          customerName: customerName,
-          complaintTypes: complaintTypes,
-          bottleType: bottleType,
-          bottleCount: bottleCount,
-          complaintDetails: complaintDetails,
-          status: status,
-          addedDate: addedDate,
-          addedBy: addedBy,
-          waterQualityIssues: waterQualityIssues,
-          bottleQualityIssues: bottleQualityIssues,
-          deliveryProblems: deliveryProblems,
-          salesmanBehavior: salesmanBehavior,
-          subscriptionIssues: subscriptionIssues,
-          coolerProblems: coolerProblems,
-          bottleDispenserIssues: bottleDispenserIssues,
-        );
-
-        customerComplaints.add(complaintModel);
-      }
-      notifyListeners();
-    } catch (e) {
-      print("Error fetching customer complaints: $e");
-    } finally {
-      isLoadingComplaints = false;
-      notifyListeners();
-      session.end();
-    }
-  }
 
   DateTime? vacationFromDate;
   DateTime? vacationToDate;
@@ -26428,100 +26551,6 @@ String customerFirebaseIndex='';
     notifyListeners();
   }
 
-  Future<void> fetchFiltersFromBills() async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchFiltersFromBills',
-    );
-    print("Fetching Filters from BILLS...");
-
-    // 🔹 Fetch BILLS
-    final billsSnapshot = await db.collection('BILLS').get();
-    session.trackRead('BILLS', 'query', billsSnapshot.docs.length);
-
-    // 🔹 Fetch PRODUCTS collection
-    final productsSnapshot = await db.collection('PRODUCTS').get();
-    session.trackRead('BILLS', 'query', productsSnapshot.docs.length);
-
-    // 🔹 Fetch COUPONS collection
-    final couponsSnapshot = await db.collection('COUPONS').get();
-    session.trackRead('BILLS', 'query', couponsSnapshot.docs.length);
-
-    focListForReport = ['FOC', 'All'];
-    mFocListForReport = ['MFOC', 'All'];
-    productFilterList = ['Product', 'All'];
-
-    Set<String> focSet = {};
-    Set<String> mFocSet = {};
-    Set<String> productSet = {};
-
-    // =========================
-    // ✅ LOOP BILLS (Only for FOC, MFOC, Five Gallon)
-    // =========================
-    for (var doc in billsSnapshot.docs) {
-      final data = doc.data();
-
-      final foc = data['FOC_BOTTLES'];
-      final mFoc = data['M_FOC_BOTTLES'];
-      final fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'];
-
-      // ✅ FOC
-      if (foc != null && foc is num && foc > 0) {
-        focSet.add(foc.toString());
-      }
-
-      // ✅ MFOC
-      if (mFoc != null && mFoc is num && mFoc > 0) {
-        mFocSet.add(mFoc.toString());
-      }
-
-      // ✅ Five Gallon
-      if (fiveGallon != null && fiveGallon is num && fiveGallon > 0) {
-        productSet.add("FILLED_FIVE_GALLON_BOTTLE");
-      }
-    }
-
-    // =========================
-    // ✅ PRODUCTS COLLECTION → PRODUCT_NAME
-    // =========================
-    for (var doc in productsSnapshot.docs) {
-      final data = doc.data();
-      final productName = data['PRODUCT_NAME'];
-
-      if (productName != null &&
-          productName is String &&
-          productName.trim().isNotEmpty) {
-        productSet.remove("Filled Five Gallon Bottle");
-        productSet.remove("Empty Five Gallon Bottle");
-        productSet.add(productName.trim());
-      }
-    }
-
-    // =========================
-    // ✅ COUPONS COLLECTION → NAME
-    // =========================
-    for (var doc in couponsSnapshot.docs) {
-      final data = doc.data();
-      final couponName = data['NAME'];
-
-      if (couponName != null &&
-          couponName is String &&
-          couponName.trim().isNotEmpty) {
-        productSet.add(couponName.trim());
-      }
-    }
-
-    // =========================
-    // ✅ ADD TO LIST
-    // =========================
-    focListForReport.addAll(focSet);
-    mFocListForReport.addAll(mFocSet);
-    productFilterList.addAll(productSet);
-
-    print("PRODUCT FILTER LIST: $productFilterList");
-
-    notifyListeners();
-    session.end();
-  }
 
   void onFocChanged(String value) {
     selectedFocForReport = value;
@@ -31123,7 +31152,7 @@ String customerFirebaseIndex='';
       };
       await db.collection("ROUTES").doc(routeId).update(updatedData);
       session.trackUpdate('ROUTES', 'doc', 1);
-      fetchAdminRoutes();
+      // fetchAdminRoutes();
       finish(context);
       notifyListeners();
 
@@ -31810,39 +31839,115 @@ String customerFirebaseIndex='';
   }
 
   /// ================= ADDON FUNCTION: DELETE COUPON FROM STOCKS [PRODUCTS] =================
+  // Future<void> deleteCouponFromStocks({
+  //   required String docId,
+  //   String? couponId,
+  //   String? regionId,
+  // })
+  // async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'deleteCouponFromStocks',
+  //   );
+  //   try {
+  //     final String cId =
+  //         (couponId != null && couponId.trim().isNotEmpty) ? couponId.trim() : docId;
+  //     final String rId = (regionId ?? "").trim();
+  //
+  //     print(
+  //         "🗑️ Deleting Coupon from STOCKS[PRODUCTS] | docId: $docId, couponId: $cId, regionId: $rId");
+  //
+  //     QuerySnapshot stockSnapshot;
+  //     if (rId.isNotEmpty) {
+  //       stockSnapshot = await db
+  //           .collection("STOCKS")
+  //           .where("REGION_ID", isEqualTo: rId)
+  //           .get();
+  //       session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
+  //     } else {
+  //       stockSnapshot = await db.collection("STOCKS").get();
+  //       session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
+  //     }
+  //
+  //     // Fallback: If region-specific query returned 0 documents, search across all STOCKS
+  //     if (stockSnapshot.docs.isEmpty && rId.isNotEmpty) {
+  //       stockSnapshot = await db.collection("STOCKS").get();
+  //       session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
+  //     }
+  //
+  //     print("📦 Found ${stockSnapshot.docs.length} STOCKS documents to check");
+  //
+  //     final Set<String> targetIds = {docId, cId}.where((id) => id.isNotEmpty).toSet();
+  //
+  //     await Future.wait(stockSnapshot.docs.map((stockDoc) async {
+  //       try {
+  //         final productsCollection = stockDoc.reference.collection("PRODUCTS");
+  //
+  //         // 1. Check and delete direct doc matches for possible IDs
+  //         for (final id in targetIds) {
+  //           final productRef = productsCollection.doc(id);
+  //           final docSnap = await productRef.get();
+  //           session.trackRead('STOCKS', 'query', 1);
+  //
+  //           if (docSnap.exists) {
+  //             await productRef.delete();
+  //             session.trackDelete('STOCKS', 'doc');
+  //             print("✅ Deleted product doc $id from STOCK: ${stockDoc.id}");
+  //           }
+  //         }
+  //
+  //         // 2. Query and delete any docs with matching COUPON_ID field in PRODUCTS
+  //         for (final id in targetIds) {
+  //           final querySnap = await productsCollection
+  //               .where("COUPON_ID", isEqualTo: id)
+  //               .get();
+  //           session.trackRead('STOCKS', 'query', querySnap.docs.length);
+  //
+  //           for (final pDoc in querySnap.docs) {
+  //             await pDoc.reference.delete();
+  //             session.trackDelete('STOCKS', 'doc');
+  //             print(
+  //                 "✅ Deleted matched COUPON_ID $id product doc ${pDoc.id} from STOCK: ${stockDoc.id}");
+  //           }
+  //         }
+  //       } catch (e) {
+  //         print("🔥 Error in stock ${stockDoc.id}: $e");
+  //       }
+  //     }));
+  //
+  //     print("🎉 Completed deletion of coupon from STOCKS[PRODUCTS]");
+  //   } catch (e) {
+  //     print("❌ Error deleting coupon from STOCKS[PRODUCTS]: $e");
+  //   } finally {
+  //     session.end();
+  //   }
+  // }
   Future<void> deleteCouponFromStocks({
     required String docId,
     String? couponId,
-    String? regionId,
-  }) async {
+    required String regionId,
+  })
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deleteCouponFromStocks',
     );
     try {
       final String cId =
-          (couponId != null && couponId.trim().isNotEmpty) ? couponId.trim() : docId;
-      final String rId = (regionId ?? "").trim();
-
+      (couponId != null && couponId.trim().isNotEmpty) ? couponId.trim() : docId;
+      final String rId = regionId.trim();
+      if (rId.isEmpty) {
+        print("⚠️ regionId empty — STOCKS deletion skipped for docId: $docId");
+        showToast("Region ID is empty. Cannot delete coupon from stocks.");
+        session.end();
+        return;
+      }
       print(
           "🗑️ Deleting Coupon from STOCKS[PRODUCTS] | docId: $docId, couponId: $cId, regionId: $rId");
 
-      QuerySnapshot stockSnapshot;
-      if (rId.isNotEmpty) {
-        stockSnapshot = await db
-            .collection("STOCKS")
-            .where("REGION_ID", isEqualTo: rId)
-            .get();
-        session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
-      } else {
-        stockSnapshot = await db.collection("STOCKS").get();
-        session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
-      }
-
-      // Fallback: If region-specific query returned 0 documents, search across all STOCKS
-      if (stockSnapshot.docs.isEmpty && rId.isNotEmpty) {
-        stockSnapshot = await db.collection("STOCKS").get();
-        session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
-      }
+      final QuerySnapshot stockSnapshot = await db
+          .collection("STOCKS")
+          .where("REGION_ID", isEqualTo: rId)
+          .get();
+      session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
 
       print("📦 Found ${stockSnapshot.docs.length} STOCKS documents to check");
 
@@ -31852,7 +31957,6 @@ String customerFirebaseIndex='';
         try {
           final productsCollection = stockDoc.reference.collection("PRODUCTS");
 
-          // 1. Check and delete direct doc matches for possible IDs
           for (final id in targetIds) {
             final productRef = productsCollection.doc(id);
             final docSnap = await productRef.get();
@@ -31862,21 +31966,6 @@ String customerFirebaseIndex='';
               await productRef.delete();
               session.trackDelete('STOCKS', 'doc');
               print("✅ Deleted product doc $id from STOCK: ${stockDoc.id}");
-            }
-          }
-
-          // 2. Query and delete any docs with matching COUPON_ID field in PRODUCTS
-          for (final id in targetIds) {
-            final querySnap = await productsCollection
-                .where("COUPON_ID", isEqualTo: id)
-                .get();
-            session.trackRead('STOCKS', 'query', querySnap.docs.length);
-
-            for (final pDoc in querySnap.docs) {
-              await pDoc.reference.delete();
-              session.trackDelete('STOCKS', 'doc');
-              print(
-                  "✅ Deleted matched COUPON_ID $id product doc ${pDoc.id} from STOCK: ${stockDoc.id}");
             }
           }
         } catch (e) {
@@ -31891,7 +31980,6 @@ String customerFirebaseIndex='';
       session.end();
     }
   }
-
   // /// ================= CLEANUP ORPHANED STOCKS COUPONS =================
   // Future<void> cleanupOrphanedStockCoupons() async {
   //   final session = FirestoreLogger.I.startSession(
@@ -40847,7 +40935,7 @@ return [];
     notifyListeners();
 
     // Ensure coupon names are loaded
-    fetchCouponNamesForReport();
+    // fetchCouponNamesForReport();
 
     try {
       couponIssueReportCurrentPageIndex = 0;
@@ -42232,7 +42320,7 @@ return [];
     couponIssueReportTotalPages = 0;
     couponIssueReportDocCount = 0;
     isLoadingCouponIssueReport = false;
-    fetchCouponNamesForReport();
+    // fetchCouponNamesForReport();
     notifyListeners();
   }
 

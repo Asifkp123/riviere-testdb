@@ -662,6 +662,99 @@ class IconSidebarForAdmin extends StatelessWidget {
                   adminProvider.getComplaintCategory();
                 },
               ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/web/adminImages/newEnquiry.png",
+              selected: sidebarProvider.selectedIndex == 0,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(0);
+                sidebarProvider.backToPreviousScreen();
+                adminProvider.setSelectedLocRegions('All', context);
+                if (!adminWebProvider.isLoadingEnquiries) {
+                  adminWebProvider.refresh();
+                }
+              },
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/web/adminImages/phoneOrder.png",
+              selected: sidebarProvider.selectedIndex == 1,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(1);
+                adminProvider.refresh(context);
+              },
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/web/adminImages/same_customer.png",
+              selected: sidebarProvider.selectedIndex == 2,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(2);
+                adminProvider.sameCusRefresh(adminWebProvider);
+                adminProvider.changeClasses("SameCustomer");
+              },
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/web/adminImages/same_customer.png",
+              selected: sidebarProvider.selectedIndex == 3,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(3);
+                adminProvider.sameCusRefresh(adminWebProvider);
+                adminProvider.fetchRegions();
+                adminProvider.changeClasses("SameCustomer");
+              },
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/web/adminImages/route.png",
+              selected: sidebarProvider.selectedIndex == 4,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(4);
+                adminProvider.fetchAllRegions();
+
+              },
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/web/adminImages/staff.png",
+              selected: sidebarProvider.selectedIndex == 5,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(5);
+                adminProvider.setSelectedIndex(0);
+                adminProvider.fetchAllRegions();
+                adminProvider.fetchStaffDetails();
+                adminProvider.setSelectedStaffRole("All");
+              },
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/coupon.png",
+              selected: sidebarProvider.selectedIndex == _adminCouponTabIndex,
+              onTap: () =>
+                  sidebarProvider.setSelectedIndex(_adminCouponTabIndex),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/web/adminImages/products.png",
+              selected: sidebarProvider.selectedIndex == 7,
+              onTap: () => sidebarProvider.setSelectedIndex(7),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/web/adminImages/Manage.png",
+              selected: sidebarProvider.selectedIndex == 8,
+              onTap: () => sidebarProvider.setSelectedIndex(8),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/web/adminImages/f7_person-2.png",
+              selected: sidebarProvider.selectedIndex == 9,
+              onTap: () => sidebarProvider.setSelectedIndex(9),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/report.png",
+              selected: sidebarProvider.selectedIndex == 10,
+              onTap: () => sidebarProvider.setSelectedIndex(10),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/web/adminImages/category.png",
+              selected: sidebarProvider.selectedIndex == 11,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(11);
+                adminProvider.getComplaintCategory();
+              },
+            ),
 
             if (adminProvider.canView('region'))
               IconSidebarItemForAdmin(
@@ -679,9 +772,9 @@ class IconSidebarForAdmin extends StatelessWidget {
                 onTap: () {
                   sidebarProvider.setSelectedIndex(14);
                   adminProvider.getRegionsForAddRoute();
-                  adminProvider.getLocationsForAdmin();
-                },
-              ),
+                  // adminProvider.getLocationsForAdmin();
+              },
+            ),
             if (adminProvider.canView('buildings'))
               IconSidebarItemForAdmin(
                 unselectedicon: "assets/web/adminImages/building (3).png",
@@ -689,9 +782,9 @@ class IconSidebarForAdmin extends StatelessWidget {
                 onTap: () {
                   sidebarProvider.setSelectedIndex(15);
                   adminProvider.clearBuildingScreen();
-                  adminProvider.getBuildingDetails();
-                },
-              ),
+                  // adminProvider.getBuildingDetails();
+              },
+            ),
             if (adminProvider.canView('customer_type'))
               IconSidebarItemForAdmin(
                 unselectedicon: "assets/adminImages/customer.png",

@@ -1,0 +1,38 @@
+class CustomerCareProfileModel {
+  final String fullName;
+  final String firstName;
+  final String empId;
+  final String loginNumber;
+  final String designation;
+  final String customerCareType;
+  final String? imageStr;
+
+  CustomerCareProfileModel({
+    required this.fullName,
+    this.firstName = '',
+    required this.empId,
+    required this.loginNumber,
+    required this.designation,
+    required this.customerCareType,
+    this.imageStr,
+  });
+
+  String get displayName {
+    if (firstName.trim().isNotEmpty) return firstName.trim();
+    final cleanName = fullName.trim();
+    if (cleanName.isEmpty) return 'Customer Care';
+    return cleanName;
+  }
+
+  factory CustomerCareProfileModel.fromMap(Map<String, dynamic> map) {
+    return CustomerCareProfileModel(
+      fullName: map['STAFF_NAME']?.toString().trim() ?? '',
+      firstName: map['FIRST_NAME']?.toString().trim() ?? '',
+      empId: map['STAFF_EMPLOYEE_ID']?.toString() ?? "",
+      loginNumber: map['STAFF_PHONE_NUMBER']?.toString() ?? "",
+      designation: map['STAFF_JOB_ROLE']?.toString() ?? "",
+      customerCareType: map['CUSTOMER_CARE_TYPE']?.toString() ?? "N/A",
+      imageStr: map['STAFF_IMAGE']?.toString(),
+    );
+  }
+}

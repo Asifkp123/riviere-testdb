@@ -39,6 +39,8 @@ class PaymentType_Widget extends StatelessWidget {
                 _buildRadioOption(context, provider, 3, "Coupon"),
                 sizedBoxWT25,
                 _buildRadioOption(context, provider, 4, "Bank Transfer"),
+                sizedBoxWT25,
+                _buildRadioOption(context, provider, 5, "Payment Link"),
               ],
             ),
             SizedBox(height: 20),

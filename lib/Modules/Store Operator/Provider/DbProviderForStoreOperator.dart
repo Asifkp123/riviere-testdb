@@ -8102,6 +8102,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
     isLoadingStock = false;
     notifyListeners();
 
+    if (!context.mounted) return;
+
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

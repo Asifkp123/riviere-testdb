@@ -3269,6 +3269,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
 
                                     _invalidateBuildingCheckCache();
                                     provider.notify();
+                                    if (!context.mounted) return;
                                     Navigator.pop(context);
                                   }
                                 },

@@ -308,7 +308,7 @@ class AddBuildingScreen extends StatelessWidget {
                                   ),
                                   onPressed: () {
                                     values.searchBuildingNameController.clear();
-                                    values.searchBuildingsLocally();
+                                    values.searchBuildingNew();
                                   },
                                 )
                               : null,
@@ -352,7 +352,7 @@ class AddBuildingScreen extends StatelessWidget {
                       child: TextField(
                         controller: values.searchBuildingNumberController,
                         onChanged: (val) {
-                          values.searchBuildingsLocally();
+                          values.searchBuildingNew();
                         },
                         style: GoogleFonts.poppins(
                           fontSize: 12,
@@ -500,468 +500,453 @@ class AddBuildingScreen extends StatelessWidget {
                       ),
                     );
                   }
-                  return value1.filteredBuildingDetailsList.isNotEmpty
-                      ? ListView.separated(
-                          shrinkWrap: true,
-                          itemBuilder: (context, index) => Container(
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(15),
-                                  color: whiteFFFF,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.grey.withOpacity(0.1),
-                                      spreadRadius: 2,
-                                      blurRadius: 2,
-                                      offset: const Offset(
-                                          0, 1), // changes position of shadow
-                                    ),
-                                  ],
-                                ),
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Row(
-                                            children: [
-                                              Expanded(
-                                                child: Row(
-                                                  children: [
-                                                    Image.asset(
-                                                      'assets/web/adminImages/region.png',
-                                                      scale: 4,
-                                                    ),
-                                                    sizedBoxWT10,
-                                                    Text_Widget(
-                                                      text: 'Region',
-                                                      fontSize: 16,
-                                                      fontweight: wt400,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              Expanded(
-                                                child: Text_Widget(
-                                                  text: value1
-                                                      .filteredBuildingDetailsList[
-                                                          index]
-                                                      .buldingRegion,
-                                                  fontSize: 16,
-                                                  fontweight: wt500,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: Row(
-                                            children: [
-                                              Expanded(
-                                                child: Row(
-                                                  children: [
-                                                    Image.asset(
-                                                        'assets/web/adminImages/buildingnumber.png',
-                                                        scale: 4),
-                                                    sizedBoxWT10,
-                                                    Text_Widget(
-                                                      text: '  Building Number',
-                                                      fontSize: 16,
-                                                      fontweight: wt400,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              Expanded(
-                                                child: Row(
-                                                  children: [
-                                                    Text_Widget(
-                                                      text: value1
-                                                          .filteredBuildingDetailsList[
-                                                              index]
-                                                          .buildingNumber,
-                                                      fontSize: 16,
-                                                      fontweight: wt500,
-                                                    ),
-                                                    const Spacer(),
-                                                    if (value1.canEdit('buildings'))
-                                                      InkWell(
-                                                        onTap: () async {
-                                                          final building = value1
-                                                                  .filteredBuildingDetailsList[
-                                                              index];
+                  return NotificationListener<ScrollNotification>(
 
-                                                          value1.updateBuildingRegion(
-                                                              building
-                                                                  .buldingRegion);
+                    onNotification: (scrollInfo) {
+                      final hasSearch = value1.searchBuildingNameController.text.trim().isNotEmpty ||
+                          value1.searchBuildingNumberController.text.trim().isNotEmpty;
+                      if (!hasSearch &&
+                          scrollInfo.metrics.pixels >=
+                              scrollInfo.metrics.maxScrollExtent - 200 &&
+                          !value1.isFetchingMoreBuildings &&
+                          value1.hasMoreBuildings) {
+                        value1.searchBuildingNew(isLoadMore: true);
+                      }
+                      return false;
+                    },
+                    child: value1.filteredBuildingDetailsList.isNotEmpty
+                        ? ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: value1.filteredBuildingDetailsList.length +
+                          (value1.isFetchingMoreBuildings ? 1 : 0),
+                      itemBuilder: (context, index) {
 
-                                                          value1
-                                                              .updateBuildingRoute(
-                                                                  building.route);
-
-                                                          await value1
-                                                              .loadLocationsForRoute(
-                                                                  building.route);
-
-                                                          value1
-                                                              .updateBuildingLocation(
-                                                                  building
-                                                                      .location);
-
-                                                          value1.buildingNameController
-                                                                  .text =
-                                                              building
-                                                                  .buildingName;
-                                                          value1.buildingNumberController
-                                                                  .text =
-                                                              building
-                                                                  .buildingNumber;
-                                                          value1.buildingLatitudeController
-                                                                  .text =
-                                                              building
-                                                                  .buildingLatitude
-                                                                  .toString();
-                                                          value1.buildingLongitudeController
-                                                                  .text =
-                                                              building
-                                                                  .buildingLongitude
-                                                                  .toString();
-                                                          value1.buildingStreetNameController
-                                                                  .text =
-                                                              building
-                                                                  .buildingStreetName;
-
-                                                          callNext(
-                                                              UpdateBuildings(
-                                                                buildingId: building
-                                                                    .buildingId,
-                                                                buildingRegion:
-                                                                    building
-                                                                        .buldingRegion,
-                                                              ),
-                                                              context);
-                                                        },
-                                                        child: Container(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .symmetric(
-                                                                  horizontal: 5,
-                                                                  vertical: 5),
-                                                          decoration:
-                                                              BoxDecoration(
-                                                            color: Colors.white,
-                                                            // Fill color white
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(30),
-                                                            border: Border.all(
-                                                                color: const Color(
-                                                                    0xFF2C3F9D)),
-                                                          ),
-                                                          child: Row(
-                                                            children: [
-                                                              Image.asset(
-                                                                "assets/editIcons.png",
-                                                                scale: 5,
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ),
-                                                      ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        )
-                                      ],
-                                    ),
-                                    sizedBoxHT10,
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Row(
-                                            children: [
-                                              Expanded(
-                                                child: Row(
-                                                  children: [
-                                                    Image.asset(
-                                                      'assets/web/adminImages/region.png',
-                                                      scale: 4,
-                                                    ),
-                                                    sizedBoxWT10,
-                                                    Text_Widget(
-                                                      text: 'Route',
-                                                      fontSize: 16,
-                                                      fontweight: wt400,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              Expanded(
-                                                child: Text_Widget(
-                                                  text: value1
-                                                      .filteredBuildingDetailsList[
-                                                          index]
-                                                      .route,
-                                                  fontSize: 16,
-                                                  fontweight: wt500,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: Row(
-                                            children: [
-                                              Expanded(
-                                                child: Row(
-                                                  children: [
-                                                    Image.asset(
-                                                        'assets/adminImages/location.png',
-                                                        scale: 4),
-                                                    sizedBoxWT10,
-                                                    Text_Widget(
-                                                      text: 'Latitude',
-                                                      fontSize: 16,
-                                                      fontweight: wt400,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              Expanded(
-                                                child: Row(
-                                                  children: [
-                                                    Text_Widget(
-                                                      text: value1
-                                                          .filteredBuildingDetailsList[
-                                                              index]
-                                                          .buildingLatitude
-                                                          .toString(),
-                                                      fontSize: 16,
-                                                      fontweight: wt500,
-                                                    ),
-                                                    const Spacer(),
-                                                    if (value1.canDelete('buildings'))
-                                                      InkWell(
-                                                        onTap: () {
-                                                          showDeleteConfirmationDialogForBuilding(
-                                                            context,
-                                                            sub:
-                                                                "Are you sure you want to delete the building?",
-                                                            cancelText: "Cancel",
-                                                            okText: "Delete",
-                                                            onOkPressed: () {
-                                                              if (value1
-                                                                  .deleteBuildingsLoader) {
-                                                                return;
-                                                              }
-                                                              final building =
-                                                                  value1.filteredBuildingDetailsList[
-                                                                      index];
-                                                              value1.deletedBuildings(
-                                                                  building
-                                                                      .buildingId,
-                                                                  context);
-                                                            },
-                                                          );
-                                                        },
-                                                        child: Container(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .symmetric(
-                                                                  horizontal: 5,
-                                                                  vertical: 5),
-                                                          decoration:
-                                                              BoxDecoration(
-                                                            color: Colors.white,
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(20),
-                                                            border: Border.all(
-                                                                color: red04700),
-                                                          ),
-                                                          child: const Row(
-                                                            children: [
-                                                              Icon(
-                                                                Icons
-                                                                    .delete_outline_outlined,
-                                                                color: Colors.red,
-                                                                size: 20,
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ),
-                                                      ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        )
-                                      ],
-                                    ),
-                                    sizedBoxHT10,
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Row(
-                                            children: [
-                                              Expanded(
-                                                child: Row(
-                                                  children: [
-                                                    Image.asset(
-                                                        'assets/adminImages/building.png',
-                                                        scale: 4),
-                                                    sizedBoxWT10,
-                                                    Text_Widget(
-                                                      text: ' Location',
-                                                      fontSize: 16,
-                                                      fontweight: wt400,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              Expanded(
-                                                child: Text_Widget(
-                                                  text: value1
-                                                      .filteredBuildingDetailsList[
-                                                          index]
-                                                      .location,
-                                                  fontSize: 16,
-                                                  fontweight: wt500,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: Row(
-                                            children: [
-                                              Expanded(
-                                                child: Row(
-                                                  children: [
-                                                    Image.asset(
-                                                        'assets/adminImages/location.png',
-                                                        scale: 4),
-                                                    sizedBoxWT10,
-                                                    Text_Widget(
-                                                      text: 'Longitude',
-                                                      fontSize: 16,
-                                                      fontweight: wt400,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              Expanded(
-                                                child: Row(
-                                                  children: [
-                                                    Text_Widget(
-                                                      text: value1
-                                                          .filteredBuildingDetailsList[
-                                                              index]
-                                                          .buildingLongitude
-                                                          .toString(),
-                                                      fontSize: 16,
-                                                      fontweight: wt500,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        )
-                                      ],
-                                    ),
-                                    sizedBoxHT10,
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Row(
-                                            children: [
-                                              Expanded(
-                                                child: Row(
-                                                  children: [
-                                                    Image.asset(
-                                                        'assets/adminImages/building.png',
-                                                        scale: 4),
-                                                    sizedBoxWT10,
-                                                    Text_Widget(
-                                                      text: ' Building Name',
-                                                      fontSize: 16,
-                                                      fontweight: wt400,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              Expanded(
-                                                child: Text_Widget(
-                                                  text: value1
-                                                      .filteredBuildingDetailsList[
-                                                          index]
-                                                      .buildingName,
-                                                  fontSize: 16,
-                                                  fontweight: wt500,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: Row(
-                                            children: [
-                                              Expanded(
-                                                child: Row(
-                                                  children: [
-                                                    Image.asset(
-                                                        'assets/web/adminImages/address.png',
-                                                        scale: 4),
-                                                    sizedBoxWT10,
-                                                    Row(
-                                                      children: [
-                                                        Text_Widget(
-                                                          text: 'Street Name',
-                                                          fontSize: 16,
-                                                          fontweight: wt400,
-                                                        ),
-                                                        // Text(
-                                                        //   ' *',
-                                                        //   style: TextStyle(color: Colors.red),
-                                                        // )
-                                                      ],
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              Expanded(
-                                                child: Text_Widget(
-                                                  text: value1
-                                                      .filteredBuildingDetailsList[
-                                                          index]
-                                                      .buildingStreetName,
-                                                  fontSize: 16,
-                                                  fontweight: wt500,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        )
-                                      ],
-                                    )
-                                  ],
-                                ),
+                        if (index >= value1.filteredBuildingDetailsList.length) {
+                          return const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 16),
+                            child: Center(
+                              child: SizedBox(
+                                height: 24,
+                                width: 24,
+                                child: CircularProgressIndicator(strokeWidth: 2),
                               ),
-                          separatorBuilder: (context, index) => sizedBoxHT10,
-                          itemCount: value1.filteredBuildingDetailsList.length)
-                      : const Center(
-                          child: Text(
-                            "No buildings found",
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 23,
                             ),
+                          );
+                        }
+
+                        return Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(15),
+                            color: whiteFFFF,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.grey.withOpacity(0.1),
+                                spreadRadius: 2,
+                                blurRadius: 2,
+                                offset: const Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Row(
+                                            children: [
+                                              Image.asset(
+                                                'assets/web/adminImages/region.png',
+                                                scale: 4,
+                                              ),
+                                              sizedBoxWT10,
+                                              Text_Widget(
+                                                text: 'Region',
+                                                fontSize: 16,
+                                                fontweight: wt400,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Text_Widget(
+                                            text: value1
+                                                .filteredBuildingDetailsList[index]
+                                                .buldingRegion,
+                                            fontSize: 16,
+                                            fontweight: wt500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Row(
+                                            children: [
+                                              Image.asset(
+                                                  'assets/web/adminImages/buildingnumber.png',
+                                                  scale: 4),
+                                              sizedBoxWT10,
+                                              Text_Widget(
+                                                text: '  Building Number',
+                                                fontSize: 16,
+                                                fontweight: wt400,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Row(
+                                            children: [
+                                              Text_Widget(
+                                                text: value1
+                                                    .filteredBuildingDetailsList[index]
+                                                    .buildingNumber,
+                                                fontSize: 16,
+                                                fontweight: wt500,
+                                              ),
+                                              const Spacer(),
+                                              if (value1.canEdit('buildings'))InkWell(
+                                                onTap: () async {
+                                                  final building = value1
+                                                      .filteredBuildingDetailsList[index];
+
+                                                  value1.updateBuildingRegion(
+                                                      building.buldingRegion);
+
+                                                  value1.updateBuildingRoute(
+                                                      building.route);
+
+                                                  await value1.loadLocationsForRoute(
+                                                      building.route);
+
+                                                  value1.updateBuildingLocation(
+                                                      building.location);
+
+                                                  value1.buildingNameController.text =
+                                                      building.buildingName;
+                                                  value1.buildingNumberController.text =
+                                                      building.buildingNumber;
+                                                  value1.buildingLatitudeController.text =
+                                                      building.buildingLatitude
+                                                          .toString();
+                                                  value1.buildingLongitudeController
+                                                      .text =
+                                                      building.buildingLongitude
+                                                          .toString();
+                                                  value1.buildingStreetNameController
+                                                      .text =
+                                                      building.buildingStreetName;
+
+                                                  callNext(
+                                                      UpdateBuildings(
+                                                        buildingId: building.buildingId,
+                                                        buildingRegion:
+                                                        building.buldingRegion,
+                                                      ),
+                                                      context);
+                                                },
+                                                child: Container(
+                                                  padding: const EdgeInsets.symmetric(
+                                                      horizontal: 5, vertical: 5),
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.white,
+                                                    borderRadius:
+                                                    BorderRadius.circular(30),
+                                                    border: Border.all(
+                                                        color: const Color(0xFF2C3F9D)),
+                                                  ),
+                                                  child: Row(
+                                                    children: [
+                                                      Image.asset(
+                                                        "assets/editIcons.png",
+                                                        scale: 5,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                ],
+                              ),
+                              sizedBoxHT10,
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Row(
+                                            children: [
+                                              Image.asset(
+                                                'assets/web/adminImages/region.png',
+                                                scale: 4,
+                                              ),
+                                              sizedBoxWT10,
+                                              Text_Widget(
+                                                text: 'Route',
+                                                fontSize: 16,
+                                                fontweight: wt400,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Text_Widget(
+                                            text: value1
+                                                .filteredBuildingDetailsList[index].route,
+                                            fontSize: 16,
+                                            fontweight: wt500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Row(
+                                            children: [
+                                              Image.asset(
+                                                  'assets/adminImages/location.png',
+                                                  scale: 4),
+                                              sizedBoxWT10,
+                                              Text_Widget(
+                                                text: 'Latitude',
+                                                fontSize: 16,
+                                                fontweight: wt400,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Row(
+                                            children: [
+                                              Text_Widget(
+                                                text: value1
+                                                    .filteredBuildingDetailsList[index]
+                                                    .buildingLatitude
+                                                    .toString(),
+                                                fontSize: 16,
+                                                fontweight: wt500,
+                                              ),
+                                              const Spacer(),
+                                              if (value1.canDelete('buildings'))InkWell(
+                                                onTap: () {
+                                                  showDeleteConfirmationDialogForBuilding(
+                                                    context,
+                                                    sub:
+                                                    "Are you sure you want to delete the building?",
+                                                    cancelText: "Cancel",
+                                                    okText: "Delete",
+                                                    onOkPressed: () {
+                                                      if (value1.deleteBuildingsLoader) {
+                                                        return;
+                                                      }
+                                                      final building = value1
+                                                          .filteredBuildingDetailsList[
+                                                      index];
+                                                      value1.deletedBuildings(
+                                                          building.buildingId, context);
+                                                    },
+                                                  );
+                                                },
+                                                child: Container(
+                                                  padding: const EdgeInsets.symmetric(
+                                                      horizontal: 5, vertical: 5),
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.white,
+                                                    borderRadius:
+                                                    BorderRadius.circular(20),
+                                                    border:
+                                                    Border.all(color: red04700),
+                                                  ),
+                                                  child: const Row(
+                                                    children: [
+                                                      Icon(
+                                                        Icons.delete_outline_outlined,
+                                                        color: Colors.red,
+                                                        size: 20,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                ],
+                              ),
+                              sizedBoxHT10,
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Row(
+                                            children: [
+                                              Image.asset(
+                                                  'assets/adminImages/building.png',
+                                                  scale: 4),
+                                              sizedBoxWT10,
+                                              Text_Widget(
+                                                text: ' Location',
+                                                fontSize: 16,
+                                                fontweight: wt400,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Text_Widget(
+                                            text: value1
+                                                .filteredBuildingDetailsList[index]
+                                                .location,
+                                            fontSize: 16,
+                                            fontweight: wt500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Row(
+                                            children: [
+                                              Image.asset(
+                                                  'assets/adminImages/location.png',
+                                                  scale: 4),
+                                              sizedBoxWT10,
+                                              Text_Widget(
+                                                text: 'Longitude',
+                                                fontSize: 16,
+                                                fontweight: wt400,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Row(
+                                            children: [
+                                              Text_Widget(
+                                                text: value1
+                                                    .filteredBuildingDetailsList[index]
+                                                    .buildingLongitude
+                                                    .toString(),
+                                                fontSize: 16,
+                                                fontweight: wt500,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                ],
+                              ),
+                              sizedBoxHT10,
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Row(
+                                            children: [
+                                              Image.asset(
+                                                  'assets/adminImages/building.png',
+                                                  scale: 4),
+                                              sizedBoxWT10,
+                                              Text_Widget(
+                                                text: ' Building Name',
+                                                fontSize: 16,
+                                                fontweight: wt400,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Text_Widget(
+                                            text: value1
+                                                .filteredBuildingDetailsList[index]
+                                                .buildingName,
+                                            fontSize: 16,
+                                            fontweight: wt500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Row(
+                                            children: [
+                                              Image.asset(
+                                                  'assets/web/adminImages/address.png',
+                                                  scale: 4),
+                                              sizedBoxWT10,
+                                              Row(
+                                                children: [
+                                                  Text_Widget(
+                                                    text: 'Street Name',
+                                                    fontSize: 16,
+                                                    fontweight: wt400,
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Text_Widget(
+                                            text: value1
+                                                .filteredBuildingDetailsList[index]
+                                                .buildingStreetName,
+                                            fontSize: 16,
+                                            fontweight: wt500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                ],
+                              )
+                            ],
                           ),
                         );
+                      },
+                      separatorBuilder: (context, index) => sizedBoxHT10,
+                    )
+                        : const Center(
+                      child: Text(
+                        "No buildings found",
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 23,
+                        ),
+                      ),
+                    ),
+                  );
                 }),
               ),
             ),

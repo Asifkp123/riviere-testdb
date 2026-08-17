@@ -502,6 +502,54 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
                               initialMfoc: widget.customerData.approvedMarketingFocBottles ?? 0,
                               initialPrice: initialPriceForSaveFoc,
                             );
+
+                            // 🔔 Send notification to Sales Manager if customer price or pet bottle price was edited
+                            bool isCustomerPriceEdited = newCustomerPrice != widget.customerData.customerPrice;
+                            bool isPetBottlePriceEdited = reducedPetBottles.isNotEmpty;
+
+                            if (isCustomerPriceEdited || isPetBottlePriceEdited) {
+                              try {
+                                await exe.sendEnquiryNotificationToSalesManager(
+                                  regionId: widget.customerData.regionId.isNotEmpty
+                                      ? widget.customerData.regionId
+                                      : widget.customerData.region,
+                                  regionName: widget.customerData.region,
+                                  routeNo: widget.customerData.route,
+                                  customerName: widget.customerData.customerName,
+                                  customerId: widget.customerData.customerId,
+                                  callType: "DISCOUNT_WATER_PRICE",
+                                  notificationTitle: "Water Price Change Requested",
+                                  assignedByName: widget.addedByName,
+                                );
+                              } catch (e) {
+                                print("⚠️ Error sending price notification to Sales Manager: $e");
+                              }
+                            }
+
+                            // 🔔 Send notification to Sales Manager if FOC or M-FOC quantity was edited
+                            int newFoc = int.tryParse(exe.enquiryCustomerFOCBottleCt.text) ?? 0;
+                            int newMfoc = int.tryParse(exe.enquiryCustomerMarketingFOCBottleCt.text) ?? 0;
+                            bool isFocEdited = newFoc != widget.customerData.approvedFocBottles;
+                            bool isMfocEdited = newMfoc != (widget.customerData.approvedMarketingFocBottles ?? 0);
+
+                            if (isFocEdited || isMfocEdited) {
+                              try {
+                                await exe.sendEnquiryNotificationToSalesManager(
+                                  regionId: widget.customerData.regionId.isNotEmpty
+                                      ? widget.customerData.regionId
+                                      : widget.customerData.region,
+                                  regionName: widget.customerData.region,
+                                  routeNo: widget.customerData.route,
+                                  customerName: widget.customerData.customerName,
+                                  customerId: widget.customerData.customerId,
+                                  callType: "FOC_REQUEST",
+                                  notificationTitle: "FOC Requested",
+                                  assignedByName: widget.addedByName,
+                                );
+                              } catch (e) {
+                                print("⚠️ Error sending FOC notification to Sales Manager: $e");
+                              }
+                            }
                             // ==========================================================
 
                             // Explicit fetch calls for the UI to reflect changes (synced with provider)

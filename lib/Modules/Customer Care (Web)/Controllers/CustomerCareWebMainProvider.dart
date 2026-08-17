@@ -299,7 +299,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void setRadioSelection(int value, String label) {
     _radioSelected = value;
     _radioVal = label;
-    if (label != 'Bank Transfer') {
+    if (label != 'Bank Transfer' && label != 'Payment Link') {
       phoneOrderAmountController.clear();
       selectedPhoneOrderImage = null;
       compressedImage = null;
@@ -1152,6 +1152,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             pendingTaskNew.selectedCategory, context);
       }
 
+      activityLogsPro.addActivityLogOptimistically(phoneOrderData, phoneOrderId);
       activityLogsPro.fetchLastThreeActivityLogs(customerId);
       print(
           "⏱️ [addCustomerPhoneOrder] activityLogs triggered: ${sw.elapsedMilliseconds} ms");
@@ -15934,6 +15935,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Commit the batch
       await batch.commit();
       print("here1111111");
+      pro.addActivityLogOptimistically(ticketData, key);
       // Fetch updated logs and tasks
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
       if (docId != null && docId.isNotEmpty) {
@@ -16723,6 +16725,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         debugPrint('⚠️ [addTicketToFirestore] Write error: $e');
       });
 
+      pro.addActivityLogOptimistically(ticketData, key);
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
 
       clearCustomerMessage();
@@ -17107,6 +17110,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         debugPrint("⚠️ [addOtherCallToFirestore] Notification block error: $e");
       }
 
+      pro.addActivityLogOptimistically(ticketData, key);
       pro.fetchLastThreeActivityLogs(customerId);
       if (docId != null && docId.isNotEmpty) {
         print("🔄 Refreshing pending tasks after edit");
@@ -17373,6 +17377,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .collection("CUSTOMER_LOGS")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
+      pro.addActivityLogOptimistically(ticketData, key);
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
 
       if (designationID == selectedJobRollID) {
@@ -21146,6 +21151,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       SetOptions(merge: true),
     );
 
+    pro.addActivityLogOptimistically(ticketData, key);
+
     // 🔥 Fire-and-forget: don't block the UI on these two network calls.
     // We no longer know if/when they succeed by the time we return.
     unawaited(
@@ -21672,6 +21679,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       await batch.commit();
 
+      final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+      pro.addActivityLogOptimistically(fullTicketData, docId);
+      pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
+
       print("[DEBUG] STEP 4: Refreshing UI Providers & Activities...");
       fetchInitalActivities(callType);
       pendingTaskPro.fetchInitalPendingTasks(callType, context);
@@ -22171,6 +22182,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           break;
         case 'Bank Transfer':
           _radioSelected = 4;
+          break;
+        case 'Payment Link':
+          _radioSelected = 5;
           break;
         default:
           _radioSelected = 1;
@@ -23153,6 +23167,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         case 'Bank Transfer':
           _radioSelected = 4;
           break;
+        case 'Payment Link':
+          _radioSelected = 5;
+          break;
         default:
           _radioSelected = 1; // Default to Cash
       }
@@ -23249,6 +23266,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           break;
         case 'Bank Transfer':
           _radioSelected = 4;
+          break;
+        case 'Payment Link':
+          _radioSelected = 5;
           break;
         default:
           _radioSelected = 1; // Default to Cash
@@ -24181,6 +24201,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
 
+      activityLogsPro.addActivityLogOptimistically(ticketData, key);
       activityLogsPro.fetchLastThreeActivityLogs(customerId);
 
       print(ticketData);
@@ -28831,6 +28852,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
+      pro.addActivityLogOptimistically(ticketData, key);
+
       // 🔥 Fire-and-forget: batch + pending/logs sync run in background,
       // dependent refreshes only fire after both succeed.
       unawaited(
@@ -30258,6 +30281,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     required DateTime selectedDate,
     required String route,
     required String routeId,
+    required BuildContext context,
   }) async {
     final prefs = await SharedPreferences.getInstance();
     String agentID = prefs.getString('id') ?? 'Unknown';
@@ -30497,6 +30521,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'CUSTOMER_CODE': customerCode,
       'SEARCHABLE_FIELD': searchableField,
     }, SetOptions(merge: true));
+
+    final activityLogsPro =
+        Provider.of<ActivityLogsProvider>(context, listen: false);
+    activityLogsPro.addActivityLogOptimistically(
+        cancelMapForCustomerCare, billId);
+    activityLogsPro.fetchLastThreeActivityLogs(customerId);
 
     notifyListeners();
   }

@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -154,6 +157,28 @@ class CustomerCardWidget extends StatelessWidget {
                     )
                   ],
                 ),
+                if (_hasImage(enquiry.transactionImage)) ...[
+                  const SizedBox(height: 8),
+                  InkWell(
+                    onTap: () =>
+                        _showImageDialog(context, enquiry.transactionImage),
+                    child: Container(
+                      width: 50,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        border:
+                            Border.all(color: Colors.blue.shade200, width: 1.5),
+                        color: const Color(0xffF4F4F4),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: _buildImageWidget(enquiry.transactionImage,
+                            fit: BoxFit.cover),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
             const SizedBox(
@@ -173,11 +198,50 @@ class CustomerCardWidget extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text_Widget(
-                            text: enquiry.customerName,
-                            color: black0000,
-                            fontweight: wt500,
-                            fontSize: font13),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: Text_Widget(
+                                  text: enquiry.customerName,
+                                  color: black0000,
+                                  fontweight: wt500,
+                                  fontSize: font13),
+                            ),
+                            if (enquiry.paymentMode
+                                .toLowerCase()
+                                .contains("payment link"))
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFE8F5E9),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
+                                      color: const Color(0xFF81C784),
+                                      width: 1),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.link,
+                                      size: 12,
+                                      color: Color(0xFF2E7D32),
+                                    ),
+                                    const SizedBox(width: 3),
+                                    Text_Widget(
+                                      text: "Payment Link",
+                                      fontSize: font11,
+                                      fontweight: wt600,
+                                      color: const Color(0xFF2E7D32),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
                         sizedBoxHT5,
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.end,
@@ -194,15 +258,17 @@ class CustomerCardWidget extends StatelessWidget {
                                     textOverflow: TextOverflow
                                         .ellipsis, // Truncate with ellipsis if too long
                                   ),
-                                  enquiry.enquiryStatus == "SALE"
-                                      ? Text_Widget(
-                                          text: enquiry.customerId,
-                                          fontSize: font13,
-                                          color: grey5A5A,
-                                          textOverflow: TextOverflow
-                                              .ellipsis, // Truncate with ellipsis
-                                        )
-                                      : const SizedBox(),
+                                  // enquiry.enquiryStatus == "SALE"
+                                  Text_Widget(
+                                    text: enquiry.customerCode.isNotEmpty
+                                        ? enquiry.customerCode
+                                        : enquiry.customerId,
+                                    fontSize: font13,
+                                    color: grey5A5A,
+                                    textOverflow: TextOverflow
+                                        .ellipsis, // Truncate with ellipsis
+                                  )
+                                  // : const SizedBox(),
                                 ],
                               ),
                             ),
@@ -435,7 +501,7 @@ class CustomerCardWidget extends StatelessWidget {
                                   DateTime.parse(
                                       enquiry.enquiryDate.toString()),
                                 ),
-                                style: TextStyle(fontSize: 10),
+                                style: const TextStyle(fontSize: 10),
                               ),
                             ],
                           )
@@ -465,6 +531,126 @@ class CustomerCardWidget extends StatelessWidget {
         ),
       );
     });
+  }
+
+  bool _hasImage(dynamic img) {
+    if (img == null) return false;
+    if (img is Uint8List) return img.isNotEmpty;
+    if (img is Blob) return img.bytes.isNotEmpty;
+    if (img is String) return img.trim().isNotEmpty;
+    return false;
+  }
+
+  Widget _buildImageWidget(dynamic img, {BoxFit fit = BoxFit.cover}) {
+    if (img == null) return const SizedBox();
+    if (img is Uint8List) {
+      return Image.memory(img, fit: fit, filterQuality: FilterQuality.high);
+    }
+    if (img is Blob) {
+      return Image.memory(img.bytes,
+          fit: fit, filterQuality: FilterQuality.high);
+    }
+    if (img is String && img.isNotEmpty) {
+      if (img.startsWith('http')) {
+        return Image.network(img,
+            fit: fit, errorBuilder: (_, __, ___) => const SizedBox());
+      }
+    }
+    return const SizedBox();
+  }
+
+  void _showImageDialog(BuildContext context, dynamic img) {
+    showDialog(
+      context: context,
+      barrierColor: Colors.black87,
+      builder: (context) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.all(20),
+          child: Container(
+            constraints: const BoxConstraints(
+              maxWidth: 700,
+              maxHeight: 750,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Header
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 12, 12),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Transaction Document',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: const Icon(Icons.close),
+                        tooltip: 'Close',
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Image
+                Flexible(
+                  child: Container(
+                    width: double.infinity,
+                    color: Colors.grey.shade100,
+                    padding: const EdgeInsets.all(16),
+                    child: InteractiveViewer(
+                      minScale: 0.5,
+                      maxScale: 5,
+                      child: _buildImageWidget(
+                        img,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Bottom hint
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.zoom_in,
+                        size: 16,
+                        color: Colors.grey.shade600,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Pinch to zoom',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 }
 
