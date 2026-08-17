@@ -99,75 +99,16 @@ class ServiceTechnicianProvider with ChangeNotifier {
         }
       }
 
-
-      for (String region in regions) {
-        final salesExecSnapshot = await FirebaseFirestore.instance
-            .collection("STAFF_DETAILS")
-            .where('STAFF_JOB_ROLE', isEqualTo: 'Service Technician')
-            .where('STAFF_REGION', isEqualTo: region)
-            .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
-            .get();
-
-        session.trackRead("STAFF_DETAILS",
-            "STAFF_JOB_ROLE=Service Technician,STAFF_REGION=$region,ACTIVE_CUSTOMER=YES", salesExecSnapshot.docs.length);
-
-        print(
-            "Found ${salesExecSnapshot.docs.length} executives for region $region");
-
-        List<StaffDetailsClass> salesExecs = [];
-
-        for (var doc in salesExecSnapshot.docs) {
-          Map<String, dynamic> data = doc.data();
-          String addedDate = '';
-          if (data['ADDED_TIME'] != null) {
-            if (data['ADDED_TIME'] is Timestamp) {
-              addedDate = DateFormat('dd-MM-yyyy').format((data['ADDED_TIME'] as Timestamp).toDate());
-            } else if (data['ADDED_TIME'] is String) {
-              addedDate = data['ADDED_TIME'];
-            }
-          }
-          String vacationFrom = '';
-          String vacationTo = '';
-
-          if (data['VACATION_FROM'] != null && data['VACATION_FROM'] is Timestamp) {
-            vacationFrom = DateFormat('dd-MM-yyyy').format((data['VACATION_FROM'] as Timestamp).toDate());
-          }
-
-          if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
-            vacationTo = DateFormat('dd-MM-yyyy').format((data['VACATION_TO'] as Timestamp).toDate());
-          }
-
-// In SalesManagerMainProvider
-          final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
-          salesExecs.add(StaffDetailsClass(
-            data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
-            data['SECTION'] ??'',
-            data['TRANSFER_TO_ROUTE_ID'] ??'',
-            data['STAFF_JOB_ROLE'] ?? '',
-            data['STAFF_ID'] ?? '',
-            data['STAFF_REGION'] ?? '',
-            data['STAFF_REGION_ID'] ?? '',
-            data['STAFF_EMPLOYEE_ID'] ?? '',
-            data['STAFF_EMIRATES_ID'] ?? '',
-            data['STAFF_NAME'] ?? '',
-            data['STAFF_IMAGE'] ?? '',
-            data['STAFF_PHONE_NUMBER'] ?? '',
-            data['STAFF_WHATSAPP_NUMBER'] ?? '',
-            data['STAFF_LATITUDE']?.toString() ?? '',
-            data['STAFF_LONGITUDE']?.toString() ?? '',
-            getStringList(data['STAFF_ROUTE']),
-            getStringList(data['STAFF_ROUTE_ID']),
-            data['ACTIVE_CUSTOMER'] ?? 'NO',
-            data['VACATION_STATUS'] ?? '',
-            addedDate, vacationFrom,
-            vacationTo,
-            (data['CREDIT_LIMIT'] ?? 0).toDouble(),
-          ));
+      // Group technicians by region in memory without duplicate Firestore queries
+      regionServiceTechnician.clear();
+      for (var tech in loginServiceTechnicianList) {
+        if (tech.staffRegion.isNotEmpty) {
+          regionServiceTechnician
+              .putIfAbsent(tech.staffRegion, () => [])
+              .add(tech);
         }
-
-
-        regionServiceTechnician[region] = salesExecs;
       }
+
       notifyListeners();
     } catch (e) {
       print("Error fetching staff details: $e");
