@@ -34,7 +34,7 @@ class GMProfileModel {
       loginNumber: (map['STAFF_PHONE_NUMBER'] ?? "").toString(),
       designation: (map['STAFF_JOB_ROLE'] ?? "").toString(),
       region: (map['STAFF_REGION'] ?? "").toString(),
-      imageStr: (map['STAFF_IMAGE'] ?? map['STAFF_IMAGE_BASE64'])?.toString(),
+      imageStr: map['STAFF_IMAGE']?.toString(),
     );
   }
 
