@@ -3819,11 +3819,34 @@ class ActivityLogsProvider with ChangeNotifier {
     }
   }
 
+  bool isLastThreeLogsLoading = false;
+
+  void addActivityLogOptimistically(Map<String, dynamic> logData, String docId) {
+    try {
+      final newLog = ActivityModel.fromMap(logData, docId: docId);
+      // Remove any existing log with the same ID if editing
+      ThreeitemfilteractivityLogsList.removeWhere((item) => item.id == docId);
+      // Insert new log at the top
+      ThreeitemfilteractivityLogsList.insert(0, newLog);
+      // Keep only top 3 items
+      if (ThreeitemfilteractivityLogsList.length > 3) {
+        ThreeitemfilteractivityLogsList =
+            ThreeitemfilteractivityLogsList.sublist(0, 3);
+      }
+      notifyListeners();
+    } catch (e) {
+      print('Error adding activity log optimistically: $e');
+    }
+  }
+
   Future<void> fetchLastThreeActivityLogs(String userID) async {
-     final session = FirestoreLogger.I.startSession(
+    final session = FirestoreLogger.I.startSession(
       functionName: 'fetchLastThreeActivityLogs',
     );
-    ThreeitemfilteractivityLogsList.clear();
+    if (ThreeitemfilteractivityLogsList.isEmpty) {
+      isLastThreeLogsLoading = true;
+      notifyListeners();
+    }
     print("fetch staRTT");
     print(userID);
     try {
@@ -3834,7 +3857,7 @@ class ActivityLogsProvider with ChangeNotifier {
           .orderBy('CREATED_AT', descending: true)
           .limit(3)
           .get();
-          session.trackRead('CUSTOMER_LOGS', 'get', querySnapshot.docs.length);
+      session.trackRead('CUSTOMER_LOGS', 'get', querySnapshot.docs.length);
 
       print(
           "📦 Fetched ${querySnapshot.docs.length} documents for customer $userID");
@@ -3848,17 +3871,15 @@ class ActivityLogsProvider with ChangeNotifier {
         return ActivityModel.fromMap(data, docId: doc.id);
       }).toList();
 
-      // Notify listeners if this is part of a ChangeNotifier
       notifyListeners();
     } catch (e) {
       print('Error fetching last three activity logs: $e');
-      ThreeitemfilteractivityLogsList = [];
+    } finally {
+      isLastThreeLogsLoading = false;
       notifyListeners();
+      session.end();
     }
     print("fetch ENDED ${ThreeitemfilteractivityLogsList.length}");
-
-    notifyListeners();
-    session.end();
   }
 
   String agentName = "";

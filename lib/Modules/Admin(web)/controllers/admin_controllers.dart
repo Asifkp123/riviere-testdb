@@ -14297,12 +14297,13 @@ List<String> locationNamesTo=[];
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCustomers',
     );
-    print("fvggvvggvvgvg");
+    print("fvggvvgsasasasasgvvgvg");
     try {
       isLoadingCustomers = true;
       // notifyListeners();
 
-      final QuerySnapshot snapshot = await db.collection("CUSTOMERS").get();
+      final QuerySnapshot snapshot =
+      await db.collection("CUSTOMERS").limit(100).get();
       session.trackRead('CUSTOMERS', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
@@ -14322,18 +14323,17 @@ List<String> locationNamesTo=[];
             streetName: data['STREET_NAME']?.toString() ?? '',
             mainRoad: data['MAIN_ROAD']?.toString() ?? '',
 
-            // Handle list or single number
             mobileNumbers: (data['CUSTOMER_PHONE_NUMBERS'] is List)
                 ? List<String>.from(data['CUSTOMER_PHONE_NUMBERS'])
                 : (data['CUSTOMER_PHONE_NUMBERS'] != null)
-                    ? [data['CUSTOMER_PHONE_NUMBERS'].toString()]
-                    : [],
+                ? [data['CUSTOMER_PHONE_NUMBERS'].toString()]
+                : [],
 
             whatsappNumber: (data['WHATSAPP_NUMBER'] is List)
                 ? List<String>.from(data['WHATSAPP_NUMBER'])
                 : (data['WHATSAPP_NUMBER'] != null)
-                    ? [data['WHATSAPP_NUMBER'].toString()]
-                    : [],
+                ? [data['WHATSAPP_NUMBER'].toString()]
+                : [],
 
             buildingName: data['BUILDING_NAME']?.toString() ?? '',
             buildingNumber: data['BUILDING_NUMBER']?.toString() ?? '',
@@ -14343,26 +14343,26 @@ List<String> locationNamesTo=[];
             currentSupplier: data['CURRENT_SUPPLIER']?.toString() ?? '',
 
             weeklyConsumption:
-                int.tryParse(data['REQUIRED_BOTTLES']?.toString() ?? '0') ?? 0,
+            int.tryParse(data['REQUIRED_BOTTLES']?.toString() ?? '0') ?? 0,
             currentWeeklyConsumption: int.tryParse(
-                    data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? '0') ??
+                data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? '0') ??
                 0,
             bottlePrice:
-                double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
+            double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
             numberOfDispensers:
-                int.tryParse(data['NUMBER_OF_DISPENSER']?.toString() ?? '0') ??
-                    0,
+            int.tryParse(data['NUMBER_OF_DISPENSER']?.toString() ?? '0') ??
+                0,
 
             landMark: data['LAND_MARK']?.toString() ?? '',
             remark: data['REMARKS']?.toString() ?? '',
 
             isBachelor: data['BACHELOR']?.toString().toUpperCase() == 'YES',
             isExistingCustomer:
-                data['EXISTING_CUSTOMER']?.toString().toUpperCase() == 'YES',
+            data['EXISTING_CUSTOMER']?.toString().toUpperCase() == 'YES',
             doNotDisturb: data['DND_STATUS']?.toString().toUpperCase() == 'YES',
 
             addedDate:
-                (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+            (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
 
             buildingLocation: data['BUILDING_LOCATION']?.toString() ?? '',
             customerType: data['CUSTOMER_CATEGORY']?.toString() ?? '',
@@ -14371,8 +14371,8 @@ List<String> locationNamesTo=[];
             serviceDay: data['DELIVERY_DAY'] is List
                 ? List<dynamic>.from(data['DELIVERY_DAY'])
                 : (data['DELIVERY_DAY'] != null
-                    ? [data['DELIVERY_DAY'].toString()]
-                    : []),
+                ? [data['DELIVERY_DAY'].toString()]
+                : []),
             mobilenumber: data['CUSTOMER_PHONE']?.toString() ?? '',
             dsrBottleCount: _toInt(data['DSR_BOTTLES']),
             followUpDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ??
@@ -16025,102 +16025,7 @@ List<String> locationNamesTo=[];
   List<CustomerComplaintModel> customerComplaints = [];
   bool isLoadingComplaints = false;
 
-  void getCustomerComplaints() async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'getCustomerComplaints',
-    );
-    customerComplaints.clear();
-    isLoadingComplaints = true;
-    notifyListeners();
 
-    try {
-      QuerySnapshot snapshot = await db.collection('CUSTOMER_COMPLAINTS').get();
-      session.trackRead('CUSTOMER_COMPLAINTS', 'query', snapshot.docs.length);
-      for (int i = 0; i < snapshot.docs.length; i++) {
-        var doc = snapshot.docs[i];
-        Map map = doc.data() as Map;
-
-        String complaintId = map["COMPLAINT_ID"] ?? "-";
-        String customerId = map["CUSTOMER_ID"] ?? "-";
-        String customerName = map["CUSTOMER_NAME"] ?? "-";
-        List<String> complaintTypes =
-            List<String>.from(map["COMPLAINT_TYPES"] ?? []);
-        String bottleType = map["BOTTLE_TYPE"] ?? "-";
-        int bottleCount = map["BOTTLE_COUNT"] ?? 0;
-        String complaintDetails = map["COMPLAINT_DETAILS"] ?? "-";
-        String status = map["STATUS"] ?? "PENDING";
-        Timestamp addedDate = map["ADDED_DATE"] ?? Timestamp.now();
-        String addedBy = map["ADDED_BY"] ?? "-";
-
-        // Handle specific complaint type data
-        List<String> waterQualityIssues = [];
-        List<String> bottleQualityIssues = [];
-        List<String> deliveryProblems = [];
-        List<String> salesmanBehavior = [];
-        List<String> subscriptionIssues = [];
-        List<String> coolerProblems = [];
-        List<String> bottleDispenserIssues = [];
-
-        if (bottleType == 'Water Quality' &&
-            map.containsKey('WATER_QUALITY_ISSUES')) {
-          waterQualityIssues =
-              List<String>.from(map["WATER_QUALITY_ISSUES"] ?? []);
-        } else if (bottleType == 'Bottle Quality' &&
-            map.containsKey('BOTTLE_QUALITY_ISSUES')) {
-          bottleQualityIssues =
-              List<String>.from(map["BOTTLE_QUALITY_ISSUES"] ?? []);
-        } else if (bottleType == 'Delivery Problems' &&
-            map.containsKey('DELIVERY_PROBLEMS')) {
-          deliveryProblems = List<String>.from(map["DELIVERY_PROBLEMS"] ?? []);
-        } else if (bottleType == 'Salesman Behavior' &&
-            map.containsKey('SALESMAN_BEHAVIOR_ISSUES')) {
-          salesmanBehavior =
-              List<String>.from(map["SALESMAN_BEHAVIOR_ISSUES"] ?? []);
-        } else if (bottleType == 'Subscription Issues' &&
-            map.containsKey('SUBSCRIPTION_ISSUES')) {
-          subscriptionIssues =
-              List<String>.from(map["SUBSCRIPTION_ISSUES"] ?? []);
-        } else if (bottleType == 'Cooler Problems' &&
-            map.containsKey('COOLER_PROBLEMS')) {
-          coolerProblems = List<String>.from(map["COOLER_PROBLEMS"] ?? []);
-        } else if (bottleType == 'Bottle Dispenser Issues' &&
-            map.containsKey('BOTTLE_DISPENSER_ISSUES')) {
-          bottleDispenserIssues =
-              List<String>.from(map["BOTTLE_DISPENSER_ISSUES"] ?? []);
-        }
-
-        CustomerComplaintModel complaintModel = CustomerComplaintModel(
-          complaintId: complaintId,
-          customerId: customerId,
-          customerCode: map["CUSTOMER_CODE"]?.toString() ?? "",
-          customerName: customerName,
-          complaintTypes: complaintTypes,
-          bottleType: bottleType,
-          bottleCount: bottleCount,
-          complaintDetails: complaintDetails,
-          status: status,
-          addedDate: addedDate,
-          addedBy: addedBy,
-          waterQualityIssues: waterQualityIssues,
-          bottleQualityIssues: bottleQualityIssues,
-          deliveryProblems: deliveryProblems,
-          salesmanBehavior: salesmanBehavior,
-          subscriptionIssues: subscriptionIssues,
-          coolerProblems: coolerProblems,
-          bottleDispenserIssues: bottleDispenserIssues,
-        );
-
-        customerComplaints.add(complaintModel);
-      }
-      notifyListeners();
-    } catch (e) {
-      print("Error fetching customer complaints: $e");
-    } finally {
-      isLoadingComplaints = false;
-      notifyListeners();
-      session.end();
-    }
-  }
 
   DateTime? vacationFromDate;
   DateTime? vacationToDate;
@@ -26646,100 +26551,6 @@ String customerFirebaseIndex='';
     notifyListeners();
   }
 
-  Future<void> fetchFiltersFromBills() async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchFiltersFromBills',
-    );
-    print("Fetching Filters from BILLS...");
-
-    // 🔹 Fetch BILLS
-    final billsSnapshot = await db.collection('BILLS').get();
-    session.trackRead('BILLS', 'query', billsSnapshot.docs.length);
-
-    // 🔹 Fetch PRODUCTS collection
-    final productsSnapshot = await db.collection('PRODUCTS').get();
-    session.trackRead('BILLS', 'query', productsSnapshot.docs.length);
-
-    // 🔹 Fetch COUPONS collection
-    final couponsSnapshot = await db.collection('COUPONS').get();
-    session.trackRead('BILLS', 'query', couponsSnapshot.docs.length);
-
-    focListForReport = ['FOC', 'All'];
-    mFocListForReport = ['MFOC', 'All'];
-    productFilterList = ['Product', 'All'];
-
-    Set<String> focSet = {};
-    Set<String> mFocSet = {};
-    Set<String> productSet = {};
-
-    // =========================
-    // ✅ LOOP BILLS (Only for FOC, MFOC, Five Gallon)
-    // =========================
-    for (var doc in billsSnapshot.docs) {
-      final data = doc.data();
-
-      final foc = data['FOC_BOTTLES'];
-      final mFoc = data['M_FOC_BOTTLES'];
-      final fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'];
-
-      // ✅ FOC
-      if (foc != null && foc is num && foc > 0) {
-        focSet.add(foc.toString());
-      }
-
-      // ✅ MFOC
-      if (mFoc != null && mFoc is num && mFoc > 0) {
-        mFocSet.add(mFoc.toString());
-      }
-
-      // ✅ Five Gallon
-      if (fiveGallon != null && fiveGallon is num && fiveGallon > 0) {
-        productSet.add("FILLED_FIVE_GALLON_BOTTLE");
-      }
-    }
-
-    // =========================
-    // ✅ PRODUCTS COLLECTION → PRODUCT_NAME
-    // =========================
-    for (var doc in productsSnapshot.docs) {
-      final data = doc.data();
-      final productName = data['PRODUCT_NAME'];
-
-      if (productName != null &&
-          productName is String &&
-          productName.trim().isNotEmpty) {
-        productSet.remove("Filled Five Gallon Bottle");
-        productSet.remove("Empty Five Gallon Bottle");
-        productSet.add(productName.trim());
-      }
-    }
-
-    // =========================
-    // ✅ COUPONS COLLECTION → NAME
-    // =========================
-    for (var doc in couponsSnapshot.docs) {
-      final data = doc.data();
-      final couponName = data['NAME'];
-
-      if (couponName != null &&
-          couponName is String &&
-          couponName.trim().isNotEmpty) {
-        productSet.add(couponName.trim());
-      }
-    }
-
-    // =========================
-    // ✅ ADD TO LIST
-    // =========================
-    focListForReport.addAll(focSet);
-    mFocListForReport.addAll(mFocSet);
-    productFilterList.addAll(productSet);
-
-    print("PRODUCT FILTER LIST: $productFilterList");
-
-    notifyListeners();
-    session.end();
-  }
 
   void onFocChanged(String value) {
     selectedFocForReport = value;
@@ -32028,39 +31839,115 @@ String customerFirebaseIndex='';
   }
 
   /// ================= ADDON FUNCTION: DELETE COUPON FROM STOCKS [PRODUCTS] =================
+  // Future<void> deleteCouponFromStocks({
+  //   required String docId,
+  //   String? couponId,
+  //   String? regionId,
+  // })
+  // async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'deleteCouponFromStocks',
+  //   );
+  //   try {
+  //     final String cId =
+  //         (couponId != null && couponId.trim().isNotEmpty) ? couponId.trim() : docId;
+  //     final String rId = (regionId ?? "").trim();
+  //
+  //     print(
+  //         "🗑️ Deleting Coupon from STOCKS[PRODUCTS] | docId: $docId, couponId: $cId, regionId: $rId");
+  //
+  //     QuerySnapshot stockSnapshot;
+  //     if (rId.isNotEmpty) {
+  //       stockSnapshot = await db
+  //           .collection("STOCKS")
+  //           .where("REGION_ID", isEqualTo: rId)
+  //           .get();
+  //       session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
+  //     } else {
+  //       stockSnapshot = await db.collection("STOCKS").get();
+  //       session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
+  //     }
+  //
+  //     // Fallback: If region-specific query returned 0 documents, search across all STOCKS
+  //     if (stockSnapshot.docs.isEmpty && rId.isNotEmpty) {
+  //       stockSnapshot = await db.collection("STOCKS").get();
+  //       session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
+  //     }
+  //
+  //     print("📦 Found ${stockSnapshot.docs.length} STOCKS documents to check");
+  //
+  //     final Set<String> targetIds = {docId, cId}.where((id) => id.isNotEmpty).toSet();
+  //
+  //     await Future.wait(stockSnapshot.docs.map((stockDoc) async {
+  //       try {
+  //         final productsCollection = stockDoc.reference.collection("PRODUCTS");
+  //
+  //         // 1. Check and delete direct doc matches for possible IDs
+  //         for (final id in targetIds) {
+  //           final productRef = productsCollection.doc(id);
+  //           final docSnap = await productRef.get();
+  //           session.trackRead('STOCKS', 'query', 1);
+  //
+  //           if (docSnap.exists) {
+  //             await productRef.delete();
+  //             session.trackDelete('STOCKS', 'doc');
+  //             print("✅ Deleted product doc $id from STOCK: ${stockDoc.id}");
+  //           }
+  //         }
+  //
+  //         // 2. Query and delete any docs with matching COUPON_ID field in PRODUCTS
+  //         for (final id in targetIds) {
+  //           final querySnap = await productsCollection
+  //               .where("COUPON_ID", isEqualTo: id)
+  //               .get();
+  //           session.trackRead('STOCKS', 'query', querySnap.docs.length);
+  //
+  //           for (final pDoc in querySnap.docs) {
+  //             await pDoc.reference.delete();
+  //             session.trackDelete('STOCKS', 'doc');
+  //             print(
+  //                 "✅ Deleted matched COUPON_ID $id product doc ${pDoc.id} from STOCK: ${stockDoc.id}");
+  //           }
+  //         }
+  //       } catch (e) {
+  //         print("🔥 Error in stock ${stockDoc.id}: $e");
+  //       }
+  //     }));
+  //
+  //     print("🎉 Completed deletion of coupon from STOCKS[PRODUCTS]");
+  //   } catch (e) {
+  //     print("❌ Error deleting coupon from STOCKS[PRODUCTS]: $e");
+  //   } finally {
+  //     session.end();
+  //   }
+  // }
   Future<void> deleteCouponFromStocks({
     required String docId,
     String? couponId,
-    String? regionId,
-  }) async {
+    required String regionId,
+  })
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deleteCouponFromStocks',
     );
     try {
       final String cId =
-          (couponId != null && couponId.trim().isNotEmpty) ? couponId.trim() : docId;
-      final String rId = (regionId ?? "").trim();
-
+      (couponId != null && couponId.trim().isNotEmpty) ? couponId.trim() : docId;
+      final String rId = regionId.trim();
+      if (rId.isEmpty) {
+        print("⚠️ regionId empty — STOCKS deletion skipped for docId: $docId");
+        showToast("Region ID is empty. Cannot delete coupon from stocks.");
+        session.end();
+        return;
+      }
       print(
           "🗑️ Deleting Coupon from STOCKS[PRODUCTS] | docId: $docId, couponId: $cId, regionId: $rId");
 
-      QuerySnapshot stockSnapshot;
-      if (rId.isNotEmpty) {
-        stockSnapshot = await db
-            .collection("STOCKS")
-            .where("REGION_ID", isEqualTo: rId)
-            .get();
-        session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
-      } else {
-        stockSnapshot = await db.collection("STOCKS").get();
-        session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
-      }
-
-      // Fallback: If region-specific query returned 0 documents, search across all STOCKS
-      if (stockSnapshot.docs.isEmpty && rId.isNotEmpty) {
-        stockSnapshot = await db.collection("STOCKS").get();
-        session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
-      }
+      final QuerySnapshot stockSnapshot = await db
+          .collection("STOCKS")
+          .where("REGION_ID", isEqualTo: rId)
+          .get();
+      session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
 
       print("📦 Found ${stockSnapshot.docs.length} STOCKS documents to check");
 
@@ -32070,7 +31957,6 @@ String customerFirebaseIndex='';
         try {
           final productsCollection = stockDoc.reference.collection("PRODUCTS");
 
-          // 1. Check and delete direct doc matches for possible IDs
           for (final id in targetIds) {
             final productRef = productsCollection.doc(id);
             final docSnap = await productRef.get();
@@ -32080,21 +31966,6 @@ String customerFirebaseIndex='';
               await productRef.delete();
               session.trackDelete('STOCKS', 'doc');
               print("✅ Deleted product doc $id from STOCK: ${stockDoc.id}");
-            }
-          }
-
-          // 2. Query and delete any docs with matching COUPON_ID field in PRODUCTS
-          for (final id in targetIds) {
-            final querySnap = await productsCollection
-                .where("COUPON_ID", isEqualTo: id)
-                .get();
-            session.trackRead('STOCKS', 'query', querySnap.docs.length);
-
-            for (final pDoc in querySnap.docs) {
-              await pDoc.reference.delete();
-              session.trackDelete('STOCKS', 'doc');
-              print(
-                  "✅ Deleted matched COUPON_ID $id product doc ${pDoc.id} from STOCK: ${stockDoc.id}");
             }
           }
         } catch (e) {
@@ -32109,7 +31980,6 @@ String customerFirebaseIndex='';
       session.end();
     }
   }
-
   // /// ================= CLEANUP ORPHANED STOCKS COUPONS =================
   // Future<void> cleanupOrphanedStockCoupons() async {
   //   final session = FirestoreLogger.I.startSession(

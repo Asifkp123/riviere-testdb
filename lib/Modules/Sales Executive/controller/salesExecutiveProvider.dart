@@ -9123,12 +9123,14 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<BuildingModel> buildingsList = [];
   List<BuildingModel> filteredBuildingsList = [];
   bool isBuildingLoading = false;
+  Map<String, List<BuildingModel>> _cachedBuildingsMap = {};
 
   Future<void> fetchBuildings(
     String region,
     String route,
     String location, {
     bool fromLoc = false,
+    bool forceRefresh = false,
   }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBuildings',
@@ -9143,6 +9145,20 @@ class SalesExecutiveProvider with ChangeNotifier {
       session.end();
       return;
     }
+
+    final String cacheKey = "$region:$routeStr:$location:$fromLoc";
+
+    // ── Serve from in-memory cache if available ──────────────────────────────
+    if (!forceRefresh && _cachedBuildingsMap.containsKey(cacheKey)) {
+      buildingsList = List.from(_cachedBuildingsMap[cacheKey]!);
+      filteredBuildingsList = List.from(buildingsList);
+      hasFetchedBuildings = true;
+      isBuildingLoading = false;
+      notifyListeners();
+      session.end();
+      return;
+    }
+
     try {
       isBuildingLoading = true;
       hasFetchedBuildings = false;
@@ -9205,6 +9221,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         }).toList();
 
         filteredBuildingsList = List.from(buildingsList);
+        _cachedBuildingsMap[cacheKey] = List.from(buildingsList);
       }
 
       hasFetchedBuildings = true;
@@ -9996,8 +10013,10 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   Future<void> changeRoute(int index, String region) async {
     selectRouteFromAddEnquiry(index, notify: false);
-    await fetchLocation(selectedRoute, region);
-    await fetchBuildings(region, selectedRoute, '', fromLoc: true);
+    await Future.wait([
+      fetchLocation(selectedRoute, region),
+      fetchBuildings(region, selectedRoute, '', fromLoc: true),
+    ]);
     notifyListeners();
   }
 
@@ -10284,23 +10303,18 @@ class SalesExecutiveProvider with ChangeNotifier {
     try {
       switch (enquiryStatus) {
         case "FOLLOW_UP":
-          final followUpSnapShot = await db
-              .collection("ENQUIRIES")
-              .where("ADDED_BY_ID", isEqualTo: userId)
-              .where("REGION_ID", isEqualTo: regionId)
-              .where("ROUTE_NUMBER", isEqualTo: route)
-              .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
-              .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
-              .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
-              .orderBy("FOLLOW_UP_DATE", descending: true)
-              .get();
-          session.trackRead("ENQUIRIES", "followup-user-$userId",
-              followUpSnapShot.docs.length);
-
-          QuerySnapshot<Map<String, dynamic>>? followedUpSnapShot;
-
-          try {
-            followedUpSnapShot = await db
+          final results = await Future.wait([
+            db
+                .collection("ENQUIRIES")
+                .where("ADDED_BY_ID", isEqualTo: userId)
+                .where("REGION_ID", isEqualTo: regionId)
+                .where("ROUTE_NUMBER", isEqualTo: route)
+                .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+                .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
+                .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
+                .orderBy("FOLLOW_UP_DATE", descending: true)
+                .get(),
+            db
                 .collection("ENQUIRIES")
                 .where("ADDED_BY_ID", isEqualTo: userId)
                 .where("REGION_ID", isEqualTo: regionId)
@@ -10310,25 +10324,38 @@ class SalesExecutiveProvider with ChangeNotifier {
                     isGreaterThanOrEqualTo: startDate)
                 .where("FOLLOWUP_STATUS_DATE", isLessThanOrEqualTo: endDate)
                 .orderBy("FOLLOWUP_STATUS_DATE", descending: true)
-                .get();
+                .get()
+                .catchError((e) {
+              print("FOLLOWUP_STATUS_DATE query failed: $e");
+              return null;
+            }),
+          ]);
+
+          final followUpSnapShot =
+              results[0] as QuerySnapshot<Map<String, dynamic>>?;
+          final followedUpSnapShot =
+              results[1] as QuerySnapshot<Map<String, dynamic>>?;
+
+          if (followUpSnapShot != null) {
+            session.trackRead("ENQUIRIES", "followup-user-$userId",
+                followUpSnapShot.docs.length);
+          }
+          if (followedUpSnapShot != null) {
             session.trackRead("ENQUIRIES", "followedup-status-user-$userId",
                 followedUpSnapShot.docs.length);
-          } catch (e) {
-            print("FOLLOWUP_STATUS_DATE query failed: $e");
-            followedUpSnapShot = null;
           }
 
           final allDocs = [
-            ...followUpSnapShot.docs,
+            ...(followUpSnapShot?.docs ?? []),
             ...(followedUpSnapShot?.docs ?? []),
           ];
 
           final uniqueDocs = allDocs
               .fold<Map<String, QueryDocumentSnapshot<Map<String, dynamic>>>>(
                   {}, (map, doc) {
-                map[doc.id] = doc;
-                return map;
-              })
+            map[doc.id] = doc;
+            return map;
+          })
               .values
               .toList();
 
@@ -26988,25 +27015,20 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       executiveReportCouponList.clear();
 
-      if (couponIds.isNotEmpty) {
-        List<Future<DocumentSnapshot>> futures = [];
-        for (String couponId in couponIds) {
-          futures.add(db.collection('COUPONS').doc(couponId).get());
-          session.trackRead("COUPONS", couponId);
+      Map<String, String> uniqueCoupons = {};
+      for (var item in executiveAllReportData) {
+        String cId = item['couponId']?.toString() ?? '';
+        String cName = item['couponName']?.toString() ?? '';
+        if (cId.isNotEmpty && !uniqueCoupons.containsKey(cId)) {
+          uniqueCoupons[cId] = cName.isNotEmpty ? cName : cId;
         }
+      }
 
-        List<DocumentSnapshot> couponDocs = await Future.wait(futures);
-
-        for (var couponDoc in couponDocs) {
-          if (couponDoc.exists) {
-            Map<String, dynamic> couponData =
-                couponDoc.data() as Map<String, dynamic>;
-            executiveReportCouponList.add({
-              'couponId': couponDoc.id,
-              'name': couponData['NAME'] ?? '',
-            });
-          }
-        }
+      for (var entry in uniqueCoupons.entries) {
+        executiveReportCouponList.add({
+          'couponId': entry.key,
+          'name': entry.value,
+        });
       }
 
       filterExecutiveReportData();

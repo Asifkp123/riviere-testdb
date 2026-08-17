@@ -7203,7 +7203,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   /// backend function
 
   Future<void> fetchAllSalesCountAndAmountsRegionWise(
-      DateTime startDate, DateTime endDate, String regionId) async {
+      DateTime startDate, DateTime endDate, String regionId)
+  async {
     if (isFetchingSalesReport) {
       return;
     }
