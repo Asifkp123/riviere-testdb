@@ -2161,150 +2161,88 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   String creditSearchQuery = '';
   bool isSortAscending = true;
   bool hasInitialDataFetch = false;
-  Future<void> fetchSettlementReport({String? regionId}) async {
-    print("cliked..............");
-    try {
-      hasInitialDataFetch = true;
-      Query query = db.collection('CASHIER_SETTLEMENT');
-      // .where("TYPE", isEqualTo: "CREDIT");
 
-      if (regionId != null && regionId != "All") {
-        query = query.where("REGION_ID", isEqualTo: regionId);
-      }
+  // --- Cashier Settlement Pagination State ---
+  int settlementPageSize = 100;
+  int settlementCurrentPageIndex = 0;
+  List<List<DocumentSnapshot>> settlementPages = [];
+  DocumentSnapshot? settlementLastDocument;
+  int settlementDocCount = 0;
 
-      query = query.orderBy("ADDED_DATE", descending: true);
+  String? _currentSettlementRegionId;
+  String? _currentSettlementRouteNo;
+  String? _currentSettlementStaffJobRole;
+  String? _currentSettlementStaffId;
+  String? _currentSettlementCashierId;
+  DateTime? _currentSettlementStartDate;
+  DateTime? _currentSettlementEndDate;
 
-      final QuerySnapshot snapshot = await query.get();
+  Query<Map<String, dynamic>> _buildSettlementBaseQuery() {
+    Query<Map<String, dynamic>> query =
+        FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
 
-      List<SettlementReportClass> fetchedSettlements = snapshot.docs.map((doc) {
-        return SettlementReportClass.fromJson(
-            doc.data() as Map<String, dynamic>);
-      }).toList();
-
-      settlementReportList = fetchedSettlements;
-      filteredSettlementReport = fetchedSettlements;
-      clearCreditSettlementSearch();
-      notifyListeners();
-
-      // print('Settlements fetched successfully: ${settlementReportList.length} items');
-    } catch (e) {
-      print('Error fetching cashier settlements: $e');
-      settlementReportList = [];
-      isLoading = false;
-      notifyListeners();
+    if (_currentSettlementRegionId != null &&
+        _currentSettlementRegionId!.isNotEmpty &&
+        _currentSettlementRegionId != "All" &&
+        _currentSettlementRegionId != "Region") {
+      query = query.where('REGION_ID', isEqualTo: _currentSettlementRegionId);
     }
+
+    if (_currentSettlementRouteNo != null &&
+        _currentSettlementRouteNo!.isNotEmpty &&
+        _currentSettlementRouteNo != "All" &&
+        _currentSettlementRouteNo != "Select Routes" &&
+        _currentSettlementRouteNo != "Route") {
+      query =
+          query.where('ROUTE_NUMBER', arrayContains: _currentSettlementRouteNo);
+    }
+
+    if (_currentSettlementStaffJobRole != null &&
+        _currentSettlementStaffJobRole!.isNotEmpty &&
+        _currentSettlementStaffJobRole != "All" &&
+        _currentSettlementStaffJobRole != "Staff Type") {
+      query = query.where('STAFF_JOB_ROLE',
+          isEqualTo: _currentSettlementStaffJobRole);
+    }
+
+    if (_currentSettlementStaffId != null &&
+        _currentSettlementStaffId!.isNotEmpty &&
+        _currentSettlementStaffId != "All") {
+      query = query.where('STAFF_ID', isEqualTo: _currentSettlementStaffId);
+    }
+
+    if (_currentSettlementCashierId != null &&
+        _currentSettlementCashierId!.isNotEmpty &&
+        _currentSettlementCashierId != "All" &&
+        _currentSettlementCashierId != "Select Cashier") {
+      query =
+          query.where('CASHIER_ID', isEqualTo: _currentSettlementCashierId);
+    }
+
+    if (_currentSettlementStartDate != null &&
+        _currentSettlementEndDate != null) {
+      final startStr =
+          "${_currentSettlementStartDate!.year}-${_currentSettlementStartDate!.month.toString().padLeft(2, '0')}-${_currentSettlementStartDate!.day.toString().padLeft(2, '0')} 00:00:00";
+      final endStr =
+          "${_currentSettlementEndDate!.year}-${_currentSettlementEndDate!.month.toString().padLeft(2, '0')}-${_currentSettlementEndDate!.day.toString().padLeft(2, '0')} 23:59:59";
+      query = query
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endStr);
+    }
+
+    query = query.orderBy('ADDED_DATE', descending: true);
+    return query;
   }
 
-  // Future<void> fetchCashierSettlementReportFirestore({
-  //   String? regionId,
-  //   String? routeNo,
-  //   String? staffJobRole,
-  //   String? staffId,
-  //   String? cashierId,
-  //   DateTime? singleDate,
-  //   DateTime? selectedMonth,
-  // })
-  // async {
-  //   try {
-  //     hasInitialDataFetch = true;
-  //     notifyListeners();
-  //
-  //     debugPrint("Fetching settlement via Firestore...");
-  //     debugPrint(cashierId);
-  //
-  //     Query<Map<String, dynamic>> baseQuery =
-  //         FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
-  //
-  //     final filterableFields = {
-  //       'REGION_ID': (regionId == null || regionId == "All") ? null : regionId,
-  //       'ROUTE_NUMBER': (routeNo == null || routeNo == "") ? null : routeNo,
-  //       'STAFF_JOB_ROLE':
-  //           (staffJobRole == null || staffJobRole == "") ? null : staffJobRole,
-  //       'STAFF_ID': (staffId == null || staffId == "") ? null : staffId,
-  //       'CASHIER_ID': (cashierId == null || cashierId == "") ? null : cashierId,
-  //     };
-  //
-  //     filterableFields.forEach((key, value) {
-  //       if (value != null && value.toString().trim().isNotEmpty) {
-  //         baseQuery = baseQuery.where(key, isEqualTo: value);
-  //       }
-  //     });
-  //
-  //     // Date range on ADDED_DATE (explicit range, else default last 6 months)
-  //     DateTime start;
-  //     DateTime end;
-  //
-  //     if (startSettlementDate != null && endSettlementDate != null) {
-  //       start = DateTime(
-  //         startSettlementDate!.year,
-  //         startSettlementDate!.month,
-  //         startSettlementDate!.day,
-  //         0,
-  //         0,
-  //         0,
-  //       );
-  //       end = DateTime(
-  //         endSettlementDate!.year,
-  //         endSettlementDate!.month,
-  //         endSettlementDate!.day,
-  //         23,
-  //         59,
-  //         59,
-  //       );
-  //     } else {
-  //       final now = DateTime.now();
-  //       start = DateTime(now.year, now.month - 6, now.day, 0, 0, 0);
-  //       end = DateTime(now.year, now.month, now.day, 23, 59, 59);
-  //     }
-  //
-  //     // --- Timestamp (numeric) variant ---
-  //     final Query<Map<String, dynamic>> timestampQuery = baseQuery
-  //         .where('ADDED_DATE',
-  //             isGreaterThanOrEqualTo: start.millisecondsSinceEpoch)
-  //         .where('ADDED_DATE', isLessThanOrEqualTo: end.millisecondsSinceEpoch)
-  //         .limit(100);
-  //
-  //     // --- String date variant ---
-  //     // Adjust format to match however ADDED_DATE strings are actually stored.
-  //     // ISO 8601 (yyyy-MM-dd or full timestamp) sorts correctly lexicographically.
-  //     final String startStr = _toIsoDateString(start);
-  //     final String endStr = _toIsoDateString(end);
-  //
-  //     final Query<Map<String, dynamic>> stringQuery = baseQuery
-  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startStr)
-  //         .where('ADDED_DATE', isLessThanOrEqualTo: endStr)
-  //         .limit(100);
-  //
-  //     final results = await Future.wait([
-  //       timestampQuery.get(),
-  //       stringQuery.get(),
-  //     ]);
-  //
-  //     final Map<String, Map<String, dynamic>> mergedDocs = {};
-  //     for (final snapshot in results) {
-  //       for (final doc in snapshot.docs) {
-  //         mergedDocs[doc.id] = doc.data();
-  //       }
-  //     }
-  //
-  //     debugPrint("Firestore settlements found: ${mergedDocs.length}");
-  //
-  //     settlementReportList = mergedDocs.values
-  //         .map((map) => SettlementReportClass.fromJson(map))
-  //         .toList();
-  //
-  //     filteredSettlementReport = settlementReportList;
-  //
-  //     clearCreditSettlementSearch();
-  //     hasInitialDataFetch = false;
-  //     notifyListeners();
-  //   } catch (e, st) {
-  //     debugPrint("Error in fetchCashierSettlementReportFirestore: $e\n$st");
-  //     settlementReportList = [];
-  //     hasInitialDataFetch = false;
-  //     notifyListeners();
-  //   }
-  // }
+  void _processFetchedSettlementDocs(List<DocumentSnapshot> docs) {
+    settlementReportList = docs.map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      data['id'] = doc.id;
+      return SettlementReportClass.fromJson(data);
+    }).toList();
+    filteredSettlementReport = List.from(settlementReportList);
+    clearCreditSettlementSearch();
+  }
 
   Future<void> fetchCashierSettlementReportFirestore({
     String? regionId,
@@ -2315,110 +2253,125 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     DateTime? singleDate,
     DateTime? selectedMonth,
     BuildContext? context,
-  })
-  async {
+  }) async {
     try {
       hasInitialDataFetch = true;
       notifyListeners();
 
-      debugPrint("==================================================");
-      debugPrint("[fetchCashierSettlementReportApi] START");
-      debugPrint("[fetchCashierSettlementReportApi] regionId: $regionId");
-      debugPrint("[fetchCashierSettlementReportApi] routeNo: $routeNo");
-      debugPrint("[fetchCashierSettlementReportApi] staffJobRole: $staffJobRole");
-      debugPrint("[fetchCashierSettlementReportApi] staffId: $staffId");
-      debugPrint("[fetchCashierSettlementReportApi] cashierId: $cashierId");
+      _currentSettlementRegionId = regionId;
+      _currentSettlementRouteNo = routeNo;
+      _currentSettlementStaffJobRole = staffJobRole;
+      _currentSettlementStaffId = staffId;
+      _currentSettlementCashierId = cashierId;
 
-      final url = Uri.parse("$backendUrl/api/fetch-cashier-settlement-report");
-
-      final Map<String, dynamic> body = {
-        "regionId": regionId,
-        "routeNo": routeNo,
-        "staffJobRole": staffJobRole,
-        "staffId": staffId,
-        "cashierId": cashierId,
-        "startSettlementDate": startSettlementDate != null
-            ? _toIsoDateString(startSettlementDate!)
-            : null,
-        "endSettlementDate": endSettlementDate != null
-            ? _toIsoDateString(endSettlementDate!)
-            : null,
-      };
-
-      debugPrint("[fetchCashierSettlementReportApi] Request URL: $url");
-      debugPrint("[fetchCashierSettlementReportApi] Request Body: ${jsonEncode(body)}");
-
-      final response = await http
-          .post(
-        url,
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode(body),
-      )
-          .timeout(const Duration(minutes: 5));
-
-      debugPrint("[fetchCashierSettlementReportApi] Status Code: ${response.statusCode}");
-      debugPrint("[fetchCashierSettlementReportApi] Response Body: ${response.body}");
-
-      if (response.statusCode == 200) {
-        final decoded = jsonDecode(response.body);
-
-        if (decoded["success"] == true) {
-          final List<dynamic> dataList = decoded["data"] ?? [];
-
-          settlementReportList = dataList
-              .map((map) =>
-              SettlementReportClass.fromJson(map as Map<String, dynamic>))
-              .toList();
-
-          filteredSettlementReport = settlementReportList;
-
-          debugPrint(
-              "[fetchCashierSettlementReportApi] Settlements fetched: ${settlementReportList.length}");
-
-          clearCreditSettlementSearch();
-        } else {
-          final msg = decoded["message"] ?? "Failed to fetch settlement report";
-          debugPrint("[fetchCashierSettlementReportApi] API returned success=false: $msg");
-          showErrorSnackBar(context, msg.toString());
-        }
+      if (startSettlementDate != null && endSettlementDate != null) {
+        _currentSettlementStartDate = startSettlementDate;
+        _currentSettlementEndDate = endSettlementDate;
+      } else if (singleDate != null) {
+        _currentSettlementStartDate = singleDate;
+        _currentSettlementEndDate = singleDate;
+      } else if (selectedMonth != null) {
+        _currentSettlementStartDate =
+            DateTime(selectedMonth.year, selectedMonth.month, 1);
+        final lastDay =
+            DateTime(selectedMonth.year, selectedMonth.month + 1, 0).day;
+        _currentSettlementEndDate =
+            DateTime(selectedMonth.year, selectedMonth.month, lastDay);
       } else {
-        String errorMsg = "Server error (${response.statusCode})";
-        try {
-          final decoded = jsonDecode(response.body);
-          if (decoded is Map && decoded["message"] != null) {
-            errorMsg = decoded["message"].toString();
-          }
-        } catch (_) {
-          // response wasn't JSON, keep default errorMsg
-        }
-        debugPrint("[fetchCashierSettlementReportApi] HTTP error: $errorMsg");
-        showErrorSnackBar(context, errorMsg);
+        _currentSettlementStartDate = null;
+        _currentSettlementEndDate = null;
+      }
+
+      // Reset pagination state
+      settlementPages.clear();
+      settlementCurrentPageIndex = 0;
+      settlementLastDocument = null;
+
+      final baseQuery = _buildSettlementBaseQuery();
+
+      // Count total matching documents
+      try {
+        final countSnapshot =
+            await baseQuery.count().get(source: AggregateSource.server);
+        settlementDocCount = countSnapshot.count ?? 0;
+      } catch (countError) {
+        debugPrint("Count query error: $countError");
+        settlementDocCount = 0;
+      }
+
+      // Fetch Page 1 (limit 100)
+      final snapshot = await baseQuery.limit(settlementPageSize).get();
+
+      if (snapshot.docs.isNotEmpty) {
+        settlementPages.add(snapshot.docs);
+        settlementLastDocument = snapshot.docs.last;
+        _processFetchedSettlementDocs(snapshot.docs);
+      } else {
         settlementReportList = [];
         filteredSettlementReport = [];
       }
-    } on SocketException catch (e, st) {
-      debugPrint("[fetchCashierSettlementReportApi] No Internet / SocketException: $e\n$st");
-      settlementReportList = [];
-      showErrorSnackBar(context, "No internet connection. Please check your network.");
-    } on TimeoutException catch (e, st) {
-      debugPrint("[fetchCashierSettlementReportApi] Timeout: $e\n$st");
-      settlementReportList = [];
-      showErrorSnackBar(context, "Request timed out. Please try again.");
-    } on FormatException catch (e, st) {
-      debugPrint("[fetchCashierSettlementReportApi] JSON Format error: $e\n$st");
-      settlementReportList = [];
-      showErrorSnackBar(context, "Invalid response from server.");
     } catch (e, st) {
-      debugPrint("[fetchCashierSettlementReportApi] Unexpected error: $e\n$st");
+      debugPrint("Error in fetchCashierSettlementReportFirestore: $e\n$st");
       settlementReportList = [];
-      showErrorSnackBar(context, "Something went wrong: $e");
+      filteredSettlementReport = [];
+      showErrorSnackBar(context, "Error fetching settlement reports: $e");
     } finally {
       hasInitialDataFetch = false;
       notifyListeners();
-      debugPrint("[fetchCashierSettlementReportApi] END");
-      debugPrint("==================================================");
     }
   }
+
+  Future<void> fetchSettlementReportAtPage(int pageIndex) async {
+    if (pageIndex < 0) return;
+    final int totalPages = (settlementDocCount / settlementPageSize).ceil();
+    if (totalPages > 0 && pageIndex >= totalPages) return;
+
+    hasInitialDataFetch = true;
+    notifyListeners();
+
+    try {
+      // 1. If page is already in memory cache
+      if (pageIndex < settlementPages.length) {
+        settlementCurrentPageIndex = pageIndex;
+        _processFetchedSettlementDocs(settlementPages[pageIndex]);
+        return;
+      }
+
+      // 2. Fetch pages sequentially up to pageIndex
+      for (int i = settlementPages.length; i <= pageIndex; i++) {
+        if (settlementLastDocument == null && settlementPages.isNotEmpty) break;
+
+        Query<Map<String, dynamic>> query =
+            _buildSettlementBaseQuery().limit(settlementPageSize);
+        if (settlementLastDocument != null) {
+          query = query.startAfterDocument(settlementLastDocument!);
+        }
+
+        final snapshot = await query.get();
+        if (snapshot.docs.isNotEmpty) {
+          settlementPages.add(snapshot.docs);
+          settlementLastDocument = snapshot.docs.last;
+        } else {
+          break;
+        }
+      }
+
+      if (pageIndex < settlementPages.length) {
+        settlementCurrentPageIndex = pageIndex;
+        _processFetchedSettlementDocs(settlementPages[pageIndex]);
+      }
+    } catch (e, st) {
+      debugPrint("Error in fetchSettlementReportAtPage: $e\n$st");
+    } finally {
+      hasInitialDataFetch = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchSettlementReport({String? regionId}) async {
+    await fetchCashierSettlementReportFirestore(regionId: regionId);
+  }
+
   void showErrorSnackBar(BuildContext? context, String message) {
     if (context == null) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -2581,6 +2534,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     selectedToDate = DateTime.now();
     toDateController.text = "Filter by Date";
     selectedMonth = null;
+    settlementCurrentPageIndex = 0;
+    settlementPages.clear();
+    settlementLastDocument = null;
+    settlementDocCount = 0;
     notifyListeners();
   }
 
