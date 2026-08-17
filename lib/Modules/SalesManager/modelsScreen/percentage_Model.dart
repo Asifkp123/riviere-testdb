@@ -195,6 +195,7 @@ class CustomerModel {
   final String whatsappNumber;
    String sameCustomerStatus;
    String section;
+   final String customerCode;
 
   CustomerModel({
     required this.addedAdminType,
@@ -261,6 +262,7 @@ class CustomerModel {
     required this.whatsappNumber,
     required this.section,
     required this.sameCustomerStatus,
+    this.customerCode = '',
   });
 
 
@@ -339,6 +341,7 @@ class CustomerModel {
       totalAmount: getDoubleValue(json['TOTAL_AMOUNT'], 0.0),
       whatsappNumber: json['WHATSAPP_NUMBER'] ?? '',
       section: json['SECTION'] ?? '',
+      customerCode: json['CUSTOMER_CODE']?.toString() ?? json['CUSTOMER_NUMBER']?.toString() ?? '',
     );
   }
   static bool _toBool(dynamic value) {

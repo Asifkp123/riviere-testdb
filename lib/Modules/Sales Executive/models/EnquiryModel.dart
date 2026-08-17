@@ -231,6 +231,7 @@ class EnquiryModel {
         '',
         '',
         transactionImage: order.transactionImage,
+        customerCode: order.customerCode,
         );
   }
   factory EnquiryModel.fromSalesManagerCancelledDsr(
@@ -284,6 +285,7 @@ class EnquiryModel {
         '',
         '',
         '',
+        customerCode: order.customerCode,
     );
   }
 
@@ -338,6 +340,7 @@ class EnquiryModel {
         '',
         '',
         '',
+        customerCode: order.customerId ?? '',
     );
   }
 
@@ -376,8 +379,8 @@ class EnquiryModel {
         order.customerMainRoad ?? "",
         order.addedBy ?? "",
         order.addedBy ?? "", // followUpDate (default to 7 days later)
-        order.customerLatitude ?? 0, // followUpDate
-        order.customerLongitude ?? 0,
+        (order.customerLatitude ?? 0).toDouble(), // followUpDate
+        (order.customerLongitude ?? 0).toDouble(),
         '',
         order.region ?? "",
         '',
@@ -392,6 +395,7 @@ class EnquiryModel {
         '',
         '',
         '',
+        customerCode: order.customerId ?? '',
     );
   }
   factory EnquiryModel.convertToEnquiry(SalesManagerPhoneOrderModel order) {
@@ -445,6 +449,7 @@ class EnquiryModel {
         '',
         '',
         '',
+        customerCode: order.customerCode,
     );
   }
 
@@ -500,6 +505,7 @@ class EnquiryModel {
         '',
         '',
         '',
+        customerCode: customer.customerCode,
         );
   }
   factory EnquiryModel.fromMap(Map<String, dynamic> map) {
@@ -569,7 +575,7 @@ class EnquiryModel {
         _parseString(map["ORDER_STATUS"]),
         _parseString(map["PET_BOTTLE_CUSTOMER"]),
         _parseString(map["IS_NEW_CUSTOMER_ENQUIRY"]),
-        customerCode: _parseString(map["CUSTOMER_CODE"]),
+        customerCode: _parseString(map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"]),
         transactionImage: transImg,
       );
     } catch (e) {
