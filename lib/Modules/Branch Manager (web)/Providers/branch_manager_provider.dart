@@ -53,9 +53,9 @@ import 'dart:typed_data';
 // import 'package:universal_html/html.dart' as html;
 
 class BranchManagerProvider extends ChangeNotifier {
-  BranchManagerProvider() {
-    fetchRegions();
-  }
+  // BranchManagerProvider() {
+  //   fetchRegions();
+  // }
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final outputFormat = DateFormat('dd-MM-yyyy');
   List<String> customerCategoriesList = [
@@ -9988,7 +9988,8 @@ class BranchManagerProvider extends ChangeNotifier {
   double finalReceivedAmount = 0;
   double saleByCouponAmount = 0.0;
   Future<void> fetchManagerSalesReport(
-      String regionId, DateTime startDate, DateTime endDate) async {
+      String regionId, DateTime startDate, DateTime endDate)
+  async {
     print("whefvhjewgvjhrwgvjhrw g");
     try {
       totalSalesAmount = 0;
@@ -10036,7 +10037,7 @@ class BranchManagerProvider extends ChangeNotifier {
 
       notifyListeners();
     } catch (e) {
-      debugPrint(" Error in fetchManagerSalesReport: $e");
+      debugPrint(" Error in fetchManagerSalesReportttttttttttttttttttttt: $e");
     }
   }
 
