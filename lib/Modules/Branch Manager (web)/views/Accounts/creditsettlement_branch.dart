@@ -21,6 +21,18 @@ class CreditsettlementBranch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final provider =
+          Provider.of<CreditSettlementProviderBM>(context, listen: false);
+      if (provider.creditSettlements.isEmpty &&
+          !provider.isLoadingSettlements) {
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        String userRegion = prefs.getString('regionId') ?? '';
+        provider.setToRouteList(regionId: userRegion);
+        provider.getCreditSettlementReport(userRegion, role: 'BM');
+      }
+    });
+    
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Padding(

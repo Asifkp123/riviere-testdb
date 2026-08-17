@@ -324,6 +324,9 @@ class CreditSettlementProviderBM with ChangeNotifier {
               timestampQuery.where('REGION_ID', isEqualTo: regionId);
         }
 
+        stringQuery = stringQuery.limit(50);
+        timestampQuery = timestampQuery.limit(50);
+
         final results = await Future.wait([
           stringQuery.get(),
           timestampQuery.get(),
@@ -340,6 +343,7 @@ class CreditSettlementProviderBM with ChangeNotifier {
         if (regionId.isNotEmpty) {
           query = query.where('REGION_ID', isEqualTo: regionId);
         }
+        query = query.limit(50);
         final snapshot = await query.get();
         allDocs = snapshot.docs;
       }
@@ -427,6 +431,7 @@ class CreditSettlementProviderBM with ChangeNotifier {
           .where('STAFF_ID', isEqualTo: staffId)
           .where('TYPE', isEqualTo: "SETTLED")
           .orderBy('ADDED_BY_DATE', descending: true)
+          .limit(50)
           .get();
 
       creditSettlements = snapshot.docs.map((doc) {
