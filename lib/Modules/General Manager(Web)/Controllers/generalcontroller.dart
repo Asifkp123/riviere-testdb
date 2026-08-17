@@ -1315,7 +1315,7 @@ class GeneralProvider extends ChangeNotifier {
     debugPrint("Selecting Region: $region");
     _gmPriceReqRegion = region;
     _gmPriceReqRoute = 'Route';
-    fetchGMRoutes(region: region);
+    fetchSharedGMRoutes(region: region);
     notifyListeners();
   }
 
@@ -1369,8 +1369,10 @@ class GeneralProvider extends ChangeNotifier {
 
   String _gmFocRequestType = 'FOC';
   String _gmFocRequestStatus = 'PENDING';
-  DateTime? _gmFocReqFromDate;
-  DateTime? _gmFocReqToDate;
+  DateTime? _gmFocReqFromDate =
+      DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+  DateTime? _gmFocReqToDate =
+      DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
   String _gmFocReqRoute = 'Route';
   String _gmFocReqRegion = 'Region';
   bool _isLoadingGMFOCReport = false;
@@ -1397,10 +1399,9 @@ class GeneralProvider extends ChangeNotifier {
   bool get isGMFocReportFetched => _isGMFocReportFetched;
   List<String> get gmFocReqRouteList => _gmFocReqRouteList;
   bool get hasGMFocFilterSelected {
-    final hasRegion = _gmFocReqRegion != 'Region' && _gmFocReqRegion != 'All' && _gmFocReqRegion.isNotEmpty;
-    final hasRoute = _gmFocReqRoute != 'Route' && _gmFocReqRoute != 'All' && _gmFocReqRoute.isNotEmpty;
-    final hasDate = _gmFocReqFromDate != null || _gmFocReqToDate != null;
-    return hasRegion || hasRoute || hasDate;
+    return _gmFocReqRegion != 'Region' &&
+        _gmFocReqRegion != 'All' &&
+        _gmFocReqRegion.isNotEmpty;
   }
 
   // Setters
@@ -1428,8 +1429,13 @@ class GeneralProvider extends ChangeNotifier {
     _gmFocReqRegion = region;
     _gmFocReqRoute = 'Route';
     _gmFocReqRouteList = [];
-    fetchGMFocRoutes(region: region);
-    if (_isGMFocReportFetched) {
+    fetchSharedGMRoutes(region: region);
+    if (region == 'Region' || region == 'All' || region.isEmpty) {
+      _isGMFocReportFetched = false;
+      gmFocRequestList.clear();
+      gmMarketingFOCList.clear();
+      gmPetBottleFOCList.clear();
+    } else if (_isGMFocReportFetched) {
       fetchGMFOCReport();
     }
     notifyListeners();
@@ -1477,8 +1483,9 @@ class GeneralProvider extends ChangeNotifier {
   }
 
   void clearGMFocReqDateRange() {
-    _gmFocReqFromDate = null;
-    _gmFocReqToDate = null;
+    final now = DateTime.now();
+    _gmFocReqFromDate = DateTime(now.year, now.month, now.day);
+    _gmFocReqToDate = DateTime(now.year, now.month, now.day);
     if (_isGMFocReportFetched) {
       fetchGMFOCReport();
     } else {
@@ -1488,8 +1495,9 @@ class GeneralProvider extends ChangeNotifier {
 
 
   void clearGMFocFilters() {
-    _gmFocReqFromDate = null;
-    _gmFocReqToDate = null;
+    final now = DateTime.now();
+    _gmFocReqFromDate = DateTime(now.year, now.month, now.day);
+    _gmFocReqToDate = DateTime(now.year, now.month, now.day);
     _gmFocReqRoute = 'Route';
     _gmFocReqRegion = 'Region';
     _gmFocRequestStatus = 'PENDING';
@@ -1523,60 +1531,61 @@ class GeneralProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchGMRoutes({String region = 'Region'}) async {
+  final Map<String, List<String>> _gmRouteCache = {};
+
+  Future<void> fetchSharedGMRoutes({String region = 'Region'}) async {
+    if (region == 'Region' || region == 'All' || region.isEmpty) {
+      _gmPriceReqRouteList.clear();
+      _gmFocReqRouteList.clear();
+      notifyListeners();
+      return;
+    }
+
+    if (_gmRouteCache.containsKey(region)) {
+      final cachedRoutes = _gmRouteCache[region]!;
+      _gmPriceReqRouteList = List<String>.from(cachedRoutes);
+      _gmFocReqRouteList = List<String>.from(cachedRoutes);
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchGMRoutes',
+      functionName: 'fetchSharedGMRoutes',
     );
     try {
-      Query query = _db.collection('ROUTES');
-      if (region != 'Region' && region != 'All') {
-        query = query.where('REGION_NAME', isEqualTo: region);
-      }
+      Query query =
+          _db.collection('ROUTES').where('REGION_NAME', isEqualTo: region);
       final snapshot = await query.get();
       session.trackRead('ROUTES', 'query', snapshot.docs.length);
-      _gmPriceReqRouteList = snapshot.docs
+      final routes = snapshot.docs
           .map((d) =>
               (d.data() as Map<String, dynamic>?)?['ROUTE_NO']?.toString() ??
               '')
           .where((r) => r.isNotEmpty)
           .toList();
+
+      _gmRouteCache[region] = routes;
+      _gmPriceReqRouteList = List<String>.from(routes);
+      _gmFocReqRouteList = List<String>.from(routes);
       notifyListeners();
     } catch (e) {
-      debugPrint('fetchGMRoutes error: $e');
+      debugPrint('fetchSharedGMRoutes error: $e');
     } finally {
       session.end();
     }
   }
 
-  Future<void> fetchGMFocRoutes({String region = 'Region'}) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchGMFocRoutes',
-    );
-    try {
-      Query query = _db.collection('ROUTES');
-      if (region != 'Region' && region != 'All') {
-        query = query.where('REGION_NAME', isEqualTo: region);
-      }
-      final snapshot = await query.get();
-      session.trackRead('ROUTES', 'query', snapshot.docs.length);
-      _gmFocReqRouteList = snapshot.docs
-          .map((d) =>
-              (d.data() as Map<String, dynamic>?)?['ROUTE_NO']?.toString() ??
-              '')
-          .where((r) => r.isNotEmpty)
-          .toList();
-      notifyListeners();
-    } catch (e) {
-      debugPrint('fetchGMFocRoutes error: $e');
-    } finally {
-      session.end();
-    }
-  }
+  Future<void> fetchGMRoutes({String region = 'Region'}) =>
+      fetchSharedGMRoutes(region: region);
+
+  Future<void> fetchGMFocRoutes({String region = 'Region'}) =>
+      fetchSharedGMRoutes(region: region);
 
   // ==================== FETCH FOC REPORT LOGIC ====================
 
   Query _buildFOCQuery(
-      String collection, DateTime? from, DateTime? to, String regionField) {
+      String collection, DateTime? from, DateTime? to, String regionField,
+      {int limit = _pageSize}) {
     Query query = _db.collection(collection);
     if (_gmFocReqRegion != 'Region' && _gmFocReqRegion != 'All') {
       query = query.where(regionField, isEqualTo: _gmFocReqRegion);
@@ -1589,8 +1598,8 @@ class GeneralProvider extends ChangeNotifier {
     if (_gmFocRequestStatus != 'ALL')
       query = query.where('STATUS', isEqualTo: _gmFocRequestStatus);
 
-    // Order by is required for pagination/startAfterDocument
-    return query.orderBy('ADDED_DATE', descending: true);
+    // Order by is required for pagination/startAfterDocument, limit prevents uncapped document reads
+    return query.orderBy('ADDED_DATE', descending: true).limit(limit);
   }
 
   Future<void> fetchGMFOCReport() async {
@@ -1605,11 +1614,15 @@ class GeneralProvider extends ChangeNotifier {
       gmPetBottleFOCList.clear();
       notifyListeners();
 
-      final fromDt = _gmFocReqFromDate;
-      final toDt = _gmFocReqToDate != null
-          ? DateTime(_gmFocReqToDate!.year, _gmFocReqToDate!.month,
-              _gmFocReqToDate!.day, 23, 59, 59)
-          : null;
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final effectiveFrom = _gmFocReqFromDate ?? today;
+      final effectiveTo = _gmFocReqToDate ?? today;
+
+      final fromDt = DateTime(effectiveFrom.year, effectiveFrom.month,
+          effectiveFrom.day, 0, 0, 0);
+      final toDt = DateTime(
+          effectiveTo.year, effectiveTo.month, effectiveTo.day, 23, 59, 59);
 
       if (_gmFocRequestType == 'FOC') {
         await _fetchGMRegularFOCRequests(fromDt, toDt, isLoadMore: false);
@@ -1628,13 +1641,20 @@ class GeneralProvider extends ChangeNotifier {
 
   Future<void> _fetchGMRegularFOCRequests(DateTime? from, DateTime? to,
       {required bool isLoadMore}) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: '_fetchGMRegularFOCRequests',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_fetchGMRegularFOCRequests',
+    );
     Query query =
-        _buildFOCQuery('FOC_REQUESTS', from, to, 'REGION').limit(_pageSize);
-    if (isLoadMore && _gmFocReqLastDoc != null)
-      query = query.startAfterDocument(_gmFocReqLastDoc!);
+        _buildFOCQuery('FOC_REQUESTS', from, to, 'REGION', limit: _pageSize);
+    if (isLoadMore) {
+      if (_gmFocReqLastDoc != null) {
+        query = query.startAfterDocument(_gmFocReqLastDoc!);
+      } else {
+        _hasMoreGMFOCReport = false;
+        session.end();
+        return;
+      }
+    }
 
     final snapshot = await query.get();
     session.trackRead('QUERY', 'query', snapshot.docs.length);
@@ -1658,13 +1678,20 @@ class GeneralProvider extends ChangeNotifier {
 
   Future<void> _fetchGMMarketingFOCRequests(DateTime? from, DateTime? to,
       {required bool isLoadMore}) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: '_fetchGMMarketingFOCRequests',
-        );
-    Query query = _buildFOCQuery('MARKETING_FOC_REQUESTS', from, to, 'REGION')
-        .limit(_pageSize);
-    if (isLoadMore && _gmFocReqLastDoc != null)
-      query = query.startAfterDocument(_gmFocReqLastDoc!);
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_fetchGMMarketingFOCRequests',
+    );
+    Query query = _buildFOCQuery('MARKETING_FOC_REQUESTS', from, to, 'REGION',
+        limit: _pageSize);
+    if (isLoadMore) {
+      if (_gmFocReqLastDoc != null) {
+        query = query.startAfterDocument(_gmFocReqLastDoc!);
+      } else {
+        _hasMoreGMFOCReport = false;
+        session.end();
+        return;
+      }
+    }
 
     final snapshot = await query.get();
     session.trackRead('QUERY', 'query', snapshot.docs.length);
@@ -1688,13 +1715,20 @@ class GeneralProvider extends ChangeNotifier {
 
   Future<void> _fetchGMPetBottleFOCRequests(DateTime? from, DateTime? to,
       {required bool isLoadMore}) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: '_fetchGMPetBottleFOCRequests',
-        );
-    Query query = _buildFOCQuery('PETBOTTLE_FOC_REQUESTS', from, to, 'REGION')
-        .limit(_pageSize);
-    if (isLoadMore && _gmFocReqLastDoc != null)
-      query = query.startAfterDocument(_gmFocReqLastDoc!);
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_fetchGMPetBottleFOCRequests',
+    );
+    Query query = _buildFOCQuery('PETBOTTLE_FOC_REQUESTS', from, to, 'REGION',
+        limit: _pageSize);
+    if (isLoadMore) {
+      if (_gmFocReqLastDoc != null) {
+        query = query.startAfterDocument(_gmFocReqLastDoc!);
+      } else {
+        _hasMoreGMFOCReport = false;
+        session.end();
+        return;
+      }
+    }
 
     final snapshot = await query.get();
     session.trackRead('QUERY', 'query', snapshot.docs.length);
@@ -1970,18 +2004,23 @@ class GeneralProvider extends ChangeNotifier {
   }
 
   Future<void> fetchMoreGMFOCReport() async {
-    if (_isLoadingMoreGMFOCReport ||
+    if (!hasGMFocFilterSelected ||
+        _isLoadingMoreGMFOCReport ||
         !_hasMoreGMFOCReport ||
         _isLoadingGMFOCReport) return;
     try {
       _isLoadingMoreGMFOCReport = true;
       notifyListeners();
 
-      final fromDt = _gmFocReqFromDate;
-      final toDt = _gmFocReqToDate != null
-          ? DateTime(_gmFocReqToDate!.year, _gmFocReqToDate!.month,
-              _gmFocReqToDate!.day, 23, 59, 59)
-          : null;
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final effectiveFrom = _gmFocReqFromDate ?? today;
+      final effectiveTo = _gmFocReqToDate ?? today;
+
+      final fromDt = DateTime(effectiveFrom.year, effectiveFrom.month,
+          effectiveFrom.day, 0, 0, 0);
+      final toDt = DateTime(
+          effectiveTo.year, effectiveTo.month, effectiveTo.day, 23, 59, 59);
 
       if (_gmFocRequestType == 'FOC') {
         await _fetchGMRegularFOCRequests(fromDt, toDt, isLoadMore: true);

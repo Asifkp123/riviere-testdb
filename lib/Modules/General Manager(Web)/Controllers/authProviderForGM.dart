@@ -13,11 +13,13 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/LoginScreen/loginSc
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Providers/MainProvider.dart';
+import '../../Admin(web)/models/adminModels.dart';
 import '../../Branch Manager (web)/Providers/branch_manager_provider.dart';
 import '../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
 import '../../Branch Manager (web)/views/sales/Sales Men/models/BranchSalesManModel.dart';
 import '../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
+import '../Views/profile/controller/gm_profile_provider.dart';
 
 class AuthProviderForGM with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -108,23 +110,39 @@ class AuthProviderForGM with ChangeNotifier {
       return;
     }
 
-    // 🔹 Check if the number exists in AdminUsers collection and has ADMIN designation
-    final QuerySnapshot adminSnapshot = await db
-        .collection("STAFF_DETAILS")
-        .where("STAFF_PHONE_NUMBER", isEqualTo: _mobileNumber)
-        .where("STAFF_JOB_ROLE", isEqualTo: "General Manager")
-        .get();
+    // 🔹 Check if the number exists in STAFF_DETAILS collection and has General Manager designation
+    if (_staffDetails == null || _staffDetails!.staffPhoneNumber != _mobileNumber || _staffDetails!.staffJobRole != "General Manager") {
+      /*
+      // Previous un-cached STAFF_DETAILS query:
+      final QuerySnapshot adminSnapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_PHONE_NUMBER", isEqualTo: _mobileNumber)
+          .where("STAFF_JOB_ROLE", isEqualTo: "General Manager")
+          .get();
+      */
+      final QuerySnapshot adminSnapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_PHONE_NUMBER", isEqualTo: _mobileNumber)
+          .where("STAFF_JOB_ROLE", isEqualTo: "General Manager")
+          .get();
 
-    if (adminSnapshot.docs.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Mobile number not found or not an General Manager"),
-          backgroundColor: Colors.red,
-        ),
-      );
-      _isLoading = false;
-      notifyListeners();
-      return;
+      if (adminSnapshot.docs.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Mobile number not found or not an General Manager"),
+            backgroundColor: Colors.red,
+          ),
+        );
+        _isLoading = false;
+        notifyListeners();
+        return;
+      }
+
+      Map<String, dynamic> staffData = adminSnapshot.docs.first.data() as Map<String, dynamic>;
+      _staffDetails = StaffDetailsClass.fromMap(staffData);
+      if (_staffDetails!.staffImage.isEmpty && staffData['STAFF_IMAGE'] != null) {
+        _staffDetails!.staffImage = staffData['STAFF_IMAGE'].toString();
+      }
     }
 
     // 🔹 Generate OTP
@@ -232,12 +250,16 @@ class AuthProviderForGM with ChangeNotifier {
         // Add delay before navigation
         await Future.delayed(const Duration(milliseconds: 500));
 
-        // Navigate with mounted check
+        // Navigate with mounted check after authorizing user & caching profile details
         if (context.mounted) {
+          await userAuthorizedForGM(_mobileNumber, context);
+          /*
+          // Previous navigation without loading user profile in memory:
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(builder: (context) => DashboardScreenForGM()),
           );
+          */
         }
       } catch (e) {
         print("Error updating login data: $e");
@@ -314,6 +336,20 @@ class AuthProviderForGM with ChangeNotifier {
       return false;
     }
 
+    if (_staffDetails != null &&
+        _staffDetails!.staffPhoneNumber == _mobileNumber &&
+        _staffDetails!.staffJobRole == "General Manager") {
+      return true;
+    }
+
+    /*
+    // Previous un-cached query:
+    final QuerySnapshot adminSnapshot = await db
+        .collection("STAFF_DETAILS")
+        .where("STAFF_PHONE_NUMBER", isEqualTo: _mobileNumber)
+        .where("STAFF_JOB_ROLE", isEqualTo: "General Manager")
+        .get();
+    */
     final QuerySnapshot adminSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: _mobileNumber)
@@ -330,38 +366,78 @@ class AuthProviderForGM with ChangeNotifier {
       return false;
     }
 
+    Map<String, dynamic> staffData = adminSnapshot.docs.first.data() as Map<String, dynamic>;
+    _staffDetails = StaffDetailsClass.fromMap(staffData);
+    if (_staffDetails!.staffImage.isEmpty && staffData['STAFF_IMAGE'] != null) {
+      _staffDetails!.staffImage = staffData['STAFF_IMAGE'].toString();
+    }
+
     return true;
   }
   BranchManagerDetails? gmDetails;
+  StaffDetailsClass? _staffDetails;
+  StaffDetailsClass? get staffDetails => _staffDetails;
+
   Future<void> userAuthorizedForGM(String? phoneNumber, BuildContext context) async {
-    final QuerySnapshot staffSnapshot = await db
-        .collection("STAFF_DETAILS")
-        .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
-        .where("STAFF_JOB_ROLE", isEqualTo: "General Manager")
-        .where("STATUS", isEqualTo: "ACTIVE")
-        .get();
-    if (staffSnapshot.docs.isNotEmpty) {
-      Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
+    if (_staffDetails == null ||
+        _staffDetails!.staffPhoneNumber != phoneNumber ||
+        _staffDetails!.staffJobRole != "General Manager" ||
+        _staffDetails!.isDeactivated) {
+      /*
+      // Previous un-cached query:
+      final QuerySnapshot staffSnapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+          .where("STAFF_JOB_ROLE", isEqualTo: "General Manager")
+          .where("STATUS", isEqualTo: "ACTIVE")
+          .get();
+      */
+      final QuerySnapshot staffSnapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+          .where("STAFF_JOB_ROLE", isEqualTo: "General Manager")
+          .where("STATUS", isEqualTo: "ACTIVE")
+          .get();
+
+      if (staffSnapshot.docs.isNotEmpty) {
+        Map<String, dynamic> map = staffSnapshot.docs.first.data() as Map<String, dynamic>;
+        _staffDetails = StaffDetailsClass.fromMap(map);
+        if (_staffDetails!.staffImage.isEmpty && map['STAFF_IMAGE'] != null) {
+          _staffDetails!.staffImage = map['STAFF_IMAGE'].toString();
+        }
+      }
+    }
+
+    if (_staffDetails != null && !_staffDetails!.isDeactivated) {
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      String staffId= map["STAFF_ID"]??"";
-      String staffName= map["STAFF_NAME"]??"";
-      String staffPhone= map["STAFF_PHONE_NUMBER"]??"";
-      String staffRegion= map["STAFF_REGION"]??"";
-      String staffRegionId= map["STAFF_REGION_ID"]??"";
-      String staffJobRole= map["STAFF_JOB_ROLE"]??"";
-      List staffRoutes = (map["STAFF_ROUTE"] ?? []) as List;
-      String firstRoute = staffRoutes.isNotEmpty ? staffRoutes.first.toString() : "";
+      String staffId = _staffDetails!.staffId;
+      String staffName = _staffDetails!.staffName;
+      String staffPhone = _staffDetails!.staffPhoneNumber;
+      String staffRegion = _staffDetails!.staffRegion;
+      String staffRegionId = _staffDetails!.staffRegionId;
+      String staffJobRole = _staffDetails!.staffJobRole;
+
       prefs.setString('userName', staffName);
       prefs.setString('userId', staffId);
       prefs.setString('STAFF_ID', staffId);
-      prefs.setString('employeeId', map["STAFF_EMPLOYEE_ID"]??"");
+      prefs.setString('employeeId', _staffDetails!.staffEmployeeId);
       prefs.setString('phoneNumber', staffPhone);
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
-      gmDetails = BranchManagerDetails(staffId,staffName,staffPhone,staffRegion);
+      if (_staffDetails!.staffImage.isNotEmpty) {
+        prefs.setString('staffImage', _staffDetails!.staffImage);
+      }
+
+      gmDetails = BranchManagerDetails(staffId, staffName, staffPhone, staffRegion);
+
       if (!context.mounted) return;
+
+      // Pass in-memory StaffDetailsClass object to GMProfileProvider
+      final profileProvider = Provider.of<GMProfileProvider>(context, listen: false);
+      profileProvider.setStaffDetails(_staffDetails!);
+
       final bmpsalero = Provider.of<BranchManagerSalesProvider>(context, listen: false);
       final bmProvider = Provider.of<BranchManagerProvider>(context, listen: false);
       final mainpro = Provider.of<MainProvider>(context, listen: false);
@@ -370,15 +446,15 @@ class AuthProviderForGM with ChangeNotifier {
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       // bmpsalero.getDashBoardCountGM();
-      bmProvider.fetchManagerSalesReportGM(firstDate,endDate);
+      bmProvider.fetchManagerSalesReportGM(firstDate, endDate);
       bmProvider.fetchCurrentStockStatusGM();
       financeProvider.fetchRegions();
       mainpro.fetchRegionsForGM();
 
       notifyListeners();
       print("comiongdashhhhhhhhhhhhhhhhhhhhhhh");
-      callNextReplacement(DashboardScreenForGM(),context);
-    }else{
+      callNextReplacement(DashboardScreenForGM(), context);
+    } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           backgroundColor: Colors.red,
@@ -386,7 +462,6 @@ class AuthProviderForGM with ChangeNotifier {
         ),
       );
     }
-
   }
   logOutAlert(BuildContext context) {
     AlertDialog alert = AlertDialog(
@@ -432,6 +507,7 @@ class AuthProviderForGM with ChangeNotifier {
                       style: TextStyle(color: Colors.white),
                     ),
                     onPressed: () async {
+                      _staffDetails = null;
                       SharedPreferences prefs = await SharedPreferences.getInstance();
                       mobileController.clear();
                       otpController.clear();

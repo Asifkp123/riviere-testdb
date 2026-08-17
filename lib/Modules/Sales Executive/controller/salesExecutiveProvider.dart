@@ -10532,6 +10532,7 @@ class SalesExecutiveProvider with ChangeNotifier {
               map["ORDER_STATUS"] ?? "",
               map["PET_BOTTLE_CUSTOMER"] ?? "",
               map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
+              customerCode: (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
             ));
           } catch (e) {
             log("Error fetching enquiry: $e");
@@ -11966,6 +11967,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             map["ORDER_STATUS"] ?? "",
             map["PET_BOTTLE_CUSTOMER"] ?? "",
             map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
+            customerCode: (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
           ));
         }
         filterCustomersList = List<EnquiryModel>.from(customersList);
@@ -12393,6 +12395,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             map["ORDER_STATUS"] ?? "",
             map["PET_BOTTLE_CUSTOMER"] ?? "",
             map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
+            customerCode: (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
           ));
         }
       }

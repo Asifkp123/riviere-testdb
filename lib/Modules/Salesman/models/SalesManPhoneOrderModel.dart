@@ -47,6 +47,7 @@ class SalesManPhoneOrderModel {
   String paymentMode;
   String bankTransferStatus;
   dynamic transactionImage;
+  String customerCode;
 
   SalesManPhoneOrderModel(
       this.phoneOrderId,
@@ -93,6 +94,7 @@ class SalesManPhoneOrderModel {
       this.paymentMode,
       this.bankTransferStatus, [
       this.transactionImage,
+      this.customerCode = "",
       ]);
 
   factory SalesManPhoneOrderModel.fromMap(
@@ -191,6 +193,7 @@ class SalesManPhoneOrderModel {
       map["PAYMENT_TYPE"] is List ? (map["PAYMENT_TYPE"] as List).join(", ") : (map["PAYMENT_TYPE"]?.toString() ?? map["PAYMENT_MODE"]?.toString() ?? ""),
       map["BANK_TRANSFER_STATUS"] ?? "",
       transImg,
+      (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
     );
   }
 }

@@ -1,4 +1,6 @@
 import 'dart:developer';
+import 'dart:typed_data';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
@@ -80,8 +82,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
-     salesmanPro.resetViewMore();
+      salesmanPro.resetViewMore();
       salesmanPro.clearSelectedCouponsInitial();
+
+      if (widget.phoneOrderId.isNotEmpty) {
+        await salesmanPro.fetchPhoneOrderProducts(widget.phoneOrderId);
+      }
 
       final salesExecutivePro =
           Provider.of<SalesExecutiveProvider>(context, listen: false);
@@ -539,6 +545,44 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 height: 40,
                                 iconColor: blue8ED0,
                                 onPressed: () {}),
+                          );
+                        }),
+                        Consumer<SalesManProvider>(
+                            builder: (context34, salesmanPro, child) {
+                          final txImg = widget.customerData.transactionImage ??
+                              salesmanPro.phoneOrderTransactionImage;
+                          if (!_hasImage(txImg)) return const SizedBox();
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 10),
+                            child: Row(
+                              children: [
+                                Text_Widget(
+                                  text: 'Transaction Image',
+                                  fontSize: font13,
+                                  fontweight: wt500,
+                                  color: Colors.black,
+                                ),
+                                const SizedBox(width: 10),
+                                InkWell(
+                                  onTap: () => _showImageDialog(context, txImg),
+                                  child: Container(
+                                    width: 50,
+                                    height: 50,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                          color: Colors.blue.shade200, width: 1.5),
+                                      color: const Color(0xffF4F4F4),
+                                    ),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(6),
+                                      child: _buildImageWidget(txImg,
+                                          fit: BoxFit.cover),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           );
                         }),
                         sizedBoxHT5,
@@ -8916,3 +8960,80 @@ Future<void> showCardPaymentDialog(
     },
   );
 }
+
+  bool _hasImage(dynamic img) {
+    if (img == null) return false;
+    if (img is Uint8List) return img.isNotEmpty;
+    if (img is Blob) return img.bytes.isNotEmpty;
+    if (img is String) return img.trim().isNotEmpty;
+    return false;
+  }
+
+  Widget _buildImageWidget(dynamic img, {BoxFit fit = BoxFit.cover}) {
+    if (img == null) return const SizedBox();
+    if (img is Uint8List) {
+      return Image.memory(img, fit: fit, filterQuality: FilterQuality.high);
+    }
+    if (img is Blob) {
+      return Image.memory(img.bytes,
+          fit: fit, filterQuality: FilterQuality.high);
+    }
+    if (img is String && img.isNotEmpty) {
+      if (img.startsWith('http')) {
+        return Image.network(img,
+            fit: fit, errorBuilder: (_, __, ___) => const SizedBox());
+      }
+    }
+    return const SizedBox();
+  }
+
+  void _showImageDialog(BuildContext context, dynamic img) {
+    showDialog(
+      context: context,
+      barrierColor: Colors.black87,
+      builder: (context) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.all(20),
+          child: Container(
+            constraints: const BoxConstraints(
+              maxWidth: 700,
+              maxHeight: 750,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppBar(
+                  title: const Text("Transaction Image",
+                      style: TextStyle(color: Colors.black, fontSize: 16)),
+                  backgroundColor: Colors.white,
+                  elevation: 0,
+                  automaticallyImplyLeading: false,
+                  actions: [
+                    IconButton(
+                      icon: const Icon(Icons.close, color: Colors.black),
+                      onPressed: () => Navigator.of(context).pop(),
+                    )
+                  ],
+                ),
+                Flexible(
+                  child: InteractiveViewer(
+                    panEnabled: true,
+                    minScale: 0.5,
+                    maxScale: 4.0,
+                    child: _buildImageWidget(img, fit: BoxFit.contain),
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }

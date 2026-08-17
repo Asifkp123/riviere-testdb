@@ -677,29 +677,98 @@ class ActivityLogs_Widget extends StatelessWidget {
                   }
                   showDialog(
                     context: context,
-                    builder: (context) => AlertDialog(
-                      title: const Text('Transaction Document'),
-                      content: ConstrainedBox(
-                        constraints:
-                            const BoxConstraints(maxWidth: 500, maxHeight: 600),
-                        child: InteractiveViewer(
-                          minScale: 0.5,
-                          maxScale: 5,
-                          child: Image.memory(
-                            bytes,
-                            fit: BoxFit.contain,
-                            filterQuality: FilterQuality.high,
-                            gaplessPlayback: true,
+                    barrierColor: Colors.black87,
+                    builder: (context) {
+                      return Dialog(
+                        backgroundColor: Colors.transparent,
+                        insetPadding: const EdgeInsets.all(20),
+                        child: Container(
+                          constraints: const BoxConstraints(
+                            maxWidth: 700,
+                            maxHeight: 750,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // Header
+                              Padding(
+                                padding:
+                                    const EdgeInsets.fromLTRB(20, 16, 12, 12),
+                                child: Row(
+                                  children: [
+                                    const Expanded(
+                                      child: Text(
+                                        'Transaction Document',
+                                        style: TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      onPressed: () =>
+                                          Navigator.of(context).pop(),
+                                      icon: const Icon(Icons.close),
+                                      tooltip: 'Close',
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              // Image
+                              Flexible(
+                                child: Container(
+                                  width: double.infinity,
+                                  color: Colors.grey.shade100,
+                                  padding: const EdgeInsets.all(16),
+                                  child: InteractiveViewer(
+                                    minScale: 0.5,
+                                    maxScale: 5,
+                                    child: Image.memory(
+                                      bytes,
+                                      fit: BoxFit.contain,
+                                      filterQuality: FilterQuality.high,
+                                      gaplessPlayback: true,
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                              // Bottom hint
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                  vertical: 12,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.zoom_in,
+                                      size: 16,
+                                      color: Colors.grey.shade600,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'Scroll to zoom',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.grey.shade600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: const Text('Close'),
-                        ),
-                      ],
-                    ),
+                      );
+                    },
                   );
                 },
                 child: Container(
@@ -712,29 +781,19 @@ class ActivityLogs_Widget extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      if (log.phoneOrderTransactionStatus == "PAID") ...[
-                        Text_Widget(
-                          text: "Transaction Verified",
-                          fontSize: font10,
-                          color: greenC759,
-                          fontweight: wt600,
-                        ),
-                        sizedBoxWT10,
-                        Text_Widget(
-                          text:
-                              outputDateTimeFormat.format(log.createdDateTime),
-                          fontSize: font8,
-                          color: grey5454,
-                          fontweight: wt400,
-                        ),
-                      ] else ...[
-                        Text_Widget(
-                          text: "Transaction Pending",
-                          fontSize: font10,
-                          color: Colors.orange,
-                          fontweight: wt600,
-                        ),
-                      ],
+                      Text_Widget(
+                        text: "Uploaded Image",
+                        fontSize: font10,
+                        color: greenC759,
+                        fontweight: wt600,
+                      ),
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: outputDateTimeFormat.format(log.createdDateTime),
+                        fontSize: font8,
+                        color: grey5454,
+                        fontweight: wt400,
+                      ),
                     ],
                   ),
                 ),
