@@ -9,14 +9,41 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Constants/report_section_widgets.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../Providers/branch_manager_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../Branch Controller/settlementReportProviderBM.dart';
 import 'dart:math' as math;
 
-class SettlementreportBranch extends StatelessWidget {
-  String regionId;
-  SettlementreportBranch({super.key,required this.regionId});
+class SettlementreportBranch extends StatefulWidget {
+  final String regionId;
+  const SettlementreportBranch({super.key, required this.regionId});
 
+  @override
+  State<SettlementreportBranch> createState() => _SettlementreportBranchState();
+}
+
+class _SettlementreportBranchState extends State<SettlementreportBranch> {
   final ScrollController verticalScrollCT = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String userRegion = prefs.getString('regionId') ?? widget.regionId;
+      if (!mounted) return;
+      final settlementProvider =
+          Provider.of<SettlementReportProviderBM>(context, listen: false);
+     // settlementProvider.fetchRegionsForSettlement();
+      settlementProvider.resetAndFetchPendingTaskProvider(userRegion: userRegion);
+      //settlementProvider.setToRouteList(userRegion);
+    });
+  }
+
+  @override
+  void dispose() {
+    verticalScrollCT.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +51,7 @@ class SettlementreportBranch extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   final provider = Provider.of<BranchManagerProvider>(context, listen: false);
+    //   final provider = Provider.of<SettlementReportProviderBM>(context, listen: false);
     //   provider.fetchRegions();
     //   provider.fetchSettlements(isRefresh: true);
     //   provider.fetchTotalDocCount();
@@ -56,7 +83,7 @@ class SettlementreportBranch extends StatelessWidget {
           child: Column(
             children: [
 
-              // Consumer<BranchManagerProvider>(
+              // Consumer<SettlementReportProviderBM>(
               //   builder: (context, provider, child) {
               //     if (provider.isRegionsLoading) {
               //       return const Center(child: CircularProgressIndicator());
@@ -87,7 +114,7 @@ class SettlementreportBranch extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Consumer<BranchManagerProvider>(
+                        Consumer<SettlementReportProviderBM>(
                             builder: (context,value,child) {
                               return Container(
                                 height: 60,
@@ -121,7 +148,7 @@ class SettlementreportBranch extends StatelessWidget {
                             }
                         ),
                         SizedBox(width: width/160,),
-                        Consumer<BranchManagerProvider>(
+                        Consumer<SettlementReportProviderBM>(
                             builder: (context,value,child) {
                               return Container(
                                 height: 60,
@@ -154,7 +181,7 @@ class SettlementreportBranch extends StatelessWidget {
                             }
                         ),
                         SizedBox(width: width/160,),
-                        Consumer<BranchManagerProvider>(
+                        Consumer<SettlementReportProviderBM>(
                             builder: (context,value,child) {
                               return Container(
                                 height: 60,
@@ -188,29 +215,22 @@ class SettlementreportBranch extends StatelessWidget {
                             }
                         ),
                         sizedBoxWT10,
-                            Expanded(flex:6,child: const SettlementDateRangePicker()),
+                        Expanded(flex:6,child: const SettlementDateRangePicker()),
                         SizedBox(width: width / 80),
 
                         Expanded(
-                          child: Consumer<BranchManagerProvider>(
+                          child: Consumer<SettlementReportProviderBM>(
                             builder: (context, value10, child) {
                               return SearchButton(
                                 onTap: (){
                                   value10.fetchSettlements(isRefresh: true);
-                                    // value10.fetchInitialSettlementsReport(
-                                    //   regionId: regionId,
-                                    //   cashierQuery: value10.searchController.text,
-                                    //     fromDate:value10.settlementFromDate,
-                                    //   toDate:value10.settlementToDate,
-                                    //     routeNumber: value10.selectedRouteNo
-                                    //   );
                                 },
                               );
                             },
                           ),
                         ),
                         SizedBox(width: width / 160),              Expanded(
-                          child: Consumer<BranchManagerProvider>(
+                          child: Consumer<SettlementReportProviderBM>(
                             builder: (context, value10, child) {
                               return ElevatedButton(
                                 style: ElevatedButton.styleFrom(
@@ -222,15 +242,7 @@ class SettlementreportBranch extends StatelessWidget {
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                                 ),
                                 onPressed: () {
-
                                   value10.resetAndFetchPendingTaskProvider();
-                                  value10.fetchInitialSettlementsReport(
-                                      regionId: regionId,
-                                      cashierQuery: value10.searchController.text,
-                                      fromDate:value10.settlementFromDate,
-                                      toDate:value10.settlementToDate,
-                                      routeNumber: value10.selectedRouteNo
-                                  );
                                 },
                                 child: Container(
                                   width: width / 17,
@@ -251,7 +263,7 @@ class SettlementreportBranch extends StatelessWidget {
                         ),
                         SizedBox(width: width / 160),
                         Expanded(
-                          child: Consumer<BranchManagerProvider>(
+                          child: Consumer<SettlementReportProviderBM>(
                             builder: (context83, value10200, child) {
                               return InkWell(
                                 onTap: () {
@@ -289,7 +301,7 @@ class SettlementreportBranch extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
-                        Consumer<BranchManagerProvider>(
+                        Consumer<SettlementReportProviderBM>(
                           builder: (context, value10, child) {
                             return Container(
                               height: 40,
@@ -311,16 +323,16 @@ class SettlementreportBranch extends StatelessWidget {
                                     fontSize: 14,
                                   ),
                                 ),
-                                  onChanged: (val){
+                                onChanged: (val){
                                   value10.setSearchQuery(val);
-                                  },
+                                },
 
                               ),
                             );
                           },
                         ),
                         SizedBox(width: width / 80),
-                        Consumer<BranchManagerProvider>(
+                        Consumer<SettlementReportProviderBM>(
                             builder: (context,branchManPro,_) {
                               return Container(
                                   height: 45,
@@ -625,7 +637,7 @@ class SettlementreportBranch extends StatelessWidget {
                                 child: SingleChildScrollView(
                                   controller: verticalScrollCT,
                                   scrollDirection: Axis.vertical,
-                                  child: Consumer<BranchManagerProvider>(
+                                  child: Consumer<SettlementReportProviderBM>(
                                     builder: (context, provider, child) {
                                       if (provider.isLoading && provider.settlements.isEmpty) {
                                         return Container( height: height / 2,
@@ -717,7 +729,7 @@ class SettlementreportBranch extends StatelessWidget {
                                                       height: height / 15,
                                                       child: Padding(
                                                         padding: const EdgeInsets.only(left: 5),
-                                                        child: Consumer<BranchManagerProvider>(
+                                                        child: Consumer<SettlementReportProviderBM>(
                                                           builder: (context, value100, child) {
                                                             return Text(
                                                               value100.outputDateFormat.format(settlement.addedDate),
@@ -1761,7 +1773,7 @@ class DatePickersettlement extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<BranchManagerProvider>(
+    return Consumer<SettlementReportProviderBM>(
       builder: (context, dateProvider, _) => GestureDetector(
         onTap: () => _showDatePicker(context, dateProvider),
         child: Container(
@@ -1801,7 +1813,7 @@ class DatePickersettlement extends StatelessWidget {
   }
 
   Future<void> _showDatePicker(
-      BuildContext context, BranchManagerProvider dateProvider) async {
+      BuildContext context, SettlementReportProviderBM dateProvider) async {
     final DateTime? pickedDate = await showDatePicker(
       context: context,
       initialDate: DateTime.now(),
@@ -1818,7 +1830,7 @@ class DatePickersettlement extends StatelessWidget {
 
       dateProvider.selectSettlementDate(formattedDate);
 
-      Provider.of<BranchManagerProvider>(context, listen: false)
+      Provider.of<SettlementReportProviderBM>(context, listen: false)
           .setDateFilter(formattedDate);
     }
   }
@@ -1832,7 +1844,7 @@ class PaginationForSettlementWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final double height = MediaQuery.of(context).size.height;
 
-    return Consumer<BranchManagerProvider>(
+    return Consumer<SettlementReportProviderBM>(
       builder: (context, provider, child) {
         int totalPages = (provider.totalDocs / provider.pageSize).ceil();
         int currentPage = provider.currentPageIndex;
@@ -1960,7 +1972,7 @@ class PaginationForSettlementWidget extends StatelessWidget {
   //     ),
   //   );
   // }
-  Widget _buildPageNumber(BuildContext context, int pageNum, int currentPage, BranchManagerProvider provider) {
+  Widget _buildPageNumber(BuildContext context, int pageNum, int currentPage, SettlementReportProviderBM provider) {
     print(pageNum+currentPage);
     bool isSelected = pageNum == currentPage;
 
@@ -2039,7 +2051,7 @@ class CustomTabBarForBranch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<BranchManagerProvider>(
+    return Consumer<SettlementReportProviderBM>(
       builder: (context, provider, child) {
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -2111,7 +2123,7 @@ class DropDownButton_Widget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<BranchManagerProvider>(
+    return Consumer<SettlementReportProviderBM>(
       builder: (context, provider, child) {
         return DropdownButtonFormField<String>(
           value: items.contains(provider.selectedRouteNo)
@@ -2158,7 +2170,7 @@ class SettlementDateRangePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<BranchManagerProvider>(
+    return Consumer<SettlementReportProviderBM>(
       builder: (context, pro, _) => Row(
         children: [
           // FROM DATE
@@ -2211,7 +2223,7 @@ class SettlementDateRangePicker extends StatelessWidget {
     );
   }
 
-  Future<void> _pickFromDate(BuildContext context, BranchManagerProvider pro) async {
+  Future<void> _pickFromDate(BuildContext context, SettlementReportProviderBM pro) async {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: DateTime.now(),
@@ -2227,7 +2239,7 @@ class SettlementDateRangePicker extends StatelessWidget {
     }
   }
 
-  Future<void> _pickToDate(BuildContext context, BranchManagerProvider pro) async {
+  Future<void> _pickToDate(BuildContext context, SettlementReportProviderBM pro) async {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: DateTime.now(),

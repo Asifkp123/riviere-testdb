@@ -9,6 +9,7 @@ import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Providers/MainProvider.dart';
+import '../../../Widgets/firestore_pagination_widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Admin(web)/widgets/custom_dropdown_widget.dart';
 import '../../SalesManager/Widgets/custom_autocomplete_search.dart';
@@ -25,14 +26,22 @@ class FinanceSettlementTab extends StatelessWidget {
         builder: (context2, value2, child) {
       return Consumer<FinanceManagerProvider>(builder: (context, value, child) {
         String selectedCategory = value.selectedTab;
-        // WidgetsBinding.instance.addPostFrameCallback((_) {
-        //   if (!value2.hasInitialDataFetch &&
-        //       value2.filteredSettlementReport.isEmpty &&
-        //       !value2.isLoading) {
-        //     print("Initial load - fetching all settlement data");
-        //     value2.fetchSettlementReport();
-        //   }
-        // });
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!value2.hasInitialDataFetch &&
+              value2.filteredSettlementReport.isEmpty) {
+            value2.fetchCashierSettlementReportFirestore(
+              regionId: '',
+              singleDate: DateTime.now(),
+              routeNo: '',
+              staffId: '',
+              staffJobRole: '',
+              cashierId: '',
+              selectedMonth: null,
+            );
+            value2.getRoutesByRegion(context, "All");
+            value2.fetchCashiersByJobRole();
+          }
+        });
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -726,9 +735,15 @@ Widget FinanceSettlementReport(BuildContext context) {
     child: Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 5),
-        child: Column(
-          children: [
-            Consumer<FinanaceManagerMainProvider>(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final availableHeight = constraints.maxHeight;
+            final headerHeight = 54.0;
+            final footerHeight = height / 20;
+            final paginationAndMargin = 60.0;
+            final tableHeight = (availableHeight - headerHeight - footerHeight - paginationAndMargin).clamp(100.0, double.infinity);
+
+            return Consumer<FinanaceManagerMainProvider>(
               builder: (context, provider, child) {
                 // Show loading indicator
                 if (provider.hasInitialDataFetch) {
@@ -1022,7 +1037,7 @@ Widget FinanceSettlementReport(BuildContext context) {
 
                           // Table
                           Container(
-                            height:height/1.60,
+                            height: tableHeight,
                             child: SingleChildScrollView(
                               controller: verticalScrollCT,
                               scrollDirection: Axis.vertical,
@@ -1071,7 +1086,7 @@ Widget FinanceSettlementReport(BuildContext context) {
                                                 padding:
                                                     const EdgeInsets.only(left: 5),
                                                 child: Text(
-                                                  (index + 1).toString(),
+                                                  (provider.settlementCurrentPageIndex * provider.settlementPageSize + index + 1).toString(),
                                                   style: GoogleFonts.poppins(
                                                     color: black1111,
                                                     fontWeight: FontWeight.w500,
@@ -2095,14 +2110,36 @@ Widget FinanceSettlementReport(BuildContext context) {
                     ),
                     if (provider.hasInitialDataFetch)
                       const Padding(
-                        padding: EdgeInsets.all(8.0),
+                        padding: EdgeInsets.all(4.0),
                         child: Center(child: CircularProgressIndicator()),
                       ),
+                    const SizedBox(height: 5),
+                    FirestorePaginationWidget(
+                      totalDocCount: provider.settlementDocCount,
+                      pageSize: provider.settlementPageSize,
+                      currentPageIndex: provider.settlementCurrentPageIndex,
+                      isLoading: provider.hasInitialDataFetch,
+                      callType: '',
+                      onPageSelected: (pageIndex, callType) {
+                        provider.fetchSettlementReportAtPage(pageIndex);
+                      },
+                      onPreviousPage: () {
+                        provider.fetchSettlementReportAtPage(
+                          provider.settlementCurrentPageIndex - 1,
+                        );
+                      },
+                      onNextPage: (callType) {
+                        provider.fetchSettlementReportAtPage(
+                          provider.settlementCurrentPageIndex + 1,
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 5),
                   ],
                 );
               },
-            ),
-          ],
+            );
+          },
         ),
       ),
     ),
