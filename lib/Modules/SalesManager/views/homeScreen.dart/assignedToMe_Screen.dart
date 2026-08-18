@@ -343,10 +343,15 @@ Widget pending(
                                 InkWell(
                                   onTap: () async {
                                     if (task.callType == "SHIFT_LOCATION") {
-                                      callNext(
-                                          EditShiftLocationScreen(
-                                              taskData: task),
-                                          context);
+                                       callNext(
+                                           EditShiftLocationScreen(
+                                               taskData: task,
+                                               addedById: addedById,
+                                               addedByName: addedByName,
+                                               addedByPhone: addedByPhone,
+                                               region: addedRegion,
+                                               regionId: regionId),
+                                           context);
                                     } else {
                                       SalesExecutiveProvider provider =
                                           Provider.of<SalesExecutiveProvider>(

@@ -111,6 +111,12 @@ class _CustomerSalesDetailsScreenState
 
       await salesmanPro.getFiveGallonProductId();
 
+      if (widget.customerData.fiveGallonBottle.depositPrice > 0) {
+        salesExePro.fiveGallonBottlePrice =
+            widget.customerData.fiveGallonBottle.depositPrice;
+      }
+      await salesExePro.fetchWaterPriceByRegion(regionName: widget.region);
+
       salesExePro.fetchMarketingFocRequestStatus(widget.customerId);
       salesExePro.fetchFocRequestStatus(widget.customerId);
       salesExePro.fetchPetBottleFocStatus(widget.customerId);

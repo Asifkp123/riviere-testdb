@@ -141,14 +141,13 @@ import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dar
 import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
+import 'utils/performance_monitor.dart';
+import 'utils/firebase_perf_helpers.dart';
 
 // const String moduleName = String.fromEnvironment('MODULE_NAME');
 void main() async {
-  // html.window.history.pushState(null, '', html.window.location.href);
-  // html.window.onPopState.listen((event) {
-  //   html.window.history.pushState(null, '', html.window.location.href);
-  // });
   WidgetsFlutterBinding.ensureInitialized();
+  await FirebasePerformanceMonitor.startTrace('app_initialization');
 
 //   if (kIsWeb) {{
 //       await Firebase.initializeApp(
@@ -263,6 +262,8 @@ void main() async {
     FirebaseFirestore.instance.settings =
         const Settings(persistenceEnabled: true);
   }
+
+  await FirebasePerformanceMonitor.stopTrace('app_initialization');
 
   runApp(MultiProvider(providers: [
     ChangeNotifierProvider(
@@ -678,7 +679,7 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreen(),/// CUSTOMER CARE
             // home: const SplashScreenForSalesMan(),
             // home: SplashScreenForServiceTechnician(),
-            // home:SplashScreenForCashier(),
+            home:SplashScreenForCashier(),
             // home:SplashScreenForSalesMan(),
             // home: SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),

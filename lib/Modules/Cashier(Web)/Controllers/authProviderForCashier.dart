@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Cashier(Web)/Controllers/casher_controller.dart'
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/homeScreen/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 import '../../../Constants/my_functions.dart';
 import '../Views/cashierMainHome_screen.dart';
@@ -346,6 +347,14 @@ class AuthProviderForCashier with ChangeNotifier {
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
+      FirestoreLogger.I.setGlobalContext(
+        userId: staffId,
+        userName: staffName,
+        userRole: 'Cashier',
+        jobRole: staffJobRole,
+        region: staffRegion,
+        deviceInfo: 'Web Browser',
+      );
       CashierProvider cashierProvider=Provider.of<CashierProvider>(context,listen: false);
       // await cashierProvider.clearPreviousSearchTabs(staffId);
       // switch(packageName){

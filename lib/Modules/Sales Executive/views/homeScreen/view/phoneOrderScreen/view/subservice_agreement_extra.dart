@@ -167,6 +167,7 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                                 SingleChildScrollView(
                                   scrollDirection: Axis.horizontal,
                                   physics: const BouncingScrollPhysics(),
+                                  clipBehavior: Clip.none,
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.start,
                                     children: salesExPro.availableDepositPrices.map((priceVal) {
