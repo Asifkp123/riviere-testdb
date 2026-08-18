@@ -85,18 +85,18 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       salesmanPro.resetViewMore();
       salesmanPro.clearSelectedCouponsInitial();
 
-      if (widget.phoneOrderId.isNotEmpty) {
-        await salesmanPro.fetchPhoneOrderProducts(widget.phoneOrderId);
-      }
+      // if (widget.phoneOrderId.isNotEmpty) {
+      //   await salesmanPro.fetchPhoneOrderProducts(widget.phoneOrderId);
+      // }
 
       final salesExecutivePro =
           Provider.of<SalesExecutiveProvider>(context, listen: false);
 
-      if (widget.addedById.isNotEmpty) {
-        await salesmanPro.fetchCouponsStaff(widget.addedById);
-      } else if (widget.customerData.regionId.isNotEmpty) {
-        await salesmanPro.fetchCoupons(widget.customerData.regionId);
-      }
+      // if (widget.addedById.isNotEmpty) {
+      //   await salesmanPro.fetchCouponsStaff(widget.addedById);
+      // } else if (widget.customerData.regionId.isNotEmpty) {
+      //   await salesmanPro.fetchCoupons(widget.customerData.regionId);
+      // }
       await salesExecutivePro.fetchPetBottlesAndAccessories(widget.customerData.region);
       salesmanPro.fetchPetBottlesAndTissue();
       salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.products, clearFirst: true);
@@ -3299,6 +3299,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                             ServiceAgreementProviderForSalesMan>(
                                         context,
                                         listen: false);
+                                final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
                                 salesExecutivePro.clearQrControllers();
                                 agreementPro.onCategorySelected("Extra");
                                 salesmanPro.clearExtraAgreementControllers();
@@ -3338,6 +3339,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 final updatedCustomerData = widget.customerData.copyWith(
                                   fiveGallonBottle: updatedFiveGallonBottle,
                                 );
+                                salesExPro.fetchWaterPriceByRegion(regionName: widget.customerData.region);
                                 print('🟣 FINAL updatedCustomerData — Deposit: ${updatedCustomerData.fiveGallonBottle.deposit}, Facility: ${updatedCustomerData.fiveGallonBottle.facility}');
                                 Navigator.of(context, rootNavigator: true).pop();
                                 callNext(
