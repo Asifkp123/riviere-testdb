@@ -126,7 +126,7 @@ class CreditSettlementProviderBM with ChangeNotifier {
     );
     notifyListeners();
   }
-
+ 
   void filterSettlementsForCredit() {
     final searchTerm = creditSearchController.text.toLowerCase().trim();
 
@@ -206,16 +206,21 @@ class CreditSettlementProviderBM with ChangeNotifier {
     );
   }
 
-  void clearFiltersBM(String regionId) {
+  void clearFiltersBM([String? regionId]) async {
     creditSearchController.clear();
     final today = DateTime.now();
     filterStartDate = DateTime(today.year, today.month, today.day);
     filterEndDate = DateTime(today.year, today.month, today.day);
     filterSettlements();
+    final prefs = await SharedPreferences.getInstance();
+    final region = (regionId != null && regionId.isNotEmpty)
+        ? regionId
+        : (prefs.getString('regionId') ?? '');
+    getCreditSettlementReport(region, role: 'BM');
     getCreditSettlementCardTotalsBM(
       fromDate: filterStartDate,
       toDate: filterEndDate,
-      regionId: regionId,
+      regionId: region,
     );
   }
 
@@ -231,15 +236,19 @@ class CreditSettlementProviderBM with ChangeNotifier {
     notifyListeners();
   }
 
-  void clearFiltersForCreditBM(String regionId) {
+  void clearFiltersForCreditBM([String? regionId]) async {
     creditSearchController.clear();
     selectedRouteNo = "Select Route";
     filteredSettlements = List.from(creditSettlements);
     _currentPage = 1;
+    final prefs = await SharedPreferences.getInstance();
+    final region = (regionId != null && regionId.isNotEmpty)
+        ? regionId
+        : (prefs.getString('regionId') ?? '');
     getCreditSettlementCardTotalsBM(
       fromDate: filterStartDate,
       toDate: filterEndDate,
-      regionId: regionId,
+      regionId: region,
     );
     notifyListeners();
   }
@@ -285,8 +294,9 @@ class CreditSettlementProviderBM with ChangeNotifier {
     try {
       isLoadingSettlements = true;
       notifyListeners();
-      print("====== START: getCreditSettlementReport ======");
-      print("Role: $role | Region ID: $regionId");
+      final prefs = await SharedPreferences.getInstance();
+      final region = regionId.isNotEmpty ? regionId : (prefs.getString('regionId') ?? '');
+      
       final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
       List<QueryDocumentSnapshot> allDocs = [];
@@ -318,10 +328,10 @@ class CreditSettlementProviderBM with ChangeNotifier {
             .where('ADDED_BY_DATE',
                 isLessThanOrEqualTo: Timestamp.fromDate(end));
 
-        if (regionId.isNotEmpty) {
-          stringQuery = stringQuery.where('REGION_ID', isEqualTo: regionId);
+        if (region.isNotEmpty) {
+          stringQuery = stringQuery.where('REGION_ID', isEqualTo: region);
           timestampQuery =
-              timestampQuery.where('REGION_ID', isEqualTo: regionId);
+              timestampQuery.where('REGION_ID', isEqualTo: region);
         }
 
         stringQuery = stringQuery.limit(50);
@@ -340,8 +350,8 @@ class CreditSettlementProviderBM with ChangeNotifier {
         Query query = db
             .collection('CREDIT_SETTLEMENT')
             .where('TYPE', isEqualTo: "SETTLED");
-        if (regionId.isNotEmpty) {
-          query = query.where('REGION_ID', isEqualTo: regionId);
+        if (region.isNotEmpty) {
+          query = query.where('REGION_ID', isEqualTo: region);
         }
         query = query.limit(50);
         final snapshot = await query.get();
@@ -400,7 +410,7 @@ class CreditSettlementProviderBM with ChangeNotifier {
         await getCreditSettlementCardTotalsBM(
           fromDate: filterStartDate,
           toDate: filterEndDate,
-          regionId: regionId,
+          regionId: region,
         );
       } else {
         await getCreditSettlementCardTotals(
@@ -689,6 +699,11 @@ class CreditSettlementProviderBM with ChangeNotifier {
       totalCreditAmountForStaff = 0;
       excessAmountSub = 0;
 
+      final prefs = await SharedPreferences.getInstance();
+      final region = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? '');
+
       final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
       Query creditQuery = db.collection("CREDIT_SETTLEMENT");
@@ -709,19 +724,19 @@ class CreditSettlementProviderBM with ChangeNotifier {
 
       Query balanceCashierQuery = db.collection("CASHIER_SETTLEMENT");
 
-      if (regionId != null && regionId.isNotEmpty) {
-        creditQuery = creditQuery.where('REGION_ID', isEqualTo: regionId);
-        settledQuery = settledQuery.where('REGION_ID', isEqualTo: regionId);
+      if (region.isNotEmpty) {
+        creditQuery = creditQuery.where('REGION_ID', isEqualTo: region);
+        settledQuery = settledQuery.where('REGION_ID', isEqualTo: region);
         todayCreditQuery =
-            todayCreditQuery.where('REGION_ID', isEqualTo: regionId);
+            todayCreditQuery.where('REGION_ID', isEqualTo: region);
         cashierSettlementQuery =
-            cashierSettlementQuery.where('REGION_ID', isEqualTo: regionId);
+            cashierSettlementQuery.where('REGION_ID', isEqualTo: region);
         balanceCreditQuery =
-            balanceCreditQuery.where('REGION_ID', isEqualTo: regionId);
+            balanceCreditQuery.where('REGION_ID', isEqualTo: region);
         balanceSettledQuery =
-            balanceSettledQuery.where('REGION_ID', isEqualTo: regionId);
+            balanceSettledQuery.where('REGION_ID', isEqualTo: region);
         balanceCashierQuery =
-            balanceCashierQuery.where('REGION_ID', isEqualTo: regionId);
+            balanceCashierQuery.where('REGION_ID', isEqualTo: region);
       }
 
       if (fromDate != null && toDate != null) {
@@ -786,13 +801,13 @@ class CreditSettlementProviderBM with ChangeNotifier {
 
           balanceCashierQuery = db.collection("CASHIER_SETTLEMENT");
 
-          if (regionId != null && regionId.isNotEmpty) {
+          if (region.isNotEmpty) {
             balanceCreditQuery =
-                balanceCreditQuery.where('REGION_ID', isEqualTo: regionId);
+                balanceCreditQuery.where('REGION_ID', isEqualTo: region);
             balanceSettledQuery =
-                balanceSettledQuery.where('REGION_ID', isEqualTo: regionId);
+                balanceSettledQuery.where('REGION_ID', isEqualTo: region);
             balanceCashierQuery =
-                balanceCashierQuery.where('REGION_ID', isEqualTo: regionId);
+                balanceCashierQuery.where('REGION_ID', isEqualTo: region);
           }
         } else {
           balanceCreditQuery = balanceCreditQuery

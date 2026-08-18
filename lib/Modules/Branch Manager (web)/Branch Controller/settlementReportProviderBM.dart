@@ -11,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Cashier(Web)/models/cashSettleMentModel.dart';
 
-
+ 
 class SettlementReportProviderBM extends ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final CollectionReference _settlementReports =
@@ -25,10 +25,15 @@ class SettlementReportProviderBM extends ChangeNotifier {
 
   String selectedStaffTypeForSettlement = 'All';
   String selectedRegionForSettlement = 'All';
-  String? selectedRouteNo = 'All';
+  String? selectedRouteNo;
   List<String> routeByRegionList = [];
   final List<Map<String, dynamic>> _routes = [];
   List<Map<String, dynamic>> get routes => _routes;
+
+  // --- Staff Filter State ---
+  List<String> staffList = [];
+  String? selectedStaff;
+  bool isStaffLoading = false;
 
   final TextEditingController searchController = TextEditingController();
   Timer? _debounceTimer;
@@ -82,10 +87,16 @@ class SettlementReportProviderBM extends ChangeNotifier {
 
   // --- Initialization & Reset ---
 
-  void resetAndFetchPendingTaskProvider({String? userRegion}) {
+  Future<void> resetAndFetchPendingTaskProvider({String? userRegion}) async {
     resetPendingFilters();
-    fetchRegionsForSettlement();
-    fetchSettlements(isRefresh: true, regionId: userRegion);
+    String region = userRegion ?? '';
+    if (region.isEmpty || region == 'All' || region == 'Region') {
+      final prefs = await SharedPreferences.getInstance();
+      region = prefs.getString('regionId') ?? '';
+    }
+    await setToRouteList(region);
+    await fetchStaffListByRegion(region);
+    await fetchSettlements(isRefresh: true, regionId: region);
   }
 
   void selectRegionTab(String tab) {
@@ -98,9 +109,23 @@ class SettlementReportProviderBM extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setSelectedStaff(String? staff) {
+    if (staff == null ||
+        staff.isEmpty ||
+        staff == 'Staff' ||
+        staff == 'Select Staff' ||
+        staff == 'All') {
+      selectedStaff = null;
+    } else {
+      selectedStaff = staff;
+    }
+    notifyListeners();
+  }
+
   void setSelectedRegionForSettlement(String region) async {
     selectedRegionForSettlement = region;
-    selectedRouteNo = 'Route';
+    selectedRouteNo = null;
+    selectedStaff = null;
     if (region != 'Region' && region != 'All' && region.isNotEmpty) {
       String? matchedRegionId;
       for (var r in regionsListForFM) {
@@ -110,47 +135,12 @@ class SettlementReportProviderBM extends ChangeNotifier {
         }
       }
       await setToRouteList(matchedRegionId ?? region);
+      await fetchStaffListByRegion(matchedRegionId ?? region);
     } else {
       await setToRouteList();
+      await fetchStaffListByRegion('');
     }
     notifyListeners();
-  }
-
-  Future<void> fetchRegionsForSettlement() async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchRegionsForSettlement',
-    );
-    try {
-      isRegionsLoading = true;
-      notifyListeners();
-
-      QuerySnapshot snapshot = await db.collection('REGIONS').get();
-      session.trackRead('REGIONS', 'query', snapshot.docs.length);
-      regionsListForFM = snapshot.docs
-          .map((doc) =>
-              RegionModelForFc.fromMap(doc.data() as Map<String, dynamic>))
-          .toList();
-
-      regionListForRepost = ['Region', 'All'];
-      for (var doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final name = data['REGION_NAME'] as String?;
-        if (name != null &&
-            name.isNotEmpty &&
-            !regionListForRepost.contains(name)) {
-          regionListForRepost.add(name);
-        }
-      }
-
-      isRegionsLoading = false;
-      notifyListeners();
-    } catch (e) {
-      isRegionsLoading = false;
-      print('Error fetching regions: $e');
-      notifyListeners();
-    } finally {
-      session.end();
-    }
   }
 
   void resetPendingFilters() {
@@ -165,19 +155,27 @@ class SettlementReportProviderBM extends ChangeNotifier {
     endSettlementDate = null;
     _settlements.clear();
     _settlementPages.clear();
-    selectedRouteNo = 'Route';
+    selectedRouteNo = null;
+    selectedStaff = null;
     selectedStaffTypeForSettlement = 'Staff Type';
     selectedRegionForSettlement = 'Region';
     filterSettlementReportList.clear();
     settlementReportList.clear();
     settlementFromDate = '';
     settlementToDate = '';
-    setToRouteList();
     notifyListeners();
   }
 
   void setSelectedRouteNo(String? routeNo) {
-    selectedRouteNo = routeNo ?? "Route";
+    if (routeNo == null ||
+        routeNo.isEmpty ||
+        routeNo == 'Route' ||
+        routeNo == 'Select Route' ||
+        routeNo == 'All') {
+      selectedRouteNo = null;
+    } else {
+      selectedRouteNo = routeNo;
+    }
     notifyListeners();
   }
 
@@ -189,8 +187,8 @@ class SettlementReportProviderBM extends ChangeNotifier {
         regionId != "All") {
       userRegion = regionId;
     } else {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      userRegion = prefs.getString('regionId').toString();
+      final prefs = await SharedPreferences.getInstance();
+      userRegion = prefs.getString('regionId') ?? '';
     }
     routeByRegionList = await getRouteNumbersByRegion(userRegion);
     notifyListeners();
@@ -217,11 +215,99 @@ class SettlementReportProviderBM extends ChangeNotifier {
           routes.add(routeNo);
         }
       }
+      routes.sort();
       return routes;
     } catch (e) {
       print("Error fetching routes by region: $e");
       return [];
     }
+  }
+
+  Future<void> fetchStaffListByRegion(String regionId) async {
+    try {
+      isStaffLoading = true;
+      notifyListeners();
+
+      String userRegion = regionId;
+      String regionNameFallback = '';
+      if (userRegion.isEmpty || userRegion == 'All' || userRegion == 'Region') {
+        final prefs = await SharedPreferences.getInstance();
+        userRegion = prefs.getString('regionId') ?? '';
+      }
+
+      Set<String> uniqueStaff = {};
+
+      // 1. Fetch from STAFF_DETAILS collection
+      Query staffQuery = db.collection("STAFF_DETAILS");
+      if (userRegion.isNotEmpty && userRegion != 'All' && userRegion != 'Region') {
+        staffQuery = staffQuery.where("STAFF_REGION_ID", isEqualTo: userRegion);
+      }
+      QuerySnapshot staffSnapshot = await staffQuery.get();
+
+      // If empty by ID, fallback to searching by Region Name
+      if (staffSnapshot.docs.isEmpty && userRegion.isNotEmpty && userRegion != 'All' && userRegion != 'Region') {
+        staffSnapshot = await db
+            .collection("STAFF_DETAILS")
+            .where("STAFF_REGION", isEqualTo: userRegion)
+            .get();
+      }
+
+      if (staffSnapshot.docs.isEmpty && regionNameFallback.isNotEmpty && regionNameFallback != 'All') {
+        staffSnapshot = await db
+            .collection("STAFF_DETAILS")
+            .where("STAFF_REGION", isEqualTo: regionNameFallback)
+            .get();
+      }
+
+      for (var doc in staffSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        String name = data['STAFF_NAME']?.toString().trim() ?? '';
+        if (name.isNotEmpty) {
+          uniqueStaff.add(name);
+        }
+      }
+
+      // 2. Fetch distinct staff names from CASHIER_SETTLEMENT
+      try {
+        Query settlementQuery = _settlementReports;
+        if (userRegion.isNotEmpty && userRegion != 'All' && userRegion != 'Region') {
+          settlementQuery = settlementQuery.where('REGION_ID', isEqualTo: userRegion);
+        }
+        QuerySnapshot settlementSnapshot = await settlementQuery.limit(100).get();
+        if (settlementSnapshot.docs.isEmpty && userRegion.isNotEmpty && userRegion != 'All') {
+          settlementSnapshot = await _settlementReports.where('REGION', isEqualTo: userRegion).limit(100).get();
+        }
+        for (var doc in settlementSnapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          String name = data['STAFF_NAME']?.toString().trim() ?? '';
+          if (name.isNotEmpty) {
+            uniqueStaff.add(name);
+          }
+        }
+      } catch (_) {}
+
+      staffList = uniqueStaff.toList()..sort();
+    } catch (e) {
+      print("Error fetching staff list: $e");
+      staffList = [];
+    } finally {
+      isStaffLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void setFilterFromDate(DateTime? date) {
+    startSettlementDate = date;
+    settlementFromDate =
+        date != null ? DateFormat('dd/MM/yyyy').format(date) : '';
+    notifyListeners();
+  }
+
+  void setFilterToDate(DateTime? date) {
+    endSettlementDate = date;
+    settlementToDate =
+        date != null ? DateFormat('dd/MM/yyyy').format(date) : '';
+    notifyListeners();
   }
 
   void setSearchQuery(String query) {
@@ -308,10 +394,10 @@ class SettlementReportProviderBM extends ChangeNotifier {
           effectiveRegionId != 'Region') {
         query = query.where('REGION_ID', isEqualTo: effectiveRegionId);
       } else {
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        String? userRegionId = prefs.getString('regionId');
-        if (userRegionId != null && userRegionId.isNotEmpty && userRegionId != 'All') {
-          query = query.where('REGION_ID', isEqualTo: userRegionId);
+        final prefs = await SharedPreferences.getInstance();
+        final region = prefs.getString('regionId') ?? '';
+        if (region.isNotEmpty && region != 'All' && region != 'Region') {
+          query = query.where('REGION_ID', isEqualTo: region);
         }
       }
 
@@ -325,7 +411,17 @@ class SettlementReportProviderBM extends ChangeNotifier {
         query = query.where('ROUTE_NUMBER', arrayContains: selectedRouteNo);
       }
 
-      // 3. Staff Type Filter
+      // 3. Staff Name Filter
+      if (selectedStaff != null &&
+          selectedStaff!.isNotEmpty &&
+          selectedStaff != 'Staff' &&
+          selectedStaff != 'Select Staff' &&
+          selectedStaff != 'All') {
+      
+        query = query.where('STAFF_NAME', isEqualTo: selectedStaff);
+      }
+
+      // 4. Staff Type Filter (if applicable)
       if (selectedStaffTypeForSettlement.isNotEmpty &&
           selectedStaffTypeForSettlement != 'Staff Type' &&
           selectedStaffTypeForSettlement != 'All') {
@@ -338,7 +434,7 @@ class SettlementReportProviderBM extends ChangeNotifier {
       // Filter Checks
       bool hasSearchQuery = _searchQuery.trim().isNotEmpty;
       bool hasDateFilter =
-          startSettlementDate != null && endSettlementDate != null;
+          startSettlementDate != null || endSettlementDate != null;
 
       // Search Query Filter
       if (hasSearchQuery) {
@@ -350,28 +446,50 @@ class SettlementReportProviderBM extends ChangeNotifier {
             .where('CASHIER', isLessThanOrEqualTo: '$searchQuery\uf8ff');
       } // Date Filter
       else if (hasDateFilter) {
-        print("Date Search Working........");
-        DateTime startDate = DateTime(
-          startSettlementDate!.year,
-          startSettlementDate!.month,
-          startSettlementDate!.day,
-        );
+    
+        if (startSettlementDate != null && endSettlementDate != null) {
+          DateTime startDate = DateTime(
+            startSettlementDate!.year,
+            startSettlementDate!.month,
+            startSettlementDate!.day,
+          );
 
-        DateTime endDate = DateTime(
-          endSettlementDate!.year,
-          endSettlementDate!.month,
-          endSettlementDate!.day,
-          23,
-          59,
-          59,
-          999,
-        );
+          DateTime endDate = DateTime(
+            endSettlementDate!.year,
+            endSettlementDate!.month,
+            endSettlementDate!.day,
+            23,
+            59,
+            59,
+            999,
+          );
 
-        query = query
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-            .where('ADDED_DATE',
-                isLessThanOrEqualTo: Timestamp.fromDate(endDate));
+          query = query
+              .where('ADDED_DATE',
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+              .where('ADDED_DATE',
+                  isLessThanOrEqualTo: Timestamp.fromDate(endDate));
+        } else if (startSettlementDate != null) {
+          DateTime startDate = DateTime(
+            startSettlementDate!.year,
+            startSettlementDate!.month,
+            startSettlementDate!.day,
+          );
+          query = query.where('ADDED_DATE',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startDate));
+        } else if (endSettlementDate != null) {
+          DateTime endDate = DateTime(
+            endSettlementDate!.year,
+            endSettlementDate!.month,
+            endSettlementDate!.day,
+            23,
+            59,
+            59,
+            999,
+          );
+          query = query.where('ADDED_DATE',
+              isLessThanOrEqualTo: Timestamp.fromDate(endDate));
+        }
       }
 
       // Default Ordering & Count
@@ -525,11 +643,11 @@ class SettlementReportProviderBM extends ChangeNotifier {
       functionName: 'fetchTotalDocCount',
     );
     Query query = _settlementReports;
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? userRegionId = prefs.getString('regionId');
+    final prefs = await SharedPreferences.getInstance();
+    final region = prefs.getString('regionId') ?? '';
 
-    if (userRegionId != null && userRegionId.isNotEmpty) {
-      query = query.where('REGION_ID', isEqualTo: userRegionId);
+    if (region.isNotEmpty && region != 'All' && region != 'Region') {
+      query = query.where('REGION_ID', isEqualTo: region);
     }
     if (_filterDate != null && _filterDate!.isNotEmpty) {
       try {
@@ -802,16 +920,6 @@ class SettlementReportProviderBM extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setFilterFromDate(DateTime date) {
-    startSettlementDate = date;
-    notifyListeners();
-  }
-
-  void setFilterToDate(DateTime date) {
-    endSettlementDate = date;
-    notifyListeners();
-  }
-
   void setSettlementToDate(String date) {
     settlementToDate = date;
     notifyListeners();
@@ -972,9 +1080,9 @@ class SettlementReportProviderBM extends ChangeNotifier {
 
     try {
       Query query = _settlementReports;
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? userRegionId = prefs.getString('regionId');
-      print("Export - Region ID: $userRegionId");
+      final prefs = await SharedPreferences.getInstance();
+      final region = prefs.getString('regionId') ?? '';
+      print("Export - Region ID: $region");
 
       String? effectiveRegionId;
       if (selectedRegionForSettlement != 'Region' &&
@@ -994,12 +1102,8 @@ class SettlementReportProviderBM extends ChangeNotifier {
           effectiveRegionId != 'All' &&
           effectiveRegionId != 'Region') {
         query = query.where('REGION_ID', isEqualTo: effectiveRegionId);
-      } else {
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        String? userRegionId = prefs.getString('regionId');
-        if (userRegionId != null && userRegionId.isNotEmpty && userRegionId != 'All') {
-          query = query.where('REGION_ID', isEqualTo: userRegionId);
-        }
+      } else if (region.isNotEmpty && region != 'All' && region != 'Region') {
+        query = query.where('REGION_ID', isEqualTo: region);
       }
 
       if (selectedRouteNo != null &&
@@ -1008,6 +1112,14 @@ class SettlementReportProviderBM extends ChangeNotifier {
           selectedRouteNo != "Select Route" &&
           selectedRouteNo != 'All') {
         query = query.where('ROUTE_NUMBER', arrayContains: selectedRouteNo);
+      }
+
+      if (selectedStaff != null &&
+          selectedStaff!.isNotEmpty &&
+          selectedStaff != 'Staff' &&
+          selectedStaff != 'Select Staff' &&
+          selectedStaff != 'All') {
+        query = query.where('STAFF_NAME', isEqualTo: selectedStaff);
       }
 
       if (selectedStaffTypeForSettlement.isNotEmpty &&
