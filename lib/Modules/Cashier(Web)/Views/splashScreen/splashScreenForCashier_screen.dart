@@ -24,22 +24,30 @@ class _SplashScreenState extends State<SplashScreenForCashier> {
 
   @override
   void initState() {
-    localDB();
-    // TODO: implement initState
     super.initState();
     FirestoreLogger.I.setLocalContext(
       moduleName: 'CashierWeb',
       screenName: 'Cashier Splash Screen',
     );
 
-    Timer(const Duration(seconds: 4), ()  {
-      AuthProviderForCashier authProForCashier=Provider.of<AuthProviderForCashier>(context,listen: false);
-       authProForCashier.fixedOtpChecking();
+    localDB();
+  }
+
+  Future<void> localDB() async {
+    prefs = await SharedPreferences.getInstance();
+
+    Timer(const Duration(seconds: 3), () {
+      if (!mounted) return;
+
+      AuthProviderForCashier authProForCashier =
+          Provider.of<AuthProviderForCashier>(context, listen: false);
+      authProForCashier.fixedOtpChecking();
+
       var user = prefs.getString("phoneNumber");
       if (user == null) {
         authProForCashier.notifyOtpSendValue(false);
         callNextReplacement(const LoginScreenForCashier(), context);
-      }else{
+      } else {
         FirestoreLogger.I.setGlobalContext(
           userId: prefs.getString('userId') ?? user,
           userName: prefs.getString('userName'),
@@ -48,13 +56,9 @@ class _SplashScreenState extends State<SplashScreenForCashier> {
           region: prefs.getString('region'),
           deviceInfo: 'Web Browser',
         );
-        authProForCashier.  userAuthorizedForCashier(user, context);
+        authProForCashier.userAuthorizedForCashier(user, context);
       }
     });
-  }
-  Future<void> localDB() async {
-    prefs = await SharedPreferences.getInstance();
-
   }
   @override
   Widget build(BuildContext context) {

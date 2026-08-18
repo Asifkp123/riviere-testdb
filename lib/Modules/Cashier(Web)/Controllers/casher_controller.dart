@@ -23,6 +23,7 @@ import 'package:riviere/Modules/Cashier(Web)/models/staff.dart';
 import 'package:riviere/Modules/store manager (Web)/modal/couponModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 import 'package:excel/excel.dart';
 import 'package:pdf/pdf.dart';
@@ -4287,50 +4288,61 @@ class CashierProvider with ChangeNotifier {
     String regionId,
     String route,
   ) async {
-    print("region id " + regionId);
-    print("route  " + route);
-    searchedSalesMansList.clear();
-    final querySnapshot = await db
-        .collection('STAFF_DETAILS')
-        .where("STAFF_REGION_ID", isEqualTo: regionId)
-        .where("STAFF_JOB_ROLE", whereIn: ["Salesman", "Driver"])
-        .where("STAFF_ROUTE_LOWERCASE", arrayContains: route)
-        .get();
-    if (querySnapshot.docs.isNotEmpty) {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'checkSalesmanExistOrNotInRoute',
+      customTag: route,
+    );
+    try {
+      print("region id " + regionId);
+      print("route  " + route);
       searchedSalesMansList.clear();
-      for (var element in querySnapshot.docs) {
-        Map<dynamic, dynamic> map = element.data();
-        List<String> routes = [];
-        if (map["STAFF_ROUTE"] is List) {
-          routes = List<String>.from(map["STAFF_ROUTE"]);
-        } else if (map["STAFF_ROUTE"] != null) {
-          routes = [map["STAFF_ROUTE"].toString()];
+      session.trackQuery('STAFF_DETAILS', 'regionId: $regionId, route: $route');
+      final querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where("STAFF_REGION_ID", isEqualTo: regionId)
+          .where("STAFF_JOB_ROLE", whereIn: ["Salesman", "Driver"])
+          .where("STAFF_ROUTE_LOWERCASE", arrayContains: route)
+          .get();
+      if (querySnapshot.docs.isNotEmpty) {
+        searchedSalesMansList.clear();
+        for (var element in querySnapshot.docs) {
+          Map<dynamic, dynamic> map = element.data();
+          List<String> routes = [];
+          if (map["STAFF_ROUTE"] is List) {
+            routes = List<String>.from(map["STAFF_ROUTE"]);
+          } else if (map["STAFF_ROUTE"] != null) {
+            routes = [map["STAFF_ROUTE"].toString()];
+          }
+          List<String> routeIds = [];
+          if (map["STAFF_ROUTE_ID"] is List) {
+            routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
+          } else if (map["STAFF_ROUTE_ID"] != null) {
+            routeIds = [map["STAFF_ROUTE_ID"].toString()];
+          }
+          searchedSalesMansList.add(SearchSalesmanDetailsModel(
+            element.id,
+            map["STAFF_ID"] ?? "",
+            (map["FIRST_NAME"] != null && map["FIRST_NAME"].toString().trim().isNotEmpty)
+                ? map["FIRST_NAME"].toString().trim()
+                : (map["STAFF_NAME"] ?? ""),
+            map["STAFF_PHONE_NUMBER"] ?? "",
+            routes,
+            routeIds,
+            map["STAFF_REGION"] ?? "",
+            map["STAFF_REGION_ID"] ?? "",
+            false,
+            map["CREDIT_LIMIT"] ?? 0,
+            map["STAFF_JOB_ROLE"] ?? "",
+          ));
         }
-        List<String> routeIds = [];
-        if (map["STAFF_ROUTE_ID"] is List) {
-          routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
-        } else if (map["STAFF_ROUTE_ID"] != null) {
-          routeIds = [map["STAFF_ROUTE_ID"].toString()];
-        }
-        searchedSalesMansList.add(SearchSalesmanDetailsModel(
-          element.id,
-          map["STAFF_ID"] ?? "",
-          (map["FIRST_NAME"] != null && map["FIRST_NAME"].toString().trim().isNotEmpty)
-              ? map["FIRST_NAME"].toString().trim()
-              : (map["STAFF_NAME"] ?? ""),
-          map["STAFF_PHONE_NUMBER"] ?? "",
-          routes,
-          routeIds,
-          map["STAFF_REGION"] ?? "",
-          map["STAFF_REGION_ID"] ?? "",
-          false,
-          map["CREDIT_LIMIT"] ?? 0,
-          map["STAFF_JOB_ROLE"] ?? "",
-        ));
-      }
-      print("searchedSalesMansList length: ${searchedSalesMansList.length}");
+        print("searchedSalesMansList length: ${searchedSalesMansList.length}");
 
-      notifyListeners();
+        notifyListeners();
+      }
+    } catch (e, stackTrace) {
+      session.trackError(e.toString(), stackTrace);
+    } finally {
+      session.end();
     }
   }
 
@@ -4575,6 +4587,11 @@ class CashierProvider with ChangeNotifier {
       String userId, DateTime startDate, DateTime endDate,
       {bool isSalesmenRequired = false})
   async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSeOrRouteSalesReport',
+      customTag: isSalesmenRequired ? 'RouteSalesman' : 'Executive',
+    );
+
     final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
     // ✅ Convert to String
@@ -4583,10 +4600,12 @@ class CashierProvider with ChangeNotifier {
     print(
         "fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
     if (isFetchingSalesReport) {
+      session.end();
       return;
     }
     print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
     try {
+      session.trackQuery('BILLS', 'userId: $userId');
       cashierSalesReportAmountList.clear();
       cashierSalesReportCountList.clear();
       isFetchingSalesReport = true;
@@ -5228,17 +5247,13 @@ class CashierProvider with ChangeNotifier {
       }
       isFetchingSalesReport = false;
       notifyListeners();
-    } catch (e) {
+    } catch (e, stackTrace) {
+      session.trackError(e.toString(), stackTrace);
+      isFetchingSalesReport = false;
       debugPrint("Error: $e");
+    } finally {
+      session.end();
     }
-    // } catch (e) {
-    //   debugPrint("Error: $e");
-    // }
-    // finally {
-    //   print(cashierSalesReportAmountList[0]);
-    //   print("ashierSalesReportAmountList[0]");
-    //   isFetchingSalesReport = false;
-    // }
   }
 
   String selectedCashierDate = '';
@@ -5804,9 +5819,14 @@ class CashierProvider with ChangeNotifier {
       String fromWhere,
       DateTime startDate,
       DateTime endDate) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchStoreStatusForCashier',
+      customTag: fromWhere,
+    );
     storeClosingStatusForCashier = "";
 
     try {
+      session.trackQuery('STOCK_TRANSFER', 'fromWhere: $fromWhere, regionId: $regionId');
       QuerySnapshot querySnapshot;
 
       if (fromWhere == "ROUTE") {
@@ -5834,9 +5854,11 @@ class CashierProvider with ChangeNotifier {
       }
 
       notifyListeners();
-    } catch (e) {
+    } catch (e, stackTrace) {
+      session.trackError(e.toString(), stackTrace);
       print("Error fetching store status: $e");
-      // Optionally handle error state here
+    } finally {
+      session.end();
     }
   }
 
@@ -9430,90 +9452,111 @@ class CashierProvider with ChangeNotifier {
 
   double totalCreditAmountForStaff = 0;
   fetchCreditAmount(String staffId) async {
-    print("stafId....................." + staffId);
-    totalCreditAmountForStaff = 0;
-    excessAmountSub = 0;
-    final results = await Future.wait([
-      db
-          .collection("CREDIT_SETTLEMENT")
-          .where('TYPE', isEqualTo: "CREDIT")
-          .where('STAFF_ID', isEqualTo: staffId)
-          .aggregate(sum('CREDIT_AMOUNT'))
-          .get(),
-      db
-          .collection("CREDIT_SETTLEMENT")
-          .where('TYPE', isEqualTo: "SETTLED")
-          .where('STAFF_ID', isEqualTo: staffId)
-          .aggregate(sum('RECEIVED_AMOUNT'))
-          .get(),
-      db
-          .collection("CASHIER_SETTLEMENT")
-          .where('STAFF_ID', isEqualTo: staffId)
-          .aggregate(sum('EXCESS_AMOUNT'))
-          .get(),
-      db
-          .collection("CASHIER_SETTLEMENT")
-          .where('STAFF_ID', isEqualTo: staffId)
-          .aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS'))
-          .get(),
-    ]);
-    final totalCreditQuery = results[0] as AggregateQuerySnapshot;
-    final totalSettledQuery = results[1] as AggregateQuerySnapshot;
-    final totalExcessQuery = results[2] as AggregateQuerySnapshot;
-    final totalShortageTakenQuery = results[3] as AggregateQuerySnapshot;
-    double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
-    double totalSettleAmount = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
-    double totalExcessAmount = totalExcessQuery.getSum('EXCESS_AMOUNT') ?? 0;
-    double totalShortageTaken = totalShortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0;
-    excessAmountSub = totalExcessAmount - totalShortageTaken;
-    dbExcessAmount = totalExcessAmount - totalShortageTaken;
-    print(excessAmountSub.toString() + ' FJRNFJRRNasdasdasdadaF ');
-    totalCreditAmountForStaff = totalCreditAmount - totalSettleAmount;
-    print(totalCreditAmountForStaff.toString() + ' FIJRNFJRRNF ');
-    notifyListeners();
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCreditAmount',
+    );
+    try {
+      print("stafId....................." + staffId);
+      totalCreditAmountForStaff = 0;
+      excessAmountSub = 0;
+      session.trackQuery('CREDIT_SETTLEMENT', 'STAFF_ID: $staffId');
+      final results = await Future.wait([
+        db
+            .collection("CREDIT_SETTLEMENT")
+            .where('TYPE', isEqualTo: "CREDIT")
+            .where('STAFF_ID', isEqualTo: staffId)
+            .aggregate(sum('CREDIT_AMOUNT'))
+            .get(),
+        db
+            .collection("CREDIT_SETTLEMENT")
+            .where('TYPE', isEqualTo: "SETTLED")
+            .where('STAFF_ID', isEqualTo: staffId)
+            .aggregate(sum('RECEIVED_AMOUNT'))
+            .get(),
+        db
+            .collection("CASHIER_SETTLEMENT")
+            .where('STAFF_ID', isEqualTo: staffId)
+            .aggregate(sum('EXCESS_AMOUNT'))
+            .get(),
+        db
+            .collection("CASHIER_SETTLEMENT")
+            .where('STAFF_ID', isEqualTo: staffId)
+            .aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS'))
+            .get(),
+      ]);
+      final totalCreditQuery = results[0] as AggregateQuerySnapshot;
+      final totalSettledQuery = results[1] as AggregateQuerySnapshot;
+      final totalExcessQuery = results[2] as AggregateQuerySnapshot;
+      final totalShortageTakenQuery = results[3] as AggregateQuerySnapshot;
+      double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
+      double totalSettleAmount = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
+      double totalExcessAmount = totalExcessQuery.getSum('EXCESS_AMOUNT') ?? 0;
+      double totalShortageTaken = totalShortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0;
+      excessAmountSub = totalExcessAmount - totalShortageTaken;
+      dbExcessAmount = totalExcessAmount - totalShortageTaken;
+      print(excessAmountSub.toString() + ' FJRNFJRRNasdasdasdadaF ');
+      totalCreditAmountForStaff = totalCreditAmount - totalSettleAmount;
+      print(totalCreditAmountForStaff.toString() + ' FIJRNFJRRNF ');
+      notifyListeners();
+    } catch (e, stackTrace) {
+      session.trackError(e.toString(), stackTrace);
+    } finally {
+      session.end();
+    }
   }
 
   fetchCreditAmountRouteWise(String routeNo) async {
-    print("RouteID....................." + routeNo);
-    totalCreditAmountForStaff = 0;
-    excessAmountSub = 0;
-    final results = await Future.wait([
-      db
-          .collection("CREDIT_SETTLEMENT")
-          .where('TYPE', isEqualTo: "CREDIT")
-          .where('ROUTE_NUMBER', arrayContains: routeNo)
-          .aggregate(sum('CREDIT_AMOUNT'))
-          .get(),
-      db
-          .collection("CREDIT_SETTLEMENT")
-          .where('TYPE', isEqualTo: "SETTLED")
-          .where('ROUTE_NUMBER', arrayContains: routeNo)
-          .aggregate(sum('RECEIVED_AMOUNT'))
-          .get(),
-      db
-          .collection("CASHIER_SETTLEMENT")
-          .where('ROUTE_NUMBER', arrayContains: routeNo)
-          .aggregate(sum('EXCESS_AMOUNT'))
-          .get(),
-      db
-          .collection("CASHIER_SETTLEMENT")
-          .where('ROUTE_NUMBER', arrayContains: routeNo)
-          .aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS'))
-          .get(),
-    ]);
-    final totalCreditQuery = results[0] as AggregateQuerySnapshot;
-    final totalSettledQuery = results[1] as AggregateQuerySnapshot;
-    final totalExcessQuery = results[2] as AggregateQuerySnapshot;
-    final totalShortageTakenQuery = results[3] as AggregateQuerySnapshot;
-    double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
-    double totalSettleAmount = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
-    double totalExcessAmount = totalExcessQuery.getSum('EXCESS_AMOUNT') ?? 0;
-    double totalShortageTaken =
-        totalShortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0;
-    excessAmountSub = totalExcessAmount - totalShortageTaken;
-    dbExcessAmount = totalExcessAmount - totalShortageTaken;
-    totalCreditAmountForStaff = totalCreditAmount - totalSettleAmount;
-    notifyListeners();
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCreditAmountRouteWise',
+      customTag: routeNo,
+    );
+    try {
+      print("RouteID....................." + routeNo);
+      totalCreditAmountForStaff = 0;
+      excessAmountSub = 0;
+      session.trackQuery('CREDIT_SETTLEMENT', 'routeNo: $routeNo');
+      final results = await Future.wait([
+        db
+            .collection("CREDIT_SETTLEMENT")
+            .where('TYPE', isEqualTo: "CREDIT")
+            .where('ROUTE_NUMBER', arrayContains: routeNo)
+            .aggregate(sum('CREDIT_AMOUNT'))
+            .get(),
+        db
+            .collection("CREDIT_SETTLEMENT")
+            .where('TYPE', isEqualTo: "SETTLED")
+            .where('ROUTE_NUMBER', arrayContains: routeNo)
+            .aggregate(sum('RECEIVED_AMOUNT'))
+            .get(),
+        db
+            .collection("CASHIER_SETTLEMENT")
+            .where('ROUTE_NUMBER', arrayContains: routeNo)
+            .aggregate(sum('EXCESS_AMOUNT'))
+            .get(),
+        db
+            .collection("CASHIER_SETTLEMENT")
+            .where('ROUTE_NUMBER', arrayContains: routeNo)
+            .aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS'))
+            .get(),
+      ]);
+      final totalCreditQuery = results[0] as AggregateQuerySnapshot;
+      final totalSettledQuery = results[1] as AggregateQuerySnapshot;
+      final totalExcessQuery = results[2] as AggregateQuerySnapshot;
+      final totalShortageTakenQuery = results[3] as AggregateQuerySnapshot;
+      double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
+      double totalSettleAmount = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
+      double totalExcessAmount = totalExcessQuery.getSum('EXCESS_AMOUNT') ?? 0;
+      double totalShortageTaken =
+          totalShortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0;
+      excessAmountSub = totalExcessAmount - totalShortageTaken;
+      dbExcessAmount = totalExcessAmount - totalShortageTaken;
+      totalCreditAmountForStaff = totalCreditAmount - totalSettleAmount;
+      notifyListeners();
+    } catch (e, stackTrace) {
+      session.trackError(e.toString(), stackTrace);
+    } finally {
+      session.end();
+    }
   }
 
   bool isLoadingDailySettlement = false;
@@ -9908,14 +9951,24 @@ class CashierProvider with ChangeNotifier {
   bool isCashSettled = false;
   void checkSettlementStatus(
       String staffId, DateTime startDate, DateTime endDate) async {
-    isCashSettled = await cashSettledOrNot(
-      staffId,
-      startDate,
-      endDate,
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'checkSettlementStatus',
     );
-    print("jbahbuhsbuab : " + staffId);
-    print("jbkkjnkjnj : $isCashSettled");
-    notifyListeners();
+    try {
+      session.trackQuery('CASHIER_SETTLEMENT', 'STAFF_ID: $staffId');
+      isCashSettled = await cashSettledOrNot(
+        staffId,
+        startDate,
+        endDate,
+      );
+      print("jbahbuhsbuab : " + staffId);
+      print("jbkkjnkjnj : $isCashSettled");
+      notifyListeners();
+    } catch (e, stackTrace) {
+      session.trackError(e.toString(), stackTrace);
+    } finally {
+      session.end();
+    }
   }
 
   List<Map<String, dynamic>> totalSalesProductsHistory = [];
@@ -16617,6 +16670,11 @@ class CashierProvider with ChangeNotifier {
     required String from,
     required String id,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchDailyClosingStatusUnified',
+      customTag: from,
+    );
+
     try {
       print('RegionID: $regionID');
       print('From: $from');
@@ -16624,18 +16682,23 @@ class CashierProvider with ChangeNotifier {
       await streamSubscription?.cancel();
 
       Query query;
+      String collectionName = '';
 
       if (from == 'ROUTE') {
+        collectionName = 'ROUTES';
         query = db
             .collection('ROUTES')
             .where('ROUTE_NO', isEqualTo: id)
             .where('REGION_ID', isEqualTo: regionID);
       } else if (from == 'EXECUTIVE') {
+        collectionName = 'STAFF_DETAILS';
         query = db.collection('STAFF_DETAILS').where('STAFF_ID', isEqualTo: id);
       } else {
         print('Invalid "from" value: $from');
         return;
       }
+
+      session.trackListen(collectionName, 'from: $from, id: $id');
 
       streamSubscription = query.snapshots().listen((querySnapshot) {
         if (querySnapshot.docs.isNotEmpty) {
@@ -16650,10 +16713,14 @@ class CashierProvider with ChangeNotifier {
           print('No matching record found');
         }
       }, onError: (error) {
+        session.trackError(error.toString());
         print('Error: ${error.toString()}');
       });
-    } catch (e) {
+    } catch (e, stackTrace) {
+      session.trackError(e.toString(), stackTrace);
       print('Error: ${e.toString()}');
+    } finally {
+      session.end();
     }
   }
   // Future<void> fetchDailyClosingStatusUnified({
@@ -19004,7 +19071,12 @@ class CashierProvider with ChangeNotifier {
 
   Future<void> fetchSettlementDetails(String staffId, DateTime date,
       {bool isRoute = false, String? regionId, String? routeNumber}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSettlementDetails',
+      customTag: isRoute ? 'Route' : 'Staff',
+    );
     try {
+      session.trackQuery('CASHIER_SETTLEMENT', 'staffId: $staffId');
       DateTime startOfDay = DateTime(date.year, date.month, date.day);
       DateTime endOfDay =
           DateTime(date.year, date.month, date.day, 23, 59, 59, 999);
@@ -19054,14 +19126,16 @@ class CashierProvider with ChangeNotifier {
         settlementExcessAmount = 0.0;
       }
       notifyListeners();
-    } catch (e) {
+    } catch (e, stackTrace) {
+      session.trackError(e.toString(), stackTrace);
       print('Error fetching settlement details: $e');
       isSettlementDataLoaded = false;
       settlementReceivableAmount = 0.0;
       settlementCashReceived = 0.0;
       settlementCredit = 0.0;
-      settlementExcessAmount = 0.0;
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
