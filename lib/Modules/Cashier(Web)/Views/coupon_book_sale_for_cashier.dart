@@ -253,6 +253,7 @@ class CouponSaleForCashier extends StatelessWidget {
   Widget buildCouponReportTable(BuildContext context) {
     return Consumer<CashierProvider>(
       builder: (context, provider, child) {
+        print("kjbngh "+provider.couponLeafWiseReportMap.length.toString());
         if (provider.couponLeafWiseReportMap.isEmpty) {
           return Center(
             child: Text(

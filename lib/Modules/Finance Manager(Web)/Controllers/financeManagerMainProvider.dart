@@ -14736,10 +14736,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final data = jsonResponse['data'] ?? {};
-          totalCouponBookSaleCount =
-              (data['totalCouponBookSaleCount'] ?? 0).toInt();
-          totalCouponBookSaleAmount =
-              (data['totalCouponBookSaleAmount'] ?? 0.0).toDouble();
+          totalCouponBookSaleCount = (data['totalCouponBookSaleCount'] ?? 0).toInt();
+          totalCouponBookSaleAmount = (data['totalCouponBookSaleAmount'] ?? 0.0).toDouble();
           couponBookSaleReportList = List<SalesReportModelForSe>.from(
               (data['couponBookSaleReportList'] as List).map((e) =>
                   SalesReportModelForSe.fromMap(Map<String, dynamic>.from(e))));
