@@ -731,78 +731,15 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
-      // 🔥 Run region queries in parallel instead of sequentially
-      final regionFutures = regions.map((region) async {
-        final salesExecSnapshot = await FirebaseFirestore.instance
-            .collection("STAFF_DETAILS")
-            .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
-            .where('STAFF_REGION', isEqualTo: region)
-            .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
-            .get();
-        session.trackRead('STAFF_DETAILS', 'query', salesExecSnapshot.docs.length);
-
-        print(
-            "Found ${salesExecSnapshot.docs.length} executives for region $region");
-
-        List<StaffDetailsClass> salesExecs = [];
-
-        for (var doc in salesExecSnapshot.docs) {
-          Map<String, dynamic> data = doc.data();
-          String addedDate = '';
-          if (data['ADDED_TIME'] != null) {
-            if (data['ADDED_TIME'] is Timestamp) {
-              addedDate = DateFormat('dd-MM-yyyy')
-                  .format((data['ADDED_TIME'] as Timestamp).toDate());
-            } else if (data['ADDED_TIME'] is String) {
-              addedDate = data['ADDED_TIME'];
-            }
-          }
-          String vacationFrom = '';
-          String vacationTo = '';
-
-          if (data['VACATION_FROM'] != null &&
-              data['VACATION_FROM'] is Timestamp) {
-            vacationFrom = DateFormat('dd-MM-yyyy')
-                .format((data['VACATION_FROM'] as Timestamp).toDate());
-          }
-
-          if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
-            vacationTo = DateFormat('dd-MM-yyyy')
-                .format((data['VACATION_TO'] as Timestamp).toDate());
-          }
-
-          salesExecs.add(StaffDetailsClass(
-            data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
-            data['SECTION'] ?? '',
-            data['TRANSFER_TO_ROUTE_ID'] ?? '',
-            data['STAFF_JOB_ROLE'] ?? '',
-            data['STAFF_ID'] ?? '',
-            data['STAFF_REGION'] ?? '',
-            data['STAFF_REGION_ID'] ?? '',
-            data['STAFF_EMPLOYEE_ID'] ?? '',
-            data['STAFF_EMIRATES_ID'] ?? '',
-            data['STAFF_NAME'] ?? '',
-            data['STAFF_IMAGE_BASE64'] ?? '',
-            data['STAFF_PHONE_NUMBER'] ?? '',
-            data['STAFF_WHATSAPP_NUMBER'] ?? '',
-            data['STAFF_LATITUDE']?.toString() ?? '',
-            data['STAFF_LONGITUDE']?.toString() ?? '',
-            getStringList(data['STAFF_ROUTE']),
-            getStringList(data['STAFF_ROUTE_ID']),
-            data['ACTIVE_CUSTOMER'] ?? 'NO',
-            data['VACATION_STATUS'] ?? '',
-            addedDate,
-            vacationFrom,
-            vacationTo,
-            (data['CREDIT_LIMIT'] ?? 0).toDouble(),
-          ));
+      // Group drivers by region in memory without duplicate Firestore queries
+      regionDriver.clear();
+      for (var driver in loginStoreDriverList) {
+        if (driver.staffRegion.isNotEmpty) {
+          regionDriver
+              .putIfAbsent(driver.staffRegion, () => [])
+              .add(driver);
         }
-
-        regionDriver[region] = salesExecs;
-      });
-
-      // Wait for all region queries in parallel
-      await Future.wait(regionFutures);
+      }
 
       notifyListeners();
     } catch (e) {

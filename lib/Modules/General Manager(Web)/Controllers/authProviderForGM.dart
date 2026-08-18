@@ -18,8 +18,10 @@ import '../../Branch Manager (web)/views/sales/Provider/branchManager_sales_prov
 import '../../Branch Manager (web)/views/sales/Sales Men/models/BranchSalesManModel.dart';
 import '../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
+import '../Views/profile/model/gm_profile_model.dart';
 
 class AuthProviderForGM with ChangeNotifier {
+  GMProfileModel? profileModel;
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final TextEditingController mobileController = TextEditingController();
   TextEditingController otpController = TextEditingController();
@@ -341,11 +343,13 @@ class AuthProviderForGM with ChangeNotifier {
         .where("STATUS", isEqualTo: "ACTIVE")
         .get();
     if (staffSnapshot.docs.isNotEmpty) {
-      Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
+      Map<String, dynamic> map = Map<String, dynamic>.from(staffSnapshot.docs.first.data() as Map);
+      profileModel = GMProfileModel.fromMap(map);
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
       String staffId= map["STAFF_ID"]??"";
       String staffName= map["STAFF_NAME"]??"";
+      String firstName= map["FIRST_NAME"]??"";
       String staffPhone= map["STAFF_PHONE_NUMBER"]??"";
       String staffRegion= map["STAFF_REGION"]??"";
       String staffRegionId= map["STAFF_REGION_ID"]??"";
@@ -353,6 +357,7 @@ class AuthProviderForGM with ChangeNotifier {
       List staffRoutes = (map["STAFF_ROUTE"] ?? []) as List;
       String firstRoute = staffRoutes.isNotEmpty ? staffRoutes.first.toString() : "";
       prefs.setString('userName', staffName);
+      prefs.setString('firstName', firstName);
       prefs.setString('userId', staffId);
       prefs.setString('STAFF_ID', staffId);
       prefs.setString('employeeId', map["STAFF_EMPLOYEE_ID"]??"");
@@ -360,6 +365,9 @@ class AuthProviderForGM with ChangeNotifier {
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
+      if (map["STAFF_IMAGE"] != null && map["STAFF_IMAGE"].toString().isNotEmpty) {
+        prefs.setString('staffImage', map["STAFF_IMAGE"].toString());
+      }
       gmDetails = BranchManagerDetails(staffId,staffName,staffPhone,staffRegion);
       if (!context.mounted) return;
       final bmpsalero = Provider.of<BranchManagerSalesProvider>(context, listen: false);

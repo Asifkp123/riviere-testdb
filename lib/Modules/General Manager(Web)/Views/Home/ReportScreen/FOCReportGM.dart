@@ -824,12 +824,28 @@ class _FOCReportGMState extends State<FOCReportGM> {
                   );
                 }
 
+                if (!provider.hasGMFocFilterSelected) {
+                  return const Padding(
+                    padding: EdgeInsets.all(32.0),
+                    child: Center(
+                      child: Text(
+                        'Please select a region to load report data.',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          color: grey5454,
+                        ),
+                      ),
+                    ),
+                  );
+                }
+
                 if (!provider.isGMFocReportFetched) {
                   return const Padding(
                     padding: EdgeInsets.all(32.0),
                     child: Center(
                       child: Text(
-                        'Apply filters and click Search to load report data.',
+                        'Click Search to load report data.',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
@@ -869,7 +885,7 @@ class _FOCReportGMState extends State<FOCReportGM> {
                               list: provider.gmPetBottleFOCList),
                         },
 
-                        // ── Load more indicator ──
+                        // ── Load more indicator & button option ──
                         if (provider.isLoadingMoreGMFOCReport)
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 16),
@@ -877,9 +893,29 @@ class _FOCReportGMState extends State<FOCReportGM> {
                               child: CircularProgressIndicator(
                                   color: Color(0xFF3F9DFF)),
                             ),
-                          ),
-
-                        if (!provider.hasMoreGMFOCReport && !isEmpty)
+                          )
+                        else if (provider.hasMoreGMFOCReport && !isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            child: Center(
+                              child: OutlinedButton.icon(
+                                onPressed: provider.fetchMoreGMFOCReport,
+                                icon: const Icon(Icons.expand_more, size: 18),
+                                label: const Text('Load More'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: const Color(0xFF3F9DFF),
+                                  side: const BorderSide(
+                                      color: Color(0xFF3F9DFF)),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 20, vertical: 10),
+                                ),
+                              ),
+                            ),
+                          )
+                        else if (!provider.hasMoreGMFOCReport && !isEmpty)
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 16),
                             child: Center(
@@ -1077,54 +1113,74 @@ class _FOCReportGMState extends State<FOCReportGM> {
           Expanded(
             flex: 1,
             child: Consumer<GeneralProvider>(
-              builder: (context, p, _) => Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(30),
-                  boxShadow: [
-                    BoxShadow(
-                        color: Colors.grey.withOpacity(0.4),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: const Offset(0, 1)),
-                  ],
-                ),
-                child: CustomAutocomplete(
-                  key: ValueKey(p.gmFocReqRegion),
-                  showTitle: false,
-                  onChanged: (v) {
-                    if (v.isNotEmpty) {
-                      p.setGMFocReqRoute(v);
-                    } else {
-                      p.setGMFocReqRoute('Route');
-                    }
-                  },
-                  title: "",
-                  hintText: "Routes",
-                  hintTextSize: 14,
-                  hintTextColor: black1111,
-                  options: ['Route', ...p.gmFocReqRouteList],
-                  onSelected: (String? selection) {
-                    if (selection != null) {
-                      p.setGMFocReqRoute(selection);
-                    }
-                  },
-                  borderRadius: 30,
-                  borderColor: grey9B9B,
-                  showShadow: false,
-                  titleStyle: const TextStyle(
-                    color: black1111,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
+              builder: (context, p, _) {
+                final isRegionSelected = p.hasGMFocFilterSelected;
+                return AbsorbPointer(
+                  absorbing: !isRegionSelected,
+                  child: Opacity(
+                    opacity: isRegionSelected ? 1.0 : 0.5,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(30),
+                        boxShadow: [
+                          BoxShadow(
+                              color: Colors.grey.withOpacity(0.4),
+                              spreadRadius: 1,
+                              blurRadius: 2,
+                              offset: const Offset(0, 1)),
+                        ],
+                      ),
+                      child: CustomAutocomplete(
+                        key: ValueKey(p.gmFocReqRegion),
+                        showTitle: false,
+                        onChanged: (v) {
+                          if (v.isNotEmpty) {
+                            p.setGMFocReqRoute(v);
+                          } else {
+                            p.setGMFocReqRoute('Route');
+                          }
+                        },
+                        title: "",
+                        hintText: "Routes",
+                        hintTextSize: 14,
+                        hintTextColor: black1111,
+                        options: ['Route', ...p.gmFocReqRouteList],
+                        onSelected: (String? selection) {
+                          if (selection != null) {
+                            p.setGMFocReqRoute(selection);
+                          }
+                        },
+                        borderRadius: 30,
+                        borderColor: grey9B9B,
+                        showShadow: false,
+                        titleStyle: const TextStyle(
+                          color: black1111,
+                          fontWeight: FontWeight.w500,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ),
           const SizedBox(width: 12),
 
           // Search
           InkWell(
-            onTap: provider.fetchGMFOCReport,
+            onTap: () {
+              if (!provider.hasGMFocFilterSelected) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Please select a region before searching.'),
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+                return;
+              }
+              provider.fetchGMFOCReport();
+            },
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
               decoration: BoxDecoration(
@@ -1148,7 +1204,7 @@ class _FOCReportGMState extends State<FOCReportGM> {
           InkWell(
             onTap: () {
               provider.clearGMFocFilters();
-              provider.fetchGMFocRoutes();
+              provider.fetchSharedGMRoutes();
             },
             child: Container(
               height: 46,

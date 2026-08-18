@@ -5333,9 +5333,8 @@ List<String> locationNamesTo=[];
       if (firstName.isEmpty &&
           lastName.isEmpty &&
           staffNameController.text.isNotEmpty) {
-        List<String> parts = staffNameController.text.trim().split(' ');
-        firstName = parts.first;
-        lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
+        firstName = staffNameController.text.trim();
+        lastName = '';
       }
       String fullName = "$firstName $lastName".trim();
 
@@ -5875,9 +5874,8 @@ List<String> locationNamesTo=[];
       if (firstName.isEmpty &&
           lastName.isEmpty &&
           staffNameController.text.isNotEmpty) {
-        List<String> parts = staffNameController.text.trim().split(' ');
-        firstName = parts.first;
-        lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
+        firstName = staffNameController.text.trim();
+        lastName = '';
       }
       String fullName = "$firstName $lastName".trim();
 
@@ -9449,9 +9447,8 @@ List<String> locationNamesTo=[];
       if (firstName.isEmpty &&
           lastName.isEmpty &&
           staffNameController.text.isNotEmpty) {
-        List<String> parts = staffNameController.text.trim().split(' ');
-        firstName = parts.first;
-        lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
+        firstName = staffNameController.text.trim();
+        lastName = '';
       }
       String fullName = "$firstName $lastName".trim();
 
@@ -9729,10 +9726,8 @@ List<String> locationNamesTo=[];
         if (staffFirstNameController.text.isEmpty &&
             staffLastNameController.text.isEmpty &&
             staffNameController.text.isNotEmpty) {
-          List<String> parts = staffNameController.text.trim().split(' ');
-          staffFirstNameController.text = parts.first;
-          staffLastNameController.text =
-              parts.length > 1 ? parts.sublist(1).join(' ') : '';
+          staffFirstNameController.text = staffNameController.text.trim();
+          staffLastNameController.text = '';
         }
         staffPasswordController.text = data["STAFF_PASSWORD"] ?? '';
         staffPhoneNumberController.text = data["STAFF_PHONE_NUMBER"] ?? '';

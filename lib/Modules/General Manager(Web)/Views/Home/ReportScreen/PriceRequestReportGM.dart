@@ -935,7 +935,7 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
               options: ['Region', ...provider.gmRegionList],
               onChanged: (val) {
                 provider.setGMPriceReqRegion(val);
-                provider.fetchGMRoutes(region: val);
+                provider.fetchSharedGMRoutes(region: val);
               },
             ),
           ),
@@ -1050,7 +1050,7 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
           InkWell(
             onTap: () {
               provider.clearGMPriceRequestFilters();
-              provider.fetchGMRoutes();
+              provider.fetchSharedGMRoutes();
             },
             child: Container(
               height: 46,

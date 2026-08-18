@@ -23,62 +23,28 @@ class GMProfileProvider with ChangeNotifier {
     notifyListeners();
 
     try {
+      if (context != null) {
+        final authProvider =
+            Provider.of<AuthProviderForGM>(context, listen: false);
+        if (authProvider.profileModel != null) {
+          _profileModel = authProvider.profileModel;
+          _isLoading = false;
+          notifyListeners();
+          return;
+        }
+      }
+
       final prefs = await SharedPreferences.getInstance();
-      final userId =
-          prefs.getString('STAFF_ID') ?? prefs.getString('userId') ?? '';
-
-      if (userId.isNotEmpty) {
-        final query = await FirebaseFirestore.instance
-            .collection('STAFF_DETAILS')
-            .where('STAFF_ID', isEqualTo: userId)
-            .get();
-
-        if (query.docs.isNotEmpty) {
-          _profileModel = GMProfileModel.fromMap(query.docs.first.data());
-        } else {
-          final phone = prefs.getString('phoneNumber') ??
-              prefs.getString('staffPhoneNumber') ??
-              '';
-          if (phone.isNotEmpty) {
-            final queryByPhone = await FirebaseFirestore.instance
-                .collection('STAFF_DETAILS')
-                .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
-                .limit(1)
-                .get();
-            if (queryByPhone.docs.isNotEmpty) {
-              _profileModel =
-                  GMProfileModel.fromMap(queryByPhone.docs.first.data());
-            }
-          }
-        }
-      } else {
-        final phone = prefs.getString('phoneNumber') ??
-            prefs.getString('staffPhoneNumber') ??
-            '';
-        if (phone.isNotEmpty) {
-          final queryByPhone = await FirebaseFirestore.instance
-              .collection('STAFF_DETAILS')
-              .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
-              .limit(1)
-              .get();
-          if (queryByPhone.docs.isNotEmpty) {
-            _profileModel =
-                GMProfileModel.fromMap(queryByPhone.docs.first.data());
-          }
-        }
-      }
-
-      if (_profileModel == null) {
-        _profileModel = GMProfileModel(
-          fullName: prefs.getString('userName') ?? 'General Manager',
-          empId: prefs.getString('employeeId') ?? 'N/A',
-          loginNumber: prefs.getString('phoneNumber') ?? 'N/A',
-          designation: prefs.getString('job_role') ?? 'General Manager',
-          region: prefs.getString('region') ?? 'N/A',
-          imageStr: prefs.getString('staffImage') ??
-              prefs.getString('userImage'),
-        );
-      }
+      _profileModel = GMProfileModel(
+        fullName: prefs.getString('userName') ?? 'General Manager',
+        firstName: prefs.getString('firstName') ?? '',
+        empId: prefs.getString('employeeId') ?? 'N/A',
+        loginNumber: prefs.getString('phoneNumber') ?? 'N/A',
+        designation: prefs.getString('job_role') ?? 'General Manager',
+        region: prefs.getString('region') ?? 'N/A',
+        imageStr: prefs.getString('staffImage') ??
+            prefs.getString('userImage'),
+      );
     } catch (e) {
       print('Error in GMProfileProvider.fetchProfile: $e');
       _errorMessage = 'Failed to load profile details.';
@@ -99,6 +65,7 @@ class GMProfileProvider with ChangeNotifier {
       final authProvider =
           Provider.of<AuthProviderForGM>(context, listen: false);
       authProvider.notifyOtpSendValue(false);
+      authProvider.profileModel = null;
 
       final prefs = await SharedPreferences.getInstance();
       await prefs.clear();

@@ -303,7 +303,7 @@ class AuthProviderForBM with ChangeNotifier {
   Future<void> userAuthorizedForBM(String? phoneNumber, BuildContext context) async {
     BranchManagerProvider bmProvider = Provider.of<BranchManagerProvider>(context, listen: false);
     BranchManagerSalesProvider bmSale = Provider.of<BranchManagerSalesProvider>(context, listen: false);
-    SalesManProvider salesManPro = Provider.of<SalesManProvider>(context, listen: false);
+
     final QuerySnapshot staffSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
@@ -337,9 +337,9 @@ class AuthProviderForBM with ChangeNotifier {
       bmProvider.fetchRegions();
       ///asif commented coupon
       // salesManPro.fetchCoupons(staffRegionId);
-      bmProvider.getAllProductsForCurrentReport();
+      // bmProvider.getAllProductsForCurrentReport();
       bmProvider.fetchCurrentStockStatus();
-      bmProvider.fetchSalesExecutives();
+      // bmProvider.fetchSalesExecutives();
       bmProvider.fetchManagerSalesReport(staffRegionId,firstDate,endDate);
       bmSale.getDashBoardCountRegionWise();
       bmSale.fetchProductSalesAmount(regionId: staffRegionId,regionName:staffRegion,startDate: firstDate,endDate: endDate);

@@ -99,140 +99,137 @@ class _ProfileScreenForSalesManagerState
                     ? profile.fullName
                     : (widget.userName ?? ''));
 
-            return SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-                child: Column(
-                  children: [
-                    // Profile Main Card
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [whiteFFFF, blueDBF3FF],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              child: Column(
+                children: [
+                  // Profile Main Card
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [whiteFFFF, blueDBF3FF],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
                         ),
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.05),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        children: [
-                          // Profile Image Avatar
-                          Container(
-                            width: 90,
-                            height: 90,
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: blueDBF3FF.withValues(alpha: 0.6),
-                              shape: BoxShape.circle,
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Colors.black12,
-                                  blurRadius: 8,
-                                  offset: Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: ClipOval(
-                              child: _buildProfileImage(profile.imageStr ?? ''),
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-
-                          // Name
-                          Text(
-                            displayName,
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.poppins(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              color: black1111,
-                            ),
-                          ),
-                          const Divider(
-                            height: 32,
-                            thickness: 1,
-                            color: whiteF1F1,
-                          ),
-
-                          // Info List
-                          _buildInfoTile(
-                            icon: Icons.person_outline,
-                            label: 'Full Name',
-                            value: profile.fullName,
-                          ),
-                          const SizedBox(height: 14),
-
-                          _buildInfoTile(
-                            icon: Icons.badge_outlined,
-                            label: 'Emp ID',
-                            value: profile.empId,
-                          ),
-                          const SizedBox(height: 14),
-
-                          _buildInfoTile(
-                            icon: Icons.phone_android_outlined,
-                            label: 'Phone Number',
-                            value: profile.loginNumber,
-                          ),
-                          const SizedBox(height: 14),
-
-                          _buildInfoTile(
-                            icon: Icons.work_outline,
-                            label: 'Designation',
-                            value: profile.designation,
-                          ),
-                          const SizedBox(height: 14),
-
-                          _buildInfoTile(
-                            icon: Icons.location_city_outlined,
-                            label: 'Region',
-                            value: profile.region,
-                          ),
-                        ],
-                      ),
+                      ],
                     ),
-
-                    const SizedBox(height: 310),
-
-                    // Logout Button
-                    SizedBox(
-                      width: 170,
-                      child: ElevatedButton.icon(
-                        onPressed: () => provider.logout(context),
-                        icon: const Icon(Icons.logout_rounded, size: 18),
-                        label: const Text(
-                          'Logout',
-                          style: TextStyle(
-                            fontSize: 15,
+                    child: Column(
+                      children: [
+                        // Profile Image Avatar
+                        Container(
+                          width: 90,
+                          height: 90,
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: blueDBF3FF.withValues(alpha: 0.6),
+                            shape: BoxShape.circle,
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Colors.black12,
+                                blurRadius: 8,
+                                offset: Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: ClipOval(
+                            child: _buildProfileImage(profile.imageStr ?? ''),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+            
+                        // Name
+                        Text(
+                          displayName,
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.poppins(
+                            fontSize: 18,
                             fontWeight: FontWeight.w600,
+                            color: black1111,
                           ),
                         ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: Colors.red,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(24),
-                            side: const BorderSide(
-                                color: Colors.red, width: 1.5),
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        const Divider(
+                          height: 32,
+                          thickness: 1,
+                          color: whiteF1F1,
+                        ),
+            
+                        // Info List
+                        _buildInfoTile(
+                          icon: Icons.person_outline,
+                          label: 'Full Name',
+                          value: profile.fullName,
+                        ),
+                        const SizedBox(height: 14),
+            
+                        _buildInfoTile(
+                          icon: Icons.badge_outlined,
+                          label: 'Emp ID',
+                          value: profile.empId,
+                        ),
+                        const SizedBox(height: 14),
+            
+                        _buildInfoTile(
+                          icon: Icons.phone_android_outlined,
+                          label: 'Phone Number',
+                          value: profile.loginNumber,
+                        ),
+                        const SizedBox(height: 14),
+            
+                        _buildInfoTile(
+                          icon: Icons.work_outline,
+                          label: 'Designation',
+                          value: profile.designation,
+                        ),
+                        const SizedBox(height: 14),
+            
+                        _buildInfoTile(
+                          icon: Icons.location_city_outlined,
+                          label: 'Region',
+                          value: profile.region,
+                        ),
+                      ],
+                    ),
+                  ),
+            
+                  const SizedBox(height: 290),
+            
+                  // Logout Button
+                  SizedBox(
+                    width: 170,
+                    child: ElevatedButton.icon(
+                      onPressed: () => provider.logout(context),
+                      icon: const Icon(Icons.logout_rounded, size: 18),
+                      label: const Text(
+                        'Logout',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: Colors.red,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(24),
+                          side: const BorderSide(
+                              color: Colors.red, width: 1.5),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
                     ),
-                    const SizedBox(height: 16),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
               ),
             );
           },

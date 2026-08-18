@@ -207,36 +207,44 @@ class ServiceTechProvider with ChangeNotifier {
         notifyListeners();
       }
 
-      await FirebaseFirestore.instance
-          .collection('SERVICE_REQUEST')
-          .doc(requestId)
-          .set({
-        'ESTIMATED_SERVICE_TIME': updatedDateTime,
-        'REQUEST_STATUS': 'IN_PROGRESS',
-        'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-
-      session.trackUpdate("SERVICE_REQUEST", requestId, 1);
-
-      final querySnapShot = await FirebaseFirestore.instance
-          .collection("SERIAL_NUMBER")
-          .where("SERIAL_NUMBER", isEqualTo: serialNumber)
-          .get();
-
-      session.trackRead("SERIAL_NUMBER",
-          "SERIAL_NUMBER=$serialNumber", querySnapShot.docs.length);
-
-      if (querySnapShot.docs.isNotEmpty) {
-        await FirebaseFirestore.instance
-            .collection("SERIAL_NUMBER")
-            .doc(querySnapShot.docs.first.id)
+      final List<Future<void>> updateTasks = [
+        FirebaseFirestore.instance
+            .collection('SERVICE_REQUEST')
+            .doc(requestId)
             .set({
-          "STATUS": "IN_PROGRESS",
-          'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp()
-        }, SetOptions(merge: true));
+          'ESTIMATED_SERVICE_TIME': updatedDateTime,
+          'REQUEST_STATUS': 'IN_PROGRESS',
+          'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true)).then((_) {
+          session.trackUpdate("SERVICE_REQUEST", requestId, 1);
+        }),
+      ];
 
-        session.trackUpdate("SERIAL_NUMBER", querySnapShot.docs.first.id, 1);
+      if (serialNumber.trim().isNotEmpty) {
+        updateTasks.add(() async {
+          final querySnapShot = await FirebaseFirestore.instance
+              .collection("SERIAL_NUMBER")
+              .where("SERIAL_NUMBER", isEqualTo: serialNumber)
+              .get();
+
+          session.trackRead("SERIAL_NUMBER",
+              "SERIAL_NUMBER=$serialNumber", querySnapShot.docs.length);
+
+          if (querySnapShot.docs.isNotEmpty) {
+            await FirebaseFirestore.instance
+                .collection("SERIAL_NUMBER")
+                .doc(querySnapShot.docs.first.id)
+                .set({
+              "STATUS": "IN_PROGRESS",
+              'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp()
+            }, SetOptions(merge: true));
+
+            session.trackUpdate("SERIAL_NUMBER", querySnapShot.docs.first.id, 1);
+          }
+        }());
       }
+
+      await Future.wait(updateTasks);
     } catch (e) {
       debugPrint('Error updating service request: $e');
       // Optionally, revert local change if needed
@@ -455,17 +463,33 @@ class ServiceTechProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchSpareParts(BuildContext context) async {
+  String? _cachedSparePartsRegion;
+  List<techProductModel> _cachedSparePartsList = [];
+
+  Future<void> fetchSpareParts(BuildContext context, {bool forceRefresh = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSpareParts',
     );
-    isLoadingSpares = true;
-    sparePartsError = null;
-    notifyListeners();
 
     try {
       final prefs = await SharedPreferences.getInstance();
       final technicianRegionId = prefs.getString('regionId') ?? '';
+
+      // ── Serve from in-memory cache if region matches ─────────────────────
+      if (!forceRefresh &&
+          _cachedSparePartsRegion == technicianRegionId &&
+          _cachedSparePartsList.isNotEmpty) {
+        sparePartsList = List.from(_cachedSparePartsList);
+        sparePartsError = null;
+        isLoadingSpares = false;
+        notifyListeners();
+        session.end();
+        return;
+      }
+
+      isLoadingSpares = true;
+      sparePartsError = null;
+      notifyListeners();
 
       final stockSnapshot = await FirebaseFirestore.instance
           .collection('STOCKS')
@@ -499,6 +523,9 @@ class ServiceTechProvider with ChangeNotifier {
       sparePartsList = productsSnapshot.docs
           .map((doc) => techProductModel.fromMap(doc.data()))
           .toList();
+
+      _cachedSparePartsRegion = technicianRegionId;
+      _cachedSparePartsList = List.from(sparePartsList);
     } catch (e) {
       sparePartsError = 'Failed to load spare parts: $e';
     } finally {

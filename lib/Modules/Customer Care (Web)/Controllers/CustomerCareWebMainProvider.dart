@@ -19708,7 +19708,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> _processCustomers(
-      List<DocumentSnapshot> docs, int pageIndex) async {
+      List<DocumentSnapshot> docs, int pageIndex)
+  async {
     print("Processing pageIndex: $pageIndex");
     customerList.clear();
     activeCustomers = 0;
