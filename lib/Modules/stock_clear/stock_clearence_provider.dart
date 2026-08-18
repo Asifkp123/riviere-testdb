@@ -506,10 +506,20 @@ class StockClearProvider with ChangeNotifier {
           filename: _pickedExcelFile!.name,
         ),
       );
-
+      print("🚀 Starting Excel import");
+      print("🌐 Backend URL: $uri");
+      print("📋 regionId: ${request.fields['regionId']}");
+      print("📋 regionName: ${request.fields['regionName']}");
+      print("📋 routeNumber: ${request.fields['routeNumber']}");
+      print("📋 routeId: ${request.fields['routeId']}");
+      print("📋 section: ${request.fields['section']}");
+      print("📋 streetName: ${request.fields['streetName']}");
+      print("📎 Excel file: ${_pickedExcelFile!.name}");
+      print("📎 Excel bytes: ${_pickedExcelFile!.bytes!.length}");
       final streamedResponse = await request.send();
       final response = await http.Response.fromStream(streamedResponse);
-
+print(response.body);
+print("response.statusCode");
       final data = jsonDecode(response.body);
       if (response.statusCode == 200 && data['success'] == true) {
         final summary = data['summary'];

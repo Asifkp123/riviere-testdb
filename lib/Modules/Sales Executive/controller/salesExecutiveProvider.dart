@@ -3136,6 +3136,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       log("Document Id : $docId");
       log("Document Id : $docId");
       print("Adding enquiry from $fromWhere with docId $docId");
+      print("this called13");
       HashMap<String, Object> enquiryMap = HashMap();
       HashMap<String, Object> customerMap = HashMap();
 
@@ -3401,6 +3402,22 @@ class SalesExecutiveProvider with ChangeNotifier {
           enquiryFollowUpDate.millisecondsSinceEpoch;
       enquiryMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
       enquiryMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
+
+      double waterPriceVal = double.tryParse(enquiryCustomerWaterPriceCt.text) ?? waterPrice;
+      double totalFiveGallonPrice = depositQuantity * fiveGallonBottlePrice +
+          facilityQuantity * waterPriceVal;
+      Map<String, dynamic> fiveGallonBottleMap = {
+        "DEPOSIT": depositQuantity,
+        "FACILITY": facilityQuantity,
+        "TOTAL_PRICE": totalFiveGallonPrice,
+        "TOTAL_COUNT": facilityQuantity + depositQuantity,
+        "DEPOSIT_PRICE": fiveGallonBottlePrice,
+        "FACILITY_PRICE": waterPriceVal,
+        "PRODUCT_ID":
+            fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+      };
+      enquiryMap["FIVE_GALLON_BOTTLE"] = fiveGallonBottleMap;
+      enquiryMap["DEPOSIT_PRICE"] = fiveGallonBottlePrice;
       if (fromWhere == "NEW" || fromWhere == "NEW_CONNECTION") {
         enquiryMap["ENQUIRY_DATE"] = now;
         enquiryMap["ENQUIRY_STATUS"] = enquiryStatus;
@@ -4935,6 +4952,18 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
         customerMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
 
+        double waterPriceVal = double.tryParse(enquiryCustomerWaterPriceCt.text) ?? waterPrice;
+        customerMap["FIVE_GALLON_BOTTLE"] = {
+          "DEPOSIT": depositQuantity,
+          "FACILITY": facilityQuantity,
+          "TOTAL_PRICE": depositQuantity * fiveGallonBottlePrice + facilityQuantity * waterPriceVal,
+          "TOTAL_COUNT": facilityQuantity + depositQuantity,
+          "DEPOSIT_PRICE": fiveGallonBottlePrice,
+          "FACILITY_PRICE": waterPriceVal,
+          "PRODUCT_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+        };
+        customerMap["DEPOSIT_PRICE"] = fiveGallonBottlePrice;
+
         customerMap["RECENTLY_ADDED"] = "NO";
 
         List<String> productNamesList = [];
@@ -5676,6 +5705,17 @@ class SalesExecutiveProvider with ChangeNotifier {
     } else {
       enquiryCustomerWaterPriceCt.text = "0.0";
     }
+
+    if (customerDetails.fiveGallonBottle.depositPrice > 0.0) {
+      fiveGallonBottlePrice = customerDetails.fiveGallonBottle.depositPrice;
+    }
+
+    if (fiveGallonBottlePrice > 0.0 &&
+        availableDepositPrices.isNotEmpty &&
+        !availableDepositPrices.contains(fiveGallonBottlePrice)) {
+      availableDepositPrices.add(fiveGallonBottlePrice);
+      availableDepositPrices.sort();
+    }
     enquiryCustomerCurrentSupplierCt.text = customerDetails.previousSupplier;
     enquiryCustomerCurrentSupplierIdCt.text = customerDetails.previousSupplier;
     enquiryCustomerRemarkCt.text = customerDetails.remarks;
@@ -6048,6 +6088,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     depositCountCt.text = "0";
     facilityCountCt.text = "0";
     fiveGallonTotalPrize = 0;
+    fiveGallonBottlePrice = 0.0;
+    availableDepositPrices.clear();
     saleGrandTotalAmount = 0;
     numberOfCoupons = 0;
     notifyListeners();
@@ -6351,6 +6393,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         "PRODUCT_ID":
             fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
       };
+      enquiryMap["DEPOSIT_PRICE"] = fiveGallonBottlePrice;
 
       Map<String, dynamic> petBottlesFocMap = {};
       for (var petBottle in petBottleList
@@ -6630,17 +6673,20 @@ class SalesExecutiveProvider with ChangeNotifier {
       int deposit = int.tryParse(existingDepositCt.text) ?? 0;
       int facility = int.tryParse(existingFacilityCt.text) ?? 0;
       enquiryMap["DSR_BOTTLES"] = deposit + facility;
-      double totalFiveGallonPrice = deposit * 20 + facility * 6.5;
+      double waterPriceVal = double.tryParse(enquiryCustomerWaterPriceCt.text) ?? waterPrice;
+      double depPrice = fiveGallonBottlePrice > 0 ? fiveGallonBottlePrice : 20.0;
+      double totalFiveGallonPrice = deposit * depPrice + facility * waterPriceVal;
       enquiryMap["FIVE_GALLON_BOTTLE"] = {
         "DEPOSIT": deposit,
         "FACILITY": facility,
         "TOTAL_PRICE": totalFiveGallonPrice,
         "TOTAL_COUNT": deposit + facility,
-        "DEPOSIT_PRICE": 20,
-        "FACILITY_PRICE": 6.5,
+        "DEPOSIT_PRICE": depPrice,
+        "FACILITY_PRICE": waterPriceVal,
         "PRODUCT_ID":
             fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
       };
+      enquiryMap["DEPOSIT_PRICE"] = depPrice;
       for (var accessories in existingAccessoriesList
           .where((product) =>
               product.productSaleQuantity.text.isNotEmpty ||
@@ -9123,12 +9169,14 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<BuildingModel> buildingsList = [];
   List<BuildingModel> filteredBuildingsList = [];
   bool isBuildingLoading = false;
+  Map<String, List<BuildingModel>> _cachedBuildingsMap = {};
 
   Future<void> fetchBuildings(
     String region,
     String route,
     String location, {
     bool fromLoc = false,
+    bool forceRefresh = false,
   }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBuildings',
@@ -9143,6 +9191,20 @@ class SalesExecutiveProvider with ChangeNotifier {
       session.end();
       return;
     }
+
+    final String cacheKey = "$region:$routeStr:$location:$fromLoc";
+
+    // ── Serve from in-memory cache if available ──────────────────────────────
+    if (!forceRefresh && _cachedBuildingsMap.containsKey(cacheKey)) {
+      buildingsList = List.from(_cachedBuildingsMap[cacheKey]!);
+      filteredBuildingsList = List.from(buildingsList);
+      hasFetchedBuildings = true;
+      isBuildingLoading = false;
+      notifyListeners();
+      session.end();
+      return;
+    }
+
     try {
       isBuildingLoading = true;
       hasFetchedBuildings = false;
@@ -9205,6 +9267,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         }).toList();
 
         filteredBuildingsList = List.from(buildingsList);
+        _cachedBuildingsMap[cacheKey] = List.from(buildingsList);
       }
 
       hasFetchedBuildings = true;
@@ -9996,8 +10059,10 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   Future<void> changeRoute(int index, String region) async {
     selectRouteFromAddEnquiry(index, notify: false);
-    await fetchLocation(selectedRoute, region);
-    await fetchBuildings(region, selectedRoute, '', fromLoc: true);
+    await Future.wait([
+      fetchLocation(selectedRoute, region),
+      fetchBuildings(region, selectedRoute, '', fromLoc: true),
+    ]);
     notifyListeners();
   }
 
@@ -10284,23 +10349,18 @@ class SalesExecutiveProvider with ChangeNotifier {
     try {
       switch (enquiryStatus) {
         case "FOLLOW_UP":
-          final followUpSnapShot = await db
-              .collection("ENQUIRIES")
-              .where("ADDED_BY_ID", isEqualTo: userId)
-              .where("REGION_ID", isEqualTo: regionId)
-              .where("ROUTE_NUMBER", isEqualTo: route)
-              .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
-              .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
-              .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
-              .orderBy("FOLLOW_UP_DATE", descending: true)
-              .get();
-          session.trackRead("ENQUIRIES", "followup-user-$userId",
-              followUpSnapShot.docs.length);
-
-          QuerySnapshot<Map<String, dynamic>>? followedUpSnapShot;
-
-          try {
-            followedUpSnapShot = await db
+          final results = await Future.wait([
+            db
+                .collection("ENQUIRIES")
+                .where("ADDED_BY_ID", isEqualTo: userId)
+                .where("REGION_ID", isEqualTo: regionId)
+                .where("ROUTE_NUMBER", isEqualTo: route)
+                .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+                .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
+                .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
+                .orderBy("FOLLOW_UP_DATE", descending: true)
+                .get(),
+            db
                 .collection("ENQUIRIES")
                 .where("ADDED_BY_ID", isEqualTo: userId)
                 .where("REGION_ID", isEqualTo: regionId)
@@ -10310,25 +10370,38 @@ class SalesExecutiveProvider with ChangeNotifier {
                     isGreaterThanOrEqualTo: startDate)
                 .where("FOLLOWUP_STATUS_DATE", isLessThanOrEqualTo: endDate)
                 .orderBy("FOLLOWUP_STATUS_DATE", descending: true)
-                .get();
+                .get()
+                .catchError((e) {
+              print("FOLLOWUP_STATUS_DATE query failed: $e");
+              return null;
+            }),
+          ]);
+
+          final followUpSnapShot =
+              results[0] as QuerySnapshot<Map<String, dynamic>>?;
+          final followedUpSnapShot =
+              results[1] as QuerySnapshot<Map<String, dynamic>>?;
+
+          if (followUpSnapShot != null) {
+            session.trackRead("ENQUIRIES", "followup-user-$userId",
+                followUpSnapShot.docs.length);
+          }
+          if (followedUpSnapShot != null) {
             session.trackRead("ENQUIRIES", "followedup-status-user-$userId",
                 followedUpSnapShot.docs.length);
-          } catch (e) {
-            print("FOLLOWUP_STATUS_DATE query failed: $e");
-            followedUpSnapShot = null;
           }
 
           final allDocs = [
-            ...followUpSnapShot.docs,
+            ...(followUpSnapShot?.docs ?? []),
             ...(followedUpSnapShot?.docs ?? []),
           ];
 
           final uniqueDocs = allDocs
               .fold<Map<String, QueryDocumentSnapshot<Map<String, dynamic>>>>(
                   {}, (map, doc) {
-                map[doc.id] = doc;
-                return map;
-              })
+            map[doc.id] = doc;
+            return map;
+          })
               .values
               .toList();
 
@@ -10505,6 +10578,7 @@ class SalesExecutiveProvider with ChangeNotifier {
               map["ORDER_STATUS"] ?? "",
               map["PET_BOTTLE_CUSTOMER"] ?? "",
               map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
+              customerCode: (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
             ));
           } catch (e) {
             log("Error fetching enquiry: $e");
@@ -11939,6 +12013,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             map["ORDER_STATUS"] ?? "",
             map["PET_BOTTLE_CUSTOMER"] ?? "",
             map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
+            customerCode: (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
           ));
         }
         filterCustomersList = List<EnquiryModel>.from(customersList);
@@ -12366,6 +12441,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             map["ORDER_STATUS"] ?? "",
             map["PET_BOTTLE_CUSTOMER"] ?? "",
             map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
+            customerCode: (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
           ));
         }
       }
@@ -25260,7 +25336,6 @@ class SalesExecutiveProvider with ChangeNotifier {
         waterPrice = waterPriceVal;
 
         double bottlePrice = (data?["BOTTLE_PRICE"] ?? 0).toDouble();
-        fiveGallonBottlePrice = bottlePrice;
 
         List<dynamic> rawDepositPrices = data?["DEPOSIT_PRICES"] ?? [];
         availableDepositPrices = rawDepositPrices
@@ -25268,9 +25343,21 @@ class SalesExecutiveProvider with ChangeNotifier {
             .where((p) => p > 0)
             .toList();
 
-        if (availableDepositPrices.isNotEmpty) {
-          if (fiveGallonBottlePrice <= 0 ||
-              !availableDepositPrices.contains(fiveGallonBottlePrice)) {
+        if (availableDepositPrices.isEmpty && bottlePrice > 0) {
+          availableDepositPrices = [bottlePrice];
+        }
+
+        // If editing an existing enquiry/customer with a custom deposit price, preserve it in options
+        if (fiveGallonBottlePrice > 0.0) {
+          if (!availableDepositPrices.contains(fiveGallonBottlePrice)) {
+            availableDepositPrices.add(fiveGallonBottlePrice);
+            availableDepositPrices.sort();
+          }
+        } else if (availableDepositPrices.isNotEmpty) {
+          // Default to bottlePrice if present in available options, otherwise first available deposit price
+          if (bottlePrice > 0 && availableDepositPrices.contains(bottlePrice)) {
+            fiveGallonBottlePrice = bottlePrice;
+          } else {
             fiveGallonBottlePrice = availableDepositPrices.first;
           }
         }
@@ -25857,6 +25944,25 @@ class SalesExecutiveProvider with ChangeNotifier {
         (data['WEEKLY_CONSUMPTION']?.toString() ?? '');
     enquiryCustomerWaterPriceCt.text =
         (data['CUSTOMER_PRICE']?.toString() ?? '');
+
+    if (data['FIVE_GALLON_BOTTLE'] != null && data['FIVE_GALLON_BOTTLE'] is Map) {
+      double depPrice = (data['FIVE_GALLON_BOTTLE']['DEPOSIT_PRICE'] ?? 0.0).toDouble();
+      if (depPrice > 0) {
+        fiveGallonBottlePrice = depPrice;
+      }
+    } else if (data['DEPOSIT_PRICE'] != null) {
+      double depPrice = (data['DEPOSIT_PRICE'] ?? 0.0).toDouble();
+      if (depPrice > 0) {
+        fiveGallonBottlePrice = depPrice;
+      }
+    }
+
+    if (fiveGallonBottlePrice > 0.0 &&
+        availableDepositPrices.isNotEmpty &&
+        !availableDepositPrices.contains(fiveGallonBottlePrice)) {
+      availableDepositPrices.add(fiveGallonBottlePrice);
+      availableDepositPrices.sort();
+    }
 
     // === Existing Customer Specific Fields (if applicable) ===
     if (isExistingCustomer) {
@@ -26988,25 +27094,20 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       executiveReportCouponList.clear();
 
-      if (couponIds.isNotEmpty) {
-        List<Future<DocumentSnapshot>> futures = [];
-        for (String couponId in couponIds) {
-          futures.add(db.collection('COUPONS').doc(couponId).get());
-          session.trackRead("COUPONS", couponId);
+      Map<String, String> uniqueCoupons = {};
+      for (var item in executiveAllReportData) {
+        String cId = item['couponId']?.toString() ?? '';
+        String cName = item['couponName']?.toString() ?? '';
+        if (cId.isNotEmpty && !uniqueCoupons.containsKey(cId)) {
+          uniqueCoupons[cId] = cName.isNotEmpty ? cName : cId;
         }
+      }
 
-        List<DocumentSnapshot> couponDocs = await Future.wait(futures);
-
-        for (var couponDoc in couponDocs) {
-          if (couponDoc.exists) {
-            Map<String, dynamic> couponData =
-                couponDoc.data() as Map<String, dynamic>;
-            executiveReportCouponList.add({
-              'couponId': couponDoc.id,
-              'name': couponData['NAME'] ?? '',
-            });
-          }
-        }
+      for (var entry in uniqueCoupons.entries) {
+        executiveReportCouponList.add({
+          'couponId': entry.key,
+          'name': entry.value,
+        });
       }
 
       filterExecutiveReportData();

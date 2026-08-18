@@ -90,6 +90,8 @@ class StaffDetailsClass {
   bool isDeactivated;
   double creditLimit;
   MemoryImage? settingsimage;
+  String firstName;
+  String lastName;
 
   StaffDetailsClass(
     this.transferToRouteNumber,
@@ -116,6 +118,8 @@ class StaffDetailsClass {
     this.vacationTo,
     this.creditLimit, {
     this.isDeactivated = false,
+    this.firstName = '',
+    this.lastName = '',
   }) {
     DateTime? parseRobust(String dateStr) {
       final cleanStr = dateStr.trim();
@@ -243,6 +247,13 @@ class StaffDetailsClass {
     String vacationFrom = formatTimestamp(map['VACATION_FROM']);
     String vacationTo = formatTimestamp(map['VACATION_TO']);
 
+    String firstName = map["FIRST_NAME"]?.toString() ?? '';
+    String lastName = (map["LAST_NAME"] ?? map["LAST NAME"] ?? '').toString();
+    if (firstName.isEmpty && lastName.isEmpty && map["STAFF_NAME"] != null) {
+      firstName = map["STAFF_NAME"].toString().trim();
+      lastName = '';
+    }
+
     return StaffDetailsClass(
       map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
       map['SECTION'] ?? '',
@@ -269,6 +280,8 @@ class StaffDetailsClass {
       vacationTo,
       map['CREDIT_LIMIT']?.toDouble() ?? 0.0,
       isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+      firstName: firstName,
+      lastName: lastName,
     );
   }
 }

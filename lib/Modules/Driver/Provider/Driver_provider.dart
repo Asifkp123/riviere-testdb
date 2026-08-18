@@ -731,78 +731,15 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
-      // 🔥 Run region queries in parallel instead of sequentially
-      final regionFutures = regions.map((region) async {
-        final salesExecSnapshot = await FirebaseFirestore.instance
-            .collection("STAFF_DETAILS")
-            .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
-            .where('STAFF_REGION', isEqualTo: region)
-            .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
-            .get();
-        session.trackRead('STAFF_DETAILS', 'query', salesExecSnapshot.docs.length);
-
-        print(
-            "Found ${salesExecSnapshot.docs.length} executives for region $region");
-
-        List<StaffDetailsClass> salesExecs = [];
-
-        for (var doc in salesExecSnapshot.docs) {
-          Map<String, dynamic> data = doc.data();
-          String addedDate = '';
-          if (data['ADDED_TIME'] != null) {
-            if (data['ADDED_TIME'] is Timestamp) {
-              addedDate = DateFormat('dd-MM-yyyy')
-                  .format((data['ADDED_TIME'] as Timestamp).toDate());
-            } else if (data['ADDED_TIME'] is String) {
-              addedDate = data['ADDED_TIME'];
-            }
-          }
-          String vacationFrom = '';
-          String vacationTo = '';
-
-          if (data['VACATION_FROM'] != null &&
-              data['VACATION_FROM'] is Timestamp) {
-            vacationFrom = DateFormat('dd-MM-yyyy')
-                .format((data['VACATION_FROM'] as Timestamp).toDate());
-          }
-
-          if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
-            vacationTo = DateFormat('dd-MM-yyyy')
-                .format((data['VACATION_TO'] as Timestamp).toDate());
-          }
-
-          salesExecs.add(StaffDetailsClass(
-            data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
-            data['SECTION'] ?? '',
-            data['TRANSFER_TO_ROUTE_ID'] ?? '',
-            data['STAFF_JOB_ROLE'] ?? '',
-            data['STAFF_ID'] ?? '',
-            data['STAFF_REGION'] ?? '',
-            data['STAFF_REGION_ID'] ?? '',
-            data['STAFF_EMPLOYEE_ID'] ?? '',
-            data['STAFF_EMIRATES_ID'] ?? '',
-            data['STAFF_NAME'] ?? '',
-            data['STAFF_IMAGE_BASE64'] ?? '',
-            data['STAFF_PHONE_NUMBER'] ?? '',
-            data['STAFF_WHATSAPP_NUMBER'] ?? '',
-            data['STAFF_LATITUDE']?.toString() ?? '',
-            data['STAFF_LONGITUDE']?.toString() ?? '',
-            getStringList(data['STAFF_ROUTE']),
-            getStringList(data['STAFF_ROUTE_ID']),
-            data['ACTIVE_CUSTOMER'] ?? 'NO',
-            data['VACATION_STATUS'] ?? '',
-            addedDate,
-            vacationFrom,
-            vacationTo,
-            (data['CREDIT_LIMIT'] ?? 0).toDouble(),
-          ));
+      // Group drivers by region in memory without duplicate Firestore queries
+      regionDriver.clear();
+      for (var driver in loginStoreDriverList) {
+        if (driver.staffRegion.isNotEmpty) {
+          regionDriver
+              .putIfAbsent(driver.staffRegion, () => [])
+              .add(driver);
         }
-
-        regionDriver[region] = salesExecs;
-      });
-
-      // Wait for all region queries in parallel
-      await Future.wait(regionFutures);
+      }
 
       notifyListeners();
     } catch (e) {
@@ -825,9 +762,15 @@ class DriverProvider with ChangeNotifier {
       functionName: 'fetchFiveGallonBottles',
     );
     try {
-      final snapshot =
-          await FirebaseFirestore.instance.collection('PRODUCTS').get();
-          session.trackRead('PRODUCTS', 'query', snapshot.size);
+      if (fiveGallonList.isNotEmpty && emptyFiveGallonList.isNotEmpty) {
+        return;
+      }
+
+      final snapshot = await FirebaseFirestore.instance
+          .collection('PRODUCTS')
+          .where('PRODUCT_CATEGORY_NAME', isEqualTo: 'Five Gallon Bottle')
+          .get();
+      session.trackRead('PRODUCTS', 'query', snapshot.size);
 
       final allProducts = snapshot.docs.map((doc) {
         return ProductClass.fromFirestore(doc.data());
@@ -835,21 +778,18 @@ class DriverProvider with ChangeNotifier {
 
       fiveGallonList = allProducts
           .where((product) =>
-              product.productName.toLowerCase().contains("filled") &&
-              product.productCategoryName.toLowerCase().contains("five gallon"))
+              product.productName.toLowerCase().contains("filled"))
           .toList();
 
       emptyFiveGallonList = allProducts
           .where((product) =>
-              product.productName.toLowerCase().contains("empty") &&
-              product.productCategoryName.toLowerCase().contains("five gallon"))
+              product.productName.toLowerCase().contains("empty"))
           .toList();
 
       notifyListeners();
     } catch (e) {
       print("Error fetching bottles: $e");
-    }
-    finally {
+    } finally {
       session.end();
     }
   }
@@ -1760,15 +1700,8 @@ class DriverProvider with ChangeNotifier {
       }
 
       String driverId = driverQuery.docs.first.id;
-
-      DocumentSnapshot driverDoc = await FirebaseFirestore.instance
-          .collection("STOCKS")
-          .doc(driverId)
-          .get();
-      session.trackRead('STOCKS', 'doc', 1);
-
       Map<String, dynamic>? driverData =
-          driverDoc.data() as Map<String, dynamic>?;
+          driverQuery.docs.first.data() as Map<String, dynamic>?;
 
       int currentStock = 0;
       String bottleName = "";
@@ -8030,19 +7963,24 @@ class DriverProvider with ChangeNotifier {
           "📍 Processed ${buildingIds.length} buildings, ${sections.length} sections ${dsShareTypeMap}");
 
       // ---------- LOAD PARTIAL ASSIGNMENT CUSTOMER IDs ----------
-      for (var dsDoc in driverSalesSnapshot.docs) {
-        final dsId = dsDoc.id;
-        final shareType = dsShareTypeMap[dsId];
+      final partialDsDocs = driverSalesSnapshot.docs
+          .where((d) => dsShareTypeMap[d.id] == "PARTIAL")
+          .toList();
 
-        if (shareType == "PARTIAL") {
-          final selectedSnap = await db
+      if (partialDsDocs.isNotEmpty) {
+        final subcollectionResults = await Future.wait(
+          partialDsDocs.map((dsDoc) => db
               .collection("DRIVER_SALES")
-              .doc(dsId)
+              .doc(dsDoc.id)
               .collection("SELECTED_CUSTOMERS")
-              .get();
-              session.trackRead('DRIVER_SALES', 'query', selectedSnap.size);
+              .get()),
+        );
 
-          dsSelectedMap[dsId] = selectedSnap.docs.map((d) => d.id).toList();
+        for (int i = 0; i < partialDsDocs.length; i++) {
+          final snap = subcollectionResults[i];
+          session.trackRead('DRIVER_SALES', 'query', snap.size);
+          dsSelectedMap[partialDsDocs[i].id] =
+              snap.docs.map((d) => d.id).toList();
         }
       }
 
@@ -8287,20 +8225,26 @@ class DriverProvider with ChangeNotifier {
       return BuildingsData(buildings: {});
     }
 
-    // Fetch customers in buildings (handle Firestore whereIn limit of 10 by batching)
+    // Fetch customers in buildings (handle Firestore whereIn limit of 10 by batching in parallel)
     List<Map<String, dynamic>> rawData = [];
+    List<Future<QuerySnapshot<Map<String, dynamic>>>> customerFutures = [];
     for (var i = 0; i < buildingIds.length; i += 10) {
       final chunk = buildingIds.sublist(
-          i, i + 10 > buildingIds.length ? buildingIds.length : i + 10);
-      final customerSnapshot = await db
-          .collection('CUSTOMERS')
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-          .where("BUILDING_ID", whereIn: chunk)
-          .get();
-          session.trackRead('CUSTOMERS', 'query', customerSnapshot.size);
+          i, math.min(i + 10, buildingIds.length));
+      customerFutures.add(
+        db
+            .collection('CUSTOMERS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("BUILDING_ID", whereIn: chunk)
+            .get(),
+      );
+    }
 
-      rawData.addAll(customerSnapshot.docs.map((doc) {
+    final customerSnapshots = await Future.wait(customerFutures);
+    for (var snapshot in customerSnapshots) {
+      session.trackRead('CUSTOMERS', 'query', snapshot.size);
+      rawData.addAll(snapshot.docs.map((doc) {
         final data = doc.data();
         data['id'] = doc.id;
         return data;
@@ -8402,21 +8346,27 @@ class DriverProvider with ChangeNotifier {
       return BuildingsData(buildings: {});
     }
 
-    // Fetch customers in batches (to avoid Firestore whereIn limit of 10)
+    // Fetch customers in batches (to avoid Firestore whereIn limit of 10 by batching in parallel)
     List<Map<String, dynamic>> rawData = [];
+    List<Future<QuerySnapshot<Map<String, dynamic>>>> customerFutures = [];
     for (var i = 0; i < buildingIds.length; i += 10) {
       final chunk = buildingIds.sublist(
-          i, i + 10 > buildingIds.length ? buildingIds.length : i + 10);
+          i, math.min(i + 10, buildingIds.length));
 
-      final customerSnapshot = await db
-          .collection("CUSTOMERS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-          .where("BUILDING_ID", whereIn: chunk)
-          .get();
-          session.trackRead('CUSTOMERS', 'query', customerSnapshot.size);
+      customerFutures.add(
+        db
+            .collection("CUSTOMERS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("BUILDING_ID", whereIn: chunk)
+            .get(),
+      );
+    }
 
-      rawData.addAll(customerSnapshot.docs.map((doc) {
+    final customerSnapshots = await Future.wait(customerFutures);
+    for (var snapshot in customerSnapshots) {
+      session.trackRead('CUSTOMERS', 'query', snapshot.size);
+      rawData.addAll(snapshot.docs.map((doc) {
         final data = doc.data();
         data["id"] = doc.id;
         return data;

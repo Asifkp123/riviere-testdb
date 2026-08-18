@@ -4597,18 +4597,24 @@ class DbProviderForStoreOperator with ChangeNotifier {
       functionName: 'getAssignedRoutesForReport',
     );
     try {
-      final routeData =
-          await FirebaseFirestore.instance.collection("ROUTES").get();
+      String currentOperatorId = currentStaffDetails?.staffId ?? '';
+      if (currentOperatorId.isEmpty) {
+        assignedRoutes = [];
+        notifyListeners();
+        return;
+      }
+
+      final routeData = await FirebaseFirestore.instance
+          .collection("ROUTES")
+          .where('ASSIGNED_OPERATORS', arrayContains: currentOperatorId)
+          .get();
       session.trackRead('ROUTES', 'query', routeData.docs.length);
       Set<String> uniqueRoutes = {};
 
-      String currentOperatorId = currentStaffDetails?.staffId ?? '';
-
       for (var doc in routeData.docs) {
-        if (doc.data().containsKey('ROUTE_NUMBER') &&
-            doc.data().containsKey('ASSIGNED_OPERATORS') &&
-            doc.data()['ASSIGNED_OPERATORS'].contains(currentOperatorId)) {
-          uniqueRoutes.add(doc['ROUTE_NUMBER']);
+        final data = doc.data();
+        if (data.containsKey('ROUTE_NUMBER') && data['ROUTE_NUMBER'] != null) {
+          uniqueRoutes.add(data['ROUTE_NUMBER'].toString());
         }
       }
 
@@ -5746,95 +5752,110 @@ class DbProviderForStoreOperator with ChangeNotifier {
     // print('lostAgreement = $lostAgreement');
     // print('balance = $balance');
     // print('=========================');
-    final customerDamageSnapshot = await FirebaseFirestore.instance
-        .collection('MARK_DAMAGE')
-        .where('ROUTE_NUMBER', arrayContains: routeNumber)
-        .where('REGION_ID', isEqualTo: operatorRegionId)
-        .where("ADDED_BY_TYPE", isEqualTo: "Driver")
-        .where("FROM", isEqualTo: "SALESMAN_REPLACE")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
-        .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
-        .get();
+    // ── Run all 7 independent query futures in parallel ─────────────────────
+    final results = await Future.wait([
+      FirebaseFirestore.instance
+          .collection('MARK_DAMAGE')
+          .where('ROUTE_NUMBER', arrayContains: routeNumber)
+          .where('REGION_ID', isEqualTo: operatorRegionId)
+          .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+          .where("FROM", isEqualTo: "SALESMAN_REPLACE")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
+          .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+          .get(),
+      FirebaseFirestore.instance
+          .collection('MARK_DAMAGE')
+          .where('ROUTE_NUMBER', arrayContains: routeNumber)
+          .where('REGION_ID', isEqualTo: operatorRegionId)
+          .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
+          .get(),
+      FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .where('REGION_ID', isEqualTo: operatorRegionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where("RECENTLY_ADDED", isEqualTo: "YES")
+          .where(
+        'ADDED_DATE',
+        isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay),
+      )
+          .where(
+        'ADDED_DATE',
+        isLessThanOrEqualTo: Timestamp.fromDate(endOfDay),
+      )
+          .count()
+          .get(),
+      FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .where('REGION_ID', isEqualTo: operatorRegionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where("RECENTLY_ADDED", isEqualTo: "YES")
+          .where("PET_BOTTLE_CUSTOMER", isEqualTo: "YES")
+          .where(
+        'ADDED_DATE',
+        isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay),
+      )
+          .where(
+        'ADDED_DATE',
+        isLessThanOrEqualTo: Timestamp.fromDate(endOfDay),
+      )
+          .count()
+          .get(),
+      FirebaseFirestore.instance
+          .collection('SHORTAGE_OR_EXCESS')
+          .where('ROUTE_NUMBER', arrayContains: routeNumber)
+          .where('REGION_ID', isEqualTo: operatorRegionId)
+          .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+          .where('ADDED_DATE',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .get(),
+      db
+          .collection('BILLS')
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('REGION_ID', isEqualTo: operatorRegionId)
+          .where('STATUS', isEqualTo: 'COMPLETED')
+          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr)
+          .get(),
+      FirebaseFirestore.instance
+          .collection('SERVICE_AGREEMENTS')
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('ADDED_ADMIN_TYPE', whereIn: ["DRIVER", "SALESMAN"])
+          .where('REGION_ID', isEqualTo: operatorRegionId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr)
+          .get(),
+    ]);
+
+    final customerDamageSnapshot = results[0] as AggregateQuerySnapshot;
+    final damageSnapshot = results[1] as QuerySnapshot<Map<String, dynamic>>;
+    final totalCustomerSnapshot = results[2] as AggregateQuerySnapshot;
+    final petBottleCustomerSnapshot = results[3] as AggregateQuerySnapshot;
+    final shortageOrExcessSnapshot =
+        results[4] as QuerySnapshot<Map<String, dynamic>>;
+    final salesSnapshot = results[5] as QuerySnapshot<Map<String, dynamic>>;
+    final agreementSnapshot = results[6] as QuerySnapshot<Map<String, dynamic>>;
+
     session.trackRead('MARK_DAMAGE', 'aggregate', 1);
+    session.trackRead('MARK_DAMAGE', 'query', damageSnapshot.docs.length);
+    session.trackRead(
+        'SHORTAGE_OR_EXCESS', 'query', shortageOrExcessSnapshot.docs.length);
+    session.trackRead('BILLS', 'query', salesSnapshot.docs.length);
+    session.trackRead(
+        'SERVICE_AGREEMENTS', 'query', agreementSnapshot.docs.length);
+
     customerDamage =
         customerDamageSnapshot.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ??
             0;
 
-    final damageSnapshot = await FirebaseFirestore.instance
-        .collection('MARK_DAMAGE')
-        .where('ROUTE_NUMBER', arrayContains: routeNumber)
-        .where('REGION_ID', isEqualTo: operatorRegionId)
-        .where("ADDED_BY_TYPE", isEqualTo: "Driver")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
-        .get();
-    session.trackRead('MARK_DAMAGE', 'query', damageSnapshot.docs.length);
-
-    // final customerSnapshot = await FirebaseFirestore.instance
-    //     .collection('CUSTOMERS')
-    //     .where('REGION_ID', isEqualTo: operatorRegionId)
-    //     .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-    //     .where("RECENTLY_ADDED", isEqualTo: "YES")
-    //     .where('ADDED_DATE',
-    //         isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-    //     .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
-    //     .count()
-    //     .get();
-    //
-    // customerCount = customerSnapshot.count;
-    //
-    // final petBottleCustomerSnapshot = await FirebaseFirestore.instance
-    //     .collection('CUSTOMERS')
-    //     .where('REGION_ID', isEqualTo: operatorRegionId)
-    //     .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-    //     .where("RECENTLY_ADDED", isEqualTo: "YES")
-    //     .where("PET_BOTTLE_CUSTOMER", isEqualTo: "YES")
-    //     .where('ADDED_DATE',
-    //         isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-    //     .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
-    //     .count()
-    //     .get();
-    //
-    // petBottleCustomerCount = petBottleCustomerSnapshot.count;
-    final totalCustomerSnapshot = await FirebaseFirestore.instance
-        .collection('CUSTOMERS')
-        .where('REGION_ID', isEqualTo: operatorRegionId)
-        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-        .where("RECENTLY_ADDED", isEqualTo: "YES")
-        .where(
-      'ADDED_DATE',
-      isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay),
-    )
-        .where(
-      'ADDED_DATE',
-      isLessThanOrEqualTo: Timestamp.fromDate(endOfDay),
-    )
-        .count()
-        .get();
-
-    final petBottleCustomerSnapshot = await FirebaseFirestore.instance
-        .collection('CUSTOMERS')
-        .where('REGION_ID', isEqualTo: operatorRegionId)
-        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-        .where("RECENTLY_ADDED", isEqualTo: "YES")
-        .where("PET_BOTTLE_CUSTOMER", isEqualTo: "YES")
-        .where(
-      'ADDED_DATE',
-      isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay),
-    )
-        .where(
-      'ADDED_DATE',
-      isLessThanOrEqualTo: Timestamp.fromDate(endOfDay),
-    )
-        .count()
-        .get();
-
     final totalCustomerCount = totalCustomerSnapshot.count ?? 0;
-
     petBottleCustomerCount = petBottleCustomerSnapshot.count ?? 0;
-
     customerCount = totalCustomerCount - petBottleCustomerCount;
+
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
       if (data['FROM']?.toString() != "SALESMAN_REPLACE") {
@@ -5845,20 +5866,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
         damaged += filled + emptyVal;
       }
     }
-    final shortageOrExcessSnapshot = await FirebaseFirestore.instance
-        .collection('SHORTAGE_OR_EXCESS')
-        .where('ROUTE_NUMBER', arrayContains: routeNumber)
-        .where('REGION_ID', isEqualTo: operatorRegionId)
-        .where("ADDED_BY_TYPE", isEqualTo: "Driver")
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
-        .get();
-    session.trackRead('SHORTAGE_OR_EXCESS', 'query', shortageOrExcessSnapshot.docs.length);
 
     for (var doc in shortageOrExcessSnapshot.docs) {
       final data = doc.data();
-      final filled = 0;
       final status = data['TYPE']?.toString() ?? '';
 
       int otherProductsCount = 0;
@@ -5885,17 +5895,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       }
     }
 
-    final salesSnapshot = await db
-        .collection('BILLS')
-        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-        .where('REGION_ID', isEqualTo: operatorRegionId)
-        .where('STATUS', isEqualTo: 'COMPLETED')
-        .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr)
-        .get();
-    session.trackRead('BILLS', 'query', salesSnapshot.docs.length);
-
     for (var doc in salesSnapshot.docs) {
       final data = doc.data();
       final bottles =
@@ -5905,16 +5904,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
           int.tryParse(data['CANCEL_FOC_BOTTLES']?.toString() ?? '0') ?? 0;
       cancelFocBottle += cancelFoc;
     }
-
-    final agreementSnapshot = await FirebaseFirestore.instance
-        .collection('SERVICE_AGREEMENTS')
-        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-        .where('ADDED_ADMIN_TYPE', whereIn: ["DRIVER", "SALESMAN"])
-        .where('REGION_ID', isEqualTo: operatorRegionId)
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr)
-        .get();
-    session.trackRead('SERVICE_AGREEMENTS', 'query', agreementSnapshot.docs.length);
 
     for (var doc in agreementSnapshot.docs) {
       final data = doc.data();
@@ -6028,67 +6017,90 @@ class DbProviderForStoreOperator with ChangeNotifier {
     // print('returnAgreement = $returnAgreement');
     // print('cancelAgreement = $cancelAgreement');
     // print('lostAgreement = $lostAgreement');
-    // print('balance = $balance');
-    // print('=========================');
-    final customerDamageSnapshot = await FirebaseFirestore.instance
-        .collection('MARK_DAMAGE')
-        .where('ADDED_BY', isEqualTo: executiveId)
-        .where("FROM", isEqualTo: "SALES_EXECUTIVE_REPLACE")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
-        .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
-        .get();
+    // print(    // ── Run all 6 independent query futures in parallel ─────────────────────
+    final results = await Future.wait([
+      FirebaseFirestore.instance
+          .collection('MARK_DAMAGE')
+          .where('ADDED_BY', isEqualTo: executiveId)
+          .where("FROM", isEqualTo: "SALES_EXECUTIVE_REPLACE")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
+          .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+          .get(),
+      FirebaseFirestore.instance
+          .collection('MARK_DAMAGE')
+          .where('ADDED_BY', isEqualTo: executiveId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
+          .get(),
+      FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .where("ADDED_BY_ID", isEqualTo: executiveId)
+          .where("RECENTLY_ADDED", isEqualTo: "YES")
+          .where('ADDED_DATE',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .count()
+          .get(),
+      FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .where("ADDED_BY_ID", isEqualTo: executiveId)
+          .where("RECENTLY_ADDED", isEqualTo: "YES")
+          .where("PET_BOTTLE_CUSTOMER", isEqualTo: "YES")
+          .where('ADDED_DATE',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .count()
+          .get(),
+      FirebaseFirestore.instance
+          .collection('SHORTAGE_OR_EXCESS')
+          .where('ADDED_BY', isEqualTo: executiveId)
+          .where('REGION_ID', isEqualTo: operatorRegionId)
+          .where('ADDED_DATE',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .get(),
+      db
+          .collection('BILLS')
+          .where('ADDED_BY_ID', isEqualTo: executiveId)
+          .where('REGION_ID', isEqualTo: operatorRegionId)
+          .where('STATUS', isEqualTo: 'COMPLETED')
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr)
+          .get(),
+      FirebaseFirestore.instance
+          .collection('SERVICE_AGREEMENTS')
+          .where('ADDED_BY_ID', isEqualTo: executiveId)
+          .where('REGION_ID', isEqualTo: operatorRegionId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr)
+          .get(),
+    ]);
+
+    final customerDamageSnapshot = results[0] as AggregateQuerySnapshot;
+    final damageSnapshot = results[1] as QuerySnapshot<Map<String, dynamic>>;
+    final totalCustomerSnapshot = results[2] as AggregateQuerySnapshot;
+    final petBottleCustomerSnapshot = results[3] as AggregateQuerySnapshot;
+    final shortageOrExcessSnapshot =
+        results[4] as QuerySnapshot<Map<String, dynamic>>;
+    final salesSnapshot = results[5] as QuerySnapshot<Map<String, dynamic>>;
+    final agreementSnapshot = results[6] as QuerySnapshot<Map<String, dynamic>>;
+
     session.trackRead('MARK_DAMAGE', 'agg', 1);
+    session.trackRead('MARK_DAMAGE', 'query', damageSnapshot.docs.length);
+    session.trackRead('CUSTOMERS', 'count', 1);
+    session.trackRead(
+        'SHORTAGE_OR_EXCESS', 'query', shortageOrExcessSnapshot.docs.length);
+    session.trackRead('BILLS', 'query', salesSnapshot.docs.length);
+    session.trackRead(
+        'SERVICE_AGREEMENTS', 'query', agreementSnapshot.docs.length);
+
     customerDamage =
         customerDamageSnapshot.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ??
             0;
 
-    final damageSnapshot = await FirebaseFirestore.instance
-        .collection('MARK_DAMAGE')
-        .where('ADDED_BY', isEqualTo: executiveId)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
-        .get();
-    session.trackRead('MARK_DAMAGE', 'query', damageSnapshot.docs.length);
-
-    final customerSnapshot = await FirebaseFirestore.instance
-        .collection('CUSTOMERS')
-        .where("ADDED_BY_ID", isEqualTo: executiveId)
-        .where("RECENTLY_ADDED", isEqualTo: "YES")
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
-        .count()
-        .get();
-    session.trackRead('CUSTOMERS', 'count', 1);
-
-    customerCount = customerSnapshot.count;
-
-    final totalCustomerSnapshot = await FirebaseFirestore.instance
-        .collection('CUSTOMERS')
-        .where("ADDED_BY_ID", isEqualTo: executiveId)
-        .where("RECENTLY_ADDED", isEqualTo: "YES")
-        .where('ADDED_DATE',
-        isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
-        .count()
-        .get();
-    session.trackRead('CUSTOMERS', 'count', 1);
-
-    final petBottleCustomerSnapshot = await FirebaseFirestore.instance
-        .collection('CUSTOMERS')
-        .where("ADDED_BY_ID", isEqualTo: executiveId)
-        .where("RECENTLY_ADDED", isEqualTo: "YES")
-        .where("PET_BOTTLE_CUSTOMER", isEqualTo: "YES")
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
-        .count()
-        .get();
-    session.trackRead('CUSTOMERS', 'count', 1);
-
-    petBottleCustomerCount = petBottleCustomerSnapshot.count;
     final totalCustomerCount = totalCustomerSnapshot.count ?? 0;
+    petBottleCustomerCount = petBottleCustomerSnapshot.count ?? 0;
     customerCount = totalCustomerCount - petBottleCustomerCount!;
 
     for (var doc in damageSnapshot.docs) {
@@ -6101,16 +6113,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
         damaged += filled + emptyVal;
       }
     }
-
-    final shortageOrExcessSnapshot = await FirebaseFirestore.instance
-        .collection('SHORTAGE_OR_EXCESS')
-        .where('ADDED_BY', isEqualTo: executiveId)
-        .where('REGION_ID', isEqualTo: operatorRegionId)
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
-        .get();
-    session.trackRead('SHORTAGE_OR_EXCESS', 'query', shortageOrExcessSnapshot.docs.length);
 
     for (var doc in shortageOrExcessSnapshot.docs) {
       final data = doc.data();
@@ -6142,31 +6144,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
       }
     }
 
-    final salesSnapshot = await db
-        .collection('BILLS')
-        .where('ADDED_BY_ID', isEqualTo: executiveId)
-        .where('REGION_ID', isEqualTo: operatorRegionId)
-        .where('STATUS', isEqualTo: 'COMPLETED')
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr)
-        .get();
-    session.trackRead('BILLS', 'query', salesSnapshot.docs.length);
-
     for (var doc in salesSnapshot.docs) {
       final data = doc.data();
       final bottles =
           int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
       sales += bottles;
     }
-
-    final agreementSnapshot = await FirebaseFirestore.instance
-        .collection('SERVICE_AGREEMENTS')
-        .where('ADDED_BY_ID', isEqualTo: executiveId)
-        .where('REGION_ID', isEqualTo: operatorRegionId)
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr)
-        .get();
-    session.trackRead('SERVICE_AGREEMENTS', 'query', agreementSnapshot.docs.length);
 
     for (var doc in agreementSnapshot.docs) {
       final data = doc.data();

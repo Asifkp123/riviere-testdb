@@ -1868,6 +1868,7 @@ class SalesManagerMainProvider with ChangeNotifier {
               (map["ORDER_STATUS"] ?? "").toString(),
               (map["PET_BOTTLE_CUSTOMER"] ?? "").toString(),
               (map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "").toString(),
+              customerCode: (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
             ),
           );
           // salesExecutiveEnquiryList.add(
@@ -3414,6 +3415,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["ADDED_BY"] ?? '',
             map["LATITUDE"]?.toString() ?? '',
             map["LONGITUDE"]?.toString() ?? '',
+            (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
           ));
         }
         filterSaleManagerPhoneOrdersList = saleManagerPhoneOrdersList;
@@ -3589,6 +3591,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["ADDED_BY"] ?? '',
             map["LATITUDE"]?.toString() ?? '',
             map["LONGITUDE"]?.toString() ?? '',
+            (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
           ));
         }
         filterSaleManagerPhoneOrdersList = saleManagerPhoneOrdersList;
@@ -3757,6 +3760,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["ADDED_BY"] ?? '',
             map["LATITUDE"]?.toString() ?? '',
             map["LONGITUDE"]?.toString() ?? '',
+            (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
           ));
         }
         filterSaleManagerPhoneOrdersList = saleManagerPhoneOrdersList;
@@ -3904,6 +3908,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["ADDED_BY"] ?? '',
             map["LATITUDE"]?.toString() ?? '',
             map["LONGITUDE"]?.toString() ?? '',
+            (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
           ));
         }
 
@@ -13783,6 +13788,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["ORDER_STATUS"] ?? "",
             map["PET_BOTTLE_CUSTOMER"] ?? "",
             map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
+            customerCode: (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
           ),
         );
       }
@@ -14094,6 +14100,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["ORDER_STATUS"] ?? "",
             map["PET_BOTTLE_CUSTOMER"] ?? "",
             map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
+            customerCode: (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
           ),
         );
       }
@@ -14624,6 +14631,7 @@ class SalesManagerMainProvider with ChangeNotifier {
               map["ORDER_STATUS"] ?? "",
               map["PET_BOTTLE_CUSTOMER"] ?? "",
               map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
+              customerCode: (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
             ));
           }
         }

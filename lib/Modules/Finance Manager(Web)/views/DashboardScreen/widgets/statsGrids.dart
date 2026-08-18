@@ -1039,7 +1039,7 @@ class _StatsGridState extends State<StatsGrid> {
                                 : startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                             await cashierProvider
                                 .fetchCouponReportsByRouteHeadCashier(
-                                    startOfDay, endOfDay, '', 'FM');
+                                     startOfDay, endOfDay, '', 'FM');
                             cashierProvider.resetDateFiltertext();
                           });
                           callNext(

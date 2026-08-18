@@ -24,6 +24,7 @@ import '../models/salesDetailsModel.dart';
 import '../models/serviceAgreement_model.dart';
 import '../pdfGenerate/invoicePdfForSalesMan.dart';
 import 'InvoicePreviewScreen.dart';
+import 'package:riviere/utils/performance_monitor.dart';
 
 class CompletedSalesDetailsScreen extends StatefulWidget {
   String addedById;
@@ -116,14 +117,19 @@ class _CompletedSalesDetailsScreenState
     // Fetch bill details in parallel when screen loads for all summary items
     if (widget.summaryData.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
-        SalesManProvider salesmanPro =
-            Provider.of<SalesManProvider>(context, listen: false);
-        // Fetch bill details for each unique billId in summaryData concurrently
-        Set<String> uniqueBillIds =
-            widget.summaryData.map((summary) => summary.billId).toSet();
-        await Future.wait(
-          uniqueBillIds.map((billId) => salesmanPro.fetchBillDetails(billId)),
-        );
+        await FirebasePerformanceMonitor.startTrace('fetch_completed_sales_bill_details');
+        try {
+          SalesManProvider salesmanPro =
+              Provider.of<SalesManProvider>(context, listen: false);
+          // Fetch bill details for each unique billId in summaryData concurrently
+          Set<String> uniqueBillIds =
+              widget.summaryData.map((summary) => summary.billId).toSet();
+          await Future.wait(
+            uniqueBillIds.map((billId) => salesmanPro.fetchBillDetails(billId)),
+          );
+        } finally {
+          await FirebasePerformanceMonitor.stopTrace('fetch_completed_sales_bill_details');
+        }
       });
     }
   }
@@ -1032,16 +1038,9 @@ class _CompletedSalesDetailsScreenState
                                               fontSize: font13,
                                             ),
                                             Text_Widget(
-                                              text: summary.agreementType !=
-                                                      "LOST"
-                                                  ? (summary.fiveGallonBottle
-                                                              .deposit *
-                                                          summary
-                                                              .fiveGallonBottle
-                                                              .depositPrice)
-                                                      .toStringAsFixed(2)
+                                              text: summary.agreementType != "LOST"
+                                                  ? '${(summary.fiveGallonBottle.deposit * summary.fiveGallonBottle.depositPrice).toStringAsFixed(2)} AED'
                                                   : "0 AED",
-                                              // '${summary.fiveGallonBottle.deposit * summary.fiveGallonBottle.depositPrice} AED',
                                               fontSize: font13,
                                             )
                                           ],
@@ -1065,12 +1064,7 @@ class _CompletedSalesDetailsScreenState
                                             Text_Widget(
                                               text: summary.agreementType ==
                                                       "LOST"
-                                                  ? (summary.fiveGallonBottle
-                                                              .depositPrice *
-                                                          summary
-                                                              .fiveGallonBottle
-                                                              .facility)
-                                                      .toString()
+                                                  ? '${((summary.fiveGallonBottle.depositPrice > 0 ? summary.fiveGallonBottle.depositPrice : 20.0) * summary.fiveGallonBottle.facility).toStringAsFixed(2)} AED'
                                                   : "0 AED",
                                               fontSize: font13,
                                             )
@@ -1261,9 +1255,9 @@ class _CompletedSalesDetailsScreenState
                                     // Calculate total deposit amount (NO VAT on deposits)
                                     // 1. Five Gallon deposits from agreement
 
-                                    double fiveGallonDepositAmount = summary
-                                            .fiveGallonBottle.deposit *
-                                        summary.fiveGallonBottle.depositPrice;
+                                     double fiveGallonDepositAmount = summary
+                                             .fiveGallonBottle.deposit *
+                                         summary.fiveGallonBottle.depositPrice;
 
                                     final int waterByCoupon =
                                         summary.couponCount;

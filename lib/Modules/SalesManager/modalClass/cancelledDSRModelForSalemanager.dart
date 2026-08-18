@@ -37,6 +37,7 @@ class CancelledDsrModelForSalesManager {
    String customerResponseUpdatePhone;
    String customerResponseUpdateId;
    Timestamp customerResponseUpdateDate;
+   String customerCode;
 
 
   CancelledDsrModelForSalesManager(
@@ -74,8 +75,9 @@ class CancelledDsrModelForSalesManager {
       this.customerResponseUpdateBy,
       this.customerResponseUpdatePhone,
       this.customerResponseUpdateId,
-      this.customerResponseUpdateDate,
-      );
+      this.customerResponseUpdateDate, [
+      this.customerCode = "",
+      ]);
 }
 
 class DsrClearanceRequestsModelForSM {
@@ -105,6 +107,7 @@ class DsrClearanceRequestsModelForSM {
    String street;
    String road;
    String status;
+   String customerCode;
 
    DsrClearanceRequestsModelForSM(
        this.docId,
@@ -132,7 +135,7 @@ class DsrClearanceRequestsModelForSM {
        this.location,
        this.street,
        this.road,
-       this.status,
-
-       );
+       this.status, [
+       this.customerCode = "",
+       ]);
 }

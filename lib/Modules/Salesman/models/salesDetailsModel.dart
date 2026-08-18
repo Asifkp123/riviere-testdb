@@ -131,6 +131,56 @@ class SummaryDetailsModel {
       }
     }
 
+    // Parse products total if any
+    double productsSum = 0.0;
+    if (map['PRODUCTS'] != null && map['PRODUCTS'] is Map) {
+      try {
+        final pMap = map['PRODUCTS'] as Map<String, dynamic>;
+        pMap.forEach((k, v) {
+          if (v is Map) {
+            double price = safeDouble(v['PRICE']);
+            int qty = safeInt(v['QUANTITY']);
+            productsSum += (price * qty);
+          }
+        });
+      } catch (_) {}
+    }
+
+    // Resolve depositPrice inside SummaryDetailsModel based on TOTAL_BILL_AMOUNT or GRAND_TOTAL
+    if (fiveGallonBottle.deposit > 0) {
+      double resolvedDepPrice = fiveGallonBottle.depositPrice;
+      double totalBill = safeDouble(map['TOTAL_BILL_AMOUNT']);
+      if (totalBill <= 0) totalBill = safeDouble(map['GRAND_TOTAL']);
+      if (totalBill <= 0) totalBill = safeDouble(map['TOTAL_PRICE']);
+
+      int waterQty = safeInt(map['FILLED_FIVE_GALLON_BOTTLE']);
+      double custPrice = safeDouble(map['CUSTOMER_PRICE']);
+      double waterTotal = waterQty * custPrice;
+
+      if (totalBill > 0 && totalBill > (waterTotal + productsSum)) {
+        double calcDepTotal = totalBill - waterTotal - productsSum;
+        if (calcDepTotal > 0) {
+          resolvedDepPrice = calcDepTotal / fiveGallonBottle.deposit;
+        }
+      } else if (resolvedDepPrice <= 0 && safeDouble(map['DEPOSIT_PRICE']) > 0) {
+        resolvedDepPrice = safeDouble(map['DEPOSIT_PRICE']);
+      }
+
+      if (resolvedDepPrice > 0) {
+        fiveGallonBottle = FiveGallonBottleModel(
+          deposit: fiveGallonBottle.deposit,
+          facility: fiveGallonBottle.facility,
+          totalPrice: resolvedDepPrice * fiveGallonBottle.deposit,
+          totalCount: fiveGallonBottle.totalCount,
+          depositPrice: resolvedDepPrice,
+          facilityPrice: fiveGallonBottle.facilityPrice,
+          lostFiveGallon: fiveGallonBottle.lostFiveGallon,
+          focExtra: fiveGallonBottle.focExtra,
+          mFocExtra: fiveGallonBottle.mFocExtra,
+        );
+      }
+    }
+
     Map<String, ProductsModel> products = {};
     if (map['PRODUCTS'] != null) {
       try {

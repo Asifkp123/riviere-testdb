@@ -466,7 +466,13 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               myTicketModelSm.toMap());
                                       callNext(
                                           EditShiftLocationScreen(
-                                              taskData: taskData),
+                                              taskData: taskData,
+                                              ticketModel: myTicketModelSm,
+                                              addedById: addedById,
+                                              addedByName: addedbyName,
+                                              addedByPhone: addedbyPhone,
+                                              region: region,
+                                              regionId: regionId),
                                           context);
                                     } else {
                                       ScaffoldMessenger.of(context)
@@ -765,85 +771,19 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       });
                                       break;
                                     case "SHIFT_LOCATION":
-                                      if (myTicketModelSm.shiftedRoute ==
-                                              null ||
-                                          myTicketModelSm.shiftedRoute!
-                                              .trim()
-                                              .isEmpty) {
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          const SnackBar(
-                                            content: Text(
-                                                "Shifted route is empty. Cannot proceed."),
-                                            backgroundColor: Colors.red,
-                                          ),
-                                        );
-                                        break;
-                                      }
-                                      showDialog(
-                                        context: context,
-                                        barrierDismissible: false,
-                                        builder: (context) {
-                                          return Center(
-                                            child: Image.asset('assets/loading.gif', scale: 4.5),
-                                          );
-                                        },
-                                      );
-                                      var customerDetailsModel =
-                                          await salesmanPro.getCustomerDetails(
-                                              myTicketModelSm.customerId);
-
-
-                                      // if (region != null && region.isNotEmpty) {
-                                      //   salesmanPro.fetchCoupons(region);
-                                      // }
-
-
-                                        salesmanPro.fetchCouponsStaff(addedById??'');
-                                      salesmanPro.getCustomerCoupons(
-                                        region,
-                                        customerId: myTicketModelSm.customerId,
-                                      );
-                                      if (customerDetailsModel != null) {
-                                        SalesExecutiveProvider salesExPro =
-                                            Provider.of<SalesExecutiveProvider>(
-                                                context,
-                                                listen: false);
-                                        salesmanPro.toggleDismiss();
-                                        salesmanPro.clearSaleDetailsControllers(
-                                            customerDetailsModel);
-                                        salesmanPro
-                                            .clearExtraAgreementControllers();
-                                        salesmanPro.clearReturnControllers();
-                                        salesmanPro.clearLostControllers();
-                                        salesmanPro.clearCancelAgreement();
-                                        salesmanPro.notifyAgreementPdf(false);
-                                        salesExPro.clearQrControllers();
-                                        salesExPro.clearCouponQRVariables();
-                                        // await salesmanPro.fetchAndApplyApprovedPetBottlePrices(customerDetailsModel.customerId);
-                                        salesmanPro.showOtherProducts(
-                                            customerDetailsModel);
-                                        salesmanPro.salesDetailsGrandTotalSum(
-                                            customerDetailsModel);
-                                        salesmanPro.notifySalesShowCount(
-                                            customerDetailsModel);
-                                        salesmanPro.getFiveGallonProductId();
-                                        Navigator.of(context, rootNavigator: true).pop();
-                                        callNext(
-                                          SalesDetailsScreen(
-                                            customerData: customerDetailsModel,
-                                            addedByPhone: addedbyPhone,
-                                            addedById: addedById,
-                                            addedByName: addedbyName,
-                                            fromWhere: 'SALES',
-                                            phoneOrderId: myTicketModelSm.docId,
-                                            userDesignation: '',
-                                            fromShiftLocation: 'YES',
-                                            ticketData: myTicketModelSm,
-                                          ),
-                                          context,
-                                        );
-                                      }
+                                       var taskData =
+                                           CustomerCareTaskClass.fromJson(
+                                               myTicketModelSm.toMap());
+                                       callNext(
+                                           EditShiftLocationScreen(
+                                               taskData: taskData,
+                                               ticketModel: myTicketModelSm,
+                                               addedById: addedById,
+                                               addedByName: addedbyName,
+                                               addedByPhone: addedbyPhone,
+                                               region: region,
+                                               regionId: regionId),
+                                           context);
                                       break;
                                     case "PRODUCT RETURN":
                                       showDialog(
@@ -1155,6 +1095,11 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       ticket: myTicketModelSm,
                                       width: MediaQuery.of(context).size.width,
                                       isPending: true,
+                                      addedById: addedById,
+                                      addedByName: addedbyName,
+                                      addedByPhone: addedbyPhone,
+                                      region: region,
+                                      regionId: regionId,
                                     ),
                                     if (myTicketModelSm.acknowledgmentStatus ==
                                         'PENDING')
@@ -1166,42 +1111,6 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                             Expanded(
                                               child: ElevatedButton(
                                                 onPressed: () {
-                                                  // showDialog(
-                                                  //   context: context,
-                                                  //   builder: (context) =>
-                                                  //       AlertDialog(
-                                                  //     title: const Text(
-                                                  //         "Reject Task"),
-                                                  //     content: const Text(
-                                                  //         "Are you sure you want to reject this task?"),
-                                                  //     actions: [
-                                                  //       TextButton(
-                                                  //         onPressed: () =>
-                                                  //             Navigator.pop(
-                                                  //                 context),
-                                                  //         child: const Text(
-                                                  //             "Cancel"),
-                                                  //       ),
-                                                  //       TextButton(
-                                                  //         onPressed: () {
-                                                  //           Navigator.pop(
-                                                  //               context);
-                                                  //           sPro.updateTicketAcknowledgmentStatus(
-                                                  //               myTicketModelSm
-                                                  //                   .docId,
-                                                  //               'REJECTED',
-                                                  //               context);
-                                                  //         },
-                                                  //         child: const Text(
-                                                  //             "Reject",
-                                                  //             style: TextStyle(
-                                                  //                 color: Colors
-                                                  //                     .red)),
-                                                  //       ),
-                                                  //     ],
-                                                  //   ),
-                                                  // );
-
                                                   showDialog(
                                                     context: context,
                                                     builder: (context) {
@@ -1489,58 +1398,6 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               ),
                                             ),
                                             const SizedBox(width: 10),
-                                            // Expanded(
-                                            //   child: ElevatedButton(
-                                            //     onPressed: () {
-                                            //       showDialog(
-                                            //         context: context,
-                                            //         builder: (context) =>
-                                            //             AlertDialog(
-                                            //           title: const Text(
-                                            //               "Accept Task"),
-                                            //           content: const Text(
-                                            //               "Are you sure you want to accept this task?"),
-                                            //           actions: [
-                                            //             TextButton(
-                                            //               onPressed: () =>
-                                            //                   Navigator.pop(
-                                            //                       context),
-                                            //               child: const Text(
-                                            //                   "Cancel"),
-                                            //             ),
-                                            //             TextButton(
-                                            //               onPressed: () {
-                                            //                 Navigator.pop(
-                                            //                     context);
-                                            //                 sPro.updateTicketAcknowledgmentStatus(
-                                            //                     myTicketModelSm
-                                            //                         .docId,
-                                            //                     'ACCEPTED',
-                                            //                     context);
-                                            //               },
-                                            //               child: const Text(
-                                            //                   "Accept",
-                                            //                   style: TextStyle(
-                                            //                       color: Colors
-                                            //                           .green)),
-                                            //             ),
-                                            //           ],
-                                            //         ),
-                                            //       );
-                                            //     },
-                                            //     style: ElevatedButton.styleFrom(
-                                            //       backgroundColor: Colors.green,
-                                            //       shape: RoundedRectangleBorder(
-                                            //         borderRadius:
-                                            //             BorderRadius.circular(
-                                            //                 10),
-                                            //       ),
-                                            //     ),
-                                            //     child: const Text("Accept",
-                                            //         style: TextStyle(
-                                            //             color: Colors.white)),
-                                            //   ),
-                                            // ),
                                             const SizedBox(width: 10),
                                             const SizedBox(width: 10),
                                             Expanded(
@@ -2293,291 +2150,18 @@ class ReturnProductTaskCard extends StatelessWidget {
       ),
     );
   }
-
-  // Helper method to format date
 }
-
-// class ReturnProductTaskCard extends StatelessWidget {
-//   ReturnProductTaskModel? returnTask;
-//
-//   ReturnProductTaskCard({super.key, this.returnTask});
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     final taskData = returnTask ?? ReturnProductTaskModel.dummy();
-//
-//     var height = MediaQuery.of(context).size.height;
-//     var width = MediaQuery.of(context).size.width;
-//
-//     return Container(
-//       width: width / 1.08,
-//       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-//       decoration: BoxDecoration(
-//         borderRadius: BorderRadius.circular(15),
-//         color: whiteFFFF,
-//       ),
-//       child: Column(
-//         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//         children: [
-//           // Top Row - Customer Category and Status
-//           Row(
-//             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//             children: [
-//               Container(
-//                 padding: const EdgeInsets.symmetric(horizontal: 8),
-//                 decoration: BoxDecoration(
-//                   color: blueF3FF,
-//                   borderRadius: BorderRadius.circular(16),
-//                 ),
-//                 child: Row(
-//                   children: [
-//                     Padding(
-//                       padding: const EdgeInsets.symmetric(vertical: 3),
-//                       child: taskData.customerCategory == "Residence Customer"
-//                           ? const Icon(
-//                         CupertinoIcons.person,
-//                         color: Colors.blue,
-//                         size: 13,
-//                       )
-//                           : taskData.customerCategory == "Corporate Customer"
-//                           ? Image.asset(
-//                         "assets/icons/corporate.png",
-//                         scale: 2.5,
-//                         color: blue3F9D,
-//                       )
-//                           : taskData.customerCategory == "Shop"
-//                           ? Image.asset(
-//                         "assets/icons/shop.png",
-//                         scale: 2.5,
-//                         color: blue3F9D,
-//                       )
-//                           : Image.asset(
-//                         "assets/icons/watchman.png",
-//                         scale: 2.5,
-//                         color: blue3F9D,
-//                       ),
-//                     ),
-//                     Padding(
-//                       padding: const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-//                       child: Text_Widget(
-//                         text: taskData.customerCategory,
-//                         fontSize: font11,
-//                         color: blue3F9D,
-//                       ),
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//               const Spacer(),
-//
-//               // Return Status Badge
-//               Container(
-//                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-//                 decoration: BoxDecoration(
-//                   color: _getStatusColor(taskData.status),
-//                   borderRadius: BorderRadius.circular(12),
-//                 ),
-//                 child: Text_Widget(
-//                   text: taskData.status,
-//                   fontSize: font10,
-//                   color: Colors.white,
-//                   fontweight: wt500,
-//                 ),
-//               ),
-//             ],
-//           ),
-//
-//           const SizedBox(height: 10),
-//
-//           // Customer Name Row
-//           Row(
-//             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//             children: [
-//               Row(
-//                 children: [
-//                   const Icon(
-//                     Icons.person_outline,
-//                     color: black0000,
-//                     size: 20,
-//                   ),
-//                   Padding(
-//                     padding: const EdgeInsets.only(left: 8),
-//                     child: SizedBox(
-//                       width: width / 1.8,
-//                       child: Text_Widget(
-//                         text: taskData.customerName,
-//                         fontSize: font14,
-//                         fontweight: wt500,
-//                       ),
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//               Container(),
-//             ],
-//           ),
-//
-//           const SizedBox(height: 8),
-//
-//           // Phone Number Row
-//           Row(
-//             children: [
-//               const Icon(
-//                 Icons.phone_outlined,
-//                 color: black0000,
-//                 size: 18,
-//               ),
-//               Padding(
-//                 padding: const EdgeInsets.only(left: 8),
-//                 child: Text_Widget(
-//                   text: taskData.customerPhone,
-//                   fontSize: font12,
-//                   color: Colors.grey[600],
-//                 ),
-//               ),
-//             ],
-//           ),
-//
-//           const SizedBox(height: 8),
-//
-//           // Location Row
-//           Row(
-//             children: [
-//               const Icon(
-//                 Icons.location_on_outlined,
-//                 color: black0000,
-//                 size: 18,
-//               ),
-//               Expanded(
-//                 child: Padding(
-//                   padding: const EdgeInsets.only(left: 8),
-//                   child: Text_Widget(
-//                     text: _buildLocationText(taskData),
-//                     fontSize: font12,
-//                     color: Colors.grey[600],
-//                   ),
-//                 ),
-//               ),
-//             ],
-//           ),
-//
-//           const SizedBox(height: 8),
-//
-//           // Route and Region Row
-//           Row(
-//             children: [
-//               const Icon(
-//                 Icons.route_outlined,
-//                 color: black0000,
-//                 size: 18,
-//               ),
-//               Expanded(
-//                 child: Padding(
-//                   padding: const EdgeInsets.only(left: 8),
-//                   child: Text_Widget(
-//                     text: "Route: ${taskData.route} • Region: ${taskData.region}",
-//                     fontSize: font12,
-//                     color: Colors.grey[600],
-//                   ),
-//                 ),
-//               ),
-//             ],
-//           ),
-//
-//           const SizedBox(height: 12),
-//
-//           // Created Date Row
-//           Row(
-//             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//             children: [
-//               Row(
-//                 children: [
-//                   const Icon(
-//                     Icons.access_time,
-//                     color: Colors.grey,
-//                     size: 16,
-//                   ),
-//                   Padding(
-//                     padding: const EdgeInsets.only(left: 6),
-//                     child: Text_Widget(
-//                       text: _formatDate(taskData.createdDate,context),
-//                       fontSize: font11,
-//                       color: Colors.grey[500],
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//
-//               // Task ID
-//               Text_Widget(
-//                 text: "ID: ${taskData.taskId.substring(taskData.taskId.length - 6)}",
-//                 fontSize: font11,
-//                 color: Colors.grey[500],
-//                 fontweight: wt400,
-//               ),
-//             ],
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-//
-//   // Helper method to get status color
-//   Color _getStatusColor(String status) {
-//     switch (status.toUpperCase()) {
-//       case 'PENDING':
-//         return Colors.orange;
-//       case 'IN_PROGRESS':
-//       case 'PROCESSING':
-//         return Colors.blue;
-//       case 'COMPLETED':
-//       case 'RESOLVED':
-//         return Colors.green;
-//       case 'CANCELLED':
-//       case 'REJECTED':
-//         return Colors.red;
-//       default:
-//         return Colors.grey;
-//     }
-//   }
-//
-//   // Helper method to build location text
-//   String _buildLocationText(ReturnProductTaskModel taskData) {
-//     List<String> locationParts = [];
-//
-//     if (taskData.floor.isNotEmpty) {
-//       locationParts.add("Floor: ${taskData.floor}");
-//     }
-//     if (taskData.roomNo.isNotEmpty) {
-//       locationParts.add("Room: ${taskData.roomNo}");
-//     }
-//
-//     return locationParts.isNotEmpty ? locationParts.join(", ") : "Location not specified";
-//   }
-//
-//   // Helper method to format date
-//   String _formatDate(Timestamp timestamp,BuildContext context) {
-//     final DateTime dateTime = timestamp.toDate();
-//     final DateTime now = DateTime.now();
-//     final Duration difference = now.difference(dateTime);
-//
-//     if (difference.inDays == 0) {
-//       return "Today ${TimeOfDay.fromDateTime(dateTime).format(context)}";
-//     } else if (difference.inDays == 1) {
-//       return "Yesterday";
-//     } else if (difference.inDays < 7) {
-//       return "${difference.inDays} days ago";
-//     } else {
-//       return "${dateTime.day}/${dateTime.month}/${dateTime.year}";
-//     }
-//   }
-// }
 
 class TicketCard extends StatelessWidget {
   final TicketModelSm ticket;
   final double width;
   final bool showContactButtons;
   final bool isPending;
+  final String? addedById;
+  final String? addedByName;
+  final String? addedByPhone;
+  final String? region;
+  final String? regionId;
 
   const TicketCard({
     super.key,
@@ -2585,6 +2169,11 @@ class TicketCard extends StatelessWidget {
     required this.width,
     this.showContactButtons = false,
     this.isPending = false,
+    this.addedById,
+    this.addedByName,
+    this.addedByPhone,
+    this.region,
+    this.regionId,
   });
 
   @override
@@ -2644,11 +2233,18 @@ class TicketCard extends StatelessWidget {
               if (ticket.callType == "SHIFT_LOCATION" && isPending)
                 InkWell(
                   onTap: () {
-                    print("fsdfdsfsdfsdfsdfsdf");
                     var taskData =
                         CustomerCareTaskClass.fromJson(ticket.toMap());
                     callNext(
-                        EditShiftLocationScreen(taskData: taskData), context);
+                        EditShiftLocationScreen(
+                            taskData: taskData,
+                            ticketModel: ticket,
+                            addedById: addedById,
+                            addedByName: addedByName,
+                            addedByPhone: addedByPhone,
+                            region: region,
+                            regionId: regionId),
+                        context);
                   },
                   child: Container(
                     padding:

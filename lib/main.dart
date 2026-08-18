@@ -24,6 +24,8 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/das
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementProvider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/settlementReportProviderBM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/creditSettlementProviderBM.dart';
 import 'package:riviere/Modules/Cashier(Web)/Controllers/authProviderForCashier.dart';
 import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/splashScreenForCustomer.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
@@ -52,8 +54,11 @@ import 'package:riviere/Modules/Sales%20Executive/controller/authProviderForSE.d
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementControllerForSE.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/sales_executive_profile_provider.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/authProviderForSalesManager.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesmanager_profile_provider.dart';
+import 'package:riviere/Modules/Driver/Provider/driver_profile_provider.dart';
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
@@ -138,14 +143,13 @@ import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dar
 import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
+import 'utils/performance_monitor.dart';
+import 'utils/firebase_perf_helpers.dart';
 
 // const String moduleName = String.fromEnvironment('MODULE_NAME');
 void main() async {
-  // html.window.history.pushState(null, '', html.window.location.href);
-  // html.window.onPopState.listen((event) {
-  //   html.window.history.pushState(null, '', html.window.location.href);
-  // });
   WidgetsFlutterBinding.ensureInitialized();
+  await FirebasePerformanceMonitor.startTrace('app_initialization');
 
 //   if (kIsWeb) {{
 //       await Firebase.initializeApp(
@@ -260,6 +264,8 @@ void main() async {
     FirebaseFirestore.instance.settings =
         const Settings(persistenceEnabled: true);
   }
+
+  await FirebasePerformanceMonitor.stopTrace('app_initialization');
 
   runApp(MultiProvider(providers: [
     ChangeNotifierProvider(
@@ -501,6 +507,15 @@ void main() async {
       create: (context) => CustomerCareProfileProvider(),
     ),
     ChangeNotifierProvider(
+      create: (context) => SalesManagerProfileProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => DriverProfileProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => SalesExecutiveProfileProvider(),
+    ),
+    ChangeNotifierProvider(
       create: (context) => AuthProviderForCashier(),
     ),
     ChangeNotifierProvider(
@@ -595,6 +610,8 @@ void main() async {
     ChangeNotifierProvider(create: (context) => ForTestProvider()),
     ChangeNotifierProvider(create: (context) => CallbackAlertProvider()),
     ChangeNotifierProvider(create: (context) => BranchManagerProvider()),
+    ChangeNotifierProvider(create: (context) => SettlementReportProviderBM()),
+    ChangeNotifierProvider(create: (context) => CreditSettlementProviderBM()),
     ChangeNotifierProvider(create: (context) => BranchManagerSalesProvider()),
     ChangeNotifierProvider(create: (context) => StockClearProvider()),
     ChangeNotifierProvider(create: (context) => DatabaseFunctionProviders()),
@@ -674,7 +691,7 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForGM(),
             //  home: SplashScreenForBranchManager(),
             // home: LoginScreen(),
-            // home: SplashScreenForRiviere(),
+            home: SplashScreenForRiviere(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),

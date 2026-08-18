@@ -2679,6 +2679,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       final newCustomerFuture = db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionID)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
           .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where('RECENTLY_ADDED', isEqualTo: 'YES')
           .get();
@@ -3115,6 +3117,10 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       final regionID = prefs.getString('regionId') ?? '';
+      print("═══════════════════════════════════════════════");
+      print("🚀 getDashBoardCountRegionWise START");
+      print("📍 regionID from SharedPreferences = '$regionID'");
+      print("📍 regionID length = ${regionID.length}");
 
       if (regionID.isEmpty) {
         print('regionId not found in SharedPreferences');
@@ -3133,6 +3139,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       final newCustomerFuture = db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionID)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay2)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay2)
           // .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where('RECENTLY_ADDED', isEqualTo: 'YES')
           .get();
@@ -3219,6 +3227,25 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         serviceAgreementFuture,
         shortageExcessFuture,
       ]);
+      print("📊 DASHBOARD QUERY RESULTS");
+      print("═══════════════════════════════════════════════");
+
+      print(
+        "👤 NEW CUSTOMER COUNT = ${results[0].docs.length}",
+      );
+
+
+      print(
+        "📩 ENQUIRY COUNT = ${results[1].docs.length}",
+      );
+
+      print(
+        "📄 SERVICE AGREEMENT COUNT = ${results[2].docs.length}",
+      );
+
+      print(
+        "⚠️ SHORTAGE / EXCESS COUNT = ${results[3].docs.length}",
+      );
 
       // ✅ Assign to your dashboard map
       branchRouteHomeDashBordMap['NEW CUSTOMER'] = results[0].docs.length;

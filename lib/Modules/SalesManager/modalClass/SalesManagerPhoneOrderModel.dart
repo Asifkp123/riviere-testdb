@@ -30,6 +30,7 @@ class SalesManagerPhoneOrderModel{
   String addedBy;
   String customerlat;
   String customerlong;
+  String customerCode;
   SalesManagerPhoneOrderModel(this.phoneOrderId,this.customerId,this.customerName,
       this.customerCategory,this.customerPhone,this.phoneOrderStatus,this.region,
       this.regionId,this.buildingName,
@@ -53,7 +54,8 @@ class SalesManagerPhoneOrderModel{
   this. customerMainRoad,
   this. addedBy,
   this. customerlat,
-  this. customerlong,
-      );
+  this. customerlong, [
+  this. customerCode = '',
+      ]);
 
 }

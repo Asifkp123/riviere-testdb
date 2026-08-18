@@ -80,6 +80,7 @@ import '../../../Head Cashier/Controllers/headCashierDashboardScreenController.d
 import '../../../Head Cashier/views/Corporate Customers/views/corporate_customers_screen.dart';
 import '../../../store manager (Web)/Controllers/store_manager_web_controller.dart';
 import '../../Branch Controller/branchProvider.dart';
+import '../../Branch Controller/creditSettlementProviderBM.dart';
 import '../../Providers/branch_manager_provider.dart';
 import '../sales/Provider/branchManager_sales_provider.dart';
 import 'TodaySalesOverView.dart';
@@ -240,31 +241,6 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       //   // sidebarProvider.showHeadCashierInfoScreen = false;
       //   break;
       case 21:
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        String userRegion = prefs.getString('regionId').toString();
-        branchProvider.fetchRegionsForSettlement();
-        branchProvider.resetAndFetchPendingTaskProvider();
-        branchProvider.setToRouteList();
-        // branchProvider.fetchSettlements(isRefresh: true,regionId: userRegion);
-        // branchProvider.fetchTotalDocCount();
-        final now = DateTime.now();
-
-        final formatted =
-            "${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}";
-        DateTime day = DateTime.now();
-        DateTime firstDate = DateTime(day.year, day.month, day.day);
-        DateTime endDate =
-            firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-        branchProvider.resetAndFetchPendingTaskProvider();
-        hcDash.fetchSettlementCountForDateForCash(
-            firstDate, endDate, widget.regionId, '');
-        // branchProvider.fetchInitialSettlementsReport(
-        //     regionId: userRegion,
-        //     cashierQuery: branchProvider.searchController.text,
-        //     fromDate:branchProvider.settlementFromDate,
-        //     toDate:branchProvider.settlementToDate,
-        //     routeNumber: ''
-        // );
         break;
       case 23:
         DateTime day = DateTime.now();
@@ -278,15 +254,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         break;
 
       case 22:
-        CashierProvider cashierProvider =
-            Provider.of<CashierProvider>(context, listen: false);
-        cashierProvider.filterStartDate = null;
-        cashierProvider.filterEndDate = null;
-
-        cashierProvider.setToRouteList();
-        cashierProvider.setDefaultTodayDateCredit();
-        cashierProvider.clearFiltersForCredit();
-        cashierProvider.getCreditSettlementReport(widget.regionId,role: "BM");
+      
 
         break;
       case 24:
