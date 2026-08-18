@@ -3299,6 +3299,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                             ServiceAgreementProviderForSalesMan>(
                                         context,
                                         listen: false);
+                                final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
                                 salesExecutivePro.clearQrControllers();
                                 agreementPro.onCategorySelected("Extra");
                                 salesmanPro.clearExtraAgreementControllers();
@@ -3338,6 +3339,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 final updatedCustomerData = widget.customerData.copyWith(
                                   fiveGallonBottle: updatedFiveGallonBottle,
                                 );
+                                salesExPro.fetchWaterPriceByRegion(regionName: widget.customerData.region);
                                 print('🟣 FINAL updatedCustomerData — Deposit: ${updatedCustomerData.fiveGallonBottle.deposit}, Facility: ${updatedCustomerData.fiveGallonBottle.facility}');
                                 Navigator.of(context, rootNavigator: true).pop();
                                 callNext(

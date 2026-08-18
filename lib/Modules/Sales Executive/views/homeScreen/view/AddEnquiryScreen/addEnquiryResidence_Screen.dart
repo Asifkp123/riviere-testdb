@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/cupertino.dart';
@@ -106,7 +107,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
   final Map<int, FocusNode> alternatePhoneFocusNodes = {};
   final GlobalKey<FormState> formKeyBottomSheet = GlobalKey<FormState>();
   List<String> phoneNumbers = [];
-
+  Timer? _phoneDebounce;
   FocusNode getAlternativePhoneFocusNode(int index) {
     if (!alternatePhoneFocusNodes.containsKey(index)) {
       alternatePhoneFocusNodes[index] = FocusNode();
@@ -240,9 +241,9 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    print(from + ' FKRFMRF ');
-    print(fromWhere + ' FsdsdsdsdKRFMRF ');
-    print(loginUserType + ' FsdsasasadsdsdKRFMRF ');
+    // print(from + ' FKRFMRF ');
+    // print(fromWhere + ' FsdsdsdsdKRFMRF ');
+    // print(loginUserType + ' FsdsasasadsdsdKRFMRF ');
     return Form(
       key: formKey,
       child: Column(
@@ -423,11 +424,20 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                             onCountryChanged: (country) {
                               provider.setPrimaryCountryCode('+${country.dialCode}', country.code);
                             },
+                            // onChanged: (phone) {
+                            //   provider.validateRoomAndPhones(changedPhoneIndex: 0);
+                            //   if (provider.isSameAsMobile) {
+                            //     provider.updateWhatsAppNumber(phone.number);
+                            //   }
+                            // },
                             onChanged: (phone) {
-                              provider.validateRoomAndPhones(changedPhoneIndex: 0);
                               if (provider.isSameAsMobile) {
                                 provider.updateWhatsAppNumber(phone.number);
                               }
+                              _phoneDebounce?.cancel();
+                              _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                                provider.validateRoomAndPhones(changedPhoneIndex: 0);
+                              });
                             },
                             validator: (phone) {
                               if (phone == null || phone.number.isEmpty) {
@@ -526,8 +536,14 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                 onCountryChanged: (country) {
                                   provider.setAlternateCountryCode(realIndex - 1, '+${country.dialCode}', country.code);
                                 },
+                                // onChanged: (phone) {
+                                //   provider.validateRoomAndPhones(changedPhoneIndex: realIndex);
+                                // },
                                 onChanged: (phone) {
-                                  provider.validateRoomAndPhones(changedPhoneIndex: realIndex);
+                                  _phoneDebounce?.cancel();
+                                  _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                                    provider.validateRoomAndPhones(changedPhoneIndex: realIndex);
+                                  });
                                 },
                                 validator: (phone) {
                                   if (phone == null || phone.number.isEmpty) {
@@ -624,8 +640,14 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                           onCountryChanged: (country) {
                             provider.setWhatsAppCountryCode('+${country.dialCode}', country.code);
                           },
+                          // onChanged: (phone) {
+                          //   provider.validateRoomAndPhones(changedPhoneIndex: 999);
+                          // },
                           onChanged: (phone) {
-                            provider.validateRoomAndPhones(changedPhoneIndex: 999);
+                            _phoneDebounce?.cancel();
+                            _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                              provider.validateRoomAndPhones(changedPhoneIndex: 999);
+                            });
                           },
                           validator: (phone) {
                             if (phone == null || phone.number.isEmpty) {
@@ -686,7 +708,10 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                         provider.selectedRoute,
                         region,
                         formKeyBottomSheet);
-                    provider.checkFiveFieldSameCustomer();
+                    _phoneDebounce?.cancel();
+                    _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                      provider.checkFiveFieldSameCustomer();
+                    });
                   },
                   readOnly: true,
                   controller: provider.enquiryCustomerLocationCt,
@@ -764,7 +789,11 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                     region,
                     provider.enquiryCustomerBuildingNameCt.text,
                     formKeyBottomSheet);
-                provider.checkFiveFieldSameCustomer();
+                // provider.checkFiveFieldSameCustomer();
+                _phoneDebounce?.cancel();
+                _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                  provider.checkFiveFieldSameCustomer();
+                });
               },
               readOnly: true,
               controller: provider.enquiryCustomerBuildingNameCt,
@@ -802,7 +831,11 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                               provider.enquiryCustomerBuildingNumberCt.text,
                               formKeyBottomSheet,
                             );
-                            provider.checkFiveFieldSameCustomer();
+                            // provider.checkFiveFieldSameCustomer();
+                            _phoneDebounce?.cancel();
+                            _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                              provider.checkFiveFieldSameCustomer();
+                            });
                           },
                           readOnly: true,
                           controller: provider.enquiryCustomerBuildingNumberCt,
@@ -901,7 +934,11 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                     ],
                     onChanged: (value) async {
                       value3.enquiryCustomerRoomNumberCt.clear();
-                      value3.checkFiveFieldSameCustomer();
+                      // value3.checkFiveFieldSameCustomer();
+                      _phoneDebounce?.cancel();
+                      _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                        value3.checkFiveFieldSameCustomer();
+                      });
                     },
                     // validator: (value) {
                     //   if (value == null || value.isEmpty) {
@@ -935,10 +972,17 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                           inputFormatters: [
                             LengthLimitingTextInputFormatter(10),
                           ],
-                          onChanged: (value) async {
-                            value3.validateRoomAndPhones();
-                            value3.checkFiveFieldSameCustomer();
-                          },
+                          // onChanged: (value) async {
+                          //   value3.validateRoomAndPhones();
+                          //   value3.checkFiveFieldSameCustomer();
+                          // },
+                            onChanged: (value) async {
+                              _phoneDebounce?.cancel();
+                              _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                                value3.validateRoomAndPhones();
+                                value3.checkFiveFieldSameCustomer();
+                              });
+                            },
                           // validator: (value) {
                           //   if (value == null || value.isEmpty) {
                           //     return 'Please enter your Room Number';
@@ -1268,7 +1312,10 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                       showMandatoryIcon: !value4.isPetBottleCustomer && !value4.isOneTimeCustomer && !_isSalesManager,
                                       title: "Required Bottles",
                                       onChanged: (String value) {
-                                        value4.fetchBottlePriceCalculation(value);
+                                        _phoneDebounce?.cancel();
+                                        _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                                          value4.fetchBottlePriceCalculation(value);
+                                        });
                                       },
                                       validator: (value) {
                                         if (!value4.isPetBottleCustomer && !value4.isOneTimeCustomer && !_isSalesManager) {
@@ -1411,8 +1458,11 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                 showMandatoryIcon: false,
                                 title: "FOC Bottles",
                                 onChanged: (String value) {
-                                  value4.fetchBottlePriceCalculation(value);
-                                  value4.notifyListeners();
+                                  _phoneDebounce?.cancel();
+                                  _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                                    value4.fetchBottlePriceCalculation(value);
+                                    value4.notifyListeners();
+                                  });
                                 },
                                 validator: (value) {
                                   return null;

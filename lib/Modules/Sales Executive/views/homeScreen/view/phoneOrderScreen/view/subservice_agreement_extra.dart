@@ -15,7 +15,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../controller/salesExecutiveProvider.dart';
 import '../../../../../models/customerDetailsModel.dart';
-
+import 'dart:async';
 class SubserviceAgreementExtra extends StatefulWidget {
   final CustomerDetailsModel customerData;
   const SubserviceAgreementExtra({super.key, required this.customerData});
@@ -25,15 +25,24 @@ class SubserviceAgreementExtra extends StatefulWidget {
 }
 
 class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
+  Timer? _depositDebounce;
+  Timer? _facilityDebounce;
+  bool _isIncrementTapInProgress = false;
+  bool _isFacilityTapInProgress = false;
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
-      salesExPro.fetchWaterPriceByRegion(regionName: widget.customerData.region);
-    });
+  // void initState() {
+  //   super.initState();
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+  //     salesExPro.fetchWaterPriceByRegion(regionName: widget.customerData.region);
+  //   });
+  // }
+  @override
+  void dispose() {
+    _depositDebounce?.cancel();
+    _facilityDebounce?.cancel();
+    super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     var customerData = widget.customerData;
@@ -302,19 +311,33 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                                             isDense: true,
                                           ),
                                           style: TextStyle(fontSize: font16, fontWeight: wt500),
-                                          onChanged: (value) async {
-
+                                          // onChanged: (value) async {
+                                          //
+                                          //     if (value.isEmpty) {
+                                          //       await salesmanPro.setDepositQtyDirectly(context, customerData, 0);
+                                          //       return;
+                                          //     }
+                                          //
+                                          //     final int? typed = int.tryParse(value);
+                                          //     if (typed == null || typed < 0) return;
+                                          //
+                                          //     await salesmanPro.setDepositQtyDirectly(context, customerData, typed);
+                                          //     salesmanPro.depositTextController.text =
+                                          //         salesmanPro.extraFiveGallonDepositQty.toString();
+                                          // },
+                                          onChanged: (value) {
+                                            _depositDebounce?.cancel();
+                                            _depositDebounce = Timer(const Duration(milliseconds: 500), () async {
                                               if (value.isEmpty) {
                                                 await salesmanPro.setDepositQtyDirectly(context, customerData, 0);
                                                 return;
                                               }
-
                                               final int? typed = int.tryParse(value);
                                               if (typed == null || typed < 0) return;
-
                                               await salesmanPro.setDepositQtyDirectly(context, customerData, typed);
                                               salesmanPro.depositTextController.text =
                                                   salesmanPro.extraFiveGallonDepositQty.toString();
+                                            });
                                           },
                                         ),
                                       );
@@ -324,11 +347,30 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                                 Consumer<SalesManProvider>(
                                     builder: (context56, salesmanPro, child) {
                                       return InkWell(
-                                        onTap: () async {
-                                          await salesmanPro.incrementFiveGallonDeposit(context, customerData);
-                                          salesmanPro.extraGrandTotal();
-                                          salesmanPro.depositTextController.text =
-                                              salesmanPro.extraFiveGallonDepositQty.toString();
+                                        // onTap: () async {
+                                        //   await salesmanPro.incrementFiveGallonDeposit(context, customerData);
+                                        //   salesmanPro.extraGrandTotal();
+                                        //   salesmanPro.depositTextController.text =
+                                        //       salesmanPro.extraFiveGallonDepositQty.toString();
+                                        // },
+                                        onTap: _isIncrementTapInProgress
+                                            ? null
+                                            : () async {
+                                          setState(() {
+                                            _isIncrementTapInProgress = true;
+                                          });
+                                          try {
+                                            await salesmanPro.incrementFiveGallonDeposit(context, customerData);
+                                            salesmanPro.extraGrandTotal();
+                                            salesmanPro.depositTextController.text =
+                                                salesmanPro.extraFiveGallonDepositQty.toString();
+                                          } finally {
+                                            if (mounted) {
+                                              setState(() {
+                                                _isIncrementTapInProgress = false;
+                                              });
+                                            }
+                                          }
                                         },
                                         child: const CircleAvatar(
                                           radius: 15,
@@ -414,18 +456,34 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                                             isDense: true,
                                           ),
                                           style: TextStyle(fontSize: font16, fontWeight: wt500),
-                                          onChanged: (value) async {
-                                            if (value.isEmpty) {
-                                              await salesmanPro.setFacilityQtyDirectly(context, 0);
-                                              return;
-                                            }
+                                          // onChanged: (value) async {
+                                          //   if (value.isEmpty) {
+                                          //     await salesmanPro.setFacilityQtyDirectly(context, 0);
+                                          //     return;
+                                          //   }
+                                          //
+                                          //   final int? typed = int.tryParse(value);
+                                          //   if (typed == null || typed < 0) return;
+                                          //
+                                          //   await salesmanPro.setFacilityQtyDirectly(context, typed);
+                                          //   salesmanPro.facilityTextController.text =
+                                          //       salesmanPro.extraFiveGallonFacilityQty.toString();
+                                          // },
+                                          onChanged: (value) {
+                                            _facilityDebounce?.cancel();
+                                            _facilityDebounce = Timer(const Duration(milliseconds: 500), () async {
+                                              if (value.isEmpty) {
+                                                await salesmanPro.setFacilityQtyDirectly(context, 0);
+                                                return;
+                                              }
 
-                                            final int? typed = int.tryParse(value);
-                                            if (typed == null || typed < 0) return;
+                                              final int? typed = int.tryParse(value);
+                                              if (typed == null || typed < 0) return;
 
-                                            await salesmanPro.setFacilityQtyDirectly(context, typed);
-                                            salesmanPro.facilityTextController.text =
-                                                salesmanPro.extraFiveGallonFacilityQty.toString();
+                                              await salesmanPro.setFacilityQtyDirectly(context, typed);
+                                              salesmanPro.facilityTextController.text =
+                                                  salesmanPro.extraFiveGallonFacilityQty.toString();
+                                            });
                                           },
                                         ),
                                       );
@@ -435,10 +493,28 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                                 Consumer<SalesManProvider>(
                                     builder: (context56, salesmanPro, child) {
                                       return InkWell(
-                                        onTap: () async {
-                                          await salesmanPro.incrementFiveGallonFacility(context56);
-                                          salesmanPro.facilityTextController.text =
-                                              salesmanPro.extraFiveGallonFacilityQty.toString();
+                                        // onTap: () async {
+                                        //   await salesmanPro.incrementFiveGallonFacility(context56);
+                                        //   salesmanPro.facilityTextController.text =
+                                        //       salesmanPro.extraFiveGallonFacilityQty.toString();
+                                        // },
+                                        onTap: _isFacilityTapInProgress
+                                            ? null
+                                            : () async {
+                                          setState(() {
+                                            _isFacilityTapInProgress = true;
+                                          });
+                                          try {
+                                            await salesmanPro.incrementFiveGallonFacility(context56);
+                                            salesmanPro.facilityTextController.text =
+                                                salesmanPro.extraFiveGallonFacilityQty.toString();
+                                          } finally {
+                                            if (mounted) {
+                                              setState(() {
+                                                _isFacilityTapInProgress = false;
+                                              });
+                                            }
+                                          }
                                         },
                                         child: const CircleAvatar(
                                           radius: 15,
