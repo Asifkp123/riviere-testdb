@@ -5868,6 +5868,10 @@ class CashierProvider with ChangeNotifier {
       String? fromWhere,
       String? staffId,
       String? regionId}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'downloadCashierHomePDF',
+      customTag: fromWhere,
+    );
     isLoading = true;
     notifyListeners();
     try {
@@ -6439,10 +6443,13 @@ class CashierProvider with ChangeNotifier {
 
       isLoading = false;
       notifyListeners();
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print('Error generating PDF: $e');
       isLoading = false;
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -6452,8 +6459,15 @@ class CashierProvider with ChangeNotifier {
       String? fromWhere,
       String? staffId,
       String? regionId}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'downloadCashierHomeExcel',
+      customTag: fromWhere,
+    );
     try {
-      if (selectedCashierDateTime == null) return;
+      if (selectedCashierDateTime == null) {
+        session.end();
+        return;
+      }
       isExcelLoading = true;
       notifyListeners();
 
@@ -7119,9 +7133,11 @@ class CashierProvider with ChangeNotifier {
           productHeaders: sortedProductHeaders,
           dataRows: dataRows,
           columnTotals: columnTotals);
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print('Error generating Excel: $e');
     } finally {
+      session.end();
       isExcelLoading = false;
       notifyListeners();
     }
@@ -8349,7 +8365,12 @@ class CashierProvider with ChangeNotifier {
   //   }
   // }
   Future<void> getCreditSettlementReport(String regionId, {String? role}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getCreditSettlementReport',
+      customTag: role,
+    );
     try {
+      session.trackQuery('CREDIT_SETTLEMENT', 'regionId: $regionId, role: $role');
       isLoadingSettlements = true;
       notifyListeners();
       print("====== START: getCreditSettlementReport ======");
@@ -8470,11 +8491,13 @@ class CashierProvider with ChangeNotifier {
 
       notifyListeners();
     } catch (e, stack) {
+      session.trackError(e.toString(), stack);
       print('Error fetching credit settlements: $e');
       print('Stack: $stack');
       creditSettlements = [];
       filteredSettlements = [];
     } finally {
+      session.end();
       isLoadingSettlements = false;
       notifyListeners();
     }
@@ -9587,7 +9610,12 @@ class CashierProvider with ChangeNotifier {
     DateTime now,
   )
   async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addDailySettlement',
+      customTag: item.searchType,
+    );
     try {
+      session.trackWrite('CASHIER_SETTLEMENT', 'addDailySettlement for $searchStaffId');
       notifyLoader(true);
       print("Adding daily settlement for staff ID: $searchStaffId");
       final DateTime actualNow = DateTime.now();
@@ -9755,8 +9783,11 @@ class CashierProvider with ChangeNotifier {
       notifyLoader(false);
       finish(context);
       // finish(context);
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print("❌ Error adding settlement report: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -15766,6 +15797,10 @@ class CashierProvider with ChangeNotifier {
   Future<void> fetchCouponBookSales(
       String userOrRouteId, DateTime startDate, DateTime endDate,
       {bool isRoute = false}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCouponBookSales',
+      customTag: isRoute ? 'Route' : 'User',
+    );
     isLoadingCouponBookSales = true;
     notifyListeners();
     print(
@@ -15778,6 +15813,7 @@ class CashierProvider with ChangeNotifier {
     String endDateStr = formatter.format(endDate);
 
     try {
+      session.trackQuery('BILLS', 'userOrRouteId: $userOrRouteId, isRoute: $isRoute');
       Query<Map<String, dynamic>> buildQuery() {
         Query<Map<String, dynamic>> query = db.collection("BILLS");
 
@@ -15861,8 +15897,10 @@ class CashierProvider with ChangeNotifier {
       print("totalCouponBookSaleAmount: $totalCouponBookSaleAmount");
       print("isRoute: $isRoute, userOrRouteId: $userOrRouteId");
     } catch (e, st) {
+      session.trackError(e.toString(), st);
       debugPrint("❌ Error fetching coupon book sales: $e\n$st");
     } finally {
+      session.end();
       isLoadingCouponBookSales = false;
       notifyListeners();
     }
@@ -19380,10 +19418,17 @@ class CashierProvider with ChangeNotifier {
     return 'No Date';
   }
   Future<void> getCashierPendingCoupons(String cashierId) async {
-    if (isLoadingCouponPending) return;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getCashierPendingCoupons',
+    );
+    if (isLoadingCouponPending) {
+      session.end();
+      return;
+    }
     isLoadingCouponPending = true;
     notifyListeners();
     try {
+      session.trackQuery('STOCK_TRANSFER', 'cashierId: $cashierId');
       DateTime day = startCouponsDate ?? DateTime.now();
       DateTime end = endCouponsDate ?? DateTime.now();
       String firstDate =
@@ -19419,9 +19464,11 @@ class CashierProvider with ChangeNotifier {
                   TransferModel.fromJson(doc.data() as Map<String, dynamic>),
             ),
       );
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print("Error fetching pending coupons: $e");
     } finally {
+      session.end();
       isLoadingCouponPending = false;
       notifyListeners();
     }
@@ -20068,12 +20115,19 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<void> fetchAllStaff(String regionId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllStaff',
+    );
     await loadSelectedStaffType();
-    if (isFetchingStaff) return;
+    if (isFetchingStaff) {
+      session.end();
+      return;
+    }
 
     try {
       isFetchingStaff = true;
       notifyListeners();
+      session.trackQuery('STAFF_DETAILS', 'regionId: $regionId');
 
       QuerySnapshot staffSnapshot = await db
           .collection('STAFF_DETAILS')
@@ -20102,20 +20156,29 @@ class CashierProvider with ChangeNotifier {
       print('Sales Man: ${salesManList.length}');
       print('Driver: ${driverList.length}');
       print('Sales Executive: ${salesExecutiveList.length}');
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print('Error fetching staff: $e');
     } finally {
+      session.end();
       isFetchingStaff = false;
       notifyListeners();
     }
   }
 
   Future<void> fetchCoupons(String cashierId) async {
-    if (isFetchingCoupons) return;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCoupons',
+    );
+    if (isFetchingCoupons) {
+      session.end();
+      return;
+    }
 
     try {
       isFetchingCoupons = true;
       notifyListeners();
+      session.trackQuery('STOCKS', 'cashierId: $cashierId');
 
       final stocksQuery = await db
           .collection("STOCKS")
@@ -20170,10 +20233,13 @@ class CashierProvider with ChangeNotifier {
       print("Fetched ${couponList.length} coupons for cashier");
       isFetchingCoupons = false;
       notifyListeners();
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print("Error fetching coupons: $e");
       isFetchingCoupons = false;
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -23617,6 +23683,10 @@ class CashierProvider with ChangeNotifier {
     String? routeNumber,
     String? regionId,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'downloadSalesByCashSummaryExcel',
+      customTag: fromWhere,
+    );
     isSalesByCashExcelLoading = true;
     notifyListeners();
     try {
@@ -23674,9 +23744,11 @@ class CashierProvider with ChangeNotifier {
         staffName: effectiveStaffName ?? staffName,
         fromWhere: fromWhere,
       );
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print("Error exporting Excel: $e");
     } finally {
+      session.end();
       isSalesByCashExcelLoading = false;
       notifyListeners();
     }
