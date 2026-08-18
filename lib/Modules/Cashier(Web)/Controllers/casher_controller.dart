@@ -19475,10 +19475,17 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<void> getCashierApprovedCoupons(String cashierId) async {
-    if (isLoadingCouponApproved) return;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getCashierApprovedCoupons',
+    );
+    if (isLoadingCouponApproved) {
+      session.end();
+      return;
+    }
     isLoadingCouponApproved = true;
     notifyListeners();
     try {
+      session.trackQuery('STOCK_TRANSFER', 'cashierId: $cashierId');
       DateTime day = startCouponsDate ?? DateTime.now();
       DateTime end = endCouponsDate ?? DateTime.now();
       String firstDate =
@@ -19513,19 +19520,28 @@ class CashierProvider with ChangeNotifier {
                   TransferModel.fromJson(doc.data() as Map<String, dynamic>),
             ),
       );
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print("Error fetching approved coupons: $e");
     } finally {
+      session.end();
       isLoadingCouponApproved = false;
       notifyListeners();
     }
   }
 
   Future<void> getCashierRejectedCoupons(String cashierId) async {
-    if (isLoadingCouponRejected) return;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getCashierRejectedCoupons',
+    );
+    if (isLoadingCouponRejected) {
+      session.end();
+      return;
+    }
     isLoadingCouponRejected = true;
     notifyListeners();
     try {
+      session.trackQuery('STOCK_TRANSFER', 'cashierId: $cashierId');
       DateTime day = startCouponsDate ?? DateTime.now();
       DateTime end = endCouponsDate ?? DateTime.now();
       String firstDate =
@@ -19562,9 +19578,11 @@ class CashierProvider with ChangeNotifier {
                   TransferModel.fromJson(doc.data() as Map<String, dynamic>),
             ),
       );
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print("Error fetching rejected coupons: $e");
     } finally {
+      session.end();
       isLoadingCouponRejected = false;
       notifyListeners();
     }
@@ -20732,12 +20750,19 @@ class CashierProvider with ChangeNotifier {
 
   Future<void> fetchCouponTransferReport(
       String cashierId, String regionId) async {
-    if (isLoadingReport) return;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCouponTransferReport',
+    );
+    if (isLoadingReport) {
+      session.end();
+      return;
+    }
 
     isLoadingReport = true;
     notifyListeners();
 
     try {
+      session.trackQuery('STOCK_TRANSFER', 'cashierId: $cashierId, regionId: $regionId');
       DateTime targetDate = startCashierTransferDate ?? DateTime.now();
       DateTime startDate =
       DateTime(targetDate.year, targetDate.month, targetDate.day);
@@ -20834,9 +20859,11 @@ class CashierProvider with ChangeNotifier {
       }
 
       filterReportData();
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print('Error fetching report: $e');
     } finally {
+      session.end();
       isLoadingReport = false;
       notifyListeners();
     }
