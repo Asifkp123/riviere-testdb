@@ -85,18 +85,18 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       salesmanPro.resetViewMore();
       salesmanPro.clearSelectedCouponsInitial();
 
-      if (widget.phoneOrderId.isNotEmpty) {
-        await salesmanPro.fetchPhoneOrderProducts(widget.phoneOrderId);
-      }
+      // if (widget.phoneOrderId.isNotEmpty) {
+      //   await salesmanPro.fetchPhoneOrderProducts(widget.phoneOrderId);
+      // }
 
       final salesExecutivePro =
           Provider.of<SalesExecutiveProvider>(context, listen: false);
 
-      if (widget.addedById.isNotEmpty) {
-        await salesmanPro.fetchCouponsStaff(widget.addedById);
-      } else if (widget.customerData.regionId.isNotEmpty) {
-        await salesmanPro.fetchCoupons(widget.customerData.regionId);
-      }
+      // if (widget.addedById.isNotEmpty) {
+      //   await salesmanPro.fetchCouponsStaff(widget.addedById);
+      // } else if (widget.customerData.regionId.isNotEmpty) {
+      //   await salesmanPro.fetchCoupons(widget.customerData.regionId);
+      // }
       await salesExecutivePro.fetchPetBottlesAndAccessories(widget.customerData.region);
       salesmanPro.fetchPetBottlesAndTissue();
       salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.products, clearFirst: true);
