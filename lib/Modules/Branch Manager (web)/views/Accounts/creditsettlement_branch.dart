@@ -249,41 +249,46 @@ class _CreditsettlementBranchState extends State<CreditsettlementBranch> {
                                       },
                                     ),
                                     sizedBoxWT12,
-                                    ExcelDownloadButton(
-                                      onTap: () {
-                                        value.downloadFilteredSettlementsAsExcel();
-                                      },
-                                    ),
-                                    sizedBoxWT12,
-                                    InkWell(
-                                      onTap: () {
-                                        value.downloadFilteredSettlementsAsPDF();
-                                      },
-                                      child: Container(
-                                        height: 48,
-                                        width: 48,
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(24),
-                                          color: whiteFFFF,
-                                          border: Border.all(color: grey9B9B),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: const Color(0xff0C0C0D)
-                                                  .withValues(alpha: 0.05),
-                                              spreadRadius: -1,
-                                              blurRadius: 4,
-                                              offset: const Offset(0, 4),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Center(
-                                          child: Image.asset(
-                                            "assets/icons/pdf.png",
-                                            scale: 5,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
+                                     ExcelDownloadButton(
+                                       isLoading: value
+                                           .isDownloadingCreditSettlementExcel,
+                                       progress:
+                                           value.creditSettlementExcelProgress,
+                                       onTap: () {
+                                         value.downloadCreditSettlementReportExcel(
+                                             context, widget.regionId);
+                                       },
+                                     ),
+                                    // sizedBoxWT12,
+                                    // InkWell(
+                                    //   onTap: () {
+                                    //     value.downloadFilteredSettlementsAsPDF();
+                                    //   },
+                                    //   child: Container(
+                                    //     height: 48,
+                                    //     width: 48,
+                                    //     decoration: BoxDecoration(
+                                    //       borderRadius: BorderRadius.circular(24),
+                                    //       color: whiteFFFF,
+                                    //       border: Border.all(color: grey9B9B),
+                                    //       boxShadow: [
+                                    //         BoxShadow(
+                                    //           color: const Color(0xff0C0C0D)
+                                    //               .withValues(alpha: 0.05),
+                                    //           spreadRadius: -1,
+                                    //           blurRadius: 4,
+                                    //           offset: const Offset(0, 4),
+                                    //         ),
+                                    //       ],
+                                    //     ),
+                                    //     child: Center(
+                                    //       child: Image.asset(
+                                    //         "assets/icons/pdf.png",
+                                    //         scale: 5,
+                                    //       ),
+                                    //     ),
+                                    //   ),
+                                    // ),
                                   ],
                                 ),
                               ],

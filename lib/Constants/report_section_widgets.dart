@@ -7,13 +7,15 @@ import '../Modules/Admin(web)/controllers/admin_controllers.dart';
 import '../Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
 
 class ExcelDownloadButton extends StatelessWidget {
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final Color borderColor;
   final Color backgroundColor;
   final Color iconColor;
   final double borderRadius;
   final EdgeInsets padding;
   final String iconPath;
+  final bool isLoading;
+  final double progress;
 
   const ExcelDownloadButton({
     super.key,
@@ -24,13 +26,15 @@ class ExcelDownloadButton extends StatelessWidget {
     this.borderRadius = 30,
     this.padding = const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
     this.iconPath = 'assets/icons/excel.png',
+    this.isLoading = false,
+    this.progress = 0.0,
   });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       borderRadius: BorderRadius.circular(borderRadius),
-      onTap: onTap,
+      onTap: isLoading ? null : onTap,
       child: Container(
         padding: padding,
         decoration: BoxDecoration(
@@ -54,12 +58,34 @@ class ExcelDownloadButton extends StatelessWidget {
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset(
-              iconPath,
-              scale: 4,
-              color: iconColor,
-            ),
+            if (isLoading) ...[
+              SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: iconColor,
+                ),
+              ),
+              if (progress > 0) ...[
+                const SizedBox(width: 6),
+                Text(
+                  "${progress.toStringAsFixed(0)}%",
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: iconColor,
+                  ),
+                ),
+              ],
+            ] else
+              Image.asset(
+                iconPath,
+                scale: 4,
+                color: iconColor,
+              ),
           ],
         ),
       ),

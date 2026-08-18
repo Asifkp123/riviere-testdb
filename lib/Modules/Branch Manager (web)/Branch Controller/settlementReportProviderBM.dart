@@ -1,13 +1,15 @@
 import 'dart:async';
 import 'package:algoliasearch/algoliasearch.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:excel/excel.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/model/modelClass.dart';
 import 'package:riviere/Services/firestore_logger.dart';
+import 'package:riviere/utils/api_urls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:universal_html/html.dart' as html;
 
 import '../../Cashier(Web)/models/cashSettleMentModel.dart';
 
@@ -16,6 +18,12 @@ class SettlementReportProviderBM extends ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final CollectionReference _settlementReports =
       FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
+
+  // --- Excel Download State ---
+  bool _isDownloadingSettlementExcel = false;
+  bool get isDownloadingSettlementExcel => _isDownloadingSettlementExcel;
+  double _settlementExcelProgress = 0.0;
+  double get settlementExcelProgress => _settlementExcelProgress;
 
   // --- Region & Filter State ---
   List<RegionModelForFc> regionsListForFM = [];
@@ -925,271 +933,197 @@ class SettlementReportProviderBM extends ChangeNotifier {
     notifyListeners();
   }
 
-  // --- Excel Export ---
+  // --- Excel Export (Backend API Streamed Download) ---
 
-  Future<void> generateExcel() async {
-    if (_settlements.isEmpty) {
-      print("No settlements data to export");
-      return;
-    }
-    await _fetchAllSettlementsForExport();
-    final excel = Excel.createExcel();
-    final sheet = excel['Settlements'];
-
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
-        'Cashier Settlements Report';
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .cellStyle = CellStyle(bold: true, fontSize: 14);
-
-    final headers = [
-      'Doc ID',
-      'Credit Limit',
-      'Route Number',
-      'Region',
-      'Region ID',
-      'Search Type',
-      'Added Date',
-      'Added Time',
-      'Cashier',
-      'Cashier ID',
-      'Cashier Phone',
-      'Salesman',
-      'Penalty',
-      'Company Adjustment',
-      'Cash Received',
-      'Receivable Amount',
-      'Credit',
-      'Sales by Credit',
-      'Sales by Offline Coupon',
-      'Sales by Online Coupon',
-      'Sales by Cash',
-      'Sales by Card',
-      'Document ID',
-    ];
-
-    for (var i = 0; i < headers.length; i++) {
-      final cell =
-          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
-      cell.value = headers[i];
-      cell.cellStyle =
-          CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
-    }
-
-    int row = 3;
-    for (var settlement in _settlements) {
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = settlement.docId;
-      sheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-              .value =
-          '${NumberFormat("#,##0.00").format(settlement.creditLimit)} AED';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value = settlement.routeNumber.join(', ');
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = settlement.region;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = settlement.regionId;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-          .value = settlement.searchType;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-          .value = DateFormat('dd/MM/yyyy').format(settlement.addedDate);
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-          .value = settlement.addedTime;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-          .value = settlement.cashier;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-          .value = settlement.cashierId;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
-          .value = '+${settlement.cashierPhone}';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
-          .value = settlement.salesman;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
-          .value = '${NumberFormat("#,##0.00").format(settlement.penalty)} AED';
-      sheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
-              .value =
-          '${NumberFormat("#,##0.00").format(settlement.companyAdjustment)} AED';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
-          .value =
-          '${NumberFormat("#,##0.00").format(settlement.cashReceived)} AED';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
-          .value =
-          '${NumberFormat("#,##0.00").format(settlement.totalSalesAmount)} AED';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
-          .value = '${NumberFormat("#,##0.00").format(settlement.credit)} AED';
-      sheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
-              .value =
-          '${NumberFormat("#,##0.00").format(settlement.salesByCredit)} AED';
-      sheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 18, rowIndex: row))
-              .value =
-          '${NumberFormat("#,##0.00").format(settlement.salesByOfflineCoupon)} AED';
-      sheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 19, rowIndex: row))
-              .value =
-          '${NumberFormat("#,##0.00").format(settlement.salesByOnlineCoupon)} AED';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 20, rowIndex: row))
-          .value =
-          '${NumberFormat("#,##0.00").format(settlement.salesByCash)} AED';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 21, rowIndex: row))
-          .value =
-          '${NumberFormat("#,##0.00").format(settlement.salesByCard)} AED';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 22, rowIndex: row))
-          .value = settlement.documentId;
-
-      row++;
-    }
-
-    for (int i = 0; i < headers.length; i++) {
-      sheet.setColAutoFit(i);
-    }
+  Future<void> downloadSettlementReportExcel([
+    BuildContext? context,
+    String? regionId,
+  ]) async {
+    if (_isDownloadingSettlementExcel) return;
+    _isDownloadingSettlementExcel = true;
+    _settlementExcelProgress = 0.0;
+    notifyListeners();
 
     try {
-      final bytes = excel.save();
-      if (bytes != null) {}
+      final Map<String, String> queryParams = {};
+
+      void addIfPresent(String key, String? value,
+          {List<String> placeholders = const []}) {
+        if (value != null &&
+            value.trim().isNotEmpty &&
+            !placeholders.contains(value.trim())) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      String? effectiveRegionId = regionId;
+      if (effectiveRegionId == null || effectiveRegionId.isEmpty) {
+        if (selectedRegionForSettlement != 'Region' &&
+            selectedRegionForSettlement != 'All' &&
+            selectedRegionForSettlement.isNotEmpty) {
+          for (var r in regionsListForFM) {
+            if (r.regionName == selectedRegionForSettlement) {
+              effectiveRegionId = r.regionId;
+              break;
+            }
+          }
+          effectiveRegionId ??= selectedRegionForSettlement;
+        }
+      }
+
+      if (effectiveRegionId == null ||
+          effectiveRegionId.isEmpty ||
+          effectiveRegionId == 'All' ||
+          effectiveRegionId == 'Region') {
+        final prefs = await SharedPreferences.getInstance();
+        effectiveRegionId = prefs.getString('regionId') ?? '';
+      }
+
+      addIfPresent('regionId', effectiveRegionId,
+          placeholders: ['All', 'Region']);
+      addIfPresent('routeNo', selectedRouteNo,
+          placeholders: ['All', 'Select Route', 'Route', 'Select Routes']);
+      addIfPresent('staffJobRole', selectedStaffTypeForSettlement,
+          placeholders: ['All', 'Staff Type']);
+      addIfPresent('staffName', selectedStaff,
+          placeholders: ['All', 'Staff', 'Select Staff']);
+
+      if (startSettlementDate != null && endSettlementDate != null) {
+        queryParams['fromDate'] =
+            DateFormat('yyyy-MM-dd').format(startSettlementDate!);
+        queryParams['toDate'] =
+            DateFormat('yyyy-MM-dd').format(endSettlementDate!);
+      } else if (startSettlementDate != null) {
+        queryParams['fromDate'] =
+            DateFormat('yyyy-MM-dd').format(startSettlementDate!);
+      } else if (endSettlementDate != null) {
+        queryParams['toDate'] =
+            DateFormat('yyyy-MM-dd').format(endSettlementDate!);
+      } else if (settlementFromDate.isNotEmpty && settlementToDate.isNotEmpty) {
+        try {
+          final fD = DateFormat('dd/MM/yyyy').parse(settlementFromDate);
+          final tD = DateFormat('dd/MM/yyyy').parse(settlementToDate);
+          queryParams['fromDate'] = DateFormat('yyyy-MM-dd').format(fD);
+          queryParams['toDate'] = DateFormat('yyyy-MM-dd').format(tD);
+        } catch (_) {
+          queryParams['fromDate'] = settlementFromDate;
+          queryParams['toDate'] = settlementToDate;
+        }
+      } else if (_filterDate != null && _filterDate!.isNotEmpty) {
+        try {
+          List<String> parts = _filterDate!.split('/');
+          if (parts.length == 3) {
+            final d = DateTime(
+                int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
+            queryParams['singleDate'] = DateFormat('yyyy-MM-dd').format(d);
+          }
+        } catch (_) {}
+      }
+
+      final querySearch = searchController.text.trim().isNotEmpty
+          ? searchController.text.trim()
+          : _searchQuery.trim();
+      if (querySearch.isNotEmpty) {
+        queryParams['searchText'] = querySearch;
+      }
+
+      queryParams['reportTitle'] = 'Cashier Settlement Report';
+
+      final uri = Uri.parse(
+              '$backendUrl/api/branch-manager/settlement-report/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      debugPrint("📡 Calling API for BM Settlement Report Excel: $uri");
+
+      final client = http.Client();
+      final request = http.Request('GET', uri);
+      final streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        final errMsg =
+            'BM Settlement Report excel download failed: ${streamedResponse.statusCode}';
+        debugPrint('❌ $errMsg');
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Excel download failed. Server unavailable"),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        client.close();
+        return;
+      }
+
+      final totalBytes = streamedResponse.contentLength ?? 0;
+      final bytesList = <int>[];
+      int receivedBytes = 0;
+
+      await for (final chunk in streamedResponse.stream) {
+        bytesList.addAll(chunk);
+        receivedBytes += chunk.length;
+        if (totalBytes > 0) {
+          _settlementExcelProgress = (receivedBytes / totalBytes) * 100;
+        } else {
+          _settlementExcelProgress =
+              (receivedBytes / (receivedBytes + 5000)) * 100;
+        }
+        notifyListeners();
+      }
+      client.close();
+
+      final bytes = Uint8List.fromList(bytesList);
+      if (kIsWeb) {
+        String fileName =
+            "settlement_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        final contentDisposition =
+            streamedResponse.headers['content-disposition'];
+        if (contentDisposition != null) {
+          final match =
+              RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+          if (match != null && match.group(1) != null) {
+            fileName = match.group(1)!;
+          }
+        }
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content:
+                  Text("Settlement Report Excel successfully downloaded!"),
+              duration: Duration(seconds: 3),
+            ),
+          );
+        }
+      }
     } catch (e) {
-      print('Error downloading Excel: $e');
+      debugPrint('downloadSettlementReportExcel error: $e');
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Excel download failed. Server unavailable"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      _isDownloadingSettlementExcel = false;
+      notifyListeners();
     }
   }
 
-  Future<void> _fetchAllSettlementsForExport() async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: '_fetchAllSettlementsForExport',
-    );
-    print("Fetching all settlements for export...");
-
-    try {
-      Query query = _settlementReports;
-      final prefs = await SharedPreferences.getInstance();
-      final region = prefs.getString('regionId') ?? '';
-      print("Export - Region ID: $region");
-
-      String? effectiveRegionId;
-      if (selectedRegionForSettlement != 'Region' &&
-          selectedRegionForSettlement != 'All' &&
-          selectedRegionForSettlement.isNotEmpty) {
-        for (var r in regionsListForFM) {
-          if (r.regionName == selectedRegionForSettlement) {
-            effectiveRegionId = r.regionId;
-            break;
-          }
-        }
-        effectiveRegionId ??= selectedRegionForSettlement;
-      }
-
-      if (effectiveRegionId != null &&
-          effectiveRegionId.isNotEmpty &&
-          effectiveRegionId != 'All' &&
-          effectiveRegionId != 'Region') {
-        query = query.where('REGION_ID', isEqualTo: effectiveRegionId);
-      } else if (region.isNotEmpty && region != 'All' && region != 'Region') {
-        query = query.where('REGION_ID', isEqualTo: region);
-      }
-
-      if (selectedRouteNo != null &&
-          selectedRouteNo!.isNotEmpty &&
-          selectedRouteNo != 'Route' &&
-          selectedRouteNo != "Select Route" &&
-          selectedRouteNo != 'All') {
-        query = query.where('ROUTE_NUMBER', arrayContains: selectedRouteNo);
-      }
-
-      if (selectedStaff != null &&
-          selectedStaff!.isNotEmpty &&
-          selectedStaff != 'Staff' &&
-          selectedStaff != 'Select Staff' &&
-          selectedStaff != 'All') {
-        query = query.where('STAFF_NAME', isEqualTo: selectedStaff);
-      }
-
-      if (selectedStaffTypeForSettlement.isNotEmpty &&
-          selectedStaffTypeForSettlement != 'Staff Type' &&
-          selectedStaffTypeForSettlement != 'All') {
-        query = query.where('STAFF_JOB_ROLE',
-            isEqualTo: selectedStaffTypeForSettlement);
-      }
-
-      if (startSettlementDate != null && endSettlementDate != null) {
-        DateTime startDate = DateTime(
-          startSettlementDate!.year,
-          startSettlementDate!.month,
-          startSettlementDate!.day,
-        );
-        DateTime endDate = DateTime(
-          endSettlementDate!.year,
-          endSettlementDate!.month,
-          endSettlementDate!.day,
-          23,
-          59,
-          59,
-          999,
-        );
-        query = query
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-            .where('ADDED_DATE',
-                isLessThanOrEqualTo: Timestamp.fromDate(endDate));
-      } else if (_filterDate != null && _filterDate!.isNotEmpty) {
-        try {
-          List<String> dateParts = _filterDate!.split('/');
-          if (dateParts.length == 3) {
-            int day = int.parse(dateParts[0]);
-            int month = int.parse(dateParts[1]);
-            int year = int.parse(dateParts[2]);
-            DateTime startDate = DateTime(year, month, day);
-            DateTime endDate = DateTime(year, month, day, 23, 59, 59, 999);
-            Timestamp startTimestamp = Timestamp.fromDate(startDate);
-            Timestamp endTimestamp = Timestamp.fromDate(endDate);
-            query = query
-                .where('ADDED_DATE',
-                    isGreaterThanOrEqualTo: startTimestamp)
-                .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
-          }
-        } catch (e) {
-          print("Error parsing filterDate: $e");
-        }
-      }
-
-      if (_searchQuery.isNotEmpty) {
-        query = query.orderBy('CASHIER');
-        query = query
-            .where('CASHIER', isGreaterThanOrEqualTo: _searchQuery)
-            .where('CASHIER', isLessThanOrEqualTo: '$_searchQuery\uf8ff');
-      } else if (_filterDate == null || _filterDate!.isEmpty) {
-        query = query.orderBy(FieldPath.documentId, descending: true);
-      }
-
-      QuerySnapshot snapshot = await query.get();
-      session.trackRead('QUERY', 'query', snapshot.docs.length);
-
-      _settlements.clear();
-      _processFetchedSettlements(snapshot.docs);
-
-      print("Fetched ${snapshot.docs.length} documents for export");
-    } catch (e) {
-      print("Error fetching all settlements for export: $e");
-    } finally {
-      session.end();
-    }
+  Future<void> generateExcel([BuildContext? context]) async {
+    await downloadSettlementReportExcel(context);
   }
 }

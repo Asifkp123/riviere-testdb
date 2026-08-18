@@ -267,8 +267,10 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
                                     ),
                                     sizedBoxWT12,
                                     ExcelDownloadButton(
+                                      isLoading: value.isDownloadingSettlementExcel,
+                                      progress: value.settlementExcelProgress,
                                       onTap: () {
-                                        value.generateExcel();
+                                        value.downloadSettlementReportExcel(context);
                                       },
                                     ),
                                   ],
