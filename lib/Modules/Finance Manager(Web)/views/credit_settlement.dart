@@ -62,36 +62,36 @@ class CreditSettlement extends StatelessWidget {
                       ),
                     ),
 
-                    sizedBoxWT15,
-                    Center(
-                      child: InkWell(
-                        onTap: () {
-                          value2.creditSettlementReportPDF(context, value2);
-                        },
-                        child: Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.2),
-                                offset: Offset(0, 4),
-                                blurRadius: 8,
-                                spreadRadius: 0,
-                              ),
-                            ],
-                          ),
-                          child: Center(
-                              child: Image.asset(
-                                "assets/images/vscode-icons_file-type-pdf2.png",
-                                scale: 4,
-                              )),
-                        ),
-                      ),
-                    ),
-                    sizedBoxWT10,
+                    // sizedBoxWT15,
+                    // Center(
+                    //   child: InkWell(
+                    //     onTap: () {
+                    //       value2.creditSettlementReportPDF(context, value2);
+                    //     },
+                    //     child: Container(
+                    //       width: 44,
+                    //       height: 44,
+                    //       decoration: BoxDecoration(
+                    //         color: Colors.white,
+                    //         borderRadius: BorderRadius.circular(8),
+                    //         boxShadow: [
+                    //           BoxShadow(
+                    //             color: Colors.black.withOpacity(0.2),
+                    //             offset: Offset(0, 4),
+                    //             blurRadius: 8,
+                    //             spreadRadius: 0,
+                    //           ),
+                    //         ],
+                    //       ),
+                    //       child: Center(
+                    //           child: Image.asset(
+                    //             "assets/images/vscode-icons_file-type-pdf2.png",
+                    //             scale: 4,
+                    //           )),
+                    //     ),
+                    //   ),
+                    // ),
+                    // sizedBoxWT10,
                     Center(
                       child: InkWell(
                         onTap: value2.isDownloadingCreditSettlementExcel
