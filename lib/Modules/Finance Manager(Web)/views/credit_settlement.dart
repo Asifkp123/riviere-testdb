@@ -15,6 +15,8 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/hom
 import '../../Admin(web)/widgets/custom_dropdown_widget.dart';
 import '../../SalesManager/Widgets/custom_autocomplete_search.dart';
 
+
+// this is for finance manager page
 class CreditSettlement extends StatelessWidget {
   CreditSettlement({super.key});
   @override
@@ -92,10 +94,11 @@ class CreditSettlement extends StatelessWidget {
                     sizedBoxWT10,
                     Center(
                       child: InkWell(
-                        onTap: () {
-                          value2. creditSettlementReportExcel(context, value2);
-
-                        },
+                        onTap: value2.isDownloadingCreditSettlementExcel
+                            ? null
+                            : () {
+                                value2.creditSettlementReportExcel(context, value2);
+                              },
                         child: Container(
                           width: 44,
                           height: 44,
@@ -112,10 +115,20 @@ class CreditSettlement extends StatelessWidget {
                             ],
                           ),
                           child: Center(
-                              child: Image.asset(
-                                "assets/images/vscode-icons_file-type-excel.png",
-                                scale: 4,
-                              )),
+                            child: value2.isDownloadingCreditSettlementExcel
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: blue3F9D,
+                                    ),
+                                  )
+                                : Image.asset(
+                                    "assets/images/vscode-icons_file-type-excel.png",
+                                    scale: 4,
+                                  ),
+                          ),
                         ),
                       ),
                     ),
@@ -293,6 +306,11 @@ class CreditSettlement extends StatelessWidget {
     }
   }
 }
+
+
+
+
+//this is for General Manager page 
 class CreditSettlementGM extends StatelessWidget {
   CreditSettlementGM({super.key});
   @override
@@ -644,12 +662,43 @@ class CreditSettlementGM extends StatelessWidget {
                       ),
                     ),
 
-                    sizedBoxWT15,
+                    // sizedBoxWT15,
+                    // Center(
+                    //   child: InkWell(
+                    //     onTap: () {
+                    //       value2.creditSettlementReportPDF(context, value2);
+                    //     },
+                    //     child: Container(
+                    //       width: 44,
+                    //       height: 44,
+                    //       decoration: BoxDecoration(
+                    //         color: Colors.white,
+                    //         borderRadius: BorderRadius.circular(8),
+                    //         boxShadow: [
+                    //           BoxShadow(
+                    //             color: Colors.black.withOpacity(0.2),
+                    //             offset: Offset(0, 4),
+                    //             blurRadius: 8,
+                    //             spreadRadius: 0,
+                    //           ),
+                    //         ],
+                    //       ),
+                    //       child: Center(
+                    //           child: Image.asset(
+                    //             "assets/images/vscode-icons_file-type-pdf2.png",
+                    //             scale: 4,
+                    //           )),
+                    //     ),
+                    //   ),
+                    // ),
+                    // sizedBoxWT10,
                     Center(
                       child: InkWell(
-                        onTap: () {
-                          value2.creditSettlementReportPDF(context, value2);
-                        },
+                        onTap: value2.isDownloadingCreditSettlementExcel
+                            ? null
+                            : () {
+                                value2.creditSettlementReportExcel(context, value2);
+                              },
                         child: Container(
                           width: 44,
                           height: 44,
@@ -666,40 +715,20 @@ class CreditSettlementGM extends StatelessWidget {
                             ],
                           ),
                           child: Center(
-                              child: Image.asset(
-                                "assets/images/vscode-icons_file-type-pdf2.png",
-                                scale: 4,
-                              )),
-                        ),
-                      ),
-                    ),
-                    sizedBoxWT10,
-                    Center(
-                      child: InkWell(
-                        onTap: () {
-                          value2. creditSettlementReportExcel(context, value2);
-
-                        },
-                        child: Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.2),
-                                offset: Offset(0, 4),
-                                blurRadius: 8,
-                                spreadRadius: 0,
-                              ),
-                            ],
+                            child: value2.isDownloadingCreditSettlementExcel
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: blue3F9D,
+                                    ),
+                                  )
+                                : Image.asset(
+                                    "assets/images/vscode-icons_file-type-excel.png",
+                                    scale: 4,
+                                  ),
                           ),
-                          child: Center(
-                              child: Image.asset(
-                                "assets/images/vscode-icons_file-type-excel.png",
-                                scale: 4,
-                              )),
                         ),
                       ),
                     ),

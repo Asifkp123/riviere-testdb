@@ -92,10 +92,11 @@ class FinanceSettlementTab extends StatelessWidget {
                 //sizedBoxWT10,
                 Center(
                   child: InkWell(
-                    onTap: () {
-                     value2. downloadSettlementReportExcel(context, value2);
-
-                    },
+                    onTap: value2.isDownloadingSettlementExcel
+                        ? null
+                        : () {
+                            value2.downloadSettlementReportExcel(context, value2);
+                          },
                     child: Container(
                       width: 44,
                       height: 44,
@@ -112,10 +113,19 @@ class FinanceSettlementTab extends StatelessWidget {
                         ],
                       ),
                       child: Center(
-                          child: Image.asset(
-                            "assets/images/vscode-icons_file-type-excel.png",
-                            scale: 4,
-                          )),
+                        child: value2.isDownloadingSettlementExcel
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                ),
+                              )
+                            : Image.asset(
+                                "assets/images/vscode-icons_file-type-excel.png",
+                                scale: 4,
+                              ),
+                      ),
                     ),
                   ),
                 ),
@@ -171,6 +181,7 @@ class FinanceSettlementTab extends StatelessWidget {
     }
   }
 }
+// 666
 class FinanceSettlementTabGM extends StatelessWidget {
   FinanceSettlementTabGM({super.key});
   @override
@@ -503,12 +514,43 @@ class FinanceSettlementTabGM extends StatelessWidget {
                   ),
                 ),
 
-                sizedBoxWT15,
+                // sizedBoxWT15,
+                // Center(
+                //   child: InkWell(
+                //     onTap: () {
+                //       value2.downloadSettlementReportPDF(context, value2);
+                //     },
+                //     child: Container(
+                //       width: 44,
+                //       height: 44,
+                //       decoration: BoxDecoration(
+                //         color: Colors.white,
+                //         borderRadius: BorderRadius.circular(8),
+                //         boxShadow: [
+                //           BoxShadow(
+                //             color: Colors.black.withOpacity(0.2),
+                //             offset: Offset(0, 4),
+                //             blurRadius: 8,
+                //             spreadRadius: 0,
+                //           ),
+                //         ],
+                //       ),
+                //       child: Center(
+                //           child: Image.asset(
+                //             "assets/images/vscode-icons_file-type-pdf2.png",
+                //             scale: 4,
+                //           )),
+                //     ),
+                //   ),
+                // ),
+                // sizedBoxWT10,
                 Center(
                   child: InkWell(
-                    onTap: () {
-                      value2.downloadSettlementReportPDF(context, value2);
-                    },
+                    onTap: value2.isDownloadingSettlementExcel
+                        ? null
+                        : () {
+                            value2.downloadSettlementReportExcel(context, value2);
+                          },
                     child: Container(
                       width: 44,
                       height: 44,
@@ -525,40 +567,19 @@ class FinanceSettlementTabGM extends StatelessWidget {
                         ],
                       ),
                       child: Center(
-                          child: Image.asset(
-                            "assets/images/vscode-icons_file-type-pdf2.png",
-                            scale: 4,
-                          )),
-                    ),
-                  ),
-                ),
-                sizedBoxWT10,
-                Center(
-                  child: InkWell(
-                    onTap: () {
-                     value2. downloadSettlementReportExcel(context, value2);
-
-                    },
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(8),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            offset: Offset(0, 4),
-                            blurRadius: 8,
-                            spreadRadius: 0,
-                          ),
-                        ],
+                        child: value2.isDownloadingSettlementExcel
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                ),
+                              )
+                            : Image.asset(
+                                "assets/images/vscode-icons_file-type-excel.png",
+                                scale: 4,
+                              ),
                       ),
-                      child: Center(
-                          child: Image.asset(
-                            "assets/images/vscode-icons_file-type-excel.png",
-                            scale: 4,
-                          )),
                     ),
                   ),
                 ),
