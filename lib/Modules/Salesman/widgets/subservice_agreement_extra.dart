@@ -191,16 +191,16 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Consumer2<MainProvider, SalesManProvider>(
-                                builder: (context, mainValue, salesManPro, child) {
+                            Consumer3<MainProvider, SalesManProvider, SalesExecutiveProvider>(
+                                builder: (context, mainValue, salesManPro, salesExPro, child) {
                               return InkWell(
                                 onTap: () async {
                                   if (mainValue.depositQuantity > 0) {
                                     mainValue.decrementDeposit();
                                     // Sync to SalesManProvider
                                     salesManPro.extraFiveGallonDepositQty = mainValue.depositQuantity;
-                                    // Calculate price using MainProvider's depositPrice
-                                    salesManPro.extraFiveGallonTotalPrice = mainValue.depositQuantity * mainValue.depositPrice;
+                                    // Calculate price using selected deposit price
+                                    salesManPro.extraFiveGallonTotalPrice = mainValue.depositQuantity * salesExPro.fiveGallonBottlePrice;
                                     // Recalculate grand total
                                     salesManPro.extraGrandTotal();
                                   }
@@ -224,15 +224,15 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                                 fontweight: wt500,
                               );
                             }),
-                            Consumer2<MainProvider, SalesManProvider>(
-                                builder: (context, mainValue, salesManPro, child) {
+                            Consumer3<MainProvider, SalesManProvider, SalesExecutiveProvider>(
+                                builder: (context, mainValue, salesManPro, salesExPro, child) {
                               return InkWell(
                                 onTap: () async {
                                   mainValue.incrementDeposit();
                                   // Sync to SalesManProvider
                                   salesManPro.extraFiveGallonDepositQty = mainValue.depositQuantity;
-                                  // Calculate price using MainProvider's depositPrice
-                                  salesManPro.extraFiveGallonTotalPrice = mainValue.depositQuantity * mainValue.depositPrice;
+                                  // Calculate price using selected deposit price
+                                  salesManPro.extraFiveGallonTotalPrice = mainValue.depositQuantity * salesExPro.fiveGallonBottlePrice;
                                   // Recalculate grand total
                                   salesManPro.extraGrandTotal();
                                 },
@@ -273,6 +273,7 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                             SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
                               physics: const BouncingScrollPhysics(),
+                              clipBehavior: Clip.none,
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 children: salesExPro.availableDepositPrices.map((priceVal) {
@@ -438,10 +439,11 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                         fontSize: font14,
                         fontweight: wt600,
                       ),
-                      Consumer<MainProvider>(
-                        builder: (context, value, child) {
+                      Consumer2<SalesExecutiveProvider, SalesManProvider>(
+                        builder: (context, salesExPro, salesManPro, child) {
+                          double calcTotal = (salesManPro.extraFiveGallonDepositQty * salesExPro.fiveGallonBottlePrice) + (salesManPro.extraFiveGallonFacilityQty * salesExPro.regionWaterPrice);
                           return Text_Widget(
-                            text: '${value.totalPrice.toStringAsFixed(2)} AED',
+                            text: '${calcTotal.toStringAsFixed(2)} AED',
                             fontSize: font16,
                             fontweight: wt600,
                             color: blue3F9D,

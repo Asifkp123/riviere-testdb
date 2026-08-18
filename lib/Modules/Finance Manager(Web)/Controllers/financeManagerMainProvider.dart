@@ -7130,7 +7130,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final url = Uri.parse(
           "$backendUrl/api/finance-manager/region-wise-sales-count-and-amounts?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId");
 
-      final response = await http.get(url);
+      // ADDED: Accept JSON headers
+      final response = await http.get(url, headers: {
+        'Accept': 'application/json',
+      });
 
       if (response.statusCode == 200) {
         final jsonResponse = jsonDecode(response.body);
@@ -7139,40 +7142,28 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
           // Assign response variables exactly matching original state values
           totalSalesAmount = (data['totalSalesAmount'] ?? 0).toDouble();
-          depositReturnedAmount =
-              (data['depositReturnedAmount'] ?? 0).toDouble();
+          depositReturnedAmount = (data['depositReturnedAmount'] ?? 0).toDouble();
           depositReturnedCount = (data['depositReturnedCount'] ?? 0).toInt();
-          totalSalesByCardAmount =
-              (data['totalSalesByCardAmount'] ?? 0).toDouble();
-          totalSalesByCashAmount =
-              (data['totalSalesByCashAmount'] ?? 0).toDouble();
-          totalSalesByCashAmountCount =
-              (data['totalSalesByCashAmountCount'] ?? 0).toInt();
-          totalSalesByCorporateCustomers =
-              (data['totalSalesByCorporateCustomers'] ?? 0).toDouble();
-          totalSalesByCorporateCustomersCount =
-              (data['totalSalesByCorporateCustomersCount'] ?? 0).toInt();
+          totalSalesByCardAmount = (data['totalSalesByCardAmount'] ?? 0).toDouble();
+          totalSalesByCashAmount = (data['totalSalesByCashAmount'] ?? 0).toDouble();
+          totalSalesByCashAmountCount = (data['totalSalesByCashAmountCount'] ?? 0).toInt();
+          totalSalesByCorporateCustomers = (data['totalSalesByCorporateCustomers'] ?? 0).toDouble();
+          totalSalesByCorporateCustomersCount = (data['totalSalesByCorporateCustomersCount'] ?? 0).toInt();
           totalPenalty = (data['totalPenalty'] ?? 0).toDouble();
           totalPenaltyCount = (data['totalPenaltyCount'] ?? 0).toInt();
           totalStaffCount = (data['totalStaffCount'] ?? 0).toInt();
-          totalCompletedStaffCount =
-              (data['totalCompletedStaffCount'] ?? 0).toInt();
+          totalCompletedStaffCount = (data['totalCompletedStaffCount'] ?? 0).toInt();
           shortageAmount = (data['shortageAmount'] ?? 0).toDouble();
           shortageCount = (data['shortageCount'] ?? 0).toInt();
           excessCount = (data['excessCount'] ?? 0).toInt();
           excessAmount = (data['excessAmount'] ?? 0).toDouble();
           salesByCreditInfo = (data['salesByCreditInfo'] ?? 0).toDouble();
-          salesByCreditCountInfo =
-              (data['salesByCreditCountInfo'] ?? 0).toInt();
-          totalSalesCouponAmount =
-              (data['totalSalesCouponAmount'] ?? 0).toDouble();
+          salesByCreditCountInfo = (data['salesByCreditCountInfo'] ?? 0).toInt();
+          totalSalesCouponAmount = (data['totalSalesCouponAmount'] ?? 0).toDouble();
           totalSalesCouponCount = (data['totalSalesCouponCount'] ?? 0).toInt();
-          totalCouponBookSaleAmount =
-              (data['totalCouponBookSaleAmount'] ?? 0).toDouble();
-          totalCouponBookSaleCount =
-              (data['totalCouponBookSaleCount'] ?? 0).toInt();
-          totalDepositReturnBottles =
-              (data['totalDepositReturnBottles'] ?? 0).toDouble();
+          totalCouponBookSaleAmount = (data['totalCouponBookSaleAmount'] ?? 0).toDouble();
+          totalCouponBookSaleCount = (data['totalCouponBookSaleCount'] ?? 0).toInt();
+          totalDepositReturnBottles = (data['totalDepositReturnBottles'] ?? 0).toDouble();
           saleByCouponAmount = (data['saleByCouponAmount'] ?? 0).toDouble();
           couponReceivedCash = (data['couponReceivedCash'] ?? 0).toDouble();
           cashToCardTransfer = (data['cashToCardTransfer'] ?? 0).toDouble();
@@ -7181,9 +7172,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           totalLostAmount = (data['totalLostAmount'] ?? 0).toDouble();
           totalCouponsFromData = (data['totalCouponsFromData'] ?? 0).toInt();
           totalCountByCard = (data['totalCountByCard'] ?? 0).toInt();
-          totalSalesByOnlineAmount =
-              (data['totalSalesByOnlineAmount'] ?? 0).toDouble();
+          totalSalesByOnlineAmount = (data['totalSalesByOnlineAmount'] ?? 0).toDouble();
           totalCountByOnline = (data['totalCountByOnline'] ?? 0).toInt();
+
         } else {
           throw Exception(
               jsonResponse['message'] ?? 'Failed to load report data');
@@ -7191,6 +7182,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       } else {
         throw Exception('Server returned status code: ${response.statusCode}');
       }
+    } on http.ClientException catch (e) {
+      // ADDED: Explicitly catch network errors
+      print("Network Error: Could not connect to the backend. Please check if the Node.js server is running on $backendUrl. Details: $e");
+      // Add a Toast/Snackbar here to tell the user: "Backend server is offline"
     } catch (e, stackTrace) {
       print("Exception while fetching region-wise sales report: $e");
       print(stackTrace);
@@ -7200,6 +7195,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
 
   /// For selected staff..........
   Future<void> fetchAllSalesCountAndAmountsForStaff(
@@ -14647,10 +14643,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final data = jsonResponse['data'] ?? {};
-          totalCouponBookSaleCount =
-              (data['totalCouponBookSaleCount'] ?? 0).toInt();
-          totalCouponBookSaleAmount =
-              (data['totalCouponBookSaleAmount'] ?? 0.0).toDouble();
+          totalCouponBookSaleCount = (data['totalCouponBookSaleCount'] ?? 0).toInt();
+          totalCouponBookSaleAmount = (data['totalCouponBookSaleAmount'] ?? 0.0).toDouble();
           couponBookSaleReportList = List<SalesReportModelForSe>.from(
               (data['couponBookSaleReportList'] as List).map((e) =>
                   SalesReportModelForSe.fromMap(Map<String, dynamic>.from(e))));

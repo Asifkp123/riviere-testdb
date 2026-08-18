@@ -21028,12 +21028,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'FORWARDED_BY_NAME': forwardedByName,
       'ROLE': selectedRole,
       'ASSIGNED_TO': selectedRole,
+      'ASSIGNED_EXECUTIVE_STAFF_ID': selectedRole == 'Route'
+          ? []
+          : (selectedAgents.isNotEmpty
+              ? selectedAgents.map((a) => a.agentID).toList()
+              : selectedExecutive.map((a) => a.agentID).toList()),
       'ASSIGNED_STAFF_ID': selectedRole == 'Route'
           ? []
-          : selectedAgents.map((a) => a.agentID).toList(),
+          : (selectedAgents.isNotEmpty
+              ? selectedAgents.map((a) => a.agentID).toList()
+              : selectedExecutive.map((a) => a.agentID).toList()),
+      "ASSIGNED_EXECUTIVE_STAFF_NAME": selectedRole == 'Route'
+          ? []
+          : (selectedAgents.isNotEmpty
+              ? selectedAgents.map((a) => a.agentName).toList()
+              : selectedExecutive.map((a) => a.agentName).toList()),
       "ASSIGNED_STAFF_NAME": selectedRole == 'Route'
           ? []
-          : selectedAgents.map((a) => a.agentName).toList(),
+          : (selectedAgents.isNotEmpty
+              ? selectedAgents.map((a) => a.agentName).toList()
+              : selectedExecutive.map((a) => a.agentName).toList()),
       'ASSIGNED_ROUTE':
           selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '',
       'ADDED_BY_DATE': getUAETimestamp(),
@@ -21528,6 +21542,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'SHIFTING_DATE': formattedDate,
         'PAYMENT_TYPE': _radioVal,
         'ASSIGNED_TO': selectedRole,
+        'ASSIGNED_EXECUTIVE_STAFF_ID': selectedRole == 'Route'
+            ? []
+            : (selectedAgents.isNotEmpty
+                ? selectedAgents.map((a) => a.agentID).toList()
+                : selectedExecutive.map((a) => a.agentID).toList()),
+        'ASSIGNED_STAFF_ID': selectedRole == 'Route'
+            ? []
+            : (selectedAgents.isNotEmpty
+                ? selectedAgents.map((a) => a.agentID).toList()
+                : selectedExecutive.map((a) => a.agentID).toList()),
+        'ASSIGNED_EXECUTIVE_STAFF_NAME': selectedRole == 'Route'
+            ? []
+            : (selectedAgents.isNotEmpty
+                ? selectedAgents.map((a) => a.agentName).toList()
+                : selectedExecutive.map((a) => a.agentName).toList()),
+        'ASSIGNED_STAFF_NAME': selectedRole == 'Route'
+            ? []
+            : (selectedAgents.isNotEmpty
+                ? selectedAgents.map((a) => a.agentName).toList()
+                : selectedExecutive.map((a) => a.agentName).toList()),
         'CUSTOMER_MESSAGE': messageController.text.trim(), // ✅ message save
       };
 

@@ -22,13 +22,31 @@ import '../../../Customer Care (Web)/modalClass/builidng_model.dart';
 import 'route_selector_sales_manager.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../modalClass/modalClass.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
+import 'package:riviere/Modules/Salesman/models/ticketPendingModel.dart';
+import 'package:riviere/Modules/Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class EditShiftLocationScreen extends StatefulWidget {
   final CustomerCareTaskClass taskData;
+  final String? addedById;
+  final String? addedByName;
+  final String? addedByPhone;
+  final String? region;
+  final String? regionId;
+  final TicketModelSm? ticketModel;
 
-  const EditShiftLocationScreen({super.key, required this.taskData});
+  const EditShiftLocationScreen({
+    super.key,
+    required this.taskData,
+    this.addedById,
+    this.addedByName,
+    this.addedByPhone,
+    this.region,
+    this.regionId,
+    this.ticketModel,
+  });
 
   @override
   State<EditShiftLocationScreen> createState() => _EditShiftLocationScreenState();
@@ -2431,8 +2449,77 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                 if (result.success) {
                                                   await closed;
                                                   if (!mounted) return;
-                                                  value10.clearShiftCustomer();
-                                                  Navigator.of(context).pop();
+
+                                                  bool isAcceptedTask = widget.ticketModel != null &&
+                                                      widget.ticketModel!.acknowledgmentStatus == 'ACCEPTED';
+
+                                                  if (isAcceptedTask) {
+                                                    showDialog(
+                                                      context: context,
+                                                      barrierDismissible: false,
+                                                      builder: (context) {
+                                                        return Center(
+                                                          child: Image.asset('assets/loading.gif', scale: 4.5),
+                                                        );
+                                                      },
+                                                    );
+
+                                                    final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+                                                    final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+
+                                                    final customerDetailsModel =
+                                                        await salesmanPro.getCustomerDetails(widget.taskData.customerId);
+
+                                                    salesmanPro.fetchCouponsStaff(widget.addedById ?? '');
+                                                    salesmanPro.getCustomerCoupons(
+                                                      widget.region ?? '',
+                                                      customerId: widget.taskData.customerId,
+                                                    );
+
+                                                    if (customerDetailsModel != null) {
+                                                      salesmanPro.toggleDismiss();
+                                                      salesmanPro.clearSaleDetailsControllers(customerDetailsModel);
+                                                      salesmanPro.clearExtraAgreementControllers();
+                                                      salesmanPro.clearReturnControllers();
+                                                      salesmanPro.clearLostControllers();
+                                                      salesmanPro.clearCancelAgreement();
+                                                      salesmanPro.notifyAgreementPdf(false);
+                                                      salesExPro.clearQrControllers();
+                                                      salesExPro.clearCouponQRVariables();
+                                                      salesmanPro.showOtherProducts(customerDetailsModel);
+                                                      salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                                                      salesmanPro.notifySalesShowCount(customerDetailsModel);
+                                                      salesmanPro.getFiveGallonProductId();
+
+                                                      Navigator.of(context, rootNavigator: true).pop();
+                                                      value10.clearShiftCustomer();
+
+                                                      final updatedTicket = widget.ticketModel ?? TicketModelSm.fromMap(widget.taskData.toJson(), widget.taskData.id);
+
+                                                      callNextReplacement(
+                                                        SalesDetailsScreen(
+                                                          customerData: customerDetailsModel,
+                                                          addedByPhone: widget.addedByPhone ?? '',
+                                                          addedById: widget.addedById ?? '',
+                                                          addedByName: widget.addedByName ?? '',
+                                                          fromWhere: 'SALES',
+                                                          phoneOrderId: widget.taskData.id,
+                                                          userDesignation: '',
+                                                          fromShiftLocation: 'YES',
+                                                          ticketData: updatedTicket,
+                                                        ),
+                                                        context,
+                                                      );
+                                                    } else {
+                                                      Navigator.of(context, rootNavigator: true).pop();
+                                                      ScaffoldMessenger.of(context).showSnackBar(
+                                                        const SnackBar(content: Text('Customer details not found')),
+                                                      );
+                                                    }
+                                                  } else {
+                                                    value10.clearShiftCustomer();
+                                                    Navigator.of(context).pop();
+                                                  }
                                                 }
                                               },
                                         child: isSubmitting
@@ -2454,7 +2541,10 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                 ),
                                                 child: Center(
                                                   child: Text_Widget(
-                                                    text: "Submit",
+                                                    text: (widget.ticketModel != null &&
+                                                            widget.ticketModel!.acknowledgmentStatus == 'ACCEPTED')
+                                                        ? "Save & Continue"
+                                                        : "Submit",
                                                     fontSize: font11 + 2,
                                                     fontweight: wt600,
                                                     color: whiteFFFF,
