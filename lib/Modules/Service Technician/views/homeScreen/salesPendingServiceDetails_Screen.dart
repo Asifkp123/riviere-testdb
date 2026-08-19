@@ -1285,20 +1285,22 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                         return;
                       }
 
-                      final amountText =
-                          serviceReqPro.serviceAmountController.text.trim();
-                      final descText = serviceReqPro
-                          .serviceDescriptionController.text
-                          .trim();
+                      if (SerTechPro.selectedSpareParts.isNotEmpty) {
+                        final amountText =
+                            serviceReqPro.serviceAmountController.text.trim();
+                        final descText = serviceReqPro
+                            .serviceDescriptionController.text
+                            .trim();
 
-                      if (amountText.isEmpty) {
-                        showToast('Please enter service amount');
-                        return;
-                      }
+                        if (amountText.isEmpty) {
+                          showToast('Please enter service amount');
+                          return;
+                        }
 
-                      if (descText.isEmpty) {
-                        showToast('Please enter service description');
-                        return;
+                        if (descText.isEmpty) {
+                          showToast('Please enter service description');
+                          return;
+                        }
                       }
 
                       // ✅ Case 1: New spare parts request (not requested, not approved)
@@ -1329,6 +1331,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                               .serviceDescriptionController.text
                               .trim(),
                         );
+                        showToastGreen('Request sent successfully');
                         return;
                       }
 
@@ -1370,6 +1373,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                 .serviceDescriptionController.text
                                 .trim(),
                           );
+                          showToastGreen('Request sent successfully');
                           return;
                         }
 
@@ -1413,6 +1417,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                               .serviceDescriptionController.text
                               .trim(),
                         );
+                        showToastGreen('Request sent successfully');
                         return;
                       }
 
