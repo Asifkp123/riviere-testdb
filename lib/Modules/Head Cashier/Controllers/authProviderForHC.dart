@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/homeScreenF
 import 'package:shared_preferences/shared_preferences.dart';
 // import 'package:universal_html/js.dart';
 
+import '../../../Services/firestore_logger.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../Cashier(Web)/Controllers/cashierSettlementProvider.dart';
@@ -487,22 +488,37 @@ class AuthProviderForHC with ChangeNotifier {
   }
 
   Future<bool> validateHeadCashier(String phoneNumber) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'validateHeadCashier',
+    );
+    print("🔥 [HC Telemetry] validateHeadCashier started (phoneNumber=$phoneNumber)");
     try {
+      session.trackQuery('STAFF_DETAILS', 'phone: $phoneNumber, jobRole: Head Cashier');
       final snapshot = await FirebaseFirestore.instance
           .collection("STAFF_DETAILS")
           .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
           .where("STAFF_JOB_ROLE", isEqualTo: "Head Cashier")
           .get();
 
-      return snapshot.docs.isNotEmpty;
-    } catch (e) {
-      print("Error validating head cashier: $e");
+      final isValid = snapshot.docs.isNotEmpty;
+      print("✅ [HC Telemetry] validateHeadCashier completed: isValid=$isValid");
+      return isValid;
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error validating head cashier: $e");
       return false;
+    } finally {
+      session.end();
     }
   }
 
   Future<void> saveUserDetailsToPrefs(String phoneNumber,BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'saveHeadCashierUserDetailsToPrefs',
+    );
+    print("🔥 [HC Telemetry] saveHeadCashierUserDetailsToPrefs started (phone=$phoneNumber)");
     try {
+      session.trackQuery('STAFF_DETAILS', 'phone: $phoneNumber');
       final snapshot = await FirebaseFirestore.instance
           .collection("STAFF_DETAILS")
           .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
@@ -530,8 +546,12 @@ class AuthProviderForHC with ChangeNotifier {
         HeadCashierMainProvider head = Provider.of<HeadCashierMainProvider>(context, listen: false);
         head.loadCurrentUserHeadCashierData();
       }
-    } catch (e) {
-      print("Error saving user details: $e");
+      print("✅ [HC Telemetry] saveHeadCashierUserDetailsToPrefs completed successfully");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error saving user details: $e");
+    } finally {
+      session.end();
     }
   }
 
