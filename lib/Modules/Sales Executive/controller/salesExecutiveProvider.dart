@@ -7918,7 +7918,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     required String loginUserId,
     required String billId,
     BuildContext? context,
-  }) async {
+  })
+  async {
     try {
       final prefs = await SharedPreferences.getInstance();
 
@@ -7934,7 +7935,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         throw Exception("Missing required user data");
       }
 
-      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock-test");
+      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock");
 
       final requestBody = {
         "loginUserId": loginUserId,
@@ -7943,7 +7944,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         "route": route ?? "",
         "loginJobRole": loginJobRole,
         "regionId": regionId,
-        "freshCoolerProductId": freshCoolerProductId,
+
       };
 
       log(jsonEncode(requestBody));
@@ -7957,7 +7958,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             },
             body: jsonEncode(requestBody),
           )
-          .timeout(const Duration(seconds: 30));
+          .timeout(const Duration(minutes: 1));
 
       final responseData = jsonDecode(response.body);
 
@@ -8025,7 +8026,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         throw Exception("Missing required user data");
       }
 
-      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock-test");
+      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock");
 
       final requestBody = {
         "loginUserId": loginUserId,
@@ -8034,7 +8035,6 @@ class SalesExecutiveProvider with ChangeNotifier {
         "route": route ?? "",
         "loginJobRole": loginJobRole,
         "regionId": regionId,
-        "freshCoolerProductId": freshCoolerProductId,
       };
 
       log(jsonEncode(requestBody));

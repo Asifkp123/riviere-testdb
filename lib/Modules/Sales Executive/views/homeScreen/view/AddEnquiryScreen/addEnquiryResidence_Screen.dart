@@ -1500,7 +1500,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                 showMandatoryIcon: false,
                                 title: "M-FOC Bottles",
                                 onChanged: (String value) {
-                                  value4.notifyListeners();
+                                  // value4.notifyListeners();
                                 },
                                 validator: (value) {
                                   return null;
