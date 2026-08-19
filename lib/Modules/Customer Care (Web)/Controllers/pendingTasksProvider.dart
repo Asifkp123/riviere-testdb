@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -14,6 +17,7 @@ import 'package:ant_design_flutter/ant_design_flutter.dart' as ant
 // import 'package:universal_html/html.dart';
 
 // import '../../../Models/newProductModel.dart';
+import '../../../utils/api_urls.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
@@ -788,174 +792,254 @@ class PendingTasksProvider with ChangeNotifier {
     );
     isLoadingHeaderCount = true;
     notifyListeners();
+
     try {
       final prefs = await SharedPreferences.getInstance();
       String userID = prefs.getString('id') ?? 'Unknown';
 
-      final callTypes = [
-        'MARK VACATION',
-        'TICKET',
-        'OTHERCALL',
-        'SHIFT_LOCATION',
-        'PHONEORDER',
-        'EXISTING CUSTOMER',
-        'SERVICE_REQUEST',
-        'CALL_BACK',
-        'CANCELLED_ORDER',
-        'NEW CUSTOMER',
-        'NEW_CONNECTION',
-        'PRODUCT RETURN',
-      ];
+      // Construct backend API endpoint URL matching selectAllCustomersIdApi pattern
+      final uri = Uri.parse('$backendUrl/api/pending-tasks-header-count');
 
-      // Optimized: Use count queries for types that don't need document-level filtering
-      // PHONEORDER and CALL_BACK need to fetch documents for filtering
-      final countFutures = <String, Future<int>>{};
-      Future<QuerySnapshot>? callBackFuture;
-      Future<QuerySnapshot>? phoneOrderFuture;
+      final body = {
+        'userID': userID,
+      };
 
-      for (String type in callTypes) {
-        if (type == "PHONEORDER") {
-          // PHONEORDER needs to filter by both PHONE_ORDER_STATUS and CALLED_STATUS
-          // Since we can't use whereNotIn with isNotEqualTo, fetch documents and filter in memory
-          phoneOrderFuture = FirebaseFirestore.instance
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .where("CALL_TYPE", isEqualTo: "PHONEORDER")
-              .where("PHONE_ORDER_STATUS",
-                  whereNotIn: ["CANCELLED", "Rescheduled"]).get();
-        } else if (type == 'CALL_BACK') {
-          // CALL_BACK needs to fetch documents to check SPECIFIED_ASSIGNED_ID array
-          callBackFuture = FirebaseFirestore.instance
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .where("CALL_TYPE", isEqualTo: "CALL_BACK")
-              .where("CALLED_STATUS", isNotEqualTo: "Completed")
-              .get();
-        } else {
-          // Use count query for all other types
-          countFutures[type] = FirebaseFirestore.instance
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .where("CALL_TYPE", isEqualTo: type)
-              // .where("CALLED_STATUS", isNotEqualTo: "Completed")
-              .count()
-              .get()
-              .then((snapshot) => snapshot.count ?? 0);
-        }
+      // Execute HTTP POST request to BigQuery backend service
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      );
+
+      print(response.statusCode);
+
+      if (response.statusCode != 200) {
+        debugPrint(
+            'getPendingTasksHeaderCount failed: ${response.statusCode} ${response.body}');
+        isLoadingHeaderCount = false;
+        notifyListeners();
+        return;
       }
 
-      // Add cancelled and rescheduled count queries
-      final cancelledCountFuture = FirebaseFirestore.instance
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "PHONEORDER")
-          .where("PHONE_ORDER_STATUS", isEqualTo: "CANCELLED")
-          .where("CANCELLED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
-          .count()
-          .get()
-          .then((snapshot) => snapshot.count ?? 0);
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
 
-      final rescheduledCountFuture = FirebaseFirestore.instance
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALLED_STATUS", isEqualTo: "Rescheduled")
-          .count()
-          .get()
-          .then((snapshot) => snapshot.count ?? 0);
-
-      // Execute all queries in parallel
-      final allFutures = <Future>[];
-      allFutures.addAll(countFutures.values);
-      if (callBackFuture != null) {
-        allFutures.add(callBackFuture);
-      }
-      if (phoneOrderFuture != null) {
-        allFutures.add(phoneOrderFuture);
-      }
-      allFutures.addAll([cancelledCountFuture, rescheduledCountFuture]);
-
-      await Future.wait(allFutures);
-
-      // Process count results - all futures are already resolved
-      for (String type in callTypes) {
-        if (type == 'PHONEORDER') {
-          // Process PHONEORDER documents to filter out Completed status
-          final snapshot = await phoneOrderFuture!;
-          session.trackRead(
-              'CUSTOMER_CARE_PENDING_TASKS', 'get', snapshot.docs.length);
-          final filteredDocs = snapshot.docs.where((doc) {
-            final data = doc.data() as Map<String, dynamic>?;
-            if (data == null) return false;
-            final calledStatus = data['CALLED_STATUS'];
-            // return calledStatus != 'Completed';
-            return true;
-          }).toList();
-          callTypeCounts[type] = filteredDocs.length;
-        } else if (type == 'CALL_BACK') {
-          // Process CALL_BACK documents to check SPECIFIED_ASSIGNED_ID
-          final snapshot = await callBackFuture!;
-          session.trackRead(
-              'CUSTOMER_CARE_PENDING_TASKS', 'get', snapshot.docs.length);
-          final filteredDocs = snapshot.docs.where((doc) {
-            final data = doc.data() as Map<String, dynamic>?;
-            if (data == null || !data.containsKey("SPECIFIED_ASSIGNED_ID"))
-              return true;
-            final ids = data["SPECIFIED_ASSIGNED_ID"];
-            return ids is List && ids.contains(userID);
-          }).toList();
-          callTypeCounts[type] = filteredDocs.length;
-        } else {
-          // Get count from already-resolved future
-          callTypeCounts[type] = await countFutures[type]!;
-          session.trackRead(
-              'CUSTOMER_CARE_PENDING_TASKS', 'count', callTypeCounts[type]!);
-        }
+      if (decoded['success'] != true) {
+        debugPrint(
+            'getPendingTasksHeaderCount error: ${decoded['message'] ?? decoded['error']}');
+        isLoadingHeaderCount = false;
+        notifyListeners();
+        return;
       }
 
-      // Get cancelled and rescheduled counts (already resolved)
-      final cancelledCount = await cancelledCountFuture;
-      session.trackRead('CUSTOMER_CARE_LOGS', 'count', cancelledCount);
-      final rescheduledCount = await rescheduledCountFuture;
-      session.trackRead('CUSTOMER_CARE_LOGS', 'count', rescheduledCount);
+      final data = decoded['data'] as Map<String, dynamic>?;
 
-      // Set combined count
-      callTypeCounts['Cancelled & Rescheduled Phone Orders'] =
-          cancelledCount + rescheduledCount;
-      print(
-          "Cancelled & Rescheduled Phone Orders Count: ${callTypeCounts['Cancelled & Rescheduled Phone Orders']}");
+      if (data != null) {
+        final Map<String, dynamic> rawCounts =
+        Map<String, dynamic>.from(data['callTypeCounts'] ?? {});
 
-      // Set individual counts for dashboard
-      callTypeCounts['Cancelled'] = cancelledCount;
-      callTypeCounts['Rescheduled'] = rescheduledCount;
-      print("Cancelled Count: ${callTypeCounts['Cancelled']}");
-      print("Rescheduled Count: ${callTypeCounts['Rescheduled']}");
+        // Populate callTypeCounts map
+        rawCounts.forEach((key, value) {
+          callTypeCounts[key] = (value as num).toInt();
+        });
 
-      // Calculate totals
-      totalAssignToCallCenterCount = callTypeCounts.entries
-          .where((e) =>
-              e.key != 'CALL_BACK' &&
-              e.key != 'CANCELLED_ORDER' &&
-              e.key != 'CANCELLED_ORDER' &&
-              e.key != 'Cancelled & Rescheduled Phone Orders')
-          .map((e) => e.value)
-          .fold(0, (a, b) => a + b);
-      print(callTypeCounts['OTHERCALL']);
-      print("callTypeCounts['Cancelled']");
-      totalallCount = callTypeCounts.entries
-          .where((e) =>
-              // e.key != 'CALL_BACK' &&
-              //     e.key != 'CANCELLED_ORDER' &&
-              e.key != 'Cancelled' &&
-              e.key != 'Rescheduled' &&
-              e.key != 'Cancelled & Rescheduled Phone Orders')
-          .map((e) => e.value)
-          .fold(0, (a, b) => a + b);
-      // totalallCount = callTypeCounts.values.fold(0, (a, b) => a + b);
+        // Set totals calculated by BigQuery backend
+        totalAssignToCallCenterCount =
+            (data['totalAssignToCallCenterCount'] as num?)?.toInt() ?? 0;
+
+        totalallCount = (data['totalallCount'] as num?)?.toInt() ?? 0;
+
+        print(
+            "Cancelled & Rescheduled Phone Orders Count: ${callTypeCounts['Cancelled & Rescheduled Phone Orders']}");
+        print("Cancelled Count: ${callTypeCounts['Cancelled']}");
+        print("Rescheduled Count: ${callTypeCounts['Rescheduled']}");
+        print("OTHERCALL Count: ${callTypeCounts['OTHERCALL']}");
+      }
 
       notifyListeners();
-    } catch (e) {
+    } catch (e, st) {
       debugPrint("Error in getPendingTasksHeaderCount: $e");
+      print(e);
+      print(st);
     } finally {
       isLoadingHeaderCount = false;
       notifyListeners();
       session.end();
     }
   }
+  // Future<void> getPendingTasksHeaderCount() async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'getPendingTasksHeaderCount',
+  //   );
+  //   isLoadingHeaderCount = true;
+  //   notifyListeners();
+  //   try {
+  //     final prefs = await SharedPreferences.getInstance();
+  //     String userID = prefs.getString('id') ?? 'Unknown';
+  //
+  //     final callTypes = [
+  //       'MARK VACATION',
+  //       'TICKET',
+  //       'OTHERCALL',
+  //       'SHIFT_LOCATION',
+  //       'PHONEORDER',
+  //       'EXISTING CUSTOMER',
+  //       'SERVICE_REQUEST',
+  //       'CALL_BACK',
+  //       'CANCELLED_ORDER',
+  //       'NEW CUSTOMER',
+  //       'NEW_CONNECTION',
+  //       'PRODUCT RETURN',
+  //     ];
+  //
+  //     // Optimized: Use count queries for types that don't need document-level filtering
+  //     // PHONEORDER and CALL_BACK need to fetch documents for filtering
+  //     final countFutures = <String, Future<int>>{};
+  //     Future<QuerySnapshot>? callBackFuture;
+  //     Future<QuerySnapshot>? phoneOrderFuture;
+  //
+  //     for (String type in callTypes) {
+  //       if (type == "PHONEORDER") {
+  //         // PHONEORDER needs to filter by both PHONE_ORDER_STATUS and CALLED_STATUS
+  //         // Since we can't use whereNotIn with isNotEqualTo, fetch documents and filter in memory
+  //         phoneOrderFuture = FirebaseFirestore.instance
+  //             .collection("CUSTOMER_CARE_PENDING_TASKS")
+  //             .where("CALL_TYPE", isEqualTo: "PHONEORDER")
+  //             .where("PHONE_ORDER_STATUS",
+  //                 whereNotIn: ["CANCELLED", "Rescheduled"]).get();
+  //       } else if (type == 'CALL_BACK') {
+  //         // CALL_BACK needs to fetch documents to check SPECIFIED_ASSIGNED_ID array
+  //         callBackFuture = FirebaseFirestore.instance
+  //             .collection("CUSTOMER_CARE_PENDING_TASKS")
+  //             .where("CALL_TYPE", isEqualTo: "CALL_BACK")
+  //             .where("CALLED_STATUS", isNotEqualTo: "Completed")
+  //             .get();
+  //       } else {
+  //         // Use count query for all other types
+  //         countFutures[type] = FirebaseFirestore.instance
+  //             .collection("CUSTOMER_CARE_PENDING_TASKS")
+  //             .where("CALL_TYPE", isEqualTo: type)
+  //             // .where("CALLED_STATUS", isNotEqualTo: "Completed")
+  //             .count()
+  //             .get()
+  //             .then((snapshot) => snapshot.count ?? 0);
+  //       }
+  //     }
+  //
+  //     // Add cancelled and rescheduled count queries
+  //     final cancelledCountFuture = FirebaseFirestore.instance
+  //         .collection("CUSTOMER_CARE_LOGS")
+  //         .where("CALL_TYPE", isEqualTo: "PHONEORDER")
+  //         .where("PHONE_ORDER_STATUS", isEqualTo: "CANCELLED")
+  //         .where("CANCELLED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
+  //         .count()
+  //         .get()
+  //         .then((snapshot) => snapshot.count ?? 0);
+  //
+  //     final rescheduledCountFuture = FirebaseFirestore.instance
+  //         .collection("CUSTOMER_CARE_LOGS")
+  //         .where("CALLED_STATUS", isEqualTo: "Rescheduled")
+  //         .count()
+  //         .get()
+  //         .then((snapshot) => snapshot.count ?? 0);
+  //
+  //     // Execute all queries in parallel
+  //     final allFutures = <Future>[];
+  //     allFutures.addAll(countFutures.values);
+  //     if (callBackFuture != null) {
+  //       allFutures.add(callBackFuture);
+  //     }
+  //     if (phoneOrderFuture != null) {
+  //       allFutures.add(phoneOrderFuture);
+  //     }
+  //     allFutures.addAll([cancelledCountFuture, rescheduledCountFuture]);
+  //
+  //     await Future.wait(allFutures);
+  //
+  //     // Process count results - all futures are already resolved
+  //     for (String type in callTypes) {
+  //       if (type == 'PHONEORDER') {
+  //         // Process PHONEORDER documents to filter out Completed status
+  //         final snapshot = await phoneOrderFuture!;
+  //         session.trackRead(
+  //             'CUSTOMER_CARE_PENDING_TASKS', 'get', snapshot.docs.length);
+  //         final filteredDocs = snapshot.docs.where((doc) {
+  //           final data = doc.data() as Map<String, dynamic>?;
+  //           if (data == null) return false;
+  //           final calledStatus = data['CALLED_STATUS'];
+  //           // return calledStatus != 'Completed';
+  //           return true;
+  //         }).toList();
+  //         callTypeCounts[type] = filteredDocs.length;
+  //       } else if (type == 'CALL_BACK') {
+  //         // Process CALL_BACK documents to check SPECIFIED_ASSIGNED_ID
+  //         final snapshot = await callBackFuture!;
+  //         session.trackRead(
+  //             'CUSTOMER_CARE_PENDING_TASKS', 'get', snapshot.docs.length);
+  //         final filteredDocs = snapshot.docs.where((doc) {
+  //           final data = doc.data() as Map<String, dynamic>?;
+  //           if (data == null || !data.containsKey("SPECIFIED_ASSIGNED_ID"))
+  //             return true;
+  //           final ids = data["SPECIFIED_ASSIGNED_ID"];
+  //           return ids is List && ids.contains(userID);
+  //         }).toList();
+  //         callTypeCounts[type] = filteredDocs.length;
+  //       } else {
+  //         // Get count from already-resolved future
+  //         callTypeCounts[type] = await countFutures[type]!;
+  //         session.trackRead(
+  //             'CUSTOMER_CARE_PENDING_TASKS', 'count', callTypeCounts[type]!);
+  //       }
+  //     }
+  //
+  //     // Get cancelled and rescheduled counts (already resolved)
+  //     final cancelledCount = await cancelledCountFuture;
+  //     session.trackRead('CUSTOMER_CARE_LOGS', 'count', cancelledCount);
+  //     final rescheduledCount = await rescheduledCountFuture;
+  //     session.trackRead('CUSTOMER_CARE_LOGS', 'count', rescheduledCount);
+  //
+  //     // Set combined count
+  //     callTypeCounts['Cancelled & Rescheduled Phone Orders'] =
+  //         cancelledCount + rescheduledCount;
+  //     print(
+  //         "Cancelled & Rescheduled Phone Orders Count: ${callTypeCounts['Cancelled & Rescheduled Phone Orders']}");
+  //
+  //     // Set individual counts for dashboard
+  //     callTypeCounts['Cancelled'] = cancelledCount;
+  //     callTypeCounts['Rescheduled'] = rescheduledCount;
+  //     print("Cancelled Count: ${callTypeCounts['Cancelled']}");
+  //     print("Rescheduled Count: ${callTypeCounts['Rescheduled']}");
+  //
+  //     // Calculate totals
+  //     totalAssignToCallCenterCount = callTypeCounts.entries
+  //         .where((e) =>
+  //             e.key != 'CALL_BACK' &&
+  //             e.key != 'CANCELLED_ORDER' &&
+  //             e.key != 'CANCELLED_ORDER' &&
+  //             e.key != 'Cancelled & Rescheduled Phone Orders')
+  //         .map((e) => e.value)
+  //         .fold(0, (a, b) => a + b);
+  //     print(callTypeCounts['OTHERCALL']);
+  //     print("callTypeCounts['Cancelled']");
+  //     totalallCount = callTypeCounts.entries
+  //         .where((e) =>
+  //             // e.key != 'CALL_BACK' &&
+  //             //     e.key != 'CANCELLED_ORDER' &&
+  //             e.key != 'Cancelled' &&
+  //             e.key != 'Rescheduled' &&
+  //             e.key != 'Cancelled & Rescheduled Phone Orders')
+  //         .map((e) => e.value)
+  //         .fold(0, (a, b) => a + b);
+  //     // totalallCount = callTypeCounts.values.fold(0, (a, b) => a + b);
+  //
+  //     notifyListeners();
+  //   } catch (e) {
+  //     debugPrint("Error in getPendingTasksHeaderCount: $e");
+  //   } finally {
+  //     isLoadingHeaderCount = false;
+  //     notifyListeners();
+  //     session.end();
+  //   }
+  // }
 
   int getCountForCallType(String type) => callTypeCounts[type] ?? 0;
 
@@ -5934,104 +6018,64 @@ class PendingTasksProvider with ChangeNotifier {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCancelledOrdersStatusCounts',
     );
-    cancelledOrders_PendingCount = 0;
-    cancelledOrders_AttendingCount = 0;
-    cancelledOrders_CompletedCount = 0;
-    cancelledOrders_TotalCount = 0;
-
-    final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
-
-    final results = await Future.wait([
-      collection
-          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
-          .where("CANCELLED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
-          .where("CALLED_STATUS", isEqualTo: 'Pending')
-          .count()
-          .get(),
-      collection
-          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
-          .where("CANCELLED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
-          .where("CALLED_STATUS", isEqualTo: 'Attending')
-          .count()
-          .get(),
-      collection
-          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
-          .where("CANCELLED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
-          .where("CALLED_STATUS", isEqualTo: 'Completed')
-          .count()
-          .get(),
-      collection
-          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
-          .where("CANCELLED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
-          .count()
-          .get(),
-    ]);
-
-    cancelledOrders_PendingCount = results[0].count ?? 0;
-    cancelledOrders_AttendingCount = results[1].count ?? 0;
-    cancelledOrders_CompletedCount = results[2].count ?? 0;
-    cancelledOrders_TotalCount = results[3].count ?? 0;
-
-    session.trackRead('CUSTOMER_CARE_LOGS', 'count', cancelledOrders_PendingCount);
-    session.trackRead('CUSTOMER_CARE_LOGS', 'count', cancelledOrders_AttendingCount);
-    session.trackRead('CUSTOMER_CARE_LOGS', 'count', cancelledOrders_CompletedCount);
-    session.trackRead('CUSTOMER_CARE_LOGS', 'count', cancelledOrders_TotalCount);
-
-    notifyListeners();
-    session.end();
+    try {
+      final uri = Uri.parse('$backendUrl/api/admin/cancelled-orders-status-counts');
+      final response = await http.get(uri);
+      if (response.statusCode != 200) {
+        debugPrint(
+            'fetchCancelledOrdersStatusCounts failed: ${response.statusCode} ${response.body}');
+        isLoadingHeaderCount = false;
+        notifyListeners();
+        return;
+      }
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true && decoded['data'] != null) {
+          final data = decoded['data'] as Map<String, dynamic>;
+          cancelledOrders_PendingCount = (data['cancelledOrders_PendingCount'] as num?)?.toInt() ?? 0;
+          cancelledOrders_AttendingCount = (data['cancelledOrders_AttendingCount'] as num?)?.toInt() ?? 0;
+          cancelledOrders_CompletedCount = (data['cancelledOrders_CompletedCount'] as num?)?.toInt() ?? 0;
+          cancelledOrders_TotalCount = (data['cancelledOrders_TotalCount'] as num?)?.toInt() ?? 0;
+        }
+      }
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error in fetchCancelledOrdersStatusCounts: $e");
+    } finally {
+      session.end();
+    }
   }
 
   Future<void> fetchRescheduledOrdersStatusCounts() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRescheduledOrdersStatusCounts',
     );
-    rescheduledOrders_PendingCount = 0;
-    rescheduledOrders_AttendingCount = 0;
-    rescheduledOrders_CompletedCount = 0;
-    rescheduledOrders_TotalCount = 0;
-
-    final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
-
-    final results = await Future.wait([
-      collection
-          .where("CALL_TYPE_STATUS", isEqualTo: 'RESCHEDULED')
-          .where("CALLED_STATUS", whereIn: ['Pending', 'Rescheduled'])
-          .count()
-          .get(),
-      collection
-          .where("CALL_TYPE_STATUS", isEqualTo: 'RESCHEDULED')
-          .where("CALLED_STATUS", isEqualTo: 'Attending')
-          .count()
-          .get(),
-      collection
-          .where("CALL_TYPE_STATUS", isEqualTo: 'RESCHEDULED')
-          .where("CALLED_STATUS", isEqualTo: 'Completed')
-          .count()
-          .get(),
-      collection
-          .where("CALL_TYPE_STATUS", isEqualTo: 'RESCHEDULED')
-          .count()
-          .get(),
-    ]);
-
-    rescheduledOrders_PendingCount = results[0].count ?? 0;
-    rescheduledOrders_AttendingCount = results[1].count ?? 0;
-    rescheduledOrders_CompletedCount = results[2].count ?? 0;
-    rescheduledOrders_TotalCount = results[3].count ?? 0;
-
-    session.trackRead('CUSTOMER_CARE_LOGS', 'count', rescheduledOrders_PendingCount);
-    session.trackRead('CUSTOMER_CARE_LOGS', 'count', rescheduledOrders_AttendingCount);
-    session.trackRead('CUSTOMER_CARE_LOGS', 'count', rescheduledOrders_CompletedCount);
-    session.trackRead('CUSTOMER_CARE_LOGS', 'count', rescheduledOrders_TotalCount);
-
-    notifyListeners();
-    session.end();
+    try {
+      final uri = Uri.parse('$backendUrl/api/admin/rescheduled-orders-status-counts');
+      final response = await http.get(uri);
+      if (response.statusCode != 200) {
+        debugPrint(
+            'fetchRescheduledOrdersStatusCounts failed: ${response.statusCode} ${response.body}');
+        isLoadingHeaderCount = false;
+        notifyListeners();
+        return;
+      }
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true && decoded['data'] != null) {
+          final data = decoded['data'] as Map<String, dynamic>;
+          rescheduledOrders_PendingCount = (data['rescheduledOrders_PendingCount'] as num?)?.toInt() ?? 0;
+          rescheduledOrders_AttendingCount = (data['rescheduledOrders_AttendingCount'] as num?)?.toInt() ?? 0;
+          rescheduledOrders_CompletedCount = (data['rescheduledOrders_CompletedCount'] as num?)?.toInt() ?? 0;
+          rescheduledOrders_TotalCount = (data['rescheduledOrders_TotalCount'] as num?)?.toInt() ?? 0;
+        }
+      }
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error in fetchRescheduledOrdersStatusCounts: $e");
+    } finally {
+      session.end();
+    }
   }
 
   String? _phoneOrderStatusSelectionForTable =
