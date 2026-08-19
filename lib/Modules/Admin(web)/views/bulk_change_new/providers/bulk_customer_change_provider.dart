@@ -290,10 +290,12 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
       case 'buildingFrom':
         selectedFromBuilding = value;
         adminPro.selectValue('buildingFrom', value);
+        _autoFillBuildingNumberFrom(value, adminPro);
         break;
       case 'buildingNumberFrom':
         selectedFromBuildingNumber = value;
         adminPro.selectValue('buildingNumberFrom', value);
+        _autoFillBuildingNameFrom(value, adminPro);
         break;
       case 'serviceDayFrom':
         selectedFromServiceDay = value;
@@ -339,10 +341,12 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
       case 'buildingTo':
         selectedToBuilding = value;
         adminPro.selectValue('buildingTo', value);
+        _autoFillBuildingNumberTo(value, adminPro);
         break;
       case 'buildingNumberTo':
         selectedToBuildingNumber = value;
         adminPro.selectValue('buildingNumberTo', value);
+        _autoFillBuildingNameTo(value, adminPro);
         break;
       case 'serviceDayTo':
         selectedToServiceDay = value;
@@ -374,6 +378,182 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
         break;
     }
     notifyListeners();
+  }
+
+  /// Automatically fills the matching building number when building name is selected (FROM)
+  Future<void> _autoFillBuildingNumberFrom(
+      String buildingName, AdminProvider adminPro) async {
+    if (buildingName.isEmpty || buildingName == 'Building Name') {
+      selectedFromBuildingNumber = 'Building Number';
+      adminPro.selectValue('buildingNumberFrom', '');
+      notifyListeners();
+      return;
+    }
+
+    // 1. Fast index lookup from adminPro building lists
+    final idx = adminPro.buildingList.indexOf(buildingName);
+    if (idx != -1 && idx < adminPro.buildingNumberList.length) {
+      final num = adminPro.buildingNumberList[idx].trim();
+      if (num.isNotEmpty && num != 'Building Number') {
+        selectedFromBuildingNumber = num;
+        adminPro.selectValue('buildingNumberFrom', num);
+        notifyListeners();
+        return;
+      }
+    }
+
+    // 2. Query Firestore BUILDINGS for exact match in this route/region
+    try {
+      Query query = FirebaseFirestore.instance
+          .collection('BUILDINGS')
+          .where('BUILDING_NAME', isEqualTo: buildingName.trim());
+
+      if (isActualSelection(selectedFromRoute, 'Route')) {
+        query =
+            query.where('ROUTE_NUMBER', isEqualTo: selectedFromRoute.trim());
+      }
+
+      final snap = await query.limit(1).get();
+      if (snap.docs.isNotEmpty) {
+        final data = snap.docs.first.data() as Map<String, dynamic>;
+        final num = (data['BUILDING_NUMBER'] ?? '').toString().trim();
+        if (num.isNotEmpty) {
+          selectedFromBuildingNumber = num;
+          adminPro.selectValue('buildingNumberFrom', num);
+          notifyListeners();
+        }
+      }
+    } catch (e) {
+      debugPrint("Error auto-filling building number FROM: $e");
+    }
+  }
+
+  /// Automatically fills the matching building name when building number is selected (FROM)
+  Future<void> _autoFillBuildingNameFrom(
+      String buildingNumber, AdminProvider adminPro) async {
+    if (buildingNumber.isEmpty || buildingNumber == 'Building Number') return;
+
+    final idx = adminPro.buildingNumberList.indexOf(buildingNumber);
+    if (idx != -1 && idx < adminPro.buildingList.length) {
+      final name = adminPro.buildingList[idx].trim();
+      if (name.isNotEmpty && name != 'Building Name') {
+        selectedFromBuilding = name;
+        adminPro.selectValue('buildingFrom', name);
+        notifyListeners();
+        return;
+      }
+    }
+
+    try {
+      Query query = FirebaseFirestore.instance
+          .collection('BUILDINGS')
+          .where('BUILDING_NUMBER', isEqualTo: buildingNumber.trim());
+
+      if (isActualSelection(selectedFromRoute, 'Route')) {
+        query =
+            query.where('ROUTE_NUMBER', isEqualTo: selectedFromRoute.trim());
+      }
+
+      final snap = await query.limit(1).get();
+      if (snap.docs.isNotEmpty) {
+        final data = snap.docs.first.data() as Map<String, dynamic>;
+        final name = (data['BUILDING_NAME'] ?? '').toString().trim();
+        if (name.isNotEmpty) {
+          selectedFromBuilding = name;
+          adminPro.selectValue('buildingFrom', name);
+          notifyListeners();
+        }
+      }
+    } catch (e) {
+      debugPrint("Error auto-filling building name FROM: $e");
+    }
+  }
+
+  /// Automatically fills the matching building number when building name is selected (TO)
+  Future<void> _autoFillBuildingNumberTo(
+      String buildingName, AdminProvider adminPro) async {
+    if (buildingName.isEmpty || buildingName == 'Building Name') {
+      selectedToBuildingNumber = 'Building Number';
+      adminPro.selectValue('buildingNumberTo', '');
+      notifyListeners();
+      return;
+    }
+
+    // 1. Fast index lookup from adminPro building lists
+    final idx = adminPro.buildingListTo.indexOf(buildingName);
+    if (idx != -1 && idx < adminPro.buildingNumberListTo.length) {
+      final num = adminPro.buildingNumberListTo[idx].trim();
+      if (num.isNotEmpty && num != 'Building Number') {
+        selectedToBuildingNumber = num;
+        adminPro.selectValue('buildingNumberTo', num);
+        notifyListeners();
+        return;
+      }
+    }
+
+    // 2. Query Firestore BUILDINGS for exact match in this route/region
+    try {
+      Query query = FirebaseFirestore.instance
+          .collection('BUILDINGS')
+          .where('BUILDING_NAME', isEqualTo: buildingName.trim());
+
+      if (isActualSelection(selectedToRoute, 'Route')) {
+        query = query.where('ROUTE_NUMBER', isEqualTo: selectedToRoute.trim());
+      }
+
+      final snap = await query.limit(1).get();
+      if (snap.docs.isNotEmpty) {
+        final data = snap.docs.first.data() as Map<String, dynamic>;
+        final num = (data['BUILDING_NUMBER'] ?? '').toString().trim();
+        if (num.isNotEmpty) {
+          selectedToBuildingNumber = num;
+          adminPro.selectValue('buildingNumberTo', num);
+          notifyListeners();
+        }
+      }
+    } catch (e) {
+      debugPrint("Error auto-filling building number TO: $e");
+    }
+  }
+
+  /// Automatically fills the matching building name when building number is selected (TO)
+  Future<void> _autoFillBuildingNameTo(
+      String buildingNumber, AdminProvider adminPro) async {
+    if (buildingNumber.isEmpty || buildingNumber == 'Building Number') return;
+
+    final idx = adminPro.buildingNumberListTo.indexOf(buildingNumber);
+    if (idx != -1 && idx < adminPro.buildingListTo.length) {
+      final name = adminPro.buildingListTo[idx].trim();
+      if (name.isNotEmpty && name != 'Building Name') {
+        selectedToBuilding = name;
+        adminPro.selectValue('buildingTo', name);
+        notifyListeners();
+        return;
+      }
+    }
+
+    try {
+      Query query = FirebaseFirestore.instance
+          .collection('BUILDINGS')
+          .where('BUILDING_NUMBER', isEqualTo: buildingNumber.trim());
+
+      if (isActualSelection(selectedToRoute, 'Route')) {
+        query = query.where('ROUTE_NUMBER', isEqualTo: selectedToRoute.trim());
+      }
+
+      final snap = await query.limit(1).get();
+      if (snap.docs.isNotEmpty) {
+        final data = snap.docs.first.data() as Map<String, dynamic>;
+        final name = (data['BUILDING_NAME'] ?? '').toString().trim();
+        if (name.isNotEmpty) {
+          selectedToBuilding = name;
+          adminPro.selectValue('buildingTo', name);
+          notifyListeners();
+        }
+      }
+    } catch (e) {
+      debugPrint("Error auto-filling building name TO: $e");
+    }
   }
 
   void setFromSalesExecutive(Map<String, dynamic>? exec) {
