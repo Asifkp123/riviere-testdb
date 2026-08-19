@@ -4878,14 +4878,22 @@ class CombinedPdfExport {
 
     // Add sales items
     if (salesmanPro.extraFiveGallonDepositQty != 0) {
+      double depositUnitPrice = (salesmanPro.extraFiveGallonTotalPrice > 0 &&
+              salesmanPro.extraFiveGallonDepositQty > 0)
+          ? (salesmanPro.extraFiveGallonTotalPrice /
+              salesmanPro.extraFiveGallonDepositQty)
+          : (customerData.fiveGallonBottle.depositPrice > 0
+              ? customerData.fiveGallonBottle.depositPrice
+              : 20.0);
+      double depositTotalAmount = salesmanPro.extraFiveGallonTotalPrice > 0
+          ? salesmanPro.extraFiveGallonTotalPrice
+          : (depositUnitPrice * salesmanPro.extraFiveGallonDepositQty);
       tableData.add([
         'Five Gallon ',
         'Deposit',
-        customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
+        depositUnitPrice.toStringAsFixed(2),
         salesmanPro.extraFiveGallonDepositQty.toString(),
-        (customerData.fiveGallonBottle.depositPrice *
-                salesmanPro.extraFiveGallonDepositQty)
-            .toStringAsFixed(2),
+        depositTotalAmount.toStringAsFixed(2),
       ]);
     }
 

@@ -8,6 +8,7 @@ import 'package:universal_html/html.dart' as html;
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../../../Constants/myColors.dart';
+import '../../../Services/firestore_logger.dart';
 import '../../Cashier(Web)/models/cashSettleMentModel.dart';
 
 class FinanceManagerProvider with ChangeNotifier {
@@ -75,6 +76,10 @@ class FinanceManagerProvider with ChangeNotifier {
       String customerRegionId,
       String customerRouteNumber,
       ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updatePaymentFunction',
+    );
+    print("🔥 [FM Telemetry] updatePaymentFunction started (customerId=$customerId, amount=$amount)");
     try {
 
       isUpdatingPayment = true;
@@ -99,17 +104,21 @@ class FinanceManagerProvider with ChangeNotifier {
       if (_selectedIndex == 0 && checkNumberController.text.isNotEmpty) {
         paymentUpdateData['CHECK_NUMBER'] = checkNumberController.text.trim();
       }
+      session.trackWrite('BILLS', id);
       await FirebaseFirestore.instance
           .collection('BILLS')
           .doc(id)
           .set(paymentUpdateData);
       checkNumberController.clear();
       _selectedIndex = 0;
-    } catch (e) {
-      print('Error adding payment: $e');
+      print("✅ [FM Telemetry] updatePaymentFunction completed successfully (billDocId=$id)");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print('❌ [FM Telemetry] Error adding payment: $e');
     } finally {
       isUpdatingPayment = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -152,6 +161,10 @@ class FinanceManagerProvider with ChangeNotifier {
   }
 
   Future<void> fetchCreditSheetDataFM(String regionId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCreditSheetDataFM',
+    );
+    print("🔥 [FM Telemetry] fetchCreditSheetDataFM started (regionId=$regionId)");
     selectedRegionId = regionId;
     isLoadingCreditSheet = true;
     creditSheetList = [];
@@ -160,6 +173,7 @@ class FinanceManagerProvider with ChangeNotifier {
     try {
       final List<CreditSheetModel> tempList = [];
 
+      session.trackQuery('STAFF_DETAILS', 'regionId: $regionId');
       final staffSnapshot = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
           .where('STAFF_REGION_ID', isEqualTo: regionId)
@@ -181,6 +195,7 @@ class FinanceManagerProvider with ChangeNotifier {
       for (int i = 0; i < staffIds.length; i += 10) {
         final chunk = staffIds.skip(i).take(10).toList();
 
+        session.trackQuery('CASHIER_SETTLEMENT', 'chunk: ${chunk.length}');
         Query settlementQuery = FirebaseFirestore.instance
             .collection('CASHIER_SETTLEMENT')
             .where('STAFF_ID', whereIn: chunk);
@@ -217,7 +232,7 @@ class FinanceManagerProvider with ChangeNotifier {
 
         tempList.add(
           CreditSheetModel.fromMap(
-            staffDoc.data(),
+            staffDoc.data() as Map<String, dynamic>,
             staffId,
             pendingAmount,
           ),
@@ -225,12 +240,15 @@ class FinanceManagerProvider with ChangeNotifier {
       }
 
       creditSheetList = tempList;
-    } catch (e) {
-      print('Error fetching credit sheet: $e');
+      print("✅ [FM Telemetry] fetchCreditSheetDataFM completed: ${creditSheetList.length} items");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [FM Telemetry] Error fetching credit sheet: $e");
       creditSheetList = [];
     } finally {
       isLoadingCreditSheet = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -239,6 +257,10 @@ class FinanceManagerProvider with ChangeNotifier {
   }
 
   Future<void> downloadCreditSheetAsExcel(BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'downloadCreditSheetAsExcel',
+    );
+    print("🔥 [FM Telemetry] downloadCreditSheetAsExcel started");
     if (isDownloadingExcel) return;
 
     isDownloadingExcel = true;
@@ -331,11 +353,14 @@ class FinanceManagerProvider with ChangeNotifier {
           print("Save file offline / share");
         }
       }
-    } catch (e) {
-      print('Error downloading Excel: $e');
+      print("✅ [FM Telemetry] downloadCreditSheetAsExcel completed");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print('❌ [FM Telemetry] Error downloading Excel: $e');
     } finally {
       isDownloadingExcel = false;
       notifyListeners();
+      session.end();
     }
   }
 

@@ -17,6 +17,7 @@ class FinanceRoutes extends StatelessWidget {
     final value = Provider.of<FinanaceManagerMainProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    print('this ss ss  s s s s s');
     return Column(
       children: [
         Flexible(
@@ -117,7 +118,7 @@ class FinanceRoutes extends StatelessWidget {
                                 Scrollbar(
                                   controller: verticalScrollCT,
                                   scrollbarOrientation:
-                                  ScrollbarOrientation.right,
+                                      ScrollbarOrientation.right,
                                   thumbVisibility: true,
                                   thickness: 8,
                                   child: SingleChildScrollView(
@@ -137,124 +138,190 @@ class FinanceRoutes extends StatelessWidget {
                                 scrollDirection: Axis.vertical,
                                 child: Consumer<MainProvider>(
                                     builder: (context, val, _) {
-                                      return value.filteredSettlements == null || value.filteredSettlements!.isEmpty
-                                          ? Center(
-                                        child: Text(
-                                          "No data available",
-                                          style: GoogleFonts.poppins(
-                                            fontSize: width / 80,
-                                            fontWeight: FontWeight.w500,
-                                            color: Colors.grey[600],
-                                          ),
-                                        ),
-                                      )
-                                          :Table(
-                                        columnWidths: {
-                                          0: FixedColumnWidth(width / 8), // Sl No
-                                          1: FixedColumnWidth(width / 6), // Routes
-                                          2: FixedColumnWidth(width / 6), // Staff
-                                          3: FixedColumnWidth(width / 7), // Received Amount
-                                          4: FixedColumnWidth(width / 6), // Credit Amount
-                                          5: FixedColumnWidth(width / 6), // Received by
-                                        },
-                                        children: List.generate(value.filteredSettlements?.length ?? 0, (index) {
-                                          Color colorRow = Colors.white;
-                                          final settlement = value.filteredSettlements![index];
-
-                                          return TableRow(
-                                            decoration: BoxDecoration(
-                                              color: colorRow,
+                                  return value.filteredSettlements == null ||
+                                          value.filteredSettlements!.isEmpty
+                                      ? Center(
+                                          child: Text(
+                                            "No data available",
+                                            style: GoogleFonts.poppins(
+                                              fontSize: width / 80,
+                                              fontWeight: FontWeight.w500,
+                                              color: Colors.grey[600],
                                             ),
-                                            children: [
-                                              // Sl No
-                                              TableCell(
-                                                child: Container(
-                                                  alignment: Alignment.center,
-                                                  height: height / 13,
-                                                  child: Text(
-                                                    "${index + 1}",
-                                                    style: GoogleFonts.poppins(
-                                                      color: black1111,
-                                                      fontWeight: FontWeight.w500,
-                                                      fontSize: width / 110,
+                                          ),
+                                        )
+                                      : Table(
+                                          columnWidths: {
+                                            0: FixedColumnWidth(
+                                                width / 8), // Sl No
+                                            1: FixedColumnWidth(
+                                                width / 6), // Routes
+                                            2: FixedColumnWidth(
+                                                width / 6), // Staff
+                                            3: FixedColumnWidth(
+                                                width / 7), // Received Amount
+                                            4: FixedColumnWidth(
+                                                width / 6), // Credit Amount
+                                            5: FixedColumnWidth(
+                                                width / 6), // Received by
+                                          },
+                                          children: List.generate(
+                                              value.filteredSettlements
+                                                      ?.length ??
+                                                  0, (index) {
+                                            Color colorRow = Colors.white;
+                                            final settlement = value
+                                                .filteredSettlements![index];
+
+                                            return TableRow(
+                                              decoration: BoxDecoration(
+                                                color: colorRow,
+                                              ),
+                                              children: [
+                                                // Sl No
+                                                TableCell(
+                                                  child: Container(
+                                                    alignment: Alignment.center,
+                                                    height: height / 13,
+                                                    child: Text(
+                                                      "${index + 1}",
+                                                      style:
+                                                          GoogleFonts.poppins(
+                                                        color: black1111,
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                        fontSize: width / 110,
+                                                      ),
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                              // Routes
-                                              TableCell(
-                                                child: Container(
-                                                  alignment: Alignment.center,
-                                                  height: height / 13,
-                                                  child: Column(
-                                                    crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                    children: [
-                                                      Row(
-                                                        children: [
-                                                          Padding(
-                                                            padding:
-                                                            const EdgeInsets
-                                                                .only(
-                                                                left: 5,
-                                                                right: 5),
-                                                            child: Image.asset(
-                                                              "assets/images/timeline.png",
-                                                              scale: 5,
-                                                            ),
-                                                          ),
-                                                          Expanded(
-                                                            child: Text(
-                                                              settlement.routeNumber.isNotEmpty
-                                                                  ? "Route ${settlement.routeNumber.join(', ')}"
-                                                                  : "No Route",
-                                                              style:
-                                                              GoogleFonts.poppins(
-                                                                color: black1111,
-                                                                fontWeight:
-                                                                FontWeight.w500,
-                                                                fontSize: width / 100,
+                                                // Routes
+                                                TableCell(
+                                                  child: Container(
+                                                    alignment: Alignment.center,
+                                                    height: height / 13,
+                                                    child: Column(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .start,
+                                                      children: [
+                                                        Row(
+                                                          children: [
+                                                            Padding(
+                                                              padding:
+                                                                  const EdgeInsets
+                                                                      .only(
+                                                                      left: 5,
+                                                                      right: 5),
+                                                              child:
+                                                                  Image.asset(
+                                                                "assets/images/timeline.png",
+                                                                scale: 5,
                                                               ),
                                                             ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                              // Staff
-                                              TableCell(
-                                                child: Container(
-                                                  // color: Colors.blueGrey,
-                                                  alignment: Alignment.centerLeft,
-                                                  height: height / 15,
-                                                  child: Text(
-                                                    settlement.staffName,
-                                                    style: GoogleFonts.poppins(
-                                                      color: black1111,
-                                                      fontWeight: FontWeight.w400,
-                                                      fontSize: width / 110,
+                                                            Expanded(
+                                                              child: Text(
+                                                                settlement
+                                                                        .routeNumber
+                                                                        .isNotEmpty
+                                                                    ? "Route ${settlement.routeNumber.join(', ')}"
+                                                                    : "No Route",
+                                                                style:
+                                                                    GoogleFonts
+                                                                        .poppins(
+                                                                  color:
+                                                                      black1111,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w500,
+                                                                  fontSize:
+                                                                      width /
+                                                                          100,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ],
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                              // Received Amount
-                                              TableCell(
-                                                child: Container(
-                                                  // color: Colors.red,
-                                                  alignment: Alignment.centerLeft,
-                                                  height: height / 15,
-                                                  child: Padding(
-                                                    padding: EdgeInsets.only(
-                                                        left: width / 30),
+                                                // Staff
+                                                TableCell(
+                                                  child: Container(
+                                                    // color: Colors.blueGrey,
+                                                    alignment:
+                                                        Alignment.centerLeft,
+                                                    height: height / 15,
+                                                    child: Text(
+                                                      settlement.staffName,
+                                                      style:
+                                                          GoogleFonts.poppins(
+                                                        color: black1111,
+                                                        fontWeight:
+                                                            FontWeight.w400,
+                                                        fontSize: width / 110,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                // Received Amount
+                                                TableCell(
+                                                  child: Container(
+                                                    // color: Colors.red,
+                                                    alignment:
+                                                        Alignment.centerLeft,
+                                                    height: height / 15,
+                                                    child: Padding(
+                                                      padding: EdgeInsets.only(
+                                                          left: width / 30),
+                                                      child: RichText(
+                                                        text: TextSpan(
+                                                          children: [
+                                                            TextSpan(
+                                                              text:
+                                                                  '${settlement.cashReceived.toStringAsFixed(1)}',
+                                                              style: TextStyle(
+                                                                fontSize:
+                                                                    width / 70,
+                                                                fontWeight:
+                                                                    wt600,
+                                                                color:
+                                                                    black1111,
+                                                              ),
+                                                            ),
+                                                            TextSpan(
+                                                              text: ' AED',
+                                                              style: TextStyle(
+                                                                fontSize:
+                                                                    width / 110,
+                                                                fontWeight:
+                                                                    wt600,
+                                                                color: grey5454,
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                // Credit Amount
+                                                TableCell(
+                                                  child: Container(
+                                                    // color: Colors.blueGrey,
+                                                    alignment:
+                                                        Alignment.centerLeft,
+                                                    height: height / 15,
                                                     child: RichText(
                                                       text: TextSpan(
                                                         children: [
                                                           TextSpan(
-                                                            text: '${settlement.cashReceived.toStringAsFixed(1)}',
+                                                            text:
+                                                                '${settlement.pendingAmount.toStringAsFixed(1)}',
                                                             style: TextStyle(
-                                                              fontSize: width / 70,
+                                                              fontSize:
+                                                                  width / 70,
                                                               fontWeight: wt600,
                                                               color: black1111,
                                                             ),
@@ -262,7 +329,8 @@ class FinanceRoutes extends StatelessWidget {
                                                           TextSpan(
                                                             text: ' AED',
                                                             style: TextStyle(
-                                                              fontSize: width / 110,
+                                                              fontSize:
+                                                                  width / 110,
                                                               fontWeight: wt600,
                                                               color: grey5454,
                                                             ),
@@ -272,58 +340,29 @@ class FinanceRoutes extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                              // Credit Amount
-                                              TableCell(
-                                                child: Container(
-                                                  // color: Colors.blueGrey,
-                                                  alignment: Alignment.centerLeft,
-                                                  height: height / 15,
-                                                  child: RichText(
-                                                    text: TextSpan(
-                                                      children: [
-                                                        TextSpan(
-                                                          text: '${settlement.pendingAmount.toStringAsFixed(1)}',
-                                                          style: TextStyle(
-                                                            fontSize: width / 70,
-                                                            fontWeight: wt600,
-                                                            color: black1111,
-                                                          ),
-                                                        ),
-                                                        TextSpan(
-                                                          text: ' AED',
-                                                          style: TextStyle(
-                                                            fontSize: width / 110,
-                                                            fontWeight: wt600,
-                                                            color: grey5454,
-                                                          ),
-                                                        ),
-                                                      ],
+                                                // Received by
+                                                TableCell(
+                                                  child: Container(
+                                                    // color: Colors.red,
+                                                    alignment: Alignment.center,
+                                                    height: height / 15,
+                                                    child: Text(
+                                                      settlement.cashier,
+                                                      style:
+                                                          GoogleFonts.poppins(
+                                                        color: black1111,
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                        fontSize: width / 110,
+                                                      ),
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                              // Received by
-                                              TableCell(
-                                                child: Container(
-                                                  // color: Colors.red,
-                                                  alignment: Alignment.center,
-                                                  height: height / 15,
-                                                  child: Text(
-                                                    settlement.cashier,
-                                                    style: GoogleFonts.poppins(
-                                                      color: black1111,
-                                                      fontWeight: FontWeight.w500,
-                                                      fontSize: width / 110,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          );
-                                        }),
-                                      );
-                                    })),
+                                              ],
+                                            );
+                                          }),
+                                        );
+                                })),
                           ),
                         ],
                       ),
