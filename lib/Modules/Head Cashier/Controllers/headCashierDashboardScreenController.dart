@@ -3,6 +3,7 @@ import 'package:excel/excel.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../Services/firestore_logger.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../model/CorpurateCustomerListModel.dart';
 import '../model/routeModelHeadCashier.dart';
@@ -469,8 +470,12 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
   int totalRouteCount = 0;
   int completedCount = 0;
   int pendingCount = 0;
+
   Future fetchHeadCashierRoutesByRegion() async {
-    print(' RFNRFNRUF ');
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchHeadCashierRoutesByRegion',
+    );
+    print("🔥 [HC Telemetry] fetchHeadCashierRoutesByRegion started");
     final prefs = await SharedPreferences.getInstance();
     String? region = prefs.getString('staffRegion');
 
@@ -480,10 +485,12 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     print(region.toString() + "region ,region");
     if (region.toString().isEmpty) {
       print("No region selected, no routes to display");
+      session.end();
       return;
     }
 
     try {
+      session.trackQuery('ROUTES', 'regionName: $region');
       final querySnapshot = await db
           .collection("ROUTES")
           .where("REGION_NAME", isEqualTo: region.toString())
@@ -512,6 +519,7 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
         String cashierName = '';
         double cashReceived = 0;
 
+        session.trackQuery('CASHIER_SETTLEMENT', 'routeNo: $routeNo');
         final cashSnap = await db
             .collection("CASHIER_SETTLEMENT")
             .where("ROUTE_NUMBER", arrayContains: routeNo)
@@ -549,12 +557,15 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
       filterrouteSettlementList = List.from(routeSettlementList);
 
       print(
-          "Total: $totalRouteCount | Completed: $completedCount | Pending: $pendingCount");
+          "✅ [HC Telemetry] fetchHeadCashierRoutesByRegion completed: Total: $totalRouteCount | Completed: $completedCount | Pending: $pendingCount");
 
       selectedActivityRoute.value = null;
       notifyListeners();
-    } catch (e) {
-      print("Error fetching route details for region $region.toString(): $e");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error fetching route details: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -647,6 +658,10 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
 
   bool isExecutiveLoading = false;
   Future fetchExecutiveDetailsByRegion() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchExecutiveDetailsByRegion',
+    );
+    print("🔥 [HC Telemetry] fetchExecutiveDetailsByRegion started");
     isExecutiveLoading = true;
     notifyListeners();
 
@@ -656,10 +671,12 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     if (region.toString().isEmpty) {
       isExecutiveLoading = false;
       notifyListeners();
+      session.end();
       return;
     }
 
     try {
+      session.trackQuery('STAFF_DETAILS', 'region: $region, jobRole: Sales Executive');
       final executiveQuery = await db
           .collection("STAFF_DETAILS")
           .where("STAFF_REGION", isEqualTo: region.toString())
@@ -668,25 +685,14 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
           .get();
 
       totalExecutiveCount = executiveQuery.docs.length;
-
-      if (totalExecutiveCount == 0) {
-        // Note: Don't reset executiveClosedCount and executivePendingCount here
-        // They are set by fetchSettlementCountsByRegionAndDate from DAILY_CLOSING
-        isExecutiveLoading = false;
-        notifyListeners();
-        return;
-      }
-
-      // Note: executiveClosedCount and executivePendingCount are now set by
-      // fetchSettlementCountsByRegionAndDate from DAILY_CLOSING collection
-      // So we only update totalExecutiveCount here, not the closed/pending counts
-      // Removed the code that was overwriting executiveClosedCount and executivePendingCount
-      // These counts should come from DAILY_CLOSING collection via fetchSettlementCountsByRegionAndDate
-    } catch (e) {
-      print("Error fetching executive details: $e");
+      print("✅ [HC Telemetry] fetchExecutiveDetailsByRegion completed: totalExecutiveCount=$totalExecutiveCount");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error fetching executive details: $e");
     } finally {
       isExecutiveLoading = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -838,12 +844,14 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     required DateTime startDate,
     required DateTime endDate,
   }) async {
-    print("fucntion called");
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSettlementCountsByRegionAndDate',
+    );
+    print("🔥 [HC Telemetry] fetchSettlementCountsByRegionAndDate started");
     final prefs = await SharedPreferences.getInstance();
     String? region = prefs.getString('staffRegionId');
-    print(region);
-    print("region123");
     if (region == null || region.isEmpty) {
+      session.end();
       return {
         'settlementCount': 0,
         'pendingSettlementCount': 0,
@@ -853,14 +861,13 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     }
 
     try {
-      print("jakakaiaiow");
-
       final startDateString =
           "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
 
       final endDateString =
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
+      session.trackQuery('DAILY_CLOSING', 'regionId: $region');
       final querySnapshot = await db
           .collection("DAILY_CLOSING")
           .where("ADDED_BY_REGION_ID", isEqualTo: region)
@@ -874,8 +881,6 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
       int executiveClosedCount = 0;
       int executivePendingCount = 0;
 
-      print("Total documents fetched: ${querySnapshot.docs.length}");
-
       for (var doc in querySnapshot.docs) {
         final data = doc.data();
         final status = (data['STATUS']?.toString() ?? '').trim();
@@ -886,36 +891,25 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
         final hasRouteId =
             routeId != null && routeId.toString().trim().isNotEmpty;
 
-        print(
-            "Doc ID: ${doc.id}, STATUS: '$status', hasRouteId: $hasRouteId, hasExecutiveId: $hasExecutiveId");
-
-        // Count routes separately - only if document has ADDED_ROUTE_ID
         if (hasRouteId) {
           if (status.toLowerCase() == "pending") {
             pendingRouteCount++;
-            print("  -> Counted as Pending Route");
           } else if (status.toLowerCase() == "closed") {
             closedRouteCount++;
-            print("  -> Counted as Closed Route");
           }
         }
 
-        // Count executives separately - only if document has ADDED_EXECUTIVE_ID
         if (hasExecutiveId) {
           if (status.toLowerCase() == "pending") {
             executivePendingCount++;
-            print("  -> Counted as Pending Executive");
           } else if (status.toLowerCase() == "closed") {
             executiveClosedCount++;
-            print("  -> Counted as Closed Executive");
           }
         }
       }
 
       print(
-          "Final counts - Closed Routes: $closedRouteCount, Pending Routes: $pendingRouteCount");
-      print(
-          "Final counts - Closed Executives: $executiveClosedCount, Pending Executives: $executivePendingCount");
+          "✅ [HC Telemetry] fetchSettlementCountsByRegionAndDate completed: Closed Routes: $closedRouteCount, Pending Routes: $pendingRouteCount");
 
       return {
         'settlementCount': closedRouteCount,
@@ -923,14 +917,17 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
         'executiveClosedCount': executiveClosedCount,
         'executivePendingCount': executivePendingCount,
       };
-    } catch (e) {
-      print("Error fetching settlement counts for region $region: $e");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error fetching settlement counts: $e");
       return {
         'settlementCount': 0,
         'pendingSettlementCount': 0,
         'executiveClosedCount': 0,
         'executivePendingCount': 0,
       };
+    } finally {
+      session.end();
     }
   }
 
