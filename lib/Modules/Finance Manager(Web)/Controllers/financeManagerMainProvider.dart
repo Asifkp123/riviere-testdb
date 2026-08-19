@@ -2818,6 +2818,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchCreditSettlementReportAtPage(int pageIndex) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCreditSettlementReportAtPage',
+    );
+    print("🔥 [FM Telemetry] fetchCreditSettlementReportAtPage started (pageIndex=$pageIndex)");
     if (pageIndex < 0) return;
     final int totalPages = (creditDocCount / creditPageSize).ceil();
     if (totalPages > 0 && pageIndex >= totalPages) return;
@@ -2830,6 +2834,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       if (pageIndex < creditPages.length) {
         creditCurrentPageIndex = pageIndex;
         _processFetchedCreditDocs(creditPages[pageIndex]);
+        print("✅ [FM Telemetry] fetchCreditSettlementReportAtPage loaded from cache (pageIndex=$pageIndex)");
         return;
       }
 
@@ -2856,11 +2861,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         creditCurrentPageIndex = pageIndex;
         _processFetchedCreditDocs(creditPages[pageIndex]);
       }
+      print("✅ [FM Telemetry] fetchCreditSettlementReportAtPage completed: page $pageIndex");
     } catch (e, st) {
-      debugPrint("Error in fetchCreditSettlementReportAtPage: $e\n$st");
+      session.trackError(e.toString(), st);
+      debugPrint("❌ [FM Telemetry] Error in fetchCreditSettlementReportAtPage: $e\n$st");
     } finally {
       hasInitialDataFetchCredit = false;
       notifyListeners();
+      session.end();
     }
   }
   Future<void> fetchCreditSettlementReportAlgolia({
@@ -5043,6 +5051,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   Future<void> creditSettlementReportExcel(
       BuildContext context, [FinanaceManagerMainProvider? provider]) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'creditSettlementReportExcel',
+    );
+    print("🔥 [FM Telemetry] creditSettlementReportExcel started");
     if (_isDownloadingCreditSettlementExcel) return;
 
     http.Client? client;
@@ -5095,8 +5107,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       addIfPresent('cashierId', effectiveCashierId,
           placeholders: ['All', 'Select Cashier']);
 
-      if (_currentCreditStartDate != null &&
-          _currentCreditEndDate != null) {
+      if (_currentCreditStartDate != null && _currentCreditEndDate != null) {
         queryParams['fromDate'] =
             DateFormat('yyyy-MM-dd').format(_currentCreditStartDate!);
         queryParams['toDate'] =
@@ -5106,9 +5117,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             DateFormat('yyyy-MM-dd').format(startSettlementDate!);
         queryParams['toDate'] =
             DateFormat('yyyy-MM-dd').format(endSettlementDate!);
-      } else if (selectedCreditSettlementDate != null) {
-        queryParams['singleDate'] =
-            DateFormat('yyyy-MM-dd').format(selectedCreditSettlementDate!);
       } else if (selectedToDate != null) {
         queryParams['singleDate'] =
             DateFormat('yyyy-MM-dd').format(selectedToDate!);
@@ -5144,6 +5152,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             ),
           );
         }
+        client.close();
         return;
       }
 
@@ -5162,6 +5171,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         }
         notifyListeners();
       }
+      client.close();
 
       final bytes = Uint8List.fromList(bytesList);
       if (kIsWeb) {
@@ -5198,8 +5208,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           );
         }
       }
-    } catch (e) {
-      debugPrint('creditSettlementReportExcel error: $e');
+      print("✅ [FM Telemetry] creditSettlementReportExcel completed");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      debugPrint('❌ [FM Telemetry] creditSettlementReportExcel error: $e');
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -5212,6 +5224,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       client?.close();
       _isDownloadingCreditSettlementExcel = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -5539,6 +5552,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchInitialCorporateCustomers({String? regionId}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchInitialCorporateCustomers',
+    );
+    print("🔥 [FM Telemetry] fetchInitialCorporateCustomers started (regionId=$regionId)");
     isCorporateLoading = true;
     notifyListeners();
 
@@ -5583,15 +5600,22 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         corporatesCustomerModelList.clear();
         filteredCorporateCustomerList.clear();
       }
-    } catch (e) {
-      print("❌ fetchInitialCorporateCustomers error: $e");
+      print("✅ [FM Telemetry] fetchInitialCorporateCustomers completed: ${filteredCorporateCustomerList.length} customers (docCount=$corporateDocCount)");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [FM Telemetry] fetchInitialCorporateCustomers error: $e");
     } finally {
       isCorporateLoading = false;
       notifyListeners();
+      session.end();
     }
   }
 
   Future<void> fetchCorporateCustomersAtPage(int pageIndex) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCorporateCustomersAtPage',
+    );
+    print("🔥 [FM Telemetry] fetchCorporateCustomersAtPage started (pageIndex=$pageIndex)");
     if (pageIndex < 0) return;
 
     isCorporateLoading = true;
@@ -5601,21 +5625,25 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       if (pageIndex < corporatePages.length) {
         corporateCurrentPageIndex = pageIndex;
         await _processFetchedCorporateData(corporatePages[pageIndex]);
-      }
+        print("✅ [FM Telemetry] fetchCorporateCustomersAtPage loaded page from memory (pageIndex=$pageIndex)");
+      } else {
+        for (int i = corporatePages.length; i <= pageIndex; i++) {
+          await fetchNextCorporateCustomers();
+        }
 
-      for (int i = corporatePages.length; i <= pageIndex; i++) {
-        await fetchNextCorporateCustomers();
+        if (pageIndex < corporatePages.length) {
+          corporateCurrentPageIndex = pageIndex;
+          await _processFetchedCorporateData(corporatePages[pageIndex]);
+        }
+        print("✅ [FM Telemetry] fetchCorporateCustomersAtPage completed for page $pageIndex");
       }
-
-      if (pageIndex < corporatePages.length) {
-        corporateCurrentPageIndex = pageIndex;
-        await _processFetchedCorporateData(corporatePages[pageIndex]);
-      }
-    } catch (e) {
-      print("❌ fetchCorporateCustomersAtPage error: $e");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [FM Telemetry] fetchCorporateCustomersAtPage error: $e");
     } finally {
       isCorporateLoading = false;
       notifyListeners();
+      session.end();
     }
   }
 

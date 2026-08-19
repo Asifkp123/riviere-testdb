@@ -158,6 +158,7 @@ void _handleSidebarTap(
     case 3:
       financeProvider.getRouteDetails();
       financeProvider.fetchCashiersByJobRole();
+      financeProvider.getRoutesByRegion(context, "All");
       financeProvider.fetchJobRoles();
       financeProvider.resetRegionToAll();
       financeProviderM.resetTabToAll();
