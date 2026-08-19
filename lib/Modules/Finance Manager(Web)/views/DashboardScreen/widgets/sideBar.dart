@@ -106,77 +106,86 @@ class Sidebar extends StatelessWidget {
     );
   }
 }
+
 void _handleSidebarTap(
-      BuildContext context,
-      int index,
-      DashboardScreenProvider sidebarProvider,
-      ) async {
+  BuildContext context,
+  int index,
+  DashboardScreenProvider sidebarProvider,
+) async {
   print("Sidebar clicked → INDEX = $index");
-    sidebarProvider.setSelectedIndex(index, context);
-    final financeProvider = Provider.of<FinanaceManagerMainProvider>(
-        context,
-        listen: false
-    );final financeProviderM = Provider.of<FinanceManagerProvider>(
-        context,
-        listen: false
-    );
-    switch (index) {
-      case 0:
-        financeProvider.resetRegionToAll();
-        financeProviderM.resetTabToAll();
-        DateTime day = DateTime.now();
-        DateTime firstDate = DateTime(day.year, day.month, day.day);
-        DateTime endDate = firstDate.add(
-            const Duration(hours: 23, seconds: 59, minutes: 59)
-        );
-        await financeProvider.fetchAllSalesCountAndAmounts(
-          firstDate,
-          endDate,
-        );
+  sidebarProvider.setSelectedIndex(index, context);
+  final financeProvider =
+      Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+  final financeProviderM =
+      Provider.of<FinanceManagerProvider>(context, listen: false);
+  switch (index) {
+    case 0:
+      financeProvider.resetRegionToAll();
+      financeProviderM.resetTabToAll();
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      await financeProvider.fetchAllSalesCountAndAmounts(
+        firstDate,
+        endDate,
+      );
 
-        break;
-      case 1: // Head Cashiers
+      break;
+    case 1: // Head Cashiers
 
-        financeProvider.resetRegionToAll();
-        financeProviderM.resetTabToAll();
-        debugPrint('Head Cashiers selected - Fetch head cashiers data');
-        break;
+      financeProvider.resetRegionToAll();
+      financeProviderM.resetTabToAll();
+      debugPrint('Head Cashiers selected - Fetch head cashiers data');
+      break;
 
-      case 2:
-        financeProvider.getRouteDetails();
-        financeProvider.fetchCashiersByJobRole();
-        financeProvider.fetchJobRoles();
-        financeProvider.resetRegionToAll();
-        financeProvider.refreshSettlement();
-        financeProviderM.resetTabToAll();
-        financeProvider.fetchCashierSettlementReportFirestore(singleDate:null,regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
-        break;
+    case 2:
+      financeProvider.getRouteDetails();
+      financeProvider.fetchCashiersByJobRole();
+      financeProvider.fetchJobRoles();
+      financeProvider.resetRegionToAll();
+      financeProvider.refreshSettlement();
+      financeProviderM.resetTabToAll();
+      financeProvider.fetchCashierSettlementReportFirestore(
+          singleDate: null,
+          regionId: "All",
+          routeNo: '',
+          staffJobRole: '',
+          staffId: '',
+          cashierId: '');
+      break;
 
-      case 3:
-        financeProvider.getRouteDetails();
-        financeProvider.fetchCashiersByJobRole();
-        financeProvider.fetchJobRoles();
-        financeProvider.resetRegionToAll();
-        financeProviderM.resetTabToAll();
-        financeProvider.refreshSettlement();
-        financeProvider.setDefaultTodayDateCredit();
-        financeProvider.fetchCreditSettlementReportFirestore(singleDate:null,regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
-        break;
+    case 3:
+      financeProvider.getRouteDetails();
+      financeProvider.fetchCashiersByJobRole();
+      financeProvider.fetchJobRoles();
+      financeProvider.resetRegionToAll();
+      financeProviderM.resetTabToAll();
+      financeProvider.refreshSettlement();
+      financeProvider.setDefaultTodayDateCredit();
+      financeProvider.fetchCreditSettlementReportFirestore(
+          singleDate: null,
+          regionId: "All",
+          routeNo: '',
+          staffJobRole: '',
+          staffId: '',
+          cashierId: '');
+      break;
 
-      case 4:
-        financeProvider.resetRegionToAll();
-        financeProviderM.resetTabToAll();
-        financeProvider.clearCreditCustomerDateFilter(context);
-        // financeProvider.fetchCorporateCustomer();
-        break;
+    case 4:
+      financeProvider.resetRegionToAll();
+      financeProviderM.resetTabToAll();
+      financeProvider.clearCreditCustomerDateFilter(context);
+      // financeProvider.fetchCorporateCustomer();
+      break;
 
-      case 5:
-        financeProvider.resetRegionToAll();
-        financeProviderM.resetTabToAll();
-        financeProviderM.clearCreditSheetData();
-        break;
+    case 5:
+      financeProvider.resetRegionToAll();
+      financeProviderM.resetTabToAll();
+      financeProviderM.clearCreditSheetData();
+      break;
 
-      default:
-        debugPrint('Unknown index selected');
+    default:
+      debugPrint('Unknown index selected');
   }
 }

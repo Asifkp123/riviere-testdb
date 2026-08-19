@@ -1989,7 +1989,12 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   List<String> get jobRoles => _jobRoles;
 
   Future<void> fetchJobRoles() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchJobRoles',
+    );
+    print("🔥 [FM Telemetry] fetchJobRoles started");
     try {
+      session.trackQuery('JOBROLLS');
       final snapshot = await db.collection("JOBROLLS").get();
       _jobRoles.clear();
 
@@ -2003,11 +2008,12 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           debugPrint('Missing JOBROLL_TITLE in doc: ${doc.id}');
         }
       }
-
-      debugPrint(' Fetched ${_jobRoles.length} job roles');
-    } catch (e) {
-      debugPrint('❌ Error fetching job roles: $e');
+      print("✅ [FM Telemetry] fetchJobRoles completed: ${_jobRoles.length} roles");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      debugPrint('❌ [FM Telemetry] Error fetching job roles: $e');
     } finally {
+      session.end();
       notifyListeners();
     }
   }
@@ -2019,7 +2025,12 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   StaffModel? selectedStaff;
 
   Future<void> fetchStaffByJobRole(String jobRole) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchStaffByJobRole',
+    );
+    print("🔥 [FM Telemetry] fetchStaffByJobRole started (jobRole=$jobRole)");
     try {
+      session.trackQuery('STAFF_DETAILS', 'jobRole: $jobRole');
       Query query = db
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: jobRole);
@@ -2039,13 +2050,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           staffListByRole.add(staff);
         }
       }
-
-      debugPrint("Fetched ${staffListByRole.length} staff for role $jobRole");
-    } catch (e) {
-      debugPrint("Error fetching staff: $e");
+      print("✅ [FM Telemetry] fetchStaffByJobRole completed: ${staffListByRole.length} staff");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      debugPrint("❌ [FM Telemetry] Error fetching staff: $e");
+    } finally {
+      session.end();
+      notifyListeners();
     }
-
-    notifyListeners();
   }
 
   List<StaffModel> cashierModelList = [];
@@ -2063,7 +2075,12 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchCashiersByJobRole() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCashiersByJobRole',
+    );
+    print("🔥 [FM Telemetry] fetchCashiersByJobRole started");
     try {
+      session.trackQuery('STAFF_DETAILS', 'jobRole: Cashier');
       Query query = db
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: "Cashier");
@@ -2084,13 +2101,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           cashierModelList.add(staff);
         }
       }
-
-      debugPrint("Fetched ${cashierModelList.length} staff for role");
-    } catch (e) {
-      debugPrint("Error fetching staff: $e");
+      print("✅ [FM Telemetry] fetchCashiersByJobRole completed: ${cashierModelList.length} cashiers");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      debugPrint("❌ [FM Telemetry] Error fetching cashiers: $e");
+    } finally {
+      session.end();
+      notifyListeners();
     }
-
-    notifyListeners();
   }
 
   String? selectedJobRoll;
@@ -2120,9 +2138,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   List<String> filteredRoutes = [];
 
   Future<void> getRouteDetails() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getRouteDetails',
+    );
+    print("🔥 [FM Telemetry] getRouteDetails started");
     try {
+      session.trackQuery('ROUTES');
       QuerySnapshot querySnapshot = await db.collection("ROUTES").get();
-      print("clikedroute,,,,,,,,,,,,,,,,");
       if (querySnapshot.docs.isNotEmpty) {
         routeDetailsList.clear(); // ✅ Clear old data
 
@@ -2139,14 +2161,18 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             (map["ADDED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
           ));
         }
+        print("✅ [FM Telemetry] getRouteDetails completed: ${routeDetailsList.length} routes");
         notifyListeners();
       } else {
         print("No routes found in Firestore.");
       }
-    } catch (e) {
-      print("Error fetching routes: $e");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [FM Telemetry] Error fetching routes: $e");
+    } finally {
+      session.end();
+      notifyListeners();
     }
-    notifyListeners();
   }
 
   List<String> getRoutesByRegion(BuildContext context, String regionId) {
@@ -2296,6 +2322,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     DateTime? selectedMonth,
     BuildContext? context,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCashierSettlementReportFirestore',
+    );
+    print("🔥 [FM Telemetry] fetchCashierSettlementReportFirestore started (regionId=$regionId, routeNo=$routeNo)");
     try {
       hasInitialDataFetch = true;
       notifyListeners();
@@ -2352,18 +2382,25 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         settlementReportList = [];
         filteredSettlementReport = [];
       }
+      print("✅ [FM Telemetry] fetchCashierSettlementReportFirestore completed: ${settlementReportList.length} items (totalCount=$settlementDocCount)");
     } catch (e, st) {
-      debugPrint("Error in fetchCashierSettlementReportFirestore: $e\n$st");
+      session.trackError(e.toString(), st);
+      debugPrint("❌ [FM Telemetry] Error in fetchCashierSettlementReportFirestore: $e\n$st");
       settlementReportList = [];
       filteredSettlementReport = [];
       showErrorSnackBar(context, "Error fetching settlement reports: $e");
     } finally {
       hasInitialDataFetch = false;
       notifyListeners();
+      session.end();
     }
   }
 
   Future<void> fetchSettlementReportAtPage(int pageIndex) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSettlementReportAtPage',
+    );
+    print("🔥 [FM Telemetry] fetchSettlementReportAtPage started (pageIndex=$pageIndex)");
     if (pageIndex < 0) return;
     final int totalPages = (settlementDocCount / settlementPageSize).ceil();
     if (totalPages > 0 && pageIndex >= totalPages) return;
@@ -2376,6 +2413,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       if (pageIndex < settlementPages.length) {
         settlementCurrentPageIndex = pageIndex;
         _processFetchedSettlementDocs(settlementPages[pageIndex]);
+        print("✅ [FM Telemetry] fetchSettlementReportAtPage loaded from cache (pageIndex=$pageIndex)");
         return;
       }
 
@@ -2402,11 +2440,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         settlementCurrentPageIndex = pageIndex;
         _processFetchedSettlementDocs(settlementPages[pageIndex]);
       }
+      print("✅ [FM Telemetry] fetchSettlementReportAtPage completed: loaded page $pageIndex");
     } catch (e, st) {
-      debugPrint("Error in fetchSettlementReportAtPage: $e\n$st");
+      session.trackError(e.toString(), st);
+      debugPrint("❌ [FM Telemetry] Error in fetchSettlementReportAtPage: $e\n$st");
     } finally {
       hasInitialDataFetch = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -4065,6 +4106,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   Future<void> downloadSettlementReportExcel(
       BuildContext context, [FinanaceManagerMainProvider? provider]) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'downloadSettlementReportExcel',
+    );
+    print("🔥 [FM Telemetry] downloadSettlementReportExcel started");
     if (_isDownloadingSettlementExcel) return;
 
     try {
@@ -4106,103 +4151,64 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final effectiveStaffId = (_currentSettlementStaffId != null &&
               _currentSettlementStaffId!.isNotEmpty)
           ? _currentSettlementStaffId
-          : (selectedStaff?.id ?? selectedStaffId);
-      addIfPresent('staffId', effectiveStaffId, placeholders: ['All']);
+          : selectedStaffId;
+      addIfPresent('staffId', effectiveStaffId);
 
-      final effectiveCashierId = (_currentSettlementCashierId != null &&
+      final effectiveCashier = (_currentSettlementCashierId != null &&
               _currentSettlementCashierId!.isNotEmpty)
           ? _currentSettlementCashierId
           : selectedCashier?.id;
-      addIfPresent('cashierId', effectiveCashierId,
-          placeholders: ['All', 'Select Cashier']);
+      addIfPresent('cashierId', effectiveCashier);
 
-      if (_currentSettlementStartDate != null &&
-          _currentSettlementEndDate != null) {
-        queryParams['fromDate'] =
-            DateFormat('yyyy-MM-dd').format(_currentSettlementStartDate!);
-        queryParams['toDate'] =
+      if (_currentSettlementStartDate != null) {
+        queryParams['startDate'] = DateFormat('yyyy-MM-dd')
+            .format(_currentSettlementStartDate!);
+      }
+      if (_currentSettlementEndDate != null) {
+        queryParams['endDate'] =
             DateFormat('yyyy-MM-dd').format(_currentSettlementEndDate!);
-      } else if (startSettlementDate != null && endSettlementDate != null) {
-        queryParams['fromDate'] =
-            DateFormat('yyyy-MM-dd').format(startSettlementDate!);
-        queryParams['toDate'] =
-            DateFormat('yyyy-MM-dd').format(endSettlementDate!);
-      } else if (selectedToDate != null) {
-        queryParams['singleDate'] =
-            DateFormat('yyyy-MM-dd').format(selectedToDate!);
-      }
-
-      if (selectedMonth != null) {
-        queryParams['selectedMonth'] =
-            DateFormat('yyyy-MM-dd').format(selectedMonth!);
-      }
-
-      if (creditSearchQuery.trim().isNotEmpty) {
-        queryParams['searchText'] = creditSearchQuery.trim();
       }
 
       final uri = Uri.parse('$backendUrl/api/settlement-report/excel-direct')
           .replace(queryParameters: queryParams);
 
-      debugPrint("📡 Calling API for Finance Settlement Report Excel: $uri");
-
-      final client = http.Client();
       final request = http.Request('GET', uri);
-      final streamedResponse = await client.send(request);
+      final streamedResponse = await request.send();
 
       if (streamedResponse.statusCode != 200) {
-        final errMsg =
-            'Finance Settlement Report excel download failed: ${streamedResponse.statusCode}';
-        debugPrint('❌ $errMsg');
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Excel download failed. Server unavailable"),
-              backgroundColor: Colors.red,
-            ),
-          );
-        }
-        client.close();
-        return;
+        throw 'Finance Settlement Report excel download failed: ${streamedResponse.statusCode}';
       }
 
-      final totalBytes = streamedResponse.contentLength ?? 0;
-      final bytesList = <int>[];
-      int receivedBytes = 0;
+      final contentLength = streamedResponse.contentLength;
+      final bytes = <int>[];
+      int downloaded = 0;
 
       await for (final chunk in streamedResponse.stream) {
-        bytesList.addAll(chunk);
-        receivedBytes += chunk.length;
-        if (totalBytes > 0) {
-          _settlementExcelProgress = (receivedBytes / totalBytes) * 100;
-        } else {
-          _settlementExcelProgress =
-              (receivedBytes / (receivedBytes + 5000)) * 100;
+        bytes.addAll(chunk);
+        downloaded += chunk.length;
+        if (contentLength != null && contentLength > 0) {
+          _settlementExcelProgress = downloaded / contentLength;
+          notifyListeners();
         }
-        notifyListeners();
       }
-      client.close();
 
-      final bytes = Uint8List.fromList(bytesList);
+      final uint8ListBytes = Uint8List.fromList(bytes);
+
       if (kIsWeb) {
-        String fileName =
-            "settlement_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
-
-        final contentDisposition =
-            streamedResponse.headers['content-disposition'];
-        if (contentDisposition != null) {
-          final match =
-              RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
-          if (match != null && match.group(1) != null) {
-            fileName = match.group(1)!;
-          }
-        }
-
-        final blob = html.Blob(
-          [bytes],
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        );
+        final blob = html.Blob([
+          uint8ListBytes
+        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         final url = html.Url.createObjectUrlFromBlob(blob);
+
+        final startDateStr = _currentSettlementStartDate != null
+            ? DateFormat('yyyy-MM-dd').format(_currentSettlementStartDate!)
+            : 'All';
+        final endDateStr = _currentSettlementEndDate != null
+            ? DateFormat('yyyy-MM-dd').format(_currentSettlementEndDate!)
+            : 'All';
+        final fileName =
+            'Finance_Settlement_Report_${startDateStr}_to_${endDateStr}.xlsx';
+
         final anchor = html.AnchorElement(href: url)
           ..setAttribute("download", fileName)
           ..click();
@@ -4217,8 +4223,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           );
         }
       }
-    } catch (e) {
-      debugPrint('downloadSettlementReportExcel error: $e');
+      print("✅ [FM Telemetry] downloadSettlementReportExcel completed");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      debugPrint('❌ [FM Telemetry] downloadSettlementReportExcel error: $e');
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -4230,6 +4238,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     } finally {
       _isDownloadingSettlementExcel = false;
       notifyListeners();
+      session.end();
     }
   }
 
