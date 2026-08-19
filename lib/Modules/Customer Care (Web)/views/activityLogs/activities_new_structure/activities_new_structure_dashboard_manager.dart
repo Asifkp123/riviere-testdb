@@ -2616,6 +2616,26 @@ class TaskListItemManager extends StatelessWidget {
                   ],
                 ),
               ),
+            if (task.acknowledgedBy != '-' && task.acknowledgedBy.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.person_outline,
+                        size: 13, color: Colors.blue[600]),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Accepted Staff: ${task.acknowledgedBy}',
+                      style: GoogleFonts.poppins(
+                        color: Colors.blue[700],
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -3181,12 +3201,39 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
                                     Icon(Icons.check_circle_outline,
                                         size: 13, color: Colors.green[600]),
                                     const SizedBox(width: 4),
-                                    Text(
-                                      'Accepted Date: ${task.acknowledgedAt}',
-                                      style: GoogleFonts.poppins(
-                                        color: Colors.green[700],
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w500,
+                                    Flexible(
+                                      child: Text(
+                                        'Accepted Date & Time: ${task.acknowledgedAt}',
+                                        style: GoogleFonts.poppins(
+                                          color: Colors.green[700],
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            if (task.acknowledgedBy != '-' &&
+                                task.acknowledgedBy.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 4),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.person_outline,
+                                        size: 13, color: Colors.blue[600]),
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        'Accepted Staff: ${task.acknowledgedBy}',
+                                        style: GoogleFonts.poppins(
+                                          color: Colors.blue[700],
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
                                   ],
@@ -5090,8 +5137,9 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // First Row: Complaint Category, Added Agent, Assigned to, View Image
+          // First Row: Complaint Category, Booking Agent / Date / Rescheduled, Assigned to, Accepted Date / Staff / Status, View Image
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                   child: _buildDetailItem(
@@ -5110,8 +5158,29 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
                   ],
                 ),
               ),
-              // Expanded(child: _buildDetailItem('Assigned to', activity.assignedTo)),
-              _buildAssignedToSection(activity),
+              Expanded(child: _buildAssignedToSection(activity)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildDetailItem(
+                        'Accepted Date & Time', activity.acknowledgedAt),
+                    const SizedBox(height: 8),
+                    _buildDetailItem(
+                        'Accepted Staff',
+                        activity.acknowledgedBy.isEmpty ||
+                                activity.acknowledgedBy == "-"
+                            ? "-"
+                            : activity.acknowledgedBy),
+                    const SizedBox(height: 8),
+                    _buildDetailItem(
+                        'Accepted Status',
+                        activity.acknowledgmentStatus.isEmpty
+                            ? "-"
+                            : activity.acknowledgmentStatus),
+                  ],
+                ),
+              ),
               // View Image Button
               if (activity.photo != null)
                 Expanded(
