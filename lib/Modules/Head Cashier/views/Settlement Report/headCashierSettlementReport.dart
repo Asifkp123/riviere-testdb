@@ -334,9 +334,14 @@ class HeadCashierSettlementReport extends StatelessWidget {
                     Consumer<CashierSettlementProvider>(
                       builder: (context, value10200, child) {
                         return InkWell(
-                          onTap: () {
-                            value10200.generateExcel(from: 'head');
-                          },
+                          onTap: value10200.isDownloadingSettlementExcel
+                              ? null
+                              : () {
+                                  value10200.downloadSettlementReportExcel(
+                                    context: context,
+                                    from: 'head',
+                                  );
+                                },
                           child: Container(
                             height: 40,
                             width: 40,
@@ -352,10 +357,21 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            child: Image.asset(
-                              "assets/icons/excel.png",
-                              scale: 5,
-                            ),
+                            child: value10200.isDownloadingSettlementExcel
+                                ? const Center(
+                                    child: SizedBox(
+                                      height: 20,
+                                      width: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor: AlwaysStoppedAnimation<Color>(blue3F9D),
+                                      ),
+                                    ),
+                                  )
+                                : Image.asset(
+                                    "assets/icons/excel.png",
+                                    scale: 5,
+                                  ),
                           ),
                         );
                       },

@@ -156,11 +156,11 @@ import '../../../controllers/salesManProvider.dart';
                                     fontweight: wt400,
                                     color: Colors.black),
                                 Text_Widget(
-                                    text:item.agreementType=="LOST"?'0 AED':
-                                    "${item.fiveGallonBottle.deposit*item.fiveGallonBottle.depositPrice} AED",
-                                    fontSize: font12h,
-                                    fontweight: wt400,
-                                    color: Colors.black),
+                                     text:item.agreementType=="LOST"?'0 AED':
+                                     "${item.fiveGallonBottle.deposit * (item.fiveGallonBottle.depositPrice > 0 ? item.fiveGallonBottle.depositPrice : 20.0)} AED",
+                                     fontSize: font12h,
+                                     fontweight: wt400,
+                                     color: Colors.black),
                               ],
                             ):
                             item.fiveGallonBottle.focExtra!=0?
@@ -211,7 +211,7 @@ import '../../../controllers/salesManProvider.dart';
                                       text: item.agreementType == "LOST"
                                           ? (item.fiveGallonBottle.lostFiveGallon == item.fiveGallonBottle.facility
                                           ? "0 AED"
-                                          : "${(item.fiveGallonBottle.facility - item.fiveGallonBottle.lostFiveGallon) * item.fiveGallonBottle.depositPrice} AED")
+                                          : "${(item.fiveGallonBottle.facility - item.fiveGallonBottle.lostFiveGallon) * (item.fiveGallonBottle.depositPrice > 0 ? item.fiveGallonBottle.depositPrice : 20.0)} AED")
                                           : "0 AED",
                                       fontSize: font12h,
                                       fontweight: wt400,
@@ -769,7 +769,7 @@ class ServiceAgreementForDriver extends StatelessWidget {
                                       color: Colors.black),
                                   Text_Widget(
                                       text:item.agreementType=="LOST"?'0 AED':
-                                      "${item.fiveGallonBottle.deposit*item.fiveGallonBottle.depositPrice} AED",
+                                      "${item.fiveGallonBottle.deposit * (item.fiveGallonBottle.depositPrice > 0 ? item.fiveGallonBottle.depositPrice : 20.0)} AED",
                                       fontSize: font12h,
                                       fontweight: wt400,
                                       color: Colors.black),
@@ -787,7 +787,7 @@ class ServiceAgreementForDriver extends StatelessWidget {
                                         color: Colors.black),
                                     Text_Widget(
                                         text: item.agreementType == "LOST"
-                                            ? "${item.fiveGallonBottle.facility * item.fiveGallonBottle.depositPrice} AED"
+                                            ? "${item.fiveGallonBottle.facility * (item.fiveGallonBottle.depositPrice > 0 ? item.fiveGallonBottle.depositPrice : 20.0)} AED"
                                             : "0 AED",
                                         fontSize: font12h,
                                         fontweight: wt400,
