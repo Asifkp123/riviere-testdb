@@ -2421,6 +2421,10 @@ class HeadCashierMainProvider with ChangeNotifier {
   }
 
   Future<void> downloadHeadCashierHomeDetailsExcel(BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'downloadHeadCashierHomeDetailsExcel',
+    );
+    print("🔥 [HC Telemetry] downloadHeadCashierHomeDetailsExcel started");
     try {
       isExcelLoadingHC = true;
       notifyListeners();
@@ -2429,6 +2433,7 @@ class HeadCashierMainProvider with ChangeNotifier {
       if (regionId == null) {
         isExcelLoadingHC = false;
         notifyListeners();
+        session.end();
         return;
       }
 
@@ -2448,11 +2453,14 @@ class HeadCashierMainProvider with ChangeNotifier {
           columnTotals: data['columnTotals'],
         );
       }
-    } catch (e) {
-      print("Error downloading Head Cashier Excel: $e");
+      print("✅ [HC Telemetry] downloadHeadCashierHomeDetailsExcel completed");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error downloading Head Cashier Excel: $e");
     } finally {
       isExcelLoadingHC = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -6344,7 +6352,11 @@ class HeadCashierMainProvider with ChangeNotifier {
 /// backend function
   Future<void> fetchShortageOrExcessForHeadCashier(
       String regionId, String type) async {
-    print("Fetching $type for region: $regionId");
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchShortageOrExcessForHeadCashier',
+      customTag: type,
+    );
+    print("🔥 [HC Telemetry] fetchShortageOrExcessForHeadCashier started (type=$type, regionId=$regionId)");
     customersByPaymentTypeList.clear();
 
     try {
@@ -6370,7 +6382,7 @@ class HeadCashierMainProvider with ChangeNotifier {
             return Map<String, dynamic>.from(item);
           }).toList();
 
-          print("✅ Successfully fetched HC shortage/excess data.");
+          print("✅ [HC Telemetry] fetchShortageOrExcessForHeadCashier completed: ${customersByPaymentTypeList.length} records");
         } else {
           throw Exception(responseData['message'] ?? "Unknown server error");
         }
@@ -6378,10 +6390,11 @@ class HeadCashierMainProvider with ChangeNotifier {
         throw Exception("Failed to fetch data: Server returned status code ${response.statusCode}");
       }
     } catch (error, stackTrace) {
-      print("❌ Error in fetchShortageOrExcessForHeadCashier: $error");
-      print(stackTrace);
+      session.trackError(error.toString(), stackTrace);
+      print("❌ [HC Telemetry] Error in fetchShortageOrExcessForHeadCashier: $error");
     } finally {
       notifyListeners();
+      session.end();
     }
   }
 
@@ -8375,7 +8388,11 @@ class HeadCashierMainProvider with ChangeNotifier {
   Future<void> fetchCustomersByPaymentTypeForHeadCashier(
       String fromWhere, String regionId, DateTime startDate, DateTime endDate,
       {String? routeNumber, String? staffId}) async {
-    print(fromWhere + ' FRHJB RHJFR ');
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCustomersByPaymentTypeForHeadCashier',
+      customTag: fromWhere,
+    );
+    print("🔥 [HC Telemetry] fetchCustomersByPaymentTypeForHeadCashier started (fromWhere=$fromWhere, regionId=$regionId)");
     customersByPaymentTypeList.clear();
 
     final startOfDay = startDate.toIso8601String();
@@ -8426,7 +8443,7 @@ class HeadCashierMainProvider with ChangeNotifier {
             return mapItem;
           }).toList();
 
-          print("✅ Successfully fetched HC customers by payment type data.");
+          print("✅ [HC Telemetry] fetchCustomersByPaymentTypeForHeadCashier completed: ${customersByPaymentTypeList.length} records");
         } else {
           throw Exception(responseData['message'] ?? "Unknown server error");
         }
@@ -8434,10 +8451,11 @@ class HeadCashierMainProvider with ChangeNotifier {
         throw Exception("Failed to fetch data: Server returned status code ${response.statusCode}");
       }
     } catch (error, stackTrace) {
-      print("❌ Error in fetchCustomersByPaymentTypeForHeadCashier: $error");
-      print(stackTrace);
+      session.trackError(error.toString(), stackTrace);
+      print("❌ [HC Telemetry] Error in fetchCustomersByPaymentTypeForHeadCashier: $error");
     } finally {
       notifyListeners();
+      session.end();
     }
   }
 

@@ -1127,8 +1127,10 @@ class CashierProvider with ChangeNotifier {
   Future<void> fetchTotalProductsFromTotalSalesForHC(
       String regionId, BuildContext context,
       {String? routeNumber}) async {
-    print(
-        "fetchTotalProductsFromTotalSalesForHC called with regionId: $regionId, route: $routeNumber");
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchTotalProductsFromTotalSalesForHC',
+    );
+    print("🔥 [HC Telemetry] fetchTotalProductsFromTotalSalesForHC started (regionId=$regionId)");
 
     final dateProvider =
     Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
@@ -1178,8 +1180,7 @@ class CashierProvider with ChangeNotifier {
           // Update total VAT amount
           totalVatAmount = (data['totalVatAmount'] ?? 0.0).toDouble();
 
-            print("✅ Successfully fetched HC total products sales data.");
-          print("🔴 totalVatAmount: $totalVatAmount");
+          print("✅ [HC Telemetry] fetchTotalProductsFromTotalSalesForHC completed: ${totalSalesProductsHistory.length} products");
         } else {
           throw Exception(responseData['message'] ?? "Unknown server error");
         }
@@ -1187,10 +1188,11 @@ class CashierProvider with ChangeNotifier {
         throw Exception("Failed to fetch data: Server returned status code ${response.statusCode}");
       }
     } catch (error, stackTrace) {
-      print("❌ Error in fetchTotalProductsFromTotalSalesForHC: $error");
-      print(stackTrace);
+      session.trackError(error.toString(), stackTrace);
+      print("❌ [HC Telemetry] Error in fetchTotalProductsFromTotalSalesForHC: $error");
     } finally {
       notifyListeners();
+      session.end();
     }
   }
 
@@ -3950,8 +3952,10 @@ class CashierProvider with ChangeNotifier {
   Future<void> fetchCustomersByCashReceivedForHC(
       String regionId, BuildContext context,
       {String? routeNumber}) async {
-    print(
-        "fetchCustomersByCashReceivedForHC called with regionId: $regionId, route: $routeNumber");
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCustomersByCashReceivedForHC',
+    );
+    print("🔥 [HC Telemetry] fetchCustomersByCashReceivedForHC started (regionId=$regionId)");
 
     final dateProvider =
     Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
@@ -4015,7 +4019,7 @@ class CashierProvider with ChangeNotifier {
             return mapItem;
           }).toList();
 
-          print("✅ Successfully fetched HC customers by cash received data.");
+          print("✅ [HC Telemetry] fetchCustomersByCashReceivedForHC completed: ${customersByCashReceivedList.length} records");
         } else {
           throw Exception(responseData['message'] ?? "Unknown server error");
         }
@@ -4023,10 +4027,11 @@ class CashierProvider with ChangeNotifier {
         throw Exception("Failed to fetch data: Server returned status code ${response.statusCode}");
       }
     } catch (error, stackTrace) {
-      print("❌ Error in fetchCustomersByCashReceivedForHC: $error");
-      print(stackTrace);
+      session.trackError(error.toString(), stackTrace);
+      print("❌ [HC Telemetry] Error in fetchCustomersByCashReceivedForHC: $error");
     } finally {
       notifyListeners();
+      session.end();
     }
   }
 
@@ -5481,6 +5486,10 @@ class CashierProvider with ChangeNotifier {
 
   Future<void> fetchDepositReturnsHeadCash(String regionId,
       {String? routeNumber}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchDepositReturnsHeadCash',
+    );
+    print("🔥 [HC Telemetry] fetchDepositReturnsHeadCash started (regionId=$regionId)");
     depositReturnList.clear();
 
     DateTime startDate = DateTime(
@@ -5533,17 +5542,19 @@ class CashierProvider with ChangeNotifier {
           totalDepositReturnCount = (data['totalDepositReturnCount'] ?? 0) as int;
           totalDepositReturnAmount = (data['totalDepositReturnAmount'] ?? 0.0).toDouble();
 
-          print("✅ Successfully fetched HC deposit returns data.");
+          print("✅ [HC Telemetry] fetchDepositReturnsHeadCash completed: ${depositReturnList.length} records");
         } else {
           throw Exception(responseData['message'] ?? "Unknown server error");
         }
       } else {
         throw Exception("Failed to fetch data: Server returned status code ${response.statusCode}");
       }
-    } catch (e) {
-      debugPrint("Error fetching deposit returns: $e");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      debugPrint("❌ [HC Telemetry] Error fetching deposit returns: $e");
     } finally {
       notifyListeners();
+      session.end();
     }
   }
   // Future<void> fetchDepositReturnsHeadCash(String regionId,
@@ -15294,6 +15305,10 @@ class CashierProvider with ChangeNotifier {
   Future<void> fetchCustomersCreditDash(
       String regionId, DateTime startDate, DateTime endDate,
       {String? routeNumber}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCustomersCreditDash',
+    );
+    print("🔥 [HC Telemetry] fetchCustomersCreditDash started (regionId=$regionId)");
     customersCreditList.clear();
     totalSalesByCreditAmount = 0;
     totalCreditCount = 0;
@@ -15353,7 +15368,7 @@ class CashierProvider with ChangeNotifier {
           totalCreditCount = (data['totalCreditCount'] ?? 0) as int;
           totalSalesByCreditAmount = (data['totalSalesByCreditAmount'] ?? 0.0).toDouble();
 
-          print("✅ Successfully fetched HC customers credit dash data.");
+          print("✅ [HC Telemetry] fetchCustomersCreditDash completed: ${customersCreditList.length} records");
         } else {
           throw Exception(responseData['message'] ?? "Unknown server error");
         }
@@ -24698,16 +24713,20 @@ class CashierProvider with ChangeNotifier {
   String selectedRegionId = "All";
 
   Future<void> fetchSalesExecutive(String regionId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSalesExecutive',
+    );
+    print("🔥 [HC Telemetry] fetchSalesExecutive started (regionId=$regionId)");
     try {
       Query query = db
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive");
 
-      // ✅ Apply region filter only if not All
       if (regionId != "All") {
         query = query.where("STAFF_REGION_ID", isEqualTo: regionId);
       }
 
+      session.trackQuery('STAFF_DETAILS', 'jobRole: Sales Executive, regionId: $regionId');
       final querySnapshot = await query.get();
 
       RegionsalesExecutiveList.clear();
@@ -24721,12 +24740,14 @@ class CashierProvider with ChangeNotifier {
         }
       }
 
-      debugPrint("Fetched ${RegionsalesExecutiveList.length} Sales Executives");
-    } catch (e) {
-      debugPrint("Error fetching staff: $e");
+      print("✅ [HC Telemetry] fetchSalesExecutive completed: ${RegionsalesExecutiveList.length} Sales Executives");
+      notifyListeners();
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      debugPrint("❌ [HC Telemetry] Error fetching sales executive: $e");
+    } finally {
+      session.end();
     }
-
-    notifyListeners();
   }
 
   /// The Card Cash trasnfer ....................

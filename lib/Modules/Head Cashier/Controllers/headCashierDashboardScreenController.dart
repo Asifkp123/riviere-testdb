@@ -987,36 +987,18 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     required String routeNumber,
     String? staffId,
   }) async {
-    print("fucntion called");
-    // final prefs = await SharedPreferences.getInstance();
-    // String? region = prefs.getString('staffRegion');
-    // print(region);
-    // print("region123");
-    // if (region == null || region.isEmpty) {
-    //   return {'settlementCount': 0, 'pendingSettlementCount': 0};
-    // }
-
-    // Query<Map<String, dynamic>> query = db
-    //     .collection("CASHIER_SETTLEMENT")
-    //     .where("REGION", isEqualTo: region)
-    //     .where("SETTLED_BY", isEqualTo: cashierId)
-    //     .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-    //     .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate));
-    //
-    // if (routeNumber != null) {
-    //   query = query.where("ROUTE_NUMBER", arrayContains: routeNumber);
-    // }
-    //
-    // QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
-    // final uniqueRouteNumbers = <dynamic>{};
-
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSettlementCountsByRegionAndDateForCash',
+    );
+    print("🔥 [HC Telemetry] fetchSettlementCountsByRegionAndDateForCash started (region=$region, route=$routeNumber)");
     try {
       final startOfDay =
           "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
 
       final endOfDay =
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
-      print("jakakaiaiow");
+
+      session.trackQuery('DAILY_CLOSING', 'regionId: $region, routeNumber: $routeNumber, staffId: $staffId');
       var query = db
           .collection("DAILY_CLOSING")
           .where("ADDED_BY_REGION_ID", isEqualTo: region)
@@ -1039,8 +1021,6 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
       int executiveClosedCount = 0;
       int executivePendingCount = 0;
 
-      print("Total documents fetched: ${querySnapshot.docs.length}");
-
       for (var doc in querySnapshot.docs) {
         final data = doc.data();
         final status = (data['STATUS']?.toString() ?? '').trim();
@@ -1051,36 +1031,25 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
         final hasRouteId =
             routeId != null && routeId.toString().trim().isNotEmpty;
 
-        print(
-            "Doc ID: ${doc.id}, STATUS: '$status', hasRouteId: $hasRouteId, hasExecutiveId: $hasExecutiveId");
-
-        // Count routes separately - only if document has ADDED_ROUTE_ID
         if (hasRouteId) {
           if (status.toLowerCase() == "pending") {
             pendingRouteCount++;
-            print("  -> Counted as Pending Route");
           } else if (status.toLowerCase() == "closed") {
             closedRouteCount++;
-            print("  -> Counted as Closed Route");
           }
         }
 
-        // Count executives separately - only if document has ADDED_EXECUTIVE_ID
         if (hasExecutiveId) {
           if (status.toLowerCase() == "pending") {
             executivePendingCount++;
-            print("  -> Counted as Pending Executive");
           } else if (status.toLowerCase() == "closed") {
             executiveClosedCount++;
-            print("  -> Counted as Closed Executive");
           }
         }
       }
 
       print(
-          "Final counts - Closed Routes: $closedRouteCount, Pending Routes: $pendingRouteCount");
-      print(
-          "Final counts - Closed Executives: $executiveClosedCount, Pending Executives: $executivePendingCount");
+          "✅ [HC Telemetry] fetchSettlementCountsByRegionAndDateForCash completed: Closed Routes: $closedRouteCount, Pending Routes: $pendingRouteCount");
 
       return {
         'settlementCount': closedRouteCount,
@@ -1088,14 +1057,17 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
         'executiveClosedCount': executiveClosedCount,
         'executivePendingCount': executivePendingCount,
       };
-    } catch (e) {
-      print("Error fetching settlement counts for region $region: $e");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error fetching settlement counts: $e");
       return {
         'settlementCount': 0,
         'pendingSettlementCount': 0,
         'executiveClosedCount': 0,
         'executivePendingCount': 0,
       };
+    } finally {
+      session.end();
     }
   }
 

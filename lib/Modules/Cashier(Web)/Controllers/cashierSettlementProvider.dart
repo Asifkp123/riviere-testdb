@@ -740,7 +740,12 @@ class CashierSettlementProvider with ChangeNotifier {
   }
 
   Future<void> fetchRoutes(String regionId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRoutesForSettlement',
+    );
+    print("🔥 [HC Telemetry] fetchRoutesForSettlement started (regionId=$regionId)");
     try {
+      session.trackQuery('ROUTES', 'regionId: $regionId');
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('ROUTES')
           .where('REGION_ID', isEqualTo: regionId)
@@ -758,12 +763,17 @@ class CashierSettlementProvider with ChangeNotifier {
           !uniqueRoutes.containsKey(_selectedRouteNo)) {
         _selectedRouteNo = null;
       }
+
+      print("✅ [HC Telemetry] fetchRoutesForSettlement completed: ${_routes.length} routes");
       notifyListeners();
-    } catch (e) {
-      print("Error fetching routes: $e");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error fetching routes: $e");
       _routes = [];
       _selectedRouteNo = null;
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
