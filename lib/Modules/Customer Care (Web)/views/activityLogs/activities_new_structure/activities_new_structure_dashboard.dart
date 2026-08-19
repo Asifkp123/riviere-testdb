@@ -1532,13 +1532,17 @@ class StatusSummaryBar extends StatelessWidget {
                 // Download Button
                 Consumer<PendingTasksProvider>(
                   builder: (context, pendingProvider, child) {
+                    final isDownloading =
+                        pendingProvider.isDownloadingActivitiesExcel;
                     return InkWell(
-                      onTap: () {
-                        print("Downloading...");
-                        pendingProvider
-                            .exportActivityReportToExcelForActivities(
-                                provider.selectedCategory, context);
-                      },
+                      onTap: isDownloading
+                          ? null
+                          : () {
+                              print("Downloading...");
+                              pendingProvider
+                                  .exportActivityReportToExcelForActivities(
+                                      provider.selectedCategory, context);
+                            },
                       child: Container(
                         height: height / 20,
                         decoration: BoxDecoration(
@@ -1560,11 +1564,22 @@ class StatusSummaryBar extends StatelessWidget {
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                          child: Image.asset(
-                            "assets/web/images/excel icon.png",
-                            scale: 4.5,
-                            color: const Color(0xff238D3E),
-                          ),
+                          child: isDownloading
+                              ? const SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Color(0xff238D3E),
+                                    ),
+                                  ),
+                                )
+                              : Image.asset(
+                                  "assets/web/images/excel icon.png",
+                                  scale: 4.5,
+                                  color: const Color(0xff238D3E),
+                                ),
                         ),
                       ),
                     );
@@ -1814,13 +1829,17 @@ class StatusSummaryBar extends StatelessWidget {
                 // Download Button
                 Consumer<PendingTasksProvider>(
                   builder: (context, pendingProvider, child) {
+                    final isDownloading =
+                        pendingProvider.isDownloadingActivitiesExcel;
                     return InkWell(
-                      onTap: () {
-                        print("Downloading...");
-                        pendingProvider
-                            .exportActivityReportToExcelForActivities(
-                                provider.selectedCategory, context);
-                      },
+                      onTap: isDownloading
+                          ? null
+                          : () {
+                              print("Downloading...");
+                              pendingProvider
+                                  .exportActivityReportToExcelForActivities(
+                                      provider.selectedCategory, context);
+                            },
                       child: Container(
                         height: height / 20,
                         decoration: BoxDecoration(
@@ -1842,11 +1861,22 @@ class StatusSummaryBar extends StatelessWidget {
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                          child: Image.asset(
-                            "assets/web/images/excel icon.png",
-                            scale: 4.5,
-                            color: const Color(0xff238D3E),
-                          ),
+                          child: isDownloading
+                              ? const SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Color(0xff238D3E),
+                                    ),
+                                  ),
+                                )
+                              : Image.asset(
+                                  "assets/web/images/excel icon.png",
+                                  scale: 4.5,
+                                  color: const Color(0xff238D3E),
+                                ),
                         ),
                       ),
                     );
@@ -2478,6 +2508,21 @@ class TaskListItem extends StatelessWidget {
                           color: Colors.grey[600],
                           fontWeight: FontWeight.w400,
                           fontSize: 13,
+                        ),
+                      ),
+                    if (task.effectiveDate != null &&
+                        task.effectiveDate.year != 1970)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          'Effective Date: ' +
+                              DateFormat('dd MMMM yyyy')
+                                  .format(task.effectiveDate),
+                          style: GoogleFonts.poppins(
+                            color: Colors.grey[700],
+                            fontWeight: FontWeight.w500,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                     if (task.rescheduledDate != null &&
@@ -3218,12 +3263,13 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildCustomerMessageCard(
+                            // Call Type Specific Details Section
+                            _buildCallTypeDetailsCard(
                                 selectedActivity, context),
                             const SizedBox(height: 16),
 
-                            // Call Type Specific Details Section
-                            _buildCallTypeDetailsCard(
+                            // Customer Message Section (after Call Type)
+                            _buildCustomerMessageCard(
                                 selectedActivity, context),
                             const SizedBox(height: 16),
 
@@ -5368,7 +5414,15 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         Row(
           children: [
             Expanded(
-                child: _buildDetailItem('Customer ID', activity.customerId)),
+                child: _buildDetailItem(
+                    (activity.customerCode == null ||
+                            activity.customerCode.isEmpty)
+                        ? "Customer ID"
+                        : "Customer Code",
+                    (activity.customerCode == null ||
+                            activity.customerCode.isEmpty)
+                        ? activity.customerId
+                        : activity.customerCode)),
             Expanded(
                 child: _buildDetailItem(
                     'Mobile Number', activity.customerMainPhoneNumber)),
@@ -5438,7 +5492,15 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         Row(
           children: [
             Expanded(
-                child: _buildDetailItem('Customer ID', activity.customerId)),
+                child: _buildDetailItem(
+                    (activity.customerCode == null ||
+                            activity.customerCode.isEmpty)
+                        ? "Customer ID"
+                        : "Customer Code",
+                    (activity.customerCode == null ||
+                            activity.customerCode.isEmpty)
+                        ? activity.customerId
+                        : activity.customerCode)),
             Expanded(
                 child: _buildDetailItem(
                     'Mobile Number', activity.customerMainPhoneNumber)),
@@ -5610,7 +5672,16 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
 
         // Second Row: Mobile Number, Building Name, Floor, Room, Delivery Day
         Row(children: [
-          Expanded(child: _buildDetailItem('Customer ID', activity.customerId)),
+          Expanded(
+              child: _buildDetailItem(
+                  (activity.customerCode == null ||
+                          activity.customerCode.isEmpty)
+                      ? "Customer ID"
+                      : "Customer Code",
+                  (activity.customerCode == null ||
+                          activity.customerCode.isEmpty)
+                      ? activity.customerId
+                      : activity.customerCode)),
           Expanded(
               child: _buildDetailItem(
                   'Mobile Number', activity.customerMainPhoneNumber)),
@@ -5677,7 +5748,15 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         Row(
           children: [
             Expanded(
-                child: _buildDetailItem('Customer ID', activity.customerId)),
+                child: _buildDetailItem(
+                    (activity.customerCode == null ||
+                            activity.customerCode.isEmpty)
+                        ? "Customer ID"
+                        : "Customer Code",
+                    (activity.customerCode == null ||
+                            activity.customerCode.isEmpty)
+                        ? activity.customerId
+                        : activity.customerCode)),
             Expanded(
                 child: _buildDetailItem(
                     'Mobile Number', activity.customerMainPhoneNumber)),
@@ -5934,8 +6013,17 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         Row(
           children: [
             Expanded(
-                child:
-                    _buildDetailItem('Customer ID', activity.addedCustomerID)),
+                child: _buildDetailItem(
+                    (activity.customerCode == null ||
+                            activity.customerCode.isEmpty)
+                        ? "Customer ID"
+                        : "Customer Code",
+                    (activity.customerCode == null ||
+                            activity.customerCode.isEmpty)
+                        ? (activity.addedCustomerID.isNotEmpty
+                            ? activity.addedCustomerID
+                            : activity.customerId)
+                        : activity.customerCode)),
             Expanded(
                 child: _buildDetailItem(
                     'Mobile Number', activity.addedCustomerMobileNumber)),
@@ -6077,7 +6165,15 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         Row(
           children: [
             Expanded(
-                child: _buildDetailItem('Customer ID', activity.customerId)),
+                child: _buildDetailItem(
+                    (activity.customerCode == null ||
+                            activity.customerCode.isEmpty)
+                        ? "Customer ID"
+                        : "Customer Code",
+                    (activity.customerCode == null ||
+                            activity.customerCode.isEmpty)
+                        ? activity.customerId
+                        : activity.customerCode)),
             Expanded(
                 child: _buildDetailItem(
                     'Mobile Number', activity.customerMainPhoneNumber)),
@@ -6149,7 +6245,15 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         Row(
           children: [
             Expanded(
-                child: _buildDetailItem('Customer ID', activity.customerId)),
+                child: _buildDetailItem(
+                    (activity.customerCode == null ||
+                            activity.customerCode.isEmpty)
+                        ? "Customer ID"
+                        : "Customer Code",
+                    (activity.customerCode == null ||
+                            activity.customerCode.isEmpty)
+                        ? activity.customerId
+                        : activity.customerCode)),
             Expanded(
                 child: _buildDetailItem(
                     'Mobile Number', activity.customerMainPhoneNumber)),
@@ -6213,7 +6317,15 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                 child:
                     _buildDetailItem('Customer Name', activity.customerName)),
             Expanded(
-                child: _buildDetailItem('Customer ID', activity.customerId)),
+                child: _buildDetailItem(
+                    (activity.customerCode == null ||
+                            activity.customerCode.isEmpty)
+                        ? "Customer ID"
+                        : "Customer Code",
+                    (activity.customerCode == null ||
+                            activity.customerCode.isEmpty)
+                        ? activity.customerId
+                        : activity.customerCode)),
           ],
         ),
         const SizedBox(height: 12),
