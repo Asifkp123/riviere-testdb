@@ -24,6 +24,7 @@ import 'package:riviere/Modules/store manager (Web)/modal/couponModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riviere/Services/firestore_logger.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 import 'package:excel/excel.dart';
 import 'package:pdf/pdf.dart';
@@ -16021,6 +16022,10 @@ class CashierProvider with ChangeNotifier {
   Future<void> fetchCouponBookSalesForCash(
       String regionId, String routeNumber,
       DateTime startDate, DateTime endDate) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCouponBookSalesForCash',
+    );
+    print("🔥 [FM Telemetry] fetchCouponBookSalesForCash started (regionId=$regionId, route=$routeNumber)");
     isLoadingCouponBookSales = true;
     notifyListeners();
 
@@ -16046,6 +16051,7 @@ class CashierProvider with ChangeNotifier {
               (d['couponBookSaleReportList'] as List)
                   .map((e) => SalesReportModelForSe.fromMap(Map<String, dynamic>.from(e)))
           );
+          print("✅ [FM Telemetry] fetchCouponBookSalesForCash completed: ${couponBookSaleReportList.length} items");
         } else {
           throw Exception(json['message'] ?? 'Failed to load region-wise coupon book sales');
         }
@@ -16056,10 +16062,12 @@ class CashierProvider with ChangeNotifier {
       print("couponBookSaleReportList.length: ${couponBookSaleReportList.length}");
       print("totalCouponBookSaleAmount: $totalCouponBookSaleAmount");
     } catch (e, st) {
-      debugPrint("❌ Error fetching coupon book sales: $e\n$st");
+      session.trackError(e.toString(), st);
+      debugPrint("❌ [FM Telemetry] Error fetching coupon book sales: $e\n$st");
     } finally {
       isLoadingCouponBookSales = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -16476,6 +16484,10 @@ class CashierProvider with ChangeNotifier {
   /// backend function\
   Future<void> fetchCouponBookSalesForFinAll(
       DateTime startDate, DateTime endDate) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCouponBookSalesForFinAll',
+    );
+    print("🔥 [FM Telemetry] fetchCouponBookSalesForFinAll started");
     isLoadingCouponBookSales = true;
     notifyListeners();
 
@@ -16501,6 +16513,7 @@ class CashierProvider with ChangeNotifier {
               (d['couponBookSaleReportList'] as List)
                   .map((e) => SalesReportModelForSe.fromMap(Map<String, dynamic>.from(e)))
           );
+          print("✅ [FM Telemetry] fetchCouponBookSalesForFinAll completed: ${couponBookSaleReportList.length} items");
         } else {
           throw Exception(json['message'] ?? 'Failed to load coupon book sales');
         }
@@ -16511,10 +16524,12 @@ class CashierProvider with ChangeNotifier {
       print("couponBookSaleReportList.length: ${couponBookSaleReportList.length}");
       print("totalCouponBookSaleAmount: $totalCouponBookSaleAmount");
     } catch (e, st) {
-      debugPrint("❌ Error fetching coupon book sales: $e\n$st");
+      session.trackError(e.toString(), st);
+      debugPrint("❌ [FM Telemetry] Error fetching coupon book sales: $e\n$st");
     } finally {
       isLoadingCouponBookSales = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -18764,6 +18779,10 @@ class CashierProvider with ChangeNotifier {
   Future<void> fetchCouponReportsByRouteHeadCashier(
       DateTime startOfDay, DateTime endOfDay, String regionID, String from,
       {String? staffId}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCouponReportsByRouteHeadCashier',
+    );
+    print("🔥 [FM Telemetry] fetchCouponReportsByRouteHeadCashier started (from=$from, regionID=$regionID)");
     try {
       couponLeafWiseReportMap.clear();
       totalCouponQuantity = 0;
@@ -18791,6 +18810,7 @@ class CashierProvider with ChangeNotifier {
           totalCouponQuantity  = json['data']['totalCouponQuantity']  ?? 0;
           totalCouponPrice     = (json['data']['totalCouponPrice']    ?? 0.0).toDouble();
           totalUniqueCustomers = json['data']['totalUniqueCustomers'] ?? 0;
+          print("✅ [FM Telemetry] fetchCouponReportsByRouteHeadCashier completed: qty=$totalCouponQuantity, price=$totalCouponPrice");
         } else {
           throw Exception(json['message'] ?? 'Failed to load coupon report');
         }
@@ -18799,8 +18819,11 @@ class CashierProvider with ChangeNotifier {
       }
 
       notifyListeners();
-    } catch (e) {
-      print("❌ FETCH COUPON REPORT ERROR: $e");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [FM Telemetry] FETCH COUPON REPORT ERROR: $e");
+    } finally {
+      session.end();
     }
   }
 

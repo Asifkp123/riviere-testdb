@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/loginScreen/loginScreenForFM.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 import '../model/fm_profile_model.dart';
 
 class FMProfileProvider with ChangeNotifier {
@@ -20,6 +21,10 @@ class FMProfileProvider with ChangeNotifier {
     String? staffName,
     String? staffId,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchProfile',
+    );
+    print("🔥 [FM Telemetry] fetchProfile started (staffId=$staffId)");
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
@@ -85,16 +90,23 @@ class FMProfileProvider with ChangeNotifier {
               prefs.getString('userImage'),
         );
       }
-    } catch (e) {
-      print('Error in FMProfileProvider.fetchProfile: $e');
+      print("✅ [FM Telemetry] fetchProfile completed: ${_profileModel?.fullName}");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print('❌ [FM Telemetry] Error in FMProfileProvider.fetchProfile: $e');
       _errorMessage = 'Failed to load profile details.';
     } finally {
       _isLoading = false;
       notifyListeners();
+      session.end();
     }
   }
 
   Future<void> logout(BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'logout',
+    );
+    print("🔥 [FM Telemetry] logout started");
     try {
       showDialog(
         context: context,
@@ -106,18 +118,23 @@ class FMProfileProvider with ChangeNotifier {
       await prefs.clear();
 
       _profileModel = null;
+      print("✅ [FM Telemetry] logout completed");
 
       if (context.mounted) {
         Navigator.of(context).pop();
         pushAndRemoveUntil(LoginScreenForFM(), context);
       }
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [FM Telemetry] Error logging out: $e");
       if (context.mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error logging out: ${e.toString()}')),
         );
       }
+    } finally {
+      session.end();
     }
   }
 }

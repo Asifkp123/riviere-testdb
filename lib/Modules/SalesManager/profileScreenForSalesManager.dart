@@ -200,9 +200,9 @@ class _ProfileScreenForSalesManagerState
                     ),
                   ),
             
-                  const SizedBox(height: 290),
+                  const SizedBox(height: 100),
             
-                  // Logout Button
+                  // Logout Button..
                   SizedBox(
                     width: 170,
                     child: ElevatedButton.icon(

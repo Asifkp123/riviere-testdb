@@ -23,7 +23,7 @@ import '../controllers/admin_controllers.dart';
 import '../controllers/admin_web_controller.dart';
 import '../views/LoginScreen/loginScreen.dart';
 
-const localAdminVersion = "7";
+const localAdminVersion = "8";
 const int _adminCouponTabIndex = 6;
 
 class SidebarForAdmin extends StatelessWidget {

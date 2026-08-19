@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../Services/firestore_logger.dart';
 import '../../../Constants/my_functions.dart';
 import '../views/DashboardScreen/homeScreen.dart';
 
@@ -52,7 +53,11 @@ class LoginScreenProviderFM with ChangeNotifier {
     notifyListeners();
   }
   Future<bool> validateHeadCashier(String phoneNumber) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'validateFinanceManager',
+    );
     try {
+      session.trackQuery('STAFF_DETAILS', 'phone: $phoneNumber');
       final snapshot = await FirebaseFirestore.instance
           .collection("STAFF_DETAILS")
           .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
@@ -60,14 +65,21 @@ class LoginScreenProviderFM with ChangeNotifier {
           .get();
 
       return snapshot.docs.isNotEmpty;
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print("Error validating Finance Manager: $e");
       return false;
+    } finally {
+      session.end();
     }
   }
   void login(BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'loginFM',
+    );
 
     if (mobileController.text.isEmpty) {
+      session.end();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please enter mobile number'),
@@ -78,6 +90,7 @@ class LoginScreenProviderFM with ChangeNotifier {
     }
 
     if (otpController.text.isEmpty) {
+      session.end();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please enter OTP'),
@@ -90,6 +103,7 @@ class LoginScreenProviderFM with ChangeNotifier {
     isHeadCashier = await validateHeadCashier(mobileController.text.trim());
 
     if (!isHeadCashier) {
+      session.end();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('You are not the Finance Manager! You are not authorized to use this app.'),
@@ -125,9 +139,10 @@ class LoginScreenProviderFM with ChangeNotifier {
       DateTime startDate = DateTime(today.year, today.month, today.day); // Start of today
       DateTime endDate = DateTime(today.year, today.month, today.day, 23, 59, 59, 999);
 
+      session.end();
       callNextReplacement(DashboardScreenForFinanceManager(staffName: staffName,jobRole: staffJobRole,staffId: staffId,),  context);
     } else {
-
+      session.end();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Incorrect OTP. Please try again.'),
@@ -146,7 +161,11 @@ class LoginScreenProviderFM with ChangeNotifier {
   }
 
   Future<void> saveUserDetailsToPrefs(String phoneNumber,BuildContext context) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'saveFMUserDetailsToPrefs',
+    );
     try {
+      session.trackQuery('STAFF_DETAILS', 'phone: $phoneNumber');
       final snapshot = await FirebaseFirestore.instance
           .collection("STAFF_DETAILS")
           .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
@@ -170,12 +189,23 @@ class LoginScreenProviderFM with ChangeNotifier {
         prefs.setString('staffJobRole', userData["STAFF_JOB_ROLE"] ?? "");
         prefs.setString('staffEmployeeId', userData["STAFF_EMPLOYEE_ID"] ?? "");
 
+        FirestoreLogger.I.setGlobalContext(
+          userId: userData["STAFF_ID"] ?? phoneNumber,
+          userName: userData["STAFF_NAME"],
+          userRole: 'Finance Manager',
+          jobRole: userData["STAFF_JOB_ROLE"],
+          region: userData["STAFF_REGION"],
+          deviceInfo: 'Web Browser',
+        );
 
         FinanaceManagerMainProvider head = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
         head.loadCurrentUserHeadCashierData();
       }
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print("Error saving user details: $e");
+    } finally {
+      session.end();
     }
   }
 
