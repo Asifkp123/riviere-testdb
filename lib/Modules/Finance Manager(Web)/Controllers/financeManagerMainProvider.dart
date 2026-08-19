@@ -180,6 +180,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 // }
   Future<double> getRegionTotalAmount(String regionName, DateTime selectedDate,
       {DateTime? endDate}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getRegionTotalAmount',
+    );
+    print("🔥 [FM Telemetry] getRegionTotalAmount started (regionName=$regionName)");
     try {
       DateTime firstDate =
           DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
@@ -207,10 +211,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             (doc.data() as Map<String, dynamic>)['SALES_AMOUNT_TOTAL_ONLY'] ??
                 0.0;
       }
+      print("✅ [FM Telemetry] getRegionTotalAmount completed: $totalAmount");
       return totalAmount;
-    } catch (e) {
-      print('Error: $e');
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print('❌ [FM Telemetry] Error in getRegionTotalAmount: $e');
       return 0.0;
+    } finally {
+      session.end();
     }
   }
 
