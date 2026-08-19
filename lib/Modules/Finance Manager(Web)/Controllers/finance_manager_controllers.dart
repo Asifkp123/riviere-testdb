@@ -76,6 +76,10 @@ class FinanceManagerProvider with ChangeNotifier {
       String customerRegionId,
       String customerRouteNumber,
       ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updatePaymentFunction',
+    );
+    print("🔥 [FM Telemetry] updatePaymentFunction started (customerId=$customerId, amount=$amount)");
     try {
 
       isUpdatingPayment = true;
@@ -100,17 +104,21 @@ class FinanceManagerProvider with ChangeNotifier {
       if (_selectedIndex == 0 && checkNumberController.text.isNotEmpty) {
         paymentUpdateData['CHECK_NUMBER'] = checkNumberController.text.trim();
       }
+      session.trackWrite('BILLS', id);
       await FirebaseFirestore.instance
           .collection('BILLS')
           .doc(id)
           .set(paymentUpdateData);
       checkNumberController.clear();
       _selectedIndex = 0;
-    } catch (e) {
-      print('Error adding payment: $e');
+      print("✅ [FM Telemetry] updatePaymentFunction completed successfully (billDocId=$id)");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print('❌ [FM Telemetry] Error adding payment: $e');
     } finally {
       isUpdatingPayment = false;
       notifyListeners();
+      session.end();
     }
   }
 
