@@ -38,6 +38,7 @@ import '../SalesClearancePage.dart';
 import '../addStaffScreen/StaffListScreen.dart';
 import '../addSupplierScreen/addSupplierScreen.dart';
 import '../bulk_change/bulk_change_screen.dart';
+import '../bulk_change_new/screens/bulk_change_new_screen.dart';
 import '../composition_page.dart';
 import '../customersScreen/adminCustomerDetailsPage.dart';
 import '../customersScreen/customerScreen.dart';
@@ -125,7 +126,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       // BannersScreen(),
 
       Dsrclearanceforadmin(),
-      BulkChangeScreen(),
+      const BulkChangeNewScreen(),
       SalesClearancePage(),
       CompositionPage(),
       PriceRequestListScreen(),

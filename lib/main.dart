@@ -19,6 +19,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
+import 'package:riviere/Modules/Admin(web)/views/bulk_change_new/providers/bulk_customer_change_provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/authProviderForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/crmProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
@@ -359,6 +360,9 @@ void main() async {
     ),
     ChangeNotifierProvider(
       create: (context) => AdminProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => BulkCustomerChangeNewProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => DashboardScreenProviderForAdmin(),
